@@ -93,7 +93,7 @@ for (const p of PEOPLE) { const c = p.n.replace(/(\s[A-Z])+$/, ""); if (c.split(
 // records shared by several people with one name, and business and marketing statistics, are left off (John, 2026-11-03)
 const CARDS_URL = "./";
 const IGNORE = new Set(window.MAP_IGNORE || []);
-for (const p of PEOPLE) { if (IGNORE.has(p.id)) p.ignored = true; const k = (window.OA_CARD || {})[p.id]; if (k) { p.card = k[0]; if (k[2]) p.n = k[2]; if (k[1]) { p.cu = k[1]; p.u = k[1]; } } }
+for (const p of PEOPLE) { if (IGNORE.has(p.id)) p.ignored = true; const k = (window.OA_CARD || {})[p.id]; if (k) { p.card = k[0]; if (k[2]) p.n = k[2]; p.cu = k[1] || null; p.u = p.cu; } }
 // every card with no OpenAlex record is placed by category (John chose this, 2026-11-03): inside its topic's territory, near
 // the edge, or in a new territory for applied mathematics, scientific computing, complex systems and other fields
 (() => {
@@ -121,6 +121,7 @@ for (const p of PEOPLE) { if (IGNORE.has(p.id)) p.ignored = true; const k = (win
 const N = PEOPLE.length;
 PEOPLE.forEach((p, i) => { p.i = i; p.r = 2.5 + 0.075 * p.h; });
 function hLabel(p) { return p.h_known === false ? "–" : p.h; }
+function affiliationLabel(p) { return p.card ? p.cu || "Current affiliation unconfirmed" : p.u || p.a || "Affiliation unknown"; }
 const byId = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
 if (window.MAP_RELATIONSHIPS) {
   EDGES.length = 0;
@@ -278,7 +279,7 @@ function paint() {
   cx.textAlign = "center";
   for (const { p, x, y, r, hot } of cands) {
     cx.font = `${hot ? 800 : 600} ${fs}px -apple-system, sans-serif`;
-    const sub = (detail || hot) ? (p.u || p.a || "") + " · h " + hLabel(p) : "";
+    const sub = (detail || hot) ? affiliationLabel(p) + " · h " + hLabel(p) : "";
     const w = Math.max(cx.measureText(p.n).width, sub ? cx.measureText(sub).width * 0.85 : 0) + 6;
     const hgt = (sub ? 2 : 1) * fs + 4;
     const below = [x - w / 2, y + r + 2, w, hgt], above = [x - w / 2, y - r - 2 - hgt, w, hgt];   // below the dot, or above it when below is taken
@@ -327,7 +328,7 @@ searchEl.addEventListener("input", () => {
   if (q.length >= 2) {
     for (let i = 0; i < N && hits.length < 14; i++) if (!PEOPLE[i].ignored && names[i].includes(q)) hits.push(PEOPLE[i]);
   }
-  resEl.innerHTML = hits.map((p, k) => `<div data-k="${k}"><span>${esc(p.n)}</span><span class="m">${esc(p.u || p.a || "")} · h ${hLabel(p)}</span></div>`).join("");
+  resEl.innerHTML = hits.map((p, k) => `<div data-k="${k}"><span>${esc(p.n)}</span><span class="m">${esc(affiliationLabel(p))} · h ${hLabel(p)}</span></div>`).join("");
   resEl.style.display = hits.length ? "block" : "none";
   for (const el of resEl.children) el.onclick = () => go(hits[+el.dataset.k]);
 });
@@ -355,10 +356,20 @@ function withProfile(p, fn) {
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => n == null ? "–" : Number(n).toLocaleString();
 const cardLink = p => p.card ? `<a class="cardlink" href="${CARDS_URL}#${encodeURIComponent(p.card)}">Open the full card →</a>` : `<div class="meta">No researcher card for this person yet.</div>`;
+function affiliationHtml(p, pr) {
+  const home = pr?.home;
+  const dates = home?.years?.length ? ` (${home.years[0]}–${home.years[home.years.length - 1]})` : "";
+  let html = esc(affiliationLabel(p));
+  if (p.card && home?.name) html += `<div class="meta">OpenAlex record: ${esc(home.name + dates)}</div>`;
+  else if (!p.card && dates) html += ` <span class="meta">${esc(dates.trim())}</span>`;
+  const role = [pr?.curated?.title, pr?.curated?.dept].filter(Boolean).join(", ");
+  if (role) html += `<br>${esc(role)}`;
+  return html;
+}
 function openPanel(p) {
   selected = p; location.hash = "id=" + p.id; draw();
   const t = DOMAINS[p.d];
-  document.getElementById("pbody").innerHTML = `<div class="name">${esc(p.n)}</div>${cardLink(p)}<div class="affil">${esc(p.cu || p.a || "")}</div>
+  document.getElementById("pbody").innerHTML = `<div class="name">${esc(p.n)}</div>${cardLink(p)}<div class="affil">${esc(affiliationLabel(p))}</div>
     <div class="dom" style="color:${t.color};border-color:${t.color}">${esc(t.label)}</div><div class="meta">loading profile…</div>`;
   document.getElementById("panel").classList.add("open");
   withProfile(p, pr => renderProfile(p, pr));
@@ -367,10 +378,9 @@ function renderProfile(p, pr) {
   if (selected !== p) return;
   const t = DOMAINS[p.d];
   const jump = q => `<span class="link" onclick="jumpTo('${q.id}')">${esc(q.name)}</span>`;
-  const home = pr && pr.home ? pr.home : { name: p.a };
   const scholar = `https://scholar.google.com/scholar?q=${encodeURIComponent('author:"' + p.n + '"')}`;
   let html = `<div class="name">${esc(p.n)}</div>${cardLink(p)}
-    <div class="affil">${p.cu ? `${esc(p.cu)}${p.extra ? "" : ` <span class="meta">(from the researcher card; OpenAlex lists ${esc(home.name || "none")})</span>`}` : esc(home.name || "affiliation unknown")}${home.years && home.years.length ? ` <span class="meta">(${home.years[0]}–${home.years[home.years.length - 1]})</span>` : ""}${pr && pr.curated && pr.curated.dept ? `<br>${esc(pr.curated.title || "")} ${esc(pr.curated.dept)}` : ""}</div>
+    <div class="affil">${affiliationHtml(p, pr)}</div>
     <div class="dom" style="color:${t.color};border-color:${t.color}">${esc(t.label)}</div>${p.v ? `<span class="dom" style="color:#fff;border-color:#fff">crawl sources</span>` : ""}
     <div class="nums"><div><b>${fmt(p.h_known === false ? null : p.h)}</b>h-index</div><div><b>${fmt(p.c)}</b>citations</div><div><b>${fmt(p.w)}</b>works</div>${pr && pr.i10 != null ? `<div><b>${fmt(pr.i10)}</b>i10</div>` : ""}</div>`;
   if (!pr) {
@@ -397,15 +407,15 @@ function renderProfile(p, pr) {
     if (pr.coauthors && pr.coauthors.length) html += `<h4>Co-authors on the map</h4><div class="why">${pr.coauthors.map(q => `${jump(q)} <span class="meta">(${q.w})</span>`).join(" · ")}</div>`;
     if (pr.curated_papers && pr.curated_papers.length) {
       html += `<h4>Landmark papers (source-linked)</h4>` + pr.curated_papers.map(w => `<div class="paper">${w.link ? `<a href="${esc(w.link)}" target="_blank" rel="noopener">${esc(w.title)}</a>` : esc(w.title)}
-        <div class="meta">${esc(w.venue || "")} ${w.year || ""}${w.note ? " — " + esc(w.note) : ""}</div></div>`).join("");
+        <div class="meta">${w.credit_role === "editor" ? "Edited volume · " : ""}${esc(w.venue || "")} ${w.year || ""}${w.note ? " — " + esc(w.note) : ""}</div></div>`).join("");
     }
     if (pr.works && pr.works.length) {
       html += `<h4>Most cited works (OpenAlex)</h4>` + pr.works.map(w => `<div class="paper">${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noopener">${esc(w.title)}</a>` : esc(w.title)}
-        <div class="meta">${esc(w.venue || "")} ${w.year || ""} · ${fmt(w.cites)} citations · ${w.authors.map(esc).join(", ")}${w.n > w.authors.length ? ` and ${w.n - w.authors.length} more` : ""}</div></div>`).join("");
+        <div class="meta">${w.credit_role === "editor" ? "Edited volume · " : ""}${esc(w.venue || "")} ${w.year || ""} · ${fmt(w.cites)} citations · ${w.credit_role === "editor" ? "Editors: " : ""}${w.authors.map(esc).join(", ")}${w.n > w.authors.length ? ` and ${w.n - w.authors.length} more` : ""}</div></div>`).join("");
     }
     if (pr.affiliations && pr.affiliations.length > 1) html += `<h4>Affiliation history (OpenAlex)</h4><div class="meta">${pr.affiliations.map(a => `${esc(a.name)} (${a.years.length ? a.years[0] + "–" + a.years[a.years.length - 1] : "?"})`).join(" · ")}</div>`;
     html += `<h4>Links</h4><div class="meta"><a href="${pr.links.openalex}" target="_blank" rel="noopener">OpenAlex</a>${pr.links.orcid ? ` · <a href="${esc(pr.links.orcid)}" target="_blank" rel="noopener">ORCID</a>` : ""}${pr.curated && pr.curated.homepage ? ` · <a href="${esc(pr.curated.homepage)}" target="_blank" rel="noopener">homepage</a>` : ""} · <a href="${scholar}" target="_blank" rel="noopener">Google Scholar search</a></div>`;
-    html += `<div class="prov">Provenance: h-index, citations, topics, affiliations and the most-cited works come from OpenAlex (fetched ${esc(pr.fetched)}); the home affiliation is the one with the most recent years in that record and can lag a move.${pr.curated ? ` Descriptions, roles and landmark works are source-linked on the researcher card; open it for field-specific sources and check dates.${pr.curated.sources && pr.curated.sources.length ? " Curated sources: " + pr.curated.sources.slice(0, 4).map(s => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//, "").slice(0, 48))}</a>`).join(", ") + "." : ""}` : " No curated sources yet."}${pr.domain_scores ? ` Domain scores: ${Object.entries(pr.domain_scores).map(([k, v]) => k + " " + v).join(", ")} (mapped share ${pr.mapped_share}).` : ""}</div>`;
+    html += `<div class="prov">Provenance: h-index, citations, topics, affiliations and the most-cited works come from OpenAlex (${pr.works_fetched ? `author record fetched ${esc(pr.fetched)}; works fetched ${esc(pr.works_fetched)}` : `fetched ${esc(pr.fetched)}`}); the home affiliation is the one with the most recent years in that record and can lag a move.${pr.curated ? ` Descriptions, roles and landmark works are source-linked on the researcher card; open it for field-specific sources and check dates.${pr.curated.sources && pr.curated.sources.length ? " Curated sources: " + pr.curated.sources.slice(0, 4).map(s => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//, "").slice(0, 48))}</a>`).join(", ") + "." : ""}` : " No curated sources yet."}${pr.domain_scores ? ` Domain scores: ${Object.entries(pr.domain_scores).map(([k, v]) => k + " " + v).join(", ")} (mapped share ${pr.mapped_share}).` : ""}</div>`;
   }
   document.getElementById("pbody").innerHTML = html;
 }

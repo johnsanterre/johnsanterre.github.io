@@ -48,6 +48,7 @@ main{display:grid;grid-template-columns:minmax(260px,340px) 1fr;height:calc(100v
 .fig small{display:block;color:var(--dim);font-size:13px;font-variant:small-caps;letter-spacing:.04em;margin-top:4px}
 .spark small{display:block;color:var(--dim);font-size:12.5px;font-style:italic;font-variant:normal;letter-spacing:0}
 .desc{font-size:18px;line-height:1.55;margin:18px 0 6px}
+.profile p{font-size:15px;line-height:1.6;margin:10px 0}
 .src{font-size:12.5px;color:var(--grey);text-decoration-color:var(--form)}
 .gap{color:var(--grey);font-style:italic}
 .quiet{color:var(--dim)}
@@ -218,6 +219,7 @@ function show(id) {
   if (kf) h += `<p class="desc">${esc(kf.text)}${src(kf.sources?.[0])}${chk(kf)}</p>`;
   else if (c.researcher_map) h += `<p class="desc">${esc(c.researcher_map.why)}${src(c.researcher_map.source, "the classic map")}</p>`;
   else h += `<p class="desc gap">No sourced description yet.</p>`;
+  if (c.summary?.paragraphs?.length) h += `<div class="profile">${c.summary.paragraphs.map(p => `<p>${esc(p.text)}${(p.sources || []).slice(0, 3).map(u => src(u)).join("")}</p>`).join("")}</div>`;   // two-paragraph research profile, checked against its pages (2026-11-28)
 
   const facts = [];
   if (W.university) facts.push(["Where", `${esc(W.university)}${W.dept ? ", " + esc(W.dept) : ""}${c.who?.title ? `<br><span class="quiet">${esc(c.who.title)}</span>` : ""}${src(W.sources?.[0])}`]);
