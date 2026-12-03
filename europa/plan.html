@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The plan</title>
+<link rel="stylesheet" href="clean.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+<nav class="site"><a href="index.html">Days</a><a href="brief.html">Europa brief</a><a href="question.html">The question decides the split</a><a href="measuring.html">Measuring a segmentation</a><a href="plan.html" aria-current="page">Plan</a><a href="qa.html">Questions and answers</a><a href="reading.html">Reading</a></nav>
+<div class="top"><h1>The plan</h1><span class="sub">A first draft, in order, to be revised as we go.</span></div>
+
+<p>The plan works toward an unsupervised, de novo study of Europa: one that starts from the images rather than from human labels. Experienced mappers' labels are valuable, but labelling is not where we add the most. The human labels are kept for checking the results only and are never used for training.</p>
+
+<h2>Step 1. A common footing for the images</h2>
+<p>The images range from 6 m to tens of kilometres per pixel, and they were taken under very different lighting. An unsupervised model will notice those differences before it notices any geology. So the first job is to sort the images by resolution and lighting angle into bands, and to work within one band at a time.</p>
+<ul>
+<li><b>The regional band, around 200 m per pixel</b>, covers large areas from the regional mapping orbits. It is coarse enough that whole chaos regions show, but individual blocks do not.</li>
+<li><b>The detail band, 50 m per pixel or finer</b>, has 132 images over small patches. Blocks and knobs are visible in this band.</li>
+</ul>
+
+<h2>Step 2. The size-frequency distribution, de novo</h2>
+<p>We run this so that we have it, even though clustering has not been exciting so far. In the detail band, starting with Conamara at 9 m per pixel, an automatic segmenter outlines every object without being told what a block is. SAM's automatic mask mode is the obvious first choice. We then measure the area and shape of each object and fit the size distribution, comparing a power law with an exponential. After that, and only after, we compare the result with the human-labelled blocks, to see where the two agree and where they differ.</p>
+<p class="note">The question is not only "are the block sizes interesting?" but also "does an unlabelled method recover the same distribution the human labels give?" Either answer is a result. Agreement means the method can be trusted on regions nobody has labelled. Disagreement shows where the human labels and the images part ways.</p>
+
+<h2>Step 3. Novelty first: where is the surface unusual?</h2>
+<p>This is the two-stage de novo design John proposed. Stage one finds the regions that are statistically different from the rest of the surface. Stage two finds the unusual structures inside those regions.</p>
+<h3>Whole surface or chaos regions only?</h3>
+<ul>
+<li><b>Option A: the whole surface.</b> <i>The benefit</i> is that the method never relies on anyone's map, so if it flags the known chaos regions on its own, that is strong evidence it sees real geology, and anything else it flags is a candidate discovery. <i>The trade-off</i> is that it will also flag differences in lighting, resolution and seams between images, which must be controlled for in step 1.</li>
+<li><b>Option B: inside the known chaos regions only.</b> <i>The benefit</i> is a cleaner, smaller problem that goes straight to block structure. <i>The trade-off</i> is that it assumes the existing chaos map, so it is not de novo, and it can never find chaos that the map missed.</li>
+</ul>
+<p>Option A suits the regional band and Option B suits the detail band, so the recommendation is to <b>use both, in sequence</b>. Stage one runs over the whole surface in the regional band, and the existing chaos map is used only to check whether the flagged regions match it. Stage two runs inside whatever stage one flagged, in the detail band where it exists. That keeps the whole study de novo and still gives a clean structural analysis.</p>
+<h3>How stage one could work</h3>
+<ol>
+<li>Cut the regional-band images into tiles.</li>
+<li>Turn each tile into a feature vector, using a self-supervised image model such as DINOv2 or an autoencoder trained on Europa tiles.</li>
+<li>Score each tile by how unlike the rest it is, using distance to its nearest neighbours in feature space or how badly the autoencoder rebuilds it.</li>
+<li>Map the scores back onto the surface and compare them with the chaos units in the USGS geologic map (SIM 3513).</li>
+</ol>
+<h3>The generative route</h3>
+<p>A generative model trained on ordinary terrain treats chaos as something it cannot produce well, and that is a novelty score with a physical meaning. The same model, trained on pairs of high- and low-resolution images where both exist, could predict what the low-resolution areas would look like in detail. That prediction can be tested only where Galileo took both kinds of image: degrade the detailed image, let the model rebuild it, and compare the result with the real one. Everywhere else the output is a prediction, not an observation. This could make a techniques paper, because generative models are rarely used in planetary mapping.</p>
+
+<h2>Step 4. The supervised baseline Julia already has</h2>
+<p>Julia's YOLO26 model is the supervised reference point. We score it with the measures on the <a href="measuring.html">measuring page</a> and under both splits on the <a href="question.html">split page</a>. A learning curve made from training subsets of 10%, 20%, 40% and 80% shows what more labels would buy.</p>
+
+<h2>Step 5. The lineae</h2>
+<p>The lineae are a separate thread. LineaMapper (Haslebacher et al., 2024) already segments four kinds of lineae with a supervised model. An unsupervised or generative look at lineae, or a study of how lineae and chaos meet, would not repeat that work. The <a href="reading.html#lineae">reading list</a> has the details.</p>
+
+<h2>What comes first</h2>
+<p>Steps 1 and 2 need only the data we already have. Step 4 needs Julia's labels and her current YOLO26 setup.</p>
+
+</main>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/europa/plan.html"}' async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
