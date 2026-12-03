@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The experiment framework | Europa notes</title>
+<link rel="stylesheet" href="../clean.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main>
+<nav class="site"><a href="../index.html">Days</a><a href="../lessons/index.html">Lessons</a><a href="../analysis/index.html" aria-current="page">Europa analysis</a><a href="../qa.html">Questions</a></nav>
+<div class="top"><h1>The experiment framework</h1><span class="sub">How every experiment is set up, run and recorded, in every track.</span></div>
+
+<p>The framework exists so that several tracks can run at once without stepping on each other. Every experiment reads the same catalog, uses the same splits and the same scoring code, and records its result in the same form. Any result can then be traced to the data and code that produced it, and any two results can be compared.</p>
+
+<h2>One experiment, one card</h2>
+<p>Every experiment starts as a short card, written before it runs. The card has six lines:</p>
+<ol>
+<li><b>Question.</b> One sentence naming who would use the answer and for what. This sentence decides the split, as lesson 3 explains.</li>
+<li><b>Data.</b> Which band, which regions and which tiles, given by name in the catalog.</li>
+<li><b>Split.</b> By patch, by region, or none for unsupervised runs. The cross-validation folds are cut the same way.</li>
+<li><b>Method.</b> The model and its settings.</li>
+<li><b>Measure.</b> Which scores, from the shared scoring code.</li>
+<li><b>What would count as a result</b>, written in advance, including what a "negative" result would tell us.</li>
+</ol>
+<p>Once the run finishes, the card gains its result, the code version, the random seed and the run time. Cards are numbered in the order they are written, for example E001, and are never deleted. A failed or abandoned experiment keeps its card with the reason.</p>
+
+<h2>The shared parts</h2>
+<div class="tblwrap"><table class="data"><thead><tr><th>Part</th><th>What it does</th><th>Track</th></tr></thead><tbody>
+<tr><td>Catalog</td><td>One table with a row per image: orbit, date, resolution, lighting angle, footprint, and band.</td><td>A</td></tr>
+<tr><td>Tiler</td><td>Cuts the images in a band into tiles of a fixed size and records where each tile sits on the surface.</td><td>A</td></tr>
+<tr><td>Regions</td><td>Names the chaos regions and the patches inside them, so that splits can be made by region or by patch.</td><td>A</td></tr>
+<tr><td>Labels</td><td>Julia's plate and knob outlines, converted to one format and linked to the catalog.</td><td>A</td></tr>
+<tr><td>Splits</td><td>Makes split A (patches across all regions), split B (leave one region out) and matching cross-validation folds.</td><td>E</td></tr>
+<tr><td>Scoring</td><td>Computes IoU, panoptic quality with its recognition and segmentation parts, recall by size, and learning curves.</td><td>E</td></tr>
+<tr><td>Ledger</td><td>One file listing every experiment card with its status and result, from which the analysis pages are built.</td><td>All</td></tr>
+</tbody></table></div>
+
+<h2>Where things run</h2>
+<ul>
+<li><b>The catalog, tiling and scoring</b> run on John's Mac, where the data already sits.</li>
+<li><b>SAM, the feature models and the generative models</b> need a GPU. They run on John's lab desktop, which has an NVIDIA TITAN V, or on a cloud GPU.</li>
+<li><b>The lesson notebooks</b> run in Google Colab on small prepared slices of data, so that Julia needs nothing installed.</li>
+</ul>
+
+<h2>How results reach these pages</h2>
+<p>When an experiment finishes, its card is added to the ledger and the day's page records it in a sentence with a link. The track's entry on the <a href="index.html">analysis page</a> is updated with the latest result. If the result raises a question, the question goes on the <a href="../qa.html">questions page</a>.</p>
+
+</main>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/europa/analysis/framework.html"}' async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
