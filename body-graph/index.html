@@ -37,6 +37,11 @@
   input[type=number], input[type=date] { background: #1d242c; color: #e6e9ee; border: 1px solid #333c46; border-radius: 5px; padding: 3px 5px; font: inherit; }
   details.test { border: 1px solid #262d35; border-radius: 6px; margin: 6px 0; padding: 4px 8px; } details.test summary { cursor: pointer; font-weight: 600; }
   table.entry { border-collapse: collapse; width: 100%; font-size: 12px; } table.entry th { font-weight: normal; color: #93a0ad; text-align: left; padding: 2px; } table.entry td { padding: 2px; } table.entry input { width: 100%; box-sizing: border-box; min-width: 0; }
+  .side { border-top: 1px solid #262d35; padding: 4px 0 6px; } .sidename { font-weight: 600; margin: 4px 0; }
+  .q { margin: 6px 0; } .qlabel { font-size: 12.5px; color: #c9d1da; margin-bottom: 3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; } .chips button { margin: 0; font-size: 12px; padding: 3px 8px; border-radius: 12px; }
+  .chips button.on { background: #2d6cdf; border-color: #2d6cdf; color: #fff; } button.tag { margin: 0; font-size: 12px; padding: 2px 6px; }
+  .note { font-size: 12.5px; color: #ffcc80; } input.angle { width: 80px; }
   table.prog { border-collapse: collapse; width: 100%; font-size: 12.5px; } table.prog td, table.prog th { padding: 3px 4px; border-bottom: 1px solid #262d35; text-align: left; } .up { color: #83c167; } .down { color: #ff8a80; }
   .finding { border-left: 3px solid #ff9f43; padding: 2px 0 2px 10px; margin: 10px 0; } .finding p { margin: 4px 0; font-size: 13px; } .todo { color: #cfe3ff; }
   #phone { position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; z-index: 10; } #phone[hidden] { display: none; }
@@ -406,49 +411,106 @@ const PRESETS = {
 // Each test reads an angle from the phone where it can, because a distance such as fingertips to the
 // floor depends on arm, torso and leg lengths. Conditions: cold, after two warm-up repetitions,
 // after contract-relax, after massage of a sore spot.
-const TESTS = [
-  { id: 'toetouch', name: 'Standing toe touch', unit: 'cm', sides: false, nodes: ['hamstrings', 'surae', 'erector', 'sciatic', 'tlf', 'sacrotub', 'plantar'],
-    measure: 'Knees straight, reach down. Enter how far your fingertips go past the floor level in cm, negative if they stop above it (stand on a step to measure past the floor).',
-    reveals: 'A whole-chain score. Cold against warm shows how much of the limit is neural, because muscle length does not change in two repetitions.' },
-  { id: 'slr', name: 'Passive straight leg raise', unit: 'deg', sides: true, nodes: ['hamstrings', 'sciatic', 'gmax'],
-    measure: 'Lying on your back, a strap or a partner lifts the straight leg. Leg angle from the floor, with the phone on the shin: where you first feel the stretch, and the most you tolerate.',
-    reveals: 'Hamstring length plus tolerance. The gap between first feeling and maximum is the tolerance window.' },
-  { id: 'slrdf', name: 'Straight leg raise with the ankle pulled up', unit: 'deg', sides: true, nodes: ['sciatic', 'tibialn', 'hamstrings'],
-    measure: 'The same passive leg raise with the toes pulled toward the shin the whole time.',
-    reveals: 'If pulling the ankle up lowers the angle, the nerve is the limit, because the ankle does not stretch the hamstrings.' },
-  { id: 'aslr', name: 'Active straight leg raise', unit: 'deg', sides: true, nodes: ['hipflex', 'rectfem', 'hamstrings', 'rectabd'],
-    measure: 'Lying on your back, lift the straight leg yourself as high as you can hold it for two seconds.',
-    reveals: 'Passive minus active is the strength gap: range you own against range you can only be put into.' },
-  { id: 'lunge', name: 'Kneeling lunge hip extension', unit: 'deg', sides: true, nodes: ['hipflex', 'rectfem', 'tfl', 'femoral', 'lumbar'],
-    measure: 'Half kneeling, pelvis tucked, shift forward. Angle of the back thigh behind vertical, with the phone on the back thigh.',
-    reveals: 'Hip flexor length, the back leg of a front split.' },
-  { id: 'straddle', name: 'Lying wall straddle', unit: 'deg', sides: false, nodes: ['adductors', 'obturator', 'gracilis'],
-    measure: 'Lying with your legs up a wall, let them open. Angle between the legs (each leg\'s angle from vertical, added).',
-    reveals: 'Adductor range, the limit of a side split.' },
-  { id: 'kneewall', name: 'Knee to wall', unit: 'cm', sides: true, nodes: ['surae', 'tibpost', 'tibialn'],
-    measure: 'Facing a wall, heel down, knee touching the wall. The furthest toe-to-wall distance in cm.',
-    reveals: 'Calf and ankle range.' },
-  { id: 'overhead', name: 'Lying overhead reach', unit: 'deg', sides: true, nodes: ['lat', 'tmaj', 'pecmin', 'thoracod'],
-    measure: 'On your back, knees bent, lower back flat. Raise the straight arm overhead. Upper arm angle from the ceiling, with the phone on the arm.',
-    reveals: 'Latissimus and shoulder range.' },
-  { id: 'trot', name: 'Seated trunk rotation', unit: 'deg', sides: true, nodes: ['extobl', 'intobl', 'multifidus', 'tlf'],
-    measure: 'Seated, a stick across the shoulders, hips still. Rotation angle toward that side, with the phone held on the sternum.',
-    reveals: 'Trunk rotation and the spiral line.' },
-  { id: 'hiprot', name: 'Seated hip rotation (inward plus outward)', unit: 'deg', sides: true, nodes: ['piri', 'gmed', 'gmin', 'gmax', 'adductors'],
-    measure: 'Seated, knee bent at 90 degrees. Shin angle from vertical turning inward, plus the angle turning outward.',
-    reveals: 'Hip rotators, often the most asymmetric left to right.' },
+// Calibration tests a person can do alone with no tools. Range is recorded as a step against their own
+// body (a landmark), so it scales to their proportions; steps run from least to most range. After the
+// first try the person says what stopped them and where they felt it, and the page asks only the
+// follow-ups that answer can use. The steps and areas are Claude's construction from standard
+// screening tests (straight leg raise, slump, knee to wall, Thomas-style lunge) and are not yet checked
+// against a reference text.
+// Areas a person can say they felt a stretch in. "nerve" marks areas where a nerve check is worth asking.
+const AREAS = {
+  thighback: ['Back of the thigh', ['hamstrings']],
+  knee: ['Behind the knee', ['tibialn', 'gastroc', 'bfem', 'semiten'], 'nerve'],
+  calf: ['Calf', ['surae'], 'nerve'],
+  heel: ['Back of the heel', ['soleus']],
+  sole: ['Sole of the foot', ['plantar'], 'nerve'],
+  ankle: ['Front of the ankle', ['tibant']],
+  lowback: ['Low back', ['erector', 'tlf', 'ql']],
+  midback: ['Mid back', ['erector', 'multifidus', 'rhomb']],
+  buttock: ['Buttock', ['gmax']],
+  deepbutt: ['Deep in the buttock', ['piri', 'gmin', 'sciatic'], 'nerve'],
+  outerhip: ['Outer hip', ['gmed', 'tfl', 'itb']],
+  hipfront: ['Front of the hip', ['hipflex']],
+  thighfront: ['Front of the thigh', ['quadriceps']],
+  inner: ['Inner thigh', ['adductors', 'gracilis']],
+  groin: ['Groin', ['adductors', 'pect']],
+  armpit: ['Armpit and side of the back', ['lat', 'tmaj']],
+  chest: ['Front of the shoulder and chest', ['pecmaj', 'pecmin']],
+  shouldertop: ['Top of the shoulder', ['supra', 'delt']],
+  trunkside: ['Side of the trunk', ['extobl', 'intobl']],
+};
+// What stopped the person, and what each answer points to.
+const STOPS = [
+  ['stretch', 'A stretch', 'the muscle'],
+  ['pinch', 'A pinch', 'the joint'],
+  ['tingle', 'Tingling, burning or an electric feeling', 'a nerve'],
+  ['ache', 'A sore spot or ache', 'sore tissue'],
+  ['shake', 'Shaking, or I could not hold it', 'strength'],
+  ['fear', 'It felt unsafe to go further', 'protective guarding'],
+  ['end', 'Nothing; I reached the last step', ''],
 ];
-// Conditions each test can be measured in. "Warm" means after two easy repetitions.
-const CONDITIONS = [['cold', 'Cold'], ['warm', 'Warm (after 2 reps)'], ['cr', 'After contract-relax'], ['massage', 'After massaging a sore spot']];
+const TESTS = [
+  { id: 'toetouch', name: 'Standing toe touch', sides: false, nodes: ['hamstrings', 'surae', 'erector', 'sciatic', 'tlf', 'sacrotub', 'plantar'],
+    measure: 'Stand with your feet together and knees straight. Let your head and arms hang and reach down slowly.',
+    steps: ['Above the knees', 'Knees', 'Upper shin', 'Mid shin', 'Ankles', 'Toes', 'Floor with the fingertips', 'Knuckles flat on the floor', 'Palms flat on the floor'],
+    areas: ['thighback', 'knee', 'calf', 'lowback', 'buttock', 'sole'],
+    nerve: { how: 'Stay at your limit and drop your chin to your chest.', kind: 'tension' },
+    reveals: 'A whole-chain test. Getting further after two easy repeats shows tolerance, because muscle does not lengthen that fast.' },
+  { id: 'slr', name: 'Strap leg raise', sides: true, nodes: ['hamstrings', 'sciatic', 'gmax'],
+    measure: 'Lie on your back with the other leg flat. Loop a strap or towel around the foot and pull the straight leg up, keeping the knee straight.',
+    steps: ['Well under halfway (under 45°)', 'About halfway (45°)', 'Two thirds of the way (60°)', 'Nearly straight up (75°)', 'Straight up (90°)', 'Past straight up'],
+    areas: ['thighback', 'knee', 'calf', 'buttock', 'deepbutt', 'lowback'],
+    nerve: { how: 'At your limit, pull your toes toward your shin.', kind: 'tension' },
+    active: 'Let go of the strap and hold the leg up yourself for two seconds.', angle: true,
+    reveals: 'Hamstring length and tolerance. Pulling the toes up tests the sciatic nerve, and holding the leg yourself tests strength at the end of the range.' },
+  { id: 'slump', name: 'Seated slump', sides: true, nodes: ['sciatic', 'tibialn', 'hamstrings', 'erector'],
+    measure: 'Sit on the edge of a table or high bed with your hands behind your back. Slump your whole spine and drop your chin. Pull your toes up and straighten one knee as far as you can.',
+    steps: ['Knee stays well bent', 'Halfway straight', 'Nearly straight', 'Fully straight'],
+    areas: ['thighback', 'knee', 'calf', 'sole', 'lowback'],
+    nerve: { how: 'Keep the leg where it is and lift your chin to look straight ahead.', kind: 'release', always: true },
+    reveals: 'A nerve test. Lifting the chin takes tension off the nerve without changing the leg, so if the feeling eases, the nerve is part of the limit.' },
+  { id: 'lunge', name: 'Kneeling lunge', sides: true, nodes: ['hipflex', 'rectfem', 'tfl', 'femoral', 'lumbar'],
+    measure: 'Kneel on the leg being tested with the other foot forward. Tuck your pelvis under, tail down, and keep it tucked as you shift forward.',
+    steps: ['Front knee behind the ankle', 'Front knee over the ankle', 'Front knee over the toes', 'Front knee past the toes'],
+    areas: ['hipfront', 'thighfront', 'groin', 'lowback'],
+    reveals: 'Hip flexor length, the back leg of a front split.' },
+  { id: 'straddle', name: 'Wall straddle', sides: false, nodes: ['adductors', 'obturator', 'gracilis'],
+    measure: 'Lie on your back with your bottom against a wall and your legs straight up it. Let the legs open sideways.',
+    steps: ['Feet about shoulder width apart', 'Feet wider than the shoulders', 'Legs at a right angle', 'Legs wider than a right angle', 'Legs nearly flat'],
+    areas: ['inner', 'groin', 'knee', 'deepbutt'],
+    reveals: 'Adductor range, the limit of a side split.' },
+  { id: 'kneewall', name: 'Knee to wall', sides: true, nodes: ['surae', 'tibpost', 'tibialn'],
+    measure: 'Face a wall with the foot pointing at it and the heel down. Move the foot back until the knee can only just touch the wall with the heel still down. Measure the gap from big toe to wall with your fingers held flat.',
+    steps: ['The knee cannot touch even with the toes at the wall', 'Two fingers', 'One hand (four fingers)', 'One hand and two fingers', 'Two hands'],
+    areas: ['calf', 'heel', 'ankle'],
+    reveals: 'Calf and ankle range.' },
+  { id: 'overhead', name: 'Lying overhead reach', sides: true, nodes: ['lat', 'tmaj', 'pecmin', 'thoracod'],
+    measure: 'Lie on your back with knees bent and the lower back pressed flat. Raise one straight arm overhead without letting the back lift.',
+    steps: ['Pointing at the ceiling or less', 'Halfway to the floor', 'Two thirds of the way', 'Hand just above the floor', 'Arm on the floor'],
+    areas: ['armpit', 'chest', 'shouldertop', 'lowback'], angle: true,
+    reveals: 'Latissimus and shoulder range.' },
+  { id: 'trot', name: 'Seated trunk turn', sides: true, nodes: ['extobl', 'intobl', 'multifidus', 'tlf'],
+    measure: 'Sit on a chair with feet flat, knees together and arms crossed on your chest. Turn your shoulders to the side without moving the knees.',
+    steps: ['A little', 'An eighth of a turn', 'A quarter turn (shoulders line up front to back)', 'More than a quarter turn'],
+    areas: ['trunkside', 'midback', 'lowback'],
+    reveals: 'Trunk rotation and the spiral line.' },
+  { id: 'hipin', name: 'Seated hip turn', sides: true, nodes: ['piri', 'gmax', 'gmed', 'gmin'],
+    measure: 'Sit tall on a high chair with the knees bent at a right angle. Keep the thigh still and swing the foot outward, which turns the hip inward.',
+    steps: ['Less than a hand width', 'One hand width', 'Two hand widths', 'More than two hand widths'],
+    areas: ['outerhip', 'deepbutt', 'groin'],
+    reveals: 'Inward hip rotation, which the deep rotators limit and which is often different left and right.' },
+  { id: 'fig4', name: 'Figure-four sit', sides: true, nodes: ['gmax', 'piri', 'gmed', 'tlf'],
+    measure: 'Sit tall on a chair, put the ankle on the other knee and let the raised knee drop.',
+    steps: ['Knee points up, well above the ankle', 'Knee halfway down', 'Shin nearly level', 'Shin level'],
+    areas: ['buttock', 'deepbutt', 'outerhip', 'groin', 'inner'],
+    reveals: 'Outward hip rotation, the glutes and piriformis.' },
+];
 // Depth layers for peeling: 1 is on the surface, 3 is deepest. Unlisted muscles are layer 2.
 const LAYERS = {
   1: ['trap', 'lat', 'delt', 'pecmaj', 'scm', 'extobl', 'rectabd', 'gmax', 'tfl', 'sart', 'rectfem', 'vlat', 'vmed', 'gracilis', 'bfem', 'semiten', 'gastroc', 'tibant', 'fiblong', 'biceps', 'triceps', 'brachiorad', 'flexors', 'extensors', 'addlong'],
   3: ['subocc', 'subscap', 'transabd', 'diaph', 'pelvfloor', 'multifidus', 'ql', 'psoas', 'iliacus', 'gmin', 'piri', 'addmag', 'tibpost'],
 };
-// Body measurements taken once, so tests that depend on proportions can be normalised.
-const MEASUREMENTS = ['Height', 'Sitting height (torso and head)', 'Leg length (hip joint to floor)', 'Thigh length', 'Shin length', 'Arm span', 'Arm length', 'Foot length'];
-
-window.BODY = { LM, REGIONS, MUSCLES, FASCIA, NERVES, GROUPS, INNERVATION, INNERVATION_NOTES, LINES, EDGES, NERVE_LINKS, PRESETS, TESTS, MEASUREMENTS, CONDITIONS, LAYERS };
+window.BODY = { LM, REGIONS, MUSCLES, FASCIA, NERVES, GROUPS, INNERVATION, INNERVATION_NOTES, LINES, EDGES, NERVE_LINKS, PRESETS, TESTS, AREAS, STOPS, LAYERS };
 </script>
 <script type="module">/**
  * @license
@@ -53958,7 +54020,8 @@ function hit(e) {
   ray.setFromCamera(mouse, camera);
   return ray.intersectObjects(pickables.filter(m => m.visible && m.material.opacity > 0.5), false)[0];
 }
-function pick(e) { const h = hit(e); h ? select(h.object.userData.key) : clearSel(); }
+// While the measurements tab waits for "tap it on the body", a tap answers that question instead of selecting.
+function pick(e) { const h = hit(e); const G = window.BODYGRAPH; if (h && G.onPick) { G.onPick(nodes.get(h.object.userData.key)); return; } h ? select(h.object.userData.key) : clearSel(); }
 function hover(e) {
   const h = hit(e);
   if (!h) { tip.hidden = true; cv.style.cursor = 'grab'; return; }
@@ -53978,28 +54041,30 @@ renderer.setAnimationLoop(() => { stepCamera(); renderer.render(scene, camera); 
 // For the scripted check.
 window.BODYGRAPH = { nodes, edges, select, highlightIds, highlightKeys, keysFor, clearSel, apply, state, B, orbit, goal, focusOn, placeCamera, FIT };
 
-// "My measurements": data entry, storage in this browser only, phone angle reading, and the rules that
-// turn the numbers into what to work on. Runs in the same block as app.js, after it.
+// "My measurements": the calibration tests, storage in this browser only, and the rules that turn the
+// answers into what to work on. Runs in the same block as app.js, after it.
+//
+// Nothing here is a continuous measurement. Each test records a step against the person's own body,
+// what stopped them, where they felt it, and the answers to the follow-ups that the first answer makes
+// useful. Every finding is a comparison (cold against warm, left against right, chin down against chin
+// up, held by a strap against held by the person), which a person can judge alone without tools.
 {
-const G = window.BODYGRAPH, T = B.TESTS, COND = B.CONDITIONS;
-const KEY = 'bodygraph.measurements.v1';
+const G = window.BODYGRAPH, T = B.TESTS, AREAS = B.AREAS;
+const STOP = Object.fromEntries(B.STOPS.map(([id, label, points]) => [id, { label, points }]));
+const KEY = 'bodygraph.measurements.v2', OLD_KEY = 'bodygraph.measurements.v1';
 const today = () => new Date().toISOString().slice(0, 10);
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { db = null; }
-if (!db || db.v !== 1) db = { v: 1, body: {}, sessions: {} };
+if (!db || db.v !== 2) db = { v: 2, sessions: {} };
+// Entries from the earlier numeric form stay where they were and travel with an export.
+try { const old = JSON.parse(localStorage.getItem(OLD_KEY)); if (old && !db.legacy) db.legacy = old; } catch (e) {}
 let day = today();
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
-const sess = () => (db.sessions[day] ||= {});
-const unitLabel = u => u === 'deg' ? 'degrees' : 'cm';
-const fmtU = (v, u) => (Math.round(v * 10) / 10) + (u === 'deg' ? '°' : ' cm');
-
-// Read one value: test, side ('L', 'R' or 'M'), condition, field ('max' or 'first').
-function val(test, side, cond, field = 'max') {
-  const v = sess()[test]?.[side]?.[cond]?.[field];
-  return v === '' || v == null || isNaN(+v) ? null : +v;
-}
-// The best value for comparing sides or tests: warm if entered, otherwise cold.
-const best = (test, side) => val(test, side, 'warm') ?? val(test, side, 'cold');
+const entry = (test, side, d = day) => db.sessions[d]?.[test]?.[side];
+const ensure = (test, side) => (((db.sessions[day] ||= {})[test] ||= {})[side] ||= {});
+const SIDES = t => t.sides ? [['L', 'Left side'], ['R', 'Right side']] : [['M', '']];
+const SIDE_WORD = { L: 'left', R: 'right', M: '' };
+const GAIN = [[0, 'Same'], [1, 'One step further'], [2, 'Two or more steps']];
 
 // ---------- tabs ----------
 for (const b of document.querySelectorAll('.tab')) b.onclick = () => {
@@ -54007,7 +54072,7 @@ for (const b of document.querySelectorAll('.tab')) b.onclick = () => {
   for (const id of ['tab-explore', 'tab-measure']) document.getElementById(id).hidden = id !== b.dataset.tab;
 };
 
-// ---------- form ----------
+// ---------- small builders ----------
 const root = document.getElementById('tab-measure');
 function h(tag, attrs = {}, ...kids) {
   const x = document.createElement(tag);
@@ -54015,78 +54080,107 @@ function h(tag, attrs = {}, ...kids) {
   for (const c of kids) if (c != null) x.append(c);
   return x;
 }
-let lastInput = null;
-function numInput(get, set) {
-  const i = h('input', { type: 'number', step: 'any', inputmode: 'decimal' });
-  i.value = get() ?? '';
-  i.onfocus = () => { lastInput = i; };
-  i.oninput = () => { set(i.value === '' ? null : +i.value); save(); analyse(); };
-  i._set = v => { i.value = v; i.oninput(); };
-  return i;
+// One question answered by tapping a chip. Tapping the chosen chip again clears the answer.
+function chips(label, options, get, set, multi = false) {
+  const box = h('div', { class: 'chips' });
+  for (const [value, text] of options) {
+    const cur = get(), on = multi ? (cur || []).includes(value) : cur === value;
+    box.append(h('button', { class: on ? 'on' : '', text, onclick: () => {
+      if (multi) { const s = new Set(get() || []); s.has(value) ? s.delete(value) : s.add(value); set([...s]); }
+      else set(get() === value ? undefined : value);
+    } }));
+  }
+  return h('div', { class: 'q' }, h('div', { class: 'qlabel', text: label }), box);
 }
+
+// ---------- which follow-ups a first answer makes useful ----------
+function nerveAsked(t, e) {
+  if (!t.nerve || e.reach == null || !e.stop || e.stop === 'pinch' || e.stop === 'end') return false;
+  return t.nerve.always || e.stop === 'tingle' || (e.where || []).some(a => AREAS[a][2] === 'nerve');
+}
+const nervePositive = (t, e) => !!t.nerve && (t.nerve.kind === 'release' ? e.nerve === 'eases' : e.nerve === 'stronger' || e.nerve === 'moves');
+const warmAsked = e => ['stretch', 'ache', 'fear', 'shake'].includes(e.stop);
+const crAsked = e => (e.stop === 'stretch' || e.stop === 'fear') && e.warm != null;
+const massageAsked = e => e.stop === 'ache';
+
+// ---------- one side of one test ----------
+let picking = null;
+function sideBlock(t, s, sn) {
+  const box = h('div', { class: 'side' });
+  const draw = () => {
+    const e = entry(t.id, s) || {};
+    const set = (k, v) => { const x = ensure(t.id, s); v === undefined ? delete x[k] : (x[k] = v); save(); draw(); analyse(); summary(t); };
+    box.replaceChildren();
+    if (sn) box.append(h('div', { class: 'sidename', text: sn }));
+    box.append(chips('Cold, first try: how far did you get?', t.steps.map((x, i) => [i, x]), () => e.reach, v => set('reach', v)));
+    if (e.reach == null) return;
+    box.append(chips('What stopped you?', B.STOPS.map(([id, label]) => [id, label]), () => e.stop, v => set('stop', v)));
+    if (!e.stop || e.stop === 'end') return;
+    const where = chips('Where did you feel it? Pick all that apply.', t.areas.map(a => [a, AREAS[a][0]]), () => e.where, v => set('where', v.length ? v : undefined), true);
+    const pickBtn = h('button', { text: picking === box ? 'Now tap the spot on the body' : 'Somewhere else: tap it on the body', onclick: () => {
+      picking = box; draw();
+      G.onPick = n => { G.onPick = null; picking = null; const x = ensure(t.id, s); x.picked = [...new Set([...(x.picked || []), n.key])]; save(); draw(); analyse(); };
+    } });
+    where.append(h('div', { class: 'row' }, pickBtn, ...(e.picked || []).map(k => h('button', { class: 'tag', text: G.nodes.get(k)?.name + ' (remove)', onclick: () => { const rest = e.picked.filter(x => x !== k); set('picked', rest.length ? rest : undefined); } }))));
+    box.append(where);
+    if (e.stop === 'pinch') { box.append(h('p', { class: 'note', text: 'A pinch comes from the joint, not the muscle, so stretching harder will not help. The other questions do not apply here; the advice is below.' })); return; }
+    if (nerveAsked(t, e)) box.append(chips(t.nerve.how + ' What happens to the feeling?',
+      t.nerve.kind === 'release' ? [['eases', 'It eases, or the knee goes further'], ['same', 'No change']] : [['stronger', 'It gets stronger'], ['moves', 'It moves somewhere else'], ['same', 'No change']],
+      () => e.nerve, v => set('nerve', v)));
+    if (t.active && e.stop !== 'tingle') box.append(chips(t.active + ' Where does it stay?', [[0, 'Same as with the strap'], [1, 'One step lower'], [2, 'Two or more steps lower']], () => e.active, v => set('active', v)));
+    if (warmAsked(e)) box.append(chips('Do it twice more, easily, then try again. How much further did you get?', GAIN, () => e.warm, v => set('warm', v)));
+    if (crAsked(e)) box.append(chips('At your limit, press against the stretch for 5 seconds at about a third of your effort, relax, then go further. How much further?', GAIN, () => e.cr, v => set('cr', v)));
+    if (massageAsked(e)) box.append(chips('Massage the sore spot for a minute, then try again. How much further?', GAIN, () => e.massage, v => set('massage', v)));
+    if (t.angle) {
+      const a = h('input', { type: 'number', step: 'any', inputmode: 'decimal', placeholder: 'degrees', class: 'angle' });
+      a.value = e.angle ?? '';
+      a.onchange = () => set('angle', a.value === '' ? undefined : +a.value);
+      box.append(h('div', { class: 'row small' }, h('span', { text: 'Optional exact angle:' }), a, h('button', { text: 'Measure with phone', onclick: () => phone(t, v => set('angle', v)) })));
+    }
+  };
+  draw();
+  return box;
+}
+const summaries = {};
+function summary(t) {
+  const parts = SIDES(t).map(([s, sn]) => { const e = entry(t.id, s); return e?.reach != null ? (sn ? sn.split(' ')[0] + ': ' : '') + t.steps[e.reach] : null; }).filter(Boolean);
+  summaries[t.id].textContent = parts.length ? parts.join('; ') : 'Not done yet';
+}
+
 function render() {
   root.replaceChildren();
-  root.append(h('p', { text: 'Start with a calibration: one session of all ten tests, cold and then warm, both sides. That first session becomes your baseline. The rules below read it as a model of where your limits come from, and every later session is compared against it.' }));
-  root.append(h('p', { class: 'small', text: 'Your entries stay in this browser on this device. Nothing is sent anywhere. Use Export to keep a copy or move it to another device.' }));
-  const io = h('div', { class: 'row' },
+  root.append(h('p', { text: 'Start with a calibration: do each test once, cold, on both sides. Tap how far you got, what stopped you and where you felt it. The page then asks only the follow-up questions your answer can use. The first session becomes your baseline, and later sessions are compared against it.' }));
+  root.append(h('p', { class: 'small', text: 'Every answer is a step against your own body, so your proportions are built in and you need no tape measure. Your answers stay in this browser on this device. Nothing is sent anywhere. Use Export to keep a copy or move it to another device.' }));
+  root.append(h('div', { class: 'row' },
     h('button', { text: 'Export', onclick: () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' })), download: 'body-graph-measurements.json' }); a.click(); } }),
-    h('button', { text: 'Import', onclick: () => { const f = h('input', { type: 'file', accept: '.json,application/json' }); f.onchange = async () => { try { const d = JSON.parse(await f.files[0].text()); if (d.v !== 1) throw 0; db = d; save(); render(); } catch (e) { alert('That file is not a Body Graph export.'); } }; f.click(); } }));
-  root.append(io);
-
-  root.append(h('h2', { text: 'Your body (cm)' }));
-  const grid = h('div', { class: 'grid' });
-  for (const m of B.MEASUREMENTS) grid.append(h('label', {}, h('span', { text: m }), numInput(() => db.body[m], v => { db.body[m] = v; })));
-  root.append(grid);
-
-  root.append(h('h2', { text: 'Stretch tests' }));
+    h('button', { text: 'Import', onclick: () => { const f = h('input', { type: 'file', accept: '.json,application/json' }); f.onchange = async () => { try { const d = JSON.parse(await f.files[0].text()); if (d.v !== 2) throw 0; db = d; save(); render(); } catch (e) { alert('That file is not a Body Graph export from this version.'); } }; f.click(); } })));
   const dates = Object.keys(db.sessions).sort();
   const dayIn = h('input', { type: 'date', value: day });
   dayIn.onchange = () => { day = dayIn.value || today(); render(); };
   root.append(h('div', { class: 'row' }, h('span', { text: 'Session date ' }), dayIn,
-    dates.length ? h('span', { class: 'small', text: '  ' + dates.length + ' session' + (dates.length > 1 ? 's' : '') + ' saved' }) : null));
-  root.append(h('p', { class: 'small', text: 'Enter the most you tolerate in each condition, and where you first feel the stretch if you can tell. More range is always a bigger number. On a phone, tap a box and then Measure with phone.' }));
-
+    dates.length ? h('span', { class: 'small', text: dates.length + ' session' + (dates.length > 1 ? 's' : '') + ' saved' }) : null));
   for (const t of T) {
-    const sides = t.sides ? [['L', 'Left'], ['R', 'Right']] : [['M', '']];
-    const tbl = h('table', { class: 'entry' });
-    const head = h('tr', {}, h('th', { text: '' }));
-    for (const [, sn] of sides) { head.append(h('th', { text: (sn ? sn + ' ' : '') + 'first feel' }), h('th', { text: (sn ? sn + ' ' : '') + 'most' })); }
-    tbl.append(head);
-    for (const [c, cn] of COND) {
-      const tr = h('tr', {}, h('td', { text: cn }));
-      for (const [s] of sides) for (const f of ['first', 'max']) {
-        tr.append(h('td', {}, numInput(() => val(t.id, s, c, f), v => { ((sess()[t.id] ||= {})[s] ||= {})[c] ||= {}; sess()[t.id][s][c][f] = v; })));
-      }
-      tbl.append(tr);
-    }
-    const hist = dates.filter(d => d !== day).slice(-4).map(d => {
-      const e = db.sessions[d][t.id]; if (!e) return null;
-      const parts = sides.map(([s, sn]) => { const v = e[s]?.warm?.max ?? e[s]?.cold?.max; return v != null && v !== '' ? (sn ? sn[0] + ' ' : '') + fmtU(+v, t.unit) : null; }).filter(Boolean);
-      return parts.length ? d + ': ' + parts.join(', ') : null;
-    }).filter(Boolean);
-    const det = h('details', { class: 'test' },
-      h('summary', { text: t.name + ' (' + unitLabel(t.unit) + ')' }),
+    summaries[t.id] = h('span', { class: 'small' });
+    const det = h('details', { class: 'test', 'data-test': t.id },
+      h('summary', {}, h('span', { text: t.name + '  ' }), summaries[t.id]),
       h('p', { class: 'small', text: t.measure }),
-      h('div', { class: 'row' },
-        h('a', { href: '#', text: 'Show on the body', onclick: ev => { ev.preventDefault(); G.highlightIds(t.nodes, t.name, ['Measure: ' + t.measure, 'What it shows: ' + t.reveals]); } }),
-        t.unit === 'deg' ? h('button', { text: 'Measure with phone', onclick: () => phone(t) }) : null),
-      tbl,
-      hist.length ? h('p', { class: 'small', text: 'Earlier (warm, or cold if no warm): ' + hist.join('; ') }) : null);
-    root.append(det);
+      h('div', { class: 'row' }, h('a', { href: '#', text: 'Show on the body', onclick: ev => { ev.preventDefault(); G.highlightIds(t.nodes, t.name, ['How: ' + t.measure, 'What it shows: ' + t.reveals]); } })),
+      ...SIDES(t).map(([s, sn]) => sideBlock(t, s, sn)));
+    root.append(det); summary(t);
   }
   root.append(h('h2', { text: 'Since your calibration' }));
   root.append(h('div', { id: 'progress' }));
   root.append(h('h2', { text: 'What to work on' }));
   root.append(h('div', { id: 'findings' }));
-  root.append(h('p', { class: 'small', text: 'These are rules of thumb from the four-limits idea (muscle length, nervous system tolerance, strength, sore tissue), not medical advice. Pain, tingling or numbness is a reason to stop.' }));
+  root.append(h('p', { class: 'small', text: 'These are rules of thumb from the four-limits idea (muscle length, nervous system tolerance, strength, sore tissue), not medical advice. Pain, tingling or numbness that stays after you stop is a reason to see a professional.' }));
   analyse();
 }
 
-// ---------- phone angle ----------
+// ---------- optional phone angle ----------
 // The angle between the direction of gravity when you press Zero and its direction now, read from
 // the phone's accelerometer. It works in any orientation as long as the phone stays fixed to the limb.
 const ov = document.getElementById('phone');
-let g0 = null, g = null, listening = false;
+let g0 = null, g = null, listening = false, record = null;
 function onMotion(e) {
   const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
   const v = [a.x, a.y, a.z];
@@ -54096,109 +54190,125 @@ function onMotion(e) {
     document.getElementById('phone-angle').textContent = (Math.acos(Math.min(1, Math.max(-1, dot / n))) * 180 / Math.PI).toFixed(1) + '°';
   }
 }
-async function phone(t) {
-  if (!lastInput) { alert('Tap the box you want to fill first, then press Measure with phone.'); return; }
+async function phone(t, onValue) {
   if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
     try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { alert('Motion access was not allowed.'); return; } } catch (e) { alert('Motion access needs to be allowed.'); return; }
   }
   if (!listening) { window.addEventListener('devicemotion', onMotion); listening = true; }
-  g0 = null; g = null;
+  g0 = null; g = null; record = onValue;
   document.getElementById('phone-test').textContent = t.name;
   document.getElementById('phone-angle').textContent = 'Press Zero';
   ov.hidden = false;
   setTimeout(() => { if (!g && !ov.hidden) document.getElementById('phone-angle').textContent = 'No motion sensor found. Open this page on a phone.'; }, 1500);
 }
 document.getElementById('phone-zero').onclick = () => { if (g) { g0 = g.slice(); document.getElementById('phone-angle').textContent = '0.0°'; } };
-document.getElementById('phone-record').onclick = () => { const v = parseFloat(document.getElementById('phone-angle').textContent); if (g0 && !isNaN(v)) lastInput._set(v); ov.hidden = true; };
+document.getElementById('phone-record').onclick = () => { const v = parseFloat(document.getElementById('phone-angle').textContent); if (g0 && !isNaN(v) && record) record(v); ov.hidden = true; };
 document.getElementById('phone-cancel').onclick = () => { ov.hidden = true; };
 
 // ---------- analysis ----------
-const SIDE_WORD = { L: 'left', R: 'right', M: '' };
-const thr = t => t.unit === 'deg' ? 5 : 3;
-function findings() {
-  const out = [];
-  const add = (score, title, text, todo, nodes, side) => out.push({ score, title, text, todo, nodes, side });
-  for (const t of T) for (const s of t.sides ? ['L', 'R'] : ['M']) {
-    const sw = SIDE_WORD[s] ? ' (' + SIDE_WORD[s] + ')' : '';
-    const cold = val(t.id, s, 'cold'), warm = val(t.id, s, 'warm'), cr = val(t.id, s, 'cr'), ms = val(t.id, s, 'massage');
-    if (cold != null && warm != null && warm - cold >= thr(t)) add((warm - cold) / thr(t), t.name + sw + ': most of the cold limit is tolerance',
-      'You went from ' + fmtU(cold, t.unit) + ' cold to ' + fmtU(warm, t.unit) + ' after two easy repetitions. Muscle does not lengthen that fast, so the difference is your nervous system letting go.',
-      'Never judge or push this range cold; do two easy repetitions first. Build tolerance with gentle daily exposure, slow exhales, and holds that feel uncomfortable but not painful.', t.nodes, s);
-    const base = warm ?? cold;
-    if (cr != null && base != null && cr - base >= thr(t)) add((cr - base) / thr(t), t.name + sw + ': contract-relax opens it',
-      'Contract-relax took you from ' + fmtU(base, t.unit) + ' to ' + fmtU(cr, t.unit) + '. A contraction before the stretch reduces the guarding.',
-      'Before stretching this area, press against resistance for 5 seconds at about a third of your effort, relax, then move deeper. Repeat three times.', t.nodes, s);
-    if (ms != null && base != null && ms - base >= thr(t)) add((ms - base) / thr(t), t.name + sw + ': sore tissue is holding range back',
-      'Massaging the sore spot took you from ' + fmtU(base, t.unit) + ' to ' + fmtU(ms, t.unit) + '.',
-      'A minute of massage or rolling on that area before training is worth it here. If the soreness keeps coming back, find out why.', t.nodes, s);
-    const first = val(t.id, s, 'warm', 'first') ?? val(t.id, s, 'cold', 'first'), mx = base;
-    if (t.unit === 'deg' && first != null && mx != null && mx - first >= 20) add(0.8, t.name + sw + ': a wide tolerance window',
-      'You first feel the stretch at ' + fmtU(first, t.unit) + ' but can reach ' + fmtU(mx, t.unit) + '. The warning comes long before the limit.',
-      'That window is where tolerance training works: spend time in it, breathing slowly, rather than forcing the end.', t.nodes, s);
-  }
-  for (const s of ['L', 'R']) {
-    const sw = ' (' + SIDE_WORD[s] + ')';
-    const slr = best('slr', s), df = best('slrdf', s), act = val('aslr', s, 'warm') ?? val('aslr', s, 'cold');
-    if (slr != null && df != null && slr - df >= 5) add((slr - df) / 5 + 0.5, 'Leg raise' + sw + ': the sciatic nerve is part of the limit',
-      'Pulling the ankle up cost ' + fmtU(slr - df, 'deg') + ' (' + fmtU(slr, 'deg') + ' against ' + fmtU(df, 'deg') + '). The ankle does not stretch the hamstrings, so the difference is tension on the nerve.',
-      'Avoid long, hard hamstring holds with the ankle pulled up. Use nerve glides instead: in the leg raise, point and pull the ankle in a slow rhythm without holding the end. Stop if you feel tingling or burning.', ['sciatic', 'tibialn', 'hamstrings'], s);
-    if (slr != null && act != null && slr - act >= 15) add((slr - act) / 15, 'Leg raise' + sw + ': a strength gap',
-      'Someone can move your leg to ' + fmtU(slr, 'deg') + ', but you can hold it yourself only to ' + fmtU(act, 'deg') + '. Range you cannot control is range the nervous system guards.',
-      'Train the end of your range: active leg raises, holds near the top of what you can lift yourself, and slow lowering.', ['hipflex', 'rectfem', 'rectabd', 'hamstrings'], s);
-  }
-  for (const t of T) if (t.sides) {
-    const l = best(t.id, 'L'), r = best(t.id, 'R');
-    if (l == null || r == null) continue;
-    const d = Math.abs(l - r), need = t.unit === 'deg' ? Math.max(5, 0.1 * (Math.abs(l) + Math.abs(r)) / 2) : 2;
-    if (d >= need) {
-      const tight = l < r ? 'L' : 'R';
-      add(d / need, t.name + ': the ' + SIDE_WORD[tight] + ' side is behind',
-        'Left ' + fmtU(l, t.unit) + ', right ' + fmtU(r, t.unit) + ': a difference of ' + fmtU(d, t.unit) + '.',
-        'Give the ' + SIDE_WORD[tight] + ' side an extra set. If the gap is the same cold and warm, it is more likely length or structure than tolerance; if it closes when warm, it is tolerance.', t.nodes, tight);
-    }
-  }
-  const tt = best('toetouch', 'M'), sl = [best('slr', 'L'), best('slr', 'R')].filter(v => v != null);
-  if (tt != null && tt < 0 && sl.length && Math.min(...sl) >= 80) add(1, 'Toe touch: the hamstrings are not the limit',
-    'Your leg raise reaches ' + fmtU(Math.min(...sl), 'deg') + ', but your fingertips stop ' + fmtU(-tt, 'cm') + ' above the floor.',
-    'The toe touch also depends on the back and on your arm, torso and leg proportions, so look at the back and at the body measurements before stretching the hamstrings harder.', ['erector', 'tlf', 'multifidus'], 'M');
-  return out.sort((a, b) => b.score - a.score);
-}
+const steps = n => n + ' step' + (n === 1 ? '' : 's');
 function sideKeys(ids, side) {
   const keys = new Set();
   for (const id of ids) for (const s of side === 'M' ? ['L', 'R'] : [side]) G.keysFor(id, s).forEach(k => keys.add(k));
   return keys;
 }
-// The first saved session is the calibration; each test is compared on its best value (warm, else cold).
+// The structures a finding lights up: where the person felt it if they said, otherwise the test's own.
+function feltKeys(t, e, s) {
+  const ids = (e.where || []).flatMap(a => AREAS[a][1]);
+  const keys = sideKeys(ids.length || e.picked?.length ? ids : t.nodes, s);
+  (e.picked || []).forEach(k => keys.add(k));
+  return keys;
+}
+const feltText = e => {
+  const names = [...(e.where || []).map(a => AREAS[a][0].toLowerCase()), ...(e.picked || []).map(k => G.nodes.get(k)?.name)];
+  return names.length ? ' (felt in: ' + names.join(', ') + ')' : '';
+};
+const NERVE_IDS = new Set(B.NERVES.map(x => x[0]));
+function findings() {
+  const out = [];
+  const add = (score, title, text, todo, keys) => out.push({ score, title, text, todo, keys });
+  for (const t of T) for (const [s] of SIDES(t)) {
+    const e = entry(t.id, s); if (!e || e.reach == null || !e.stop) continue;
+    const name = t.name + (SIDE_WORD[s] ? ' (' + SIDE_WORD[s] + ')' : '');
+    const at = 'You reached "' + t.steps[e.reach] + '"';
+    if (e.stop === 'pinch') add(5, name + ': a pinch, so the joint is the limit',
+      at + ' and stopped at a pinch' + feltText(e) + '. A pinch is two parts of the joint meeting, which stretching cannot change.',
+      'Do not push into the pinch. Change the angle slightly (turn the foot or knee in or out) and see whether the pinch goes. If it comes back every time, have a physiotherapist look at the joint.', feltKeys(t, e, s));
+    if (e.stop === 'tingle' || nervePositive(t, e)) add(4, name + ': a nerve is part of the limit',
+      (e.stop === 'tingle' ? at + ' and felt tingling or burning' + feltText(e) + '. ' : at + '. ') +
+      (nervePositive(t, e) ? (t.nerve.kind === 'release' ? 'Lifting your chin eased it, and lifting the chin changes only the tension on the nerve.' : 'The feeling changed when you ' + (t.nerve.how.includes('chin') ? 'dropped your chin' : 'pulled your toes up') + ', which adds tension to the nerve without stretching the muscle more.') : ''),
+      'Avoid long, hard holds at this limit. Use nerve glides instead: move in and out of the position slowly, for example pointing and pulling the foot, without holding the end. Stop if the tingling stays after you stop.', sideKeys(['sciatic', 'tibialn', ...t.nodes.filter(n => NERVE_IDS.has(n))], s));
+    if (e.stop === 'shake' || e.active >= 1) add(3, name + ': a strength gap at the end of the range',
+      e.active >= 1 ? 'You held the leg ' + steps(e.active) + ' lower yourself than the strap could take it. Range you cannot control is range the nervous system guards.' : at + ' and then shook or could not hold the position.',
+      'Train the end of your range: lift into it yourself, hold for a few seconds near the top, and lower slowly. Strength there often brings range with it.', feltKeys(t, e, s));
+    if (e.massage >= 1) add(2.5, name + ': sore tissue is holding range back',
+      'A minute of massage on the sore spot' + feltText(e) + ' took you ' + steps(e.massage) + ' further.',
+      'Massage or roll that area for a minute before training. If the soreness keeps coming back, find out why.', feltKeys(t, e, s));
+    if (e.stop === 'fear') add(2, name + ': the limit is protective',
+      at + ' and stopped because going further felt unsafe. That is the nervous system guarding the range, not the end of the muscle.',
+      'Approach the position often and gently with support (a block, a wall, a chair) so it becomes familiar. Breathe out slowly at the edge and stay below the point that feels unsafe.', feltKeys(t, e, s));
+    if (e.warm >= 1) add(1 + e.warm, name + ': much of the cold limit is tolerance',
+      'Two easy repeats took you ' + steps(e.warm) + ' further. Muscle does not lengthen that fast, so the difference is your nervous system letting go.',
+      'Never judge or push this range cold; do two easy repeats first. Build tolerance with gentle daily exposure and slow breathing at the edge.', feltKeys(t, e, s));
+    if (e.cr >= 1) add(1.5, name + ': contract-relax opens it',
+      'Pressing against the stretch and relaxing took you ' + steps(e.cr) + ' further.',
+      'Before stretching this area, press against resistance for 5 seconds at about a third of your effort, relax, then move deeper. Repeat three times.', feltKeys(t, e, s));
+    if (e.stop === 'stretch' && e.warm === 0 && (e.cr == null || e.cr === 0) && !nervePositive(t, e)) add(1, name + ': most likely muscle length',
+      at + ' with a stretch' + feltText(e) + ', and ' + (e.cr === 0 ? 'neither warming up nor contract-relax moved it.' : 'warming up did not move it.'),
+      'Length changes over weeks, not minutes. Stretch this area most days, holding 30 to 60 seconds at a strong but comfortable stretch, and expect slow progress measured in steps per month.', feltKeys(t, e, s));
+  }
+  // Left against right, on the step reached and on what stopped each side.
+  for (const t of T) if (t.sides) {
+    const l = entry(t.id, 'L'), r = entry(t.id, 'R');
+    if (l?.reach == null || r?.reach == null) continue;
+    const d = Math.abs(l.reach - r.reach), diffStop = l.stop && r.stop && l.stop !== r.stop;
+    if (!d && !diffStop) continue;
+    const tight = d ? (l.reach < r.reach ? 'L' : 'R') : null;
+    const said = x => '"' + t.steps[x.reach] + '"' + (x.stop ? ', stopped by ' + STOP[x.stop].label.toLowerCase() : '');
+    add(1.5 + d, t.name + ': ' + (tight ? 'the ' + SIDE_WORD[tight] + ' side is ' + steps(d) + ' behind' : 'the sides stop for different reasons'),
+      'Left reached ' + said(l) + '. Right reached ' + said(r) + '.',
+      tight ? 'Give the ' + SIDE_WORD[tight] + ' side an extra set. If the gap closes after warming up, it is tolerance; if it stays, it is more likely length or the joint.' : 'Treat each side by its own limit, using the findings for each side.',
+      sideKeys(t.nodes, tight || 'M'));
+  }
+  // A short toe touch with a long leg raise means the hamstrings are not what stops the toe touch.
+  const tt = entry('toetouch', 'M'), legs = ['L', 'R'].map(s => entry('slr', s)?.reach).filter(v => v != null);
+  const ttSteps = T.find(t => t.id === 'toetouch').steps, slrSteps = T.find(t => t.id === 'slr').steps;
+  if (tt?.reach != null && tt.reach <= 4 && legs.length === 2 && Math.min(...legs) >= 4) add(2, 'Toe touch: the hamstrings are not the limit',
+    'Both leg raises reach "' + slrSteps[Math.min(...legs)] + '", but your toe touch stops at "' + ttSteps[tt.reach] + '".',
+    'The toe touch also bends the back, so look at the back (a cat-cow, a rounded seated reach) before stretching the hamstrings harder.', sideKeys(['erector', 'tlf', 'multifidus'], 'M'));
+  return out.sort((a, b) => b.score - a.score);
+}
+// The first saved session is the calibration; each test is compared on the step reached cold.
 function progress() {
   const box = document.getElementById('progress'); if (!box) return;
   box.replaceChildren();
-  const dates = Object.keys(db.sessions).filter(d => Object.keys(db.sessions[d]).length).sort();
+  const dates = Object.keys(db.sessions).filter(d => Object.values(db.sessions[d]).some(x => Object.values(x).some(e => e.reach != null))).sort();
   if (!dates.length || (dates.length === 1 && dates[0] === day)) {
-    box.append(h('p', { class: 'small', text: dates.length ? 'This session is your calibration (' + day + '). Measure again on another day to see the change.' : 'No session yet. The first one you enter becomes your calibration.' }));
+    box.append(h('p', { class: 'small', text: dates.length ? 'This session is your calibration (' + day + '). Test again on another day to see the change.' : 'No session yet. The first one you enter becomes your calibration.' }));
     return;
   }
-  const base = dates[0], at = (d, t, s) => { const e = db.sessions[d]?.[t]?.[s]; const v = e?.warm?.max ?? e?.cold?.max; return v == null || v === '' ? null : +v; };
-  const rows = [];
-  for (const t of T) for (const s of t.sides ? ['L', 'R'] : ['M']) {
-    const b = at(base, t.id, s), c = at(day, t.id, s);
-    if (b == null || c == null || day === base) continue;
-    const d = c - b;
-    rows.push(h('tr', {}, h('td', { text: t.name + (SIDE_WORD[s] ? ' (' + SIDE_WORD[s] + ')' : '') }), h('td', { text: fmtU(b, t.unit) }), h('td', { text: fmtU(c, t.unit) }),
-      h('td', { class: d > 0 ? 'up' : d < 0 ? 'down' : '', text: (d > 0 ? '+' : '') + fmtU(d, t.unit) })));
+  const base = dates[0], rows = [];
+  for (const t of T) for (const [s, sn] of SIDES(t)) {
+    const b = entry(t.id, s, base), c = entry(t.id, s);
+    if (b?.reach == null || c?.reach == null || day === base) continue;
+    const d = c.reach - b.reach;
+    const stopNote = b.stop && c.stop && b.stop !== c.stop ? ' (stopped by ' + STOP[b.stop].label.toLowerCase() + ' then, ' + STOP[c.stop].label.toLowerCase() + ' now)' : '';
+    rows.push(h('tr', {}, h('td', { text: t.name + (sn ? ' (' + SIDE_WORD[s] + ')' : '') }), h('td', { text: t.steps[b.reach] }), h('td', { text: t.steps[c.reach] + stopNote }),
+      h('td', { class: d > 0 ? 'up' : d < 0 ? 'down' : '', text: d ? (d > 0 ? '+' : '') + d : 'same' })));
   }
-  box.append(h('p', { class: 'small', text: 'Calibration ' + base + ', compared with ' + day + '. Warm values are used where entered.' }));
-  if (rows.length) box.append(h('table', { class: 'prog' }, h('tr', {}, h('th', { text: '' }), h('th', { text: base }), h('th', { text: day }), h('th', { text: 'Change' })), ...rows));
-  else box.append(h('p', { class: 'small', text: day === base ? 'You are looking at the calibration itself. Pick a later date to compare.' : 'No test has values on both dates yet.' }));
+  box.append(h('p', { class: 'small', text: 'Calibration ' + base + ', compared with ' + day + ', on the cold first try. The change is counted in steps.' }));
+  if (rows.length) box.append(h('table', { class: 'prog' }, h('tr', {}, h('th', { text: '' }), h('th', { text: base }), h('th', { text: day }), h('th', { text: 'Steps' })), ...rows));
+  else box.append(h('p', { class: 'small', text: day === base ? 'You are looking at the calibration itself. Pick a later date to compare.' : 'No test has answers on both dates yet.' }));
 }
 function analyse() {
   progress();
   const box = document.getElementById('findings'); if (!box) return;
   const f = findings();
   box.replaceChildren();
-  if (!f.length) { box.append(h('p', { class: 'small', text: 'Nothing stands out yet. Enter a cold and a warm value for a test, both sides where there are two, and the leg raises with the ankle relaxed, with it pulled up, and done actively.' })); return; }
+  if (!f.length) { box.append(h('p', { class: 'small', text: 'Nothing stands out yet. For each test, tap how far you got, what stopped you and where you felt it, then answer the follow-up questions that appear.' })); return; }
   f.forEach((x, i) => {
     const a = h('a', { href: '#', text: (i + 1) + '. ' + x.title });
-    a.onclick = ev => { ev.preventDefault(); G.highlightKeys(sideKeys(x.nodes, x.side), x.title, [x.text, 'What to do: ' + x.todo]); };
+    a.onclick = ev => { ev.preventDefault(); G.highlightKeys(x.keys, x.title, [x.text, 'What to do: ' + x.todo]); };
     box.append(h('div', { class: 'finding' }, a, h('p', { text: x.text }), h('p', { class: 'todo', text: 'What to do: ' + x.todo })));
   });
 }
