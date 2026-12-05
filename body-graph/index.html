@@ -53708,7 +53708,7 @@ function apply() {
     n.peeled = peeled;
     for (const m of n.meshes) m.visible = !sideHidden && !nerveHidden && !peeled;
     // As the layers separate, the outer ones turn see-through so the inner ones show.
-    const base = n.layer === 1 ? 0.9 - 0.5 * state.explode : n.layer === 2 ? 0.9 - 0.25 * state.explode : 0.9;
+    const base = n.layer ? 0.9 - 0.72 * (n.progress || 0) * n.surface : 0.9;
     n.mat.opacity = on ? base : 0.1;
     n.mat.emissive && n.mat.emissive.setHex(hi && hi.has(n.key) && state.focus === n.key ? 0x553322 : 0x000000);
   }
@@ -53804,9 +53804,14 @@ lineSel.onchange = () => {
     el('p', 'small', 'Source: Wilke et al. 2016, a systematic review of dissection studies. It shows the tissue is continuous; it does not show that the chain transmits force.'));
   apply();
 };
-// Separating the layers: each structure moves outward from the nearest point of bone, the surface layer
-// furthest and the middle layer half as far; the deep layer stays on the bone.
-const SPREAD = { 1: 0.16, 2: 0.08, 3: 0 };
+// Separating the layers works as a wave that moves inward. Every structure gets a depth score: its layer
+// first, then, inside the layer, how far its centre sits from the nearest bone. The most superficial
+// structure starts moving as soon as the slider leaves zero, and each deeper one starts a little later, so
+// several are always in motion at once and the order runs from the skin toward the bone. A structure
+// eases out (slow, fast, slow) over a window of the slider, moves outward from the nearest point of bone,
+// and turns see-through as it goes; the outer ones travel furthest. The deepest stay close to the bone.
+const WINDOW = 0.3;          // share of the slider over which one structure makes its move
+const REACH = [0.03, 0.15];  // metres travelled by the deepest and the most superficial structure
 for (const n of nodes.values()) {
   if (!n.layer) continue;
   for (const m of n.meshes) m.userData.base = m.position.clone();
@@ -53815,26 +53820,43 @@ for (const n of nodes.values()) {
     const dx = n.anchor.x - arr[i], dy = n.anchor.y - arr[i + 1], dz = n.anchor.z - arr[i + 2], d = dx * dx + dy * dy + dz * dz;
     if (d < best) { best = d; bx = arr[i]; by = arr[i + 1]; bz = arr[i + 2]; }
   }
+  n.boneDist = Math.sqrt(best);
   n.dir = new V3(n.anchor.x - bx, n.anchor.y - by, n.anchor.z - bz);
   if (n.dir.length() < 0.005) n.dir.set(n.anchor.x, 0, n.anchor.z);
   if (n.dir.length() < 0.005) n.dir.set(0, 0, 1);
   n.dir.normalize();
   n.off = new V3();
 }
+{
+  const layered = [...nodes.values()].filter(n => n.layer);
+  const maxDist = Math.max(...layered.map(n => n.boneDist)) || 1;
+  // Smaller score = more superficial. Layer decides first; distance from bone orders within a layer.
+  layered.forEach(n => { n.depthScore = n.layer - n.boneDist / maxDist * 0.99; });
+  // The left and right copy of a muscle share a rank, so the two sides peel together.
+  const ids = [...new Set(layered.sort((a, b) => a.depthScore - b.depthScore).map(n => n.id))];
+  layered.forEach(n => { n.surface = 1 - ids.indexOf(n.id) / Math.max(1, ids.length - 1); });  // 1 = outermost
+  layered.forEach(n => { n.start = (1 - n.surface) * (1 - WINDOW); });
+}
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 let explodeQueued = false;
 function applyExplode() {
   explodeQueued = false;
+  const moving = [];
   for (const n of nodes.values()) {
     if (!n.layer) continue;
-    n.off.copy(n.dir).multiplyScalar(SPREAD[n.layer] * state.explode);
+    n.progress = ease((state.explode - n.start) / WINDOW);
+    n.off.copy(n.dir).multiplyScalar(n.progress * (REACH[0] + (REACH[1] - REACH[0]) * n.surface));
     for (const m of n.meshes) m.position.copy(m.userData.base).add(n.off);
+    if (n.progress > 0.02 && n.progress < 0.98 && !moving.includes(n.name)) moving.push(n.name);
   }
   for (const e of edges) { e.mesh.geometry.dispose(); e.mesh.geometry = edgeGeometry(e); }
+  $('peel-label').textContent = state.explode === 0 ? 'Layers together'
+    : moving.length ? 'Moving now: ' + moving.slice(0, 4).join(', ') + (moving.length > 4 ? ' and ' + (moving.length - 4) + ' more' : '')
+    : 'All layers separated';
   apply();
 }
 $('peel').oninput = e => {
   state.explode = +e.target.value / 100;
-  $('peel-label').textContent = state.explode === 0 ? 'Layers together' : 'Separated ' + Math.round(state.explode * 100) + ' percent';
   if (!explodeQueued) { explodeQueued = true; requestAnimationFrame(applyExplode); }
 };
 for (const L of [1, 2]) $('hide-' + L).onchange = e => { state.hideLayer[L] = e.target.checked; apply(); };
