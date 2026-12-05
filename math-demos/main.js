@@ -1,0 +1,50 @@
+// The library's entry point, kept out of index.html so the page runs under a policy that forbids inline scripts
+// (John's Apps serves it with script-src 'self').
+import { start } from './kit.js';
+import linearMap from './demos/linear-map.js';
+import dotProduct from './demos/dot-product.js';
+import crossProduct from './demos/cross-product.js';
+import eigenvectors from './demos/eigenvectors.js';
+import rotation from './demos/rotation.js';
+import tangentPlane from './demos/tangent-plane.js';
+import riemann from './demos/riemann.js';
+import eulerHelix from './demos/euler-helix.js';
+import gradientDescent from './demos/gradient-descent.js';
+import regression from './demos/regression.js';
+import classifier from './demos/classifier.js';
+import pca from './demos/pca.js';
+import lorenz from './demos/lorenz.js';
+import eulerCharacteristic from './demos/euler-characteristic.js';
+import mobius from './demos/mobius.js';
+import winding from './demos/winding.js';
+import torusKnot from './demos/torus-knot.js';
+import glueSquare from './demos/glue-square.js';
+import linking from './demos/linking.js';
+import stereographic from './demos/stereographic.js';
+import commutingSquare from './demos/commuting-square.js';
+import functorDemo from './demos/functor.js';
+import productUniversal from './demos/product-universal.js';
+import divisorLattice from './demos/divisor-lattice.js';
+import logistic from './demos/logistic.js';
+import knn from './demos/knn.js';
+import decisionTree from './demos/decision-tree.js';
+import svm from './demos/svm.js';
+import kernelLift from './demos/kernel-lift.js';
+import bayes from './demos/bayes.js';
+import lossLine from './demos/loss-line.js';
+import momentum from './demos/momentum.js';
+import minibatch from './demos/minibatch.js';
+import overfit from './demos/overfit.js';
+import regularize from './demos/regularize.js';
+import projection from './demos/projection.js';
+import tinyNet from './demos/tiny-net.js';
+import softmax from './demos/softmax.js';
+import convolution from './demos/convolution.js';
+import attention from './demos/attention.js';
+import kmeans from './demos/kmeans.js';
+import covariance from './demos/covariance.js';
+import roc from './demos/roc.js';
+import wordVectors from './demos/word-vectors.js';
+// The library's list. A new demo is one file in demos/ and one line here; its group names its subject.
+start([linearMap, dotProduct, crossProduct, eigenvectors, rotation, tangentPlane, riemann, eulerHelix, gradientDescent, regression, classifier, pca, lorenz, eulerCharacteristic, mobius, winding, torusKnot, glueSquare, linking, stereographic, commutingSquare, functorDemo, productUniversal, divisorLattice, logistic, knn, decisionTree, svm, kernelLift, bayes,
+  lossLine, momentum, minibatch, overfit, regularize, projection, tinyNet, softmax, convolution, attention, kmeans, covariance, roc, wordVectors]);

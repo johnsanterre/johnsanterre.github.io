@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math demos</title>
+<meta name="description" content="Interactive 3D demos of linear algebra, calculus, topology, category theory and machine learning. They run with a mouse in a browser and with hands in a Meta Quest headset.">
+<style>
+  /* Landing screen: colours and type from references/clean-style/clean.css */
+  :root { color-scheme: light; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68; --grid: #e1e0d9; --baseline: #c3c2b7; --wash: rgba(11,11,11,0.04); --accent: #2a78d6; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b; --grid: #2c2c2a; --baseline: #383835; --wash: rgba(255,255,255,0.05); --accent: #3987e5; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #landing { position: fixed; inset: 0; overflow-y: auto; background: var(--surface); color: var(--ink); }
+  #landing main { max-width: 1120px; margin: 0 auto; padding: 20px 20px 48px; }
+  #landing header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+  #landing h1 { font-size: 22px; font-weight: 650; margin: 0; }
+  #landing h2 { font-size: 16px; font-weight: 650; margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--baseline); }
+  #landing .sub { color: var(--ink-2); font-size: 14px; margin: 4px 0 12px; max-width: 70ch; }
+  #list { columns: 2 380px; column-gap: 40px; margin-top: 8px; }
+  #list section { break-inside: avoid; margin-bottom: 18px; }
+  .drow { display: grid; grid-template-columns: minmax(170px, 0.9fr) 1.6fr; gap: 2px 14px; padding: 7px 0; border-bottom: 1px solid var(--grid); align-items: baseline; break-inside: avoid; }
+  .drow:hover { background: var(--wash); }
+  .drow .name { font: inherit; font-weight: 650; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--baseline); text-underline-offset: 3px; }
+  .drow .name:hover { text-decoration-color: var(--accent); color: var(--accent); }
+  .drow .desc { color: var(--ink-2); font-size: 13.5px; }
+  button.enter { font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 7px; padding: 8px 14px; cursor: pointer; }
+  button.enter:disabled { opacity: .45; cursor: default; }
+  .status { font-size: 13px; color: var(--muted); }
+  /* The small box shown beside an open demo */
+  #hud { position: fixed; left: 18px; bottom: 16px; max-width: 330px; background: rgba(12,14,18,.82); color: #e8eaee; border: 1px solid #2a2f38; border-radius: 10px; padding: 14px 16px; }
+  #hud h1 { font-size: 17px; margin: 0 0 6px; font-weight: 600; }
+  #hud p { margin: 0 0 10px; color: #b9bfc9; }
+  #hud .status { color: #8d95a3; margin-top: 6px; }
+  #back { font: inherit; color: #e8eaee; background: #1c2129; border: 1px solid #3a414d; border-radius: 7px; padding: 7px 12px; margin-right: 6px; cursor: pointer; }
+  #testout { display: none; }
+  /* The canvas is fixed below John's Apps bar (kit.js placeBelowBar); the list and the demo box sit above it. */
+  #landing, #hud { z-index: 2; }
+</style>
+</head>
+<body>
+<div id="landing">
+  <main>
+    <header>
+      <h1>Math demos</h1>
+      <span class="sub" id="count"></span>
+    </header>
+    <p class="sub">Each demo is a piece of mathematics you move with your hands in the headset, or with the mouse on this screen. Choose one below, or enter the headset view and choose from the wall of demos there.</p>
+    <p><button class="enter" disabled>Enter headset view</button> <span class="status">Checking for a headset.</span></p>
+    <div id="list"></div>
+  </main>
+</div>
+<div id="hud" style="display:none">
+  <h1 id="demoTitle"></h1>
+  <p id="demoBlurb"></p>
+  <button id="back" type="button">All demos</button><button class="enter" disabled>Enter headset view</button>
+  <div class="status">Checking for a headset.</div>
+</div>
+<pre id="testout"></pre>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/math-demos"}' async src="https://gc.zgo.at/count.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
