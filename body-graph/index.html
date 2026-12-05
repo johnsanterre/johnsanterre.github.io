@@ -29,6 +29,18 @@
   .k-direct { color: #cfd8dc; } .k-fascia { color: #ff9f43; } .k-reflex { color: #4fc3f7; } .k-crossed { color: #b388ff; } .k-nerve { color: #f2c94c; }
   #tip { position: fixed; pointer-events: none; background: #000c; padding: 3px 7px; border-radius: 4px; font-size: 12.5px; }
   #info { border-top: 1px solid #262d35; margin-top: 10px; }
+  .tabs { display: flex; gap: 6px; margin: 10px 0 4px; } .tab { flex: 1; margin: 0; } .tab.on { background: #2b3a4a; border-color: #4d6680; }
+  .regions { display: flex; flex-wrap: wrap; gap: 5px; } .regions button { margin: 0; font-size: 12.5px; padding: 3px 7px; }
+  #unhide { width: 100%; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; } .row button { margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } .grid label { font-size: 12.5px; color: #aab4c0; } .grid input { width: 100%; box-sizing: border-box; }
+  input[type=number], input[type=date] { background: #1d242c; color: #e6e9ee; border: 1px solid #333c46; border-radius: 5px; padding: 3px 5px; font: inherit; }
+  details.test { border: 1px solid #262d35; border-radius: 6px; margin: 6px 0; padding: 4px 8px; } details.test summary { cursor: pointer; font-weight: 600; }
+  table.entry { border-collapse: collapse; width: 100%; font-size: 12px; } table.entry th { font-weight: normal; color: #93a0ad; text-align: left; padding: 2px; } table.entry td { padding: 2px; } table.entry input { width: 100%; box-sizing: border-box; min-width: 0; }
+  table.prog { border-collapse: collapse; width: 100%; font-size: 12.5px; } table.prog td, table.prog th { padding: 3px 4px; border-bottom: 1px solid #262d35; text-align: left; } .up { color: #83c167; } .down { color: #ff8a80; }
+  .finding { border-left: 3px solid #ff9f43; padding: 2px 0 2px 10px; margin: 10px 0; } .finding p { margin: 4px 0; font-size: 13px; } .todo { color: #cfe3ff; }
+  #phone { position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; z-index: 10; } #phone[hidden] { display: none; }
+  .pbox { background: #141a20; border: 1px solid #333c46; border-radius: 10px; padding: 16px; width: min(340px, 90vw); } #phone-angle { font-size: 44px; text-align: center; margin: 12px 0; }
   @media (max-width: 760px) { #wrap { flex-direction: column-reverse; } #panel { width: 100%; height: 45%; border-right: 0; } }
 </style>
 </head>
@@ -38,6 +50,15 @@
     <h1>Body Graph</h1>
     <div class="sub">Major muscles, the fascia and nerves between them, and the reflexes that couple them. Left and right are the body's own.</div>
     <div class="sub" style="margin-top:6px">Muscle and bone shapes: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, &copy; The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, simplified. Nerves and six muscles BodyParts3D lacks are drawn schematically. The anatomy of the connections has not yet been checked against a reference text.</div>
+    <div class="tabs"><button class="tab on" data-tab="tab-explore">Explore</button><button class="tab" data-tab="tab-measure">My measurements</button></div>
+    <div id="tab-explore">
+    <fieldset><legend>Zoom to a region</legend><div class="regions">
+      <button data-region="head">Head and neck</button><button data-region="shoulders">Shoulders</button><button data-region="arms">Arms</button><button data-region="trunk">Trunk</button><button data-region="hips">Hips</button><button data-region="thighs">Thighs</button><button data-region="legs">Lower legs</button><button data-region="feet">Feet</button><button data-region="home">Whole body</button>
+    </div></fieldset>
+    <fieldset><legend>Peel away layers</legend>
+      <input type="range" id="peel" min="0" max="3" step="1" value="0" style="width:100%"><div id="peel-label" class="small">All layers shown</div>
+      <button id="unhide" hidden></button>
+    </fieldset>
     <fieldset><legend>Find</legend><input id="search" type="text" list="names" placeholder="Type a muscle or nerve"><datalist id="names"></datalist></fieldset>
     <fieldset><legend>Connections</legend>
       <label><input type="checkbox" id="kind-direct"><span class="sw" style="background:#cfd8dc"></span>Shared tendon or attachment</label>
@@ -53,8 +74,17 @@
     </fieldset>
     <fieldset><legend>Calibration tests (draft)</legend><ul id="tests"></ul><a href="#" id="splits">What stops a split</a></fieldset>
     <div id="info"></div>
+    </div>
+    <div id="tab-measure" hidden></div>
   </div>
   <div id="stage"><div id="tip" hidden></div></div>
+</div>
+<div id="phone" hidden><div class="pbox">
+  <div id="phone-test" class="small"></div>
+  <p class="small">Strap or hold the phone flat against the limb in the start position and press Zero. Move into the stretch, then press Record.</p>
+  <div id="phone-angle">Press Zero</div>
+  <div class="row"><button id="phone-zero">Zero</button><button id="phone-record">Record</button><button id="phone-cancel">Cancel</button></div>
+</div>
 </div>
 <script>// Generated by tools/import_bp3d.py. Do not edit by hand.
 // BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0. Release 4.0 (IS-A tree), simplified by vertex clustering for this page.
@@ -375,41 +405,48 @@ const PRESETS = {
 // floor depends on arm, torso and leg lengths. Conditions: cold, after two warm-up repetitions,
 // after contract-relax, after massage of a sore spot.
 const TESTS = [
-  { id: 'toetouch', name: 'Standing toe touch', nodes: ['hamstrings', 'surae', 'erector', 'sciatic', 'tlf', 'sacrotub', 'plantar'],
-    measure: 'Fingertip to floor (cm) and hip angle with the phone on the sacrum.',
+  { id: 'toetouch', name: 'Standing toe touch', unit: 'cm', sides: false, nodes: ['hamstrings', 'surae', 'erector', 'sciatic', 'tlf', 'sacrotub', 'plantar'],
+    measure: 'Knees straight, reach down. Enter how far your fingertips go past the floor level in cm, negative if they stop above it (stand on a step to measure past the floor).',
     reveals: 'A whole-chain score. Cold against warm shows how much of the limit is neural, because muscle length does not change in two repetitions.' },
-  { id: 'slr', name: 'Passive straight leg raise, left and right', nodes: ['hamstrings', 'sciatic', 'gmax'],
-    measure: 'Leg angle with the phone on the shin, at first stretch sensation and at the most you tolerate.',
-    reveals: 'Hamstring length plus tolerance. The gap between first sensation and maximum is the tolerance window.' },
-  { id: 'slrdf', name: 'Straight leg raise with the ankle pulled up', nodes: ['sciatic', 'tibialn', 'hamstrings'],
-    measure: 'The same angle with the ankle dorsiflexed, and with the chin tucked.',
+  { id: 'slr', name: 'Passive straight leg raise', unit: 'deg', sides: true, nodes: ['hamstrings', 'sciatic', 'gmax'],
+    measure: 'Lying on your back, a strap or a partner lifts the straight leg. Leg angle from the floor, with the phone on the shin: where you first feel the stretch, and the most you tolerate.',
+    reveals: 'Hamstring length plus tolerance. The gap between first feeling and maximum is the tolerance window.' },
+  { id: 'slrdf', name: 'Straight leg raise with the ankle pulled up', unit: 'deg', sides: true, nodes: ['sciatic', 'tibialn', 'hamstrings'],
+    measure: 'The same passive leg raise with the toes pulled toward the shin the whole time.',
     reveals: 'If pulling the ankle up lowers the angle, the nerve is the limit, because the ankle does not stretch the hamstrings.' },
-  { id: 'aslr', name: 'Active straight leg raise', nodes: ['hipflex', 'rectfem', 'hamstrings', 'rectabd'],
-    measure: 'The highest angle you can lift and hold the leg yourself.',
+  { id: 'aslr', name: 'Active straight leg raise', unit: 'deg', sides: true, nodes: ['hipflex', 'rectfem', 'hamstrings', 'rectabd'],
+    measure: 'Lying on your back, lift the straight leg yourself as high as you can hold it for two seconds.',
     reveals: 'Passive minus active is the strength gap: range you own against range you can only be put into.' },
-  { id: 'lunge', name: 'Kneeling lunge hip extension, left and right', nodes: ['hipflex', 'rectfem', 'tfl', 'femoral', 'lumbar'],
-    measure: 'Thigh angle behind vertical with the phone on the back thigh.',
+  { id: 'lunge', name: 'Kneeling lunge hip extension', unit: 'deg', sides: true, nodes: ['hipflex', 'rectfem', 'tfl', 'femoral', 'lumbar'],
+    measure: 'Half kneeling, pelvis tucked, shift forward. Angle of the back thigh behind vertical, with the phone on the back thigh.',
     reveals: 'Hip flexor length, the back leg of a front split.' },
-  { id: 'straddle', name: 'Lying wall straddle', nodes: ['adductors', 'obturator', 'gracilis'],
-    measure: 'Angle between the legs, from the phone on each shin.',
+  { id: 'straddle', name: 'Lying wall straddle', unit: 'deg', sides: false, nodes: ['adductors', 'obturator', 'gracilis'],
+    measure: 'Lying with your legs up a wall, let them open. Angle between the legs (each leg\'s angle from vertical, added).',
     reveals: 'Adductor range, the limit of a side split.' },
-  { id: 'kneewall', name: 'Knee to wall, left and right', nodes: ['surae', 'tibpost', 'tibialn'],
-    measure: 'Toe to wall distance (cm) with the knee touching, or shin angle.',
+  { id: 'kneewall', name: 'Knee to wall', unit: 'cm', sides: true, nodes: ['surae', 'tibpost', 'tibialn'],
+    measure: 'Facing a wall, heel down, knee touching the wall. The furthest toe-to-wall distance in cm.',
     reveals: 'Calf and ankle range.' },
-  { id: 'overhead', name: 'Lying overhead reach', nodes: ['lat', 'tmaj', 'pecmin', 'thoracod'],
-    measure: 'Upper arm angle with the phone on the arm, back flat.',
+  { id: 'overhead', name: 'Lying overhead reach', unit: 'deg', sides: true, nodes: ['lat', 'tmaj', 'pecmin', 'thoracod'],
+    measure: 'On your back, knees bent, lower back flat. Raise the straight arm overhead. Upper arm angle from the ceiling, with the phone on the arm.',
     reveals: 'Latissimus and shoulder range.' },
-  { id: 'trot', name: 'Seated trunk rotation, left and right', nodes: ['extobl', 'intobl', 'multifidus', 'tlf'],
-    measure: 'Rotation angle with the phone held on the sternum.',
+  { id: 'trot', name: 'Seated trunk rotation', unit: 'deg', sides: true, nodes: ['extobl', 'intobl', 'multifidus', 'tlf'],
+    measure: 'Seated, a stick across the shoulders, hips still. Rotation angle toward that side, with the phone held on the sternum.',
     reveals: 'Trunk rotation and the spiral line.' },
-  { id: 'hiprot', name: 'Seated hip rotation, left and right', nodes: ['piri', 'gmed', 'gmin', 'gmax', 'adductors'],
-    measure: 'Shin angle from vertical, inward and outward.',
+  { id: 'hiprot', name: 'Seated hip rotation (inward plus outward)', unit: 'deg', sides: true, nodes: ['piri', 'gmed', 'gmin', 'gmax', 'adductors'],
+    measure: 'Seated, knee bent at 90 degrees. Shin angle from vertical turning inward, plus the angle turning outward.',
     reveals: 'Hip rotators, often the most asymmetric left to right.' },
 ];
+// Conditions each test can be measured in. "Warm" means after two easy repetitions.
+const CONDITIONS = [['cold', 'Cold'], ['warm', 'Warm (after 2 reps)'], ['cr', 'After contract-relax'], ['massage', 'After massaging a sore spot']];
+// Depth layers for peeling: 1 is on the surface, 3 is deepest. Unlisted muscles are layer 2.
+const LAYERS = {
+  1: ['trap', 'lat', 'delt', 'pecmaj', 'scm', 'extobl', 'rectabd', 'gmax', 'tfl', 'sart', 'rectfem', 'vlat', 'vmed', 'gracilis', 'bfem', 'semiten', 'gastroc', 'tibant', 'fiblong', 'biceps', 'triceps', 'brachiorad', 'flexors', 'extensors', 'addlong'],
+  3: ['subocc', 'subscap', 'transabd', 'diaph', 'pelvfloor', 'multifidus', 'ql', 'psoas', 'iliacus', 'gmin', 'piri', 'addmag', 'tibpost'],
+};
 // Body measurements taken once, so tests that depend on proportions can be normalised.
 const MEASUREMENTS = ['Height', 'Sitting height (torso and head)', 'Leg length (hip joint to floor)', 'Thigh length', 'Shin length', 'Arm span', 'Arm length', 'Foot length'];
 
-window.BODY = { LM, REGIONS, MUSCLES, FASCIA, NERVES, GROUPS, INNERVATION, INNERVATION_NOTES, LINES, EDGES, NERVE_LINKS, PRESETS, TESTS, MEASUREMENTS };
+window.BODY = { LM, REGIONS, MUSCLES, FASCIA, NERVES, GROUPS, INNERVATION, INNERVATION_NOTES, LINES, EDGES, NERVE_LINKS, PRESETS, TESTS, MEASUREMENTS, CONDITIONS, LAYERS };
 </script>
 <script type="module">/**
  * @license
@@ -53575,7 +53612,8 @@ for (const [kind, d] of STRUCTS) {
       meshes = [], anchor = new V3();
       for (const [a, b, r] of d.bands) { const A = pt(a, side), Bp = pt(b, side); meshes.push(capsule(A, Bp, r, mat)); anchor.add(A.clone().add(Bp).multiplyScalar(0.5 / d.bands.length)); }
     }
-    const n = addNode(key, { id: d.id, name: d.name, kind, side, region: d.region, real: !!item }, meshes, anchor);
+    const layer = kind === 'fascia' ? (d.id === 'sacrotub' ? 3 : 1) : (B.LAYERS[1].includes(d.id) ? 1 : B.LAYERS[3].includes(d.id) ? 3 : 2);
+    const n = addNode(key, { id: d.id, name: d.name, kind, side, region: d.region, real: !!item, layer }, meshes, anchor);
     n.mat = mat; n.baseColor = color;
   }
 }
@@ -53642,7 +53680,7 @@ for (const [muscle, ns] of Object.entries(B.INNERVATION)) {
 for (const [a, b, basis] of B.NERVE_LINKS) for (const s of SIDES) addEdge('nerve', a, b, s, s, basis);
 
 // ---------- view state ----------
-const state = { kinds: { direct: true, fascia: true, reflex: true, crossed: true, nerve: false }, line: 'all', side: 'both', hi: null, hiEdges: null };
+const state = { peel: 0, hidden: new Set(), kinds: { direct: true, fascia: true, reflex: true, crossed: true, nerve: false }, line: 'all', side: 'both', hi: null, hiEdges: null };
 function edgeVisible(e) {
   if (!state.kinds[e.kind]) return false;
   if (e.kind === 'fascia' && state.line !== 'all' && e.line !== state.line) return false;
@@ -53658,17 +53696,22 @@ function apply() {
     const sideHidden = state.side !== 'both' && n.side && n.side !== state.side;
     const nerveHidden = n.kind === 'nerve' && !state.kinds.nerve && !(hi && hi.has(n.key));
     const on = !hi || hi.has(n.key);
-    for (const m of n.meshes) m.visible = !sideHidden && !nerveHidden;
+    // Peeling removes every layer up to state.peel; a muscle hidden by hand stays hidden.
+    const peeled = (n.layer && n.layer <= state.peel) || state.hidden.has(n.key);
+    n.peeled = peeled;
+    for (const m of n.meshes) m.visible = !sideHidden && !nerveHidden && !peeled;
     n.mat.opacity = on ? 0.9 : 0.1;
     n.mat.emissive && n.mat.emissive.setHex(hi && hi.has(n.key) && state.focus === n.key ? 0x553322 : 0x000000);
   }
   for (const e of edges) {
-    const vis = edgeVisible(e) && (!state.hiEdges || state.hiEdges.has(e));
+    const gone = keys => keys.every(k => nodes.get(k).peeled);
+    const vis = edgeVisible(e) && (!state.hiEdges || state.hiEdges.has(e)) && !gone(e.aKeys) && !gone(e.bKeys);
     e.mesh.visible = vis;
     e.mat.opacity = state.hiEdges ? 0.95 : 0.22;
   }
   // The legend counts what is drawn.
   document.getElementById('count').textContent = edges.filter(e => e.mesh.visible).length + ' connections shown, ' + nodes.size + ' structures';
+  const nh = state.hidden.size; $('unhide').hidden = !nh; $('unhide').textContent = 'Show the ' + nh + ' hidden by hand';
 }
 
 // ---------- panel ----------
@@ -53687,6 +53730,13 @@ function select(key) {
   info.append(el('p', 'kind', kindText));
   if (n.kind === 'nerve') info.append(el('p', 'small', 'The nerve path is drawn schematically. BodyParts3D has no nerve meshes.'));
   else if (!n.real) info.append(el('p', 'small', 'This shape is a stand-in. BodyParts3D has no mesh for this structure, so it is drawn schematically.'));
+  const zb = el('button', null, 'Zoom to it'); zb.onclick = () => focusOn(n.anchor, 0.7); info.append(zb, ' ');
+  if (n.kind !== 'nerve') {
+    const hb = el('button', null, 'Hide this ' + (n.kind === 'muscle' ? 'muscle' : 'structure') + ' to see beneath it');
+    hb.onclick = () => { state.hidden.add(key); clearSel(); };
+    info.append(hb);
+    if (n.layer) info.append(el('p', 'small', 'Depth layer ' + n.layer + ' of 3 (' + ['', 'surface', 'middle', 'deep'][n.layer] + ').'));
+  }
   const byKind = {};
   for (const e of n.edges) (byKind[e.kind] ||= []).push(e);
   for (const kind of ['direct', 'fascia', 'reflex', 'crossed', 'nerve']) {
@@ -53711,6 +53761,9 @@ function select(key) {
 function highlightIds(ids, title, paras, extra) {
   const hi = new Set();
   for (const id of ids) for (const s of SIDES) keysFor(id, s).forEach(k => hi.add(k));
+  highlightKeys(hi, title, paras, extra);
+}
+function highlightKeys(hi, title, paras, extra) {
   const hiE = new Set(edges.filter(e => e.aKeys.every(k => hi.has(k)) && e.bKeys.every(k => hi.has(k))));
   state.hi = hi; state.hiEdges = hiE; state.focus = null;
   info.replaceChildren(el('h2', null, title));
@@ -53721,7 +53774,7 @@ function highlightIds(ids, title, paras, extra) {
   info.append(el('h3', null, 'Structures involved'), ul);
   apply();
 }
-function clearSel() { state.hi = null; state.hiEdges = null; state.focus = null; info.replaceChildren(el('p', 'hint', 'Click a muscle, nerve or band of fascia to see what it connects to. Drag to turn the body, scroll to zoom, shift-drag to move up and down.')); apply(); }
+function clearSel() { state.hi = null; state.hiEdges = null; state.focus = null; info.replaceChildren(el('p', 'hint', 'Click a muscle, nerve or band of fascia to see what it connects to. Drag to turn the body, scroll or pinch to zoom, shift-drag or right-drag to move, double-click a spot to zoom into it.')); apply(); }
 
 for (const k of Object.keys(state.kinds)) {
   const box = $('kind-' + k);
@@ -53742,6 +53795,9 @@ lineSel.onchange = () => {
     el('p', 'small', 'Source: Wilke et al. 2016, a systematic review of dissection studies. It shows the tissue is continuous; it does not show that the chain transmits force.'));
   apply();
 };
+const PEEL = ['All layers shown', 'Surface muscles removed', 'Middle layer removed too', 'All muscles removed'];
+$('peel').oninput = e => { state.peel = +e.target.value; $('peel-label').textContent = PEEL[state.peel]; state.focus && nodes.get(state.focus).layer <= state.peel ? clearSel() : apply(); };
+$('unhide').onclick = () => { state.hidden.clear(); apply(); };
 $('bones').onchange = e => { skeleton.visible = e.target.checked; };
 $('side').onchange = e => { state.side = e.target.value; state.focus ? select(state.focus) : apply(); };
 $('clear').onclick = () => { lineSel.value = 'all'; state.line = 'all'; clearSel(); };
@@ -53759,26 +53815,78 @@ for (const n of nodes.values()) { const o = el('option'); o.value = nodeTitle(n)
 search.onchange = () => { for (const n of nodes.values()) if (nodeTitle(n) === search.value) { select(n.key); search.value = ''; return; } };
 
 // ---------- camera control ----------
-const orbit = { theta: 0.3, phi: 1.5, r: 2.85, target: new V3(0, 0.88, 0) };
+// The camera orbits a target point. Region buttons, double-click and "Zoom to it" move the target
+// and distance smoothly toward a goal; dragging, panning and zooming act on the goal directly.
+const HOME = { theta: 0.3, phi: 1.5, r: 2.85, target: new V3(0, 0.88, 0) };
+const orbit = { theta: HOME.theta, phi: HOME.phi, r: HOME.r, target: HOME.target.clone() };
+const goal = { r: orbit.r, target: orbit.target.clone() };
 function placeCamera() {
   const { theta, phi, r, target } = orbit;
   camera.position.set(target.x + r * Math.sin(phi) * Math.sin(theta), target.y + r * Math.cos(phi), target.z + r * Math.sin(phi) * Math.cos(theta));
   camera.lookAt(target);
 }
+function focusOn(point, r, theta) { goal.target.copy(point); goal.r = r; if (theta != null) orbit.theta = theta; }
+function stepCamera() {
+  const d = goal.target.distanceTo(orbit.target) + Math.abs(goal.r - orbit.r);
+  if (d < 1e-4) return;
+  orbit.target.lerp(goal.target, 0.15); orbit.r += (goal.r - orbit.r) * 0.15; placeCamera();
+}
+const REGIONS_VIEW = {
+  home: [HOME.target, HOME.r], head: [new V3(0, 1.55, 0), 0.75], shoulders: [new V3(0, 1.38, 0), 1.0],
+  arms: [new V3(0, 1.15, 0), 1.5], trunk: [new V3(0, 1.1, 0), 1.0], hips: [new V3(0, 0.9, 0), 0.9],
+  thighs: [new V3(0, 0.68, 0), 1.0], legs: [new V3(0, 0.25, 0), 1.0], feet: [new V3(0, 0.05, 0.03), 0.6],
+};
+for (const b of document.querySelectorAll('[data-region]')) b.onclick = () => {
+  const [p, r] = REGIONS_VIEW[b.dataset.region];
+  if (b.dataset.region === 'home') { orbit.theta = HOME.theta; orbit.phi = HOME.phi; }
+  focusOn(p, r);
+};
 const cv = renderer.domElement;
-let drag = null, moved = 0;
-cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 }; moved = 0; cv.setPointerCapture(e.pointerId); });
+cv.style.touchAction = 'none';
+const ptrs = new Map();
+let drag = null, moved = 0, pinch = null;
+function pan(dx, dy) {
+  const k = 0.0011 * orbit.r;
+  const right = new V3().setFromMatrixColumn(camera.matrix, 0), up = new V3().setFromMatrixColumn(camera.matrix, 1);
+  const d = right.multiplyScalar(-dx * k).add(up.multiplyScalar(dy * k));
+  orbit.target.add(d); goal.target.copy(orbit.target);
+}
+cv.addEventListener('pointerdown', e => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), r: goal.r, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; return; }
+  drag = { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 }; moved = 0;
+});
 cv.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    goal.r = orbit.r = Math.min(8, Math.max(0.25, pinch.r * pinch.d / Math.max(d, 1)));
+    pan(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my; placeCamera(); return;
+  }
   if (!drag) return hover(e);
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
   drag.x = e.clientX; drag.y = e.clientY;
-  if (drag.pan) orbit.target.y = Math.min(1.8, Math.max(0, orbit.target.y + dy * 0.003 * orbit.r / 3));
+  if (drag.pan) pan(dx, dy);
   else { orbit.theta -= dx * 0.008; orbit.phi = Math.min(3.0, Math.max(0.15, orbit.phi - dy * 0.006)); }
   placeCamera();
 });
-cv.addEventListener('pointerup', e => { if (drag && moved < 5) pick(e); drag = null; });
+cv.addEventListener('pointerup', e => {
+  ptrs.delete(e.pointerId);
+  if (pinch) { if (ptrs.size < 2) pinch = null; drag = null; return; }
+  if (drag && moved < 5) pick(e);
+  drag = null;
+});
+cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch = null; drag = null; });
+cv.addEventListener('dblclick', e => { const h = hit(e); if (h) focusOn(h.point, Math.min(goal.r, 0.7)); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('wheel', e => { e.preventDefault(); orbit.r = Math.min(8, Math.max(0.5, orbit.r * Math.exp(e.deltaY * 0.001))); placeCamera(); }, { passive: false });
+// The wheel zooms toward the point under the cursor.
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = Math.exp(e.deltaY * 0.001), nr = Math.min(8, Math.max(0.25, goal.r * f));
+  const h = hit(e);
+  if (h && f < 1) goal.target.lerp(h.point, 1 - nr / goal.r);
+  goal.r = nr; orbit.r = nr; orbit.target.copy(goal.target); placeCamera();
+}, { passive: false });
 
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
 function hit(e) {
@@ -53802,10 +53910,238 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize(); placeCamera(); clearSel();
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+renderer.setAnimationLoop(() => { stepCamera(); renderer.render(scene, camera); });
 
 // For the scripted check.
-window.BODYGRAPH = { nodes, edges, select, highlightIds, state, B, orbit, placeCamera, FIT };
+window.BODYGRAPH = { nodes, edges, select, highlightIds, highlightKeys, keysFor, clearSel, apply, state, B, orbit, goal, focusOn, placeCamera, FIT };
+
+// "My measurements": data entry, storage in this browser only, phone angle reading, and the rules that
+// turn the numbers into what to work on. Runs in the same block as app.js, after it.
+{
+const G = window.BODYGRAPH, T = B.TESTS, COND = B.CONDITIONS;
+const KEY = 'bodygraph.measurements.v1';
+const today = () => new Date().toISOString().slice(0, 10);
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { db = null; }
+if (!db || db.v !== 1) db = { v: 1, body: {}, sessions: {} };
+let day = today();
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const sess = () => (db.sessions[day] ||= {});
+const unitLabel = u => u === 'deg' ? 'degrees' : 'cm';
+const fmtU = (v, u) => (Math.round(v * 10) / 10) + (u === 'deg' ? '°' : ' cm');
+
+// Read one value: test, side ('L', 'R' or 'M'), condition, field ('max' or 'first').
+function val(test, side, cond, field = 'max') {
+  const v = sess()[test]?.[side]?.[cond]?.[field];
+  return v === '' || v == null || isNaN(+v) ? null : +v;
+}
+// The best value for comparing sides or tests: warm if entered, otherwise cold.
+const best = (test, side) => val(test, side, 'warm') ?? val(test, side, 'cold');
+
+// ---------- tabs ----------
+for (const b of document.querySelectorAll('.tab')) b.onclick = () => {
+  for (const x of document.querySelectorAll('.tab')) x.classList.toggle('on', x === b);
+  for (const id of ['tab-explore', 'tab-measure']) document.getElementById(id).hidden = id !== b.dataset.tab;
+};
+
+// ---------- form ----------
+const root = document.getElementById('tab-measure');
+function h(tag, attrs = {}, ...kids) {
+  const x = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? (x[k] = v) : k === 'text' ? (x.textContent = v) : x.setAttribute(k, v);
+  for (const c of kids) if (c != null) x.append(c);
+  return x;
+}
+let lastInput = null;
+function numInput(get, set) {
+  const i = h('input', { type: 'number', step: 'any', inputmode: 'decimal' });
+  i.value = get() ?? '';
+  i.onfocus = () => { lastInput = i; };
+  i.oninput = () => { set(i.value === '' ? null : +i.value); save(); analyse(); };
+  i._set = v => { i.value = v; i.oninput(); };
+  return i;
+}
+function render() {
+  root.replaceChildren();
+  root.append(h('p', { text: 'Start with a calibration: one session of all ten tests, cold and then warm, both sides. That first session becomes your baseline. The rules below read it as a model of where your limits come from, and every later session is compared against it.' }));
+  root.append(h('p', { class: 'small', text: 'Your entries stay in this browser on this device. Nothing is sent anywhere. Use Export to keep a copy or move it to another device.' }));
+  const io = h('div', { class: 'row' },
+    h('button', { text: 'Export', onclick: () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' })), download: 'body-graph-measurements.json' }); a.click(); } }),
+    h('button', { text: 'Import', onclick: () => { const f = h('input', { type: 'file', accept: '.json,application/json' }); f.onchange = async () => { try { const d = JSON.parse(await f.files[0].text()); if (d.v !== 1) throw 0; db = d; save(); render(); } catch (e) { alert('That file is not a Body Graph export.'); } }; f.click(); } }));
+  root.append(io);
+
+  root.append(h('h2', { text: 'Your body (cm)' }));
+  const grid = h('div', { class: 'grid' });
+  for (const m of B.MEASUREMENTS) grid.append(h('label', {}, h('span', { text: m }), numInput(() => db.body[m], v => { db.body[m] = v; })));
+  root.append(grid);
+
+  root.append(h('h2', { text: 'Stretch tests' }));
+  const dates = Object.keys(db.sessions).sort();
+  const dayIn = h('input', { type: 'date', value: day });
+  dayIn.onchange = () => { day = dayIn.value || today(); render(); };
+  root.append(h('div', { class: 'row' }, h('span', { text: 'Session date ' }), dayIn,
+    dates.length ? h('span', { class: 'small', text: '  ' + dates.length + ' session' + (dates.length > 1 ? 's' : '') + ' saved' }) : null));
+  root.append(h('p', { class: 'small', text: 'Enter the most you tolerate in each condition, and where you first feel the stretch if you can tell. More range is always a bigger number. On a phone, tap a box and then Measure with phone.' }));
+
+  for (const t of T) {
+    const sides = t.sides ? [['L', 'Left'], ['R', 'Right']] : [['M', '']];
+    const tbl = h('table', { class: 'entry' });
+    const head = h('tr', {}, h('th', { text: '' }));
+    for (const [, sn] of sides) { head.append(h('th', { text: (sn ? sn + ' ' : '') + 'first feel' }), h('th', { text: (sn ? sn + ' ' : '') + 'most' })); }
+    tbl.append(head);
+    for (const [c, cn] of COND) {
+      const tr = h('tr', {}, h('td', { text: cn }));
+      for (const [s] of sides) for (const f of ['first', 'max']) {
+        tr.append(h('td', {}, numInput(() => val(t.id, s, c, f), v => { ((sess()[t.id] ||= {})[s] ||= {})[c] ||= {}; sess()[t.id][s][c][f] = v; })));
+      }
+      tbl.append(tr);
+    }
+    const hist = dates.filter(d => d !== day).slice(-4).map(d => {
+      const e = db.sessions[d][t.id]; if (!e) return null;
+      const parts = sides.map(([s, sn]) => { const v = e[s]?.warm?.max ?? e[s]?.cold?.max; return v != null && v !== '' ? (sn ? sn[0] + ' ' : '') + fmtU(+v, t.unit) : null; }).filter(Boolean);
+      return parts.length ? d + ': ' + parts.join(', ') : null;
+    }).filter(Boolean);
+    const det = h('details', { class: 'test' },
+      h('summary', { text: t.name + ' (' + unitLabel(t.unit) + ')' }),
+      h('p', { class: 'small', text: t.measure }),
+      h('div', { class: 'row' },
+        h('a', { href: '#', text: 'Show on the body', onclick: ev => { ev.preventDefault(); G.highlightIds(t.nodes, t.name, ['Measure: ' + t.measure, 'What it shows: ' + t.reveals]); } }),
+        t.unit === 'deg' ? h('button', { text: 'Measure with phone', onclick: () => phone(t) }) : null),
+      tbl,
+      hist.length ? h('p', { class: 'small', text: 'Earlier (warm, or cold if no warm): ' + hist.join('; ') }) : null);
+    root.append(det);
+  }
+  root.append(h('h2', { text: 'Since your calibration' }));
+  root.append(h('div', { id: 'progress' }));
+  root.append(h('h2', { text: 'What to work on' }));
+  root.append(h('div', { id: 'findings' }));
+  root.append(h('p', { class: 'small', text: 'These are rules of thumb from the four-limits idea (muscle length, nervous system tolerance, strength, sore tissue), not medical advice. Pain, tingling or numbness is a reason to stop.' }));
+  analyse();
+}
+
+// ---------- phone angle ----------
+// The angle between the direction of gravity when you press Zero and its direction now, read from
+// the phone's accelerometer. It works in any orientation as long as the phone stays fixed to the limb.
+const ov = document.getElementById('phone');
+let g0 = null, g = null, listening = false;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const v = [a.x, a.y, a.z];
+  g = g ? g.map((p, i) => p * 0.8 + v[i] * 0.2) : v;
+  if (g0) {
+    const dot = g0[0] * g[0] + g0[1] * g[1] + g0[2] * g[2], n = Math.hypot(...g0) * Math.hypot(...g);
+    document.getElementById('phone-angle').textContent = (Math.acos(Math.min(1, Math.max(-1, dot / n))) * 180 / Math.PI).toFixed(1) + '°';
+  }
+}
+async function phone(t) {
+  if (!lastInput) { alert('Tap the box you want to fill first, then press Measure with phone.'); return; }
+  if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+    try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { alert('Motion access was not allowed.'); return; } } catch (e) { alert('Motion access needs to be allowed.'); return; }
+  }
+  if (!listening) { window.addEventListener('devicemotion', onMotion); listening = true; }
+  g0 = null; g = null;
+  document.getElementById('phone-test').textContent = t.name;
+  document.getElementById('phone-angle').textContent = 'Press Zero';
+  ov.hidden = false;
+  setTimeout(() => { if (!g && !ov.hidden) document.getElementById('phone-angle').textContent = 'No motion sensor found. Open this page on a phone.'; }, 1500);
+}
+document.getElementById('phone-zero').onclick = () => { if (g) { g0 = g.slice(); document.getElementById('phone-angle').textContent = '0.0°'; } };
+document.getElementById('phone-record').onclick = () => { const v = parseFloat(document.getElementById('phone-angle').textContent); if (g0 && !isNaN(v)) lastInput._set(v); ov.hidden = true; };
+document.getElementById('phone-cancel').onclick = () => { ov.hidden = true; };
+
+// ---------- analysis ----------
+const SIDE_WORD = { L: 'left', R: 'right', M: '' };
+const thr = t => t.unit === 'deg' ? 5 : 3;
+function findings() {
+  const out = [];
+  const add = (score, title, text, todo, nodes, side) => out.push({ score, title, text, todo, nodes, side });
+  for (const t of T) for (const s of t.sides ? ['L', 'R'] : ['M']) {
+    const sw = SIDE_WORD[s] ? ' (' + SIDE_WORD[s] + ')' : '';
+    const cold = val(t.id, s, 'cold'), warm = val(t.id, s, 'warm'), cr = val(t.id, s, 'cr'), ms = val(t.id, s, 'massage');
+    if (cold != null && warm != null && warm - cold >= thr(t)) add((warm - cold) / thr(t), t.name + sw + ': most of the cold limit is tolerance',
+      'You went from ' + fmtU(cold, t.unit) + ' cold to ' + fmtU(warm, t.unit) + ' after two easy repetitions. Muscle does not lengthen that fast, so the difference is your nervous system letting go.',
+      'Never judge or push this range cold; do two easy repetitions first. Build tolerance with gentle daily exposure, slow exhales, and holds that feel uncomfortable but not painful.', t.nodes, s);
+    const base = warm ?? cold;
+    if (cr != null && base != null && cr - base >= thr(t)) add((cr - base) / thr(t), t.name + sw + ': contract-relax opens it',
+      'Contract-relax took you from ' + fmtU(base, t.unit) + ' to ' + fmtU(cr, t.unit) + '. A contraction before the stretch reduces the guarding.',
+      'Before stretching this area, press against resistance for 5 seconds at about a third of your effort, relax, then move deeper. Repeat three times.', t.nodes, s);
+    if (ms != null && base != null && ms - base >= thr(t)) add((ms - base) / thr(t), t.name + sw + ': sore tissue is holding range back',
+      'Massaging the sore spot took you from ' + fmtU(base, t.unit) + ' to ' + fmtU(ms, t.unit) + '.',
+      'A minute of massage or rolling on that area before training is worth it here. If the soreness keeps coming back, find out why.', t.nodes, s);
+    const first = val(t.id, s, 'warm', 'first') ?? val(t.id, s, 'cold', 'first'), mx = base;
+    if (t.unit === 'deg' && first != null && mx != null && mx - first >= 20) add(0.8, t.name + sw + ': a wide tolerance window',
+      'You first feel the stretch at ' + fmtU(first, t.unit) + ' but can reach ' + fmtU(mx, t.unit) + '. The warning comes long before the limit.',
+      'That window is where tolerance training works: spend time in it, breathing slowly, rather than forcing the end.', t.nodes, s);
+  }
+  for (const s of ['L', 'R']) {
+    const sw = ' (' + SIDE_WORD[s] + ')';
+    const slr = best('slr', s), df = best('slrdf', s), act = val('aslr', s, 'warm') ?? val('aslr', s, 'cold');
+    if (slr != null && df != null && slr - df >= 5) add((slr - df) / 5 + 0.5, 'Leg raise' + sw + ': the sciatic nerve is part of the limit',
+      'Pulling the ankle up cost ' + fmtU(slr - df, 'deg') + ' (' + fmtU(slr, 'deg') + ' against ' + fmtU(df, 'deg') + '). The ankle does not stretch the hamstrings, so the difference is tension on the nerve.',
+      'Avoid long, hard hamstring holds with the ankle pulled up. Use nerve glides instead: in the leg raise, point and pull the ankle in a slow rhythm without holding the end. Stop if you feel tingling or burning.', ['sciatic', 'tibialn', 'hamstrings'], s);
+    if (slr != null && act != null && slr - act >= 15) add((slr - act) / 15, 'Leg raise' + sw + ': a strength gap',
+      'Someone can move your leg to ' + fmtU(slr, 'deg') + ', but you can hold it yourself only to ' + fmtU(act, 'deg') + '. Range you cannot control is range the nervous system guards.',
+      'Train the end of your range: active leg raises, holds near the top of what you can lift yourself, and slow lowering.', ['hipflex', 'rectfem', 'rectabd', 'hamstrings'], s);
+  }
+  for (const t of T) if (t.sides) {
+    const l = best(t.id, 'L'), r = best(t.id, 'R');
+    if (l == null || r == null) continue;
+    const d = Math.abs(l - r), need = t.unit === 'deg' ? Math.max(5, 0.1 * (Math.abs(l) + Math.abs(r)) / 2) : 2;
+    if (d >= need) {
+      const tight = l < r ? 'L' : 'R';
+      add(d / need, t.name + ': the ' + SIDE_WORD[tight] + ' side is behind',
+        'Left ' + fmtU(l, t.unit) + ', right ' + fmtU(r, t.unit) + ': a difference of ' + fmtU(d, t.unit) + '.',
+        'Give the ' + SIDE_WORD[tight] + ' side an extra set. If the gap is the same cold and warm, it is more likely length or structure than tolerance; if it closes when warm, it is tolerance.', t.nodes, tight);
+    }
+  }
+  const tt = best('toetouch', 'M'), sl = [best('slr', 'L'), best('slr', 'R')].filter(v => v != null);
+  if (tt != null && tt < 0 && sl.length && Math.min(...sl) >= 80) add(1, 'Toe touch: the hamstrings are not the limit',
+    'Your leg raise reaches ' + fmtU(Math.min(...sl), 'deg') + ', but your fingertips stop ' + fmtU(-tt, 'cm') + ' above the floor.',
+    'The toe touch also depends on the back and on your arm, torso and leg proportions, so look at the back and at the body measurements before stretching the hamstrings harder.', ['erector', 'tlf', 'multifidus'], 'M');
+  return out.sort((a, b) => b.score - a.score);
+}
+function sideKeys(ids, side) {
+  const keys = new Set();
+  for (const id of ids) for (const s of side === 'M' ? ['L', 'R'] : [side]) G.keysFor(id, s).forEach(k => keys.add(k));
+  return keys;
+}
+// The first saved session is the calibration; each test is compared on its best value (warm, else cold).
+function progress() {
+  const box = document.getElementById('progress'); if (!box) return;
+  box.replaceChildren();
+  const dates = Object.keys(db.sessions).filter(d => Object.keys(db.sessions[d]).length).sort();
+  if (!dates.length || (dates.length === 1 && dates[0] === day)) {
+    box.append(h('p', { class: 'small', text: dates.length ? 'This session is your calibration (' + day + '). Measure again on another day to see the change.' : 'No session yet. The first one you enter becomes your calibration.' }));
+    return;
+  }
+  const base = dates[0], at = (d, t, s) => { const e = db.sessions[d]?.[t]?.[s]; const v = e?.warm?.max ?? e?.cold?.max; return v == null || v === '' ? null : +v; };
+  const rows = [];
+  for (const t of T) for (const s of t.sides ? ['L', 'R'] : ['M']) {
+    const b = at(base, t.id, s), c = at(day, t.id, s);
+    if (b == null || c == null || day === base) continue;
+    const d = c - b;
+    rows.push(h('tr', {}, h('td', { text: t.name + (SIDE_WORD[s] ? ' (' + SIDE_WORD[s] + ')' : '') }), h('td', { text: fmtU(b, t.unit) }), h('td', { text: fmtU(c, t.unit) }),
+      h('td', { class: d > 0 ? 'up' : d < 0 ? 'down' : '', text: (d > 0 ? '+' : '') + fmtU(d, t.unit) })));
+  }
+  box.append(h('p', { class: 'small', text: 'Calibration ' + base + ', compared with ' + day + '. Warm values are used where entered.' }));
+  if (rows.length) box.append(h('table', { class: 'prog' }, h('tr', {}, h('th', { text: '' }), h('th', { text: base }), h('th', { text: day }), h('th', { text: 'Change' })), ...rows));
+  else box.append(h('p', { class: 'small', text: day === base ? 'You are looking at the calibration itself. Pick a later date to compare.' : 'No test has values on both dates yet.' }));
+}
+function analyse() {
+  progress();
+  const box = document.getElementById('findings'); if (!box) return;
+  const f = findings();
+  box.replaceChildren();
+  if (!f.length) { box.append(h('p', { class: 'small', text: 'Nothing stands out yet. Enter a cold and a warm value for a test, both sides where there are two, and the leg raises with the ankle relaxed, with it pulled up, and done actively.' })); return; }
+  f.forEach((x, i) => {
+    const a = h('a', { href: '#', text: (i + 1) + '. ' + x.title });
+    a.onclick = ev => { ev.preventDefault(); G.highlightKeys(sideKeys(x.nodes, x.side), x.title, [x.text, 'What to do: ' + x.todo]); };
+    box.append(h('div', { class: 'finding' }, a, h('p', { text: x.text }), h('p', { class: 'todo', text: 'What to do: ' + x.todo })));
+  });
+}
+render();
+G.measure = { db: () => db, findings, render, setDay: d => { day = d; render(); } };
+}
 
 }
 </script>
