@@ -55,8 +55,10 @@
     <fieldset><legend>Zoom to a region</legend><div class="regions">
       <button data-region="head">Head and neck</button><button data-region="shoulders">Shoulders</button><button data-region="arms">Arms</button><button data-region="trunk">Trunk</button><button data-region="hips">Hips</button><button data-region="thighs">Thighs</button><button data-region="legs">Lower legs</button><button data-region="feet">Feet</button><button data-region="home">Whole body</button>
     </div></fieldset>
-    <fieldset><legend>Peel away layers</legend>
-      <input type="range" id="peel" min="0" max="3" step="1" value="0" style="width:100%"><div id="peel-label" class="small">All layers shown</div>
+    <fieldset><legend>Separate the layers</legend>
+      <input type="range" id="peel" min="0" max="100" step="1" value="0" style="width:100%"><div id="peel-label" class="small">Layers together</div>
+      <label><input type="checkbox" id="hide-1">Hide the surface layer</label>
+      <label><input type="checkbox" id="hide-2">Hide the middle layer</label>
       <button id="unhide" hidden></button>
     </fieldset>
     <fieldset><legend>Find</legend><input id="search" type="text" list="names" placeholder="Type a muscle or nerve"><datalist id="names"></datalist></fieldset>
@@ -53560,7 +53562,8 @@ const back = new THREE.DirectionalLight(0xffffff, 0.8); back.position.set(-1, 1,
 // Skeleton for orientation.
 const boneMat = new THREE.MeshLambertMaterial({ color: 0xd9d4c7, transparent: true, opacity: 0.35, depthWrite: false });
 const skeleton = new THREE.Group(); scene.add(skeleton);
-for (const bone of M.bones) skeleton.add(new THREE.Mesh(realGeometry(bone), boneMat));
+const boneVerts = [];
+for (const bone of M.bones) { const g = realGeometry(bone); skeleton.add(new THREE.Mesh(g, boneMat)); boneVerts.push(g.attributes.position.array); }
 
 // ---------- nodes ----------
 // A node is one structure on one side (or one midline structure).
@@ -53634,7 +53637,9 @@ function keysFor(id, side) {
   if (nodes.has(id + '.' + side)) return [id + '.' + side];
   throw new Error('unknown id ' + id);
 }
-function anchorOf(keys) { return keys.reduce((s, k) => s.add(nodes.get(k).anchor), new V3()).multiplyScalar(1 / keys.length); }
+// Where a node is drawn now: its anchor plus its separation offset.
+function anchorOf(keys) { return keys.reduce((s, k) => { const n = nodes.get(k); return s.add(n.anchor).add(n.off || ZERO); }, new V3()).multiplyScalar(1 / keys.length); }
+const ZERO = new V3();
 function labelOf(id, side) {
   const g = B.GROUPS[id];
   const base = g ? g[0] : (nodes.get(id) || nodes.get(id + '.L')).name;
@@ -53645,25 +53650,27 @@ function labelOf(id, side) {
 // ---------- edges ----------
 const edges = []; // {kind, line, basis, aKeys, bKeys, aLabel, bLabel, mesh, mat}
 const seen = new Set();
+function edgeGeometry(e) {
+  const A = anchorOf(e.aKeys), C = anchorOf(e.bKeys);
+  const mid = A.clone().add(C).multiplyScalar(0.5);
+  let out = new V3(mid.x, 0, mid.z);
+  if (out.length() < 0.02) out.set(0, 0, mid.z >= 0 ? 1 : -1);
+  out.normalize().multiplyScalar(0.03 + 0.12 * A.distanceTo(C));
+  return new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, mid.add(out), C), 24, e.kind === 'nerve' ? 0.0012 : 0.0018, 5, false);
+}
 function addEdge(kind, a, b, sideA, sideB, basis, line) {
   const aKeys = keysFor(a, sideA), bKeys = keysFor(b, sideB);
   const sig = [kind, line || '', aKeys.join(','), bKeys.join(',')].join('|');
   const sig2 = [kind, line || '', bKeys.join(','), aKeys.join(',')].join('|');
   if (seen.has(sig) || seen.has(sig2)) return;
   seen.add(sig);
-  const A = anchorOf(aKeys), C = anchorOf(bKeys);
-  const mid = A.clone().add(C).multiplyScalar(0.5);
-  let out = new V3(mid.x, 0, mid.z);
-  if (out.length() < 0.02) out.set(0, 0, mid.z >= 0 ? 1 : -1);
-  out.normalize().multiplyScalar(0.03 + 0.12 * A.distanceTo(C));
-  const curve = new THREE.QuadraticBezierCurve3(A, mid.add(out), C);
   const color = COLORS.edge[kind];
   // Connections are drawn over the muscles (no depth test), because most of them run inside the body.
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false, depthTest: false });
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, kind === 'nerve' ? 0.0012 : 0.0018, 5, false), mat);
-  mesh.renderOrder = 10;
-  scene.add(mesh);
-  const e = { kind, line, basis, aKeys, bKeys, aLabel: labelOf(a, sideA), bLabel: labelOf(b, sideB), mesh, mat };
+  const e = { kind, line, basis, aKeys, bKeys, aLabel: labelOf(a, sideA), bLabel: labelOf(b, sideB), mat };
+  e.mesh = new THREE.Mesh(edgeGeometry(e), mat);
+  e.mesh.renderOrder = 10;
+  scene.add(e.mesh);
   edges.push(e);
   for (const k of new Set([...aKeys, ...bKeys])) nodes.get(k).edges.push(e);
 }
@@ -53680,7 +53687,7 @@ for (const [muscle, ns] of Object.entries(B.INNERVATION)) {
 for (const [a, b, basis] of B.NERVE_LINKS) for (const s of SIDES) addEdge('nerve', a, b, s, s, basis);
 
 // ---------- view state ----------
-const state = { peel: 0, hidden: new Set(), kinds: { direct: true, fascia: true, reflex: true, crossed: true, nerve: false }, line: 'all', side: 'both', hi: null, hiEdges: null };
+const state = { explode: 0, hideLayer: { 1: false, 2: false }, hidden: new Set(), kinds: { direct: true, fascia: true, reflex: true, crossed: true, nerve: false }, line: 'all', side: 'both', hi: null, hiEdges: null };
 function edgeVisible(e) {
   if (!state.kinds[e.kind]) return false;
   if (e.kind === 'fascia' && state.line !== 'all' && e.line !== state.line) return false;
@@ -53696,11 +53703,13 @@ function apply() {
     const sideHidden = state.side !== 'both' && n.side && n.side !== state.side;
     const nerveHidden = n.kind === 'nerve' && !state.kinds.nerve && !(hi && hi.has(n.key));
     const on = !hi || hi.has(n.key);
-    // Peeling removes every layer up to state.peel; a muscle hidden by hand stays hidden.
-    const peeled = (n.layer && n.layer <= state.peel) || state.hidden.has(n.key);
+    // A layer can be hidden whole, and any structure can be hidden by hand.
+    const peeled = (n.layer && state.hideLayer[n.layer]) || state.hidden.has(n.key);
     n.peeled = peeled;
     for (const m of n.meshes) m.visible = !sideHidden && !nerveHidden && !peeled;
-    n.mat.opacity = on ? 0.9 : 0.1;
+    // As the layers separate, the outer ones turn see-through so the inner ones show.
+    const base = n.layer === 1 ? 0.9 - 0.5 * state.explode : n.layer === 2 ? 0.9 - 0.25 * state.explode : 0.9;
+    n.mat.opacity = on ? base : 0.1;
     n.mat.emissive && n.mat.emissive.setHex(hi && hi.has(n.key) && state.focus === n.key ? 0x553322 : 0x000000);
   }
   for (const e of edges) {
@@ -53730,7 +53739,7 @@ function select(key) {
   info.append(el('p', 'kind', kindText));
   if (n.kind === 'nerve') info.append(el('p', 'small', 'The nerve path is drawn schematically. BodyParts3D has no nerve meshes.'));
   else if (!n.real) info.append(el('p', 'small', 'This shape is a stand-in. BodyParts3D has no mesh for this structure, so it is drawn schematically.'));
-  const zb = el('button', null, 'Zoom to it'); zb.onclick = () => focusOn(n.anchor, 0.7); info.append(zb, ' ');
+  const zb = el('button', null, 'Zoom to it'); zb.onclick = () => focusOn(n.anchor.clone().add(n.off || ZERO), 0.7); info.append(zb, ' ');
   if (n.kind !== 'nerve') {
     const hb = el('button', null, 'Hide this ' + (n.kind === 'muscle' ? 'muscle' : 'structure') + ' to see beneath it');
     hb.onclick = () => { state.hidden.add(key); clearSel(); };
@@ -53795,8 +53804,40 @@ lineSel.onchange = () => {
     el('p', 'small', 'Source: Wilke et al. 2016, a systematic review of dissection studies. It shows the tissue is continuous; it does not show that the chain transmits force.'));
   apply();
 };
-const PEEL = ['All layers shown', 'Surface muscles removed', 'Middle layer removed too', 'All muscles removed'];
-$('peel').oninput = e => { state.peel = +e.target.value; $('peel-label').textContent = PEEL[state.peel]; state.focus && nodes.get(state.focus).layer <= state.peel ? clearSel() : apply(); };
+// Separating the layers: each structure moves outward from the nearest point of bone, the surface layer
+// furthest and the middle layer half as far; the deep layer stays on the bone.
+const SPREAD = { 1: 0.16, 2: 0.08, 3: 0 };
+for (const n of nodes.values()) {
+  if (!n.layer) continue;
+  for (const m of n.meshes) m.userData.base = m.position.clone();
+  let best = Infinity, bx = 0, by = 0, bz = 0;
+  for (const arr of boneVerts) for (let i = 0; i < arr.length; i += 3) {
+    const dx = n.anchor.x - arr[i], dy = n.anchor.y - arr[i + 1], dz = n.anchor.z - arr[i + 2], d = dx * dx + dy * dy + dz * dz;
+    if (d < best) { best = d; bx = arr[i]; by = arr[i + 1]; bz = arr[i + 2]; }
+  }
+  n.dir = new V3(n.anchor.x - bx, n.anchor.y - by, n.anchor.z - bz);
+  if (n.dir.length() < 0.005) n.dir.set(n.anchor.x, 0, n.anchor.z);
+  if (n.dir.length() < 0.005) n.dir.set(0, 0, 1);
+  n.dir.normalize();
+  n.off = new V3();
+}
+let explodeQueued = false;
+function applyExplode() {
+  explodeQueued = false;
+  for (const n of nodes.values()) {
+    if (!n.layer) continue;
+    n.off.copy(n.dir).multiplyScalar(SPREAD[n.layer] * state.explode);
+    for (const m of n.meshes) m.position.copy(m.userData.base).add(n.off);
+  }
+  for (const e of edges) { e.mesh.geometry.dispose(); e.mesh.geometry = edgeGeometry(e); }
+  apply();
+}
+$('peel').oninput = e => {
+  state.explode = +e.target.value / 100;
+  $('peel-label').textContent = state.explode === 0 ? 'Layers together' : 'Separated ' + Math.round(state.explode * 100) + ' percent';
+  if (!explodeQueued) { explodeQueued = true; requestAnimationFrame(applyExplode); }
+};
+for (const L of [1, 2]) $('hide-' + L).onchange = e => { state.hideLayer[L] = e.target.checked; apply(); };
 $('unhide').onclick = () => { state.hidden.clear(); apply(); };
 $('bones').onchange = e => { skeleton.visible = e.target.checked; };
 $('side').onchange = e => { state.side = e.target.value; state.focus ? select(state.focus) : apply(); };
