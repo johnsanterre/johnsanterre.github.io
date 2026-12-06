@@ -1,5 +1,4 @@
-// The library's entry point, kept out of index.html so the page runs under a policy that forbids inline scripts
-// (John's Apps serves it with script-src 'self').
+// The library's entry point, kept out of index.html so the page runs under a policy that forbids inline scripts.
 import { start } from './kit.js';
 import linearMap from './demos/linear-map.js';
 import dotProduct from './demos/dot-product.js';
@@ -45,6 +44,226 @@ import kmeans from './demos/kmeans.js';
 import covariance from './demos/covariance.js';
 import roc from './demos/roc.js';
 import wordVectors from './demos/word-vectors.js';
-// The library's list. A new demo is one file in demos/ and one line here; its group names its subject.
-start([linearMap, dotProduct, crossProduct, eigenvectors, rotation, tangentPlane, riemann, eulerHelix, gradientDescent, regression, classifier, pca, lorenz, eulerCharacteristic, mobius, winding, torusKnot, glueSquare, linking, stereographic, commutingSquare, functorDemo, productUniversal, divisorLattice, logistic, knn, decisionTree, svm, kernelLift, bayes,
-  lossLine, momentum, minibatch, overfit, regularize, projection, tinyNet, softmax, convolution, attention, kmeans, covariance, roc, wordVectors]);
+import determinantVolume from './demos/determinant-volume.js';
+import spanDependence from './demos/span-dependence.js';
+import changeOfBasis from './demos/change-of-basis.js';
+import gramSchmidt from './demos/gram-schmidt.js';
+import svdEllipsoid from './demos/svd-ellipsoid.js';
+import nullSpace from './demos/null-space.js';
+import quadraticForm from './demos/quadratic-form.js';
+import reflections from './demos/reflections.js';
+import matrixExponential from './demos/matrix-exponential.js';
+import threePlanes from './demos/three-planes.js';
+import secantTangent from './demos/secant-tangent.js';
+import taylorPolynomials from './demos/taylor-polynomials.js';
+import fundamentalTheorem from './demos/fundamental-theorem.js';
+import solidOfRevolution from './demos/solid-of-revolution.js';
+import gradientLevels from './demos/gradient-levels.js';
+import lagrangeMultiplier from './demos/lagrange-multiplier.js';
+import doubleIntegral from './demos/double-integral.js';
+import osculatingCircle from './demos/osculating-circle.js';
+import newtonRoot from './demos/newton-root.js';
+import hessianTest from './demos/hessian-test.js';
+import flowLines from './demos/flow-lines.js';
+import divergence from './demos/divergence.js';
+import curlPaddle from './demos/curl-paddle.js';
+import lineIntegral from './demos/line-integral.js';
+import conservativeField from './demos/conservative-field.js';
+import greensTheorem from './demos/greens-theorem.js';
+import surfaceFlux from './demos/surface-flux.js';
+import stokesTheorem from './demos/stokes-theorem.js';
+import divergenceTheorem from './demos/divergence-theorem.js';
+import jacobianStretch from './demos/jacobian-stretch.js';
+import slopeField from './demos/slope-field.js';
+import phasePortrait from './demos/phase-portrait.js';
+import dampedOscillator from './demos/damped-oscillator.js';
+import resonance from './demos/resonance.js';
+import logisticGrowth from './demos/logistic-growth.js';
+import predatorPrey from './demos/predator-prey.js';
+import pendulumPhase from './demos/pendulum-phase.js';
+import heatRod from './demos/heat-rod.js';
+import waveString from './demos/wave-string.js';
+import eulerVsRk4 from './demos/euler-vs-rk4.js';
+import logisticMap from './demos/logistic-map.js';
+import doublePendulum from './demos/double-pendulum.js';
+import rossler from './demos/rossler.js';
+import henonMap from './demos/henon-map.js';
+import limitCycle from './demos/limit-cycle.js';
+import poincareSection from './demos/poincare-section.js';
+import pitchfork from './demos/pitchfork.js';
+import lyapunov from './demos/lyapunov.js';
+import kuramoto from './demos/kuramoto.js';
+import catMap from './demos/cat-map.js';
+import complexMultiply from './demos/complex-multiply.js';
+import rootsOfUnity from './demos/roots-of-unity.js';
+import squaringMap from './demos/squaring-map.js';
+import complexExponential from './demos/complex-exponential.js';
+import mobiusTransformation from './demos/mobius-transformation.js';
+import riemannSurfaceSqrt from './demos/riemann-surface-sqrt.js';
+import juliaSet from './demos/julia-set.js';
+import mandelbrotOrbit from './demos/mandelbrot-orbit.js';
+import convergenceDisk from './demos/convergence-disk.js';
+import argumentPrinciple from './demos/argument-principle.js';
+import conicSections from './demos/conic-sections.js';
+import platonicDuals from './demos/platonic-duals.js';
+import pythagoras from './demos/pythagoras.js';
+import inscribedAngle from './demos/inscribed-angle.js';
+import ellipseFoci from './demos/ellipse-foci.js';
+import dandelinSpheres from './demos/dandelin-spheres.js';
+import cycloid from './demos/cycloid.js';
+import sphericalTriangle from './demos/spherical-triangle.js';
+import hyperbolicDisk from './demos/hyperbolic-disk.js';
+import voronoi from './demos/voronoi.js';
+import frenetFrame from './demos/frenet-frame.js';
+import principalCurvatures from './demos/principal-curvatures.js';
+import geodesics from './demos/geodesics.js';
+import parallelTransport from './demos/parallel-transport.js';
+import gaussMap from './demos/gauss-map.js';
+import catenoidHelicoid from './demos/catenoid-helicoid.js';
+import pseudosphere from './demos/pseudosphere.js';
+import developable from './demos/developable.js';
+import mapDistortion from './demos/map-distortion.js';
+import curveShortening from './demos/curve-shortening.js';
+import lawOfLargeNumbers from './demos/law-of-large-numbers.js';
+import galtonBoard from './demos/galton-board.js';
+import conditionalProbability from './demos/conditional-probability.js';
+import randomWalk from './demos/random-walk.js';
+import buffonNeedle from './demos/buffon-needle.js';
+import monteCarloArea from './demos/monte-carlo-area.js';
+import birthdayProblem from './demos/birthday-problem.js';
+import markovChain from './demos/markov-chain.js';
+import poissonProcess from './demos/poisson-process.js';
+import jointDistribution from './demos/joint-distribution.js';
+import samplingDistribution from './demos/sampling-distribution.js';
+import confidenceInterval from './demos/confidence-interval.js';
+import hypothesisTest from './demos/hypothesis-test.js';
+import bootstrap from './demos/bootstrap.js';
+import regressionToMean from './demos/regression-to-mean.js';
+import simpsonsParadox from './demos/simpsons-paradox.js';
+import maximumLikelihood from './demos/maximum-likelihood.js';
+import bayesCoin from './demos/bayes-coin.js';
+import outlierLeverage from './demos/outlier-leverage.js';
+import biasVariance from './demos/bias-variance.js';
+import sieve from './demos/sieve.js';
+import euclidRectangle from './demos/euclid-rectangle.js';
+import timesTableCircle from './demos/times-table-circle.js';
+import ulamSpiral from './demos/ulam-spiral.js';
+import chineseRemainder from './demos/chinese-remainder.js';
+import powersModP from './demos/powers-mod-p.js';
+import continuedFraction from './demos/continued-fraction.js';
+import fordCircles from './demos/ford-circles.js';
+import gaussianPrimes from './demos/gaussian-primes.js';
+import collatz from './demos/collatz.js';
+import cubeRotations from './demos/cube-rotations.js';
+import cayleyGraph from './demos/cayley-graph.js';
+import cosets from './demos/cosets.js';
+import permutationCycles from './demos/permutation-cycles.js';
+import dihedralOrder from './demos/dihedral-order.js';
+import quaternionTurns from './demos/quaternion-turns.js';
+import orbitStabilizer from './demos/orbit-stabilizer.js';
+import homomorphism from './demos/homomorphism.js';
+import conjugation from './demos/conjugation.js';
+import friezePatterns from './demos/frieze-patterns.js';
+import naturalTransformation from './demos/natural-transformation.js';
+import galoisConnection from './demos/galois-connection.js';
+import pullback from './demos/pullback.js';
+import pushout from './demos/pushout.js';
+import monoidAsCategory from './demos/monoid-as-category.js';
+import yoneda from './demos/yoneda.js';
+import monadFlatten from './demos/monad-flatten.js';
+import currying from './demos/currying.js';
+import epiMono from './demos/epi-mono.js';
+import limitCone from './demos/limit-cone.js';
+import pathGroupoid from './demos/path-groupoid.js';
+import fundamentalGroupoid from './demos/fundamental-groupoid.js';
+import actionGroupoid from './demos/action-groupoid.js';
+import equivalenceGroupoid from './demos/equivalence-groupoid.js';
+import vertexGroups from './demos/vertex-groups.js';
+import slidingPuzzle from './demos/sliding-puzzle.js';
+import groupoidCardinality from './demos/groupoid-cardinality.js';
+import skeleton from './demos/skeleton.js';
+import coveringLift from './demos/covering-lift.js';
+import vanKampen from './demos/van-kampen.js';
+import kleinBottle from './demos/klein-bottle.js';
+import crossCap from './demos/cross-cap.js';
+import genus from './demos/genus.js';
+import figureEight from './demos/figure-eight.js';
+import fixedPoint from './demos/fixed-point.js';
+import hairyBall from './demos/hairy-ball.js';
+import knotColouring from './demos/knot-colouring.js';
+import bettiNumbers from './demos/betti-numbers.js';
+import persistentHomology from './demos/persistent-homology.js';
+import hopfFibration from './demos/hopf-fibration.js';
+import konigsberg from './demos/konigsberg.js';
+import graphColouring from './demos/graph-colouring.js';
+import shortestPath from './demos/shortest-path.js';
+import spanningTree from './demos/spanning-tree.js';
+import planarGraphs from './demos/planar-graphs.js';
+import latticePaths from './demos/lattice-paths.js';
+import catalanPaths from './demos/catalan-paths.js';
+import randomGraph from './demos/random-graph.js';
+import pagerank from './demos/pagerank.js';
+import grayCode from './demos/gray-code.js';
+import linearProgram from './demos/linear-program.js';
+import convexity from './demos/convexity.js';
+import newtonVsGradient from './demos/newton-vs-gradient.js';
+import activeConstraint from './demos/active-constraint.js';
+import simulatedAnnealing from './demos/simulated-annealing.js';
+import nelderMead from './demos/nelder-mead.js';
+import conjugateGradient from './demos/conjugate-gradient.js';
+import lineSearch from './demos/line-search.js';
+import projectedGradient from './demos/projected-gradient.js';
+import twoOpt from './demos/two-opt.js';
+import epicycles from './demos/epicycles.js';
+import squareWave from './demos/square-wave.js';
+import aliasing from './demos/aliasing.js';
+import signalConvolution from './demos/signal-convolution.js';
+import windingTransform from './demos/winding-transform.js';
+import beats from './demos/beats.js';
+import lowPass from './demos/low-pass.js';
+import uncertainty from './demos/uncertainty.js';
+import planeWaves from './demos/plane-waves.js';
+import chirp from './demos/chirp.js';
+import naiveBayes from './demos/naive-bayes.js';
+import perceptron from './demos/perceptron.js';
+import randomForest from './demos/random-forest.js';
+import gradientBoosting from './demos/gradient-boosting.js';
+import gaussianMixture from './demos/gaussian-mixture.js';
+import crossValidation from './demos/cross-validation.js';
+import confusionMatrix from './demos/confusion-matrix.js';
+import learningCurves from './demos/learning-curves.js';
+import featureScaling from './demos/feature-scaling.js';
+import classImbalance from './demos/class-imbalance.js';
+import backpropGraph from './demos/backprop-graph.js';
+import reluRegions from './demos/relu-regions.js';
+import universalApproximation from './demos/universal-approximation.js';
+import vanishingGradient from './demos/vanishing-gradient.js';
+import dropout from './demos/dropout.js';
+import autoencoder from './demos/autoencoder.js';
+import positionalEncoding from './demos/positional-encoding.js';
+import adam from './demos/adam.js';
+import valueIteration from './demos/value-iteration.js';
+import bandit from './demos/bandit.js';
+// The library's list. A new demo is one file in demos/ and one line here; its group names its subject, and the
+// wall sorts the subjects (kit.js ORDER), so the order here only fixes the order inside a subject.
+start([linearMap, dotProduct, crossProduct, eigenvectors, rotation, tangentPlane, riemann, eulerHelix, gradientDescent, regression, classifier, pca,
+  lorenz, eulerCharacteristic, mobius, winding, torusKnot, glueSquare, linking, stereographic, commutingSquare, functorDemo, productUniversal, divisorLattice,
+  logistic, knn, decisionTree, svm, kernelLift, bayes, lossLine, momentum, minibatch, overfit, regularize, projection,
+  tinyNet, softmax, convolution, attention, kmeans, covariance, roc, wordVectors, determinantVolume, spanDependence, changeOfBasis, gramSchmidt,
+  svdEllipsoid, nullSpace, quadraticForm, reflections, matrixExponential, threePlanes, secantTangent, taylorPolynomials, fundamentalTheorem, solidOfRevolution, gradientLevels, lagrangeMultiplier,
+  doubleIntegral, osculatingCircle, newtonRoot, hessianTest, flowLines, divergence, curlPaddle, lineIntegral, conservativeField, greensTheorem, surfaceFlux, stokesTheorem,
+  divergenceTheorem, jacobianStretch, slopeField, phasePortrait, dampedOscillator, resonance, logisticGrowth, predatorPrey, pendulumPhase, heatRod, waveString, eulerVsRk4,
+  logisticMap, doublePendulum, rossler, henonMap, limitCycle, poincareSection, pitchfork, lyapunov, kuramoto, catMap, complexMultiply, rootsOfUnity,
+  squaringMap, complexExponential, mobiusTransformation, riemannSurfaceSqrt, juliaSet, mandelbrotOrbit, convergenceDisk, argumentPrinciple, conicSections, platonicDuals, pythagoras, inscribedAngle,
+  ellipseFoci, dandelinSpheres, cycloid, sphericalTriangle, hyperbolicDisk, voronoi, frenetFrame, principalCurvatures, geodesics, parallelTransport, gaussMap, catenoidHelicoid,
+  pseudosphere, developable, mapDistortion, curveShortening, lawOfLargeNumbers, galtonBoard, conditionalProbability, randomWalk, buffonNeedle, monteCarloArea, birthdayProblem, markovChain,
+  poissonProcess, jointDistribution, samplingDistribution, confidenceInterval, hypothesisTest, bootstrap, regressionToMean, simpsonsParadox, maximumLikelihood, bayesCoin, outlierLeverage, biasVariance,
+  sieve, euclidRectangle, timesTableCircle, ulamSpiral, chineseRemainder, powersModP, continuedFraction, fordCircles, gaussianPrimes, collatz, cubeRotations, cayleyGraph,
+  cosets, permutationCycles, dihedralOrder, quaternionTurns, orbitStabilizer, homomorphism, conjugation, friezePatterns, naturalTransformation, galoisConnection, pullback, pushout,
+  monoidAsCategory, yoneda, monadFlatten, currying, epiMono, limitCone, pathGroupoid, fundamentalGroupoid, actionGroupoid, equivalenceGroupoid, vertexGroups, slidingPuzzle,
+  groupoidCardinality, skeleton, coveringLift, vanKampen, kleinBottle, crossCap, genus, figureEight, fixedPoint, hairyBall, knotColouring, bettiNumbers,
+  persistentHomology, hopfFibration, konigsberg, graphColouring, shortestPath, spanningTree, planarGraphs, latticePaths, catalanPaths, randomGraph, pagerank, grayCode,
+  linearProgram, convexity, newtonVsGradient, activeConstraint, simulatedAnnealing, nelderMead, conjugateGradient, lineSearch, projectedGradient, twoOpt, epicycles, squareWave,
+  aliasing, signalConvolution, windingTransform, beats, lowPass, uncertainty, planeWaves, chirp, naiveBayes, perceptron, randomForest, gradientBoosting,
+  gaussianMixture, crossValidation, confusionMatrix, learningCurves, featureScaling, classImbalance, backpropGraph, reluRegions, universalApproximation, vanishingGradient, dropout, autoencoder,
+  positionalEncoding, adam, valueIteration, bandit]);

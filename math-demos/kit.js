@@ -68,7 +68,7 @@ function countBase() { const b = document.documentElement.dataset.countBase; if 
 //     series: [{ name, color, ys, n, faint, dots, mark }], lines: [{ y, color, name }] }
 // ys are read at x = 0, 1, 2, ...; n limits how many are drawn; mark moves the dot off the last point.
 export function niceCeil(v) { if (!(v > 0)) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1.0000001 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
-const tickText = v => { const a = Math.abs(v), s = a >= 100 ? a.toFixed(0) : a >= 1 ? String(+a.toFixed(2)) : a === 0 ? '0' : String(+a.toPrecision(2)); return (v < 0 && a > 0 ? '−' : '') + s; };
+const tickText = v => { const a = Math.abs(v), s = a >= 100 ? a.toFixed(0) : a >= 1 ? String(+a.toFixed(2)) : a === 0 ? '0' : a < 0.001 ? (+a.toPrecision(2)).toExponential().replace('e-', 'e−') : String(+a.toPrecision(2)); return (v < 0 && a > 0 ? '−' : '') + s; };   // a tick below 0.001 reads 1e−6: 0.000001 ran into the axis label
 export function chartRange(c) {
   const count = s => Math.max(0, Math.min(s.ys.length, s.n === undefined ? s.ys.length : s.n));
   let hi = -Infinity, lo = Infinity, len = 1;
@@ -275,9 +275,9 @@ export function start(demos) {
     x.lineWidth = 3; x.strokeStyle = b.hover ? '#7fd6ea' : on ? '#29abca' : '#3a414d'; x.stroke();
     x.fillStyle = b.hover ? '#04141a' : '#e8eaee'; x.textBaseline = 'middle';
     // text too wide for its button is set smaller, down to four fifths of its size, so it is never cut off
-    const fit = (t, px, weight) => { let f = px; x.font = weight + f + 'px ' + SANS; while (f > px * 0.8 && x.measureText(t).width > W - 56) { f--; x.font = weight + f + 'px ' + SANS; } };
+    const fit = (t, px, weight, least = 0.8) => { let f = px; x.font = weight + f + 'px ' + SANS; while (f > px * least && x.measureText(t).width > W - 56) { f--; x.font = weight + f + 'px ' + SANS; } };
     if (sub) { x.textAlign = 'left'; fit(label, 40, '600 '); x.fillText(label, 30, 46); fit(sub, 25, ''); x.fillStyle = b.hover ? '#0b3340' : '#9aa3b2'; x.fillText(sub, 30, 92); }
-    else { x.textAlign = 'center'; x.font = '600 44px ' + SANS; x.fillText(label, W / 2, 66); }
+    else { x.textAlign = 'center'; fit(label, 44, '600 ', 0.55); x.fillText(label, W / 2, 66); }   // a long plain label shrinks to fit (2026-12-06)
     b.tex.needsUpdate = true;
   }
   // right: the readout for the demo that is open, with the buttons that move between demos above it
@@ -318,37 +318,34 @@ export function start(demos) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(x, y, 0); parent.add(m); return m;
   }
-  // The wall shows one page of subjects at a time; the tabs under the title switch pages (2026-12-04, when the library grew to 33).
-  const groups = [...new Set(demos.map(d => d.group))], RW = 1.95, RH = 0.42, GAP = 0.05, TOP = 1.2;
-  const PURE = g => g === 'Topology' || g === 'Category theory';
-  const PAGES = [{ name: 'Math', test: g => !g.startsWith('ML') && !PURE(g) }, { name: 'Topology and categories', test: PURE }, { name: 'ML: models and training', test: g => g === 'ML: models' || g === 'ML: training' }, { name: 'ML: networks and data', test: g => g.startsWith('ML') && g !== 'ML: models' && g !== 'ML: training' }]
-    .filter(p => groups.some(p.test));
-  const pageOf = d => Math.max(0, PAGES.findIndex(p => p.test(d.group)));
-  let page = 0;
+  // The wall opens on the list of subjects, and a subject opens its own page of demos in three columns
+  // (2026-12-06, when the library grew past 200 demos and tabs no longer fitted).
+  const ORDER = ['Linear algebra', 'Calculus', 'Vector calculus', 'Differential equations', 'Dynamics', 'Complex numbers', 'Geometry', 'Curves and surfaces', 'Topology',
+    'Groups and symmetry', 'Category theory', 'Groupoids', 'Number theory', 'Graphs and counting', 'Probability', 'Statistics', 'Optimization', 'Fourier and signals',
+    'ML: models', 'ML: training', 'ML: neural networks', 'ML: data and probability', 'ML: evaluation', 'ML: reinforcement learning'];
+  const rank = g => { const i = ORDER.indexOf(g); return i < 0 ? ORDER.length : i; };
+  const groups = [...new Set(demos.map(d => d.group))].sort((p, q) => rank(p) - rank(q)), RW = 1.95, RH = 0.42, GAP = 0.05, TOP = 1.2, colX = c => (c - 1) * (RW + 0.1);
+  const pageOf = d => groups.indexOf(d.group);
+  let page = -1;                                           // -1 is the list of subjects; n is the page of groups[n]
   textPlane(wall, 'Math demos', 3.2, 0.5, -1.45, TOP + 1.18, '600 84px ' + SANS, '#e8eaee');
-  textPlane(wall, 'Point at a demo and pinch to open it.', 3.2, 0.26, -1.45, TOP + 0.82, '52px ' + SANS, '#9aa3b2');
+  textPlane(wall, 'Point at a subject and pinch to open it.', 3.2, 0.26, -1.45, TOP + 0.82, '52px ' + SANS, '#9aa3b2').userData.show = () => page < 0;
+  textPlane(wall, 'Point at a demo and pinch to open it.', 3.2, 0.26, -1.45, TOP + 0.82, '52px ' + SANS, '#9aa3b2').userData.show = () => page >= 0;
   makeButton(wall, 0.9, 0.3, 2.56, TOP + 1.12, { label: () => dim ? 'Show room' : 'Dim room', show: () => isHome() && isAR, act: () => { dim = !dim; } });
-  const WW = 3 * RW + 0.2, TW = (WW - (PAGES.length - 1) * 0.1) / PAGES.length;   // the tabs share the width of the three columns
-  PAGES.forEach((pg, n) => makeButton(wall, TW, 0.3, -WW / 2 + TW / 2 + n * (TW + 0.1), TOP + 0.4, { id: 'page:' + n, label: () => pg.name, show: isHome, active: () => page === n, act: () => { page = n; } }));
-  PAGES.forEach((pg, n) => {
-    const colRows = [0, 0, 0];
-    for (const gname of groups.filter(pg.test)) {           // each subject goes under the shortest column so far
-      const c = colRows.indexOf(Math.min(...colRows)), x = (c - 1) * (RW + 0.1);
-      const head = textPlane(wall, gname.toUpperCase(), RW, 0.26, x, TOP - colRows[c] * (RH + GAP), '600 62px ' + SANS, '#7fd6ea'); head.userData.page = n; colRows[c] += 0.72;
-      for (const d of demos.filter(d => d.group === gname)) {
-        makeButton(wall, RW, RH, x, TOP - colRows[c] * (RH + GAP) - 0.03, { id: d.id, label: () => d.title, sub: () => d.blurb, show: () => isHome() && page === n, act: () => go(d.id) }); colRows[c] += 1;
-      }
-      colRows[c] += 0.3;
-    }
+  makeButton(wall, 1.1, 0.3, colX(2) + RW / 2 - 0.55, TOP + 0.4, { id: 'subjects', label: () => 'All subjects', show: () => isHome() && page >= 0, act: () => { page = -1; } });
+  groups.forEach((gname, n) => {
+    const list = demos.filter(d => d.group === gname);
+    makeButton(wall, RW, RH, colX(n % 3), TOP + 0.36 - Math.floor(n / 3) * (RH + GAP), { id: 'subject:' + n, label: () => gname, sub: () => list.length + (list.length === 1 ? ' demo' : ' demos'), show: () => isHome() && page < 0, act: () => { page = n; } });
+    textPlane(wall, gname.toUpperCase(), 2 * RW, 0.26, colX(0) + RW / 2, TOP + 0.4, '600 62px ' + SANS, '#7fd6ea').userData.show = () => page === n;
+    list.forEach((d, i) => makeButton(wall, RW, RH, colX(i % 3), TOP - 0.02 - Math.floor(i / 3) * (RH + GAP), { id: d.id, label: () => d.title, sub: () => d.blurb, show: () => isHome() && page === n, act: () => go(d.id) }));
   });
-  const showHeads = () => wall.children.forEach(m => { if (m.userData.page !== undefined) m.visible = m.userData.page === page; });
+  const showHeads = () => wall.children.forEach(m => { if (m.userData.show) m.visible = m.userData.show(); });
   const backdrop = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.84, side: THREE.BackSide, depthWrite: false }));
   backdrop.renderOrder = -10; backdrop.visible = false; scene.add(backdrop);
 
   // ---------- opening a demo, or the landing screen (index -1) ----------
   function open(i) {
     for (const inp of inputs.concat([mouse])) end(inp, null);
-    for (const o of math.children.slice()) { math.remove(o); o.traverse(n => { n.geometry && n.geometry.dispose(); for (const m of [].concat(n.material || [])) { m.map && m.map.dispose(); m.dispose(); } }); }
+    for (const o of math.children.slice()) { math.remove(o); o.traverse(n => { n.geometry && n.geometry.dispose(); n.isInstancedMesh && n.dispose(); for (const m of [].concat(n.material || [])) { m.map && m.map.dispose(); m.dispose(); } }); }
     handles = []; demoIdx = i; if (i >= 0) page = pageOf(demos[i]); demo = i < 0 ? HOMEDEMO : demos[i].create(k); diag.demo = i < 0 ? 'home' : demos[i].id; dirty = true; touched = false; chartDrawn = '';
     document.title = (i < 0 ? '' : demos[i].title + ' | ') + 'Math demos';
     if ($('demoTitle') && i >= 0) { $('demoTitle').textContent = demos[i].title; $('demoBlurb').textContent = demos[i].blurb; }
@@ -370,6 +367,10 @@ export function start(demos) {
       }
     }
     if ($('count')) $('count').textContent = demos.length + ' demos in ' + groups.length + ' subjects';
+    const find = $('find'); if (find) find.addEventListener('input', () => {          // the box above the list keeps the rows that hold every word typed
+      const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      for (const sect of list.children) { let any = false; for (const row of sect.querySelectorAll('.drow')) { const text = (sect.firstChild.textContent + ' ' + row.textContent).toLowerCase(), ok = words.every(w => text.includes(w)); row.style.display = ok ? '' : 'none'; any = any || ok; } sect.style.display = any ? '' : 'none'; }
+    });
     if ($('back')) $('back').addEventListener('click', () => go(''));
   }
 
@@ -476,6 +477,7 @@ export function start(demos) {
     stage.position.copy(head).addScaledVector(fwd, 0.8); stage.position.y = Math.max(0.75, head.y - 0.3);
     stage.quaternion.setFromAxisAngle(Y, Math.atan2(-fwd.x, -fwd.z)); stage.scale.setScalar(HOME.scale);
   }
+  let drawEvery = 1, frameNo = 0;
   function tick(now, dtOverride) {
     const dt = dtOverride !== undefined ? dtOverride : Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; diag.frames++;
     const presenting = renderer.xr.isPresenting;
@@ -510,7 +512,8 @@ export function start(demos) {
     if (dirty && now - lastPanel > 45) { if (!isHome()) drawPanel(); dirty = false; lastPanel = now; }
     backdrop.visible = isAR && dim; if (backdrop.visible) backdrop.position.copy(camera.getWorldPosition(head));
     if (!presenting) controls.update();
-    renderer.render(scene, camera);
+    // The scripted check draws one frame in eight: a software-drawn frame is the slow part of a check of 244 demos.
+    if (drawEvery === 1 || frameNo++ % drawEvery === 0) renderer.render(scene, camera); else { scene.updateMatrixWorld(); camera.updateMatrixWorld(); }
   }
   window.addEventListener('resize', () => { if (renderer.xr.isPresenting) return; camera.aspect = window.innerWidth / viewH(); camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, viewH()); placeBelowBar(renderer.domElement); });
 
@@ -541,11 +544,11 @@ export function start(demos) {
 
   buildLanding(); route();
   renderer.setAnimationLoop(t => tick(t));
-  window.__lib = { demos, go, isHome, get page() { return page; }, set page(n) { page = n; }, get demo() { return demo; }, get handles() { return handles; }, stage, camera, plot, chartCanvas: cc };
+  window.__lib = { demos, go, isHome, get page() { return page; }, set page(n) { page = n; }, get demo() { return demo; }, get handles() { return handles; }, stage, camera, controls, wall, plot, chartCanvas: cc, panelCanvas: pc };
 
   // ---------- scripted check: index.html?test=1 ----------
   if (new URLSearchParams(location.search).has('test')) {
-    renderer.setAnimationLoop(null);
+    renderer.setAnimationLoop(null); drawEvery = new URLSearchParams(location.search).get('draw') === 'all' ? 1 : 8;
     const out = {}, near = (a, b, e = 1e-3) => Math.abs(a - b) < e;
     let clock = performance.now();
     const step = (n = 1) => { for (let i = 0; i < n; i++) { clock += 50; tick(clock, 1 / 60); } };
@@ -581,9 +584,14 @@ export function start(demos) {
       }
       end(L, null); idle(L); demo.reset(); step(2);
     });
-    // the tabs switch the wall's page, and only that page's rows show
-    go(''); step(2); PAGES.forEach((pg, n) => { const tb = buttons.find(b => b.id === 'page:' + n); aim(L, tb.mesh.getWorldPosition(new V3())); step(); start(L, 'select'); end(L, 'select'); step(2); idle(L);
-      out['tab_' + n] = page === n && demos.every(d => buttons.find(b => b.id === d.id).mesh.visible === (pageOf(d) === n)); });
+    // the wall opens on its subjects; a subject shows only its own demos, and "All subjects" returns to the list
+    go(''); step(2); groups.forEach((g, n) => { page = -1; step(); const sb = buttons.find(b => b.id === 'subject:' + n); aim(L, sb.mesh.getWorldPosition(new V3())); step(); start(L, 'select'); end(L, 'select'); step(2); idle(L);
+      const shown = page === n && !sb.mesh.visible && demos.every(d => buttons.find(b => b.id === d.id).mesh.visible === (d.group === g));
+      out['subject_' + n] = shown && press('All subjects') && page === -1 && sb.mesh.visible; });
+    // the box on the flat page keeps only the rows that match
+    if ($('find')) { const f = $('find'), rows = [...document.querySelectorAll('#list .drow')], vis = () => rows.filter(r => r.style.display !== 'none' && r.parentNode.style.display !== 'none').length;
+      f.value = demos[2].title; f.dispatchEvent(new Event('input')); const some = vis(); f.value = 'zzzz no such demo'; f.dispatchEvent(new Event('input')); const none = vis();
+      f.value = ''; f.dispatchEvent(new Event('input')); out.find_box = some >= 1 && some < rows.length && none === 0 && vis() === rows.length; }
     // the buttons above the readout move between demos and back to the landing wall
     go(demos[0].id); step(2); out.next = press('Next') && demoIdx === 1; out.previous = press('Previous') && demoIdx === 0;
     out.all_demos = press('All demos') && isHome() && location.hash === '';
