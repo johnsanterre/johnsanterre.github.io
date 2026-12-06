@@ -217,6 +217,7 @@ const NERVES = [
   ['cn11', 'Spinal accessory nerve (cranial nerve XI)', [[0.04, 1.58, -0.02], [0.06, 1.51, -0.04], [0.09, 1.46, -0.07]], 'CN XI'],
   ['phrenic', 'Phrenic nerve', [[0.03, 1.52, 0.0], [0.05, 1.40, 0.04], [0.07, 1.25, 0.03]], 'C3 to C5'],
   ['dorsrami', 'Dorsal rami of the spinal nerves', [[0.022, 1.56, -0.07], [0.022, 1.30, -0.10], [0.022, 0.98, -0.095]], 'C1 to S3, segmental'],
+  ['ventrami', 'Ventral rami of the cervical nerves (direct branches)', [[0.03, 1.56, -0.01], [0.05, 1.50, 0.0], [0.07, 1.43, 0.02]], 'C2 to C8, segmental'],
   ['dorsscap', 'Dorsal scapular nerve', [[0.035, 1.52, -0.04], [0.06, 1.42, -0.085], [0.075, 1.30, -0.095]], 'C5'],
   ['longthor', 'Long thoracic nerve', [[0.04, 1.50, -0.02], [0.11, 1.38, -0.02], [0.13, 1.24, -0.01]], 'C5 to C7'],
   ['suprascap', 'Suprascapular nerve', [[0.05, 1.50, 0.0], [0.12, 1.43, -0.05], [0.13, 1.35, -0.09]], 'C5 and C6'],
@@ -252,8 +253,8 @@ const GROUPS = {
 
 // Innervation: muscle -> nerve(s). Standard textbook innervation, written by Claude 2026-12-05.
 const INNERVATION = {
-  scm: ['cn11'], trap: ['cn11'], scalenes: ['dorsrami'], splenius: ['dorsrami'], subocc: ['dorsrami'],
-  levscap: ['dorsscap'], rhomb: ['dorsscap'], serrant: ['longthor'], pecmin: ['pectoral'], pecmaj: ['pectoral'],
+  scm: ['cn11'], trap: ['cn11'], scalenes: ['ventrami'], splenius: ['dorsrami'], subocc: ['dorsrami'],
+  levscap: ['ventrami', 'dorsscap'], rhomb: ['dorsscap'], serrant: ['longthor'], pecmin: ['pectoral'], pecmaj: ['pectoral'],
   lat: ['thoracod'], delt: ['axillary'], tmin: ['axillary'], supra: ['suprascap'], infra: ['suprascap'],
   subscap: ['subscapn'], tmaj: ['subscapn'], biceps: ['musculocut'], brachialis: ['musculocut'],
   corabr: ['musculocut'], triceps: ['radial'], brachiorad: ['radial'], extensors: ['radial'], flexors: ['medulnar'],
@@ -268,7 +269,9 @@ const INNERVATION = {
 };
 // Notes that qualify an innervation edge.
 const INNERVATION_NOTES = {
-  'scalenes>dorsrami': 'The scalenes are supplied by ventral rami of C3 to C8; they share this node with the other segmental spinal branches in this model.',
+  'scalenes>ventrami': 'The scalenes are supplied by direct branches of the ventral rami: C2 to C7 in Gray (1918), C3 to C8 in later tables.',
+  'levscap>ventrami': 'Levator scapulae is supplied by direct branches of C3 and C4 (Gray 1918).',
+  'levscap>dorsscap': 'The dorsal scapular nerve (C5) frequently adds a branch to levator scapulae.',
   'addmag>sciatic': 'The hamstring part of adductor magnus is supplied by the tibial division of the sciatic nerve; the adductor part by the obturator nerve.',
   'bfem>sciatic': 'Long head: tibial division. Short head: common fibular division.',
   'pect>femoral': 'Pectineus is usually supplied by the femoral nerve and sometimes also by the obturator nerve.',
@@ -283,8 +286,8 @@ const LINES = {
   sbl: ['Superficial back line', 'strong', 'All 3 transitions the review tested were verified (14 studies).'],
   bfl: ['Back functional line', 'strong', 'All 3 transitions verified (8 studies). Crosses the midline.'],
   ffl: ['Front functional line', 'strong', 'Both transitions verified (6 studies). Crosses the midline.'],
-  spiral: ['Spiral line', 'moderate', '5 of 9 transitions verified (21 studies). Crosses the midline twice.'],
-  lateral: ['Lateral line', 'limited', '2 of 5 transitions verified (10 studies).'],
+  spiral: ['Spiral line', 'moderate to strong', 'The review gives this grade for parts of the line: 5 of 9 transitions verified (21 studies). Crosses the midline twice.'],
+  lateral: ['Lateral line', 'moderate to strong', 'The review gives this grade for parts of the line: 2 of 5 transitions verified (10 studies).'],
   sfl: ['Superficial front line', 'none', 'No transition verified (7 studies).'],
   dfl: ['Deep front line', 'not tested', 'Not part of the 2016 review.'],
   arm: ['Arm lines', 'not tested', 'Not part of the 2016 review.'],
@@ -399,7 +402,7 @@ const PRESETS = {
     text: [
       'A front split stretches the front leg\'s hamstrings and the back leg\'s hip flexors and rectus femoris. A side split stretches both sets of adductors and gracilis.',
       'The sciatic nerve runs behind the hip and knee inside the hamstrings. Tension on it is a common limit in the front split, which is why a slump or straight leg raise test changes with neck and ankle position.',
-      'Most of the gain from stretching training comes from a raised tolerance to the stretch sensation, not from longer muscle (Weppler and Magnusson 2010, Phys Ther 90:438-449). The nervous system sets where the stretch stops, and it can set it differently on the left and right.',
+      'After a single session and in programs of three to eight weeks, most of the gain from stretching comes from a raised tolerance to the stretch sensation, not from longer muscle (Weppler and Magnusson 2010, Phys Ther 90:438-449). Programs longer than eight weeks had not been evaluated. The nervous system sets where the stretch stops, and it can set it differently on the left and right.',
       'Reciprocal inhibition is why contracting the quadriceps helps the hamstrings release in a front split.',
     ],
   },
@@ -507,7 +510,7 @@ const TESTS = [
 ];
 // Depth layers for peeling: 1 is on the surface, 3 is deepest. Unlisted muscles are layer 2.
 const LAYERS = {
-  1: ['trap', 'lat', 'delt', 'pecmaj', 'scm', 'extobl', 'rectabd', 'gmax', 'tfl', 'sart', 'rectfem', 'vlat', 'vmed', 'gracilis', 'bfem', 'semiten', 'gastroc', 'tibant', 'fiblong', 'biceps', 'triceps', 'brachiorad', 'flexors', 'extensors', 'addlong'],
+  1: ['trap', 'lat', 'delt', 'pecmaj', 'scm', 'extobl', 'rectabd', 'gmax', 'tfl', 'sart', 'rectfem', 'vlat', 'vmed', 'gracilis', 'bfem', 'semiten', 'gastroc', 'tibant', 'fiblong', 'biceps', 'triceps', 'brachiorad', 'flexors', 'extensors', 'addlong', 'pect'],
   3: ['subocc', 'subscap', 'transabd', 'diaph', 'pelvfloor', 'multifidus', 'ql', 'psoas', 'iliacus', 'gmin', 'piri', 'addmag', 'tibpost'],
 };
 window.BODY = { LM, REGIONS, MUSCLES, FASCIA, NERVES, GROUPS, INNERVATION, INNERVATION_NOTES, LINES, EDGES, NERVE_LINKS, PRESETS, TESTS, AREAS, STOPS, LAYERS };
