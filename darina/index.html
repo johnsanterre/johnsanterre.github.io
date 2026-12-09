@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<title>Darina</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--ink:#0b0b0b;--muted:#6f6d68;--wash:rgba(11,11,11,.05)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0d0d;--ink:#f0efec;--muted:#a3a29b;--wash:rgba(255,255,255,.06)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+header{max-width:1200px;margin:0 auto;padding:40px 16px 8px}
+h1{font-size:40px;font-weight:600;letter-spacing:-.02em;margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+main{max-width:1200px;margin:0 auto;padding:0 16px 64px}
+h2{font-size:18px;font-weight:600;margin:32px 0 10px}
+h2 span{color:var(--muted);font-weight:400;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
+.grid button{all:unset;cursor:pointer;aspect-ratio:1;background:var(--wash);overflow:hidden;display:block}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#lb{position:fixed;inset:0;background:#000;display:none;z-index:10;touch-action:pan-y}
+#lb.on{display:block}
+#lb img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}
+#lb .b{position:absolute;background:none;border:0;color:#fff;font:28px/1 sans-serif;padding:16px;cursor:pointer;opacity:.8}
+#lb .b:hover{opacity:1}
+#prev{left:0;top:50%;transform:translateY(-50%)}
+#next{right:0;top:50%;transform:translateY(-50%)}
+#close{right:0;top:0}
+#cap{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#ccc;font-size:14px;padding:12px}
+@media (hover:none){#prev,#next{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Darina</h1><p id="sub">Born Monday, December 7, 2026</p></header>
+<main id="days"></main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <img id="big" alt="">
+  <button class="b" id="close" aria-label="Close">&times;</button>
+  <button class="b" id="prev" aria-label="Previous">&#8249;</button>
+  <button class="b" id="next" aria-label="Next">&#8250;</button>
+  <div id="cap"></div>
+</div>
+<script>
+const BIRTH = Date.UTC(2026, 11, 7);
+const img = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+const local = p => new Date(p.t + p.tz);   // read with getUTC*: local time where the photo was taken
+const dayKey = d => d.toISOString().slice(0, 10);
+const fmtDay = d => d.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'});
+const fmtTime = d => d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'UTC'});
+let photos = [], cur = -1;
+
+fetch('photos.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
+  photos = j.photos;
+  const main = document.getElementById('days');
+  let lastKey = null, grid = null;
+  photos.forEach((p, i) => {
+    const d = local(p), k = dayKey(d);
+    if (k !== lastKey) {
+      lastKey = k;
+      const n = Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - BIRTH) / 864e5);
+      const h = document.createElement('h2');
+      h.textContent = fmtDay(d);
+      if (n >= 0) {
+        const s = document.createElement('span');
+        s.textContent = n === 0 ? 'the day she was born' : `day ${n + 1}`;
+        h.append(s);
+      }
+      grid = document.createElement('div');
+      grid.className = 'grid';
+      main.append(h, grid);
+    }
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Photo, ${fmtDay(d)} ${fmtTime(d)}`);
+    const im = new Image();
+    im.loading = 'lazy'; im.decoding = 'async'; im.alt = '';
+    im.src = img(p.id, 600);
+    b.append(im);
+    b.onclick = () => open(i);
+    grid.append(b);
+  });
+  document.getElementById('sub').textContent = `Born Monday, December 7, 2026 · ${photos.length} photos`;
+  const m = location.hash.match(/^#p(\d+)$/);
+  if (m) open(+m[1]);
+});
+
+const lb = document.getElementById('lb'), big = document.getElementById('big'), cap = document.getElementById('cap');
+function open(i) {
+  cur = (i + photos.length) % photos.length;
+  const p = photos[cur], d = local(p);
+  big.src = img(p.id, Math.min(2400, Math.round(Math.max(innerWidth, innerHeight) * devicePixelRatio)));
+  cap.textContent = `${fmtDay(d)}, ${fmtTime(d)} · ${cur + 1} of ${photos.length}`;
+  lb.classList.add('on');
+  document.body.style.overflow = 'hidden';
+  history.replaceState(null, '', `#p${cur}`);
+  [cur + 1, cur - 1].forEach(j => { new Image().src = img(photos[(j + photos.length) % photos.length].id, 1600); });
+}
+function shut() {
+  lb.classList.remove('on'); big.removeAttribute('src');
+  document.body.style.overflow = '';
+  history.replaceState(null, '', location.pathname);
+}
+document.getElementById('close').onclick = shut;
+document.getElementById('prev').onclick = e => { e.stopPropagation(); open(cur - 1); };
+document.getElementById('next').onclick = e => { e.stopPropagation(); open(cur + 1); };
+addEventListener('keydown', e => {
+  if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') shut();
+  else if (e.key === 'ArrowLeft') open(cur - 1);
+  else if (e.key === 'ArrowRight') open(cur + 1);
+});
+let x0 = null;
+lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+lb.addEventListener('touchend', e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  x0 = null;
+  if (Math.abs(dx) > 40) open(cur + (dx < 0 ? 1 : -1));
+  else if (e.target === big || e.target === lb) shut();
+});
+lb.addEventListener('click', e => { if (e.target === lb) shut(); });
+</script>
+</body>
+</html>
