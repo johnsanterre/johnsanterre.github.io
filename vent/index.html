@@ -7,7 +7,11 @@
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #101418; color: #e6e9ee; font: 14px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; }
-  #wrap { display: flex; height: 100%; }
+  body { display: flex; flex-direction: column; }
+  #bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 6px 14px; background: #2a2114; border-bottom: 1px solid #5a4a2a; color: #ffd479; font-size: 13px; }
+  #bar span { flex: 1; } #bar b { font-weight: 600; }
+  select { background: #1d242c; color: #e6e9ee; border: 1px solid #333c46; border-radius: 5px; padding: 4px 6px; font: inherit; }
+  #wrap { display: flex; flex: 1; min-height: 0; }
   #panel { width: 400px; flex: none; overflow-y: auto; padding: 14px 16px 30px; box-sizing: border-box; border-right: 1px solid #262d35; background: #141a20; }
   #stage { flex: 1; position: relative; min-width: 0; }
   #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -31,58 +35,65 @@
   table.fx td:first-child { width: 1%; white-space: nowrap; } table.fx button { font-size: 12.5px; width: 100%; text-align: left; } table.fx td:last-child { font-size: 13px; color: #c3cad3; }
   .sign { border-left: 3px solid #4a5563; padding: 2px 0 2px 10px; margin: 8px 0; } .sign b { font-weight: 600; } .sign p { margin: 2px 0; font-size: 13px; color: #c3cad3; }
   .sign.yes { border-color: #6fbf73; } .sign.yes b { color: #9ad89d; } .sign.no { border-color: #e0834f; } .sign.no b { color: #ffb38a; }
+  #caption h2 { margin-top: 10px; } #caption p, #caption li { font-size: 13px; color: #c3cad3; } #caption p.small { color: #93a0ad; font-size: 12.5px; }
   .sw { display: inline-block; width: 12px; height: 12px; border-radius: 6px; vertical-align: -1px; margin: 0 4px 0 8px; }
   @media (max-width: 760px) { #wrap { flex-direction: column-reverse; } #panel { width: 100%; flex: 1; min-height: 0; border-right: 0; border-top: 1px solid #262d35; }
-    #stage { flex: none; height: min(106.67vw, 56vh); } }
+    #stage { flex: none; height: min(106.67vw, 56vh); } #stage.close { height: min(73.4vw, 50vh); } #bar { font-size: 12px; padding: 5px 10px; } }
 </style>
 </head>
 <body>
+<div id="bar"><span data-t="notice"><b>For educational use only.</b> This page teaches principles on a simplified model. It is not medical advice, and it is not for setting a ventilator or treating a patient.</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option></select></div>
 <div id="wrap">
   <div id="panel">
-    <h1>A breath from a ventilator</h1>
-    <div class="sub">One lung, one machine and the blood that passes between them. Move a setting and the pressure, the air and the blood all answer. This is a teaching model and no guide to treating anyone.</div>
-    <div class="tabs"><button class="tab on" data-tab="set">Settings</button><button class="tab" data-tab="fx">What changes what</button><button class="tab" data-tab="about">About</button></div>
+    <h1 data-t="title">A breath from a ventilator</h1>
+    <div class="sub" data-t="sub">One lung, one machine and the blood that passes between them. Move a setting and the pressure, the air and the blood all answer. This is a teaching model and no guide to treating anyone.</div>
+    <div class="tabs"><button class="tab on" data-tab="set" data-t="tab_set">Settings</button><button class="tab" data-tab="fx" data-t="tab_fx">What changes what</button><button class="tab" data-tab="about" data-t="tab_about">About</button></div>
 
-    <fieldset><legend>Picture</legend><div class="chips" id="views"></div>
-      <label style="margin-top:6px"><input type="checkbox" id="labels" checked>Name the parts</label>
-      <label><input type="checkbox" id="play" checked>Run the breathing</label>
-      <label><input type="checkbox" id="slow">Slow motion</label>
+    <fieldset><legend data-t="leg_pic">Picture</legend><div class="chips" id="views"></div>
+      <label style="margin-top:6px"><input type="checkbox" id="labels" checked><span data-t="lab_names">Name the parts</span></label>
+      <label><input type="checkbox" id="play" checked><span data-t="lab_play">Run the breathing</span></label>
+      <label><input type="checkbox" id="slow"><span data-t="lab_slow">Slow motion</span></label>
       <div id="names" class="small"></div></fieldset>
+    <div id="caption"></div>
 
     <div id="tab-set">
-      <fieldset><legend>The lungs</legend><div class="chips" id="lungs"></div><p class="small" id="lung-about"></p></fieldset>
-      <fieldset><legend>The machine</legend><div class="chips" id="modes"></div><div id="machine" style="margin-top:8px"></div></fieldset>
-      <fieldset><legend>The person</legend><div class="chips" id="sexes"></div><div id="person" style="margin-top:8px"></div><p class="small" id="pbw"></p></fieldset>
+      <fieldset><legend data-t="leg_lungs">The lungs</legend><div class="chips" id="lungs"></div><p class="small" id="lung-about"></p></fieldset>
+      <fieldset><legend data-t="leg_machine">The machine</legend><div class="chips" id="modes"></div><div id="machine" style="margin-top:8px"></div></fieldset>
+      <fieldset><legend data-t="leg_person">The person</legend><div class="chips" id="sexes"></div><div id="person" style="margin-top:8px"></div><p class="small" id="pbw"></p></fieldset>
       <div id="info"></div>
-      <p class="small"><span class="sw" style="background:#62749c;margin-left:0"></span>closed air sacs <span class="sw" style="background:#fff2a8"></span>overstretched lung <span class="sw" style="background:#149482"></span>oxygen <span class="sw" style="background:#5b6fb5"></span>blood low in oxygen <span class="sw" style="background:#c8323c"></span>blood full of oxygen</p>
+      <p class="small"><span class="sw" style="background:#62749c;margin-left:0"></span><span data-t="sw1">closed air sacs</span> <span class="sw" style="background:#fff2a8"></span><span data-t="sw2">overstretched lung</span> <span class="sw" style="background:#149482"></span><span data-t="sw3">oxygen</span> <span class="sw" style="background:#5b6fb5"></span><span data-t="sw4">blood low in oxygen</span> <span class="sw" style="background:#c8323c"></span><span data-t="sw5">blood full of oxygen</span></p>
     </div>
 
     <div id="tab-fx" hidden>
-      <p class="small">Each row runs the model again with one setting moved one step from where it stands now, and reports every result that moves. Pressures are in cmH2O and carbon dioxide is in mmHg. A row's button makes the change.</p>
+      <p class="small" data-t="fx_intro">Each row runs the model again with one setting moved one step from where it stands now, and reports every result that moves. Pressures are in cmH2O and carbon dioxide is in mmHg. A row's button makes the change.</p>
       <div id="fx"></div>
-      <h2>Why the settings pull on each other</h2>
+      <h2 data-t="fx_h">Why the settings pull on each other</h2>
       <ul class="small" style="font-size:13px;color:#c3cad3">
-        <li><b>Breath size and rate share one job.</b> Together they set the air moved each minute, and that air carries the carbon dioxide out. A smaller breath needs a faster rate to clear the same amount.</li>
-        <li><b>Rate and time breathing in share the clock.</b> Whatever time they leave is the time to breathe out. In narrow airways a short time out traps air, and trapped air acts like PEEP that nobody set.</li>
-        <li><b>PEEP moves the whole breath along the lung's curve.</b> Too little PEEP and the breath starts among closed air sacs. Too much and the breath ends in the overstretched part. In stiff lungs the driving pressure is lowest between the two.</li>
-        <li><b>Oxygen and PEEP raise blood oxygen in different ways.</b> Richer gas helps the air sacs that are open. Blood that passes a closed sac never meets the gas, so only opening the sac helps it.</li>
-        <li><b>In volume control the pressure is the result, and in pressure control the breath is the result.</b> When the lungs stiffen or the airways tighten, volume control answers with higher pressure and pressure control answers with a smaller breath.</li>
-        <li><b>Pressure in the chest presses on the heart.</b> A higher average pressure slows the blood returning to the heart, which can lower blood pressure. The model reports the average pressure and does not model the heart.</li>
+        <li data-t="fx_l1"><b>Breath size and rate share one job.</b> Together they set the air moved each minute, and that air carries the carbon dioxide out. A smaller breath needs a faster rate to clear the same amount.</li>
+        <li data-t="fx_l2"><b>Rate and time breathing in share the clock.</b> Whatever time they leave is the time to breathe out. In narrow airways a short time out traps air, and trapped air acts like PEEP that nobody set.</li>
+        <li data-t="fx_l3"><b>PEEP moves the whole breath along the lung's curve.</b> Too little PEEP and the breath starts among closed air sacs. Too much and the breath ends in the overstretched part. In stiff lungs the driving pressure is lowest between the two.</li>
+        <li data-t="fx_l4"><b>Oxygen and PEEP raise blood oxygen in different ways.</b> Richer gas helps the air sacs that are open. Blood that passes a closed sac never meets the gas, so only opening the sac helps it.</li>
+        <li data-t="fx_l5"><b>In volume control the pressure is the result, and in pressure control the breath is the result.</b> When the lungs stiffen or the airways tighten, volume control answers with higher pressure and pressure control answers with a smaller breath.</li>
+        <li data-t="fx_l6"><b>Pressure in the chest presses on the heart.</b> A higher average pressure slows the blood returning to the heart, which can lower blood pressure. The model reports the average pressure and does not model the heart.</li>
       </ul>
     </div>
 
     <div id="tab-about" hidden>
-      <h2>What the model is</h2>
-      <p class="small" style="font-size:13px;color:#c3cad3">The lung is one balloon behind one airway. Its volume follows the pressure inside it along an S-shaped curve (<a href="https://doi.org/10.1152/jappl.1998.84.1.389" target="_blank" rel="noopener">Venegas, Harris and Simon, 1998</a>). The pressure at the tube is the pressure in the balloon plus the push needed to move air through the airway. The machine either pushes a set volume or holds a set pressure, and the breath repeats until it settles, so trapped air appears whenever the time to breathe out is too short.</p>
-      <p class="small" style="font-size:13px;color:#c3cad3">Carbon dioxide follows the air that reaches working air sacs each minute. Oxygen follows the alveolar gas equation, then blood that passed closed air sacs is mixed back in, and the saturation comes from Severinghaus's curve (1979).</p>
-      <h2>What is sourced and what is chosen</h2>
-      <p class="small" style="font-size:13px;color:#c3cad3">The limits in the signs are published: a breath of about 6 mL per kg of predicted body weight and a plateau pressure of 30 cmH2O or under (<a href="https://www.nejm.org/doi/full/10.1056/NEJM200005043421801" target="_blank" rel="noopener">ARDS Network, 2000</a>), a driving pressure of about 15 cmH2O, above which deaths rose in a pooled analysis of nine trials and which nobody has tested as a target (<a href="https://www.nejm.org/doi/full/10.1056/NEJMsa1410639" target="_blank" rel="noopener">Amato and others, 2015</a>), and oxygen above 60% (<a href="https://rc.rcjournal.com/content/58/1/123" target="_blank" rel="noopener">Kallet and Matthay, 2013</a>). The predicted body weight formula is the ARDS Network's.</p>
-      <p class="small" style="font-size:13px;color:#c3cad3">The numbers that make the three kinds of lung were chosen by Claude inside textbook ranges, and so were the pressures at which air sacs open and the share of blood that passes closed sacs. They are nobody's measurements. The blood gas figures are estimates from those choices. No clinician has checked the model or the drawings.</p>
-      <h2>What it leaves out</h2>
-      <p class="small" style="font-size:13px;color:#c3cad3">The person makes no breathing effort of their own. The heart and circulation are not modelled. The lung is one compartment, so it cannot show one region overstretching while another stays closed in the same breath. Sedation, the tube's own risks and weaning are outside it.</p>
+      <h2 data-t="ab_h1">What the model is</h2>
+      <p data-t="ab_p1" class="small" style="font-size:13px;color:#c3cad3">The lung is one balloon behind one airway. Its volume follows the pressure inside it along an S-shaped curve (<a href="https://doi.org/10.1152/jappl.1998.84.1.389" target="_blank" rel="noopener">Venegas, Harris and Simon, 1998</a>). The pressure at the tube is the pressure in the balloon plus the push needed to move air through the airway. The machine either pushes a set volume or holds a set pressure, and the breath repeats until it settles, so trapped air appears whenever the time to breathe out is too short.</p>
+      <p data-t="ab_p2" class="small" style="font-size:13px;color:#c3cad3">Carbon dioxide follows the air that reaches working air sacs each minute. Oxygen follows the alveolar gas equation, then blood that passed closed air sacs is mixed back in, and the saturation comes from Severinghaus's curve (1979).</p>
+      <h2 data-t="ab_h2">What is sourced and what is chosen</h2>
+      <p data-t="ab_p3" class="small" style="font-size:13px;color:#c3cad3">The limits in the signs are published: a breath of about 6 mL per kg of predicted body weight and a plateau pressure of 30 cmH2O or under (<a href="https://www.nejm.org/doi/full/10.1056/NEJM200005043421801" target="_blank" rel="noopener">ARDS Network, 2000</a>), a driving pressure of about 15 cmH2O, above which deaths rose in a pooled analysis of nine trials and which nobody has tested as a target (<a href="https://www.nejm.org/doi/full/10.1056/NEJMsa1410639" target="_blank" rel="noopener">Amato and others, 2015</a>), and oxygen above 60% (<a href="https://rc.rcjournal.com/content/58/1/123" target="_blank" rel="noopener">Kallet and Matthay, 2013</a>). The predicted body weight formula is the ARDS Network's.</p>
+      <p data-t="ab_p4" class="small" style="font-size:13px;color:#c3cad3">The numbers that make the three kinds of lung were chosen by Claude inside textbook ranges, and so were the pressures at which air sacs open and the share of blood that passes closed sacs. They are nobody's measurements. The blood gas figures are estimates from those choices. No clinician has checked the model or the drawings.</p>
+      <h2 data-t="ab_h3">What it leaves out</h2>
+      <p data-t="ab_p5" class="small" style="font-size:13px;color:#c3cad3">The person makes no breathing effort of their own. The heart and circulation are not modelled. The lung is one compartment, so it cannot show one region overstretching while another stays closed in the same breath. Sedation, the tube's own risks and weaning are outside it.</p>
+      <h2 data-t="ab_h4">The three close-ups</h2>
+      <p data-t="ab_p6" class="small" style="font-size:13px;color:#c3cad3">The person's own breath is a textbook quiet breath of 500 mL with an airway resistance Claude chose, and it is not the page's model. The four air sacs are drawings of what each state means, with no numbers behind them. The healthy lung and the ARDS lung side by side are the page's model run twice with the same machine settings. The German text was written by Claude, and no native speaker has checked it.</p>
+      <h2 data-t="ab_h5">Educational use only</h2>
+      <p data-t="ab_p7" class="small" style="font-size:13px;color:#c3cad3">This page teaches principles: how pressure, volume, flow and gas exchange depend on each other in a simplified lung. It prescribes nothing. Its numbers come from a model and from choices explained above, and no patient behaves like the model. Nothing here is medical advice, a protocol or a recommendation for any person, and it must not be used to set a ventilator or to make a decision about a patient. Decisions about care belong to the treating team.</p>
     </div>
   </div>
-  <div id="stage"><svg viewBox="0 0 900 960" preserveAspectRatio="xMidYMid meet" font-family="-apple-system, Helvetica Neue, Arial, sans-serif"><g id="pic"></g><g transform="translate(0,660)"><g id="waves"></g><line id="cur" y1="8" y2="290" stroke="#e6e9ee" stroke-width="1.5" stroke-opacity="0.8"/><circle id="pvdot" r="6" fill="#ff7a59" stroke="#fff" stroke-width="1.5"/></g></svg></div>
+  <div id="stage"><svg viewBox="0 0 900 960" preserveAspectRatio="xMidYMid meet" font-family="-apple-system, Helvetica Neue, Arial, sans-serif"><g id="pic"></g><g id="stripg" transform="translate(0,660)"><g id="waves"></g><line id="cur" y1="8" y2="290" stroke="#e6e9ee" stroke-width="1.5" stroke-opacity="0.8"/><circle id="pvdot" r="6" fill="#ff7a59" stroke="#fff" stroke-width="1.5"/></g></svg></div>
 </div>
 <script>// The lung and the ventilator, as pure functions. Units: litres, cmH2O, seconds, litres per second.
 //
@@ -175,6 +186,147 @@ const VENT = (() => {
   return { LUNGS, DEFAULTS, LIMITS, RANGE, PMAX, DT, volAt, presAt, fillOf, openAt, pbw, sat, run, effects, curve };
 })();
 
+// Two languages, English and German. Most English text is its own key: tr('English text', value, ...) returns the
+// German for it when the page is in German, and fills {0}, {1} in order. Long page text has a short key instead; its
+// English is read from the page (data-t elements) or from EN below. A '|' inside a picture's text is a line break.
+// The German was written by Claude. No native speaker has checked it.
+const I18N = (() => {
+  const EN = {
+    cap_breaths: '<h2>Your own breath and a machine breath</h2><p>In your own breath the diaphragm pulls down, the pressure in the chest falls, and air is drawn in. The pressure in the air sacs stays within about 1 cmH2O of the room\'s air.</p><p>A ventilator works the other way. It pushes gas in, so the pressure in the air sacs and around the lungs rises with every breath and rests at PEEP between breaths.</p><p>Most of this page follows from that difference. Pressure from inside can overstretch air sacs, and pressure in the chest slows the blood returning to the heart.</p><p class="small">The left side is a textbook quiet breath of 500 mL. The right side is the machine with the settings from the Settings tab, on healthy lungs.</p>',
+    cap_states: '<h2>One air sac in four states</h2><p>Gas and blood meet across the wall of the air sac. Each panel shows one way that meeting goes.</p><ul><li><b>Closed.</b> The sac has collapsed and no gas reaches it. PEEP is the setting that holds sacs open.</li><li><b>Open.</b> Oxygen crosses into the blood and carbon dioxide crosses out. This is the state the settings try to keep.</li><li><b>Overstretched.</b> Too large a breath or too much pressure stretches the wall thin. Breath size and plateau pressure are the settings that limit it.</li><li><b>Swollen and wet.</b> In ARDS the wall swells and fluid leaks into the sac. The ventilator does not heal this. It keeps the person alive while the lung heals, and the settings aim to add no new injury.</li></ul><p class="small">The four panels are drawings with no numbers from the model behind them.</p>',
+    cap_baby: '<h2>The same settings on a healthy lung and on a lung with ARDS</h2><p>In ARDS fluid closes much of the lung, and each breath goes into the part that is still open. That open part can be as small as a young child\'s lung, which is why it is called the "baby lung" (<a href="https://doi.org/10.1007/s00134-005-2627-z" target="_blank" rel="noopener">Gattinoni and Pesenti, 2005</a>).</p><p>A breath that is ordinary for the healthy lung overfills the small open part. Move Breath size in the Settings tab and compare the plateau and driving pressures on the two sides.</p><p>This is the reason for small breaths in ARDS, about 6 mL per kg of predicted body weight (ARDS Network, 2000).</p><p class="small">Both sides are the page\'s model with the same machine settings. The model\'s lung is one compartment, so the closed part is drawn as a zone rising from the base.</p>',
+  };
+  const DE = {
+    // ----- the page shell (data-t keys) -----
+    title: 'Ein Atemzug vom Beatmungsgerät',
+    sub: 'Eine Lunge, ein Gerät und das Blut, das zwischen beiden fließt. Verändern Sie eine Einstellung, und Druck, Luft und Blut reagieren darauf. Dies ist ein Lehrmodell und keine Anleitung zur Behandlung.',
+    tab_set: 'Einstellungen', tab_fx: 'Was bewirkt was', tab_about: 'Über das Modell',
+    leg_pic: 'Bild', lab_names: 'Teile benennen', lab_play: 'Atmung laufen lassen', lab_slow: 'Zeitlupe',
+    leg_lungs: 'Die Lunge', leg_machine: 'Das Gerät', leg_person: 'Die Person',
+    sw1: 'verschlossene Lungenbläschen', sw2: 'überdehnte Lunge', sw3: 'Sauerstoff', sw4: 'sauerstoffarmes Blut', sw5: 'sauerstoffreiches Blut',
+    fx_intro: 'Jede Zeile rechnet das Modell neu, mit einer Einstellung um einen Schritt verändert, und nennt jedes Ergebnis, das sich bewegt. Drücke sind in cmH2O angegeben, Kohlendioxid in mmHg. Die Schaltfläche einer Zeile führt die Änderung aus.',
+    fx_h: 'Warum die Einstellungen aneinander ziehen',
+    fx_l1: '<b>Atemzuggröße und Frequenz teilen sich eine Aufgabe.</b> Zusammen bestimmen sie die Luft, die pro Minute bewegt wird, und diese Luft trägt das Kohlendioxid hinaus. Ein kleinerer Atemzug braucht eine höhere Frequenz, um dieselbe Menge abzuatmen.',
+    fx_l2: '<b>Frequenz und Inspirationszeit teilen sich die Uhr.</b> Was sie übrig lassen, ist die Zeit zum Ausatmen. Bei engen Atemwegen hält eine kurze Ausatemzeit Luft zurück, und diese Luft wirkt wie ein PEEP, den niemand eingestellt hat.',
+    fx_l3: '<b>PEEP verschiebt den ganzen Atemzug auf der Kurve der Lunge.</b> Bei zu wenig PEEP beginnt der Atemzug zwischen verschlossenen Lungenbläschen. Bei zu viel endet er im überdehnten Bereich. In steifen Lungen ist der Driving Pressure dazwischen am niedrigsten.',
+    fx_l4: '<b>Sauerstoff und PEEP heben den Sauerstoff im Blut auf verschiedene Weise.</b> Sauerstoffreicheres Gas hilft den Lungenbläschen, die offen sind. Blut, das an einem verschlossenen Bläschen vorbeifließt, trifft nie auf das Gas. Ihm hilft nur, das Bläschen zu öffnen.',
+    fx_l5: '<b>Bei volumenkontrollierter Beatmung ist der Druck das Ergebnis, bei druckkontrollierter der Atemzug.</b> Wenn die Lunge steifer wird oder die Atemwege enger, antwortet die Volumenkontrolle mit höherem Druck und die Druckkontrolle mit einem kleineren Atemzug.',
+    fx_l6: '<b>Druck im Brustkorb drückt auf das Herz.</b> Ein höherer mittlerer Druck bremst das Blut, das zum Herzen zurückfließt, und das kann den Blutdruck senken. Das Modell nennt den mittleren Druck und bildet das Herz nicht ab.',
+    ab_h1: 'Was das Modell ist',
+    ab_p1: 'Die Lunge ist ein Ballon hinter einem Atemweg. Ihr Volumen folgt dem Druck in ihrem Inneren entlang einer S-förmigen Kurve (<a href="https://doi.org/10.1152/jappl.1998.84.1.389" target="_blank" rel="noopener">Venegas, Harris und Simon, 1998</a>). Der Druck am Tubus ist der Druck im Ballon plus der Druck, der nötig ist, um Luft durch den Atemweg zu bewegen. Das Gerät drückt entweder ein festes Volumen hinein oder hält einen festen Druck, und der Atemzug wiederholt sich, bis er sich nicht mehr ändert. So erscheint zurückgehaltene Luft immer dann, wenn die Zeit zum Ausatmen zu kurz ist.',
+    ab_p2: 'Das Kohlendioxid folgt der Luft, die pro Minute arbeitende Lungenbläschen erreicht. Der Sauerstoff folgt der Alveolargasgleichung. Danach wird Blut beigemischt, das an verschlossenen Lungenbläschen vorbeigeflossen ist, und die Sättigung stammt aus der Kurve von Severinghaus (1979).',
+    ab_h2: 'Was belegt ist und was gewählt wurde',
+    ab_p3: 'Die Grenzwerte in den Hinweisen sind veröffentlicht: ein Atemzug von etwa 6 mL pro kg des idealen Körpergewichts (predicted body weight) und ein Plateaudruck von höchstens 30 cmH2O (<a href="https://www.nejm.org/doi/full/10.1056/NEJM200005043421801" target="_blank" rel="noopener">ARDS Network, 2000</a>), ein Driving Pressure von etwa 15 cmH2O, oberhalb dessen in einer gepoolten Analyse von neun Studien die Sterblichkeit stieg und den niemand als Zielwert geprüft hat (<a href="https://www.nejm.org/doi/full/10.1056/NEJMsa1410639" target="_blank" rel="noopener">Amato und andere, 2015</a>), und Sauerstoff über 60 % (<a href="https://rc.rcjournal.com/content/58/1/123" target="_blank" rel="noopener">Kallet und Matthay, 2013</a>). Die Formel für das ideale Körpergewicht ist die des ARDS Network.',
+    ab_p4: 'Die Zahlen, die die drei Arten von Lunge ausmachen, hat Claude innerhalb von Lehrbuchbereichen gewählt, ebenso die Drücke, bei denen sich Lungenbläschen öffnen, und den Anteil des Blutes, der an verschlossenen Bläschen vorbeifließt. Es sind keine Messwerte. Die Blutgaswerte sind Schätzungen aus diesen Annahmen. Keine Ärztin und kein Arzt hat das Modell oder die Zeichnungen geprüft.',
+    ab_h3: 'Was es weglässt',
+    ab_p5: 'Die Person atmet nicht selbst mit. Herz und Kreislauf sind nicht abgebildet. Die Lunge ist ein einziges Kompartiment und kann deshalb nicht zeigen, wie ein Bereich überdehnt wird, während ein anderer im selben Atemzug verschlossen bleibt. Sedierung, die Risiken des Tubus selbst und die Entwöhnung vom Gerät liegen außerhalb.',
+    ab_h4: 'Die drei Nahaufnahmen',
+    ab_p6: 'Der eigene Atemzug ist ein ruhiger Atemzug von 500 mL wie im Lehrbuch, mit einem Atemwegswiderstand, den Claude gewählt hat. Er stammt nicht aus dem Modell der Seite. Die vier Lungenbläschen sind Zeichnungen dessen, was jeder Zustand bedeutet, ohne Zahlen dahinter. Die gesunde Lunge und die ARDS-Lunge nebeneinander sind das Modell der Seite, zweimal gerechnet mit denselben Geräteeinstellungen. Den deutschen Text hat Claude geschrieben, und niemand mit Deutsch als Muttersprache hat ihn geprüft.',
+    notice: '<b>Nur für Lehrzwecke.</b> Diese Seite vermittelt Prinzipien an einem vereinfachten Modell. Sie ist keine medizinische Beratung und dient nicht dazu, ein Beatmungsgerät einzustellen oder Patientinnen und Patienten zu behandeln.',
+    ab_h5: 'Nur für Lehrzwecke',
+    ab_p7: 'Diese Seite vermittelt Prinzipien: wie Druck, Volumen, Fluss und Gasaustausch in einer vereinfachten Lunge voneinander abhängen. Sie schreibt nichts vor. Ihre Zahlen stammen aus einem Modell und aus den oben erklärten Annahmen, und kein Mensch verhält sich wie das Modell. Nichts hier ist eine medizinische Beratung, ein Protokoll oder eine Empfehlung für einen bestimmten Menschen, und die Seite darf nicht dazu dienen, ein Beatmungsgerät einzustellen oder eine Entscheidung über Patientinnen und Patienten zu treffen. Entscheidungen über die Behandlung trifft das behandelnde Team.',
+    // ----- captions of the close-ups -----
+    cap_breaths: '<h2>Der eigene Atemzug und ein Atemzug vom Gerät</h2><p>Beim eigenen Atemzug zieht das Zwerchfell nach unten, der Druck im Brustkorb fällt, und Luft wird eingesogen. Der Druck in den Lungenbläschen weicht nur um etwa 1 cmH2O von der Raumluft ab.</p><p>Ein Beatmungsgerät arbeitet umgekehrt. Es drückt Gas hinein. Der Druck in den Lungenbläschen und um die Lunge steigt deshalb mit jedem Atemzug und ruht dazwischen auf dem PEEP.</p><p>Aus diesem Unterschied folgt das meiste auf dieser Seite. Druck von innen kann Lungenbläschen überdehnen, und Druck im Brustkorb bremst das Blut, das zum Herzen zurückfließt.</p><p class="small">Die linke Seite ist ein ruhiger Atemzug von 500 mL wie im Lehrbuch. Die rechte Seite ist das Gerät mit den Einstellungen aus dem Reiter „Einstellungen“, an einer gesunden Lunge.</p>',
+    cap_states: '<h2>Ein Lungenbläschen in vier Zuständen</h2><p>Gas und Blut begegnen sich an der Wand des Lungenbläschens. Jedes Feld zeigt eine Art, wie diese Begegnung verläuft.</p><ul><li><b>Verschlossen.</b> Das Bläschen ist kollabiert, und kein Gas erreicht es. PEEP ist die Einstellung, die Bläschen offen hält.</li><li><b>Offen.</b> Sauerstoff tritt ins Blut über, und Kohlendioxid tritt heraus. Diesen Zustand sollen die Einstellungen erhalten.</li><li><b>Überdehnt.</b> Ein zu großer Atemzug oder zu viel Druck dehnt die Wand dünn. Atemzuggröße und Plateaudruck sind die Einstellungen, die das begrenzen.</li><li><b>Geschwollen und nass.</b> Beim ARDS schwillt die Wand an, und Flüssigkeit tritt in das Bläschen aus. Das Beatmungsgerät heilt das nicht. Es hält den Menschen am Leben, während die Lunge heilt, und die Einstellungen sollen keinen neuen Schaden hinzufügen.</li></ul><p class="small">Die vier Felder sind Zeichnungen, hinter denen keine Zahlen aus dem Modell stehen.</p>',
+    cap_baby: '<h2>Dieselben Einstellungen an einer gesunden Lunge und an einer Lunge mit ARDS</h2><p>Beim ARDS verschließt Flüssigkeit einen großen Teil der Lunge, und jeder Atemzug geht in den Teil, der noch offen ist. Dieser offene Teil kann so klein sein wie die Lunge eines kleinen Kindes und heißt deshalb „Baby Lung“ (<a href="https://doi.org/10.1007/s00134-005-2627-z" target="_blank" rel="noopener">Gattinoni und Pesenti, 2005</a>).</p><p>Ein Atemzug, der für die gesunde Lunge gewöhnlich ist, überfüllt den kleinen offenen Teil. Verändern Sie die Atemzuggröße im Reiter „Einstellungen“ und vergleichen Sie Plateaudruck und Driving Pressure auf beiden Seiten.</p><p>Das ist der Grund für kleine Atemzüge beim ARDS, etwa 6 mL pro kg des idealen Körpergewichts (ARDS Network, 2000).</p><p class="small">Beide Seiten sind das Modell der Seite mit denselben Geräteeinstellungen. Die Lunge des Modells ist ein einziges Kompartiment. Der verschlossene Teil ist deshalb als Zone gezeichnet, die von der Basis aufsteigt.</p>',
+    // ----- the panel -----
+    'Healthy lungs': 'Gesunde Lunge', 'Stiff lungs (ARDS)': 'Steife Lunge (ARDS)', 'Narrow airways (asthma, COPD)': 'Enge Atemwege (Asthma, COPD)',
+    'These lungs stretch easily and every airway is open. People with healthy lungs are on a ventilator during surgery or while a drug or an injury stops them breathing.': 'Diese Lunge dehnt sich leicht, und jeder Atemweg ist offen. Menschen mit gesunder Lunge werden während einer Operation beatmet oder solange ein Medikament oder eine Verletzung sie am Atmen hindert.',
+    'Fluid has filled part of these lungs, as in ARDS or a severe pneumonia. Many air sacs are closed, so each breath goes into the small part that is still open, and that part is easy to overstretch.': 'Flüssigkeit hat einen Teil dieser Lunge gefüllt, wie beim ARDS oder bei einer schweren Lungenentzündung. Viele Lungenbläschen sind verschlossen. Jeder Atemzug geht deshalb in den kleinen Teil, der noch offen ist, und dieser Teil wird leicht überdehnt.',
+    'The airways are tight, as in an asthma attack or COPD. Air goes in under pressure and comes out slowly, so a breath can start before the last one has finished leaving.': 'Die Atemwege sind eng, wie bei einem Asthmaanfall oder bei COPD. Die Luft wird unter Druck hineingedrückt und strömt langsam heraus. Ein Atemzug kann deshalb beginnen, bevor der letzte ganz ausgeatmet ist.',
+    'Breath size (tidal volume)': 'Größe des Atemzugs (Tidalvolumen)', 'Pressure added for each breath (inspiratory pressure)': 'Druck für jeden Atemzug (Inspirationsdruck)',
+    'Breaths per minute (rate)': 'Atemzüge pro Minute (Atemfrequenz)', 'Pressure kept in the lungs between breaths (PEEP)': 'Druck, der zwischen den Atemzügen in der Lunge bleibt (PEEP)',
+    'Time breathing in (inspiratory time)': 'Dauer der Einatmung (Inspirationszeit)', 'Oxygen in the gas (FiO2)': 'Sauerstoff im Atemgas (FiO2)', 'Height': 'Körpergröße',
+    'Set the breath size (volume control)': 'Atemzuggröße einstellen (volumenkontrolliert)', 'Set the pressure (pressure control)': 'Druck einstellen (druckkontrolliert)', 'Man': 'Mann', 'Woman': 'Frau',
+    'The chest': 'Der Brustkorb', 'Six air sacs': 'Sechs Lungenbläschen', 'Own breath, machine breath': 'Eigener Atemzug, Geräte-Atemzug', 'One air sac, four states': 'Ein Lungenbläschen, vier Zustände', 'Healthy lung, ARDS lung': 'Gesunde Lunge, ARDS-Lunge',
+    'The predicted body weight for this height is {0} kg. Breath size is judged against it, because lungs grow with height and not with weight.': 'Das ideale Körpergewicht (predicted body weight) für diese Größe beträgt {0} kg. Die Atemzuggröße wird daran gemessen, weil die Lunge mit der Körpergröße wächst und nicht mit dem Gewicht.',
+    'Peak pressure at the tube': 'Spitzendruck am Tubus', 'Plateau pressure, in the air sacs at the top of the breath': 'Plateaudruck, in den Lungenbläschen am Ende der Einatmung',
+    'Driving pressure, the rise from rest to the top of the breath': 'Driving Pressure, der Anstieg von der Ruhelage bis zum Ende der Einatmung', 'Trapped pressure (auto-PEEP)': 'Zurückgehaltener Druck (Auto-PEEP)',
+    'Breath delivered': 'Abgegebener Atemzug', '{0} mL, {1} per kg': '{0} mL, {1} pro kg', 'Air moved each minute (minute ventilation)': 'Bewegte Luft pro Minute (Atemminutenvolumen)',
+    'Seconds breathing out for each second in (I:E)': 'Sekunden Ausatmung je Sekunde Einatmung (I:E)', 'Average pressure in the chest (mean airway pressure)': 'Mittlerer Druck im Brustkorb (Atemwegsmitteldruck)',
+    'Carbon dioxide in the blood (PaCO2), estimate': 'Kohlendioxid im Blut (PaCO2), Schätzung', 'Oxygen in the blood (PaO2), estimate': 'Sauerstoff im Blut (PaO2), Schätzung',
+    'Oxygen saturation, estimate': 'Sauerstoffsättigung, Schätzung', 'Air sacs open between breaths': 'Offene Lungenbläschen zwischen den Atemzügen',
+    // ----- the signs -----
+    'The machine reached its pressure limit.': 'Das Gerät hat seine Druckgrenze erreicht.',
+    'The pressure at the tube reached {0} cmH2O, so the machine stopped pushing and delivered {1} mL of the {2} mL that was set.': 'Der Druck am Tubus erreichte {0} cmH2O. Das Gerät hörte deshalb auf zu drücken und gab {1} mL der eingestellten {2} mL ab.',
+    'The breath is large for this person.': 'Der Atemzug ist für diese Person groß.',
+    'It is {0} mL for each kg of predicted body weight. In the ARDS Network trial, breaths of 6 mL per kg saved lives over breaths of 12, and its protocol keeps the breath between 4 and 8.': 'Er beträgt {0} mL pro kg des idealen Körpergewichts. In der Studie des ARDS Network retteten Atemzüge von 6 mL pro kg mehr Leben als Atemzüge von 12, und ihr Protokoll hält den Atemzug zwischen 4 und 8.',
+    'The breath is very small.': 'Der Atemzug ist sehr klein.',
+    'It is {0} mL for each kg of predicted body weight. Much of a breath this small only fills the airways and never reaches an air sac.': 'Er beträgt {0} mL pro kg des idealen Körpergewichts. Ein großer Teil eines so kleinen Atemzugs füllt nur die Atemwege und erreicht nie ein Lungenbläschen.',
+    'The breath is a protective size.': 'Der Atemzug hat eine lungenschonende Größe.',
+    'It is {0} mL for each kg of predicted body weight, inside the ARDS Network protocol\'s range of 4 to 8.': 'Er beträgt {0} mL pro kg des idealen Körpergewichts und liegt im Bereich von 4 bis 8 des ARDS-Network-Protokolls.',
+    'The air sacs are under too much pressure.': 'Die Lungenbläschen stehen unter zu hohem Druck.',
+    'The plateau pressure is {0} cmH2O. The ARDS Network\'s protective strategy keeps it at 30 or under, because a higher pressure overstretches the air sacs that are open.': 'Der Plateaudruck beträgt {0} cmH2O. Die lungenschonende Strategie des ARDS Network hält ihn bei höchstens 30, weil ein höherer Druck die offenen Lungenbläschen überdehnt.',
+    'The plateau pressure is 30 or under.': 'Der Plateaudruck liegt bei höchstens 30.',
+    'It is {0} cmH2O at the top of the breath.': 'Er beträgt {0} cmH2O am Ende der Einatmung.',
+    'Each breath stretches the lung hard.': 'Jeder Atemzug dehnt die Lunge stark.',
+    'The driving pressure is {0} cmH2O. In a pooled analysis of nine ARDS trials, deaths rose with the driving pressure, most clearly above about 15. Nobody has tested 15 as a target.': 'Der Driving Pressure beträgt {0} cmH2O. In einer gepoolten Analyse von neun ARDS-Studien stieg die Sterblichkeit mit dem Driving Pressure, am deutlichsten oberhalb von etwa 15. Niemand hat 15 als Zielwert geprüft.',
+    'The driving pressure is 15 or under.': 'Der Driving Pressure liegt bei höchstens 15.',
+    'Each breath raises the pressure in the air sacs by {0} cmH2O.': 'Jeder Atemzug hebt den Druck in den Lungenbläschen um {0} cmH2O.',
+    'Air sacs are closing between breaths.': 'Lungenbläschen verschließen sich zwischen den Atemzügen.',
+    '{0} of the air sacs stay open between breaths, and {1} snap open and shut with every breath. Blood that passes a closed sac picks up no oxygen. More PEEP holds them open.': '{0} der Lungenbläschen bleiben zwischen den Atemzügen offen, und {1} öffnen und schließen sich bei jedem Atemzug. Blut, das an einem verschlossenen Bläschen vorbeifließt, nimmt keinen Sauerstoff auf. Mehr PEEP hält sie offen.',
+    'The air sacs stay open between breaths.': 'Die Lungenbläschen bleiben zwischen den Atemzügen offen.',
+    '{0} of them are open when the breath is out.': '{0} von ihnen sind am Ende der Ausatmung offen.',
+    'Air is trapped in the lungs.': 'In der Lunge wird Luft zurückgehalten.',
+    'The next breath starts while air is still leaving, and {0} cmH2O stays behind in the air sacs. A slower rate or a shorter time breathing in gives the air longer to leave.': 'Der nächste Atemzug beginnt, während noch Luft ausströmt, und {0} cmH2O bleiben in den Lungenbläschen zurück. Eine niedrigere Frequenz oder eine kürzere Inspirationszeit gibt der Luft mehr Zeit zum Ausströmen.',
+    'The lungs empty before the next breath.': 'Die Lunge entleert sich vor dem nächsten Atemzug.',
+    'The flow of air out has stopped by the end of the breath.': 'Der Luftstrom nach außen ist am Ende des Atemzugs zum Stillstand gekommen.',
+    'Carbon dioxide is building up.': 'Kohlendioxid staut sich an.',
+    'The estimate is {0} mmHg, above the usual 35 to 45. More air each minute clears it, from a bigger breath or a faster rate. In injured lungs a team often accepts a higher figure to keep the breath small.': 'Die Schätzung liegt bei {0} mmHg, über den üblichen 35 bis 45. Mehr Luft pro Minute atmet es ab, durch einen größeren Atemzug oder eine höhere Frequenz. Bei geschädigter Lunge nimmt ein Team oft einen höheren Wert hin, um den Atemzug klein zu halten.',
+    'Carbon dioxide is being blown off.': 'Es wird zu viel Kohlendioxid abgeatmet.',
+    'The estimate is {0} mmHg, below the usual 35 to 45. Less air each minute brings it back.': 'Die Schätzung liegt bei {0} mmHg, unter den üblichen 35 bis 45. Weniger Luft pro Minute bringt den Wert zurück.',
+    'Carbon dioxide is in the usual range.': 'Das Kohlendioxid liegt im üblichen Bereich.',
+    'The estimate is {0} mmHg, inside 35 to 45.': 'Die Schätzung liegt bei {0} mmHg, innerhalb von 35 bis 45.',
+    'The blood is short of oxygen.': 'Dem Blut fehlt Sauerstoff.',
+    'The estimated saturation is {0}. More oxygen in the gas helps the sacs that are open, and more PEEP opens sacs that are closed.': 'Die geschätzte Sättigung beträgt {0}. Mehr Sauerstoff im Atemgas hilft den offenen Bläschen, und mehr PEEP öffnet verschlossene Bläschen.',
+    'The blood is carrying enough oxygen.': 'Das Blut trägt genug Sauerstoff.',
+    'The estimated saturation is {0}.': 'Die geschätzte Sättigung beträgt {0}.',
+    'The gas is rich in oxygen.': 'Das Atemgas ist reich an Sauerstoff.',
+    'The setting is {0}%. Oxygen above 60% injures the lungs more the longer it is breathed, so a team lowers it as soon as the blood allows.': 'Eingestellt sind {0} %. Sauerstoff über 60 % schädigt die Lunge umso mehr, je länger er geatmet wird. Ein Team senkt ihn deshalb, sobald das Blut es zulässt.',
+    // ----- what changes what -----
+    'Breath size': 'Atemzuggröße', 'Breath pressure': 'Atemzugdruck', 'Rate': 'Frequenz', 'PEEP': 'PEEP', 'Time breathing in': 'Inspirationszeit', 'Oxygen': 'Sauerstoff', ' points': ' Punkte',
+    'The breath delivered': 'Der abgegebene Atemzug', 'Peak pressure': 'Der Spitzendruck', 'Plateau pressure': 'Der Plateaudruck', 'Driving pressure': 'Der Driving Pressure', 'Trapped pressure': 'Der zurückgehaltene Druck',
+    'Average pressure': 'Der mittlere Druck', 'Carbon dioxide': 'Das Kohlendioxid',
+    '{0} rises {1}.': '{0} steigt um {1}.', '{0} falls {1}.': '{0} sinkt um {1}.',
+    'Oxygen saturation rises {0} points.': 'Die Sauerstoffsättigung steigt um {0} Punkte.', 'Oxygen saturation falls {0} points.': 'Die Sauerstoffsättigung sinkt um {0} Punkte.',
+    'Oxygen in the blood rises {0} mmHg.': 'Der Sauerstoff im Blut steigt um {0} mmHg.', 'Oxygen in the blood falls {0} mmHg.': 'Der Sauerstoff im Blut sinkt um {0} mmHg.',
+    '{0} up {1}': '{0} um {1} höher', '{0} down {1}': '{0} um {1} niedriger', 'No result moves.': 'Kein Ergebnis bewegt sich.',
+    // ----- the pictures -----
+    'breathing tube (endotracheal tube)': 'Beatmungsschlauch (Tubus)', 'cuff that seals the windpipe': 'Cuff, dichtet die Luftröhre ab', 'windpipe (trachea)': 'Luftröhre (Trachea)',
+    'main airway (bronchus)': 'Hauptbronchus', 'lung': 'Lunge', 'heart': 'Herz', 'rib': 'Rippe', 'diaphragm, the breathing muscle': 'Zwerchfell, der Atemmuskel',
+    'flooded, closed air sacs': 'geflutete Lungenbläschen', 'closed air sacs': 'verschlossene Lungenbläschen', 'overstretched air sacs': 'überdehnte Lungenbläschen',
+    'blood arriving, low in oxygen': 'ankommendes Blut, sauerstoffarm', 'blood leaving for the body, {0}% full of oxygen': 'Blut zum Körper, zu {0} % mit Sauerstoff gesättigt',
+    'smallest airway (bronchiole)': 'kleinster Atemweg (Bronchiole)', 'open air sac (alveolus)': 'offenes Lungenbläschen (Alveole)', 'capillary': 'Kapillare',
+    'air sac closed and flooded': 'Bläschen verschlossen, geflutet', 'air sac closed': 'Bläschen verschlossen', 'wall stretched thin': 'Wand dünn gedehnt',
+    'Pressure at the tube': 'Druck am Tubus', 'peak {0} cmH2O': 'Spitze {0} cmH2O', 'Flow of air': 'Luftfluss (Flow)', 'in above the line, out below': 'über der Linie ein, darunter aus',
+    'Air in the lungs above rest': 'Luft in der Lunge über der Ruhelage', 'Volume against pressure': 'Volumen gegen Druck', 'sacs close': 'Bläschen schließen', 'overstretch': 'Überdehnung',
+    'pressure, 0 to {0} cmH2O': 'Druck, 0 bis {0} cmH2O',
+    'Your own breath': 'Der eigene Atemzug', 'A machine breath': 'Ein Atemzug vom Gerät', 'Pressure in the air sacs': 'Druck in den Lungenbläschen', 'room air': 'Raumluft',
+    'The diaphragm pulls down.|The pressure in the chest falls,|and air is drawn in.': 'Das Zwerchfell zieht nach unten.|Der Druck im Brustkorb fällt,|und Luft wird eingesogen.',
+    'The machine pushes gas down the tube.|The pressure in the chest rises,|and the lungs are pushed open.': 'Das Gerät drückt Gas durch den Tubus.|Der Druck im Brustkorb steigt,|und die Lunge wird aufgedrückt.',
+    'Healthy lung': 'Gesunde Lunge', 'Lung with ARDS': 'Lunge mit ARDS', 'Breath delivered:': 'Abgegebener Atemzug:', 'Plateau pressure:': 'Plateaudruck:', 'Driving pressure:': 'Driving Pressure:',
+    'Air sacs open between breaths:': 'Offene Bläschen zwischen Atemzügen:',
+    'The plateau pressure is above 30.': 'Der Plateaudruck liegt über 30.', 'The driving pressure is above 15.': 'Der Driving Pressure liegt über 15.', 'Both pressures are inside the limits.': 'Beide Drücke liegen innerhalb der Grenzen.',
+    'Closed': 'Verschlossen', 'Open': 'Offen', 'Overstretched': 'Überdehnt', 'Swollen and wet (ARDS)': 'Geschwollen und nass (ARDS)',
+    'No gas reaches the sac.|The blood leaves as it came, low in oxygen.': 'Kein Gas erreicht das Bläschen.|Das Blut verlässt es, wie es kam: sauerstoffarm.',
+    'Oxygen crosses the thin wall into the blood,|and carbon dioxide crosses back.': 'Sauerstoff tritt durch die dünne Wand ins Blut,|und Kohlendioxid tritt zurück.',
+    'The wall is stretched thin and can be injured.|The vessel around it is squeezed.': 'Die Wand ist dünn gedehnt und verletzlich.|Das Gefäß ringsum wird zusammengedrückt.',
+    'Fluid fills part of the sac and the wall is thick.|Oxygen crosses slowly.': 'Flüssigkeit im Bläschen, die Wand ist dick.|Sauerstoff tritt nur langsam über.',
+    'oxygen': 'Sauerstoff', 'fluid': 'Flüssigkeit', 'swollen wall': 'geschwollene Wand', 'thin wall': 'dünne Wand',
+  };
+  let lang = 'en';
+  const missing = new Set();                 // keys asked for in German that have no German, for the tests
+  function t(s, ...a) {
+    let out = EN[s] != null ? EN[s] : s;
+    if (lang === 'de') { if (DE[s] != null) out = DE[s]; else missing.add(s); }
+    return a.length ? out.replace(/\{(\d)\}/g, (m, k) => a[+k]) : out;
+  }
+  // A number with a fixed count of decimals, with a decimal comma in German.
+  const num = (v, d) => { const x = Number(v).toFixed(d); return lang === 'de' ? x.replace('.', ',') : x; };
+  return { EN, DE, t, num, missing, get lang() { return lang; }, set(l) { lang = l === 'de' ? 'de' : 'en'; } };
+})();
+const tr = I18N.t;
+
 // The pictures: a cutaway of the chest, a close-up of six air sacs with their blood vessels, and the strip of
 // traces under them. Each is drawn in SVG from the model's numbers at one instant of the breath, on a 900 by 660
 // plate (the strip is 900 by 300). The shapes are Claude's drawings from standard anatomy; no clinician has checked them.
@@ -201,8 +353,8 @@ const DRAW = (() => {
     if (!o.labels) return '';
     return list.map(([text, a, t], i) => {
       if (o.numbers) return dot(a, 15, C.ink, 'stroke="#fff" stroke-width="2"') + '<text x="' + f(a[0]) + '" y="' + f(a[1] + 6.5) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">' + (i + 1) + '</text>';
-      const w = text.length * 9.4, ex = Math.abs(a[0] - (t[0] - 6)) < Math.abs(a[0] - (t[0] + w + 6)) ? t[0] - 6 : t[0] + w + 6;
-      return line(a, [ex, t[1] - 6], C.ink, 1.4) + dot(a, 3.2, C.ink) + '<text x="' + f(t[0]) + '" y="' + f(t[1]) + '" font-size="19" fill="' + C.ink + '" paint-order="stroke" stroke="' + C.plate + '" stroke-width="5" stroke-linejoin="round">' + text + '</text>';
+      const w = text.length * 9.4, tx = Math.max(8, Math.min(t[0], 886 - text.length * 10.2)), ex = Math.abs(a[0] - (tx - 6)) < Math.abs(a[0] - (tx + w + 6)) ? tx - 6 : tx + w + 6;
+      return line(a, [ex, t[1] - 6], C.ink, 1.4) + dot(a, 3.2, C.ink) + '<text x="' + f(tx) + '" y="' + f(t[1]) + '" font-size="19" fill="' + C.ink + '" paint-order="stroke" stroke="' + C.plate + '" stroke-width="5" stroke-linejoin="round">' + text + '</text>';
     }).join('');
   }
   const plate = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + C.plate + '"/>';
@@ -238,11 +390,11 @@ const DRAW = (() => {
   function chest(r, i, o) {
     const L = r.L, b = r.breath, v = b.vol[i], pa = b.palv[i], v0 = VENT.volAt(L, 0), v40 = VENT.volAt(L, 40);
     const s = clamp((v - v0) / (v40 - v0), 0, 1.1), kx = 0.96 + 0.08 * s, ky = L.size * (0.84 + 0.22 * s);
-    const st = { closed: 1 - VENT.openAt(L, pa), flooded: r.s.lungs === 'stiff', stretch: clamp((VENT.fillOf(L, v) - 0.7) / 0.22), narrow: r.s.lungs === 'narrow' };
-    const A = lung('lungA', LUNG_A, TREE_A, 398, kx, ky, st), B = lung('lungB', LUNG_B, TREE_B, 504, kx, ky, st), dy = (ky - 0.95) * 110, heart = HEART.map(([x, y]) => [x, y + dy]);
+    const st = { closed: o.closed != null ? o.closed : 1 - VENT.openAt(L, pa), flooded: r.s.lungs === 'stiff', stretch: clamp((VENT.fillOf(L, v) - 0.7) / 0.22), narrow: r.s.lungs === 'narrow' }, id = o.id || '';
+    const A = lung(id + 'lungA', LUNG_A, TREE_A, 398, kx, ky, st), B = lung(id + 'lungB', LUNG_B, TREE_B, 504, kx, ky, st), dy = (ky - 0.95) * 110, heart = HEART.map(([x, y]) => [x, y + dy]);
     const up = (p, dx, ddy) => [p[0] + dx, p[1] + ddy], a = [[214, 522], [262, 524], [312, 506], [356, 486], [386, 462]].map(A.T), bb = [[590, 506], [640, 524], [688, 522]].map(B.T);
     const dia = [[176, a[0][1] + 46], up(a[0], -10, 13), up(a[1], 0, 11), up(a[2], 0, 11), up(a[3], 0, 11), up(a[4], 4, 13), [462, 486 + dy], [528, 484 + dy], up(bb[0], 0, 11), up(bb[1], 0, 11), up(bb[2], 10, 13), [726, bb[2][1] + 46]];
-    let g = plate + path(shape(SKIN, mirror(SKIN).reverse()), C.skin, C.skinLine, 2.5) + path(shape(WALL, mirror(WALL).reverse()), C.cavity, C.skinLine, 1.5);
+    let g = (o.bare ? '' : plate) + path(shape(SKIN, mirror(SKIN).reverse()), C.skin, C.skinLine, 2.5) + path(shape(WALL, mirror(WALL).reverse()), o.cavity || C.cavity, C.skinLine, 1.5);
     for (const p of [...RIBS, ...mirror(RIBS)]) g += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="13" ry="19" fill="' + C.bone + '" stroke="' + C.boneLine + '" stroke-width="2"/>';
     g += path(open(dia) + 'L722,670L180,670Z', C.belly) + path(open(dia), null, C.dia, 9);
     g += A.svg + B.svg;
@@ -253,14 +405,15 @@ const DRAW = (() => {
     for (let y = 14; y < 212; y += 16) g += '<line x1="431" y1="' + y + '" x2="437" y2="' + y + '" stroke="' + C.airwayLine + '" stroke-width="5"/><line x1="463" y1="' + y + '" x2="469" y2="' + y + '" stroke="' + C.airwayLine + '" stroke-width="5"/>';
     g += path(blob(heart), C.heart, C.heartLine, 2.5);
     // the breathing tube and its cuff
-    g += '<ellipse cx="450" cy="152" rx="18" ry="14" fill="' + C.cuff + '" fill-opacity="0.9" stroke="' + C.tubeLine + '" stroke-width="2"/><path d="M441,-10L459,-10L459,178L441,192Z" fill="' + C.tube + '" fill-opacity="0.88" stroke="' + C.tubeLine + '" stroke-width="2"/>';
+    if (o.tube !== false) g += '<ellipse cx="450" cy="152" rx="18" ry="14" fill="' + C.cuff + '" fill-opacity="0.9" stroke="' + C.tubeLine + '" stroke-width="2"/><path d="M441,-10L459,-10L459,178L441,192Z" fill="' + C.tube + '" fill-opacity="0.88" stroke="' + C.tubeLine + '" stroke-width="2"/>';
     const sh = airShift(r, i);
     for (let k = 0; k < 15; k++) { const d = k * 28 - 50 + sh; if (d < 0 || d > 314) continue;
       if (d <= 226) g += dot([450, d], 4.2, C.air); else { const t = (d - 226) / 90; g += dot([450 - 58 * t, 226 + 66 * t], 3.8, C.air) + dot([450 + 60 * t, 226 + 66 * t], 3.8, C.air); } }
-    const list = [['breathing tube (endotracheal tube)', [458, 62], [556, 40]], ['cuff that seals the windpipe', [467, 152], [556, 84]], ['windpipe (trachea)', [433, 208], [14, 40]],
-      ['main airway (bronchus)', [418, 262], [14, 84]], ['lung', A.T([236, 300]), [14, 300]], ['heart', [536, 404 + dy], [826, 404]], ['rib', [776, 258], [826, 258]], ['diaphragm, the breathing muscle', up(a[1], 0, 11), [14, 644]]];
-    if (st.closed > 0.12) list.push([st.flooded ? 'flooded, closed air sacs' : 'closed air sacs', B.T([650, 500 - 60 * st.closed]), [600, 644]]);
-    if (st.stretch > 0.25) list.push(['overstretched air sacs', B.T([622, 196]), [660, 128]]);
+    if (o.bare) return { svg: g, names: [] };
+    const list = [[tr('breathing tube (endotracheal tube)'), [458, 62], [556, 40]], [tr('cuff that seals the windpipe'), [467, 152], [556, 84]], [tr('windpipe (trachea)'), [433, 208], [14, 40]],
+      [tr('main airway (bronchus)'), [418, 262], [14, 84]], [tr('lung'), A.T([236, 300]), [14, 300]], [tr('heart'), [536, 404 + dy], [826, 404]], [tr('rib'), [776, 258], [826, 258]], [tr('diaphragm, the breathing muscle'), up(a[1], 0, 11), [14, 644]]];
+    if (st.closed > 0.12) list.push([st.flooded ? tr('flooded, closed air sacs') : tr('closed air sacs'), B.T([650, 500 - 60 * st.closed]), [600, 644]]);
+    if (st.stretch > 0.25) list.push([tr('overstretched air sacs'), B.T([622, 196]), [660, 128]]);
     return { svg: g + names(list, o), names: list.map(l => l[0]) };
   }
 
@@ -289,12 +442,100 @@ const DRAW = (() => {
       for (let k = 0; k < n; k++) { const ang = k * 2.4 + sc.x, rr = (sc.rad - 9) * Math.sqrt((k + 0.5) / 12); g += dot([sc.x + rr * Math.cos(ang), SAC_Y + rr * Math.sin(ang)], 3.6, C.oxygen); }
     }
     const sh = airShift(r, i); for (let k = 0; k < 6; k++) { const d = k * 28 - 50 + sh; if (d >= 0 && d <= 112) g += dot([450, d], 4.2, C.air); }
-    g += '<text x="14" y="594" font-size="19" fill="' + C.ink + '" paint-order="stroke" stroke="' + C.plate + '" stroke-width="5">blood arriving, low in oxygen</text>'
-      + '<text x="150" y="650" font-size="19" fill="' + C.ink + '" paint-order="stroke" stroke="' + C.plate + '" stroke-width="5">blood leaving for the body, ' + Math.round(r.sat * 100) + '% full of oxygen</text>';
-    const firstOpen = sacList.find(sc => sc.isOpen), firstShut = [...sacList].reverse().find(sc => !sc.isOpen), list = [['smallest airway (bronchiole)', [468, 62], [520, 40]]];
-    if (firstOpen) list.push(['open air sac (alveolus)', [firstOpen.x - 8, SAC_Y - firstOpen.rad * 0.5], [14, 226]], ['capillary', [firstOpen.x, SAC_Y + firstOpen.rad + 13], [14, 500]]);
-    if (firstShut) list.push([flooded ? 'air sac closed and flooded' : 'air sac closed', [firstShut.x + 6, SAC_Y - 8], [640, 226]]);
-    if (firstOpen && stretch > 0.3) list.push(['wall stretched thin', [sacList.filter(sc => sc.isOpen).pop().x + 20, SAC_Y - sacList.filter(sc => sc.isOpen).pop().rad * 0.9], [680, 280]]);
+    g += '<text x="14" y="594" font-size="19" fill="' + C.ink + '" paint-order="stroke" stroke="' + C.plate + '" stroke-width="5">' + tr('blood arriving, low in oxygen') + '</text>'
+      + '<text x="150" y="650" font-size="19" fill="' + C.ink + '" paint-order="stroke" stroke="' + C.plate + '" stroke-width="5">' + tr('blood leaving for the body, {0}% full of oxygen', Math.round(r.sat * 100)) + '</text>';
+    const firstOpen = sacList.find(sc => sc.isOpen), firstShut = [...sacList].reverse().find(sc => !sc.isOpen), list = [[tr('smallest airway (bronchiole)'), [468, 62], [520, 40]]];
+    if (firstOpen) list.push([tr('open air sac (alveolus)'), [firstOpen.x - 8, SAC_Y - firstOpen.rad * 0.5], [14, 226]], [tr('capillary'), [firstOpen.x, SAC_Y + firstOpen.rad + 13], [14, 500]]);
+    if (firstShut) list.push([flooded ? tr('air sac closed and flooded') : tr('air sac closed'), [firstShut.x + 6, SAC_Y - 8], [640, 226]]);
+    if (firstOpen && stretch > 0.3) list.push([tr('wall stretched thin'), [sacList.filter(sc => sc.isOpen).pop().x + 20, SAC_Y - sacList.filter(sc => sc.isOpen).pop().rad * 0.9], [680, 280]]);
+    return { svg: g + names(list, o), names: list.map(l => l[0]) };
+  }
+
+
+  // ---------- close-ups: one case set beside another ----------
+  // Words on a picture. A '|' starts a new line.
+  const words = (x, y, s, size, fill, extra = '') => String(s).split('|').map((ln, k) => '<text x="' + f(x) + '" y="' + f(y + k * size * 1.32) + '" font-size="' + size + '" fill="' + (fill || C.ink) + '" ' + extra + '>' + ln + '</text>').join('');
+  const arrow = (x, y, len, color, op) => op < 0.04 ? '' : '<g opacity="' + op.toFixed(2) + '">' + line([x, y], [x, y + len], color, 10) + path('M' + f(x - 17) + ',' + f(y + len - 2) + 'L' + f(x) + ',' + f(y + len + 24) + 'L' + f(x + 17) + ',' + f(y + len - 2) + 'Z', color) + '</g>';
+  const signed = v => (v < -0.05 ? '−' : v > 0.05 ? '+' : '') + I18N.num(Math.abs(v), 1);
+  const BAD = '#b4532a', GOOD = '#2e7d4f', RULE = '#d9cbbd';
+  // A pressure scale with a mark that moves with the breath.
+  function gauge(x, y, w, lo, hi, v, color, ticks) {
+    const px = p => x + w * clamp((p - lo) / (hi - lo));
+    let g = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="14" rx="7" fill="#e4d8cc"/><rect x="' + f(Math.min(px(0), px(v))) + '" y="' + y + '" width="' + f(Math.abs(px(v) - px(0))) + '" height="14" fill="' + color + '" fill-opacity="0.75"/>';
+    for (const [p, label] of ticks) g += line([px(p), y - 5], [px(p), y + 19], C.ink, 1.5) + '<text x="' + f(px(p)) + '" y="' + (y + 37) + '" text-anchor="middle" font-size="15" fill="' + C.ink + '">' + label + '</text>';
+    return g + dot([px(v), y + 7], 9, color, 'stroke="#fff" stroke-width="2"');
+  }
+  // One chest at half size, in the left or the right half of the plate.
+  const HALFCLIP = '<clipPath id="halfclip"><rect x="0" y="0" width="900" height="660"/></clipPath>';
+  const half = (x, inner) => '<g transform="translate(' + x + ',52) scale(0.5)"><g clip-path="url(#halfclip)">' + inner + '</g></g>';
+  const title = (x, s) => words(x + 225, 36, s, 24, C.ink, 'text-anchor="middle" font-weight="700"');
+  const gaugeRow = (x, p, color, lo, hi, ticks) => words(x + 40, 418, tr('Pressure in the air sacs'), 18) + words(x + 410, 418, signed(p) + ' cmH2O', 18, color, 'text-anchor="end" font-weight="700"') + gauge(x + 40, 432, 370, lo, hi, p, color, ticks);
+
+  // A person's own quiet breath, for the left side of the first pair. It is a textbook breath and not the page's model:
+  // 500 mL every 4 seconds into healthy lungs, with the pressure in the air sacs taken as an airway resistance of
+  // 1.6 cmH2O per litre per second times the flow. The 500 mL, the timing and the 1.6 are Claude's choices.
+  const QUIET = (() => { const L = VENT.LUNGS.healthy, T = 4, ti = 1.6, tau = 0.65, n = Math.round(T / VENT.DT), v0 = VENT.volAt(L, 0), vol = [], palv = [];
+    for (let k = 0; k < n; k++) { const tt = k * VENT.DT; let v, fl;
+      if (tt < ti) { v = 0.5 * Math.sin(Math.PI * tt / (2 * ti)) ** 2; fl = 0.5 * Math.PI / (2 * ti) * Math.sin(Math.PI * tt / ti); } else { v = 0.5 * Math.exp(-(tt - ti) / tau); fl = -v / tau; }
+      vol.push(v0 + v); palv.push(-1.6 * fl); }
+    return { L, s: { lungs: 'healthy' }, vt: 500, breath: { n, T, vol, palv, vEnd: v0 } }; })();
+
+  // Your own breath beside a machine breath. The right side is the page's model on healthy lungs with the settings in force.
+  function breaths(r, i, o) {
+    const m = o.runs.healthy, q = QUIET, iq = Math.floor((((o.clock % 4) + 4) % 4) / VENT.DT) % q.breath.n, im = Math.min(i, m.breath.n - 1);
+    const pq = q.breath.palv[iq], pm = m.breath.palv[im], inQ = clamp(-pq / 0.7), inM = clamp(m.breath.flow[im] / 0.25);
+    const cq = chest(q, iq, { bare: true, tube: false, id: 'q', closed: 0, cavity: mixHex(C.cavity, '#a9c9ec', 0.3 + 0.5 * inQ) });
+    const cm = chest(m, im, { bare: true, id: 'm', cavity: mixHex(C.cavity, '#f0a878', clamp(pm / 22) * 0.85) });
+    let g = plate + HALFCLIP + line([450, 14], [450, 646], RULE, 2);
+    g += half(0, cq.svg + arrow(262, 520, 50, C.heartLine, inQ) + arrow(640, 520, 50, C.heartLine, inQ)) + half(450, cm.svg + arrow(512, 6, 44, C.tubeLine, inM));
+    g += title(0, tr('Your own breath')) + title(450, tr('A machine breath'));
+    const ticks = [[0, tr('room air')], [10, '10'], [20, '20'], [30, '30']];
+    g += gaugeRow(0, pq, '#3f77b8', -5, 30, ticks) + words(40, 512, tr('The diaphragm pulls down.|The pressure in the chest falls,|and air is drawn in.'), 19);
+    g += gaugeRow(450, pm, '#d9763a', -5, 30, ticks) + words(490, 512, tr('The machine pushes gas down the tube.|The pressure in the chest rises,|and the lungs are pushed open.'), 19);
+    return { svg: g, names: [] };
+  }
+
+  // The same machine settings on a healthy lung and on a lung with ARDS, both from the page's model.
+  function baby(r, i, o) {
+    let g = plate + HALFCLIP + line([450, 14], [450, 646], RULE, 2);
+    for (const [x, key, name] of [[0, 'healthy', tr('Healthy lung')], [450, 'stiff', tr('Lung with ARDS')]]) {
+      const m = o.runs[key], im = Math.min(i, m.breath.n - 1), p = m.breath.palv[im], hiP = m.plateau > 30, hiD = m.driving > 15, col = hiP || hiD ? BAD : GOOD;
+      g += half(x, chest(m, im, { bare: true, id: key }).svg) + title(x, name) + gaugeRow(x, p, col, 0, 45, [[0, '0'], [15, '15'], [30, '30'], [45, '45']]);
+      const rows = [[tr('Breath delivered:'), Math.round(m.vt) + ' mL', false], [tr('Plateau pressure:'), Math.round(m.plateau) + ' cmH2O', hiP], [tr('Driving pressure:'), Math.round(m.driving) + ' cmH2O', hiD], [tr('Air sacs open between breaths:'), Math.round(m.openEnd * 100) + '%', m.openEnd < 0.8]];
+      rows.forEach(([label, val, warn], k) => { g += words(x + 40, 506 + k * 27, label, 18) + words(x + 410, 506 + k * 27, val, 18, warn ? BAD : C.ink, 'text-anchor="end" font-weight="700"'); });
+      g += words(x + 40, 626, hiP ? tr('The plateau pressure is above 30.') : hiD ? tr('The driving pressure is above 15.') : tr('Both pressures are inside the limits.'), 18, col, 'font-weight="700"');
+    }
+    return { svg: g, names: [] };
+  }
+
+  // One air sac in four states. These are drawings of what each state means; no number from the model is behind them.
+  const STATES = { closed: { rad: 30, out: 0, title: 'Closed', text: 'No gas reaches the sac.|The blood leaves as it came, low in oxygen.' },
+    open: { rad: 70, out: 1, title: 'Open', text: 'Oxygen crosses the thin wall into the blood,|and carbon dioxide crosses back.' },
+    stretch: { rad: 100, out: 0.85, title: 'Overstretched', text: 'The wall is stretched thin and can be injured.|The vessel around it is squeezed.' },
+    ards: { rad: 70, out: 0.4, title: 'Swollen and wet (ARDS)', text: 'Fluid fills part of the sac and the wall is thick.|Oxygen crosses slowly.' } };
+  function oneSac(x, y, kind, clock) {
+    const S = STATES[kind], cx = x + 225, cy = y + 158, rad = S.rad, R = rad + (kind === 'ards' ? 20 : 13), lx = cx - R * 0.94, rx = cx + R * 0.94, yy = cy + R * 0.34, id = 'st' + kind, out = mixHex(C.vein, C.artery, S.out), thin = kind === 'stretch';
+    let g = line([x + 28, yy], [lx, yy], C.vein, 11) + line([rx, yy], [x + 422, yy], out, 11)
+      + '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + f(lx) + '" y1="0" x2="' + f(rx) + '" y2="0"><stop offset="0.15" stop-color="' + C.vein + '"/><stop offset="0.75" stop-color="' + out + '"/></linearGradient>'
+      + path('M' + f(lx) + ',' + f(yy) + 'A' + f(R) + ',' + f(R) + ' 0 0 0 ' + f(rx) + ',' + f(yy), null, 'url(#' + id + ')', thin ? 5 : 11);
+    g += '<line x1="' + cx + '" y1="' + (y + 2) + '" x2="' + cx + '" y2="' + f(cy - rad + 6) + '" stroke="' + C.airwayLine + '" stroke-width="30"/><line x1="' + cx + '" y1="' + (y + 2) + '" x2="' + cx + '" y2="' + f(cy - rad + 8) + '" stroke="' + C.airway + '" stroke-width="' + (kind === 'closed' ? 5 : 21) + '"/>';
+    if (kind === 'closed') g += dot([cx, cy], rad, C.shut, 'stroke="' + C.lungLine + '" stroke-width="6"');
+    else {
+      const wall = kind === 'ards' ? '#8395bd' : thin ? C.stretchLine : C.lungLine, ww = kind === 'ards' ? 18 : thin ? 2.4 : 6, n = kind === 'ards' ? 5 : thin ? 12 : 9;
+      g += dot([cx, cy], rad, thin ? mixHex(C.sac, C.stretch, 0.55) : C.sac);
+      if (kind === 'ards') g += '<clipPath id="pool"><circle cx="' + cx + '" cy="' + cy + '" r="' + rad + '"/></clipPath><rect x="' + (cx - rad) + '" y="' + (cy + 4) + '" width="' + (2 * rad) + '" height="' + rad + '" fill="' + C.flood + '" fill-opacity="0.8" clip-path="url(#pool)"/>';
+      g += dot([cx, cy], rad, 'none', 'stroke="' + wall + '" stroke-width="' + ww + '"');
+      for (let k = 0; k < n; k++) { const ang = k * 2.4 + 1, rr = (rad - 16) * Math.sqrt((k + 0.5) / n), py = cy + rr * Math.sin(ang) * (kind === 'ards' ? 0.45 : 1) - (kind === 'ards' ? 24 : 0); g += dot([cx + rr * Math.cos(ang), py], 4, C.oxygen); }
+      // oxygen crossing the wall into the vessel, slowly through a swollen wall
+      const lanes = kind === 'ards' ? [0.35] : [-0.5, 0, 0.5], speed = kind === 'ards' ? 0.09 : 0.3;
+      lanes.forEach((a, k) => { const ph = (clock * speed + k / 3) % 1, r0 = rad - 14, r1 = R, rr = r0 + (r1 - r0) * ph, ang = Math.PI / 2 + a; g += dot([cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)], 4, C.oxygen, 'fill-opacity="' + (1 - 0.6 * ph).toFixed(2) + '"'); });
+    }
+    return g + words(x + 16, y + 34, tr(S.title), 22, C.ink, 'font-weight="700"') + words(x + 16, y + 296, tr(S.text), 17);
+  }
+  function states(r, i, o) {
+    let g = plate + line([450, 12], [450, 648], RULE, 2) + line([12, 330], [888, 330], RULE, 2);
+    for (const [x, y, kind] of [[0, 0, 'closed'], [450, 0, 'open'], [0, 330, 'stretch'], [450, 330, 'ards']]) g += oneSac(x, y, kind, o.clock);
+    const list = [[tr('oxygen'), [655, 150], [470, 96]], [tr('capillary'), [733, 216], [776, 262]], [tr('thin wall'), [296, 417], [352, 396]], [tr('swollen wall'), [730, 433], [790, 398]], [tr('fluid'), [660, 520], [466, 470]]];
     return { svg: g + names(list, o), names: list.map(l => l[0]) };
   }
 
@@ -308,44 +549,46 @@ const DRAW = (() => {
     const pHi = Math.max(12, r.peak * 1.15), yOf = (p, y0) => y0 + 86 - p / pHi * 62;
     let fMax = 0.1; for (let k = 0; k < n; k++) fMax = Math.max(fMax, Math.abs(b.flow[k]));
     let g = '<rect x="0" y="0" width="' + W + '" height="' + SH + '" fill="#141a20"/>';
-    g += row(8, 'Pressure at the tube', 'peak ' + Math.round(r.peak) + ' cmH2O') + line([X0, yOf(r.s.peep, 8)], [X1, yOf(r.s.peep, 8)], '#4a5563', 1, 'stroke-dasharray="4 4"')
+    g += row(8, tr('Pressure at the tube'), tr('peak {0} cmH2O', Math.round(r.peak))) + line([X0, yOf(r.s.peep, 8)], [X1, yOf(r.s.peep, 8)], '#4a5563', 1, 'stroke-dasharray="4 4"')
       + trace(k => b.palv[k], 32, 62, 0, pHi, '#c9a24a', 1.6, 'stroke-dasharray="5 4"') + trace(k => b.paw[k], 32, 62, 0, pHi, '#ffd479', 2.6);
-    g += row(104, 'Flow of air', 'in above the line, out below') + line([X0, 104 + 57], [X1, 104 + 57], '#4a5563', 1) + trace(k => b.flow[k], 104 + 26, 62, -fMax * 1.1, fMax * 1.1, '#7fd08a', 2.6);
-    g += row(200, 'Air in the lungs above rest', Math.round(r.vt) + ' mL') + trace(k => b.vol[k] - b.vEnd, 200 + 26, 60, 0, Math.max(0.05, r.vt / 1000) * 1.1, '#7fb8ff', 2.6);
+    g += row(104, tr('Flow of air'), tr('in above the line, out below')) + line([X0, 104 + 57], [X1, 104 + 57], '#4a5563', 1) + trace(k => b.flow[k], 104 + 26, 62, -fMax * 1.1, fMax * 1.1, '#7fd08a', 2.6);
+    g += row(200, tr('Air in the lungs above rest'), Math.round(r.vt) + ' mL') + trace(k => b.vol[k] - b.vEnd, 200 + 26, 60, 0, Math.max(0.05, r.vt / 1000) * 1.1, '#7fb8ff', 2.6);
     // the lung's curve
     const pM = pMaxOf(r), px = p => PV.x + PV.w * clamp(p / pM), py = v => PV.y + PV.h * (1 - VENT.fillOf(L, v));
-    g += '<text x="' + PV.x + '" y="22" font-size="16" fill="' + INK + '">Volume against pressure</text><rect x="' + PV.x + '" y="' + PV.y + '" width="' + PV.w + '" height="' + PV.h + '" fill="#0f1418" stroke="#262d35"/>';
+    g += '<text x="' + PV.x + '" y="22" font-size="16" fill="' + INK + '">' + tr('Volume against pressure') + '</text><rect x="' + PV.x + '" y="' + PV.y + '" width="' + PV.w + '" height="' + PV.h + '" fill="#0f1418" stroke="#262d35"/>';
     const shutTo = L.open0 + 1.1 * L.openW;                     // below this pressure fewer than three in four air sacs are open
-    if (shutTo > 1) g += '<rect x="' + PV.x + '" y="' + PV.y + '" width="' + f(px(shutTo) - PV.x) + '" height="' + PV.h + '" fill="' + C.flood + '" fill-opacity="0.3"/><text x="' + (PV.x + 6) + '" y="' + (PV.y + PV.h - 8) + '" font-size="14" fill="' + INK + '">sacs close</text>';
-    g += '<rect x="' + PV.x + '" y="' + PV.y + '" width="' + PV.w + '" height="' + f(PV.h * 0.28) + '" fill="' + C.stretch + '" fill-opacity="0.16"/><text x="' + (PV.x + 6) + '" y="' + (PV.y + 18) + '" font-size="14" fill="' + INK + '">overstretch</text>';
+    if (shutTo > 1) g += '<rect x="' + PV.x + '" y="' + PV.y + '" width="' + f(px(shutTo) - PV.x) + '" height="' + PV.h + '" fill="' + C.flood + '" fill-opacity="0.3"/><text x="' + (PV.x + 6) + '" y="' + (PV.y + PV.h - 8) + '" font-size="14" fill="' + INK + '">' + tr('sacs close') + '</text>';
+    g += '<rect x="' + PV.x + '" y="' + PV.y + '" width="' + PV.w + '" height="' + f(PV.h * 0.28) + '" fill="' + C.stretch + '" fill-opacity="0.16"/><text x="' + (PV.x + 6) + '" y="' + (PV.y + 18) + '" font-size="14" fill="' + INK + '">' + tr('overstretch') + '</text>';
     let d = ''; for (let k = 0; k <= 60; k++) { const p = pM * k / 60; d += (k ? 'L' : 'M') + f(px(p)) + ',' + f(py(VENT.volAt(L, p))); } g += path(d, null, '#6c7885', 2);
     d = ''; for (let k = 0; k < n; k += step) d += (k ? 'L' : 'M') + f(px(b.paw[k])) + ',' + f(py(b.vol[k])); g += path(d + 'Z', null, '#ffd479', 1.3, 'stroke-opacity="0.75"');
     d = ''; for (let k = 0; k <= 30; k++) { const p = r.peepTotal + (r.plateau - r.peepTotal) * k / 30; d += (k ? 'L' : 'M') + f(px(p)) + ',' + f(py(VENT.volAt(L, p))); } g += path(d, null, '#ffffff', 5);
-    g += '<text x="' + PV.x + '" y="' + (PV.y + PV.h + 20) + '" font-size="14" fill="' + INK + '">pressure, 0 to ' + pM + ' cmH2O</text>';
+    g += '<text x="' + PV.x + '" y="' + (PV.y + PV.h + 20) + '" font-size="14" fill="' + INK + '">' + tr('pressure, 0 to {0} cmH2O', pM) + '</text>';
     return g;
   }
   // Where the moving marks sit at sample i of breath number lap (0 or 1).
   const marks = (r, i, lap) => { const b = r.breath; return { x: X0 + (X1 - X0) * (lap * b.n + i) / (2 * b.n), px: PV.x + PV.w * clamp(b.palv[i] / pMaxOf(r)), py: PV.y + PV.h * (1 - VENT.fillOf(r.L, b.vol[i])) }; };
-  return { W, H, SH, C, chest, sacs, strip, marks };
+  return { W, H, SH, C, chest, sacs, breaths, states, baby, strip, marks };
 })();
 
 // The panel and the animation. The model is run again on every change, and the pictures follow one breath of it.
 const $ = id => document.getElementById(id), S = Object.assign({}, VENT.DEFAULTS), UI = { view: 'chest', labels: true, play: true, slow: false };
-let R = VENT.run(S), clock = 0, lastTs = 0, frozen = null, lastNames = '';
-const narrowScreen = () => innerWidth < 640, n1 = v => (Math.round(v * 10) / 10).toFixed(1), n0 = v => String(Math.round(v));
+let R = VENT.run(S), RUNS = {}, clock = 0, lastTs = 0, frozen = null, lastNames = '';
+const narrowScreen = () => innerWidth < 640, n1 = v => I18N.num(Math.round(v * 10) / 10, 1), n0 = v => String(Math.round(v));
 const SLIDERS = { vt: ['Breath size (tidal volume)', v => v + ' mL', 10], pinsp: ['Pressure added for each breath (inspiratory pressure)', v => v + ' cmH2O', 1], rate: ['Breaths per minute (rate)', v => String(v), 1],
-  peep: ['Pressure kept in the lungs between breaths (PEEP)', v => v + ' cmH2O', 1], ti: ['Time breathing in (inspiratory time)', v => v.toFixed(1) + ' s', 0.1], fio2: ['Oxygen in the gas (FiO2)', v => v + '%', 1], height: ['Height', v => v + ' cm', 1] };
+  peep: ['Pressure kept in the lungs between breaths (PEEP)', v => v + ' cmH2O', 1], ti: ['Time breathing in (inspiratory time)', v => I18N.num(v, 1) + ' s', 0.1], fio2: ['Oxygen in the gas (FiO2)', v => v + '%', 1], height: ['Height', v => v + ' cm', 1] };
 const ABOUT = { healthy: 'These lungs stretch easily and every airway is open. People with healthy lungs are on a ventilator during surgery or while a drug or an injury stops them breathing.',
   stiff: 'Fluid has filled part of these lungs, as in ARDS or a severe pneumonia. Many air sacs are closed, so each breath goes into the small part that is still open, and that part is easy to overstretch.',
   narrow: 'The airways are tight, as in an asthma attack or COPD. Air goes in under pressure and comes out slowly, so a breath can start before the last one has finished leaving.' };
+// The pictures. A close-up fills the whole plate, has a caption in the panel and hides the strip of traces.
+const VIEWS = [['chest', 'The chest'], ['sacs', 'Six air sacs'], ['breaths', 'Own breath, machine breath'], ['states', 'One air sac, four states'], ['baby', 'Healthy lung, ARDS lung']], CLOSE = { breaths: 'cap_breaths', states: 'cap_states', baby: 'cap_baby' };
 
 function slider(host, key) {
   const [name, fmt, step] = SLIDERS[key], [lo, hi] = VENT.RANGE[key], d = document.createElement('div'); d.className = 'slider'; d.id = 'sl-' + key;
-  d.innerHTML = '<div class="top"><span>' + name + '</span><span class="val"></span></div><input type="range" min="' + lo + '" max="' + hi + '" step="' + step + '">';
+  d.innerHTML = '<div class="top"><span>' + tr(name) + '</span><span class="val"></span></div><input type="range" min="' + lo + '" max="' + hi + '" step="' + step + '">';
   const inp = d.querySelector('input'); inp.addEventListener('input', () => { S[key] = +inp.value; update(); }); host.appendChild(d);
 }
 function chips(host, items, get, set) {
-  host.innerHTML = ''; for (const [key, text] of items) { const b = document.createElement('button'); b.textContent = text; b.dataset.key = key; b.addEventListener('click', () => { set(key); update(); }); host.appendChild(b); }
+  host.innerHTML = ''; for (const [key, text] of items) { const b = document.createElement('button'); b.textContent = tr(text); b.dataset.key = key; b.addEventListener('click', () => { set(key); update(); }); host.appendChild(b); }
   host._sync = () => { for (const b of host.children) b.classList.toggle('on', b.dataset.key === get()); };
 }
 function setMode(mode) {                      // the same breath, held the other way
@@ -356,38 +599,38 @@ function setMode(mode) {                      // the same breath, held the other
 
 const sign = (ok, head, text) => '<div class="sign ' + (ok ? 'yes' : 'no') + '"><b>' + head + '</b><p>' + text + '</p></div>';
 function info() {
-  const r = R, K = VENT.LIMITS, pct = v => Math.round(v * 100) + '%';
+  const r = R, K = VENT.LIMITS, pct = v => Math.round(v * 100) + '%', row = (name, val) => '<tr><td>' + tr(name) + '</td><td>' + val + '</td></tr>';
   let h = '<table class="num">'
-    + '<tr><td>Peak pressure at the tube</td><td>' + n0(r.peak) + ' cmH2O</td></tr>'
-    + '<tr><td>Plateau pressure, in the air sacs at the top of the breath</td><td>' + n0(r.plateau) + ' cmH2O</td></tr>'
-    + '<tr><td>Driving pressure, the rise from rest to the top of the breath</td><td>' + n0(r.driving) + ' cmH2O</td></tr>'
-    + '<tr><td>Trapped pressure (auto-PEEP)</td><td>' + n1(r.auto) + ' cmH2O</td></tr>'
-    + '<tr><td>Breath delivered</td><td>' + n0(r.vt) + ' mL, ' + n1(r.vtKg) + ' per kg</td></tr>'
-    + '<tr><td>Air moved each minute (minute ventilation)</td><td>' + n1(r.minute) + ' L</td></tr>'
-    + '<tr><td>Seconds breathing out for each second in (I:E)</td><td>1 : ' + n1(r.ie) + '</td></tr>'
-    + '<tr><td>Average pressure in the chest (mean airway pressure)</td><td>' + n1(r.mean) + ' cmH2O</td></tr>'
-    + '<tr><td>Carbon dioxide in the blood (PaCO2), estimate</td><td>' + n0(r.paco2) + ' mmHg</td></tr>'
-    + '<tr><td>Oxygen in the blood (PaO2), estimate</td><td>' + n0(r.pao2) + ' mmHg</td></tr>'
-    + '<tr><td>Oxygen saturation, estimate</td><td>' + pct(r.sat) + '</td></tr>'
-    + '<tr><td>Air sacs open between breaths</td><td>' + pct(r.openEnd) + '</td></tr></table>';
-  if (r.limited) h += sign(false, 'The machine reached its pressure limit.', 'The pressure at the tube reached ' + VENT.PMAX + ' cmH2O, so the machine stopped pushing and delivered ' + n0(r.vt) + ' mL of the ' + S.vt + ' mL that was set.');
-  h += r.vtKg > K.vtKgHigh ? sign(false, 'The breath is large for this person.', 'It is ' + n1(r.vtKg) + ' mL for each kg of predicted body weight. In the ARDS Network trial, breaths of 6 mL per kg saved lives over breaths of 12, and its protocol keeps the breath between 4 and 8.')
-    : r.vtKg < K.vtKgLow ? sign(false, 'The breath is very small.', 'It is ' + n1(r.vtKg) + ' mL for each kg of predicted body weight. Much of a breath this small only fills the airways and never reaches an air sac.')
-    : sign(true, 'The breath is a protective size.', 'It is ' + n1(r.vtKg) + ' mL for each kg of predicted body weight, inside the ARDS Network protocol\'s range of 4 to 8.');
-  h += r.plateau > K.plateau ? sign(false, 'The air sacs are under too much pressure.', 'The plateau pressure is ' + n0(r.plateau) + ' cmH2O. The ARDS Network\'s protective strategy keeps it at 30 or under, because a higher pressure overstretches the air sacs that are open.')
-    : sign(true, 'The plateau pressure is 30 or under.', 'It is ' + n0(r.plateau) + ' cmH2O at the top of the breath.');
-  h += r.driving > K.driving ? sign(false, 'Each breath stretches the lung hard.', 'The driving pressure is ' + n0(r.driving) + ' cmH2O. In a pooled analysis of nine ARDS trials, deaths rose with the driving pressure, most clearly above about 15. Nobody has tested 15 as a target.')
-    : sign(true, 'The driving pressure is 15 or under.', 'Each breath raises the pressure in the air sacs by ' + n0(r.driving) + ' cmH2O.');
-  h += r.openEnd < 0.8 || r.cycling > 0.2 ? sign(false, 'Air sacs are closing between breaths.', pct(r.openEnd) + ' of the air sacs stay open between breaths, and ' + pct(r.cycling) + ' snap open and shut with every breath. Blood that passes a closed sac picks up no oxygen. More PEEP holds them open.')
-    : sign(true, 'The air sacs stay open between breaths.', pct(r.openEnd) + ' of them are open when the breath is out.');
-  h += r.auto >= 1 ? sign(false, 'Air is trapped in the lungs.', 'The next breath starts while air is still leaving, and ' + n1(r.auto) + ' cmH2O stays behind in the air sacs. A slower rate or a shorter time breathing in gives the air longer to leave.')
-    : sign(true, 'The lungs empty before the next breath.', 'The flow of air out has stopped by the end of the breath.');
-  h += r.paco2 > K.co2High ? sign(false, 'Carbon dioxide is building up.', 'The estimate is ' + n0(r.paco2) + ' mmHg, above the usual 35 to 45. More air each minute clears it, from a bigger breath or a faster rate. In injured lungs a team often accepts a higher figure to keep the breath small.')
-    : r.paco2 < K.co2Low ? sign(false, 'Carbon dioxide is being blown off.', 'The estimate is ' + n0(r.paco2) + ' mmHg, below the usual 35 to 45. Less air each minute brings it back.')
-    : sign(true, 'Carbon dioxide is in the usual range.', 'The estimate is ' + n0(r.paco2) + ' mmHg, inside 35 to 45.');
-  h += r.sat < K.sat ? sign(false, 'The blood is short of oxygen.', 'The estimated saturation is ' + pct(r.sat) + '. More oxygen in the gas helps the sacs that are open, and more PEEP opens sacs that are closed.')
-    : sign(true, 'The blood is carrying enough oxygen.', 'The estimated saturation is ' + pct(r.sat) + '.');
-  if (S.fio2 > K.fio2) h += sign(false, 'The gas is rich in oxygen.', 'The setting is ' + S.fio2 + '%. Oxygen above 60% injures the lungs more the longer it is breathed, so a team lowers it as soon as the blood allows.');
+    + row('Peak pressure at the tube', n0(r.peak) + ' cmH2O')
+    + row('Plateau pressure, in the air sacs at the top of the breath', n0(r.plateau) + ' cmH2O')
+    + row('Driving pressure, the rise from rest to the top of the breath', n0(r.driving) + ' cmH2O')
+    + row('Trapped pressure (auto-PEEP)', n1(r.auto) + ' cmH2O')
+    + row('Breath delivered', tr('{0} mL, {1} per kg', n0(r.vt), n1(r.vtKg)))
+    + row('Air moved each minute (minute ventilation)', n1(r.minute) + ' L')
+    + row('Seconds breathing out for each second in (I:E)', '1 : ' + n1(r.ie))
+    + row('Average pressure in the chest (mean airway pressure)', n1(r.mean) + ' cmH2O')
+    + row('Carbon dioxide in the blood (PaCO2), estimate', n0(r.paco2) + ' mmHg')
+    + row('Oxygen in the blood (PaO2), estimate', n0(r.pao2) + ' mmHg')
+    + row('Oxygen saturation, estimate', pct(r.sat))
+    + row('Air sacs open between breaths', pct(r.openEnd)) + '</table>';
+  if (r.limited) h += sign(false, tr('The machine reached its pressure limit.'), tr('The pressure at the tube reached {0} cmH2O, so the machine stopped pushing and delivered {1} mL of the {2} mL that was set.', VENT.PMAX, n0(r.vt), S.vt));
+  h += r.vtKg > K.vtKgHigh ? sign(false, tr('The breath is large for this person.'), tr('It is {0} mL for each kg of predicted body weight. In the ARDS Network trial, breaths of 6 mL per kg saved lives over breaths of 12, and its protocol keeps the breath between 4 and 8.', n1(r.vtKg)))
+    : r.vtKg < K.vtKgLow ? sign(false, tr('The breath is very small.'), tr('It is {0} mL for each kg of predicted body weight. Much of a breath this small only fills the airways and never reaches an air sac.', n1(r.vtKg)))
+    : sign(true, tr('The breath is a protective size.'), tr('It is {0} mL for each kg of predicted body weight, inside the ARDS Network protocol\'s range of 4 to 8.', n1(r.vtKg)));
+  h += r.plateau > K.plateau ? sign(false, tr('The air sacs are under too much pressure.'), tr('The plateau pressure is {0} cmH2O. The ARDS Network\'s protective strategy keeps it at 30 or under, because a higher pressure overstretches the air sacs that are open.', n0(r.plateau)))
+    : sign(true, tr('The plateau pressure is 30 or under.'), tr('It is {0} cmH2O at the top of the breath.', n0(r.plateau)));
+  h += r.driving > K.driving ? sign(false, tr('Each breath stretches the lung hard.'), tr('The driving pressure is {0} cmH2O. In a pooled analysis of nine ARDS trials, deaths rose with the driving pressure, most clearly above about 15. Nobody has tested 15 as a target.', n0(r.driving)))
+    : sign(true, tr('The driving pressure is 15 or under.'), tr('Each breath raises the pressure in the air sacs by {0} cmH2O.', n0(r.driving)));
+  h += r.openEnd < 0.8 || r.cycling > 0.2 ? sign(false, tr('Air sacs are closing between breaths.'), tr('{0} of the air sacs stay open between breaths, and {1} snap open and shut with every breath. Blood that passes a closed sac picks up no oxygen. More PEEP holds them open.', pct(r.openEnd), pct(r.cycling)))
+    : sign(true, tr('The air sacs stay open between breaths.'), tr('{0} of them are open when the breath is out.', pct(r.openEnd)));
+  h += r.auto >= 1 ? sign(false, tr('Air is trapped in the lungs.'), tr('The next breath starts while air is still leaving, and {0} cmH2O stays behind in the air sacs. A slower rate or a shorter time breathing in gives the air longer to leave.', n1(r.auto)))
+    : sign(true, tr('The lungs empty before the next breath.'), tr('The flow of air out has stopped by the end of the breath.'));
+  h += r.paco2 > K.co2High ? sign(false, tr('Carbon dioxide is building up.'), tr('The estimate is {0} mmHg, above the usual 35 to 45. More air each minute clears it, from a bigger breath or a faster rate. In injured lungs a team often accepts a higher figure to keep the breath small.', n0(r.paco2)))
+    : r.paco2 < K.co2Low ? sign(false, tr('Carbon dioxide is being blown off.'), tr('The estimate is {0} mmHg, below the usual 35 to 45. Less air each minute brings it back.', n0(r.paco2)))
+    : sign(true, tr('Carbon dioxide is in the usual range.'), tr('The estimate is {0} mmHg, inside 35 to 45.', n0(r.paco2)));
+  h += r.sat < K.sat ? sign(false, tr('The blood is short of oxygen.'), tr('The estimated saturation is {0}. More oxygen in the gas helps the sacs that are open, and more PEEP opens sacs that are closed.', pct(r.sat)))
+    : sign(true, tr('The blood is carrying enough oxygen.'), tr('The estimated saturation is {0}.', pct(r.sat)));
+  if (S.fio2 > K.fio2) h += sign(false, tr('The gas is rich in oxygen.'), tr('The setting is {0}%. Oxygen above 60% injures the lungs more the longer it is breathed, so a team lowers it as soon as the blood allows.', S.fio2));
   return h;
 }
 
@@ -396,42 +639,64 @@ const MOVES = [['vt', 'The breath delivered', 10, ' mL'], ['peak', 'Peak pressur
 function effects() {
   let h = '<table class="fx">';
   for (const e of VENT.effects(S)) { const parts = [];
-    for (const [k, name, min, unit] of MOVES) { if (k === 'vt' && e.key === 'vt') continue; if (Math.abs(e.d[k]) >= min) parts.push(name + (e.d[k] > 0 ? ' rises ' : ' falls ') + (k === 'vt' ? n0(Math.abs(e.d[k])) : n1(Math.abs(e.d[k]))) + unit + '.'); }
-    if (Math.abs(e.d.sat) >= 0.5) parts.push('Oxygen saturation ' + (e.d.sat > 0 ? 'rises ' : 'falls ') + n1(Math.abs(e.d.sat)) + ' points.'); else if (Math.abs(e.d.pao2) >= 5) parts.push('Oxygen in the blood ' + (e.d.pao2 > 0 ? 'rises ' : 'falls ') + n0(Math.abs(e.d.pao2)) + ' mmHg.');
-    h += '<tr><td><button data-key="' + e.key + '" data-to="' + e.to + '">' + WORD[e.key] + (e.dir > 0 ? ' up ' : ' down ') + e.step + UNIT[e.key] + '</button></td><td>' + (parts.join(' ') || 'No result moves.') + '</td></tr>'; }
+    for (const [k, name, min, unit] of MOVES) { if (k === 'vt' && e.key === 'vt') continue; if (Math.abs(e.d[k]) >= min) parts.push(tr(e.d[k] > 0 ? '{0} rises {1}.' : '{0} falls {1}.', tr(name), (k === 'vt' ? n0(Math.abs(e.d[k])) : n1(Math.abs(e.d[k]))) + unit)); }
+    if (Math.abs(e.d.sat) >= 0.5) parts.push(tr(e.d.sat > 0 ? 'Oxygen saturation rises {0} points.' : 'Oxygen saturation falls {0} points.', n1(Math.abs(e.d.sat))));
+    else if (Math.abs(e.d.pao2) >= 5) parts.push(tr(e.d.pao2 > 0 ? 'Oxygen in the blood rises {0} mmHg.' : 'Oxygen in the blood falls {0} mmHg.', n0(Math.abs(e.d.pao2))));
+    const step = (Number.isInteger(e.step) ? String(e.step) : I18N.num(e.step, 1)) + (UNIT[e.key] === ' points' ? tr(' points') : UNIT[e.key]);
+    h += '<tr><td><button data-key="' + e.key + '" data-to="' + e.to + '">' + tr(e.dir > 0 ? '{0} up {1}' : '{0} down {1}', tr(WORD[e.key]), step) + '</button></td><td>' + (parts.join(' ') || tr('No result moves.')) + '</td></tr>'; }
   return h + '</table>';
 }
 
 function update() {
-  R = VENT.run(S);
+  R = VENT.run(S); RUNS = { healthy: VENT.run(Object.assign({}, S, { lungs: 'healthy' })), stiff: VENT.run(Object.assign({}, S, { lungs: 'stiff' })) };
   for (const key of Object.keys(SLIDERS)) { const d = $('sl-' + key); d.querySelector('input').value = S[key]; d.querySelector('.val').textContent = SLIDERS[key][1](S[key]); }
   $('sl-vt').hidden = S.mode !== 'vc'; $('sl-pinsp').hidden = S.mode !== 'pc';
   for (const id of ['lungs', 'modes', 'sexes', 'views']) $(id)._sync();
-  $('lung-about').textContent = ABOUT[S.lungs]; $('pbw').textContent = 'The predicted body weight for this height is ' + n0(R.kg) + ' kg. Breath size is judged against it, because lungs grow with height and not with weight.';
+  $('lung-about').textContent = tr(ABOUT[S.lungs]); $('pbw').textContent = tr('The predicted body weight for this height is {0} kg. Breath size is judged against it, because lungs grow with height and not with weight.', n0(R.kg));
+  const close = CLOSE[UI.view]; $('stage').classList.toggle('close', !!close); $('stage').querySelector('svg').setAttribute('viewBox', close ? '0 0 900 660' : '0 0 900 960');
+  $('stripg').style.display = close ? 'none' : ''; $('caption').innerHTML = close ? tr(close) : '';
   $('info').innerHTML = info(); $('fx').innerHTML = effects(); $('waves').innerHTML = DRAW.strip(R); draw();
 }
 function draw() {
   const b = R.breath, tt = frozen != null ? frozen * b.T : clock % (2 * b.T), lap = Math.min(1, Math.floor(tt / b.T)), i = Math.min(b.n - 1, Math.max(0, Math.floor((tt - lap * b.T) / VENT.DT)));
-  const pic = DRAW[UI.view](R, i, { labels: UI.labels, numbers: narrowScreen() }); $('pic').innerHTML = pic.svg;
+  const pic = DRAW[UI.view](R, i, { labels: UI.labels, numbers: narrowScreen(), runs: RUNS, clock: frozen != null ? frozen * 4 : clock }); $('pic').innerHTML = pic.svg;
   const m = DRAW.marks(R, i, lap); $('cur').setAttribute('x1', m.x); $('cur').setAttribute('x2', m.x); $('pvdot').setAttribute('cx', m.px); $('pvdot').setAttribute('cy', m.py);
   const key = UI.labels && narrowScreen() ? pic.names.join('|') : '';
   if (key !== lastNames) { lastNames = key; $('names').innerHTML = key ? '<ol>' + pic.names.map(t => '<li>' + t + '</li>').join('') + '</ol>' : ''; }
 }
 function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts; if (!UI.play || frozen != null) return; clock += dt * (UI.slow ? 0.35 : 1); draw(); }
 
-for (const key of ['vt', 'pinsp', 'rate', 'peep', 'ti', 'fio2']) slider($('machine'), key); slider($('person'), 'height');
-chips($('lungs'), Object.entries(VENT.LUNGS).map(([k, L]) => [k, L.label]), () => S.lungs, k => { S.lungs = k; });
-chips($('modes'), [['vc', 'Set the breath size (volume control)'], ['pc', 'Set the pressure (pressure control)']], () => S.mode, setMode);
-chips($('sexes'), [['m', 'Man'], ['f', 'Woman']], () => S.sex, k => { S.sex = k; });
-chips($('views'), [['chest', 'The chest'], ['sacs', 'Six air sacs']], () => UI.view, k => { UI.view = k; });
+// Everything that carries words is built here, so that a change of language builds it again.
+function build() {
+  document.documentElement.lang = I18N.lang; $('lang').value = I18N.lang;
+  for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = tr(el.dataset.t);
+  document.title = tr('title'); $('machine').innerHTML = ''; $('person').innerHTML = ''; lastNames = '';
+  for (const key of ['vt', 'pinsp', 'rate', 'peep', 'ti', 'fio2']) slider($('machine'), key); slider($('person'), 'height');
+  chips($('lungs'), Object.entries(VENT.LUNGS).map(([k, L]) => [k, L.label]), () => S.lungs, k => { S.lungs = k; });
+  chips($('modes'), [['vc', 'Set the breath size (volume control)'], ['pc', 'Set the pressure (pressure control)']], () => S.mode, setMode);
+  chips($('sexes'), [['m', 'Man'], ['f', 'Woman']], () => S.sex, k => { S.sex = k; });
+  chips($('views'), VIEWS, () => UI.view, k => { UI.view = k; });
+  update();
+}
+function setLang(l) { I18N.set(l); try { localStorage.setItem('vent-lang', I18N.lang); } catch (e) {} build(); }
+// The language at the start: ?lang=de or ?lang=en in the address, then the last choice made here, then the browser's own language.
+function firstLang() {
+  const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q;
+  try { const s = localStorage.getItem('vent-lang'); if (s === 'de' || s === 'en') return s; } catch (e) {}
+  return (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en';
+}
+
+for (const el of document.querySelectorAll('[data-t]')) I18N.EN[el.dataset.t] = el.innerHTML;       // the page's own text is the English
 for (const [id, key] of [['labels', 'labels'], ['play', 'play'], ['slow', 'slow']]) $(id).addEventListener('change', e => { UI[key] = e.target.checked; draw(); });
 $('fx').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[b.dataset.key] = +b.dataset.to; update(); } });
-function setTab(tab) { for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.tab === tab); for (const t of ['set', 'fx', 'about']) $('tab-' + t).hidden = t !== tab; }
+$('lang').addEventListener('change', e => setLang(e.target.value));
+function setTab(tab) { for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.tab === tab); for (const name of ['set', 'fx', 'about']) $('tab-' + name).hidden = name !== tab; }
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => setTab(b.dataset.tab));
 addEventListener('resize', draw);
-// For tests: set any setting, pick the picture, stop the breath at a point from 0 to 1.
-window.__vent = { set(o) { if (o.mode) setMode(o.mode); Object.assign(S, o); update(); return R; }, view(v) { UI.view = v; update(); }, freeze(x) { frozen = x; draw(); }, tab: setTab, labels(on) { UI.labels = on; $('labels').checked = on; draw(); }, result: () => R };
-update(); requestAnimationFrame(frame);
+// For tests: set any setting, pick the picture, stop the breath at a point from 0 to 1, change the language.
+window.__vent = { set(o) { if (o.mode) setMode(o.mode); Object.assign(S, o); update(); return R; }, view(v) { UI.view = v; update(); }, freeze(x) { frozen = x; draw(); }, tab: setTab, labels(on) { UI.labels = on; $('labels').checked = on; draw(); }, result: () => R,
+  lang: setLang, missing: () => [...I18N.missing] };
+I18N.set(firstLang()); build(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
