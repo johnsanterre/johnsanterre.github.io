@@ -39,6 +39,13 @@ h1 span { font-weight: 450; color: var(--ink-2); }
 #notice { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
 .allpages { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 22px; color: var(--ink); text-decoration: none; font-size: 14px; background: var(--surface); }
+/* language menu: a native select styled like the "All pages" link */
+.langwrap { flex: 0 0 auto; position: relative; display: inline-flex; }
+.langwrap::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 6px; border-right: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.lang { min-height: 44px; min-width: 44px; padding: 0 32px 0 14px; border: 1px solid var(--border); border-radius: 22px; color: var(--ink); background: var(--surface);
+  font: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+#srcde { margin: 8px 0 0; font-weight: 600; }
 
 /* the picture and the column beside it */
 .main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; }
@@ -61,7 +68,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
 .say ol { margin: 0; padding-left: 22px; }
 .say li { margin: 0 0 6px; font-size: 15px; line-height: 1.38; }
 .foot { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
-.srcbtn { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 600; }
+.srcbtn { flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 600; }
 
 /* sources, behind one button */
 #sources { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); padding: 20px; }
@@ -96,6 +103,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
       <h1>Osteoporosis <span>· inside spongy bone</span></h1>
       <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
+    <span class="langwrap"><select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select></span>
     <a class="allpages" href="../index.html">All pages</a>
   </header>
 
@@ -127,6 +135,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
 <div id="sources" role="dialog" aria-modal="true" aria-label="Sources">
   <div class="box">
     <div class="head"><h2>Sources</h2><button class="close" id="srcclose" aria-label="Close sources">&#10005;</button></div>
+    <p id="srcde" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
     <p class="what">Every sentence on this page comes from these sources, which were opened and read. The drawing is a schematic: simplified, magnified, and not to scale. It shows no measured size or amount.</p>
     <ol id="srclist">
       <li><b>The clinician's guide to prevention and treatment of osteoporosis.</b> LeBoff MS, Greenspan SL, Insogna KL, et al., for the Bone Health and Osteoporosis Foundation. <i>Osteoporosis International</i> 33:2049&ndash;2102, 2022. <span class="what">Sections "Basic pathophysiology", "Skeletal lifecycle", "Bone remodeling", "Pathogenesis of osteoporosis" and the Fig. 3 caption; Glossary.</span> <a href="https://link.springer.com/article/10.1007/s00198-021-05900-y">https://link.springer.com/article/10.1007/s00198-021-05900-y</a></li>
@@ -142,6 +151,88 @@ h1 span { font-weight: 450; color: var(--ink-2); }
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- German: every English string the patient sees, with its translation (Claude, 2026-12-20; not yet checked by a native speaker) ---------- */
+  var DE = {
+    "Osteoporosis: inside spongy bone": "Osteoporose: im Inneren des Schwammknochens",
+    "Osteoporosis": "Osteoporose",
+    "· inside spongy bone": "· im Inneren des Schwammknochens",
+    "For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.":
+      "Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.",
+    "All pages": "Alle Seiten",
+    "A magnified block of spongy bone from a bone of the spine, with a closer view of one bone surface":
+      "Ein vergrößertes Stück Schwammknochen aus einem Wirbel der Wirbelsäule, mit einer noch näheren Ansicht einer Knochenoberfläche",
+    "Show the bone of": "Den Knochen zeigen von",
+    "Young adult": "Junge Erwachsene",
+    "repair keeps up": "die Reparatur hält Schritt",
+    "Older adult": "Ältere Erwachsene",
+    "repair falls a little short": "die Reparatur bleibt etwas zurück",
+    "links lost": "Verbindungen verloren",
+    "Play one repair": "Eine Reparatur abspielen",
+    "Pause the repair": "Die Reparatur anhalten",
+    "Next stage of the repair": "Nächster Schritt der Reparatur",
+    "Sources": "Quellen",
+    "Close sources": "Quellen schließen",
+    "Schematic drawing, magnified, not to scale.": "Schematische Zeichnung, vergrößert, nicht maßstabsgetreu.",
+    // the doctor's steps
+    "Young adult: repair keeps up": "Junge Erwachsene: die Reparatur hält Schritt",
+    "This is a bone of the spine, cut in half. The large picture magnifies a small piece of its inside.":
+      "Das ist ein Wirbel, in der Mitte durchgeschnitten. Das große Bild vergrößert ein kleines Stück seines Inneren.",
+    "A solid outer shell (cortical bone) covers spongy bone inside: a lattice of plates and struts, with marrow filling the spaces.":
+      "Eine feste äußere Schale (Kortikalis) umgibt den Schwammknochen: ein Gitter aus Plättchen und Bälkchen, die Zwischenräume voller Knochenmark.",
+    "Bone is alive. Osteoclasts (bone-removing cells) dig out old bone, and osteoblasts (bone-building cells) fill the hole with new bone. The circle shows one repair.":
+      "Knochen lebt. Osteoklasten (knochen\u00ADabbauende Zellen) bauen alten Knochen ab, Osteoblasten (knochen\u00ADaufbauende Zellen) füllen das Loch mit neuem Knochen. Der Kreis zeigt eine Reparatur.",
+    "In healthy young adults, the bone put back matches the bone removed. Most people have the most bone by their mid- to late 20s.":
+      "Bei gesunden jungen Erwachsenen wird so viel Knochen ersetzt, wie abgebaut wurde. Die meisten Menschen haben mit Mitte bis Ende 20 am meisten Knochen.",
+    "Older adult: repair falls a little short": "Ältere Erwachsene: die Reparatur bleibt etwas zurück",
+    "With age, old bone is broken down faster than new bone is made.":
+      "Mit dem Alter wird alter Knochen schneller abgebaut, als neuer Knochen gebildet wird.",
+    "Each repair puts back a little less bone than it took away. The circle shows the dent that is left.":
+      "Jede Reparatur ersetzt etwas weniger Knochen, als sie abgetragen hat. Der Kreis zeigt die Delle, die bleibt.",
+    "Over many repairs, the plates and struts of spongy bone get thinner.":
+      "Über viele Reparaturen werden die Plättchen und Bälkchen des Schwammknochens dünner.",
+    "Spongy bone has the most surface, so it loses bone faster than the solid shell. That is why loss shows first in bones rich in spongy bone, such as the spine.":
+      "Schwammknochen hat die größte Oberfläche und verliert deshalb schneller Knochen als die feste Schale. Darum zeigt sich der Verlust zuerst in Knochen mit viel Schwammknochen, etwa in der Wirbelsäule.",
+    "Osteoporosis: links are lost": "Osteoporose: Verbindungen gehen verloren",
+    "Thin struts wear through, and whole plates and links are lost.":
+      "Dünne Bälkchen nutzen sich ganz ab, und ganze Plättchen und Verbindungen gehen verloren.",
+    "The spaces grow larger, and the outer shell gets thinner too.":
+      "Die Zwischenräume werden größer, und auch die äußere Schale wird dünner.",
+    "The same everyday load now rests on fewer, thinner struts, so the bone is weaker and more likely to break.":
+      "Die gleiche Alltagslast ruht jetzt auf weniger und dünneren Bälkchen. Der Knochen ist schwächer und bricht eher.",
+    "Usually there are no symptoms until a bone breaks, most often at the hip, the spine or the wrist. A minor fall, or even a cough, can be enough.":
+      "Meist gibt es keine Beschwerden, bis ein Knochen bricht, am häufigsten an der Hüfte, der Wirbelsäule oder dem Handgelenk. Ein leichter Sturz oder sogar ein Husten kann genügen.",
+    "Some medicines slow bone loss; others help rebuild bone.":
+      "Manche Medikamente bremsen den Knochenverlust; andere helfen, Knochen wieder aufzubauen.",
+    // the words on the picture
+    "everyday load, the same in all three": "Alltagslast, bei allen dreien gleich",
+    "Where: a bone of the spine,": "Wo: ein Wirbel der Wirbelsäule,",
+    "cut in half; square magnified": "halbiert; Quadrat vergrößert",
+    "solid outer shell (cortical bone)": "feste äußere Schale (Kortikalis)",
+    "outer shell, thinner": "äußere Schale, dünner",
+    "spongy bone: plates and struts": "Schwammknochen: Plättchen und Bälkchen",
+    "plates and struts, thinner": "Plättchen und Bälkchen, dünner",
+    "strut wearing thin": "Bälkchen wird immer dünner",
+    "strut broken through": "Bälkchen durchgebrochen",
+    "a larger space": "ein größerer Zwischenraum",
+    "marrow in the spaces": "Knochenmark dazwischen",
+    "osteoclast: digs out old bone": "Osteoklast: baut alten Knochen ab",
+    "pit dug out of old bone": "Grube im alten Knochen",
+    "osteoblasts: lay down new bone": "Osteoblasten: bilden neuen Knochen",
+    "new bone": "neuer Knochen",
+    "hole filled completely": "Loch ganz aufgefüllt",
+    "dent left: less bone put back": "Delle: weniger Knochen ersetzt",
+    "one bone surface, magnified more": "Knochenoberfläche, noch näher"
+  };
+  var LANG_KEY = "patient-ed-lang";
+  function pickLang() {
+    var m = /[?&]lang=(en|de)(?:&|$)/.exec(location.search);
+    if (m) return m[1];
+    try { var s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "de") return s; } catch (e) {}
+    return /^de/i.test(navigator.language || "") ? "de" : "en";
+  }
+  var lang = pickLang();
+  function T(s) { return lang === "de" && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
 
   /* ---------- the doctor's steps, one list per case (each sentence's source is in SOURCES.md) ---------- */
   var SAY = {
@@ -319,7 +410,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
     s += '<path d="' + blob([[150, 34], [166, 30], [180, 42], [196, 66], [220, 104], [214, 114], [198, 106], [172, 86], [156, 72], [148, 52]]) + '" fill="#efe2c2" stroke="#a88f62" stroke-width="3.5"/>';
     // the square that the large picture magnifies, just under the top of the body
     s += '<rect x="52" y="26" width="38" height="30" fill="none" stroke="#c23b2b" stroke-width="2.5"/>';
-    s += '<text x="12" y="164" font-size="14" fill="#26211f" font-weight="600">Where: a bone of the spine,</text><text x="12" y="180" font-size="14" fill="#26211f">cut in half; square magnified</text>';
+    s += '<text x="12" y="164" font-size="14" fill="#26211f" font-weight="600" data-en="Where: a bone of the spine,">' + T("Where: a bone of the spine,") + '</text><text x="12" y="180" font-size="14" fill="#26211f" data-en="cut in half; square magnified">' + T("cut in half; square magnified") + '</text>';
     return s + '</g>';
   }
 
@@ -391,7 +482,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
     return '<g class="tag" data-id="' + id + '"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0]) + '" y2="' + f(pos[1]) + '" stroke="#26211f" stroke-width="1.4"/>' +
       '<circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="#26211f" stroke="#fffdf8" stroke-width="1.2"/>' +
       '<rect class="pill" x="0" y="0" width="0" height="0" rx="6" fill="#fffdf8" opacity="0.94" stroke="rgba(0,0,0,0.15)"/>' +
-      '<text x="' + f(pos[0]) + '" y="' + f(pos[1] + 5.5) + '" text-anchor="' + (anchor || "start") + '" font-size="16" fill="#26211f">' + text + '</text></g>';
+      '<text x="' + f(pos[0]) + '" y="' + f(pos[1] + 5.5) + '" text-anchor="' + (anchor || "start") + '" font-size="16" fill="#26211f">' + T(text) + '</text></g>';
   }
   function sizePills(root) {
     root.querySelectorAll("g.tag").forEach(function (g) {
@@ -472,7 +563,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
   [400, 610, 820].forEach(function (x) {
     html += '<line x1="' + x + '" y1="12" x2="' + x + '" y2="50" stroke="#4a443e" stroke-width="4" stroke-linecap="round"/><path d="M' + (x - 10) + ' 46 L' + x + ' 63 L' + (x + 10) + ' 46 Z" fill="#4a443e"/>';
   });
-  html += '<text x="22" y="42" font-size="16" fill="#4a443e" font-weight="600">everyday load, the same in all three</text>';
+  html += '<text id="loadtext" x="22" y="42" font-size="16" fill="#4a443e" font-weight="600" data-en="everyday load, the same in all three">' + T("everyday load, the same in all three") + '</text>';
   html += '<g clip-path="url(#spec)" filter="url(#shadow)"><g>' + marrow() + '</g>';
   KEYS.forEach(function (k) { html += '<g class="layer" id="bone-' + k + '" opacity="' + (k === "young" ? 1 : 0) + '">' + boneLayer(k) + '</g>'; });
   html += '</g><rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '" rx="16" fill="none" stroke="rgba(0,0,0,0.25)"/>';
@@ -480,7 +571,7 @@ h1 span { font-weight: 450; color: var(--ink-2); }
   var fp = focus.mid, dd = Math.hypot(MC[0] - fp[0], MC[1] - fp[1]), th = Math.atan2(fp[1] - MC[1], fp[0] - MC[0]), al = Math.acos(MR / dd);
   [th - al, th + al].forEach(function (an) {
     var tx = MC[0] + MR * Math.cos(an), ty = MC[1] + MR * Math.sin(an), ux = (tx - fp[0]) / Math.hypot(tx - fp[0], ty - fp[1]), uy = (ty - fp[1]) / Math.hypot(tx - fp[0], ty - fp[1]);
-    html += '<line x1="' + f(fp[0] + ux * 20) + '" y1="' + f(fp[1] + uy * 20) + '" x2="' + f(tx) + '" y2="' + f(ty) + '" stroke="#fffdf8" stroke-width="4" opacity="0.9"/><line x1="' + f(fp[0] + ux * 20) + '" y1="' + f(fp[1] + uy * 20) + '" x2="' + f(tx) + '" y2="' + f(ty) + '" stroke="#26211f" stroke-width="1.3"/>';
+    html += '<line x1="' + f(fp[0] + ux * 20) + '" y1="' + f(fp[1] + uy * 20) + '" x2="' + f(tx) + '" y2="' + f(ty) + '" stroke="#fffdf8" stroke-width="4" opacity="0.9"/><line class="zoomline" x1="' + f(fp[0] + ux * 20) + '" y1="' + f(fp[1] + uy * 20) + '" x2="' + f(tx) + '" y2="' + f(ty) + '" stroke="#26211f" stroke-width="1.3"/>';
   });
   html += '<circle cx="' + f(fp[0]) + '" cy="' + f(fp[1]) + '" r="20" fill="none" stroke="#fffdf8" stroke-width="5"/><circle cx="' + f(fp[0]) + '" cy="' + f(fp[1]) + '" r="20" fill="none" stroke="#26211f" stroke-width="1.5"/>';
   html += '<g id="mag" filter="url(#shadow)"></g>';
@@ -505,9 +596,9 @@ h1 span { font-weight: 450; color: var(--ink-2); }
     KEYS.forEach(function (q) { document.getElementById("bone-" + q).setAttribute("opacity", q === k ? 1 : 0); });
     labEl.innerHTML = labels(k); sizePills(labEl);
     document.querySelectorAll(".case").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-state") === k)); });
-    document.getElementById("sayhead").textContent = SAY[k].head;
+    document.getElementById("sayhead").textContent = T(SAY[k].head);
     var ol = document.getElementById("steps"); ol.innerHTML = "";
-    SAY[k].steps.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+    SAY[k].steps.forEach(function (t) { var li = document.createElement("li"); li.textContent = T(t); ol.appendChild(li); });
     drawMag();
   }
   document.querySelectorAll(".case").forEach(function (b) { b.addEventListener("click", function () { setState(b.getAttribute("data-state")); }); });
@@ -523,13 +614,13 @@ h1 span { font-weight: 450; color: var(--ink-2); }
   function setPlaying(on) {
     playing = on; t0 = 0;
     playBtn.setAttribute("aria-pressed", String(on));
-    playText.textContent = on ? "Pause the repair" : "Play one repair";
+    playText.textContent = T(on ? "Pause the repair" : "Play one repair");
     playIcon.innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
     if (on) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   }
   if (reduce) {
     // nothing moves on its own: the button steps through one repair, a still picture at a time
-    playText.textContent = "Next stage of the repair"; playIcon.innerHTML = "&#8594;";
+    playText.textContent = T("Next stage of the repair"); playIcon.innerHTML = "&#8594;";
     playBtn.addEventListener("click", function () { stillIx = (stillIx + 1) % STILL.length; phase = STILL[stillIx]; drawMag(); });
   } else {
     playBtn.addEventListener("click", function () { setPlaying(!playing); });
@@ -541,8 +632,42 @@ h1 span { font-weight: 450; color: var(--ink-2); }
   document.getElementById("srcclose").addEventListener("click", function () { src.classList.remove("open"); });
   src.addEventListener("click", function (e) { if (e.target === src) src.classList.remove("open"); });
 
+  /* ---------- the language menu ---------- */
+  // the page's own text nodes and attributes, kept in English so a switch back restores them exactly
+  var STATIC = [], skip = ["SCRIPT", "STYLE", "SELECT", "OPTION"];
+  (function collect(n) {
+    for (var c = n.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) { if (c.nodeValue.trim()) STATIC.push({ node: c, en: c.nodeValue }); }
+      else if (c.nodeType === 1 && skip.indexOf(c.tagName) < 0 && !/^(art|steps|sayhead|playtext|srclist|srcde)$/.test(c.id)) collect(c);
+    }
+  })(document.body);
+  var ATTRS = [[art, "aria-label"], [src, "aria-label"], [document.getElementById("srcclose"), "aria-label"]].map(function (p) { return { el: p[0], attr: p[1], en: p[0].getAttribute(p[1]) }; });
+  var TITLE_EN = document.title;
+  function swap(en) { var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(en); return m[1] + T(m[2]) + m[3]; }
+  var langSel = document.getElementById("lang");
+  function applyLang(l) {
+    lang = l === "de" ? "de" : "en";
+    document.documentElement.lang = lang;
+    langSel.value = lang;
+    STATIC.forEach(function (s) { s.node.nodeValue = swap(s.en); });
+    ATTRS.forEach(function (a) { a.el.setAttribute(a.attr, T(a.en)); });
+    document.title = T(TITLE_EN);
+    art.querySelectorAll("text[data-en]").forEach(function (t) { t.textContent = T(t.getAttribute("data-en")); });
+    document.getElementById("srcde").hidden = lang !== "de";
+    setState(state);
+    playText.textContent = T(reduce ? "Next stage of the repair" : (playing ? "Pause the repair" : "Play one repair"));
+    document.body.setAttribute("data-lang", lang);
+  }
+  langSel.addEventListener("change", function () {
+    var l = langSel.value;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    try { if (/[?&]lang=/.test(location.search)) history.replaceState(null, "", location.href.replace(/([?&]lang=)(en|de)/, "$1" + l)); } catch (e) {}
+    applyLang(l);
+  });
+
   setState("young");
   if (!reduce) setPlaying(true);
+  applyLang(lang);
   window.__osteo = { setState: setState, setPhase: function (p) { phase = p; drawMag(); }, setPlaying: setPlaying, hideLabels: function (h) { ["labels", "maglabels", "mag"].forEach(function (id) { document.getElementById(id).style.display = h ? "none" : ""; }); } };
 })();
 </script>
