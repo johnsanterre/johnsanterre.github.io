@@ -29,6 +29,9 @@ a { color: inherit; }
 .top .sub { color: var(--ink-2); font-size: 14px; flex: 1; }
 .allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ink-2); flex: none; margin-left: auto; }
+.lang { min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: transparent; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer; flex: none; margin-left: auto; }
+.lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+.lang + .allpages { margin-left: 0; }
 .notice { margin: 0; font-size: 12px; color: var(--muted); padding: 3px 8px; border-left: 3px solid var(--warning); background: var(--wash); }
 /* the five cases, across the top like tabs, in two labelled groups */
 .cases { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
@@ -86,6 +89,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header class="top">
   <h1>A baby in a rear-facing seat: where the harness holds</h1>
   <span class="sub">A sudden stop seen from the side, slowed down</span>
+  <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
   <a class="allpages" href="../index.html">All pages</a>
 </header>
 <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
@@ -169,6 +173,85 @@ details.sources > summary::-webkit-details-marker { display: none; }
       'NHTSA’s booklet shows a clip too low as a common mistake, including clips pushed down by add-on products.<sup>2</sup>',
       'The sources give the position, not the movement, so no movement is shown.'] },
   };
+
+  // ---------- German (TRANSLATE-DE.md). Written by Claude without a native speaker; not checked by a German clinician. ----------
+  let LANG = 'en';
+  const DE_CASES = {
+    snug: { title: 'Straff und so angelegt, wie die Quellen es beschreiben', steps: [
+      'Der Gurt hält das Baby an den Schultern, an den Hüften und zwischen den Beinen.<sup>2</sup>',
+      'In einem rückwärtsgerichteten Sitz liegen die Schultergurte auf oder knapp unter Schulterhöhe, der Brustclip in der Mitte der Brust, auf Höhe der Achseln.<sup>2</sup>',
+      'Bei einem Aufprall von vorn nimmt ein rückwärts sitzendes Baby die Kraft über den Rücken auf, der stärker ist als der Hals.<sup>1</sup>',
+      'Die Schale stützt Rücken, Hals, Kopf und Hüften und verteilt die Kraft auf die stärksten Teile des Körpers.<sup>1,3</sup>',
+      'Die Wirbelsäule eines Babys ist noch in Entwicklung, und der Kopf ist groß für den Hals. Wird der Kopf gehalten, bewegt er sich nicht getrennt vom Hals.<sup>1</sup>',
+      'Ohne Gurtlose geht die Kraft auf das Skelett, den stärksten Teil des Körpers.<sup>4</sup>'] },
+    loose: { title: 'Lockere Gurte: Gurtlose im Gurtsystem', steps: [
+      'Gurtlose heißt, der Gurt sitzt locker. Hier ist eine Lücke zwischen den Gurten und dem Körper.<sup>4</sup>',
+      'Gurtlose in einem Rückhaltesystem erhöht die Kraft, die das Kind bei einem Unfall spürt.<sup>4</sup>',
+      'Bei lockerem Gurt bewegt sich der Körper gegen das Rückenteil des Sitzes, und der Kopf bewegt sich weiter.<sup>4</sup>',
+      'Bei einem Unfall kann ein Kind aus einem lockeren Gurt herausrutschen oder aus dem Sitz geschleudert werden.<sup>4</sup>',
+      'Die Broschüre der NHTSA sagt: „Verdrehte, lockere Gurte beeinträchtigen den Schutz.“<sup>2</sup>'] },
+    coat: { title: 'Eine dicke Jacke unter den Gurten', steps: [
+      'Hier liegen die Gurte auf einer dick gepolsterten Jacke, nicht auf dem Körper, und können so straff aussehen.',
+      'Weiches Polster im Gurt, etwa Decken oder Tücher, führt wahrscheinlich zu Gurtlose, und das erhöht das Verletzungsrisiko.<sup>4</sup>',
+      'In der Zeichnung wird die Jacke bei der Bremsung flach gedrückt. Das ist die Gurtlose: Der Körper bewegt sich dann wie bei lockeren Gurten.',
+      'Die Broschüre der NHTSA sagt, Kinder sollen vor dem Anschnallen nicht in eine Decke, eine dicke Jacke oder sperrige Kleidung gehüllt werden; Decken kommen stattdessen über die Gurte.<sup>2</sup>'] },
+    high: { title: 'Gurte, die oberhalb der Schultern herauskommen', steps: [
+      'Hier kommen die Schultergurte oberhalb der Schultern des Babys aus dem Sitz.',
+      'Bei einem rückwärtsgerichteten Sitz legt die NHTSA die Gurte auf oder knapp unter Schulterhöhe, und ihre Broschüre zeigt zu hoch angesetzte Gurte als Fehler.<sup>2</sup>',
+      'Die Quellen, die diese Seite öffnen konnte, nennen diese Lage, aber nicht, wie sich der Körper bei zu hohen Gurten bewegt; deshalb wird keine Bewegung gezeigt.',
+      'Die Regeln sind von Land zu Land verschieden: Eine australische Leitlinie nennt für rückwärtsgerichtete Sitze eine andere Gurthöhe.<sup>4</sup>'] },
+    clip: { title: 'Brustclip tief, auf dem Bauch', steps: [
+      'Hier ist der Brustclip auf den Bauch gerutscht, und die Gurte weichen zu den Schulterrändern hin auseinander.',
+      'Der Clip hält die beiden Schultergurte zusammen, sodass sie weniger leicht von den Schultern rutschen.<sup>4</sup> Die NHTSA setzt ihn in die Mitte der Brust, auf Höhe der Achseln; so bleiben die Gurte richtig liegen.<sup>2</sup>',
+      'Schultern, die aus dem Gurt herauskommen, erhöhen das Verletzungsrisiko wahrscheinlich erheblich.<sup>4</sup>',
+      'Die Broschüre der NHTSA zeigt einen zu tiefen Clip als häufigen Fehler, auch Clips, die von Zubehör nach unten gedrückt werden.<sup>2</sup>',
+      'Die Quellen nennen die Lage, nicht die Bewegung; deshalb wird keine Bewegung gezeigt.'] },
+  };
+  const DE = {
+    // the page's fixed words
+    'A baby in a rear-facing seat: where the harness holds': 'Baby rückwärts im Kindersitz: wo der Gurt hält',
+    'A sudden stop seen from the side, slowed down': 'Eine Vollbremsung von der Seite, verlangsamt',
+    'All pages': 'Alle Seiten',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'How snug': 'Wie straff', 'Where it sits': 'Wo der Gurt sitzt', 'Cases': 'Fälle',
+    'Snug, placed as described': 'Straff, wie beschrieben angelegt', 'Loose straps': 'Lockere Gurte', 'Thick coat under the straps': 'Dicke Jacke unter den Gurten',
+    'Straps above the shoulders': 'Gurte über den Schultern', 'Chest clip low': 'Brustclip tief',
+    'Side view of a baby in a rear-facing car seat, with the near side of the seat cut away and the skeleton shown faintly; a small front view in the corner': 'Seitenansicht eines Babys in einem rückwärtsgerichteten Kindersitz; die nahe Seitenwand des Sitzes ist aufgeschnitten, das Skelett schwach zu sehen; in der Ecke eine kleine Ansicht von vorn',
+    'Driving': 'Fahrt', 'Sudden stop': 'Vollbremsung', 'Pressed into the seat': 'In den Sitz gedrückt', 'Settles back': 'Sinkt zurück',
+    'Schematic drawing, not to scale, slowed down. The seat is drawn fixed. Not reviewed by a clinician yet.': 'Schematische Zeichnung, nicht maßstabsgetreu, verlangsamt. Der Sitz ist feststehend gezeichnet. Noch nicht ärztlich geprüft.',
+    'Sources': 'Quellen', 'for every statement': 'für jede Aussage',
+    'Each numbered statement rests on one of these sources, opened and read in December 2026. The wording here is this page\'s own.': 'Jede nummerierte Aussage stützt sich auf eine dieser Quellen, geöffnet und gelesen im Dezember 2026. Der Wortlaut hier ist der dieser Seite.',
+    'Left out for want of an opened source: how the body moves when the straps come from above the shoulders, or when the chest clip is low, in a rear-facing seat. The sources give those positions, not the movement, so the page shows none.': 'Weggelassen, weil keine geöffnete Quelle es beschreibt: wie sich der Körper in einem rückwärtsgerichteten Sitz bewegt, wenn die Gurte oberhalb der Schultern herauskommen oder der Brustclip tief sitzt. Die Quellen nennen diese Lagen, nicht die Bewegung; deshalb zeigt die Seite keine.',
+    // the Play button
+    'No movement shown': 'Keine Bewegung gezeigt', 'Back to rest': 'Zurück in Ruhe', 'Stop': 'Anhalten',
+    'Show the moment of the stop': 'Moment der Bremsung zeigen', 'Play the sudden stop': 'Vollbremsung abspielen',
+    // the picture (a | breaks the line)
+    'Large head on a small neck': 'Großer Kopf auf kleinem Hals',
+    'Strap comes out of the seat|above the shoulder': 'Gurt kommt oberhalb der|Schulter aus dem Sitz',
+    'Shoulder strap: at, or slightly|below, the shoulder': 'Schultergurt: auf oder knapp|unter Schulterhöhe',
+    'Spine, still forming': 'Wirbelsäule,|noch in Entwicklung',
+    'Seat shell: holds the head,|back and hips': 'Sitzschale: hält Kopf,|Rücken und Hüften',
+    'Chest clip low, on the belly': 'Brustclip tief, auf dem Bauch',
+    'Chest clip: mid-chest,|level with the armpits': 'Brustclip: Mitte der Brust,|auf Höhe der Achseln',
+    'Buckle: straps at the hips|and between the legs': 'Gurtschloss: Gurte an den|Hüften und zwischen|den Beinen',
+    'Slack: a gap between|the straps and the body': 'Gurtlose: eine Lücke|zwischen Gurt und Körper',
+    'Puffy coat under the straps': 'Dicke Jacke unter den Gurten',
+    'Front of the car': 'Vorderseite des Autos',
+    'The car stops; the baby keeps moving toward': 'Das Auto stoppt; das Baby bewegt sich',
+    'the front, into the seat’s shell': 'weiter nach vorn, in die Sitzschale',
+    'From the front': 'Von vorn',
+    'straps at shoulders, clip at armpits': 'Gurte an Schultern, Clip an Achseln',
+    'straps loose on the body': 'Gurte locker am Körper',
+    'straps on top of the coat': 'Gurte auf der Jacke',
+    'straps from above the shoulders': 'Gurte von oberhalb der Schultern',
+    'clip on the belly, straps spread': 'Clip am Bauch, Gurte gespreizt',
+    'Near side of the seat cut away. Position only: no movement is shown': 'Nahe Seitenwand aufgeschnitten. Nur die Lage: keine Bewegung gezeigt',
+    'Near side of the seat cut away. Schematic, not to scale; slowed down': 'Nahe Seitenwand aufgeschnitten. Schematisch, nicht maßstabsgetreu; verlangsamt',
+  };
+  const DE_TITLE = 'Kindersitz-Gurt: wo die Gurte ein Baby bei einer Vollbremsung halten';
+  const DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+  const tr = s => (LANG === 'de' && s && DE[s] != null) ? DE[s] : s;
+  const caseText = c => LANG === 'de' ? DE_CASES[c] : CASES[c];
 
   // ---------- drawing helpers ----------
   const f = v => (Math.round(v * 10) / 10).toString();
@@ -263,8 +346,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
     const painted = !bare && FRONT_IMG;
     if (painted) s += '<image href="' + FRONT_IMG + '" x="' + ox + '" y="' + oy0 + '" width="' + wv + '" height="' + hv + '" preserveAspectRatio="none" class="painted"/>' + '<rect x="' + ox + '" y="' + oy0 + '" width="' + wv + '" height="' + hv + '" rx="12" fill="none" stroke="#d9d0c2" stroke-width="1.5"/>';
     if (painted) s += '<rect x="' + (ox + 4) + '" y="' + (oy0 + 4) + '" width="' + (wv - 8) + '" height="44" rx="8" fill="#fbf8f3" opacity="0.85"/>';
-    if (!bare) s += '<text x="' + cx + '" y="' + (oy0 + 22) + '" text-anchor="middle" class="lbl" font-size="17" font-weight="600">From the front</text>';
-    if (!bare) s += '<text x="' + cx + '" y="' + (oy0 + 42) + '" text-anchor="middle" class="lbl small" font-size="13.5">' + ({ snug: 'straps at shoulders, clip at armpits', loose: 'straps loose on the body', coat: 'straps on top of the coat', high: 'straps from above the shoulders', clip: 'clip on the belly, straps spread' }[c]) + '</text>';
+    if (!bare) s += '<text x="' + cx + '" y="' + (oy0 + 22) + '" text-anchor="middle" class="lbl" font-size="17" font-weight="600">' + tr('From the front') + '</text>';
+    if (!bare) s += '<text x="' + cx + '" y="' + (oy0 + 42) + '" text-anchor="middle" class="lbl small" font-size="13.5">' + tr({ snug: 'straps at shoulders, clip at armpits', loose: 'straps loose on the body', coat: 'straps on top of the coat', high: 'straps from above the shoulders', clip: 'clip on the belly, straps spread' }[c]) + '</text>';
     if (!painted) {
     // the seat shell seen from the front, with its padding
     s += P('M' + (cx - 78) + ',' + (oy + 236) + ' L' + (cx - 82) + ',' + (oy + 70) + ' Q' + (cx - 80) + ',' + (oy + 34) + ' ' + cx + ',' + (oy + 34) + ' Q' + (cx + 80) + ',' + (oy + 34) + ' ' + (cx + 82) + ',' + (oy + 70) + ' L' + (cx + 78) + ',' + (oy + 236) + ' Z', 'url(#g-shellF)', '#4f5a64', 2);
@@ -402,8 +485,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
     if (!o.bare) {
       const stopOn = o.peak ? 1 : ease((k - 0.05) / 0.3);
       const moving = MOVE[c].press && stopOn > 0.02;
-      s += '<g class="lbl"><path d="M24,38 l22,-12 v7 h60 v10 h-60 v7 z" fill="' + (moving ? '#d23b26' : '#52514e') + '"/><text x="116" y="44" font-size="18" font-weight="600">Front of the car</text></g>';
-      if (moving) s += '<g opacity="' + f(stopOn) + '"><text x="24" y="78" class="lbl" font-size="17" font-weight="600" fill="#a32816">The car stops; the baby keeps moving toward</text><text x="24" y="99" class="lbl" font-size="17" font-weight="600" fill="#a32816">the front, into the seat\u2019s shell</text></g>';
+      s += '<g class="lbl"><path d="M24,38 l22,-12 v7 h60 v10 h-60 v7 z" fill="' + (moving ? '#d23b26' : '#52514e') + '"/><text x="116" y="44" font-size="18" font-weight="600">' + tr('Front of the car') + '</text></g>';
+      if (moving) s += '<g opacity="' + f(stopOn) + '"><text x="24" y="78" class="lbl" font-size="17" font-weight="600" fill="#a32816">' + tr('The car stops; the baby keeps moving toward') + '</text><text x="24" y="99" class="lbl" font-size="17" font-weight="600" fill="#a32816">' + tr('the front, into the seat\u2019s shell') + '</text></g>';
     }
     return { s, st, mo };
   }
@@ -418,17 +501,17 @@ details.sources > summary::-webkit-details-marker { display: none; }
     L.push(['Seat shell: holds the head,|back and hips', at(60, -31), [24, 404], 'start']);
     if (c === 'clip') L.push(['Chest clip low, on the belly', at(st.clipAt[0], st.clipAt[1] + 4), [572, 118], 'start', true]);
     else L.push(['Chest clip: mid-chest,|level with the armpits', at(st.clipAt[0], st.clipAt[1] + 4), [640, 150], 'start']);
-    L.push(['Buckle: straps at the hips|and between the legs', at(st.buckle[0] + 2, st.buckle[1] + 8), [722, 246], 'start']);
+    L.push(['Buckle: straps at the hips|and between the legs', at(st.buckle[0] + 2, st.buckle[1] + 8), [LANG === 'de' ? 744 : 722, 246], 'start']);   // German: three lines, set right of the low-clip leader
     if (c === 'loose') L.push(['Slack: a gap between|the straps and the body', at(...(() => { const q = D([176, 80]); return [q[0], q[1] + 4 + mo.gapNow * 0.6]; })()), [640, 62], 'start', true]);
     if (c === 'coat') L.push(['Puffy coat under the straps', at(...D([110, 92 + mo.coatNow * 0.5])), [640, 72], 'start', true]);
     return L;
   }
   function label(text, at, pos, anchor, warn) {
-    const lines = text.split('|'), tx = pos[0], ty = pos[1];
+    const lines = tr(text).split('|'), tx = pos[0], ty = pos[1];
     const ex = tx - 6, ey = ty - 6;
-    let s = '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(anchor === 'start' && at[0] > tx ? tx + Math.min(240, lines[0].length * 8.6) : ex) + '" y2="' + f(ey) + '" stroke="#26211f" stroke-width="1.3"/>';
+    let s = '<g class="lab"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(anchor === 'start' && at[0] > tx ? tx + Math.min(240, lines[0].length * 8.6) : ex) + '" y2="' + f(ey) + '" stroke="#26211f" stroke-width="1.3"/>';
     s += '<circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="#26211f" stroke="#fffdf8" stroke-width="1"/>';
-    s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="18"' + (warn ? ' font-weight="650" fill="#a32816"' : '') + ' class="lbl">' + lines.map((l, i) => '<tspan x="' + tx + '" dy="' + (i ? 21 : 0) + '">' + l + '</tspan>').join('') + '</text>';
+    s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="18"' + (warn ? ' font-weight="650" fill="#a32816"' : '') + ' class="lbl">' + lines.map((l, i) => '<tspan x="' + tx + '" dy="' + (i ? 21 : 0) + '">' + l + '</tspan>').join('') + '</text></g>';
     return s;
   }
 
@@ -454,8 +537,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
     if (!o.bare) {
       s += labelsFor(c, fr.st, fr.mo).map(l => label(...l)).join('');
       s += front(c);
-      if (!CASES[c].moves) s += '<text x="986" y="706" text-anchor="end" class="lbl" font-size="16" fill="#52514e">Near side of the seat cut away. Position only: no movement is shown</text>';
-      else s += '<text x="986" y="706" text-anchor="end" class="lbl" font-size="15" fill="#52514e">Near side of the seat cut away. Schematic, not to scale; slowed down</text>';
+      if (!CASES[c].moves) s += '<text x="986" y="706" text-anchor="end" class="lbl" font-size="16" fill="#52514e">' + tr('Near side of the seat cut away. Position only: no movement is shown') + '</text>';
+      else s += '<text x="986" y="706" text-anchor="end" class="lbl" font-size="15" fill="#52514e">' + tr('Near side of the seat cut away. Schematic, not to scale; slowed down') + '</text>';
     }
     return s + '</svg>';
   }
@@ -479,7 +562,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
     const moves = CASES[state.c].moves, on = state.playing || state.peak;
     play.disabled = !moves;
     play.setAttribute('aria-pressed', on ? 'true' : 'false');
-    play.querySelector('span').textContent = !moves ? 'No movement shown' : on ? (reduce.matches ? 'Back to rest' : 'Stop') : (reduce.matches ? 'Show the moment of the stop' : 'Play the sudden stop');
+    play.querySelector('span').textContent = tr(!moves ? 'No movement shown' : on ? (reduce.matches ? 'Back to rest' : 'Stop') : (reduce.matches ? 'Show the moment of the stop' : 'Play the sudden stop'));
     play.querySelector('svg').innerHTML = on ? '<rect x="3" y="2" width="4" height="12" rx="1" fill="currentColor"/><rect x="9" y="2" width="4" height="12" rx="1" fill="currentColor"/>' : '<path d="M3,1.5 L14,8 L3,14.5Z" fill="currentColor"/>';
   }
   function tick(now) {
@@ -499,13 +582,17 @@ details.sources > summary::-webkit-details-marker { display: none; }
     if (state.playing || state.peak) { stop(); draw(); } else start();
     setPlayButton();
   });
+  function words() {
+    const t = caseText(state.c);
+    caseEl.textContent = t.title;
+    script.innerHTML = t.steps.map(x => '<li>' + x + '</li>').join('');
+  }
   function setCase(c) {
     const wasOn = state.playing || state.peak;
     stop();
     state.c = c;
     document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', b.dataset.case === c ? 'true' : 'false'));
-    caseEl.textContent = CASES[c].title;
-    script.innerHTML = CASES[c].steps.map(t => '<li>' + t + '</li>').join('');
+    words();
     draw();
     if (wasOn && CASES[c].moves) start();
     setPlayButton();
@@ -515,6 +602,37 @@ details.sources > summary::-webkit-details-marker { display: none; }
   window.csSvg = (c, k, bare) => svg(c, k, { bare, peak: k >= 1 });
   window.csFront = (c, bare) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 432 226 276" width="678" height="828"><defs>' + DEFS + '</defs><style>.lbl{font-family:-apple-system,Arial,sans-serif;fill:#26211f}</style>' + front(c, bare) + '</svg>';
   setCase('snug');
+
+  // ---------- language: English or German ----------
+  const EN_TITLE = document.title;
+  const fixed = [];   // [text node, English text] for the page's fixed words
+  (function collect(el) {
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) { if (n.nodeValue.trim()) fixed.push([n, n.nodeValue]); }
+      else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT)$/.test(n.tagName) && !['plate', 'case', 'script', 'play'].includes(n.id) && !(n.tagName === 'LI' && n.closest('.srcbox'))) collect(n);
+    }
+  })(document.body);
+  const labelled = [...document.querySelectorAll('[aria-label]')].filter(e => e.id !== 'lang').map(e => [e, e.getAttribute('aria-label')]);
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+    fixed.forEach(([n, en]) => { const k = en.trim(); n.nodeValue = LANG === 'de' && DE[k] != null ? en.replace(k, DE[k]) : en; });
+    labelled.forEach(([e, en]) => e.setAttribute('aria-label', tr(en)));
+    const box = document.querySelector('.srcbox'); let note = document.getElementById('de-src-note');
+    if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; box.insertBefore(note, box.firstChild); }
+    if (LANG !== 'de' && note) note.remove();
+    document.getElementById('lang').value = LANG;
+    words(); draw(); setPlayButton();
+  }
+  function startLang() {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { const s = localStorage.getItem('patient-ed-lang'); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+  window.csLang = () => LANG;
+  applyLang(startLang());
 })();
 </script>
 </body>
