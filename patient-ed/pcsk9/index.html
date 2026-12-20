@@ -4,644 +4,509 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PCSK9 and the liver's LDL catchers</title>
+<title>PCSK9 and the LDL receptor's round trip</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/pcsk9/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
 /* Colour tokens and base type copied from John's clean style (references/clean-style/clean.css). */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
-  --warning: #fab219; --good-text: #006300; --bad-text: #b42323;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-3: #1baf7a; --bad: #b42323; --warning: #fab219;
+  --plate: #f4ede6;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
-    --warning: #fab219; --good-text: #0ca30c; --bad-text: #e66767;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.06);
+    --series-1: #3987e5; --series-3: #199e70; --bad: #e66767; --warning: #fab219;
   }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-h1 { font-size: 24px; font-weight: 650; margin: 0; }
-h2 { font-size: 17px; font-weight: 650; margin: 0; }
-p { margin: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-a { color: inherit; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.banner { padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.home { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); max-width: 100%; }
-.seg button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 0 16px; min-height: 48px; min-width: 44px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
-.seg button:last-child { border-right: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.seg button:focus-visible, .slider:focus-visible, summary:focus-visible, .home:focus-visible, .also:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--page); color: var(--ink); font: 16px/1.38 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overflow: hidden; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
-/* One-screen layout: header, notice, two panels, footer. */
-.app {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 10px 16px 6px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 7px;
-}
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
-.panels { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 10px 22px; min-height: 0; }
-.panel { display: flex; flex-direction: column; gap: 5px; min-height: 0; min-width: 0; border-top: 2px solid var(--ink); padding-top: 5px; }
-.panel > * { flex-shrink: 0; }
-.panel > .seg { align-self: flex-start; }
-.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink-2); }
-.legend svg { vertical-align: -3px; margin-right: 4px; }
-.pic { flex: 1 1 auto !important; min-height: 0; width: 100%; display: block; }
-.say { font-size: 17px; line-height: 1.38; min-height: calc(1.38em * 3); }
-.cap { font-size: 15px; line-height: 1.35; border-left: 4px solid var(--c); padding-left: 8px; }
-.cap.good { --c: var(--good-text); }
-.cap.bad { --c: var(--bad-text); }
-.caps { display: flex; flex-direction: column; gap: 6px; }
+/* One screen. Landscape: a thin title bar, then the controls and the doctor's steps on the left and the picture filling the right. */
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-columns: 318px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 16px; padding: 10px 14px 12px; }
+.bar { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 14px; }
+.titles { flex: 1; min-width: 0; }
+h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; display: inline; }
+.sub { display: inline; margin-left: 10px; color: var(--ink-2); font-size: 15px; }
+.notice { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+#allPages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; background: var(--surface); font-size: 15px; }
 
-/* The medicine slider: a 48 px tall touch strip with a 44 px thumb. */
-.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; border-radius: 24px; }
-.slider .track { position: absolute; left: 22px; right: 22px; top: 19px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: color-mix(in srgb, var(--series-1) 70%, var(--surface)); }
-.slider .thumb { position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
-.slider .thumb::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--series-1); }
-.ends { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-2); padding: 0 4px; }
+.side { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.cases { display: flex; flex-direction: column; gap: 6px; }
+.cases button { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); text-align: left; }
+.cases button svg { flex: none; width: 40px; height: 40px; }
+.cases button .t { display: flex; flex-direction: column; line-height: 1.2; }
+.cases button .t b { font-size: 16.5px; }
+.cases button .t span { font-size: 13px; color: var(--ink-2); }
+.cases button[aria-pressed="true"] { border-color: var(--ink); background: var(--wash); box-shadow: inset 4px 0 0 var(--c, var(--ink)); }
+.script { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+#scriptTitle { margin: 2px 0 0; font-size: 16.5px; font-weight: 700; }
+#scriptHint { margin: 0; font-size: 12.5px; color: var(--muted); }
+#steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+#steps button { width: 100%; display: flex; gap: 9px; align-items: flex-start; text-align: left; min-height: 46px; padding: 6px 8px; border: 1.5px solid transparent; border-radius: 12px; background: transparent; font-size: 16px; line-height: 1.33; }
+#steps .num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 700; border: 1.5px solid var(--ink-2); color: var(--ink-2); margin-top: 0; }
+#steps sup { font-size: 10.5px; color: var(--muted); margin-left: 1px; }
+#steps button.now { background: var(--wash); border-color: var(--ink); }
+#steps button.now .num { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.foot { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.foot button { flex: none; min-height: 44px; min-width: 44px; padding: 0 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 15px; display: inline-flex; align-items: center; gap: 7px; }
+#play[hidden] { display: none; }
+#play svg { width: 13px; height: 13px; fill: currentColor; }
 
-/* Footer with the fold-away sources, which open as a panel that scrolls inside itself. */
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 2px; }
-.also { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
-details.sources > summary { cursor: pointer; font-size: 15px; color: var(--ink); min-height: 44px; display: flex; align-items: center; padding: 0 6px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "+ "; font-weight: 650; margin-right: 4px; }
-details.sources[open] > summary::before { content: "- "; }
-.srcpanel {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 58px; width: min(1080px, calc(100vw - 32px));
-  max-height: 62vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.18); padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--ink); z-index: 10;
-}
-.srcpanel ol { margin: 4px 0 0; padding-left: 20px; }
-.srcpanel li { margin: 0 0 6px; }
-.srcpanel .what { color: var(--ink-2); }
-.srcpanel a { word-break: break-all; }
+.pic { grid-column: 2; grid-row: 2; min-height: 0; min-width: 0; position: relative; }
+.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; }
 
-/* Portrait: the cell on top; the liver and the receptor's two endings below, words beside the drawing. */
+/* Sources: one button opens a panel that scrolls inside itself. */
+#sources { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(900px, calc(100vw - 40px)); max-height: calc(100dvh - 60px); display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+#sources[hidden] { display: none; }
+#sources .head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--grid); }
+#sources h2 { margin: 0; font-size: 18px; }
+#srcClose { min-width: 64px; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+#sources .body { overflow: auto; padding: 10px 18px 16px; font-size: 14px; line-height: 1.45; }
+#sourceList { margin: 6px 0; padding-left: 22px; }
+#sourceList li { margin-bottom: 8px; }
+#sourceList .what, #sources .note { color: var(--ink-2); }
+#sourceList a { word-break: break-all; color: var(--series-1); }
+
+/* Portrait: the picture across the full width; the three cases in a row and the steps under it. */
 @media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2.3fr) minmax(0, 1fr); }
-  .panel.side { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px 16px; }
-  .panel.side h2 { grid-column: 1 / -1; }
-  .panel.side .pic { height: 100%; }
-  .panel.side .caps { align-self: center; }
-  .cap { font-size: 16px; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  .sub { display: block; margin: 2px 0 0; }
+  .pic { grid-column: 1; grid-row: 2; aspect-ratio: 1000 / 820; width: 100%; }
+  .side { grid-column: 1; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+  .cases { flex-direction: row; }
+  .cases button { flex: 1; min-height: 58px; }
+  .cases button svg { width: 34px; height: 34px; }
+  #steps { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  #steps button { padding: 4px 6px; font-size: 15.5px; line-height: 1.3; }
+  .script { gap: 2px; }
 }
-@media (orientation: landscape) {
-  .panel.side .pic { flex: 0 1 auto !important; height: auto; max-height: 52%; }
-}
-.meters { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--grid); padding-top: 6px; margin-top: 4px; }
-.meters h2 { font-size: 15px; }
-.meter { font-size: 13px; color: var(--ink-2); }
-.bar { height: 12px; border-radius: 6px; background: var(--grid); overflow: hidden; margin-top: 2px; }
-.bfill { height: 100%; border-radius: 6px; }
-.bfill.rec-c { background: var(--series-1); }
-.bfill.pc-c { background: var(--bad-text); }
-.bfill.ldl-c { background: var(--warning); }
-@media (orientation: portrait) { .meters { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-
-/* SVG drawing colours. The liver cell, its receptors and the LDL particles use the same classes and colours as the Plaque and statins page. */
-.wall { fill: color-mix(in srgb, var(--bad-text) 20%, var(--surface)); }
-.blood { fill: color-mix(in srgb, var(--bad-text) 7%, var(--surface)); }
-.lining { fill: none; stroke: color-mix(in srgb, var(--bad-text) 70%, var(--surface)); stroke-width: 3; stroke-linejoin: round; }
-.ldl { fill: var(--warning); stroke: color-mix(in srgb, var(--warning) 55%, var(--ink) 45%); stroke-width: 1.2; }
-.ldl-shine { fill: #fff; fill-opacity: 0.55; }
-.cell { fill: color-mix(in srgb, var(--series-2) 16%, var(--surface)); stroke: color-mix(in srgb, var(--series-2) 60%, var(--surface)); stroke-width: 2; }
-.cell-inner { fill: none; stroke: color-mix(in srgb, var(--series-2) 35%, var(--surface)); stroke-width: 1; }
-.grain { fill: color-mix(in srgb, var(--series-2) 40%, var(--surface)); fill-opacity: 0.35; }
-.rec { fill: none; stroke: var(--series-1); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.rec-bit { fill: none; stroke: var(--series-1); stroke-width: 2.6; stroke-linecap: round; stroke-opacity: 0.7; }
-.pcsk9 { fill: var(--bad-text); stroke: color-mix(in srgb, var(--bad-text) 60%, var(--ink) 40%); stroke-width: 1; }
-.ab { fill: none; stroke: var(--series-3); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-.inc { stroke: var(--series-1); stroke-width: 3; stroke-linecap: round; }
-.mrna { fill: none; stroke: color-mix(in srgb, var(--series-2) 55%, var(--ink) 45%); stroke-width: 2.6; stroke-linecap: round; }
-.bin { fill: color-mix(in srgb, var(--ink-2) 10%, var(--surface)); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.path { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 5 4; }
-.path.solid { stroke-dasharray: none; }
-.head { fill: var(--ink-2); }
-.empty { fill: none; stroke: var(--series-1); stroke-width: 1.6; stroke-dasharray: 3 3; stroke-opacity: 0.6; }
-.marker { fill: none; stroke: var(--ink); stroke-width: 3; }
-.zoom { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
-.liver { stroke: #7a3226; stroke-width: 1.5; }
-.lobe-line { fill: none; stroke: #7a3226; stroke-width: 1.2; stroke-opacity: 0.6; }
-.lbl { fill: var(--ink-2); font-size: 15px; }
-.lbl-b { fill: var(--ink); font-size: 16px; font-weight: 650; }
-.lbl-s { fill: var(--ink-2); font-size: 14px; }
-.lbl-pcsk9 { fill: var(--bad-text); font-size: 15px; font-weight: 650; }
-.lbl-ab { fill: color-mix(in srgb, var(--series-3) 70%, var(--ink) 30%); font-size: 15px; font-weight: 650; }
-.lbl-inc { fill: var(--series-1); font-size: 15px; font-weight: 650; }
-.lbl-good { fill: var(--good-text); font-size: 15px; font-weight: 650; }
-.lbl-bad { fill: var(--bad-text); font-size: 15px; font-weight: 650; }
-.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-/* Shading stops (gradients cannot read CSS colour variables from attributes). */
-.st-hi { stop-color: #fff; stop-opacity: 0.5; }
-.st-lo { stop-color: #fff; stop-opacity: 0; }
-.st-dk { stop-color: #000; stop-opacity: 0.10; }
-.st-dk0 { stop-color: #000; stop-opacity: 0; }
-@media (prefers-color-scheme: dark) { #cell .st-hi { stop-opacity: 0.08; } }
-.st-dk2 { stop-color: #3a120c; stop-opacity: 0.35; }
-.st-shine { stop-color: #fff; stop-opacity: 0.38; }
+/* The painting guide (index.html?guide=1): the picture alone, with no label, particle, receptor or track. */
+body.guide .bar, body.guide .side { display: none; } body.guide .pic { position: fixed; inset: 0; }
 </style>
 </head>
 <body>
-<main class="app">
-  <div class="top">
+<div class="app">
+  <header class="bar">
     <div class="titles">
-      <h1>PCSK9 and the liver's LDL catchers</h1>
-      <span class="sub">How a protein called PCSK9 removes LDL receptors from liver cells, and what a PCSK9 medicine changes.</span>
+      <h1>PCSK9 and the LDL receptor's round trip</h1><p class="sub">The edge of one liver cell, greatly enlarged. Not to scale.</p>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="home" href="../index.html" id="home">All pages</a>
+    <a id="allPages" href="../index.html">All pages</a>
+  </header>
+
+  <aside class="side">
+    <div class="cases" role="group" aria-label="Choose what the picture shows">
+      <button type="button" id="case-none" data-case="none" aria-pressed="true" style="--c:#b42323">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36 V21 M20 21 L11 9 M20 21 L29 9" fill="none" stroke="#2a78d6" stroke-width="4" stroke-linecap="round"/><rect x="24" y="20" width="9" height="9" rx="1.5" transform="rotate(45 28.5 24.5)" fill="#c0392b" stroke="#6e1414"/></svg>
+        <span class="t"><b>No PCSK9 medicine</b><span>PCSK9 is free to attach</span></span></button>
+      <button type="button" id="case-ab" data-case="ab" aria-pressed="false" style="--c:#1baf7a">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 37 V24 M20 24 L12 13 M20 24 L28 13" fill="none" stroke="#1baf7a" stroke-width="4" stroke-linecap="round"/><rect x="15" y="6" width="10" height="10" rx="1.5" transform="rotate(45 20 11)" fill="#c0392b" stroke="#6e1414"/></svg>
+        <span class="t"><b>Antibody medicine</b><span>evolocumab, alirocumab</span></span></button>
+      <button type="button" id="case-inc" data-case="inc" aria-pressed="false" style="--c:#6a4fd0">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 24 q4 -8 8 0 t8 0" fill="none" stroke="#8a5a3c" stroke-width="2.6" stroke-linecap="round"/><path d="M25 24 q4 -8 8 0" fill="none" stroke="#8a5a3c" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/><path d="M15 13 h12 M15 18 h12" stroke="#6a4fd0" stroke-width="3.4" stroke-linecap="round"/></svg>
+        <span class="t"><b>Inclisiran</b><span>acts inside the liver cell</span></span></button>
+    </div>
+    <div class="script">
+      <h2 id="scriptTitle"></h2>
+      <p id="scriptHint">Tap a step to point to its part of the picture.</p>
+      <ol id="steps"></ol>
+    </div>
+    <div class="foot">
+      <button type="button" id="play" aria-pressed="false"></button>
+      <button type="button" id="srcBtn" aria-controls="sources">Sources (7)</button>
+      <span>Not reviewed by a clinician yet.</span>
+    </div>
+  </aside>
+
+  <div class="pic" id="pic">
+    <svg id="art" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid meet" role="img" aria-label="">
+      <defs id="defs"></defs>
+      <g id="bg"></g>
+      <g id="scene"></g>
+      <g id="moving"></g>
+      <g id="labels"></g>
+      <g id="focus"></g>
+    </svg>
   </div>
+</div>
 
-  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-
-  <div class="panels">
-    <section class="panel" id="cell-panel" aria-labelledby="h-cell">
-      <h2 id="h-cell">1. One liver cell, next to the blood</h2>
-      <div class="legend" aria-hidden="true">
-        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="ldl" cx="7" cy="7" r="5"/></svg>LDL particle (carries cholesterol)</span>
-        <span><svg width="16" height="16" viewBox="0 0 16 16"><path class="rec" d="M8 15 V8 M8 8 L3 2 M8 8 L13 2"/></svg>LDL receptor (a catcher on the cell)</span>
-        <span><svg width="14" height="14" viewBox="0 0 14 14"><rect class="pcsk9" x="3" y="3" width="8" height="8" rx="1.5" transform="rotate(45 7 7)"/></svg>PCSK9 (a protein the liver makes)</span>
-        <span id="legend-ab"><svg width="16" height="16" viewBox="0 0 16 16"><path class="ab" d="M8 15 V9 M8 9 L3 3 M8 9 L13 3"/></svg>Antibody medicine</span>
-        <span id="legend-inc"><svg width="18" height="14" viewBox="0 0 18 14"><line class="inc" x1="3" y1="5" x2="15" y2="5"/><line class="inc" x1="3" y1="10" x2="15" y2="10"/></svg>Inclisiran</span>
-      </div>
-      <svg class="pic" id="cell" viewBox="0 0 740 370" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Left, the liver, with a square marking one cell. Right, that liver cell zoomed in, next to the blood, with LDL receptors on its surface, PCSK9 made inside the cell, and a place where receptors are broken down. Schematic, not to scale."></svg>
-      <div class="seg" role="group" aria-label="Which kind of PCSK9 medicine" id="mode-seg">
-        <button type="button" aria-pressed="true" data-mode="ab">Antibody (evolocumab, alirocumab)</button>
-        <button type="button" aria-pressed="false" data-mode="inc">Inclisiran</button>
-      </div>
-      <div>
-        <div class="slider" id="med" role="slider" tabindex="0" aria-label="How far the medicine has acted" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="No PCSK9 medicine">
-          <div class="track"><div class="fill"></div></div>
-          <div class="thumb"></div>
-        </div>
-        <div class="ends"><span>No PCSK9 medicine</span><span>Drag to see the medicine act</span><span>Medicine acting</span></div>
-      </div>
-      <p class="say" id="cell-text" aria-live="polite"></p>
-    </section>
-
-    <section class="panel side" id="trip-panel" aria-labelledby="h-trip">
-      <h2 id="h-trip">2. One receptor, two endings</h2>
-      <svg class="pic" id="trip" viewBox="0 0 300 246" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One LDL receptor without PCSK9, which comes back to the cell's surface, and one with PCSK9 attached, which is broken down. Schematic, not to scale."></svg>
-      <div class="caps">
-        <p class="cap good" id="cap-good"><b>Without PCSK9:</b> the receptor takes its LDL into the cell, then comes back to the surface to catch more.</p>
-        <p class="cap bad" id="cap-bad"><b>With PCSK9 attached:</b> the cell breaks the receptor down, so it cannot catch more LDL.</p>
-      </div>
-      <div class="meters" id="meters" aria-hidden="true">
-        <h2>As the slider moves</h2>
-        <div class="meter"><span>LDL receptors on the liver cell</span><div class="bar"><div class="bfill rec-c" id="m-rec"></div></div></div>
-        <div class="meter"><span>PCSK9 in the blood, free to attach</span><div class="bar"><div class="bfill pc-c" id="m-pc"></div></div></div>
-        <div class="meter"><span>LDL left in the blood</span><div class="bar"><div class="bfill ldl-c" id="m-ldl"></div></div></div>
-        <div class="ends"><span>less</span><span>more</span></div>
-      </div>
-    </section>
+<div id="sources" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
+  <div class="head"><h2 id="srcTitle">Sources for every statement</h2><button type="button" id="srcClose">Close</button></div>
+  <div class="body">
+    <p class="note">Each source was opened and read on 19 or 20 December 2026. The numbers after each step on the page point to this list. The claim-by-claim record is in SOURCES.md beside this page.</p>
+    <ol id="sourceList">
+      <li><b>LDLR gene.</b> MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Last updated 1 January 2020. "Normal Function". <span class="what">LDL receptors sit on the outer surface of cells, pick up LDL from the blood and carry it into the cell; inside, the LDL is broken down to release cholesterol, which the cell uses, stores or removes; after dropping off their cargo the receptors are recycled back to the surface to pick up more LDL; the number of receptors on liver cells sets how quickly cholesterol is removed from the blood.</span> <a href="https://medlineplus.gov/genetics/gene/ldlr/">https://medlineplus.gov/genetics/gene/ldlr/</a></li>
+      <li><b>PCSK9 gene.</b> MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Last updated 1 January 2020. "Normal Function". <span class="what">The PCSK9 gene gives the instructions for a protein that controls the number of LDL receptors; LDL particles are the main carriers of cholesterol in the blood; the PCSK9 protein breaks receptors down, so more cholesterol can remain in the blood.</span> <a href="https://medlineplus.gov/genetics/gene/pcsk9/">https://medlineplus.gov/genetics/gene/pcsk9/</a></li>
+      <li><b>Blood Cholesterol: Treatment.</b> National Heart, Lung, and Blood Institute (NIH). Last updated 19 April 2024. "Medicines". <span class="what">The liver makes the protein PCSK9; PCSK9 destroys the parts of liver cells that let LDL be absorbed; by stopping PCSK9, PCSK9 inhibitors can lower LDL.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol/treatment">https://www.nhlbi.nih.gov/health/blood-cholesterol/treatment</a></li>
+      <li><b>REPATHA (evolocumab) injection, prescribing information</b> (FDA-approved labeling). Amgen USA Inc. Revised October 2026. Sections 12.1 Mechanism of Action and 12.2 Pharmacodynamics. On DailyMed (U.S. National Library of Medicine). <span class="what">Evolocumab is an antibody against PCSK9; PCSK9 binds LDL receptors on the surface of liver cells to promote their breakdown within the liver; blocking that binding increases the receptors available to clear LDL from the blood, lowering LDL; unbound PCSK9 in the blood falls.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e</a></li>
+      <li><b>PRALUENT (alirocumab) injection, prescribing information</b> (FDA-approved labeling). Sanofi-Aventis U.S. LLC. Revised October 2025. Sections 12.1 and 12.2. On DailyMed. <span class="what">Alirocumab is an antibody that binds PCSK9, with the same mechanism; it increases the number of LDL receptors available to clear LDL; free PCSK9 falls.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=446f6b5c-0dd4-44ff-9bc2-c2b41f2806b4">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=446f6b5c-0dd4-44ff-9bc2-c2b41f2806b4</a></li>
+      <li><b>LEQVIO (inclisiran) injection, prescribing information</b> (FDA-approved labeling). Novartis Pharmaceuticals Corporation. Revised August 2026. Sections 12.1 Mechanism of Action and 12.2 Pharmacodynamics. On DailyMed. <span class="what">Inside liver cells, inclisiran directs the breakdown of the mRNA for PCSK9; this increases LDL receptor recycling and the receptors on the cell surface, which increases LDL uptake and lowers LDL in the blood; PCSK9 in the blood falls.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fc0afca-4513-4c35-b594-6544aee29a44">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fc0afca-4513-4c35-b594-6544aee29a44</a></li>
+      <li><b>Inclisiran Injection.</b> MedlinePlus Drug Information, U.S. National Library of Medicine (NIH). Last revised 15 March 2026. "Why is this medication prescribed?" <span class="what">Inclisiran is in a class of medicines called PCSK9-interfering mRNA, and it lowers LDL cholesterol in the blood.</span> <a href="https://medlineplus.gov/druginfo/meds/a622009.html">https://medlineplus.gov/druginfo/meds/a622009.html</a></li>
+    </ol>
+    <p class="note">The drawing is a schematic. Sizes, counts of particles and receptors, and speeds are chosen to be easy to see and are not measurements; an LDL particle and a receptor are far too small to see. The bubble that carries a receptor in and out, the place where the receptor lets go of its LDL, the route PCSK9 takes out of the cell, and the new receptor that takes the place of a broken one are drawn to show the steps the sources name; the sources do not describe their shapes. The MedlinePlus drug page on evolocumab says it works by stopping the production of cholesterol; the FDA label describes the receptor mechanism shown here, and the page follows the label. The page shows no numbers and is not a guide to treatment.</p>
   </div>
-
-  <footer class="foot">
-    <span>Schematic, not to scale; no numbers shown. Not yet reviewed by a clinician.</span>
-    <a class="also" href="../plaque-statins/index.html">See also: Plaque and statins</a>
-    <details class="sources" id="sources">
-      <summary>Sources (6)</summary>
-      <div class="srcpanel">
-        <p class="what">The facts on this page come from these sources. Each was opened and read on 19 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="source-list">
-          <li><b>REPATHA (evolocumab) injection, prescribing information</b> (FDA-approved labeling), Amgen USA Inc., revised October 2026, section 12.1 Mechanism of Action, on DailyMed (U.S. National Library of Medicine). <span class="what">Evolocumab is an antibody against PCSK9; PCSK9 binds to LDL receptors on the surface of liver cells and promotes their breakdown within the liver; blocking that binding increases the receptors available to clear LDL from the blood, lowering LDL.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e</a></li>
-          <li><b>PRALUENT (alirocumab) injection, prescribing information</b> (FDA-approved labeling), Sanofi-Aventis U.S. LLC, revised October 2025, section 12.1 Mechanism of Action, on DailyMed. <span class="what">Alirocumab is an antibody that binds to PCSK9, with the same mechanism; it increases the number of LDL receptors available to clear LDL.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=446f6b5c-0dd4-44ff-9bc2-c2b41f2806b4">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=446f6b5c-0dd4-44ff-9bc2-c2b41f2806b4</a></li>
-          <li><b>LEQVIO (inclisiran) injection, prescribing information</b> (FDA-approved labeling), Novartis Pharmaceuticals Corporation, revised August 2026, sections 12.1 Mechanism of Action and 12.2 Pharmacodynamics, on DailyMed. <span class="what">Inside liver cells, inclisiran breaks down the mRNA for PCSK9; this increases LDL receptor recycling and the receptors on the cell surface, which increases LDL uptake and lowers LDL in the blood; PCSK9 levels in the blood fall.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fc0afca-4513-4c35-b594-6544aee29a44">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fc0afca-4513-4c35-b594-6544aee29a44</a></li>
-          <li><b>PCSK9 gene.</b> MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Last updated 1 January 2020. "Normal Function". <span class="what">The PCSK9 gene gives the instructions for a protein that controls the number of LDL receptors; the receptors bind LDL and are plentiful in the liver; the number of receptors on liver cells sets how fast cholesterol is removed from the blood; PCSK9 breaks receptors down, so more cholesterol stays in the blood.</span> <a href="https://medlineplus.gov/genetics/gene/pcsk9/">https://medlineplus.gov/genetics/gene/pcsk9/</a></li>
-          <li><b>Blood Cholesterol: Treatment.</b> National Heart, Lung, and Blood Institute (NIH). Last updated 19 April 2024. "Medicines". <span class="what">The liver makes the protein PCSK9; PCSK9 destroys the parts of liver cells that let LDL be absorbed; by stopping PCSK9, PCSK9 inhibitors can lower LDL.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol/treatment">https://www.nhlbi.nih.gov/health/blood-cholesterol/treatment</a></li>
-          <li><b>Inclisiran Injection.</b> MedlinePlus Drug Information, U.S. National Library of Medicine (NIH). Last revised 15 March 2026. "Why is this medication prescribed?" <span class="what">Inclisiran is in a class of medicines called PCSK9-interfering mRNA, and it lowers LDL cholesterol in the blood.</span> <a href="https://medlineplus.gov/druginfo/meds/a622009.html">https://medlineplus.gov/druginfo/meds/a622009.html</a></li>
-        </ol>
-        <p class="what">The drawing is a schematic: sizes, counts of particles and receptors, and speeds are chosen to be easy to see and are not measurements. The liver cell and its receptors are drawn as on the Plaque and statins page.</p>
-      </div>
-    </details>
-  </footer>
-</main>
+</div>
 
 <script>
 (function () {
   "use strict";
-  var NS = "http://www.w3.org/2000/svg";
+  var W = 1000, H = 820, NS = "http://www.w3.org/2000/svg";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var state = { e: 0, mode: "ab" };
+  var GUIDE = /[?&]guide=1/.test(location.search); // a label-free, particle-free picture for the painting tool
+  var f = function (v) { return (+v).toFixed(1); };
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function ease(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  // A smooth curve through points (Catmull-Rom as cubic Beziers), as on the feeding page.
+  function seg(p) { var d = ""; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += "C" + f(b[0] + (c[0] - a[0]) / 6) + "," + f(b[1] + (c[1] - a[1]) / 6) + " " + f(c[0] - (e[0] - b[0]) / 6) + "," + f(c[1] - (e[1] - b[1]) / 6) + " " + f(c[0]) + "," + f(c[1]); } return d; }
+  function open(p) { return "M" + f(p[0][0]) + "," + f(p[0][1]) + seg(p); }
+  function blob(p) { var q = [p[p.length - 1]].concat(p, [p[0], p[1]]), d = "M" + f(p[0][0]) + "," + f(p[0][1]);
+    for (var i = 1; i <= p.length; i++) { var a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+      d += "C" + f(b[0] + (c[0] - a[0]) / 6) + "," + f(b[1] + (c[1] - a[1]) / 6) + " " + f(c[0] - (e[0] - b[0]) / 6) + "," + f(c[1] - (e[1] - b[1]) / 6) + " " + f(c[0]) + "," + f(c[1]); } return d + "Z"; }
+  function roundBlob(cx, cy, r, n, wob, seed) { var R = rng(seed), pts = []; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, rr = r * (1 - wob + 2 * wob * R()); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return blob(pts); }
+  function P(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || "none") + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : "") + (extra ? " " + extra : "") + "/>"; }
+  function E(cx, cy, rx, ry, fill, extra) { return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + fill + '"' + (extra ? " " + extra : "") + "/>"; }
+  function C(cx, cy, r, fill, extra) { return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + fill + '"' + (extra ? " " + extra : "") + "/>"; }
+  function mk(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
-  function el(name, attrs, parent) {
-    var e = document.createElementNS(NS, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function txt(x, y, cls, s, parent, anchor) {
-    var t = el("text", { x: x, y: y, "class": cls + " halo" }, parent);
-    if (anchor) t.setAttribute("text-anchor", anchor);
-    t.textContent = s;
-    return t;
-  }
-  function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
-  function clamp(x) { return Math.max(0, Math.min(1, x)); }
-  // Seeded random numbers, so the drawing is the same every time.
-  function rng(seed) {
-    var s = seed >>> 0;
-    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  }
-  function grad(defs, id, type, attrs, stops) {
-    var g = el(type, Object.assign({ id: id }, attrs), defs);
-    stops.forEach(function (s) { el("stop", { offset: s[0], "class": s[1] }, g); });
-  }
-  // Shapes shared by both drawings.
-  function receptorPath(x, y) { // y is the cell surface; the stalk goes into the cell, the fork opens into the blood
-    return "M" + x + " " + (y + 12) + " V" + (y - 6) + " M" + x + " " + (y - 6) + " L" + (x - 9) + " " + (y - 20) + " M" + x + " " + (y - 6) + " L" + (x + 9) + " " + (y - 20);
-  }
-  function ldl(parent, r) {
-    var g = el("g", {}, parent);
-    el("circle", { r: r, "class": "ldl" }, g);
-    el("circle", { r: r * 0.35, cx: -r * 0.32, cy: -r * 0.32, "class": "ldl-shine" }, g);
-    return g;
-  }
-  function pcsk9(parent) {
-    var g = el("g", {}, parent);
-    el("rect", { x: -4.5, y: -4.5, width: 9, height: 9, rx: 1.6, transform: "rotate(45)", "class": "pcsk9" }, g);
-    return g;
-  }
-  function antibody(parent) { // a Y whose arms hold a PCSK9 from below
-    return el("path", { d: "M0 16 V8 M0 8 L-7 0 M0 8 L7 0", "class": "ab" }, parent);
-  }
-  function place(g, x, y, op) {
-    g.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")");
-    if (op !== undefined) g.setAttribute("opacity", Math.max(0, Math.min(1, op)).toFixed(2));
-  }
+  var INK = "#26211f";
+  document.getElementById("defs").innerHTML =
+    '<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="7" result="blur"/>' +
+    '<feFlood flood-color="#6b3526" flood-opacity="0.42" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+    '<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>' +
+    '<linearGradient id="g-chan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6aca0"/><stop offset="0.22" stop-color="#f5d5cb"/><stop offset="0.8" stop-color="#f7dbd2"/><stop offset="1" stop-color="#eebbae"/></linearGradient>' +
+    '<radialGradient id="g-cell" cx="0.45" cy="0.3" r="0.85"><stop offset="0" stop-color="#f8dcd2"/><stop offset="0.6" stop-color="#f0c3b7"/><stop offset="1" stop-color="#e3a798"/></radialGradient>' +
+    '<radialGradient id="g-ldl" cx="0.36" cy="0.32" r="0.72"><stop offset="0" stop-color="#ffe49a"/><stop offset="0.55" stop-color="#fab219"/><stop offset="1" stop-color="#d9940c"/></radialGradient>' +
+    '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e88b80"/><stop offset="0.45" stop-color="#d4554b"/><stop offset="0.8" stop-color="#bf3b33"/><stop offset="1" stop-color="#a52f29"/></radialGradient>' +
+    '<radialGradient id="g-pc" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ef8a7c"/><stop offset="0.6" stop-color="#c0392b"/><stop offset="1" stop-color="#8f1e1a"/></radialGradient>' +
+    '<radialGradient id="g-ves" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff7f2"/><stop offset="1" stop-color="#f6d9cf"/></radialGradient>' +
+    '<radialGradient id="g-sac" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#d9a3b0"/><stop offset="0.7" stop-color="#b9788b"/><stop offset="1" stop-color="#94566b"/></radialGradient>' +
+    '<radialGradient id="g-sort" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#fff3ec"/><stop offset="1" stop-color="#f0cfc4"/></radialGradient>' +
+    '<radialGradient id="g-nuc" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#b996c0"/><stop offset="1" stop-color="#8a6596"/></radialGradient>' +
+    '<radialGradient id="g-liv" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></radialGradient>' +
+    '<clipPath id="plate"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="14"/></clipPath>' +
+    '<clipPath id="inset-clip"><rect x="0" y="0" width="118" height="92" rx="7"/></clipPath>';
 
-  /* ---------------- Panel 1: the liver cell ---------------- */
-  var svgMain = document.getElementById("cell");
-  var defs = el("defs", {}, svgMain);
-  var cell = el("g", { transform: "translate(180,0)" }, svgMain);
-  var MEM = 134, W = 560;
-  grad(defs, "g-blood", "linearGradient", { x1: 0, y1: 0, x2: 0, y2: 1 }, [["0", "st-dk"], ["0.25", "st-dk0"], ["0.8", "st-dk0"], ["1", "st-dk"]]);
-  grad(defs, "g-cell", "radialGradient", { cx: "30%", cy: "18%", r: "85%" }, [["0", "st-hi"], ["0.55", "st-lo"], ["1", "st-dk"]]);
-  el("rect", { x: 10, y: 34, width: W - 20, height: MEM - 34, "class": "blood" }, cell);
-  el("rect", { x: 10, y: 34, width: W - 20, height: MEM - 34, fill: "url(#g-blood)" }, cell);
-  el("rect", { x: 10, y: 22, width: W - 20, height: 12, "class": "wall" }, cell);
-  el("line", { x1: 10, y1: 34, x2: W - 10, y2: 34, "class": "lining" }, cell);
-  txt(12, 16, "lbl-b", "Blood next to the liver", cell);
-  txt(W - 12, 16, "lbl", "Blood flows this way →", cell, "end");
-  el("rect", { x: 10, y: MEM, width: W - 20, height: 232, rx: 18, "class": "cell" }, cell);
-  el("rect", { x: 10, y: MEM, width: W - 20, height: 232, rx: 18, fill: "url(#g-cell)" }, cell);
-  el("rect", { x: 15, y: MEM + 5, width: W - 30, height: 222, rx: 14, "class": "cell-inner" }, cell);
-  // A soft grain inside the cell, so it reads as living tissue rather than a box.
-  (function () {
-    var r = rng(7), g = el("g", {}, cell);
-    for (var i = 0; i < 120; i++) {
-      var x = 24 + r() * (W - 48), y = MEM + 22 + r() * 196;
-      el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: (1 + r() * 2.2).toFixed(1), "class": "grain" }, g);
-    }
-  })();
-  txt(24, 356, "lbl-b", "Liver cell", cell);
+  /* =================== Geometry =================== */
+  // The cell's surface facing the blood, and the receptor's round trip below it.
+  function surf(x) { return 178 + 3 * Math.sin(x / 70) + 2 * Math.sin(x / 23); }
+  var X0 = 200, X1 = 760, PIT = 800;                 // the surface stretch the receptors slide along, and the pit where they are pulled in
+  var DROP = [700, 520], SAC = [862, 668], FACT = [470, 372];
+  var D_IN = "M" + PIT + "," + f(surf(PIT) + 42) + " C878,300 872,470 " + DROP[0] + "," + DROP[1];         // into the cell
+  var D_BACK = "M" + DROP[0] + "," + DROP[1] + " C620,600 420,606 310,540 C160,452 150,300 " + X0 + "," + f(surf(X0) + 40); // back to the surface
+  var D_SIDE = "M" + DROP[0] + "," + DROP[1] + " C760,560 800,620 " + (SAC[0] - 30) + "," + (SAC[1] - 18);         // the side road to where things are broken down
+  var D_OUT = "M548,330 C560,300 566,250 560," + f(surf(560) + 6) + " C556,140 600,110 640,92";             // new PCSK9 leaving the cell
+  var D_CHOL = "M" + (SAC[0] - 40) + "," + (SAC[1] + 30) + " C760,720 650,730 560,700";                        // cholesterol drops released
+  var hidden = mk("g", { visibility: "hidden" }, document.getElementById("art"));
+  function pathOf(d) { var p = mk("path", { d: d }, hidden); return { el: p, L: p.getTotalLength() }; }
+  var PIN = pathOf(D_IN), PBACK = pathOf(D_BACK), PSIDE = pathOf(D_SIDE), POUT = pathOf(D_OUT), PCHOL = pathOf(D_CHOL);
+  function at(pp, u) { var q = pp.el.getPointAtLength(clamp(u, 0, 1) * pp.L); return [q.x, q.y]; }
 
-  // Where receptors are broken down.
-  var BIN = { x: 128, y: 268, r: 34 };
-  el("circle", { cx: BIN.x, cy: BIN.y, r: BIN.r, "class": "bin" }, cell);
-  txt(BIN.x, BIN.y + BIN.r + 18, "lbl-s", "Broken down", cell, "middle");
-  var binBits = el("g", {}, cell);
-  var BITS = (function () { var r = rng(23), a = []; for (var i = 0; i < 4; i++) a.push({ x: BIN.x - 18 + 36 * r(), y: BIN.y - 16 + 32 * r(), a: r() * 180 }); return a; })();
-
-  // Path from a receptor with PCSK9 down to where it is broken down.
-  var tagPath = el("path", { d: "M106 " + (MEM + 16) + " C 104 190, 112 210, 118 " + (BIN.y - BIN.r - 6), "class": "path" }, cell);
-  var tagHead = el("path", { d: "M112 " + (BIN.y - BIN.r - 12) + " L118 " + (BIN.y - BIN.r - 2) + " L124 " + (BIN.y - BIN.r - 12) + " Z", "class": "head" }, cell);
-  // Path of a receptor without PCSK9 back to the surface.
-  el("path", { d: "M246 " + (MEM + 18) + " C 240 196, 262 222, 282 222 C 304 222, 316 196, 290 " + (MEM + 20), "class": "path solid" }, cell);
-  el("path", { d: "M284 " + (MEM + 26) + " L290 " + (MEM + 16) + " L296 " + (MEM + 26) + " Z", "class": "head", transform: "rotate(-20 290 " + (MEM + 20) + ")" }, cell);
-  txt(282, 244, "lbl-s", "Comes back to", cell, "middle");
-  txt(282, 260, "lbl-s", "the surface", cell, "middle");
-
-  // The cell's instructions for PCSK9 (its mRNA), and the PCSK9 it makes.
-  var mrnaG = el("g", {}, cell);
-  var MR = { x0: 382, x1: 526, y: 300 };
-  function wave(x0, x1) {
-    var d = "M" + x0 + " " + MR.y;
-    for (var x = x0; x < x1; x += 12) d += " q3 -7 6 0 q3 7 6 0";
-    return d;
-  }
-  txt(454, 330, "lbl-s", "Instructions for PCSK9", cell, "middle");
-  txt(454, 346, "lbl-s", "(mRNA)", cell, "middle");
-  var incG = el("g", {}, cell);
-  var INC = [[404, 282], [454, 282], [504, 282]];
-  INC.forEach(function (p) {
-    el("line", { x1: p[0] - 9, y1: p[1] - 3, x2: p[0] + 9, y2: p[1] - 3, "class": "inc" }, incG);
-    el("line", { x1: p[0] - 9, y1: p[1] + 3, x2: p[0] + 9, y2: p[1] + 3, "class": "inc" }, incG);
-  });
-  var incLabel = txt(392, 266, "lbl-inc", "Inclisiran", cell, "middle");
-  // Route of new PCSK9 from the instructions out into the blood.
-  var EXIT = el("path", { d: "M470 292 C 470 240, 520 210, 522 " + MEM + " L 522 112", fill: "none" }, cell);
-  var exitLen = EXIT.getTotalLength();
-  var madeG = el("g", {}, cell);
-  var made = []; for (var i = 0; i < 3; i++) made.push(pcsk9(madeG));
-  txt(500, 196, "lbl-pcsk9", "PCSK9", cell, "end");
-  txt(500, 212, "lbl-s", "made by the cell", cell, "end");
-
-  // Receptors: eight places on the surface, shown in this order so a few are spread out.
-  var SLOTS = [46, 106, 166, 226, 286, 346, 406, 466];
-  var ORDER = [1, 4, 6, 0, 2, 3, 5, 7];
-  var recG = el("g", {}, cell);
-  var recEls = SLOTS.map(function (x) { return el("path", { d: receptorPath(x, MEM), "class": "rec" }, recG); });
-  var recLabel = txt(92, MEM + 34, "lbl-s", "LDL receptors", cell);
-  // PCSK9 attached to receptors (on the first two shown).
-  var tagEls = [pcsk9(recG), pcsk9(recG)];
-  place(tagEls[0], SLOTS[1], MEM - 22); place(tagEls[1], SLOTS[4], MEM - 22);
-
-  // LDL particles in the blood: 14 places, of which 14 to 6 are shown.
-  var bloodG = el("g", {}, cell);
-  var r2 = rng(101), bloodSlots = [];
-  for (i = 0; i < 14; i++) bloodSlots.push({ x0: r2(), lane: 0.1 + 0.5 * r2(), speed: 0.03 + 0.02 * r2(), g: ldl(bloodG, 5.5) });
-  // One caught particle per untagged receptor, each on its own cycle (as on the statin page).
-  var catchG = el("g", {}, cell);
-  var catchEls = []; for (i = 0; i < 8; i++) catchEls.push(ldl(catchG, 5.5));
-  // Free PCSK9 in the blood: six places. With the antibody, each one shown can be held by an antibody.
-  var freeG = el("g", {}, cell);
-  var r3 = rng(55), freeSlots = [];
-  for (i = 0; i < 6; i++) {
-    var g = el("g", {}, freeG);
-    var ab = antibody(g);
-    pcsk9(g);
-    freeSlots.push({ x0: r3(), lane: 0.55 + 0.4 * r3(), speed: 0.018 + 0.012 * r3(), g: g, ab: ab });
-  }
-  var abLabel = txt(0, 0, "lbl-ab", "Antibody", cell, "middle");
-
-  function counts() {
-    var e = state.e;
-    return {
-      receptors: Math.round(3 + 5 * e),
-      tags: Math.round(2 * (1 - e)),
-      bits: Math.round(4 * (1 - e)),
-      ldl: 14 - 8 * e,
-      free: state.mode === "inc" ? Math.round(6 - 5 * e) : 6,
-      bound: state.mode === "ab" ? Math.round(6 * e) : 0,
-      made: state.mode === "inc" ? Math.round(3 - 2 * e) : 3
-    };
-  }
-
-  function drawStatic() {
-    var c = counts(), e = state.e;
-    var shown = ORDER.slice(0, c.receptors);
-    recEls.forEach(function (p, i) { p.style.display = shown.indexOf(i) >= 0 ? "" : "none"; });
-    tagEls.forEach(function (t, i) { t.style.display = i < c.tags ? "" : "none"; });
-    recLabel.textContent = c.receptors >= 6 ? "More LDL receptors" : "LDL receptors";
-    tagPath.setAttribute("opacity", (0.25 + 0.75 * (1 - e)).toFixed(2));
-    tagHead.setAttribute("opacity", (0.25 + 0.75 * (1 - e)).toFixed(2));
-    clear(binBits);
-    for (var i = 0; i < c.bits; i++) {
-      var b = BITS[i];
-      el("path", { d: "M-7 0 L7 0 M7 0 L11 -6", "class": "rec-bit", transform: "translate(" + b.x.toFixed(1) + "," + b.y.toFixed(1) + ") rotate(" + b.a.toFixed(0) + ")" }, binBits);
-    }
-    // The instructions: whole without inclisiran; cut into pieces as inclisiran acts.
-    clear(mrnaG);
-    if (state.mode === "inc" && e > 0.05) {
-      var cuts = e < 0.5 ? 2 : 4, seg = (MR.x1 - MR.x0) / cuts;
-      for (var k = 0; k < cuts; k++) el("path", { d: wave(MR.x0 + k * seg + 4, MR.x0 + (k + 1) * seg - 8), "class": "mrna", opacity: (1 - 0.6 * e).toFixed(2) }, mrnaG);
-    } else {
-      el("path", { d: wave(MR.x0, MR.x1), "class": "mrna" }, mrnaG);
-    }
-    var incOn = state.mode === "inc";
-    incG.style.display = incOn ? "" : "none";
-    incG.setAttribute("opacity", (incOn ? clamp(e * 1.6) : 0).toFixed(2));
-    incLabel.style.display = incOn && e > 0.05 ? "" : "none";
-    Array.prototype.forEach.call(incG.querySelectorAll("line"), function (l, j) { l.style.display = j < 2 * Math.max(1, Math.round(3 * e)) ? "" : "none"; });
-    document.getElementById("legend-ab").style.display = state.mode === "ab" ? "" : "none";
-    document.getElementById("legend-inc").style.display = state.mode === "inc" ? "" : "none";
-    freeSlots.forEach(function (p, i) { p.ab.style.display = i < c.bound ? "" : "none"; });
-    svgMain.setAttribute("data-receptors", c.receptors);
-    svgMain.setAttribute("data-tags", c.tags);
-    svgMain.setAttribute("data-ldl", Math.round(c.ldl));
-    svgMain.setAttribute("data-free", c.free - c.bound);
-    svgMain.setAttribute("data-bound", c.bound);
-    svgMain.setAttribute("data-made", c.made);
-    document.getElementById("m-rec").style.width = (100 * c.receptors / 8).toFixed(1) + "%";
-    document.getElementById("m-pc").style.width = (100 * (c.free - c.bound) / 6).toFixed(1) + "%";
-    document.getElementById("m-ldl").style.width = (100 * c.ldl / 14).toFixed(1) + "%";
-  }
-
-  function drawCell(time) {
-    var c = counts();
-    bloodSlots.forEach(function (p, i) {
-      var u = (p.x0 + p.speed * time) % 1;
-      var op = i < Math.floor(c.ldl) ? 1 : (i < c.ldl ? c.ldl - Math.floor(c.ldl) : 0);
-      place(p.g, 16 + u * (W - 32), 46 + p.lane * (MEM - 60 - 46), op);
-    });
-    var shown = ORDER.slice(0, c.receptors).filter(function (s, k) { return !(k === 0 && c.tags >= 1) && !(k === 1 && c.tags >= 2); });
-    catchEls.forEach(function (g, i) {
-      if (i >= shown.length) { g.setAttribute("opacity", 0); return; }
-      var x = SLOTS[shown[i]], ph = ((time / 2.6) + i * 0.37) % 1, cx, cy, op = 1;
-      if (ph < 0.45) { var a = ph / 0.45; cx = x - 30 * (1 - a); cy = 70 + (MEM - 26 - 70) * a; }
-      else if (ph < 0.6) { cx = x; cy = MEM - 26; }
-      else { var b = (ph - 0.6) / 0.4; cx = x; cy = MEM - 26 + 70 * b; op = 1 - b; }
-      place(g, cx, cy, op);
-    });
-    var labelled = false;
-    freeSlots.forEach(function (p, i) {
-      var u = (p.x0 + p.speed * time) % 1, x = 20 + u * (W - 40), y = 46 + p.lane * (MEM - 60 - 46);
-      var on = i < c.free;
-      place(p.g, x, y, on ? 1 : 0);
-      var held = i < c.bound;
-      if (held && !labelled && x > 60 && x < W - 60) { abLabel.setAttribute("x", x.toFixed(1)); abLabel.setAttribute("y", (y + 32).toFixed(1)); labelled = true; }
-    });
-    abLabel.style.display = labelled ? "" : "none";
-    made.forEach(function (g, i) {
-      if (i >= c.made) { g.setAttribute("opacity", 0); return; }
-      var ph = ((time / 4) + i / 3) % 1;
-      var pt = EXIT.getPointAtLength(ph * exitLen);
-      place(g, pt.x, pt.y, ph > 0.85 ? (1 - ph) / 0.15 : 1);
-    });
-  }
-
-  /* ---------------- Panel 2: the liver, and one receptor's two endings ---------------- */
-  // The liver seen from the front (schematic), with a square on one cell and lines to the zoomed-in cell.
-  var LIVER = el("g", { id: "liver", transform: "translate(4,150) scale(0.6)" }, svgMain);
-  grad(defs, "g-liver", "radialGradient", { cx: "38%", cy: "30%", r: "75%" }, [["0", "st-hi"], ["0.5", "st-lo"], ["1", "st-dk"]]);
-  var LIVER_D = "M24 84 C 30 46 92 26 160 34 C 212 40 262 50 282 66 C 290 74 282 82 266 86 C 232 96 200 112 166 134 C 136 152 104 172 72 172 C 42 170 20 146 16 118 C 14 102 18 92 24 84 Z";
-  // Natural tissue colour (the same in light and dark mode), shaded for a rounded, glossy surface.
-  grad(defs, "g-liver-v", "linearGradient", { x1: 0, y1: 0, x2: 0, y2: 1 }, [["0", "st-lo"], ["0.55", "st-lo"], ["1", "st-dk2"]]);
-  grad(defs, "g-shine", "radialGradient", { cx: "50%", cy: "50%", r: "50%" }, [["0", "st-shine"], ["1", "st-lo"]]);
-  var clip = el("clipPath", { id: "liver-clip" }, defs);
-  el("path", { d: LIVER_D }, clip);
-  el("path", { d: LIVER_D, fill: "#9f4335", "class": "liver" }, LIVER);
-  var shade = el("g", { "clip-path": "url(#liver-clip)" }, LIVER);
-  el("path", { d: LIVER_D, fill: "url(#g-liver)" }, shade);
-  el("path", { d: LIVER_D, fill: "url(#g-liver-v)" }, shade);
-  el("ellipse", { cx: 90, cy: 74, rx: 52, ry: 30, fill: "url(#g-shine)" }, shade);
-  el("ellipse", { cx: 214, cy: 62, rx: 40, ry: 14, fill: "url(#g-shine)" }, shade);
-  // The darker under-edge, where the organ curves away.
-  el("path", { d: "M16 118 C 20 146 42 170 72 172 C 104 172 136 152 166 134 C 200 112 232 96 266 86", fill: "none", stroke: "#5e2219", "stroke-opacity": 0.35, "stroke-width": 10 }, shade);
-  el("path", { d: "M166 36 C 160 66 156 96 150 136", "class": "lobe-line" }, shade);
-  el("path", { d: "M168 36 C 162 66 158 96 152 136", fill: "none", stroke: "#fff", "stroke-opacity": 0.25, "stroke-width": 1.5 }, shade);
-  // A painted liver (made from this drawing) is laid over it when one has been embedded.
-  var LIVER_IMG = "";
-  if (LIVER_IMG) el("image", { href: LIVER_IMG, x: 0, y: 0, width: 300, height: 190, preserveAspectRatio: "xMidYMid meet" }, LIVER);
-  // The marked cell at liver (92..108, 86..102), which is (59..69, 202..211) in the picture.
-  el("rect", { x: 92, y: 86, width: 16, height: 16, "class": "marker" }, LIVER);
-  el("path", { d: "M69 202 L190 " + MEM + " M69 211 L190 366", "class": "zoom" }, svgMain);
-  txt(8, 140, "lbl-b", "The liver", svgMain);
-  txt(8, 286, "lbl-s", "The square marks", svgMain);
-  txt(8, 302, "lbl-s", "one liver cell,", svgMain);
-  txt(8, 318, "lbl-s", "zoomed in →", svgMain);
-
-  /* ---------------- Panel 2: one receptor's two endings ---------------- */
-  var trip = document.getElementById("trip");
-  function row(top, title, cls) {
-    var g = el("g", { transform: "translate(0," + top + ")" }, trip);
-    txt(8, 14, cls, title, g);
-    el("rect", { x: 4, y: 22, width: 292, height: 34, "class": "blood" }, g);
-    el("rect", { x: 4, y: 56, width: 292, height: 62, rx: 10, "class": "cell" }, g);
-    return g;
-  }
-  var A = row(0, "Without PCSK9", "lbl-good");
-  var B = row(126, "With PCSK9 attached", "lbl-bad");
-  // Row A: down into the cell and back up (a loop).
-  var AX = 90, ASURF = 56;
-  el("path", { d: "M" + AX + " " + (ASURF + 14) + " C 92 100, 150 106, 158 84 C 162 70, 148 62, 132 " + (ASURF + 10), "class": "path solid" }, A);
-  el("path", { d: "M126 " + (ASURF + 16) + " L134 " + (ASURF + 8) + " L136 " + (ASURF + 19) + " Z", "class": "head" }, A);
-  txt(176, 92, "lbl-s", "comes back", A);
-  var aRec = el("path", { d: receptorPath(0, 0), "class": "rec" }, A);
-  var aLdl = ldl(A, 5);
-  // Row B: down into the cell and into the place where it is broken down.
-  var BX = 90, BSURF = 56, BB = { x: 196, y: 90, r: 18 };
-  el("circle", { cx: BB.x, cy: BB.y, r: BB.r, "class": "bin" }, B);
-  el("path", { d: "M" + BX + " " + (BSURF + 14) + " C 96 96, 140 100, " + (BB.x - BB.r - 6) + " " + BB.y, "class": "path" }, B);
-  el("path", { d: "M" + (BB.x - BB.r - 12) + " " + (BB.y - 6) + " L" + (BB.x - BB.r - 2) + " " + BB.y + " L" + (BB.x - BB.r - 12) + " " + (BB.y + 6) + " Z", "class": "head" }, B);
-  txt(BB.x + BB.r + 6, BB.y + 5, "lbl-s", "broken", B);
-  txt(BB.x + BB.r + 6, BB.y + 21, "lbl-s", "down", B);
-  var bEmpty = el("path", { d: receptorPath(BX, BSURF), "class": "empty" }, B);
-  var bRecG = el("g", {}, B);
-  var bRec = el("path", { d: receptorPath(0, 0), "class": "rec" }, bRecG);
-  var bTag = pcsk9(bRecG); place(bTag, 0, -22);
-  var bLdl = ldl(B, 5);
-  var bBits = el("g", {}, B);
-  [[-8, -4, 20], [6, 5, 120], [-2, 8, 70]].forEach(function (p) { el("path", { d: "M-6 0 L6 0", "class": "rec-bit", transform: "translate(" + (BB.x + p[0]) + "," + (BB.y + p[1]) + ") rotate(" + p[2] + ")" }, bBits); });
-
-  function loopPoint(f) { // f from 0 to 1 along row A's loop: surface, down, along, back up to the surface
-    var path = trip.__aPath || (trip.__aPath = el("path", { d: "M" + AX + " " + ASURF + " C 92 100, 150 106, 158 84 C 162 70, 148 62, " + AX + " " + ASURF, fill: "none" }, A));
-    var L = path.getTotalLength();
-    return path.getPointAtLength(f * L);
-  }
-  function drawTrip(time, timeB) {
-    var pa = (time / 5) % 1;
-    // Row A
-    var rx = AX, ry = ASURF, lx, ly, lop = 1;
-    if (pa < 0.25) { var a = pa / 0.25; lx = AX - 40 * (1 - a); ly = 30 + (ASURF - 24 - 30) * a; }
-    else if (pa < 0.85) { var p = loopPoint((pa - 0.25) / 0.6); rx = p.x; ry = p.y; lx = rx; ly = ry - 24; var q = (pa - 0.25) / 0.6; if (q > 0.35) { lop = Math.max(0, 1 - (q - 0.35) / 0.2); ly += 14 * (q - 0.35); } }
-    else { lx = AX; ly = ASURF - 24; lop = 0; }
-    aRec.setAttribute("transform", "translate(" + rx.toFixed(1) + "," + ry.toFixed(1) + ")");
-    place(aLdl, lx, ly, lop);
-    // Row B
-    var pb = ((timeB === undefined ? time : timeB) / 5 + 0.5) % 1, bx = BX, by = BSURF, bop = 1, blx, bly, blop = 1, bits = 0;
-    if (pb < 0.25) { var c2 = pb / 0.25; blx = BX - 40 * (1 - c2); bly = 30 + (BSURF - 24 - 30) * c2; bop = Math.min(1, pb / 0.08); }
-    else if (pb < 0.6) { var d2 = (pb - 0.25) / 0.35; bx = BX + (BB.x - BX) * d2; by = BSURF + (BB.y - BSURF) * Math.sin(d2 * Math.PI / 2); blx = bx; bly = by - 24; }
-    else if (pb < 0.75) { bx = BB.x; by = BB.y; bop = 1 - (pb - 0.6) / 0.15; blx = bx; bly = by - 24; blop = bop; bits = 1 - bop; }
-    else { bop = 0; blop = 0; bits = 1 - (pb - 0.75) / 0.25; blx = BB.x; bly = BB.y; }
-    var sc = pb >= 0.25 && pb < 0.75 ? 1 - 0.45 * clamp((pb - 0.25) / 0.5) : 1;
-    bRecG.setAttribute("transform", "translate(" + bx.toFixed(1) + "," + by.toFixed(1) + ") scale(" + sc.toFixed(2) + ")");
-    bRecG.setAttribute("opacity", bop.toFixed(2));
-    place(bLdl, blx, bly, blop);
-    bBits.setAttribute("opacity", bits.toFixed(2));
-    bEmpty.setAttribute("opacity", pb >= 0.25 ? "1" : "0");
-  }
-
-  /* ---------------- Words ---------------- */
-  var cellText = document.getElementById("cell-text");
-  var WORDS = {
-    none: "No PCSK9 medicine. The liver makes a protein called PCSK9. It attaches to LDL receptors on the liver cell, and the cell then breaks those receptors down. With fewer receptors, more LDL stays in the blood.",
-    ab1: "The antibody medicine is a protein that latches onto PCSK9 in the blood. PCSK9 that is held this way cannot attach to the receptors, so fewer receptors are broken down.",
-    ab2: "With the antibody acting, more LDL receptors are left on the liver cell to clear LDL from the blood, so less LDL is left in the blood.",
-    inc1: "Inclisiran works inside the liver cell. It breaks down the cell's instructions for making PCSK9 (the mRNA), so less PCSK9 is made.",
-    inc2: "With less PCSK9, more receptors are reused: they come back to the cell's surface. More receptors take up more LDL, so less LDL is left in the blood."
+  /* =================== The cases =================== */
+  // Counts are drawing choices, not measurements. LDL dots in the blood: 14 without a PCSK9 medicine and 6 with one,
+  // the same counts as the Plaque and statins and Ezetimibe pages.
+  var N = 12, T = 18;                                   // receptors on the round trip, and seconds per trip
+  var CASES = {
+    none: { tagged: [0, 2, 3, 5, 7, 8, 10], ldl: 14, freePc: 6, heldPc: 0, made: 3, cut: false },
+    ab:   { tagged: [], ldl: 6, freePc: 0, heldPc: 6, made: 3, cut: false },
+    inc:  { tagged: [], ldl: 6, freePc: 1, heldPc: 0, made: 1, cut: true }
   };
-  function stage() {
-    if (state.e < 0.12) return "none";
-    return state.mode + (state.e < 0.75 ? "1" : "2");
+  var SCRIPT = {
+    none: { title: "No PCSK9 medicine", steps: [
+      ["LDL receptors on the liver cell catch LDL from the blood.", "1,2", ["surface"]],
+      ["Each receptor carries its LDL into the cell, where the LDL is broken down to release cholesterol.", "1", ["inward", "sac"]],
+      ["The receptor then goes back to the surface to catch more.", "1", ["back"]],
+      ["The liver also makes a protein called PCSK9. PCSK9 attaches to receptors on the surface, and the cell breaks those receptors down instead.", "3,4,5", ["factory", "sac"]],
+      ["Fewer receptors come back, so more LDL stays in the blood.", "2,4", ["back", "blood"]] ] },
+    ab: { title: "With the antibody medicine", steps: [
+      ["The antibody medicine (evolocumab, alirocumab) is a protein that latches onto PCSK9 in the blood.", "4,5", ["blood"]],
+      ["PCSK9 held this way cannot attach to the receptors.", "4,5", ["surface"]],
+      ["Fewer receptors are broken down, so more of them come back to the surface.", "1,4,5", ["sac", "back"]],
+      ["More receptors clear more LDL from the blood, so less LDL is left in the blood.", "4,5", ["surface", "blood"]] ] },
+    inc: { title: "With inclisiran", steps: [
+      ["Inclisiran works inside the liver cell. It breaks down the cell's instructions for making PCSK9 (the mRNA).", "2,6,7", ["factory"]],
+      ["With the instructions broken down, less PCSK9 reaches the blood.", "6", ["factory", "blood"]],
+      ["More receptors are recycled back to the cell's surface.", "6", ["back"]],
+      ["More receptors take up more LDL, so less LDL is left in the blood.", "6", ["surface", "blood"]] ] }
+  };
+  // The parts a step can point to: a dashed outline around each.
+  var FOCUS = {
+    surface: '<rect x="' + (X0 - 34) + '" y="118" width="' + (X1 - X0 + 112) + '" height="104" rx="36"/>',
+    inward: P(D_IN, null, null) .replace('fill="none"', 'fill="none" stroke-width="70" stroke-opacity="0.16"'),
+    back: P(D_BACK, null, null).replace('fill="none"', 'fill="none" stroke-width="70" stroke-opacity="0.16"'),
+    sac: '<circle cx="' + SAC[0] + '" cy="' + SAC[1] + '" r="96"/>',
+    factory: '<ellipse cx="' + (FACT[0] + 20) + '" cy="' + (FACT[1] - 10) + '" rx="190" ry="98"/>',
+    blood: '<rect x="12" y="52" width="976" height="104" rx="30"/>'
+  };
+
+  var state = { kase: "none", focus: -1, playing: !reduce.matches, t: 0, ldlShown: 14 };
+
+  /* =================== The still parts of the picture =================== */
+  function drawBackground() {
+    var s = "", R = rng(5), i, x;
+    s += '<g clip-path="url(#plate)">';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4ede6"/>';
+    // The blood channel in the liver, with faint flow streaks.
+    s += P("M-10,-10 L1010,-10 L1010," + f(surf(1010) + 4) + " L-10," + f(surf(-10) + 4) + " Z", "url(#g-chan)");
+    for (i = 0; i < 6; i++) { var pts = []; for (x = -20; x <= 1020; x += 40) pts.push([x, 58 + i * 20 + 2 * Math.sin(x / 90 + i)]); s += P(open(pts), null, "#ffffff", 1.2, 'opacity="0.35"'); }
+    // The liver cell, with its granular cytoplasm.
+    var cell = "M-10," + f(surf(-10)) + " ";
+    for (x = 0; x <= 1010; x += 10) cell += "L" + x + "," + f(surf(x)) + " ";
+    cell += "L1010," + (H + 10) + " L-10," + (H + 10) + " Z";
+    s += P(cell, "url(#g-cell)", null, 0, 'filter="url(#in)"');
+    for (i = 0; i < 520; i++) { var gx = R() * W, gy = 205 + R() * 610; s += C(gx, gy, 1 + R() * 2.2, "#c98478", 'opacity="' + f(0.2 + R() * 0.35) + '"'); }
+    // Energy bodies (mitochondria), with their folds.
+    [[70, 300, 70], [930, 330, 100], [712, 798, -10], [110, 640, 30], [292, 412, -20], [990, 520, 80]].forEach(function (m) {
+      s += '<g transform="translate(' + m[0] + "," + m[1] + ") rotate(" + m[2] + ')">' + E(0, 0, 34, 14, "#e39a7c", 'stroke="#b8654f" stroke-width="1.4"') +
+        P("M-24,-5 Q-18,6 -12,-5 Q-6,6 0,-5 Q6,6 12,-5 Q18,6 24,-5", null, "#b8654f", 1.2) + "</g>"; });
+    // Part of the nucleus at the bottom.
+    s += P(blob([[250, 860], [262, 770], [330, 716], [430, 704], [520, 730], [570, 800], [580, 860]]), "url(#g-nuc)", "#6c4a78", 2);
+    for (i = 0; i < 46; i++) { var nx = 280 + R() * 280, ny = 735 + R() * 100; s += C(nx, ny, 2 + R() * 3, "#6f4a7c", 'opacity="0.45"'); }
+    s += C(410, 785, 22, "#5e3a6c", 'opacity="0.85"');
+    // Folded inner membranes studded with small dots, where the cell makes proteins such as PCSK9.
+    for (i = 0; i < 4; i++) { var p2 = []; for (x = 330; x <= 610; x += 20) p2.push([x, FACT[1] - 36 + i * 26 + 8 * Math.sin(x / 30 + i * 1.3)]);
+      s += P(open(p2), null, "#c4767a", 7, 'opacity="0.5"') + P(open(p2), null, "#f5d6cf", 2.4);
+      for (var k = 0; k < p2.length; k++) s += C(p2[k][0] + 4, p2[k][1] - 5, 2, "#9c4a58", 'opacity="0.6"'); }
+    // Where receptors let go of their LDL: a pale bubble inside the cell.
+    s += P(roundBlob(DROP[0], DROP[1], 46, 9, 0.07, 3), "url(#g-sort)", "#c07c70", 2, 'filter="url(#in)"');
+    // Where things are broken down: a darker sac with grainy contents.
+    s += P(roundBlob(SAC[0], SAC[1], 64, 11, 0.06, 9), "url(#g-sac)", "#7a3f55", 2.2, 'filter="url(#in)"');
+    var R2 = rng(13); for (i = 0; i < 40; i++) { var a = R2() * 6.28, d = 50 * Math.sqrt(R2()); s += C(SAC[0] + Math.cos(a) * d, SAC[1] + Math.sin(a) * d, 1.5 + R2() * 2.5, "#6e3550", 'opacity="0.4"'); }
+    // The cell membrane: two layers, with small finger-like projections into the blood and a pit where receptors are pulled in.
+    var mem = []; for (x = -10; x <= 1010; x += 8) mem.push([x, surf(x)]);
+    s += P(open(mem), null, "#b66f62", 7) + P(open(mem), null, "#f6d4ca", 2.2);
+    for (x = 12; x < 1000; x += 17) { if (Math.abs(x - PIT) < 34) continue; var y0 = surf(x);
+      s += P("M" + f(x - 4) + "," + f(y0 - 1) + " L" + f(x - 3.5) + "," + f(y0 - 11) + " Q" + f(x) + "," + f(y0 - 17) + " " + f(x + 3.5) + "," + f(y0 - 11) + " L" + f(x + 4) + "," + f(y0 - 1) + "Z", "#eab0a3", "#c07c70", 1); }
+    var py = surf(PIT);
+    s += P("M" + (PIT - 34) + "," + f(py) + " C" + (PIT - 22) + "," + f(py) + " " + (PIT - 30) + "," + f(py + 44) + " " + PIT + "," + f(py + 46) + " C" + (PIT + 30) + "," + f(py + 44) + " " + (PIT + 22) + "," + f(py) + " " + (PIT + 34) + "," + f(py), "#f0c8bd", "#b66f62", 5);
+    for (i = -3; i <= 3; i++) s += P("M" + f(PIT + i * 8) + "," + f(py + 40 - Math.abs(i) * 7) + " l0,7", null, "#9c5a50", 1.6, 'opacity="0.7"');
+    s += "</g>";
+    return s;
   }
 
-  /* ---------------- Controls ---------------- */
-  var slider = document.getElementById("med");
-  var thumb = slider.querySelector(".thumb"), fill = slider.querySelector(".fill"), track = slider.querySelector(".track");
+  // Tracks of the round trip, so the route reads even between receptors.
+  function arrowsOn(pp, us, color) { var s = ""; us.forEach(function (u) { var a = at(pp, u), b = at(pp, u + 0.01), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    s += '<path d="M-9,-8 L6,0 L-9,8" fill="none" stroke="' + color + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + f(a[0]) + "," + f(a[1]) + ") rotate(" + f(ang) + ')"/>'; }); return s; }
+  function drawScene() {
+    var c = CASES[state.kase], s = "";
+    s += P(D_IN, null, "#2a78d6", 22, 'opacity="0.10"') + P(D_BACK, null, "#2a78d6", 22, 'opacity="0.13"') + P(D_SIDE, null, "#8f1e1a", 18, 'opacity="0.10"');
+    s += P(D_IN, null, "#2a78d6", 2, 'opacity="0.35" stroke-dasharray="2 9"') + P(D_BACK, null, "#2a78d6", 2.2, 'opacity="0.5" stroke-dasharray="2 9"') + P(D_SIDE, null, "#8f1e1a", 2, 'opacity="0.45" stroke-dasharray="2 9"');
+    s += P(D_OUT, null, "#8f1e1a", 2, 'opacity="0.4" stroke-dasharray="2 8"');
+    s += arrowsOn(PIN, [0.5], "#2a78d6") + arrowsOn(PBACK, [0.3, 0.62, 0.9], "#2a78d6") + arrowsOn(PSIDE, [0.55], "#8f1e1a");
+    // The cell's instructions for PCSK9 (its mRNA), lying on the folded membranes: whole, or cut by inclisiran.
+    var mx0 = 380, mx1 = 600, my = FACT[1] + 34;
+    function wave(a, b) { var d = "M" + a + "," + my; for (var x = a; x < b - 1; x += 14) d += " q3.5,-9 7,0 q3.5,9 7,0"; return d; }
+    if (c.cut) {
+      var cuts = [[mx0, 440], [452, 520], [532, mx1]];
+      cuts.forEach(function (q, i) { s += '<g opacity="0.55" transform="translate(' + (i * 6 - 6) + "," + (i % 2 ? 8 : -2) + ')">' + P(wave(q[0], q[1] - 6), null, "#8a5a3c", 3.4) + "</g>"; });
+      s += '<g id="inclisiran">';
+      [[446, my - 22], [526, my - 18], [404, my - 30]].forEach(function (q) { s += P("M" + (q[0] - 13) + "," + (q[1] - 4) + " h26 M" + (q[0] - 13) + "," + (q[1] + 4) + " h26", null, "#6a4fd0", 4.4); });
+      s += "</g>";
+    } else {
+      s += P(wave(mx0, mx1), null, "#8a5a3c", 3.4, 'id="mrna"');
+    }
+    // Receptor pieces in the sac: only receptors that carried PCSK9 end up here.
+    var R = rng(31), bits = c.tagged.length ? 6 : 0;
+    for (var i = 0; i < bits; i++) { var a = R() * 6.28, d = 34 * Math.sqrt(R()), x = SAC[0] + Math.cos(a) * d, y = SAC[1] + Math.sin(a) * d;
+      s += P("M-8,0 L6,0 L11,-7", null, "#2a78d6", 3.4, 'class="recbit" opacity="0.75" transform="translate(' + f(x) + "," + f(y) + ") rotate(" + f(R() * 360) + ')"'); }
+    return s;
+  }
+
+  /* =================== Labels =================== */
+  function label(text, atPt, pos, anchor, opts) {
+    opts = opts || {};
+    var lines = text.split("\n"), tx = pos[0], ty = pos[1], fs = opts.size || 19, s = "";
+    if (atPt) {
+      var ex = tx, ey = ty - fs * 0.35;
+      if (opts.from === "top") ey = ty - fs * 0.95; else if (opts.from === "bottom") ey = ty + (lines.length - 1) * fs * 1.15 + fs * 0.3;
+      else ex = anchor === "end" ? tx + 6 : anchor === "middle" ? tx : tx - 6;
+      s += '<line x1="' + f(atPt[0]) + '" y1="' + f(atPt[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + INK + '" stroke-width="1.4"/>' + C(atPt[0], atPt[1], 3.6, INK);
+    }
+    s += '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + (anchor || "start") + '" font-size="' + fs + '"' + (opts.bold ? ' font-weight="650"' : "") + ' fill="' + (opts.color || INK) + '" stroke="#fffdf8" stroke-width="5" paint-order="stroke" stroke-linejoin="round">';
+    lines.forEach(function (ln, i) { s += '<tspan x="' + f(tx) + '" dy="' + (i ? fs * 1.15 : 0) + '">' + ln + "</tspan>"; });
+    return s + "</text>";
+  }
+  function recShape(x, y, sc, color) { sc = sc || 1; color = color || "#2a78d6";
+    var d = "M" + f(x) + "," + f(y + 14 * sc) + " V" + f(y - 8 * sc) + " M" + f(x) + "," + f(y - 8 * sc) + " L" + f(x - 12 * sc) + "," + f(y - 26 * sc) + " M" + f(x) + "," + f(y - 8 * sc) + " L" + f(x + 12 * sc) + "," + f(y - 26 * sc);
+    return P(d, null, "#174f96", 7 * sc) + P(d, null, color, 4.4 * sc); }
+  function pcShape(x, y, s) { s = s || 1; return '<rect x="' + f(x - 7 * s) + '" y="' + f(y - 7 * s) + '" width="' + f(14 * s) + '" height="' + f(14 * s) + '" rx="2" transform="rotate(45 ' + f(x) + " " + f(y) + ')" fill="url(#g-pc)" stroke="#6e1414" stroke-width="1.2"/>'; }
+  function abShape(x, y, s) { s = s || 1; var d = "M" + f(x) + "," + f(y + 16 * s) + " V" + f(y + 2 * s) + " M" + f(x) + "," + f(y + 2 * s) + " L" + f(x - 10 * s) + "," + f(y - 11 * s) + " M" + f(x) + "," + f(y + 2 * s) + " L" + f(x + 10 * s) + "," + f(y - 11 * s);
+    return P(d, null, "#0d6b49", 6.6 * s) + P(d, null, "#1baf7a", 4.2 * s); }
+  function drawLabels() {
+    var c = CASES[state.kase], s = "";
+    // A key for the moving parts, across the top of the blood.
+    s += C(26, 28, 10, "url(#g-ldl)", 'stroke="#a8740a" stroke-width="1.2"') + label("LDL: carries cholesterol", null, [44, 35], "start");
+    s += recShape(268, 32, 0.85) + label("LDL receptor: the catcher", null, [288, 35], "start");
+    s += pcShape(536, 26) + label("PCSK9", null, [552, 35], "start");
+    if (state.kase === "ab") s += abShape(650, 28, 0.85) + pcShape(650, 18, 0.8) + label("antibody medicine holding PCSK9", null, [668, 35], "start", { color: "#0d6b49", bold: true });
+    else if (state.kase === "inc") s += P("M638,24 h24 M638,32 h24", null, "#6a4fd0", 4) + label("inclisiran", null, [670, 35], "start", { color: "#4b34a8", bold: true });
+    s += label("blood in the liver, flowing →", null, [988, 66], "end", { color: "#5a4f4a", size: 17 });
+    // Places on the round trip.
+    s += label("receptors catch LDL\nat the cell's surface", [300, surf(300) + 6], [236, 262], "start", { from: "top" });
+    s += label("pulled into\nthe cell", [PIT + 16, surf(PIT) + 40], [848, 268], "start", { from: "top" });
+    s += label("the receptor lets\ngo of its LDL", [DROP[0] - 26, DROP[1] - 16], [654, 452], "end", { from: "side" });
+    s += label("back to the surface\nto catch more LDL", at(PBACK, 0.42), [470, 660], "middle", { from: "top", color: "#174f96", bold: true });
+    s += label("broken down: the LDL,\nand any receptor\ncarrying PCSK9", [SAC[0] + 20, SAC[1] + 50], [988, 754], "end", { from: "top", color: "#7a2e3f" });
+    s += label("cholesterol for\nthe cell to use", at(PCHOL, 0.75), [650, 778], "end", { from: "side", size: 17 });
+    s += label("PCSK9 made in\nthe liver cell", at(POUT, 0.18), [700, 330], "start", { from: "side" });
+    if (c.cut) s += label("inclisiran breaks\ndown the instructions", [430, FACT[1] + 10], [400, 470], "middle", { from: "top", color: "#4b34a8", bold: true });
+    else s += label("instructions for\nPCSK9 (mRNA)", [430, FACT[1] + 30], [420, 470], "middle", { from: "top" });
+    s += label("liver cell", null, [24, 806], "start", { bold: true, size: 21 });
+    // Where this is: the liver from the front, with the spot marked.
+    s += '<g id="inset" transform="translate(16,548)"><rect x="0" y="0" width="128" height="124" rx="10" fill="#fffdf8" stroke="#d8c9b8" stroke-width="1.5"/>' +
+      '<g transform="translate(5,5)"><g clip-path="url(#inset-clip)"><rect width="118" height="92" fill="#f4ede6"/>' +
+      '<g transform="translate(2,10) scale(0.39)">' + P("M24 84 C 30 46 92 26 160 34 C 212 40 262 50 282 66 C 290 74 282 82 266 86 C 232 96 200 112 166 134 C 136 152 104 172 72 172 C 42 170 20 146 16 118 C 14 102 18 92 24 84 Z", "#a5473a", "#7a3226", 2.4) +
+      P("M24 84 C 30 46 92 26 160 34 C 212 40 262 50 282 66 C 290 74 282 82 266 86 C 232 96 200 112 166 134 C 136 152 104 172 72 172 C 42 170 20 146 16 118 C 14 102 18 92 24 84 Z", "url(#g-liv)") + P("M166 36 C 160 66 156 96 150 136", null, "#7a3226", 2, 'opacity="0.6"') + "</g>" +
+      '<rect x="36" y="38" width="12" height="12" fill="none" stroke="#111" stroke-width="2"/></g></g>' +
+      '<text x="64" y="112" text-anchor="middle" font-size="14.5" fill="' + INK + '">where: the liver</text></g>';
+    return s;
+  }
+
+  /* =================== The moving parts =================== */
+  var M = null;
+  function buildMoving() {
+    var mv = document.getElementById("moving"), R = rng(19), i;
+    M = { rbc: [], ldl: [], pc: [], made: [], chol: [], trav: [] };
+    for (i = 0; i < 6; i++) { var g = mk("g", {}, mv); g.innerHTML = '<g transform="rotate(' + f(R() * 40 - 20) + ')">' + E(0, 0, 24, 24 * (0.4 + R() * 0.5), "url(#g-rbc)", 'stroke="#99302a" stroke-width="1"') + E(0, 0, 11, 6, "#e9978c", 'opacity="0.7"') + "</g>";
+      M.rbc.push({ el: g, x0: R(), lane: 0.15 + 0.7 * R(), sp: 0.03 + 0.012 * R() }); }
+    for (i = 0; i < 14; i++) M.ldl.push({ el: mk("circle", { "class": "ldl-blood", r: 10, fill: "url(#g-ldl)", stroke: "#a8740a", "stroke-width": 1.2 }, mv), x0: R(), lane: 0.05 + 0.9 * R(), sp: 0.028 + 0.016 * R() });
+    for (i = 0; i < 6; i++) { var gp = mk("g", { "class": "pc-blood" }, mv); var ab = mk("g", { "class": "ab" }, gp); ab.innerHTML = abShape(0, 12, 0.9); var dm = mk("g", {}, gp); dm.innerHTML = pcShape(0, 0);
+      M.pc.push({ el: gp, ab: ab, x0: (i + R() * 0.5) / 6, lane: 0.2 + 0.7 * R(), sp: 0.018 + 0.008 * R() }); }
+    for (i = 0; i < 3; i++) { var gm = mk("g", { "class": "pc-made" }, mv); gm.innerHTML = pcShape(0, 0, 0.9); M.made.push(gm); }
+    for (i = 0; i < 3; i++) M.chol.push(mk("circle", { r: 6, fill: "#e0a91d", stroke: "#a87812", "stroke-width": 1 }, mv));
+    for (i = 0; i < N; i++) {
+      var tg = mk("g", { "class": "trav" }, mv);
+      var ves = mk("circle", { r: 34, fill: "url(#g-ves)", stroke: "#c07c70", "stroke-width": 2 }, tg);
+      var rec = mk("g", { "class": "rec" }, tg); rec.innerHTML = recShape(0, 0);
+      var ldl = mk("circle", { r: 10, fill: "url(#g-ldl)", stroke: "#a8740a", "stroke-width": 1.2, "class": "ldl-caught" }, mv);
+      var pc = mk("g", { "class": "pc-on" }, mv); pc.innerHTML = pcShape(0, 0);
+      M.trav.push({ g: tg, ves: ves, rec: rec, ldl: ldl, pc: pc });
+    }
+  }
+  function put(el, x, y, op, sc) { el.setAttribute("transform", "translate(" + f(x) + "," + f(y) + ")" + (sc && sc !== 1 ? " scale(" + sc.toFixed(2) + ")" : "")); el.setAttribute("opacity", clamp(op, 0, 1).toFixed(2)); }
+  function putC(el, x, y, op) { el.setAttribute("cx", f(x)); el.setAttribute("cy", f(y)); el.setAttribute("opacity", clamp(op, 0, 1).toFixed(2)); }
+  var SURF_END = 0.46;
+  // Where one receptor is at phase p of its trip (0 to 1), whether it carries PCSK9, and what it carries.
+  function travAt(p, tagged) {
+    var o = { x: 0, y: 0, rec: 1, ves: 0, sc: 1, ldl: null, pc: null, onSurface: false, back: false };
+    var catchAt = tagged ? 0.33 : 0.04;
+    if (p < SURF_END) {
+      var x = X0 + (X1 - X0) * p / SURF_END; o.x = x; o.y = surf(x); o.onSurface = true;
+      if (tagged && p < 0.30) { o.rec = 0; o.onSurface = false; }
+      else if (tagged && p < 0.33) { var u = (p - 0.30) / 0.03; o.rec = u; o.y += 26 * (1 - u); o.onSurface = u > 0.5; }
+      if (p >= catchAt) { var a = ease((p - catchAt) / 0.07); o.ldl = [x - 70 * (1 - a), 70 + (o.y - 36 - 70) * a, 1]; }
+      if (tagged && p >= 0.36) { var b = ease((p - 0.36) / 0.06); o.pc = [x + 14 - 40 * (1 - b), 92 + (o.y + 2 - 92) * b, 1]; }
+      return o;
+    }
+    if (p < 0.50) { var v = (p - SURF_END) / 0.04; o.x = X1 + (PIT - X1) * Math.min(1, v * 2); o.y = surf(PIT) + 42 * ease(v); o.ves = ease((v - 0.4) / 0.6); }
+    else if (p < 0.62) { var q = at(PIN, ease((p - 0.50) / 0.12)); o.x = q[0]; o.y = q[1]; o.ves = 1; }
+    else if (p < 0.66) { o.x = DROP[0]; o.y = DROP[1]; o.ves = 1 - ease((p - 0.62) / 0.04) * 0.0; }
+    else if (!tagged) {
+      if (p < 0.97) { var r = at(PBACK, ease((p - 0.66) / 0.31)); o.x = r[0]; o.y = r[1]; o.ves = 1; o.sc = 0.92; o.back = true; }
+      else { var w = (p - 0.97) / 0.03; o.x = X0; o.y = surf(X0) + 40 * (1 - w); o.ves = 1 - w; o.back = true; }
+    } else {
+      if (p < 0.78) { var s2 = at(PSIDE, ease((p - 0.66) / 0.12)); o.x = s2[0]; o.y = s2[1]; o.ves = 1 - ease((p - 0.66) / 0.05); }
+      else if (p < 0.84) { var z = (p - 0.78) / 0.06; var s3 = at(PSIDE, 1); o.x = s3[0] + 10 * z; o.y = s3[1] + 8 * z; o.rec = 1 - z; o.sc = 1 - 0.5 * z; }
+      else { o.rec = 0; o.x = SAC[0]; o.y = SAC[1]; }
+    }
+    // The LDL rides along until the drop-off, then goes down the side road and is broken down.
+    if (p < 0.64) o.ldl = [o.x, o.y - 36 * o.sc, 1];
+    else if (p < 0.78) { var l = at(PSIDE, ease((p - 0.64) / 0.14)); o.ldl = [l[0], l[1], 1]; }
+    else if (p < 0.84) { var l2 = at(PSIDE, 1); o.ldl = [l2[0] + 14, l2[1] + 6, 1 - (p - 0.78) / 0.06]; }
+    if (tagged && p < 0.84) o.pc = [o.x + 14 * o.sc, o.y + 2 * o.sc, o.rec];
+    return o;
+  }
+  function tick(t) {
+    var c = CASES[state.kase], i;
+    var flow = function (p, xmin, xmax) { return xmin + ((p.x0 + p.sp * t) % 1) * (xmax - xmin); };
+    M.rbc.forEach(function (p) { put(p.el, flow(p, -40, 1040), 62 + p.lane * 90, 1); });
+    var n = state.ldlShown;
+    M.ldl.forEach(function (p, i2) { putC(p.el, flow(p, -20, 1020), 62 + p.lane * 92, i2 < Math.floor(n) ? 1 : i2 < n ? n - Math.floor(n) : 0); });
+    var nPc = c.freePc + c.heldPc;
+    M.pc.forEach(function (p, i2) { put(p.el, flow(p, -20, 1020), 72 + p.lane * 70, i2 < nPc ? 1 : 0); p.ab.setAttribute("opacity", i2 < c.heldPc ? 1 : 0); });
+    // New PCSK9 leaving the cell for the blood.
+    M.made.forEach(function (g, i2) { if (i2 >= c.made) { g.setAttribute("opacity", 0); return; }
+      var u = ((t / 7) + i2 / 3) % 1, q = at(POUT, u); put(g, q[0], q[1], u > 0.85 ? (1 - u) / 0.15 : u < 0.06 ? u / 0.06 : 1); });
+    // Cholesterol drops leaving the sac.
+    M.chol.forEach(function (el, i2) { var u = ((t / 6) + i2 / 3) % 1, q = at(PCHOL, u); putC(el, q[0], q[1], u < 0.1 ? u / 0.1 : 1 - Math.max(0, (u - 0.6) / 0.4)); });
+    // The receptors on their round trip.
+    var tagged = c.tagged, onSurf = 0, back = 0, toSac = 0;
+    M.trav.forEach(function (tr, i2) {
+      var p = ((i2 / N) + t / T) % 1, tg = tagged.indexOf(i2) >= 0, o = travAt(p, tg);
+      put(tr.g, o.x, o.y, o.rec, o.sc); tr.ves.setAttribute("opacity", o.ves.toFixed(2)); tr.ves.setAttribute("cy", -14);
+      if (o.ldl) putC(tr.ldl, o.ldl[0], o.ldl[1], o.ldl[2] * (o.rec > 0 || p >= 0.64 ? 1 : 0)); else tr.ldl.setAttribute("opacity", 0);
+      if (o.pc) put(tr.pc, o.pc[0], o.pc[1], o.pc[2]); else tr.pc.setAttribute("opacity", 0);
+      if (o.onSurface && o.rec > 0.5) onSurf++;
+      if (o.back) back++;
+      if (tg && p >= 0.66 && p < 0.84) toSac++;
+    });
+    var art = document.getElementById("art");
+    art.setAttribute("data-surface", onSurf); art.setAttribute("data-back", back); art.setAttribute("data-tosac", toSac);
+  }
+
+  /* =================== Rendering and controls =================== */
+  var scene = document.getElementById("scene"), labelsEl = document.getElementById("labels"), focusEl = document.getElementById("focus"), stepsEl = document.getElementById("steps");
   function render() {
-    var v = Math.round(state.e * 100);
-    slider.setAttribute("aria-valuenow", v);
-    slider.setAttribute("aria-valuetext", state.e < 0.12 ? "No PCSK9 medicine" : state.e < 0.75 ? "Medicine starting to act" : "Medicine acting");
-    thumb.style.left = "calc(22px + (100% - 44px) * " + state.e + ")";
-    fill.style.width = (state.e * 100) + "%";
-    drawStatic();
-    var st = stage();
-    if (cellText.textContent !== WORDS[st]) cellText.textContent = WORDS[st];
-    document.body.setAttribute("data-stage", st);
-    document.body.setAttribute("data-mode", state.mode);
-    if (reduce.matches) frame(0);
+    var c = CASES[state.kase], sc = SCRIPT[state.kase];
+    scene.innerHTML = drawScene();
+    labelsEl.innerHTML = GUIDE ? "" : drawLabels();
+    var fparts = state.focus >= 0 ? sc.steps[state.focus][2] : [];
+    focusEl.innerHTML = fparts.length ? '<g id="focusRing" fill="none" stroke="#2a78d6" stroke-width="3.2" stroke-dasharray="9 7">' + fparts.map(function (k) { return FOCUS[k]; }).join("") + "</g>" : "";
+    document.getElementById("scriptTitle").textContent = sc.title;
+    stepsEl.innerHTML = sc.steps.map(function (s, i) { return '<li><button type="button" data-i="' + i + '" class="' + (i === state.focus ? "now" : "") + '" aria-pressed="' + (i === state.focus) + '"><span class="num">' + (i + 1) + "</span><span>" + s[0] + "<sup>" + s[1] + "</sup></span></button></li>"; }).join("");
+    document.querySelectorAll(".cases button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.case === state.kase)); });
+    var art = document.getElementById("art");
+    art.setAttribute("data-case", state.kase); art.setAttribute("data-ldl-target", c.ldl); art.setAttribute("data-free-pcsk9", c.freePc); art.setAttribute("data-held-pcsk9", c.heldPc);
+    art.setAttribute("data-made", c.made); art.setAttribute("data-mrna-cut", String(c.cut)); art.setAttribute("data-tagged", c.tagged.length);
+    art.setAttribute("aria-label", "The edge of one liver cell beside the blood, greatly enlarged. LDL receptors catch LDL at the surface, are pulled into the cell, let go of the LDL, and go back to the surface. " +
+      (state.kase === "none" ? "PCSK9 from the cell attaches to many receptors, and those are broken down instead of coming back." : state.kase === "ab" ? "An antibody medicine holds PCSK9 in the blood, so the receptors come back." : "Inclisiran breaks down the cell's instructions for PCSK9, so less PCSK9 is made and the receptors come back.") + " Schematic, not to scale.");
+    if (reduce.matches || !state.playing) { state.ldlShown = c.ldl; tick(state.t); }
   }
-  function setE(v) { state.e = clamp(Math.round(v) / 100); render(); }
-  function valueFromX(clientX) {
-    var r = track.getBoundingClientRect();
-    return (clientX - r.left) / r.width * 100;
-  }
-  var dragging = null;
-  slider.addEventListener("pointerdown", function (e) {
-    dragging = e.pointerId;
-    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
-    setE(valueFromX(e.clientX));
-    e.preventDefault();
-  });
-  slider.addEventListener("pointermove", function (e) { if (dragging === e.pointerId) setE(valueFromX(e.clientX)); });
-  function endDrag(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener("pointerup", endDrag);
-  slider.addEventListener("pointercancel", endDrag);
-  slider.addEventListener("keydown", function (e) {
-    var k = e.key, v = Math.round(state.e * 100);
-    if (k === "ArrowRight" || k === "ArrowUp") v += 5;
-    else if (k === "ArrowLeft" || k === "ArrowDown") v -= 5;
-    else if (k === "Home") v = 0;
-    else if (k === "End") v = 100;
-    else return;
-    e.preventDefault(); setE(v);
-  });
-  var seg = document.getElementById("mode-seg");
-  seg.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    state.mode = b.dataset.mode;
-    seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-    render();
-  });
-
-  /* ---------------- Animation ---------------- */
-  var last = null, clock = 0, running = false;
-  function frame(time) {
-    drawCell(time);
-    // With reduced motion the two endings stand still at their most telling moment.
-    if (reduce.matches) drawTrip(3.1, 0.8); else drawTrip(time);
-  }
+  stepsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i; state.focus = state.focus === i ? -1 : i; render(); });
+  document.querySelectorAll(".cases button").forEach(function (b) { b.addEventListener("click", function () { state.kase = b.dataset.case; state.focus = -1; render(); }); });
+  var playBtn = document.getElementById("play");
+  function setPlayLabel() { playBtn.setAttribute("aria-pressed", String(!state.playing));
+    playBtn.innerHTML = state.playing ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z"/></svg><span>Play</span>'; }
+  playBtn.addEventListener("click", function () { state.playing = !state.playing; setPlayLabel(); if (state.playing) start(); });
+  var last = null, running = false;
   function loop(now) {
-    if (reduce.matches) { running = false; frame(0); return; }
-    var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
-    last = now; clock += dt;
-    frame(clock);
-    requestAnimationFrame(loop);
+    if (!state.playing || reduce.matches) { running = false; last = null; return; }
+    var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000); last = now; state.t += dt;
+    var target = CASES[state.kase].ldl;
+    state.ldlShown += Math.sign(target - state.ldlShown) * Math.min(Math.abs(target - state.ldlShown), dt * 4);
+    tick(state.t); requestAnimationFrame(loop);
   }
+  // Under reduced motion the picture stands still at a moment where every part of the trip is in use.
+  var STILL = 0.31 * T;
   function start() {
-    if (reduce.matches) { frame(0); return; }
-    if (!running) { running = true; last = null; requestAnimationFrame(loop); }
+    if (reduce.matches || GUIDE) { state.playing = false; playBtn.hidden = true; state.t = STILL; state.ldlShown = CASES[state.kase].ldl; tick(state.t); return; }
+    playBtn.hidden = false; if (state.playing && !running) { running = true; last = null; requestAnimationFrame(loop); }
   }
-  if (reduce.addEventListener) reduce.addEventListener("change", start);
+  if (reduce.addEventListener) reduce.addEventListener("change", function () { if (!reduce.matches) state.playing = true; setPlayLabel(); start(); render(); });
 
-  render();
-  start();
+  var src = document.getElementById("sources");
+  document.getElementById("srcBtn").addEventListener("click", function () { src.hidden = false; document.getElementById("srcClose").focus(); });
+  document.getElementById("srcClose").addEventListener("click", function () { src.hidden = true; document.getElementById("srcBtn").focus(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !src.hidden) src.hidden = true; });
+
+  document.getElementById("bg").innerHTML = drawBackground();
+  buildMoving();
+  if (GUIDE) document.body.classList.add("guide");
+  if (GUIDE) { document.getElementById("moving").setAttribute("display", "none"); scene.setAttribute("display", "none"); }
+  window.__pk = { state: state, CASES: CASES, tick: tick, travAt: travAt, N: N, T: T };
+  if (reduce.matches) state.t = STILL;
+  render(); setPlayLabel(); start();
 })();
 </script>
 </body>
