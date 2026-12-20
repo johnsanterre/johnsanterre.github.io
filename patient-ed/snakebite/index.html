@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snakebite</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/snakebite/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page for rural and low-resource settings (patient-ed/RURAL-BRIEF.md, DESIGN.md, README.md).
+     John's clean style tokens from references/clean-style/clean.css. Every visible string is in the STR object in the script,
+     so the page can be translated without touching the drawing. Every sentence is listed with its source in SOURCES.md;
+     the design reasoning is in DESIGN-NOTES.md. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --bad-text: #b42323; --venom: #6a2c91; --anti: #0f7f81;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --bad-text: #e66767; --venom: #b78ad6; --anti: #3fbfc1;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 344px; grid-template-rows: auto minmax(0, 1fr); gap: 6px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.notice strong { color: var(--ink); font-weight: 600; }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+.langsel { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; padding: 0 8px; cursor: pointer; }
+#src-lang:empty { display: none; }
+html[lang="hi"] .notice, html[lang="hi"] .cap { line-height: 1.5; }
+html[lang="hi"] .script li { line-height: 1.5; }
+html:not([lang="en"]) .seg button { font-size: 15px; padding: 0 8px; gap: 7px; }
+.langsel:focus-visible, .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+.capline { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.capline .cap { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.cap sup, .script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+ol.key { display: none; }
+
+.side { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.seg button { font: inherit; font-size: 16px; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; justify-content: flex-start; text-align: left; }
+.seg button .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid currentColor; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; border-color: var(--ink); }
+.row2 { display: flex; gap: 8px; }
+.btn { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.switch { flex: 1 1 auto; }
+.switch .track { position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--baseline); flex: none; transition: background 0.15s; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 0.15s; }
+.switch[aria-checked="true"] .track { background: var(--anti); }
+.switch[aria-checked="true"] .track::after { left: 19px; }
+.play .ico { width: 14px; height: 14px; display: inline-block; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--ink); padding-top: 6px; }
+.script.venom { border-top-color: var(--venom); }
+.script.anti { border-top-color: var(--anti); }
+.script h2 { font-size: 18px; font-weight: 650; margin: 0 0 6px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 26px; }
+.script li { font-size: 16px; line-height: 1.38; margin: 0 0 7px; padding-left: 2px; }
+.script li::marker { font-weight: 650; }
+details.src > summary { cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 10px; list-style: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src .srcbox {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1100px, calc(100vw - 32px));
+  max-height: 64vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+}
+.srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
+.srcbox li { margin: 0 0 6px; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox .note { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
+
+/* iPad portrait: the picture on top, the controls and the steps side by side below it */
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: 12px 18px 12px; gap: 8px; }
+  .side { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .script li { font-size: 17.5px; }
+  .script h2 { font-size: 20px; }
+  h1 { font-size: 25px; }
+  .notice { font-size: 13.5px; }
+}
+/* Phone: the page scrolls down; nothing may need sideways scrolling */
+@media (max-width: 600px) {
+  html, body { height: auto; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  .app { height: auto; display: block; padding: 8px 10px 20px; }
+  header { gap: 0 8px; }
+  h1 { font-size: 20px; }
+  .notice { font-size: 12.5px; }
+  .allpages { font-size: 14px; padding: 0 10px; }
+  .hdr-right { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+  .langsel { font-size: 14px; }
+  figure.pic { margin-top: 8px; }
+  figure.pic svg { height: auto; aspect-ratio: 1100 / 960; flex: none; }
+  .capline { flex-wrap: wrap; }
+  ol.key { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 6px 0 0; padding-left: 26px; font-size: 14px; line-height: 1.3; }
+  ol.key li::marker { font-weight: 650; }
+  .side { margin-top: 12px; }
+  .script li { font-size: 16px; }
+  details.src .srcbox { bottom: 12px; max-height: 70vh; width: calc(100vw - 20px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="notice" id="notice"></p>
+    </div>
+    <div class="hdr-right">
+      <select id="lang" class="langsel"></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
+  </header>
+
+  <figure class="pic">
+    <svg id="plate" viewBox="0 0 1100 960" preserveAspectRatio="xMidYMid meet" role="img">
+      <defs id="defs"></defs>
+      <g id="static"></g>
+      <g id="dyn"></g>
+      <g id="labels"></g>
+    </svg>
+    <ol class="key" id="key"></ol>
+    <div class="capline">
+      <p class="cap" id="cap"></p>
+      <details class="src" id="sources">
+        <summary id="src-sum"></summary>
+        <div class="srcbox">
+          <h2 id="src-h"></h2>
+          <p class="note" id="src-lang"></p>
+          <p class="note" id="src-note"></p>
+          <ol id="srclist"></ol>
+          <p class="note" id="src-note2"></p>
+        </div>
+      </details>
+    </div>
+  </figure>
+
+  <section class="side" id="side">
+    <div class="ctl">
+      <div class="seg" id="kind" role="group"></div>
+      <div class="row2">
+        <button type="button" class="btn switch" id="anti" role="switch" aria-checked="false" disabled><span class="track"></span><span id="anti-t"></span></button>
+        <button type="button" class="btn play" id="play" aria-pressed="true"><svg class="ico" viewBox="0 0 14 14" aria-hidden="true"></svg><span id="play-t"></span></button>
+      </div>
+    </div>
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="case-h"></h2>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ================= every visible string (English). Each sentence is listed with its source in SOURCES.md =================
+  var EN = {
+    title: 'Snakebite: what the venom does',
+    notice: '<strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
+    allPages: 'All pages', langLabel: 'Language', sourcesLang: '',
+    aria: 'A person standing on farm ground with a bite on the lower leg, and a large cut-open close-up of the bite: skin, fat, a small blood vessel, a nerve and muscle, with a magnified circle where the nerve meets the muscle',
+    caption: 'Schematic drawing, not to scale. One snake’s venom can do more than one of these things, and different snakes cause different harm.<sup>2,3,4</sup>',
+    sourcesBtn: 'Sources',
+    sourcesH: 'Sources',
+    sourcesNote: 'The small numbers in the steps point to these sources. All were opened and read on 20 December 2026.',
+    sourcesNote2: 'The picture is a schematic. The shapes of the cells, the venom, the antibodies and the messenger are drawings that follow the sources’ words, not measurements. The page shows no numbers. Left out for want of a matching approved source that could be read: which signs come first in nerve venom, and how often a bite carries no venom.',
+    kinds: { healthy: 'Healthy', blood: 'Blood venom', nerve: 'Nerve venom', tissue: 'Tissue venom' },
+    kindGroup: 'What the picture shows',
+    antiBtn: 'Antivenom',
+    play: 'Play', pause: 'Pause',
+    cases: {
+      healthy: { h: 'Healthy: blood clots and nerves work', steps: [
+        'When we get hurt, the body makes a blood clot to stop the bleeding.<sup>8</sup>',
+        'Tiny cells called platelets and proteins called clotting factors build the clot.<sup>8</sup>',
+        'A nerve tells a muscle to move. The nerve end lets out a messenger that lands on the muscle.<sup>9</sup>',
+        'The muscles we breathe with also need these messages from nerves.<sup>9</sup>'
+      ] },
+      blood: { h: 'Blood venom: the blood cannot clot', steps: [
+        'Venom goes in through the fang marks, and some of it gets into the blood.<sup>4,5</sup>',
+        'The venom uses up the clotting factors, so the blood cannot clot.<sup>4</sup>',
+        'Some venoms also damage the walls of small blood vessels, so blood leaks out.<sup>4</sup>',
+        'Bleeding can happen inside the body, even in the brain. The kidneys can be harmed too.<sup>1,3,4</sup>'
+      ] },
+      nerve: { h: 'Nerve venom: the muscles cannot move', steps: [
+        'Venom goes in through the fang marks and spreads to where nerves meet muscles.<sup>3,4</sup>',
+        'There it stops the nerve’s message from reaching the muscle, so the muscle cannot move.<sup>3,4,9</sup>',
+        'Muscles grow weak. Seeing can be hard, and the face or arms and legs may feel numb or tingle.<sup>2,5</sup>',
+        'If the breathing muscles stop, air cannot get into the lungs.<sup>1,5</sup>'
+      ] },
+      tissue: { h: 'Tissue venom: the flesh near the bite is destroyed', steps: [
+        'Tissue venom harms the cells around the bite.<sup>3,4</sup>',
+        'The place swells, bruises and may blister. It hurts a lot.<sup>5</sup>',
+        'Skin and muscle cells can die.<sup>4</sup>',
+        'Dead tissue can leave lasting harm, even the loss of an arm or a leg.<sup>1</sup>'
+      ] }
+    },
+    anti: {
+      h: 'With antivenom: the venom in the blood is caught',
+      first: [
+        'Antivenom is made from the blood of horses or sheep that were given small amounts of venom. Their bodies made antibodies against it.<sup>4,6,7</sup>',
+        'In the blood, the antibodies hold on to the venom and stop it working.<sup>4,7</sup>'
+      ],
+      blood: [
+        'When the venom is held, the blood can clot again.<sup>4,7</sup>',
+        'Some venom can stay in the body for days, so the bleeding can come back.<sup>4,7</sup>',
+        'Each antivenom works against the snakes whose venom was used to make it.<sup>4,6</sup>'
+      ],
+      nerve: [
+        'Some effects of the venom may not be undone well, so the illness can last longer.<sup>3</sup>',
+        'Each antivenom works against the snakes whose venom was used to make it.<sup>4,6</sup>'
+      ],
+      tissue: [
+        'Tissue dies soon after the bite. Antivenom cannot bring dead tissue back.<sup>4</sup>',
+        'Given early, antivenom can spare a person some of the suffering.<sup>3</sup>'
+      ]
+    },
+    labels: {
+      skin: 'skin', fat: 'fat', vessel: 'blood vessel', cells: 'red blood cells', nerve: 'nerve', muscle: 'muscle',
+      lens: 'nerve meets muscle', nerveEnd: 'nerve end', messenger: 'messenger', landing: 'messenger lands here',
+      blocked: 'venom blocks the landing spots', cut: 'small cut', legCut: 'small cut', clot: 'clot closes the hole', fangs: 'fang marks', venom: 'venom',
+      leak: 'no clot: blood leaks out', blister: 'blister', swelling: 'swelling', dead: 'dead cells', antibody: 'antibodies hold the venom',
+      clotAgain: 'clot forms again', bite: 'bite', brain: 'bleeding in the brain', kidneys: 'kidneys harmed', breathing: 'breathing muscles', swollen: 'swollen'
+    },
+    sources: [
+      ['World Health Organization. <i>Snakebite envenoming</i>, fact sheet, 17 September 2026. Paralysis that may prevent breathing, bleeding, kidney failure, tissue destruction and amputation.', 'https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming'],
+      ['World Health Organization. <i>Snakebite envenoming</i>, health topic page (Overview, Symptoms and Treatment tabs). Undated.', 'https://www.who.int/health-topics/snakebite'],
+      ['World Health Organization, Control of Neglected Tropical Diseases. <i>Snakebite envenoming: Treatment</i>. Undated.', 'https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/treatment'],
+      ['WHO Expert Committee on Biological Standardization. <i>Guidelines for the production, control and regulation of snake antivenom immunoglobulins</i>, 2nd edition. WHO Technical Report Series No. 1004, Annex 5, 2017. Sections 1, 5, 8.2.1, 15.3, 19.3.1 to 19.3.5 and 20.2.3.', 'https://cdn.who.int/media/docs/default-source/biologicals/blood-products/document-migration/antivenomglrevwho_trs_1004_web_annex_5.pdf'],
+      ['Centers for Disease Control and Prevention, NIOSH. <i>Venomous Snakes</i> (outdoor workers). Last reviewed 23 September 2026. Section on symptoms.', 'https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html'],
+      ['Fogarty International Center, National Institutes of Health. Scutti S. <i>A brief history of antivenom</i>. Global Health Matters 21(5), September/October 2022.', 'https://fic.nih.gov/News/GlobalHealthMatters/september-october-2022/Pages/antivenom-brief-history.aspx'],
+      ['US Food and Drug Administration prescribing information for ANAVIP (crotalidae immune F(ab′)2, equine), on DailyMed (National Library of Medicine). Sections 2, 11, 12.1 and 14. Updated 23 January 2026.', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a16596a5-e87e-40c2-8e34-cea5839849c3'],
+      ['MedlinePlus, National Library of Medicine (NIH). <i>Bleeding Disorders</i>. Last updated 4 November 2025.', 'https://medlineplus.gov/bleedingdisorders.html'],
+      ['MedlinePlus, National Library of Medicine (NIH). <i>Myasthenia Gravis</i>. Last updated 10 June 2024. How the nerve end’s messenger lands on the muscle, and the breathing muscles.', 'https://medlineplus.gov/myastheniagravis.html']
+    ]
+  };
+  // ================= the same strings in French, Spanish, Swahili and Hindi (written by a model; no native speaker has checked them) =================
+  // The sources stay in English; each sentence keeps the English sentence's source numbers.
+  var FR = {
+    title: 'Morsure de serpent : ce que fait le venin',
+    notice: '<strong>À des fins éducatives uniquement.</strong> Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+    allPages: 'Toutes les pages', langLabel: 'Langue',
+    aria: 'Une personne debout sur la terre d’un champ, avec une morsure au bas de la jambe, et une grande vue en coupe de la morsure : la peau, la graisse, un petit vaisseau sanguin, un nerf et un muscle, avec un cercle agrandi là où le nerf rejoint le muscle',
+    caption: 'Dessin schématique, pas à l’échelle. Le venin d’un seul serpent peut faire plusieurs de ces choses, et des serpents différents font des dégâts différents.<sup>2,3,4</sup>',
+    sourcesBtn: 'Sources', sourcesH: 'Sources',
+    sourcesLang: 'Les sources sont en anglais ; les phrases dans cette langue sont des traductions de la page anglaise.',
+    kinds: { healthy: 'En bonne santé', blood: 'Venin du sang', nerve: 'Venin des nerfs', tissue: 'Venin des tissus' },
+    kindGroup: 'Ce que montre l’image',
+    antiBtn: 'Sérum antivenimeux',
+    play: 'Lecture', pause: 'Pause',
+    cases: {
+      healthy: { h: 'En bonne santé : le sang coagule et les nerfs fonctionnent', steps: [
+        'Quand on se blesse, le corps fait un caillot de sang pour arrêter le saignement.<sup>8</sup>',
+        'De toutes petites cellules appelées plaquettes et des protéines appelées facteurs de coagulation forment le caillot.<sup>8</sup>',
+        'Un nerf dit à un muscle de bouger. Le bout du nerf libère un messager qui se pose sur le muscle.<sup>9</sup>',
+        'Les muscles qui nous font respirer ont aussi besoin de ces messages des nerfs.<sup>9</sup>'
+      ] },
+      blood: { h: 'Venin du sang : le sang ne peut plus coaguler', steps: [
+        'Le venin entre par les marques des crochets, et une partie passe dans le sang.<sup>4,5</sup>',
+        'Le venin épuise les facteurs de coagulation, donc le sang ne peut plus coaguler.<sup>4</sup>',
+        'Certains venins abîment aussi la paroi des petits vaisseaux sanguins, donc le sang s’en échappe.<sup>4</sup>',
+        'Un saignement peut se produire à l’intérieur du corps, même dans le cerveau. Les reins peuvent aussi être atteints.<sup>1,3,4</sup>'
+      ] },
+      nerve: { h: 'Venin des nerfs : les muscles ne peuvent plus bouger', steps: [
+        'Le venin entre par les marques des crochets et se répand jusqu’aux endroits où les nerfs rejoignent les muscles.<sup>3,4</sup>',
+        'Là, il empêche le message du nerf d’atteindre le muscle, donc le muscle ne peut plus bouger.<sup>3,4,9</sup>',
+        'Les muscles s’affaiblissent. Voir peut devenir difficile, et le visage, les bras ou les jambes peuvent être engourdis ou picoter.<sup>2,5</sup>',
+        'Si les muscles de la respiration s’arrêtent, l’air ne peut plus entrer dans les poumons.<sup>1,5</sup>'
+      ] },
+      tissue: { h: 'Venin des tissus : la chair près de la morsure est détruite', steps: [
+        'Le venin des tissus abîme les cellules autour de la morsure.<sup>3,4</sup>',
+        'L’endroit gonfle, devient bleu et peut faire des cloques. Il fait très mal.<sup>5</sup>',
+        'Les cellules de la peau et des muscles peuvent mourir.<sup>4</sup>',
+        'Les tissus morts peuvent laisser des dégâts durables, et même la perte d’un bras ou d’une jambe.<sup>1</sup>'
+      ] }
+    },
+    anti: {
+      h: 'Avec le sérum antivenimeux : le venin dans le sang est capturé',
+      first: [
+        'Le sérum antivenimeux est fait avec le sang de chevaux ou de moutons qui ont reçu de petites quantités de venin. Leur corps a fabriqué des anticorps contre ce venin.<sup>4,6,7</sup>',
+        'Dans le sang, les anticorps s’accrochent au venin et l’empêchent d’agir.<sup>4,7</sup>'
+      ],
+      blood: [
+        'Quand le venin est retenu, le sang peut de nouveau coaguler.<sup>4,7</sup>',
+        'Une partie du venin peut rester dans le corps pendant des jours, donc le saignement peut revenir.<sup>4,7</sup>',
+        'Chaque sérum antivenimeux agit contre les serpents dont le venin a servi à le fabriquer.<sup>4,6</sup>'
+      ],
+      nerve: [
+        'Certains effets du venin peuvent ne pas bien disparaître, donc la maladie peut durer plus longtemps.<sup>3</sup>',
+        'Chaque sérum antivenimeux agit contre les serpents dont le venin a servi à le fabriquer.<sup>4,6</sup>'
+      ],
+      tissue: [
+        'Les tissus meurent peu après la morsure. Le sérum antivenimeux ne peut pas faire revivre les tissus morts.<sup>4</sup>',
+        'Donné tôt, le sérum antivenimeux peut épargner à la personne une partie de la souffrance.<sup>3</sup>'
+      ]
+    },
+    labels: {
+      skin: 'peau', fat: 'graisse', vessel: 'vaisseau sanguin', cells: 'globules rouges', nerve: 'nerf', muscle: 'muscle',
+      lens: 'jonction nerf-muscle', nerveEnd: 'bout du nerf', messenger: 'messager', landing: 'le messager se pose ici',
+      blocked: 'venin sur les points d’arrivée', cut: 'petite coupure', clot: 'le caillot ferme le trou', fangs: 'marques des crochets', venom: 'venin',
+      leak: 'pas de caillot : le sang sort', blister: 'cloque', swelling: 'gonflement', dead: 'cellules mortes', antibody: 'anticorps sur le venin',
+      clotAgain: 'le caillot se reforme', bite: 'morsure', legCut: 'petite coupure', brain: 'saignement au cerveau', kidneys: 'reins atteints', breathing: 'muscles de la respiration', swollen: 'enflée'
+    }
+  };
+  var ES = {
+    title: 'Mordedura de serpiente: qué hace el veneno',
+    notice: '<strong>Solo con fines educativos.</strong> Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+    allPages: 'Todas las páginas', langLabel: 'Idioma',
+    aria: 'Una persona de pie sobre la tierra de un campo, con una mordedura en la parte baja de la pierna, y un gran corte de la mordedura: la piel, la grasa, un vaso sanguíneo pequeño, un nervio y un músculo, con un círculo ampliado donde el nervio se une al músculo',
+    caption: 'Dibujo esquemático, no a escala. El veneno de una sola serpiente puede hacer más de una de estas cosas, y serpientes distintas causan daños distintos.<sup>2,3,4</sup>',
+    sourcesBtn: 'Fuentes', sourcesH: 'Fuentes',
+    sourcesLang: 'Las fuentes están en inglés; las frases en este idioma son traducciones de la página en inglés.',
+    kinds: { healthy: 'Sano', blood: 'Veneno de sangre', nerve: 'Veneno de nervios', tissue: 'Veneno de tejidos' },
+    kindGroup: 'Lo que muestra la imagen',
+    antiBtn: 'Antiveneno',
+    play: 'Iniciar', pause: 'Pausa',
+    cases: {
+      healthy: { h: 'Sano: la sangre coagula y los nervios funcionan', steps: [
+        'Cuando nos lastimamos, el cuerpo forma un coágulo de sangre para detener el sangrado.<sup>8</sup>',
+        'Unas células muy pequeñas llamadas plaquetas y unas proteínas llamadas factores de coagulación forman el coágulo.<sup>8</sup>',
+        'Un nervio le dice a un músculo que se mueva. La punta del nervio suelta un mensajero que se posa en el músculo.<sup>9</sup>',
+        'Los músculos con los que respiramos también necesitan estos mensajes de los nervios.<sup>9</sup>'
+      ] },
+      blood: { h: 'Veneno de sangre: la sangre no puede coagular', steps: [
+        'El veneno entra por las marcas de los colmillos, y una parte pasa a la sangre.<sup>4,5</sup>',
+        'El veneno gasta los factores de coagulación, así que la sangre no puede coagular.<sup>4</sup>',
+        'Algunos venenos también dañan las paredes de los vasos sanguíneos pequeños, así que la sangre se sale.<sup>4</sup>',
+        'Puede haber sangrado dentro del cuerpo, incluso en el cerebro. Los riñones también pueden dañarse.<sup>1,3,4</sup>'
+      ] },
+      nerve: { h: 'Veneno de nervios: los músculos no pueden moverse', steps: [
+        'El veneno entra por las marcas de los colmillos y se extiende hasta donde los nervios se unen a los músculos.<sup>3,4</sup>',
+        'Allí impide que el mensaje del nervio llegue al músculo, así que el músculo no puede moverse.<sup>3,4,9</sup>',
+        'Los músculos se debilitan. Puede costar ver, y la cara, los brazos o las piernas pueden sentirse dormidos u hormiguear.<sup>2,5</sup>',
+        'Si los músculos de la respiración se detienen, el aire no puede entrar a los pulmones.<sup>1,5</sup>'
+      ] },
+      tissue: { h: 'Veneno de tejidos: la carne cerca de la mordedura se destruye', steps: [
+        'El veneno de tejidos daña las células alrededor de la mordedura.<sup>3,4</sup>',
+        'La zona se hincha, se pone morada y puede hacer ampollas. Duele mucho.<sup>5</sup>',
+        'Las células de la piel y del músculo pueden morir.<sup>4</sup>',
+        'El tejido muerto puede dejar daños duraderos, incluso la pérdida de un brazo o una pierna.<sup>1</sup>'
+      ] }
+    },
+    anti: {
+      h: 'Con antiveneno: el veneno en la sangre queda atrapado',
+      first: [
+        'El antiveneno se hace con la sangre de caballos u ovejas a los que se les dieron pequeñas cantidades de veneno. Su cuerpo produjo anticuerpos contra ese veneno.<sup>4,6,7</sup>',
+        'En la sangre, los anticuerpos se agarran al veneno y no lo dejan actuar.<sup>4,7</sup>'
+      ],
+      blood: [
+        'Cuando el veneno está atrapado, la sangre puede volver a coagular.<sup>4,7</sup>',
+        'Algo de veneno puede quedarse en el cuerpo por días, así que el sangrado puede volver.<sup>4,7</sup>',
+        'Cada antiveneno sirve contra las serpientes cuyo veneno se usó para hacerlo.<sup>4,6</sup>'
+      ],
+      nerve: [
+        'Algunos efectos del veneno pueden no deshacerse bien, así que la enfermedad puede durar más.<sup>3</sup>',
+        'Cada antiveneno sirve contra las serpientes cuyo veneno se usó para hacerlo.<sup>4,6</sup>'
+      ],
+      tissue: [
+        'El tejido muere poco después de la mordedura. El antiveneno no puede devolverle la vida al tejido muerto.<sup>4</sup>',
+        'Si se da temprano, el antiveneno puede ahorrarle a la persona parte del sufrimiento.<sup>3</sup>'
+      ]
+    },
+    labels: {
+      skin: 'piel', fat: 'grasa', vessel: 'vaso sanguíneo', cells: 'glóbulos rojos', nerve: 'nervio', muscle: 'músculo',
+      lens: 'unión nervio-músculo', nerveEnd: 'punta del nervio', messenger: 'mensajero', landing: 'aquí se posa el mensajero',
+      blocked: 'veneno en los puntos de llegada', cut: 'corte pequeño', clot: 'el coágulo cierra el hueco', fangs: 'marcas de colmillos', venom: 'veneno',
+      leak: 'sin coágulo: la sangre sale', blister: 'ampolla', swelling: 'hinchazón', dead: 'células muertas', antibody: 'anticuerpos atrapan veneno',
+      clotAgain: 'el coágulo se forma otra vez', bite: 'mordedura', legCut: 'corte pequeño', brain: 'sangrado en el cerebro', kidneys: 'riñones dañados', breathing: 'músculos de respirar', swollen: 'hinchada'
+    }
+  };
+  var SW = {
+    title: 'Kuumwa na nyoka: kile sumu inachofanya',
+    notice: '<strong>Kwa madhumuni ya elimu tu.</strong> Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+    allPages: 'Kurasa zote', langLabel: 'Lugha',
+    aria: 'Mtu amesimama kwenye udongo wa shamba, ameumwa sehemu ya chini ya mguu, na picha kubwa iliyokatwa ya sehemu ya kuumwa: ngozi, mafuta, mshipa mdogo wa damu, neva na msuli, na duara lililokuzwa mahali neva inapokutana na msuli',
+    caption: 'Mchoro wa kuonyesha tu, si kwa vipimo halisi. Sumu ya nyoka mmoja inaweza kufanya zaidi ya jambo moja kati ya haya, na nyoka tofauti husababisha madhara tofauti.<sup>2,3,4</sup>',
+    sourcesBtn: 'Vyanzo', sourcesH: 'Vyanzo',
+    sourcesLang: 'Vyanzo viko kwa Kiingereza; sentensi za lugha hii ni tafsiri za ukurasa wa Kiingereza.',
+    kinds: { healthy: 'Afya njema', blood: 'Sumu ya damu', nerve: 'Sumu ya neva', tissue: 'Sumu ya tishu' },
+    kindGroup: 'Kile picha inachoonyesha',
+    antiBtn: 'Antivenomu',
+    play: 'Anzisha', pause: 'Simamisha',
+    cases: {
+      healthy: { h: 'Afya njema: damu huganda na neva hufanya kazi', steps: [
+        'Tunapoumia, mwili hutengeneza bonge la damu ili kuzuia damu isitoke.<sup>8</sup>',
+        'Chembe ndogo sana zinazoitwa chembe sahani na protini zinazoitwa vigandisha damu hujenga bonge hilo.<sup>8</sup>',
+        'Neva huuambia msuli usogee. Ncha ya neva hutoa mjumbe anayetua kwenye msuli.<sup>9</sup>',
+        'Misuli tunayotumia kupumua nayo inahitaji ujumbe huu kutoka kwenye neva.<sup>9</sup>'
+      ] },
+      blood: { h: 'Sumu ya damu: damu haiwezi kuganda', steps: [
+        'Sumu huingia kupitia alama za meno ya nyoka, na sehemu yake huingia kwenye damu.<sup>4,5</sup>',
+        'Sumu humaliza vigandisha damu, kwa hiyo damu haiwezi kuganda.<sup>4</sup>',
+        'Baadhi ya sumu pia huharibu kuta za mishipa midogo ya damu, kwa hiyo damu huvuja nje.<sup>4</sup>',
+        'Damu inaweza kuvuja ndani ya mwili, hata kwenye ubongo. Figo nazo zinaweza kudhurika.<sup>1,3,4</sup>'
+      ] },
+      nerve: { h: 'Sumu ya neva: misuli haiwezi kusogea', steps: [
+        'Sumu huingia kupitia alama za meno ya nyoka na kusambaa hadi mahali neva zinapokutana na misuli.<sup>3,4</sup>',
+        'Hapo inazuia ujumbe wa neva usifike kwenye msuli, kwa hiyo msuli hauwezi kusogea.<sup>3,4,9</sup>',
+        'Misuli hudhoofika. Kuona kunaweza kuwa kugumu, na uso au mikono na miguu vinaweza kufa ganzi au kuchomachoma.<sup>2,5</sup>',
+        'Misuli ya kupumua ikisimama, hewa haiwezi kuingia kwenye mapafu.<sup>1,5</sup>'
+      ] },
+      tissue: { h: 'Sumu ya tishu: nyama karibu na sehemu ya kuumwa huharibika', steps: [
+        'Sumu ya tishu hudhuru seli zilizo karibu na sehemu ya kuumwa.<sup>3,4</sup>',
+        'Sehemu hiyo huvimba, huvilia damu na inaweza kutoa malengelenge. Inauma sana.<sup>5</sup>',
+        'Seli za ngozi na za misuli zinaweza kufa.<sup>4</sup>',
+        'Tishu iliyokufa inaweza kuacha madhara ya kudumu, hata kupoteza mkono au mguu.<sup>1</sup>'
+      ] }
+    },
+    anti: {
+      h: 'Na antivenomu: sumu iliyo kwenye damu inakamatwa',
+      first: [
+        'Antivenomu (dawa ya sumu ya nyoka) hutengenezwa kutoka kwa damu ya farasi au kondoo waliopewa kiasi kidogo cha sumu. Miili yao ilitengeneza kingamwili dhidi ya sumu hiyo.<sup>4,6,7</sup>',
+        'Ndani ya damu, kingamwili hushika sumu na kuizuia isifanye kazi.<sup>4,7</sup>'
+      ],
+      blood: [
+        'Sumu ikishikwa, damu inaweza kuganda tena.<sup>4,7</sup>',
+        'Baadhi ya sumu inaweza kubaki mwilini kwa siku kadhaa, kwa hiyo kuvuja damu kunaweza kurudi.<sup>4,7</sup>',
+        'Kila antivenomu hufanya kazi dhidi ya nyoka ambao sumu yao ilitumika kuitengeneza.<sup>4,6</sup>'
+      ],
+      nerve: [
+        'Baadhi ya madhara ya sumu yanaweza yasiondoke vizuri, kwa hiyo ugonjwa unaweza kudumu muda mrefu zaidi.<sup>3</sup>',
+        'Kila antivenomu hufanya kazi dhidi ya nyoka ambao sumu yao ilitumika kuitengeneza.<sup>4,6</sup>'
+      ],
+      tissue: [
+        'Tishu hufa muda mfupi baada ya kuumwa. Antivenomu haiwezi kurudisha uhai wa tishu iliyokufa.<sup>4</sup>',
+        'Ikitolewa mapema, antivenomu inaweza kumpunguzia mtu sehemu ya mateso.<sup>3</sup>'
+      ]
+    },
+    labels: {
+      skin: 'ngozi', fat: 'mafuta', vessel: 'mshipa wa damu', cells: 'chembe nyekundu', nerve: 'neva', muscle: 'msuli',
+      lens: 'neva ikigusa msuli', nerveEnd: 'ncha ya neva', messenger: 'mjumbe', landing: 'mjumbe hutua hapa',
+      blocked: 'sumu inaziba sehemu za kutua', cut: 'mkato mdogo', clot: 'bonge linaziba tundu', fangs: 'alama za meno', venom: 'sumu',
+      leak: 'hakuna bonge: damu inavuja', blister: 'lengelenge', swelling: 'uvimbe', dead: 'seli zilizokufa', antibody: 'kingamwili zashika sumu',
+      clotAgain: 'bonge laganda tena', bite: 'alama ya kuumwa', legCut: 'mkato mdogo', brain: 'damu inavuja ubongoni', kidneys: 'figo zimedhurika', breathing: 'misuli ya kupumua', swollen: 'uvimbe'
+    }
+  };
+  var HI = {
+    title: 'साँप का काटना: ज़हर क्या करता है',
+    notice: '<strong>केवल शैक्षिक उपयोग के लिए।</strong> यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+    allPages: 'सभी पेज', langLabel: 'भाषा',
+    aria: 'खेत की मिट्टी पर खड़ा एक व्यक्ति, जिसके पैर के निचले हिस्से पर काटने का निशान है, और काटने की जगह का एक बड़ा कटा हुआ चित्र: त्वचा, चर्बी, खून की एक छोटी नली, एक नस और मांसपेशी, और एक बड़ा किया हुआ घेरा जहाँ नस मांसपेशी से मिलती है',
+    caption: 'यह एक सरल चित्र है, असली नाप का नहीं। एक ही साँप का ज़हर इनमें से एक से ज़्यादा काम कर सकता है, और अलग-अलग साँप अलग-अलग नुकसान करते हैं।<sup>2,3,4</sup>',
+    sourcesBtn: 'स्रोत', sourcesH: 'स्रोत',
+    sourcesLang: 'स्रोत अंग्रेज़ी में हैं; इस भाषा के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+    kinds: { healthy: 'स्वस्थ', blood: 'खून का ज़हर', nerve: 'नसों का ज़हर', tissue: 'मांस का ज़हर' },
+    kindGroup: 'चित्र क्या दिखाता है',
+    antiBtn: 'एंटीवेनम',
+    play: 'चलाएँ', pause: 'रोकें',
+    cases: {
+      healthy: { h: 'स्वस्थ: खून जमता है और नसें काम करती हैं', steps: [
+        'जब हमें चोट लगती है, तो शरीर खून बहना रोकने के लिए खून का थक्का बनाता है।<sup>8</sup>',
+        'प्लेटलेट्स नाम की बहुत छोटी कोशिकाएँ और क्लॉटिंग फ़ैक्टर नाम के प्रोटीन मिलकर थक्का बनाते हैं।<sup>8</sup>',
+        'नस मांसपेशी को हिलने के लिए कहती है। नस का सिरा एक संदेशवाहक छोड़ता है जो मांसपेशी पर जाकर बैठता है।<sup>9</sup>',
+        'जिन मांसपेशियों से हम साँस लेते हैं, उन्हें भी नसों से ये संदेश चाहिए।<sup>9</sup>'
+      ] },
+      blood: { h: 'खून का ज़हर: खून जम नहीं पाता', steps: [
+        'ज़हर दाँतों के निशानों से अंदर जाता है, और उसका कुछ हिस्सा खून में चला जाता है।<sup>4,5</sup>',
+        'ज़हर क्लॉटिंग फ़ैक्टर को ख़त्म कर देता है, इसलिए खून जम नहीं पाता।<sup>4</sup>',
+        'कुछ ज़हर खून की छोटी नलियों की दीवारों को भी नुकसान पहुँचाते हैं, इसलिए खून बाहर रिसता है।<sup>4</sup>',
+        'शरीर के अंदर खून बह सकता है, दिमाग़ में भी। गुर्दों को भी नुकसान हो सकता है।<sup>1,3,4</sup>'
+      ] },
+      nerve: { h: 'नसों का ज़हर: मांसपेशियाँ हिल नहीं पातीं', steps: [
+        'ज़हर दाँतों के निशानों से अंदर जाता है और वहाँ तक फैलता है जहाँ नसें मांसपेशियों से मिलती हैं।<sup>3,4</sup>',
+        'वहाँ वह नस के संदेश को मांसपेशी तक पहुँचने से रोक देता है, इसलिए मांसपेशी हिल नहीं पाती।<sup>3,4,9</sup>',
+        'मांसपेशियाँ कमज़ोर हो जाती हैं। देखने में मुश्किल हो सकती है, और चेहरा या हाथ-पैर सुन्न हो सकते हैं या उनमें झुनझुनी हो सकती है।<sup>2,5</sup>',
+        'अगर साँस की मांसपेशियाँ रुक जाएँ, तो हवा फेफड़ों में नहीं जा सकती।<sup>1,5</sup>'
+      ] },
+      tissue: { h: 'मांस का ज़हर: काटने की जगह के पास का मांस नष्ट हो जाता है', steps: [
+        'मांस का ज़हर काटने की जगह के आसपास की कोशिकाओं को नुकसान पहुँचाता है।<sup>3,4</sup>',
+        'वह जगह सूज जाती है, नीली पड़ जाती है और उसमें छाले पड़ सकते हैं। बहुत दर्द होता है।<sup>5</sup>',
+        'त्वचा और मांसपेशी की कोशिकाएँ मर सकती हैं।<sup>4</sup>',
+        'मरा हुआ मांस लंबे समय तक रहने वाला नुकसान छोड़ सकता है, यहाँ तक कि हाथ या पैर भी खोना पड़ सकता है।<sup>1</sup>'
+      ] }
+    },
+    anti: {
+      h: 'एंटीवेनम के साथ: खून में मौजूद ज़हर पकड़ लिया जाता है',
+      first: [
+        'एंटीवेनम उन घोड़ों या भेड़ों के खून से बनता है जिन्हें थोड़ी मात्रा में ज़हर दिया गया था। उनके शरीर ने उस ज़हर के ख़िलाफ़ एंटीबॉडी बनाईं।<sup>4,6,7</sup>',
+        'खून में एंटीबॉडी ज़हर को पकड़ लेती हैं और उसे काम करने से रोकती हैं।<sup>4,7</sup>'
+      ],
+      blood: [
+        'जब ज़हर पकड़ लिया जाता है, तो खून फिर से जम सकता है।<sup>4,7</sup>',
+        'कुछ ज़हर कई दिनों तक शरीर में रह सकता है, इसलिए खून बहना फिर से शुरू हो सकता है।<sup>4,7</sup>',
+        'हर एंटीवेनम उन साँपों के ख़िलाफ़ काम करता है जिनके ज़हर से उसे बनाया गया था।<sup>4,6</sup>'
+      ],
+      nerve: [
+        'ज़हर के कुछ असर शायद ठीक से न मिटें, इसलिए बीमारी ज़्यादा समय तक चल सकती है।<sup>3</sup>',
+        'हर एंटीवेनम उन साँपों के ख़िलाफ़ काम करता है जिनके ज़हर से उसे बनाया गया था।<sup>4,6</sup>'
+      ],
+      tissue: [
+        'काटने के कुछ ही समय बाद मांस मर जाता है। एंटीवेनम मरे हुए मांस को फिर से ज़िंदा नहीं कर सकता।<sup>4</sup>',
+        'अगर जल्दी दिया जाए, तो एंटीवेनम व्यक्ति की कुछ तकलीफ़ बचा सकता है।<sup>3</sup>'
+      ]
+    },
+    labels: {
+      skin: 'त्वचा', fat: 'चर्बी', vessel: 'खून की नली', cells: 'खून के लाल कण', nerve: 'नस', muscle: 'मांसपेशी',
+      lens: 'नस और मांसपेशी का जोड़', nerveEnd: 'नस का सिरा', messenger: 'संदेशवाहक', landing: 'संदेशवाहक यहाँ बैठता है',
+      blocked: 'ज़हर ने ये जगहें रोक दीं', cut: 'छोटा घाव', clot: 'थक्का छेद बंद करता है', fangs: 'दाँतों के निशान', venom: 'ज़हर',
+      leak: 'थक्का नहीं: खून रिसता है', blister: 'छाला', swelling: 'सूजन', dead: 'मरी हुई कोशिकाएँ', antibody: 'एंटीबॉडी ने ज़हर पकड़ा',
+      clotAgain: 'थक्का फिर बनता है', bite: 'काटने का निशान', legCut: 'छोटा घाव', brain: 'दिमाग़ में खून बहना', kidneys: 'गुर्दों को नुकसान', breathing: 'साँस की मांसपेशियाँ', swollen: 'सूजन'
+    }
+  };
+  var LANGS = { en: EN, fr: FR, es: ES, sw: SW, hi: HI };
+  var LANG_NAMES = { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' };
+  var STR = EN;
+
+  // ================= drawing helpers =================
+  var W = 1100, H = 960, X0 = 270;
+  var f = function (v) { return (+v).toFixed(1); };
+  function cr(a, b, c, e) { return 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+  function open(p) { var d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (var i = 0; i < p.length - 1; i++) d += cr(p[Math.max(i - 1, 0)], p[i], p[i + 1], p[Math.min(i + 2, p.length - 1)]); return d; }
+  function blob(p) { var n = p.length, d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (var i = 0; i < n; i++) d += cr(p[(i - 1 + n) % n], p[i], p[(i + 1) % n], p[(i + 2) % n]); return d + 'Z'; }
+  function P(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 2) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>'; }
+  function E(cx, cy, rx, ry, fill, extra) { return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + fill + '" ' + (extra || '') + '/>'; }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function bump(p, a, b) { return (p > a && p < b) ? Math.sin(Math.PI * (p - a) / (b - a)) : 0; }
+  function hex2(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+  function mix(a, b, t) { var A = hex2(a), B = hex2(b); return '#' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0'); }).join(''); }
+  function mirror(p) { return p.map(function (q) { return [250 - q[0], q[1]]; }); }
+  var FONT = 'font-family="-apple-system, system-ui, \'Kohinoor Devanagari\', \'Noto Sans Devanagari\', \'Nirmala UI\', Helvetica Neue, Arial, sans-serif"';
+
+  var C = { ink: '#26211f', venom: '#6a2c91', venomLine: '#43175e', anti: '#0f7f81', rbc: '#b11f28', rbcLine: '#7d1118', factor: '#e0a526', factorLine: '#9a6a0c',
+    fibrin: '#f4e2a0', fibrinLine: '#b8963c', platelet: '#dccbe0', plateletLine: '#8f6f9e', wall: '#d4827c', wallLine: '#9e4d4a', lumen: '#f6dccb',
+    conn: '#efd2bf', nerve: '#f1d27c', nerveLine: '#b28a32', messenger: '#2e9d5b', receptor: '#2f6f8f', muscleLine: '#6e201e' };
+  // Each case shows a different person, so the page shows a range of skin tones and everyday rural clothing.
+  var PEOPLE = {
+    healthy: { skin: '#8d5a3b', shirt: '#3f6f7a', wrap: '#c27a2c', wrap2: '#8f4f1a' },
+    blood:   { skin: '#5a3825', shirt: '#b0702f', wrap: '#3b5c86', wrap2: '#22385a' },
+    nerve:   { skin: '#b9835a', shirt: '#5d7a4c', wrap: '#a33b3b', wrap2: '#6d2222' },
+    tissue:  { skin: '#76472b', shirt: '#7d4f6b', wrap: '#3f7a5c', wrap2: '#244d39' }
+  };
+
+  // ---- geometry of the close-up (plate 1100 by 960; the close-up runs from x 270 to 1100) ----
+  var BITE = 480, BREAK = 487;
+  function swell(x, s) { return s.kind === 'tissue' ? 18 * Math.exp(-Math.pow((x - BITE) / 170, 2)) + 30 * Math.exp(-Math.pow((x - BITE) / 46, 2)) : 0; }
+  function skinTop(x, s) { return 74 + 3 * Math.sin((x - X0) / 60) - swell(x, s); }
+  function yc(x) { return 470 + 7 * Math.sin((x - X0) / 150); }   // the centre line of the blood vessel
+  var WALL_OUT = 75, WALL_IN = 58;
+
+  var DEFS =
+    '<clipPath id="cut"><rect x="' + X0 + '" y="0" width="' + (W - X0) + '" height="' + H + '" rx="14"/></clipPath>' +
+    '<clipPath id="panel"><rect x="0" y="0" width="252" height="' + H + '" rx="14"/></clipPath>' +
+    '<clipPath id="lensclip"><circle cx="935" cy="818" r="118"/></clipPath>' +
+    '<linearGradient id="g-air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eef0"/><stop offset="1" stop-color="#f1efe6"/></linearGradient>' +
+    '<linearGradient id="g-dermis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c9b6"/><stop offset="1" stop-color="#e5ae98"/></linearGradient>' +
+    '<radialGradient id="g-fat" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#fdf0c6"/><stop offset="1" stop-color="#efcd84"/></radialGradient>' +
+    '<radialGradient id="g-dead" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#9b8475"/><stop offset="1" stop-color="#5f4b40"/></radialGradient>' +
+    '<linearGradient id="g-muscle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0524a"/><stop offset="0.55" stop-color="#a63a35"/><stop offset="1" stop-color="#83292a"/></linearGradient>' +
+    '<linearGradient id="g-mdead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5a50"/><stop offset="1" stop-color="#4f3a34"/></linearGradient>' +
+    '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d9636a"/><stop offset="0.45" stop-color="#bd2b33"/><stop offset="1" stop-color="#951820"/></radialGradient>' +
+    '<radialGradient id="g-venom" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7b3aa6" stop-opacity="0.55"/><stop offset="0.6" stop-color="#7b3aa6" stop-opacity="0.25"/><stop offset="1" stop-color="#7b3aa6" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-bruise" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a3242c" stop-opacity="0.5"/><stop offset="1" stop-color="#a3242c" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-fluid" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#d4e6ea" stop-opacity="0.95"/><stop offset="0.75" stop-color="#d4e6ea" stop-opacity="0.6"/><stop offset="1" stop-color="#d4e6ea" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="g-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3ecef"/><stop offset="0.8" stop-color="#f3ecdc"/><stop offset="1" stop-color="#e8dcc2"/></linearGradient>' +
+    '<linearGradient id="g-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9845c"/><stop offset="1" stop-color="#7d5c3c"/></linearGradient>' +
+    '<pattern id="stri" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="3" height="9" fill="#5a1414" opacity="0.18"/></pattern>' +
+    '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>' +
+    '<filter id="in" x="-4%" y="-4%" width="108%" height="108%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="7" result="blur"/>' +
+    '<feFlood flood-color="#5b2a1e" flood-opacity="0.45" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>';
+
+  // ================= the person (left panel) =================
+  function person(s) {
+    var pp = PEOPLE[s.kind], sk = pp.skin, dk = mix(sk, '#000000', 0.28), lt = mix(sk, '#ffffff', 0.12);
+    var g = '<linearGradient id="g-skinF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + dk + '"/><stop offset="0.45" stop-color="' + lt + '"/><stop offset="1" stop-color="' + dk + '"/></linearGradient>';
+    var out = g + '<g clip-path="url(#panel)"><rect id="panel-bg" x="0" y="0" width="252" height="' + H + '" fill="url(#g-panel)"/>';
+    // the ground: bare soil of a field, with a few stalks of a crop
+    out += P('M0,896 C60,890 130,902 252,894 L252,960 L0,960Z', 'url(#g-soil)');
+    var r = rng(7);
+    for (var i = 0; i < 14; i++) { var gx = 8 + i * 17 + r() * 8, gh = 18 + r() * 26; if (gx > 60 && gx < 190) continue; out += P('M' + f(gx) + ',' + f(898) + 'q' + f(-4 + r() * 8) + ',' + f(-gh * 0.6) + ' ' + f(-6 + r() * 12) + ',' + f(-gh), null, '#6f8a3e', 2.2); }
+    for (i = 0; i < 26; i++) out += E(10 + r() * 232, 912 + r() * 44, 2 + r() * 3, 1.2 + r() * 1.5, '#6a4b30', 'opacity="0.6"');
+    var skin = 'url(#g-skinF)', line = mix(sk, '#000000', 0.45);
+    // arms (skin), behind the shirt
+    var armL = [[54, 280], [74, 284], [76, 340], [73, 400], [71, 448], [76, 476], [68, 500], [53, 498], [46, 478], [48, 440], [48, 380], [50, 326]];
+    out += P(blob(armL), skin, line, 1.5) + P(blob(mirror(armL)), skin, line, 1.5);
+    // legs and feet; in the tissue case the bitten leg (the person's left, on the right of the picture) is swollen
+    var legL = [[86, 684], [120, 684], [122, 742], [116, 818], [113, 868], [93, 870], [90, 818], [84, 742]];
+    var legR = s.kind === 'tissue' ? [[130, 684], [166, 684], [172, 752], [174, 818], [170, 870], [131, 872], [127, 828], [126, 760]] : mirror(legL);
+    var footL = [[92, 860], [114, 860], [117, 884], [111, 899], [82, 901], [71, 895], [77, 882]];
+    var footR = s.kind === 'tissue' ? [[132, 862], [170, 862], [178, 884], [174, 899], [137, 902], [131, 890]] : mirror(footL);
+    out += P(blob(legL), skin, line, 1.5) + P(blob(legR), skin, line, 1.5) + P(blob(footL), skin, line, 1.5) + P(blob(footR), skin, line, 1.5);
+    if (s.kind === 'tissue') out += E(152, 836, 24, 40, '#4a1f3a', 'opacity="0.45" filter="url(#soft)"') + E(150, 846, 8, 6, '#f4e9d0', 'stroke="#b69a6c" stroke-width="1.2" opacity="0.9"');
+    if (s.kind === 'blood') out += E(150, 845, 12, 16, '#3d0f14', 'opacity="0.35" filter="url(#soft)"');
+    // the wrap skirt and the shirt
+    out += P(blob([[80, 420], [125, 414], [170, 420], [174, 520], [182, 690], [125, 696], [68, 690], [76, 520]]), pp.wrap, mix(pp.wrap, '#000000', 0.4), 1.5);
+    for (i = 0; i < 4; i++) { var yy = 470 + i * 58; out += P('M' + f(76 - i * 2) + ',' + yy + ' Q125,' + (yy + 6) + ' ' + f(174 + i * 2) + ',' + yy, null, pp.wrap2, 7, 'opacity="0.7"'); }
+    out += P('M125,430 Q120,560 112,690', null, mix(pp.wrap, '#000000', 0.35), 1.5, 'opacity="0.6"');
+    var shirt = [[60, 214], [92, 200], [112, 198], [125, 208], [138, 198], [158, 200], [190, 214], [197, 240], [199, 290], [178, 295], [172, 262], [170, 330], [168, 432], [125, 438], [82, 432], [80, 330], [78, 262], [72, 295], [51, 290], [53, 240]];
+    out += P(blob(shirt), pp.shirt, mix(pp.shirt, '#000000', 0.4), 1.5, 'filter="url(#in)"');
+    out += P('M125,208 L125,300', null, mix(pp.shirt, '#000000', 0.3), 1.4, 'opacity="0.6"');
+    // neck, head, ears, hair, face
+    out += P(blob([[112, 166], [138, 166], [140, 204], [125, 210], [110, 204]]), skin, line, 1.5);
+    out += E(85, 128, 7, 12, dk) + E(165, 128, 7, 12, dk);
+    out += P(blob([[125, 70], [151, 77], [164, 100], [166, 128], [160, 152], [146, 170], [125, 177], [104, 170], [90, 152], [84, 128], [86, 100], [99, 77]]), skin, line, 1.5);
+    out += P(blob([[125, 62], [157, 70], [171, 96], [168, 114], [158, 98], [140, 88], [125, 86], [110, 88], [92, 98], [82, 114], [79, 96], [93, 70]]), '#1f1712');
+    out += E(110, 126, 4, 3, '#1f1712') + E(140, 126, 4, 3, '#1f1712') + P('M112,152 Q125,158 138,152', null, mix(sk, '#000000', 0.5), 2) + P('M125,130 L121,144 L128,145', null, mix(sk, '#000000', 0.35), 1.5);
+    // organs shown through the body for the case
+    if (s.kind === 'blood') {
+      out += E(125, 112, 26, 24, '#e9a2a6', 'opacity="0.55"') + E(131, 104, 10, 8, '#9e0f1a', 'opacity="0.9" filter="url(#soft)"') + E(131, 104, 6, 5, '#8a0c16');
+      out += P(blob([[100, 392], [111, 390], [114, 404], [110, 420], [99, 418], [96, 404]]), '#8a3b3b', '#5a1f1f', 1.5) + P(blob([[150, 392], [139, 390], [136, 404], [140, 420], [151, 418], [154, 404]]), '#8a3b3b', '#5a1f1f', 1.5);
+    }
+    if (s.kind === 'nerve') {
+      var lung = [[118, 230], [104, 234], [92, 262], [88, 322], [96, 352], [118, 348]];
+      out += P(blob(lung), '#f1b8b8', '#b06c6c', 1.4, 'opacity="0.75"') + P(blob(mirror(lung)), '#f1b8b8', '#b06c6c', 1.4, 'opacity="0.75"');
+      out += P(open([[84, 362], [104, 346], [125, 356], [146, 346], [166, 362]]), null, '#b3202a', 7, 'opacity="0.85"');
+    }
+    // the bite and the circle that opens into the close-up
+    out += s.kind === 'healthy' ? P('M145,840 L156,846', null, '#4a1a14', 2.4) : E(146, 842, 2.4, 2.4, '#2a1410') + E(155, 842, 2.4, 2.4, '#2a1410');
+    out += '</g>';
+    out += '<circle cx="150" cy="843" r="20" fill="none" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+      P('M168,834 L270,700', null, C.ink, 1.6, 'opacity="0.55" stroke-dasharray="6 5"') + P('M166,856 L270,958', null, C.ink, 1.6, 'opacity="0.55" stroke-dasharray="6 5"');
+    return out;
+  }
+
+  // ================= the close-up of the bite =================
+  function fatCells(s) {
+    var out = '', r = rng(31), dead = s.kind === 'tissue';
+    for (var row = 0; row < 6; row++) {
+      var y = 228 + row * 31;
+      for (var x = X0 - 10 + (row % 2) * 20; x < W + 20; x += 40) {
+        var cx = x + (r() - 0.5) * 6, cy = y + (r() - 0.5) * 6, d = Math.hypot((cx - BITE) * 0.9, (cy - 260) * 1.3), w = dead ? clamp01((210 - d) / 70) : 0;
+        var rad = 19 * (1 - 0.2 * w), pts = [];
+        for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4 + r() * 0.3, rr = rad * (0.86 + r() * 0.22); pts.push([cx + rr * Math.cos(a) * 1.08, cy + rr * Math.sin(a) * 0.82]); }
+        if (w > 0.5) out += P(blob(pts), 'url(#g-dead)', '#3d2c24', 1.3, 'stroke-dasharray="6 4"');
+        else if (w > 0) out += P(blob(pts), mix('#f6dd9c', '#8c7466', w * 1.6), '#a5805a', 1.2);
+        else out += P(blob(pts), 'url(#g-fat)', '#d2a865', 1.2);
+      }
+    }
+    return out;
+  }
+  function muscle(s) {
+    var out = '', r = rng(53), rows = [622, 688, 754, 820, 886];
+    for (var i = 0; i < rows.length; i++) {
+      var y = rows[i], x = X0 - 40 - r() * 60;
+      while (x < W + 20) {
+        var len = 170 + r() * 150, h = 60, top = y + 2, bot = y + h;
+        var pts = [[x + 10, top + 4], [x + len * 0.5, top], [x + len - 10, top + 4], [x + len, (top + bot) / 2], [x + len - 10, bot - 2], [x + len * 0.5, bot], [x + 10, bot - 2], [x, (top + bot) / 2]];
+        var dead = s.kind === 'tissue' && i === 0 && x + len > 330 && x < 650;
+        out += P(blob(pts), dead ? 'url(#g-mdead)' : 'url(#g-muscle)', dead ? '#3d2a24' : C.muscleLine, 1.4, dead ? 'stroke-dasharray="7 4"' : '');
+        out += P(blob(pts), 'url(#stri)', null, 0, dead ? 'opacity="0.4"' : '');
+        for (var k = 1; k < 4; k++) out += P('M' + f(x + 14) + ',' + f(top + k * h / 4) + ' L' + f(x + len - 14) + ',' + f(top + k * h / 4 + (r() - 0.5) * 4), null, dead ? '#2e201b' : '#6a1d1c', 1, 'opacity="0.35"' + (dead ? ' stroke-dasharray="10 8"' : ''));
+        x += len + 4;
+      }
+    }
+    // the muscle has its own group, so its squeeze can move without rebuilding the drawing
+    return '<g id="muscle-g">' + out + '</g>';
+  }
+  function vessel(s) {
+    var top = [], bot = [], tin = [], bin = [], x;
+    for (x = X0 - 20; x <= W + 20; x += 30) { top.push([x, yc(x) - WALL_OUT]); tin.push([x, yc(x) - WALL_IN]); bin.push([x, yc(x) + WALL_IN]); bot.push([x, yc(x) + WALL_OUT]); }
+    var out = P(open(top) + 'L' + bot.slice().reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z', C.wall, C.wallLine, 2, 'filter="url(#in)"');
+    out += P(open(tin) + 'L' + bin.slice().reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z', C.lumen, '#c27069', 1.2);
+    for (x = X0; x < W; x += 52) { out += E(x, yc(x) - WALL_IN - 7, 9, 3.2, '#8f4553', 'opacity="0.55"') + E(x + 26, yc(x + 26) + WALL_IN + 7, 9, 3.2, '#8f4553', 'opacity="0.55"'); }
+    // the hole the bite made in the top wall
+    var y0 = yc(BREAK) - WALL_OUT - 3, y1 = yc(BREAK) - WALL_IN + 2;
+    out += P(blob([[BREAK - 16, y0], [BREAK + 16, y0], [BREAK + 12, y1], [BREAK - 12, y1]]), C.lumen);
+    if (s.kind === 'blood' && !s.anti) {
+      // blood venom also weakens the wall in other places
+      [[760, 1], [968, -1]].forEach(function (w) { var yy = yc(w[0]) + w[1] * (WALL_IN + 8); out += E(w[0], yy, 16, 9, C.lumen) + E(w[0], yy, 18, 11, 'none', 'stroke="#9e4d4a" stroke-width="1.2" stroke-dasharray="3 3"'); });
+    }
+    return out;
+  }
+  function clot(s, full) {
+    var out = '', r = rng(91), cx = BREAK, cy = yc(BREAK) - WALL_OUT + 4;
+    for (var i = 0; i < 3; i++) out += E(cx - 14 + i * 14, cy + 8 - (i % 2) * 6, 10, 7, 'url(#g-rbc)', 'stroke="' + C.rbcLine + '" stroke-width="0.8"');
+    for (i = 0; i < (full ? 12 : 8); i++) { var a = r() * Math.PI * 2, d = r() * 26; out += P(blob([[cx + d * Math.cos(a) - 6, cy + d * Math.sin(a) * 0.6 - 3], [cx + d * Math.cos(a) + 5, cy + d * Math.sin(a) * 0.6 - 5], [cx + d * Math.cos(a) + 7, cy + d * Math.sin(a) * 0.6 + 4], [cx + d * Math.cos(a) - 4, cy + d * Math.sin(a) * 0.6 + 5]]), C.platelet, C.plateletLine, 1); }
+    for (i = 0; i < (full ? 22 : 13); i++) { var a1 = r() * Math.PI * 2, a2 = a1 + 1.4 + r() * 2; var th = 'M' + f(cx + 42 * Math.cos(a1)) + ',' + f(cy + 22 * Math.sin(a1)) + ' Q' + f(cx + (r() - 0.5) * 20) + ',' + f(cy + (r() - 0.5) * 12) + ' ' + f(cx + 42 * Math.cos(a2)) + ',' + f(cy + 22 * Math.sin(a2)); out += P(th, null, C.fibrinLine, 3.4, 'opacity="0.55"') + P(th, null, C.fibrin, 1.8); }
+    return '<g id="clot">' + out + '</g>';
+  }
+  function nerveAndLens(s) {
+    var out = '';
+    // the nerve: a bundle running in from the right, ending on the muscle at J
+    var path = [[W + 30, 588], [1000, 586], [900, 590], [840, 600], [812, 618], [800, 640]];
+    var outer = [], inner = [];
+    var dense = []; for (var i = 0; i < path.length - 1; i++) for (var k = 0; k < 8; k++) { var t = k / 8; dense.push([path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t]); } dense.push(path[path.length - 1]);
+    for (i = 0; i < dense.length; i++) { var a = dense[Math.max(i - 1, 0)], b = dense[Math.min(i + 1, dense.length - 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = 13 - 6 * i / dense.length;
+      outer.push([dense[i][0] - dy / l * w, dense[i][1] + dx / l * w]); inner.push([dense[i][0] + dy / l * w, dense[i][1] - dx / l * w]); }
+    out += P('M' + outer.map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'L' + inner.reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z', C.nerve, C.nerveLine, 1.6);
+    out += P(open([[W + 30, 584], [1000, 582], [900, 586], [850, 594]]), null, C.nerveLine, 1, 'opacity="0.5"') + P(open([[W + 30, 592], [1000, 590], [900, 594], [850, 602]]), null, C.nerveLine, 1, 'opacity="0.5"');
+    out += E(800, 642, 13, 6, C.nerve, 'stroke="' + C.nerveLine + '" stroke-width="1.4"') + P('M792,640 q-10,6 -18,4 M808,640 q10,6 18,4', null, C.nerveLine, 3);
+    // the magnifying circle: the nerve end above, the muscle below
+    var cx = 935, cy = 818, R = 118;
+    var d = Math.hypot(cx - 800, cy - 642), base = Math.atan2(cy - 642, cx - 800), off = Math.asin(R / d);
+    [base + off, base - off].forEach(function (ang) { var L = Math.sqrt(d * d - R * R); out += P('M800,642 L' + f(800 + L * Math.cos(ang)) + ',' + f(642 + L * Math.sin(ang)), null, C.ink, 1.4, 'opacity="0.6"'); });
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R + 5) + '" fill="#fffdf8"/>';
+    out += '<g clip-path="url(#lensclip)"><rect x="' + (cx - R) + '" y="' + (cy - R) + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="#f3e4d6"/>';
+    var mem = []; for (var x = cx - R - 10; x <= cx + R + 10; x += 12) mem.push([x, 848 + ((x / 12) % 2 ? 6 : -2)]);
+    out += P(open(mem) + 'L' + (cx + R + 10) + ',' + (cy + R + 10) + 'L' + (cx - R - 10) + ',' + (cy + R + 10) + 'Z', 'url(#g-muscle)', C.muscleLine, 2);
+    out += '<rect x="' + (cx - R) + '" y="852" width="' + 2 * R + '" height="90" fill="url(#stri)" opacity="0.8"/>';
+    var bulb = [[886, 690], [884, 742], [866, 774], [874, 806], [935, 816], [996, 806], [1004, 774], [986, 742], [984, 690]];
+    out += P(open(bulb) + 'Z', C.nerve, C.nerveLine, 2, 'filter="url(#in)"');
+    var rv = rng(17); for (i = 0; i < 11; i++) { var vx = 892 + rv() * 86, vy = 748 + rv() * 48; out += '<circle cx="' + f(vx) + '" cy="' + f(vy) + '" r="8" fill="#fff6d6" stroke="#c9a449" stroke-width="1.2"/>' + '<circle cx="' + f(vx - 2) + '" cy="' + f(vy - 1) + '" r="2.6" fill="' + C.messenger + '"/><circle cx="' + f(vx + 3) + '" cy="' + f(vy + 2) + '" r="2.6" fill="' + C.messenger + '"/>'; }
+    RECEPTORS.forEach(function (rx) { out += P('M' + (rx - 7) + ',' + 838 + ' q0,10 7,10 q7,0 7,-10', null, C.receptor, 3.4, 'class="rec"'); });
+    out += '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + C.ink + '" stroke-width="3"/>';
+    return out;
+  }
+  var RECEPTORS = [872, 898, 924, 950, 976, 1002];
+
+  function closeup(s) {
+    var out = '<g clip-path="url(#cut)">';
+    out += '<rect x="' + X0 + '" y="0" width="' + (W - X0) + '" height="' + H + '" fill="url(#g-dermis)"/>';
+    out += '<rect x="' + X0 + '" y="214" width="' + (W - X0) + '" height="200" fill="#ecd29a"/>';
+    out += '<rect x="' + X0 + '" y="540" width="' + (W - X0) + '" height="90" fill="' + C.conn + '"/>';
+    out += '<rect x="' + X0 + '" y="616" width="' + (W - X0) + '" height="' + (H - 616) + '" fill="#7a2626"/>';
+    // the dermis: wavy collagen fibres
+    var r = rng(11);
+    for (var i = 0; i < 46; i++) { var x = X0 + r() * (W - X0), y = 112 + r() * 92; out += P('M' + f(x) + ',' + f(y) + ' q14,-6 28,0 t28,0 t28,0', null, '#d4917c', 2, 'opacity="0.45"'); }
+    if (s.kind === 'tissue') out += E(BITE + 20, 250, 260, 170, 'url(#g-fluid)');
+    out += fatCells(s);
+    out += muscle(s);
+    out += vessel(s);
+    out += nerveAndLens(s);
+    // the wound track: a small cut when healthy, two fang marks and venom otherwise
+    var ty = skinTop(BITE, s);
+    if (s.kind === 'blood') out += E(BITE, 330, 120, 90, 'url(#g-bruise)') + bruiseCells();
+    if (s.kind === 'healthy') out += P('M' + BITE + ',' + f(ty + 4) + ' C' + (BITE + 3) + ',200 ' + (BITE + 6) + ',320 ' + BREAK + ',' + f(yc(BREAK) - WALL_OUT + 4), null, '#8f2a2a', 3, 'opacity="0.55"');
+    else {
+      out += P('M' + BITE + ',300 C' + (BITE + 3) + ',340 ' + (BITE + 6) + ',370 ' + BREAK + ',' + f(yc(BREAK) - WALL_OUT + 4), null, '#8f2a2a', 3, 'opacity="0.55"');
+      var big = s.kind === 'tissue' ? 1.35 : 1;
+      out += E(BITE, 270, 150 * big, 105 * big, 'url(#g-venom)');
+      [-40, 40].forEach(function (dx) { var x0 = BITE + dx, y0 = skinTop(x0, s) + 3; out += P(blob([[x0 - 5, y0 + 4], [x0 + 5, y0 + 4], [x0 + 9 - dx * 0.1, y0 + 90], [x0 + 2 - dx * 0.25, y0 + 175], [x0 - 7 - dx * 0.25, y0 + 170], [x0 - 9 - dx * 0.1, y0 + 90]]), C.venom, C.venomLine, 1.2, 'opacity="0.82"'); });
+    }
+    if (s.kind === 'healthy' || s.kind === 'nerve' || s.kind === 'tissue') out += clot(s, true);
+    if (s.kind === 'blood' && s.anti) out += clot(s, false);
+    // the air above the skin, then the outer layer of skin in the person's own tone
+    var sk = PEOPLE[s.kind].skin, top = [], base = [];
+    for (var xx = X0 - 20; xx <= W + 20; xx += 10) { top.push([xx, skinTop(xx, s)]); base.push([xx, skinTop(xx, s) + 26]); }
+    out += P('M' + (X0 - 20) + ',-10 L' + (W + 20) + ',-10 L' + top.slice().reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z', 'url(#g-air)');
+    out += P(open(top) + 'L' + base.slice().reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z', sk, mix(sk, '#000000', 0.45), 1.6);
+    out += P(open(base), null, mix(sk, '#000000', 0.35), 3, 'opacity="0.6"');
+    if (s.kind === 'tissue') out += P(blob([[BITE - 34, skinTop(BITE - 34, s) + 6], [BITE - 22, skinTop(BITE, s) - 14], [BITE, skinTop(BITE, s) - 20], [BITE + 22, skinTop(BITE, s) - 14], [BITE + 34, skinTop(BITE + 34, s) + 6]]), '#f6ecd6', '#b49a6e', 1.6, 'opacity="0.95"');
+    if (s.kind === 'healthy') out += P('M' + (BITE - 9) + ',' + f(ty + 1) + ' L' + (BITE + 9) + ',' + f(ty + 3), null, '#5a1c1c', 3.5);
+    else [-40, 40].forEach(function (dx) { var x0 = BITE + dx; out += E(x0, skinTop(x0, s) + 2, 7, 4, '#2a1410'); });
+    out += '</g><rect id="cut-frame" x="' + X0 + '" y="0" width="' + (W - X0) + '" height="' + H + '" rx="14" fill="none" stroke="' + C.ink + '" stroke-width="1.5" opacity="0.4"/>';
+    return out;
+  }
+  function bruiseCells() { var out = '', r = rng(23); for (var i = 0; i < 16; i++) { var x = BITE - 80 + r() * 160, y = 300 + r() * 85; out += E(x, y, 11, 7, 'url(#g-rbc)', 'stroke="' + C.rbcLine + '" stroke-width="0.8" transform="rotate(' + f(r() * 180) + ' ' + f(x) + ' ' + f(y) + ')"'); } return out; }
+
+  // ================= what moves (rebuilt each frame) =================
+  var PARTS = (function () { var r = rng(77), list = []; for (var i = 0; i < 60; i++) list.push({ u: r(), off: (r() - 0.5) * 2 * (WALL_IN - 13), v: 0.8 + r() * 0.4, ph: r() * 6.28, rot: r() * 60 - 30 }); return list; })();
+  function lumenAt(p, t, speed) { var L = W - X0 + 80, x = X0 - 40 + ((p.u * L + speed * p.v * t) % L); return [x, yc(x) + p.off + 3 * Math.sin(t * 2 + p.ph)]; }
+  function rbc(x, y, rot, op) { return E(x, y, 12.5, 8.5, 'url(#g-rbc)', 'stroke="' + C.rbcLine + '" stroke-width="0.8" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')"' + (op !== undefined ? ' opacity="' + f(op) + '"' : '')); }
+  function venomDot(x, y) { return P(blob([[x - 6, y - 4], [x + 2, y - 7], [x + 7, y - 1], [x + 4, y + 6], [x - 5, y + 5]]), C.venom, C.venomLine, 1); }
+  function antibody(x, y, ang) { var c = Math.cos(ang), s = Math.sin(ang), T = function (a, b) { return f(x + a * c - b * s) + ',' + f(y + a * s + b * c); };
+    return '<path d="M' + T(0, 12) + 'L' + T(0, 0) + 'L' + T(-8, -9) + 'M' + T(0, 0) + 'L' + T(8, -9) + '" fill="none" stroke="' + C.anti + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function frame(s, t) {
+    var out = '', speed = 70, i, q;
+    var period = 1.6, ph = (t % period) / period, blocked = s.kind === 'nerve';
+    var squeeze = blocked ? 0 : bump(ph, 0.38, 0.9);
+    document.getElementById('muscle-g').setAttribute('transform', 'translate(800 0) scale(' + (1 - 0.035 * squeeze).toFixed(4) + ' 1) translate(-800 0)');
+    out += '<g clip-path="url(#cut)">';
+    // red cells
+    for (i = 0; i < 26; i++) { q = lumenAt(PARTS[i], t, speed); out += rbc(q[0], q[1], PARTS[i].rot); }
+    // clotting factors: plenty when healthy, used up by blood venom
+    var nf = s.kind === 'blood' ? (s.anti ? 9 : 2) : 12;
+    for (i = 26; i < 26 + nf; i++) { q = lumenAt(PARTS[i], t, speed * 0.9); out += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="3.8" fill="' + C.factor + '" stroke="' + C.factorLine + '" stroke-width="1"/>'; }
+    if (s.kind === 'blood') for (i = 38; i < (s.anti ? 41 : 46); i++) { q = lumenAt(PARTS[i], t, speed); out += P('M' + f(q[0] - 6) + ',' + f(q[1] - 2) + ' l5,3 l6,-2', null, C.fibrinLine, 2.4); }
+    // venom in the blood, held by antibodies when antivenom is on
+    if (s.kind !== 'healthy') {
+      var nv = s.kind === 'blood' ? 12 : s.kind === 'nerve' ? 9 : 5;
+      for (i = 46; i < 46 + nv; i++) { q = lumenAt(PARTS[i], t, speed * 0.95); out += venomDot(q[0], q[1]); if (s.anti) out += antibody(q[0] - 15, q[1] + 2, -1.75) + antibody(q[0] + 15, q[1] + 2, 1.75); }
+      if (s.anti) for (i = 0; i < 8; i++) { q = lumenAt(PARTS[12 + i * 2], t, speed * 1.05); out += antibody(q[0] + 18, q[1] - 14, PARTS[12 + i * 2].ph); }
+    }
+    // blood leaking out through the hole and the weak places
+    if (s.kind === 'blood' && !s.anti) {
+      for (i = 0; i < 6; i++) { var k = ((t * 0.35 + i / 6) % 1), x = BREAK + (i - 2.5) * 9 * k, y = yc(BREAK) - WALL_IN + 8 - k * 95; out += rbc(x, y, i * 30, Math.min(1, (1 - k) * 2)); }
+      [[760, 1], [968, -1]].forEach(function (w, j) { for (i = 0; i < 3; i++) { var k2 = ((t * 0.3 + i / 3 + j * 0.2) % 1), yy = yc(w[0]) + w[1] * (WALL_IN + 4 + k2 * 40); out += rbc(w[0] + (i - 1) * 10 * k2, yy, i * 50, Math.min(1, (1 - k2) * 2)); } });
+    }
+    // nerve venom travelling to where the nerve meets the muscle
+    if (s.kind === 'nerve') for (i = 0; i < 5; i++) { var k3 = ((t * 0.25 + i / 5) % 1); out += venomDot(700 + 95 * k3 + 8 * Math.sin(i * 2), 548 + 82 * k3); }
+    out += '</g>';
+    // inside the magnifying circle
+    out += '<g clip-path="url(#lensclip)">';
+    var fall = clamp01(ph / 0.38);
+    RECEPTORS.forEach(function (rx, j) {
+      var isBlocked = blocked && j !== 2;
+      if (isBlocked) out += venomDot(rx, 842);
+      var mx = rx + (j % 2 ? 4 : -4) * (1 - fall), my = 812 + 30 * fall;
+      if (blocked && !isBlocked) { out += '<circle cx="' + f(mx) + '" cy="' + f(my) + '" r="4.2" fill="' + C.messenger + '"/>'; return; }
+      if (isBlocked) { my = 812 + 22 * fall - 10 * clamp01((ph - 0.38) / 0.4); mx = rx + 9 * clamp01((ph - 0.38) / 0.4) * (j % 2 ? 1 : -1); }
+      out += '<circle cx="' + f(mx) + '" cy="' + f(my) + '" r="4.2" fill="' + C.messenger + '" opacity="' + f(isBlocked ? 1 - 0.6 * clamp01((ph - 0.38) / 0.5) : 1) + '"/>';
+      if (!isBlocked && ph > 0.38 && ph < 0.8) out += '<circle cx="' + rx + '" cy="846" r="9" fill="' + C.messenger + '" opacity="' + f(0.35 * bump(ph, 0.38, 0.8)) + '"/>';
+    });
+    out += '</g>';
+    // venom carried in the blood around the body (in the person)
+    if (s.kind === 'blood' || s.kind === 'nerve') out += '<g clip-path="url(#panel)">' + P(open([[150, 840], [152, 760], [148, 690], [140, 560], [132, 440], [127, 330], [125, 290]]), null, C.venom, 4, 'opacity="0.75" stroke-dasharray="10 9" stroke-dashoffset="' + f(t * 30) + '"') + '</g>';
+    document.getElementById('dyn').innerHTML = out;
+  }
+
+  // ================= names on the picture =================
+  // [key, point on the picture, text position, anchor]
+  function labelList(s) {
+    var L = [['skin', [1040, 88], [1088, 44], 'end'], ['fat', [330, 300], [288, 262], 'start'], ['vessel', [330, 400], [288, 372], 'start'],
+      ['cells', [372, 470], [288, 590], 'start'], ['nerve', [1010, 588], [1088, 636], 'end', [1060, 624]], ['muscle', [420, 760], [288, 724], 'start'],
+      ['lens', null, [1090, 684], 'end', [1062, 696]], ['nerveEnd', [900, 760], [802, 744], 'end', [772, 728]], ['messenger', [925, 812], [802, 798], 'end', [772, 800]]];
+    L.push(s.kind === 'nerve' ? ['blocked', [950, 842], [802, 856], 'end', [772, 872]] : ['landing', [924, 845], [802, 856], 'end', [772, 872]]);
+    var fy = skinTop(BITE + 40, s) + 2;
+    if (s.kind === 'healthy') L.push(['cut', [BITE + 6, skinTop(BITE, s) + 2], [560, 40], 'start'], ['clot', [BREAK + 14, yc(BREAK) - WALL_OUT + 2], [560, 168], 'start']);
+    else L.push(['fangs', [BITE + 40, fy], [560, 40], 'start'], ['venom', [BITE + 30, 250], [640, 148], 'start']);
+    if (s.kind === 'blood') L.push(s.anti ? ['clotAgain', [BREAK + 14, yc(BREAK) - WALL_OUT + 2], [640, 300], 'start'] : ['leak', [BITE + 30, 340], [640, 300], 'start']);
+    if (s.kind === 'tissue') { L[L.length - 2] = ['fangs', [BITE + 40, fy], [600, 40], 'start']; L[L.length - 1] = ['venom', [BITE + 30, 250], [680, 128], 'start']; L.push(['blister', [BITE - 20, skinTop(BITE, s) - 10], [300, 40], 'start'], ['swelling', [640, 200], [700, 186], 'start'], ['dead', [560, 300], [700, 262], 'start']); }
+    if (s.anti) L.push(['antibody', [720, 486], [540, 600], 'start']);
+    // the person
+    L.push([s.kind === 'healthy' ? 'legCut' : 'bite', [150, 846], [58, 944], 'start']);
+    if (s.kind === 'blood') L.push(['brain', [130, 104], [8, 28], 'start', [40, 36]], ['kidneys', [104, 404], [64, 54], 'start', [40, 108]]);
+    if (s.kind === 'nerve') L.push(['breathing', [96, 352], [8, 28], 'start']);
+    if (s.kind === 'tissue') L.push(['swollen', [170, 790], [178, 730], 'start']);
+    return L;
+  }
+  function label(text, at, pos, anchor, fs) {
+    var out = '';
+    if (at) out += '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0] + (anchor === 'end' ? 4 : -4)) + '" y2="' + f(pos[1] - 6) + '" stroke="' + C.ink + '" stroke-width="1.5"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="' + C.ink + '" stroke="#fffdf8" stroke-width="1.2"/>';
+    return out + '<text class="lbl" x="' + f(pos[0]) + '" y="' + f(pos[1]) + '" text-anchor="' + anchor + '" font-size="' + fs + '" font-weight="500" ' + FONT + ' fill="' + C.ink + '" stroke="#fffdf8" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
+  }
+  // On a phone the names would be too small to read, so the picture carries numbers where the names were, and a list under it names them.
+  function marker(n, at, pos, anchor, fixed) {
+    var p = at || pos, mx = fixed ? fixed[0] : pos[0] + (anchor === 'end' ? -30 : 30), my = fixed ? fixed[1] : pos[1] - 7, left = pos[0] < 252 ? 32 : X0 + 32, right = pos[0] < 252 ? 252 - 32 : W - 32;
+    mx = Math.max(left, Math.min(right, mx)); my = Math.max(32, Math.min(H - 32, my));
+    return (at ? '<line x1="' + f(p[0]) + '" y1="' + f(p[1]) + '" x2="' + f(mx) + '" y2="' + f(my) + '" stroke="' + C.ink + '" stroke-width="3"/><circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="6" fill="' + C.ink + '"/>' : '') +
+      '<circle class="mk" cx="' + f(mx) + '" cy="' + f(my) + '" r="28" fill="#fffdf8" stroke="' + C.ink + '" stroke-width="3"/><text x="' + f(mx) + '" y="' + f(my + 12) + '" text-anchor="middle" font-size="34" font-weight="700" ' + FONT + ' fill="' + C.ink + '">' + n + '</text>';
+  }
+
+  // ================= state and rendering =================
+  var phoneMQ = window.matchMedia('(max-width: 600px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var S = { kind: 'healthy', anti: false };
+  var playing = !reduce, t = 0.55 * 1.6, last = null;
+  function $(id) { return document.getElementById(id); }
+
+  function renderStatic() {
+    var s = S;
+    $('static').innerHTML = person(s) + closeup(s);
+    $('static').setAttribute('data-state', s.kind + (s.anti ? '+anti' : ''));
+    var labels = labelList(s), phone = phoneMQ.matches;
+    $('labels').innerHTML = labels.map(function (l, i) {
+      var fs = l[2][0] < 252 ? 19 : 21;
+      return phone ? marker(i + 1, l[1], l[2], l[3], l[4]) : label(STR.labels[l[0]], l[1], l[2], l[3], fs);
+    }).join('');
+    // a longer word in another language may run past the person panel's edge: slide it left just enough, with its leader line
+    if (!phone) [].forEach.call($('labels').querySelectorAll('text.lbl'), function (tx) {
+      var x = +tx.getAttribute('x'), bb = tx.getBBox(), over = bb.x + bb.width - 248;
+      if (x < 252 && over > 0) { tx.setAttribute('x', f(x - over)); var ln = tx.previousSibling && tx.previousSibling.previousSibling; if (ln && ln.tagName === 'line') ln.setAttribute('x2', f(+ln.getAttribute('x2') - over)); }
+    });
+    $('labels').setAttribute('data-mode', phone ? 'numbers' : 'names');
+    $('key').innerHTML = labels.map(function (l) { return '<li>' + STR.labels[l[0]] + '</li>'; }).join('');
+  }
+  function renderText() {
+    var s = S, c = STR.cases[s.kind], h = c.h, steps = c.steps;
+    if (s.anti && s.kind !== 'healthy') { h = STR.anti.h; steps = STR.anti.first.concat(STR.anti[s.kind]); }
+    $('case-h').textContent = h;
+    $('steps').innerHTML = steps.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    var sc = $('script'); sc.className = 'script' + (s.anti ? ' anti' : s.kind !== 'healthy' ? ' venom' : '');
+    sc.setAttribute('data-case', s.kind + (s.anti ? '+anti' : ''));
+    [].forEach.call(document.querySelectorAll('#kind button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === s.kind ? 'true' : 'false'); });
+    var a = $('anti'); a.disabled = s.kind === 'healthy'; a.setAttribute('aria-checked', s.anti ? 'true' : 'false');
+  }
+  function renderPlay() {
+    var b = $('play');
+    b.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    $('play-t').textContent = playing ? STR.pause : STR.play;
+    b.querySelector('svg').innerHTML = playing ? '<rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/>' : '<path d="M3 1 L13 7 L3 13 Z" fill="currentColor"/>';
+  }
+  function draw() { frame(S, t); }
+  function render() { renderStatic(); renderText(); draw(); }
+
+  function tick(now) {
+    if (playing) { if (last !== null) t += Math.min(0.1, (now - last) / 1000); last = now; draw(); } else last = null;
+    requestAnimationFrame(tick);
+  }
+
+  // ================= build the page from STR, in the chosen language =================
+  var DOTS = { healthy: '#2e9d5b', blood: '#b11f28', nerve: '#d9a521', tissue: '#5f4b40' };
+  $('kind').innerHTML = ['healthy', 'blood', 'nerve', 'tissue'].map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="false"><span class="dot" style="background:' + DOTS[k] + '"></span><span class="kt"></span></button>'; }).join('');
+  $('srclist').innerHTML = EN.sources.map(function (x, i) { return '<li data-n="' + (i + 1) + '">' + x[0] + ' <a href="' + x[1] + '">' + x[1] + '</a></li>'; }).join('');
+  $('lang').innerHTML = Object.keys(LANGS).map(function (k) { return '<option value="' + k + '" lang="' + k + '">' + LANG_NAMES[k] + '</option>'; }).join('');
+  var lang = 'en';
+  function applyLang(l) {
+    lang = LANGS[l] ? l : 'en'; STR = LANGS[lang];
+    document.documentElement.lang = lang;
+    document.title = STR.title;
+    $('title').textContent = STR.title;
+    $('notice').innerHTML = STR.notice;
+    $('allpages').textContent = STR.allPages;
+    $('lang').value = lang;
+    $('lang').setAttribute('aria-label', lang === 'en' ? STR.langLabel : STR.langLabel + ' / Language');
+    $('plate').setAttribute('aria-label', STR.aria);
+    $('cap').innerHTML = STR.caption;
+    $('src-sum').textContent = STR.sourcesBtn;
+    $('src-h').textContent = STR.sourcesH;
+    $('src-lang').textContent = STR.sourcesLang;
+    $('src-note').textContent = EN.sourcesNote;
+    $('src-note2').textContent = EN.sourcesNote2;
+    $('anti-t').textContent = STR.antiBtn;
+    $('kind').setAttribute('aria-label', STR.kindGroup);
+    [].forEach.call(document.querySelectorAll('#kind button'), function (b) { b.querySelector('.kt').textContent = STR.kinds[b.getAttribute('data-k')]; });
+    renderPlay(); render();
+  }
+  function startLang() {
+    var q = (location.search.match(/[?&]lang=([a-z]+)/) || [])[1];
+    if (q && LANGS[q]) return q;
+    try { var st = localStorage.getItem('patient-ed-lang'); if (st) return LANGS[st] ? st : 'en'; } catch (e) {}
+    var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    return LANGS[nav] ? nav : 'en';
+  }
+  $('lang').addEventListener('change', function () { var v = $('lang').value; try { localStorage.setItem('patient-ed-lang', v); } catch (e) {} applyLang(v); });
+  $('defs').innerHTML = DEFS;
+
+  [].forEach.call(document.querySelectorAll('#kind button'), function (b) {
+    b.addEventListener('click', function () { S.kind = b.getAttribute('data-k'); if (S.kind === 'healthy') S.anti = false; render(); });
+  });
+  $('anti').addEventListener('click', function () { if (S.kind === 'healthy') return; S.anti = !S.anti; render(); });
+  $('play').addEventListener('click', function () { playing = !playing; renderPlay(); });
+  if (phoneMQ.addEventListener) phoneMQ.addEventListener('change', renderStatic);
+
+  applyLang(startLang());
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
