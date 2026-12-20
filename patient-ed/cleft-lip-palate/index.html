@@ -20,14 +20,19 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; height: 100%; }
 body { margin: 0; height: 100%; background: var(--page); color: var(--ink);
-  font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  font: 15px/1.42 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; }
+html[lang="hi"] #script li, html[lang="hi"] .lede, html[lang="hi"] #notice, html[lang="hi"] #legend { line-height: 1.6; }
+html[lang="hi"] h1, html[lang="hi"] #case-title { line-height: 1.45; }
 button { font: inherit; color: inherit; }
 #app { height: 100vh; height: 100dvh; display: grid; gap: 0 18px; padding: 14px 18px 12px;
   grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "stage head" "stage panel"; }
 #head { grid-area: head; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; }
 #head .t { flex: 1 1 100%; min-width: 0; order: 1; }
-#allpages { order: 0; margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
+.tools { order: 0; margin-left: auto; flex: none; display: flex; gap: 8px; align-items: flex-start; }
+#lang { flex: none; height: 44px; min-height: 44px; min-width: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px;
+  font: inherit; font-size: 13px; color: var(--ink-2); background: var(--surface); cursor: pointer; }
+#allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
   padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--ink-2); text-decoration: none; background: var(--surface); }
 h1 { font-size: 21px; font-weight: 650; margin: 0; line-height: 1.2; }
 .lede { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
@@ -69,7 +74,7 @@ dialog::backdrop { background: rgba(0,0,0,0.35); }
     grid-template-areas: "head head" "stage stage" "ctl script"; gap: 0 20px; }
   #head { flex-wrap: nowrap; }
   #head .t { flex: 1 1 auto; order: 0; }
-  #allpages { order: 1; }
+  .tools { order: 1; }
   #stage { aspect-ratio: 1000 / 780; width: 100%; margin-top: 8px; }
   #panel { display: contents; }
   #controls { grid-area: ctl; display: flex; flex-direction: column; gap: 10px; padding-top: 12px; min-height: 0; }
@@ -80,9 +85,6 @@ dialog::backdrop { background: rgba(0,0,0,0.35); }
 @media (max-width: 599px) {
   body { height: auto; }
   #app { height: auto; display: flex; flex-direction: column; padding: 10px 12px 16px; gap: 0; }
-  #head { flex-wrap: nowrap; }
-  #head .t { flex: 1 1 auto; order: 0; }
-  #allpages { order: 1; }
   h1 { font-size: 19px; }
   #stage { width: 100%; aspect-ratio: 1000 / 780; margin-top: 8px; }
   #legend { display: block; margin: 6px 0 0; padding-left: 24px; columns: 2; column-gap: 18px; font-size: 13.5px; line-height: 1.3; color: var(--ink-2); }
@@ -102,7 +104,10 @@ dialog::backdrop { background: rgba(0,0,0,0.35); }
       <h1 data-s="h1"></h1>
       <p class="lede" data-s="lede"></p>
     </div>
-    <a id="allpages" href="../index.html" data-s="allPages"></a>
+    <div class="tools">
+      <select id="lang" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="sw">Kiswahili</option><option value="hi">हिन्दी</option></select>
+      <a id="allpages" href="../index.html" data-s="allPages"></a>
+    </div>
   </div>
   <div id="stage"><svg id="plate" viewBox="0 0 1000 780" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-desc"><desc id="plate-desc" data-s="plateDesc"></desc><g id="dyn"></g></svg></div>
   <ol id="legend" aria-label="Parts in the picture"></ol>
@@ -136,6 +141,7 @@ dialog::backdrop { background: rgba(0,0,0,0.35); }
 <dialog id="sources" aria-labelledby="src-title">
   <div class="dlg-head"><h2 id="src-title" data-s="sources"></h2><button type="button" id="src-close" data-s="close" data-s-aria="closeSources"></button></div>
   <div class="dlg-body">
+    <p id="src-note" data-s="srcNote" hidden></p>
     <p id="src-intro" data-s="srcIntro"></p>
     <ol id="src-list"></ol>
   </div>
@@ -163,6 +169,8 @@ const STR = {
   close: 'Close',
   closeSources: 'Close sources',
   legend: 'Parts in the picture',
+  srcNote: 'The sources are in English; the sentences in this language are translations of the English page.',
+  langNames: { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' },
   srcIntro: 'Every sentence on this page comes from one of these sources, each opened and read in December 2026. The picture is a schematic drawing: simplified and not to scale.',
   plateDesc: 'A baby at the breast, cut open through the middle of the head to show the lips, the roof of the mouth, the nose and the throat, with a round window looking up into the baby\'s mouth. The buttons show no gap, a gap in the lip, a gap in the roof of the mouth, and the closed gaps after surgery; the feed button shows where the milk goes.',
   // titles on the picture
@@ -228,6 +236,235 @@ const STR = {
     ['MLP', 'Cleft Lip and Palate (health topic)', 'MedlinePlus, National Library of Medicine (NIH), updated September 2026', 'https://medlineplus.gov/cleftlipandpalate.html'],
   ],
 };
+
+// Translations: the same keys as STR, for French, Spanish, Swahili and Hindi. Written by Claude without a native speaker (2026-12-20);
+// none has been checked. The source list and its introduction stay in English; each script line keeps its English source keys.
+const LANGS = {
+  en: {},
+  fr: {
+    docTitle: "Fente labiale et fente palatine",
+    h1: "Fente labiale et fente palatine",
+    lede: "Pourquoi une fente dans la lèvre ou le palais rend la tétée difficile, et comment une opération la ferme.",
+    allPages: "Toutes les pages",
+    showGroup: "Afficher",
+    case_whole: "Pas de fente",
+    case_lip: "Fente de la lèvre",
+    case_palate: "Fente du palais",
+    case_repaired: "Après l'opération",
+    feedGroup: "Tétée",
+    play: "Montrer une tétée",
+    stop: "Arrêter de montrer",
+    notice: "À des fins éducatives uniquement. Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.",
+    sources: "Sources",
+    close: "Fermer",
+    closeSources: "Fermer les sources",
+    legend: "Parties de l'image",
+    srcNote: "Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.",
+    plateDesc: "Un bébé au sein, coupé par le milieu de la tête pour montrer les lèvres, le palais, le nez et la gorge, avec une fenêtre ronde qui regarde vers le haut dans la bouche du bébé. Les boutons montrent : pas de fente, une fente de la lèvre, une fente du palais, et les fentes fermées après l'opération ; le bouton de la tétée montre où va le lait.",
+    insetTitle: "La bouche vue d'en bas",
+    cutWhole: "L'intérieur, coupé par le milieu",
+    cutGap: "L'intérieur, coupé par la fente",
+    cutSub: "simplifié, pas à l'échelle",
+    L_nose: "nez", L_noseIn: "intérieur du nez", L_roof: "palais", L_tongue: "langue", L_nipple: "mamelon", L_breast: "sein de la mère", L_throat: "gorge",
+    L_lips: "lèvres fermées sur le sein", L_gapLip: "fente de la lèvre", L_gapRoof: "fente du palais", L_airLip: "l'air entre", L_airNose: "l'air entre",
+    L_milk: "lait", L_milkNose: "le lait va dans le nez",
+    pos: { L_milkNose: [520, 214] },   // the longer word for "lip" in the round window would touch this label in the English place
+    L_lipFixed: "lèvre fermée", L_roofFixed: "palais fermé",
+    I_lip: "lèvre", I_gum: "gencive", I_roof: "palais", I_nose: "nez", I_gap: "fente", I_scar: "cicatrice",
+    script: {
+      whole: { title: "Pas de fente : la lèvre et le palais sont entiers", lines: [
+        ["Avant la naissance, les deux côtés de la lèvre et de la bouche poussent l'un vers l'autre et se rejoignent.", "NIDCR, NHS"],
+        ["La lèvre se ferme entre la 4e et la 7e semaine de grossesse. Le palais se ferme entre la 6e et la 9e semaine.", "CDC"],
+        ["Des lèvres entières et un palais entier ferment la bouche autour du mamelon, de façon étanche.", "NHS (read the other way round)"],
+        ["Cette fermeture étanche permet au bébé de téter au sein.", "NHS (read the other way round)"] ] },
+      lip: { title: "Une fente de la lèvre (fente labiale)", lines: [
+        ["Avant la naissance, les deux côtés de la lèvre du haut ne se sont pas rejoints complètement : une fente est restée.", "CDC, NHS"],
+        ["La fente peut être une petite encoche, ou assez large pour atteindre le nez.", "NHS"],
+        ["Les lèvres peuvent ne pas fermer la bouche de façon étanche, alors la tétée peut être difficile.", "NHS"],
+        ["Le plus souvent, personne ne sait pourquoi. Il est très peu probable que ce soit dû à quelque chose que les parents ont fait.", "CDC, NHS"],
+        ["Une opération peut fermer la fente.", "NIDCR, MLP"] ] },
+      palate: { title: "Une fente du palais (fente palatine)", lines: [
+        ["Avant la naissance, les deux côtés du palais ne se sont pas rejoints complètement : une fente est restée.", "CDC"],
+        ["La fente peut être au fond de la bouche, où elle est difficile à voir.", "NHS, NIDCR"],
+        ["Avec la fente, le bébé ne peut pas fermer la bouche de façon étanche, et il avale beaucoup d'air.", "NHS-TREAT"],
+        ["Le lait peut monter par la fente et sortir par le nez.", "NHS-TREAT"],
+        ["Il est très peu probable que ce soit dû à quelque chose que les parents ont fait.", "NHS"] ] },
+      repaired: { title: "Après l'opération : les fentes sont fermées", lines: [
+        ["L'opération ferme la fente de la lèvre avec des points de suture.", "NHS-TREAT"],
+        ["Dans le palais, la fente est fermée, et les muscles et la couche qui le recouvre sont remis en place.", "NHS-TREAT"],
+        ["La cicatrice de la lèvre suit les lignes naturelles de la lèvre. La cicatrice du palais reste dans la bouche.", "NHS-TREAT"],
+        ["Fermer le palais rend les problèmes de parole beaucoup moins probables.", "NHS-TREAT"],
+        ["Avec un traitement, la plupart des enfants qui ont une fente vont bien et vivent en bonne santé.", "NIDCR"] ] },
+    },
+  },
+  es: {
+    docTitle: "Labio hendido y paladar hendido",
+    h1: "Labio hendido y paladar hendido",
+    lede: "Por qué una abertura en el labio o en el paladar dificulta la alimentación, y cómo la cirugía la cierra.",
+    allPages: "Todas las páginas",
+    showGroup: "Mostrar",
+    case_whole: "Sin abertura",
+    case_lip: "Abertura en el labio",
+    case_palate: "Abertura en el paladar",
+    case_repaired: "Después de la cirugía",
+    feedGroup: "Alimentación",
+    play: "Mostrar una toma",
+    stop: "Dejar de mostrar",
+    notice: "Solo con fines educativos. Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.",
+    sources: "Fuentes",
+    close: "Cerrar",
+    closeSources: "Cerrar las fuentes",
+    legend: "Partes del dibujo",
+    srcNote: "Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.",
+    plateDesc: "Un bebé al pecho, cortado por el medio de la cabeza para mostrar los labios, el paladar, la nariz y la garganta, con una ventana redonda que mira hacia arriba dentro de la boca del bebé. Los botones muestran sin abertura, una abertura en el labio, una abertura en el paladar y las aberturas cerradas después de la cirugía; el botón de la toma muestra adónde va la leche.",
+    insetTitle: "La boca vista desde abajo",
+    cutWhole: "Por dentro, cortado por el medio",
+    cutGap: "Por dentro, cortado por la abertura",
+    cutSub: "simplificado, no a escala",
+    L_nose: "nariz", L_noseIn: "dentro de la nariz", L_roof: "paladar", L_tongue: "lengua", L_nipple: "pezón", L_breast: "pecho de la madre", L_throat: "garganta",
+    L_lips: "los labios cierran sobre el pecho", L_gapLip: "abertura en el labio", L_gapRoof: "abertura en el paladar", L_airLip: "entra aire", L_airNose: "entra aire",
+    L_milk: "leche", L_milkNose: "la leche va a la nariz",
+    pos: { L_milkNose: [520, 214] },   // the longer word for "lip" in the round window would touch this label in the English place
+    L_lipFixed: "labio cerrado", L_roofFixed: "paladar cerrado",
+    I_lip: "labio", I_gum: "encía", I_roof: "paladar", I_nose: "nariz", I_gap: "abertura", I_scar: "cicatriz",
+    script: {
+      whole: { title: "Sin abertura: el labio y el paladar están completos", lines: [
+        ["Antes de nacer, los dos lados del labio y de la boca crecen uno hacia el otro y se unen.", "NIDCR, NHS"],
+        ["El labio se une en las semanas 4 a 7 del embarazo. El paladar se une en las semanas 6 a 9.", "CDC"],
+        ["Unos labios completos y un paladar completo cierran la boca alrededor del pezón, como un sello.", "NHS (read the other way round)"],
+        ["Este sello le permite al bebé tomar el pecho.", "NHS (read the other way round)"] ] },
+      lip: { title: "Una abertura en el labio (labio hendido)", lines: [
+        ["Antes de nacer, los dos lados del labio de arriba no se unieron del todo, y quedó una abertura.", "CDC, NHS"],
+        ["La abertura puede ser una pequeña muesca, o tan ancha que llega a la nariz.", "NHS"],
+        ["Puede que los labios no logren un buen sello, y por eso alimentarse puede ser difícil.", "NHS"],
+        ["Casi siempre nadie sabe por qué. Es muy poco probable que lo haya causado algo que hicieron los padres.", "CDC, NHS"],
+        ["La cirugía puede cerrar la abertura.", "NIDCR, MLP"] ] },
+      palate: { title: "Una abertura en el paladar (paladar hendido)", lines: [
+        ["Antes de nacer, los dos lados del paladar no se unieron del todo, y quedó una abertura.", "CDC"],
+        ["La abertura puede estar al fondo de la boca, donde es difícil verla.", "NHS, NIDCR"],
+        ["Con la abertura, el bebé no puede lograr un buen sello y traga mucho aire.", "NHS-TREAT"],
+        ["La leche puede subir por la abertura y salir por la nariz.", "NHS-TREAT"],
+        ["Es muy poco probable que lo haya causado algo que hicieron los padres.", "NHS"] ] },
+      repaired: { title: "Después de la cirugía: las aberturas están cerradas", lines: [
+        ["La cirugía cierra la abertura del labio con puntos.", "NHS-TREAT"],
+        ["En el paladar, se cierra la abertura, y los músculos y la capa que lo cubre se ponen en su lugar.", "NHS-TREAT"],
+        ["La cicatriz del labio sigue las líneas naturales del labio. La cicatriz del paladar queda dentro de la boca.", "NHS-TREAT"],
+        ["Cerrar el paladar hace mucho menos probables los problemas del habla.", "NHS-TREAT"],
+        ["Con tratamiento, la mayoría de los niños con labio o paladar hendido están bien y llevan una vida sana.", "NIDCR"] ] },
+    },
+  },
+  sw: {
+    docTitle: "Mdomo wazi na kaakaa wazi",
+    h1: "Mdomo wazi na kaakaa wazi",
+    lede: "Kwa nini mwanya kwenye mdomo au kwenye kaakaa hufanya kunyonya kuwe kugumu, na jinsi upasuaji unavyouziba.",
+    allPages: "Kurasa zote",
+    showGroup: "Onyesha",
+    case_whole: "Hakuna mwanya",
+    case_lip: "Mwanya kwenye mdomo",
+    case_palate: "Mwanya kwenye kaakaa",
+    case_repaired: "Baada ya upasuaji",
+    feedGroup: "Kunyonya",
+    play: "Onyesha mtoto akinyonya",
+    stop: "Acha kuonyesha",
+    notice: "Kwa madhumuni ya elimu tu. Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.",
+    sources: "Vyanzo",
+    close: "Funga",
+    closeSources: "Funga vyanzo",
+    legend: "Sehemu za picha",
+    srcNote: "Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri ya ukurasa wa Kiingereza.",
+    plateDesc: "Mtoto akinyonya titi, amekatwa katikati ya kichwa ili kuonyesha midomo, kaakaa, pua na koo, pamoja na dirisha la duara linaloangalia juu ndani ya kinywa cha mtoto. Vitufe vinaonyesha hakuna mwanya, mwanya kwenye mdomo, mwanya kwenye kaakaa, na mianya iliyozibwa baada ya upasuaji; kitufe cha kunyonya kinaonyesha maziwa yanakokwenda.",
+    insetTitle: "Kinywa kikitazamwa kutoka chini",
+    cutWhole: "Ndani, kimekatwa katikati",
+    cutGap: "Ndani, kimekatwa kupitia mwanya",
+    cutSub: "picha rahisi, si kwa kipimo halisi",
+    L_nose: "pua", L_noseIn: "ndani ya pua", L_roof: "kaakaa", L_tongue: "ulimi", L_nipple: "chuchu", L_breast: "titi la mama", L_throat: "koo",
+    L_lips: "midomo inafunga kwenye titi", L_gapLip: "mwanya kwenye mdomo", L_gapRoof: "mwanya kwenye kaakaa", L_airLip: "hewa inaingia", L_airNose: "hewa inaingia",
+    L_milk: "maziwa", L_milkNose: "maziwa yanaingia puani",
+    pos: { L_milkNose: [520, 214] },   // the longer word for "lip" in the round window would touch this label in the English place
+    L_lipFixed: "mdomo umezibwa", L_roofFixed: "kaakaa limezibwa",
+    I_lip: "mdomo", I_gum: "fizi", I_roof: "kaakaa", I_nose: "pua", I_gap: "mwanya", I_scar: "kovu",
+    script: {
+      whole: { title: "Hakuna mwanya: mdomo na kaakaa ni kamili", lines: [
+        ["Kabla ya kuzaliwa, pande mbili za mdomo na kinywa hukua kuelekeana na kuungana.", "NIDCR, NHS"],
+        ["Mdomo huungana katika wiki ya 4 hadi 7 ya ujauzito. Kaakaa huungana katika wiki ya 6 hadi 9.", "CDC"],
+        ["Midomo kamili na kaakaa kamili hufunga kinywa vizuri kuzunguka chuchu, kama kifuniko kinachobana.", "NHS (read the other way round)"],
+        ["Kufunga huku kunamwezesha mtoto kunyonya titi.", "NHS (read the other way round)"] ] },
+      lip: { title: "Mwanya kwenye mdomo (mdomo wazi)", lines: [
+        ["Kabla ya kuzaliwa, pande mbili za mdomo wa juu hazikuungana kabisa, kwa hiyo mwanya ulibaki.", "CDC, NHS"],
+        ["Mwanya unaweza kuwa mpasuko mdogo, au mpana hadi kufika puani.", "NHS"],
+        ["Huenda midomo isifunge vizuri, kwa hiyo kunyonya kunaweza kuwa kugumu.", "NHS"],
+        ["Mara nyingi hakuna anayejua sababu. Kuna uwezekano mdogo sana kwamba kumesababishwa na jambo ambalo wazazi walifanya.", "CDC, NHS"],
+        ["Upasuaji unaweza kuziba mwanya.", "NIDCR, MLP"] ] },
+      palate: { title: "Mwanya kwenye kaakaa (kaakaa wazi)", lines: [
+        ["Kabla ya kuzaliwa, pande mbili za kaakaa hazikuungana kabisa, kwa hiyo mwanya ulibaki.", "CDC"],
+        ["Mwanya unaweza kuwa nyuma ya kinywa, mahali ambapo ni vigumu kuuona.", "NHS, NIDCR"],
+        ["Kwa sababu ya mwanya, mtoto hawezi kufunga kinywa vizuri, na humeza hewa nyingi.", "NHS-TREAT"],
+        ["Maziwa yanaweza kupanda kupitia mwanya na kutoka puani.", "NHS-TREAT"],
+        ["Kuna uwezekano mdogo sana kwamba kumesababishwa na jambo ambalo wazazi walifanya.", "NHS"] ] },
+      repaired: { title: "Baada ya upasuaji: mianya imezibwa", lines: [
+        ["Upasuaji huziba mwanya wa mdomo kwa kushona.", "NHS-TREAT"],
+        ["Kwenye kaakaa, mwanya huzibwa, na misuli na ngozi ya ndani hupangwa mahali pake.", "NHS-TREAT"],
+        ["Kovu la mdomo hufuata mistari ya asili ya mdomo. Kovu la kaakaa hubaki ndani ya kinywa.", "NHS-TREAT"],
+        ["Kuziba kaakaa hupunguza sana uwezekano wa matatizo ya kuongea.", "NHS-TREAT"],
+        ["Kwa matibabu, watoto wengi wenye mdomo au kaakaa wazi huendelea vizuri na kuishi maisha yenye afya.", "NIDCR"] ] },
+    },
+  },
+  hi: {
+    docTitle: "कटा होंठ और कटा तालू",
+    h1: "कटा होंठ और कटा तालू",
+    lede: "होंठ या तालू में दरार से बच्चे को दूध पीने में मुश्किल क्यों होती है, और ऑपरेशन से वह कैसे बंद होती है।",
+    allPages: "सभी पेज",
+    showGroup: "दिखाएँ",
+    case_whole: "कोई दरार नहीं",
+    case_lip: "होंठ में दरार",
+    case_palate: "तालू में दरार",
+    case_repaired: "ऑपरेशन के बाद",
+    feedGroup: "दूध पीना",
+    play: "दूध पीना दिखाएँ",
+    stop: "दिखाना बंद करें",
+    notice: "केवल शैक्षिक उपयोग के लिए। यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।",
+    sources: "स्रोत",
+    close: "बंद करें",
+    closeSources: "स्रोत बंद करें",
+    legend: "चित्र के हिस्से",
+    srcNote: "स्रोत अंग्रेज़ी में हैं; हिंदी के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।",
+    plateDesc: "माँ का दूध पीता बच्चा, सिर के बीच से कटा हुआ, ताकि होंठ, तालू, नाक और गला दिखें, और एक गोल खिड़की जो बच्चे के मुँह में ऊपर की ओर देखती है। बटन दिखाते हैं: कोई दरार नहीं, होंठ में दरार, तालू में दरार, और ऑपरेशन के बाद बंद दरारें; दूध पीने वाला बटन दिखाता है कि दूध कहाँ जाता है।",
+    insetTitle: "नीचे से मुँह के अंदर देखते हुए",
+    cutWhole: "अंदर से, बीच से कटा हुआ",
+    cutGap: "अंदर से, दरार से कटा हुआ",
+    cutSub: "सरल चित्र, असली नाप में नहीं",
+    L_nose: "नाक", L_noseIn: "नाक के अंदर", L_roof: "तालू", L_tongue: "जीभ", L_nipple: "निप्पल", L_breast: "माँ का स्तन", L_throat: "गला",
+    L_lips: "होंठ स्तन पर बंद होते हैं", L_gapLip: "होंठ में दरार", L_gapRoof: "तालू में दरार", L_airLip: "हवा अंदर जाती है", L_airNose: "हवा अंदर जाती है",
+    L_milk: "दूध", L_milkNose: "दूध नाक में जाता है", L_lipFixed: "होंठ बंद", L_roofFixed: "तालू बंद",
+    I_lip: "होंठ", I_gum: "मसूड़ा", I_roof: "तालू", I_nose: "नाक", I_gap: "दरार", I_scar: "निशान",
+    script: {
+      whole: { title: "कोई दरार नहीं: होंठ और तालू पूरे हैं", lines: [
+        ["जन्म से पहले, होंठ और मुँह के दोनों हिस्से एक-दूसरे की ओर बढ़ते हैं और जुड़ जाते हैं।", "NIDCR, NHS"],
+        ["होंठ गर्भ के 4 से 7 हफ़्ते में जुड़ता है। तालू 6 से 9 हफ़्ते में जुड़ता है।", "CDC"],
+        ["पूरे होंठ और पूरा तालू निप्पल के चारों ओर मुँह को कसकर बंद करते हैं, जैसे ढक्कन।", "NHS (read the other way round)"],
+        ["इस तरह कसकर बंद होने से बच्चा माँ का दूध पी पाता है।", "NHS (read the other way round)"] ] },
+      lip: { title: "होंठ में दरार (कटा होंठ)", lines: [
+        ["जन्म से पहले, ऊपर वाले होंठ के दोनों हिस्से पूरी तरह नहीं जुड़े, इसलिए एक दरार रह गई।", "CDC, NHS"],
+        ["दरार एक छोटा सा कटाव हो सकती है, या इतनी चौड़ी कि नाक तक पहुँच जाए।", "NHS"],
+        ["हो सकता है होंठ मुँह को कसकर बंद न कर पाएँ, इसलिए दूध पीना मुश्किल हो सकता है।", "NHS"],
+        ["ज़्यादातर किसी को नहीं पता कि ऐसा क्यों होता है। इसकी बहुत कम संभावना है कि यह माता-पिता के किसी काम से हुआ हो।", "CDC, NHS"],
+        ["ऑपरेशन से दरार बंद की जा सकती है।", "NIDCR, MLP"] ] },
+      palate: { title: "तालू में दरार (कटा तालू)", lines: [
+        ["जन्म से पहले, तालू के दोनों हिस्से पूरी तरह नहीं जुड़े, इसलिए एक दरार रह गई।", "CDC"],
+        ["दरार मुँह के पीछे की ओर हो सकती है, जहाँ उसे देखना मुश्किल होता है।", "NHS, NIDCR"],
+        ["दरार की वजह से बच्चा मुँह कसकर बंद नहीं कर पाता, और बहुत हवा निगल लेता है।", "NHS-TREAT"],
+        ["दूध दरार से ऊपर जाकर नाक से बाहर आ सकता है।", "NHS-TREAT"],
+        ["इसकी बहुत कम संभावना है कि यह माता-पिता के किसी काम से हुआ हो।", "NHS"] ] },
+      repaired: { title: "ऑपरेशन के बाद: दरारें बंद हैं", lines: [
+        ["ऑपरेशन में होंठ की दरार टाँकों से बंद की जाती है।", "NHS-TREAT"],
+        ["तालू में दरार बंद की जाती है, और मांसपेशियों और अंदर की परत को सही जगह पर लाया जाता है।", "NHS-TREAT"],
+        ["होंठ का निशान होंठ की प्राकृतिक रेखाओं के साथ रहता है। तालू का निशान मुँह के अंदर रहता है।", "NHS-TREAT"],
+        ["तालू बंद करने से बोलने की समस्याओं की संभावना बहुत कम हो जाती है।", "NHS-TREAT"],
+        ["इलाज से, कटे होंठ या तालू वाले ज़्यादातर बच्चे ठीक रहते हैं और स्वस्थ जीवन जीते हैं।", "NIDCR"] ] },
+    },
+  },
+};
+let S = STR, LANG = 'en';
 
 // =============================================================================================
 // Drawing helpers: smooth curves through point lists.
@@ -399,7 +636,8 @@ function inset(P) {
 // Names on the picture: a thin leader line and the word. On a phone the word becomes a number, and the names are listed under the picture.
 let NUMBERS = false, LEG = [];
 function label(key, at, pos, anchor = 'start') {
-  const text = STR[key];
+  const text = S[key];
+  if (!NUMBERS && S.pos && S.pos[key]) pos = S.pos[key];   // a longer word in another language may need its label moved
   if (NUMBERS) {
     const n = LEG.push(text);
     return (at ? '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0]) + '" y2="' + f(pos[1]) + '" stroke="' + C.ink + '" stroke-width="2.4"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="5" fill="' + C.ink + '"/>' : '') +
@@ -407,9 +645,9 @@ function label(key, at, pos, anchor = 'start') {
   }
   const ex = anchor === 'end' ? pos[0] + 4 : anchor === 'middle' ? pos[0] : pos[0] - 4;
   return (at ? '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(pos[1] - 6) + '" stroke="' + C.ink + '" stroke-width="1.4"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="' + C.ink + '"/>' : '') +
-    '<text x="' + f(pos[0]) + '" y="' + f(pos[1]) + '" text-anchor="' + anchor + '" font-size="20" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
+    '<text x="' + f(pos[0]) + '" y="' + f(pos[1]) + '" text-anchor="' + anchor + '" font-size="' + (S.labelSize || 20) + '" data-fit="1" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
 }
-const title = (key, x, y, size, anchor, w, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="' + w + '" fill="' + fill + '" stroke="' + C.plate + '" stroke-width="5" paint-order="stroke">' + STR[key] + '</text>';
+const title = (key, x, y, size, anchor, w, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="' + w + '" fill="' + fill + '" stroke="' + C.plate + '" stroke-width="5" paint-order="stroke">' + S[key] + '</text>';
 
 function labels(P) {
   let s = '';
@@ -480,6 +718,7 @@ const DEFS = '<defs>' +
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const PERIOD = 1300;   // one suck, in milliseconds; a schematic pace
 let S_case = 'whole', S_feed = false, t0 = 0, raf = 0;
+const LANG_KEY = 'patient-ed-lang';
 const plate = document.getElementById('plate'), dyn = document.getElementById('dyn');
 plate.insertAdjacentHTML('afterbegin', DEFS);
 const CASES = { whole: {}, lip: { lipGap: true }, palate: { palateGap: true }, repaired: { repaired: true } };
@@ -493,19 +732,29 @@ function frame(now) {
   NUMBERS = plate.getBoundingClientRect().width < 560;
   const P = Object.assign({ u, ph, feeding: S_feed }, CASES[S_case]);
   dyn.innerHTML = drawAll(P);
+  fitLabels();
   plate.dataset.u = f(u); plate.dataset.state = S_case + (S_feed ? '-feed' : '');
   const lg = document.getElementById('legend'), html = LEG.map(n => '<li>' + n + '</li>').join('');
   if (lg.innerHTML !== html) lg.innerHTML = html;
   raf = S_feed && !RM.matches ? requestAnimationFrame(frame) : 0;
 }
+function fitLabels() {
+  dyn.querySelectorAll('text[data-fit]').forEach(t => {
+    const b = t.getBBox(), dx = b.x + b.width > 992 ? 992 - (b.x + b.width) : b.x < 8 ? 8 - b.x : 0;
+    if (!dx) return;
+    t.setAttribute('x', f(+t.getAttribute('x') + dx));
+    const c = t.previousElementSibling, l = c && c.previousElementSibling;
+    if (l && l.tagName === 'line') l.setAttribute('x2', f(+l.getAttribute('x2') + dx));
+  });
+}
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 function writeScript() {
-  const sc = STR.script[S_case];
+  const sc = S.script[S_case];
   document.getElementById('case-title').textContent = sc.title;
   document.getElementById('script').innerHTML = sc.lines.map(l => '<li data-src="' + l[1] + '">' + l[0] + '</li>').join('');
 }
 const playBtn = document.getElementById('play');
-function setPlay() { playBtn.textContent = S_feed ? STR.stop : STR.play; playBtn.setAttribute('aria-pressed', String(S_feed)); }
+function setPlay() { playBtn.textContent = S_feed ? S.stop : S.play; playBtn.setAttribute('aria-pressed', String(S_feed)); }
 document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => {
   S_case = b.dataset.case; document.querySelectorAll('[data-case]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   writeScript(); kick();
@@ -514,17 +763,37 @@ playBtn.addEventListener('click', () => { S_feed = !S_feed; t0 = performance.now
 RM.addEventListener && RM.addEventListener('change', kick);
 window.addEventListener('resize', kick);
 
-// Fixed words from STR.
-document.title = STR.docTitle;
-document.querySelectorAll('[data-s]').forEach(e => { e.textContent = STR[e.dataset.s]; });
-document.querySelectorAll('[data-s-aria]').forEach(e => e.setAttribute('aria-label', STR[e.dataset.sAria]));
-document.getElementById('legend').setAttribute('aria-label', STR.legend);
+// Fixed words, from the current language's strings.
+function applyLang(lang) {
+  LANG = LANGS[lang] ? lang : 'en';
+  S = LANG === 'en' ? STR : Object.assign({}, STR, LANGS[LANG]);
+  document.documentElement.lang = LANG;
+  document.getElementById('lang').value = LANG;
+  document.title = S.docTitle;
+  document.querySelectorAll('[data-s]').forEach(e => { e.textContent = S[e.dataset.s]; });
+  document.querySelectorAll('[data-s-aria]').forEach(e => e.setAttribute('aria-label', S[e.dataset.sAria]));
+  document.getElementById('legend').setAttribute('aria-label', S.legend);
+  document.getElementById('src-note').hidden = LANG === 'en';
+  setPlay(); writeScript(); kick();
+}
+// The language: ?lang= first, then the choice stored by any patient page, then the browser's language, then English.
+function pickLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q && LANGS[q]) return q;
+  try { const v = localStorage.getItem(LANG_KEY); if (v) return LANGS[v] ? v : 'en'; } catch (e) {}
+  const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+  return LANGS[nav] ? nav : 'en';
+}
+document.getElementById('lang').addEventListener('change', e => {
+  try { localStorage.setItem(LANG_KEY, e.target.value); } catch (err) {}
+  applyLang(e.target.value);
+});
 document.getElementById('src-list').innerHTML = STR.sourceList.map(s => '<li id="src-' + s[0] + '"><b>' + s[1] + '</b>. ' + s[2] + '. <span class="url">' + s[3] + '</span> [' + s[0] + ']</li>').join('');
 const dlg = document.getElementById('sources');
 document.getElementById('src-open').addEventListener('click', () => dlg.showModal());
 document.getElementById('src-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-setPlay(); writeScript(); kick();
+applyLang(pickLang());
 </script>
 </body>
 </html>
