@@ -37,15 +37,21 @@ body {
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: "head head" "pic side" "track side";
 }
-header { grid-area: head; position: relative; padding-right: 120px; min-height: 44px; }
+header { grid-area: head; position: relative; display: flow-root; min-height: 44px; }
+.topnav { float: right; display: flex; gap: 6px; margin: 0 0 2px 8px; }
 h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 650; }
 #notice { margin: 2px 0 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
 .allpages {
-  position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink-2); text-decoration: none;
   border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
 }
-.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.lang {
+  min-height: 44px; min-width: 44px; margin: 0; padding: 0 26px 0 10px; font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 8px; cursor: pointer; -webkit-appearance: none; appearance: none;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888780' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 9px center;
+}
+.lang:focus-visible, .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
 
 .plate { grid-area: pic; min-height: 0; min-width: 0; position: relative; background: var(--plate); border: 1px solid var(--plate-edge); border-radius: 14px; overflow: hidden; }
 #pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -116,9 +122,12 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
 <body>
 <div class="app">
   <header>
+    <div class="topnav">
+      <select id="lang" class="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a id="allpages" class="allpages" href="../index.html">All pages</a>
+    </div>
     <h1>How the colon dries stool, and how fiber keeps it soft</h1>
     <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-    <a id="allpages" class="allpages" href="../index.html">All pages</a>
   </header>
 
   <div class="plate">
@@ -155,6 +164,7 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
         <div class="srcbody">
           <button type="button" class="close" id="closeSources">Close</button>
           <h3>Sources for every statement on this page</h3>
+          <p class="srcnote" id="deSrcNote" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <ol id="sourceList">
             <li>American Gastroenterological Association and American College of Gastroenterology. <i>Clinical Practice Guideline: Pharmacological Management of Chronic Idiopathic Constipation</i> (Chang, Chey, Imdad et al.). Am J Gastroenterol 2023;118(6):936-954. Fiber discussion (manuscript p. 10) and Table 4. Author manuscript: <a href="https://escholarship.org/content/qt36c605nk/qt36c605nk_noSplash_e6fc09fe63714df4ec30431d28fc4f60.pdf">https://escholarship.org/content/qt36c605nk/qt36c605nk_noSplash_e6fc09fe63714df4ec30431d28fc4f60.pdf</a></li>
             <li>American College of Gastroenterology. <i>Constipation and Defecation Problems</i> (patient page). Updated June 2026. <a href="https://gi.org/topics/constipation-and-defection-problems/">https://gi.org/topics/constipation-and-defection-problems/</a></li>
@@ -176,6 +186,64 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
 (() => {
   const svg = document.getElementById('pic');
   const NS = 'http://www.w3.org/2000/svg';
+
+  // ---------- language: English as written, German from this one table (Claude's translation, not yet checked by a native speaker) ----------
+  const DE = {
+    'Fiber, water and the colon': 'Ballaststoffe, Wasser und der Dickdarm',
+    'How the colon dries stool, and how fiber keeps it soft': 'Wie der Dickdarm den Stuhl trocknet und Ballaststoffe ihn weich halten',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'The colon opened along its length and laid out straight, drawn twice: with little fiber above and more fiber below, each with its stool on the way from the start of the colon to the rectum.':
+      'Der Dickdarm, der Länge nach aufgeschnitten und gerade ausgelegt, zweimal gezeichnet: oben mit wenig Ballaststoffen, unten mit mehr Ballaststoffen, jeweils mit seinem Stuhl auf dem Weg vom Anfang des Dickdarms zum Mastdarm.',
+    'The journey through the colon': 'Der Weg durch den Dickdarm',
+    'Play the journey': 'Den Weg abspielen', 'Pause the journey': 'Den Weg anhalten',
+    'Play': 'Abspielen', 'Play again': 'Noch einmal', 'Pause': 'Pause',
+    'Waste enters': 'Reste kommen an', 'Water taken back': 'Wasser wird entzogen', 'Fiber stool arrives': 'Ballaststoff-Stuhl am Ziel', 'Slow stool arrives': 'Langsamer Stuhl am Ziel',
+    'Schematic drawing, not to scale. The colon is shown opened and straightened; speeds and amounts of water are drawn to show the idea, not measured. Not reviewed by a clinician yet.':
+      'Schematische Zeichnung, nicht maßstabsgetreu. Der Dickdarm ist aufgeschnitten und gerade gelegt; Geschwindigkeiten und Wassermengen zeigen das Prinzip und sind nicht gemessen. Noch nicht ärztlich geprüft.',
+    'Sources (7)': 'Quellen (7)', 'Close': 'Schließen',
+    'Sources for every statement on this page': 'Quellen für jede Aussage auf dieser Seite',
+    'Each statement and the source sentence behind it are listed in SOURCES.md beside this page. The picture is a schematic drawing: the colon is shown opened and straightened, and speed, size and water are not to scale.':
+      'Jede Aussage und der Satz aus der Quelle dahinter stehen in SOURCES.md neben dieser Seite. Das Bild ist eine schematische Zeichnung: Der Dickdarm ist aufgeschnitten und gerade gelegt, und Geschwindigkeit, Größe und Wasser sind nicht maßstabsgetreu.',
+    // the picture
+    'squeeze': 'Zusammenziehen', 'start': 'Anfang', 'rectum': 'Mastdarm',
+    'The colon (large intestine), opened along its length and': 'Der Dickdarm, der Länge nach aufgeschnitten und gerade',
+    'laid out straight: waste enters at the left end, and the rectum': 'ausgelegt: Die Reste kommen links an, rechts liegt der Mastdarm.',
+    'is at the right. The same colon is drawn twice.': 'Derselbe Dickdarm ist zweimal gezeichnet.',
+    'water the colon takes back into the blood': 'Wasser, das der Dickdarm ins Blut zurückholt',
+    'little-fiber stool': 'Stuhl mit wenig Ballaststoffen', 'more-fiber stool, on the map': 'Stuhl mit mehr Ballaststoffen, auf der Karte',
+    'lining (mucosa)': 'Schleimhaut (Mukosa)', 'blood vessels in the wall': 'Blutgefäße in der Wand', 'muscle layers': 'Muskelschichten', 'pouch': 'Aussackung',
+    'liquid waste': 'flüssige Reste', 'stool losing water': 'Stuhl verliert Wasser', 'stool drying and cracking': 'Stuhl trocknet und reißt', 'hard, dry lumps': 'harte, trockene Klumpen',
+    'liquid waste with fiber': 'flüssige Reste mit Ballaststoffen', 'soft, bulky stool: fiber holds water': 'weicher, voluminöser Stuhl: Ballaststoffe binden Wasser',
+    'start of the colon': 'Anfang des Dickdarms', 'from the small intestine': 'aus dem Dünndarm',
+    // the four moments
+    'Waste enters the colon': 'Die Reste erreichen den Dickdarm',
+    'Waste from the small intestine reaches the large intestine, the colon, as a liquid.': 'Die Nahrungsreste aus dem Dünndarm erreichen den Dickdarm (Kolon) in flüssiger Form.',
+    'The colon takes water back out of it and turns it into stool.': 'Der Dickdarm entzieht ihnen Wasser und macht daraus Stuhl.',
+    'Both strips show the same colon. In the <span class="l">top</span> one the waste carries little fiber from food; in the <span class="f">bottom</span> one it carries more.':
+      'Beide Streifen zeigen denselben Dickdarm. Im <span class="l">oberen</span> enthalten die Reste wenig Ballaststoffe aus der Nahrung, im <span class="f">unteren</span> mehr.',
+    'Water is taken back': 'Wasser wird entzogen',
+    'Muscle in the colon wall squeezes behind the stool and pushes it along.': 'Die Muskeln in der Darmwand ziehen sich hinter dem Stuhl zusammen und schieben ihn weiter.',
+    'As the stool moves, water passes through the lining into the blood vessels in the wall.': 'Während der Stuhl weiterwandert, geht Wasser durch die Schleimhaut in die Blutgefäße der Wand über.',
+    'Fiber holds on to water, so the <span class="f">fiber stool</span> keeps more of it and stays soft.': 'Ballaststoffe halten Wasser fest. Deshalb behält der <span class="f">Ballaststoff-Stuhl</span> mehr davon und bleibt weich.',
+    'The fiber stool arrives': 'Der Ballaststoff-Stuhl kommt an',
+    'Fiber also adds bulk. A bigger, heavier stool moves through the colon faster.': 'Ballaststoffe geben dem Stuhl außerdem mehr Masse. Ein größerer, schwererer Stuhl wandert schneller durch den Dickdarm.',
+    'It reaches the rectum, the end of the large intestine, which holds stool until a bowel movement.': 'Er erreicht den Mastdarm (Rektum), das Ende des Dickdarms. Dort bleibt der Stuhl bis zum Stuhlgang.',
+    'The <span class="f">fiber stool</span> is soft, so it is easier to pass.': 'Der <span class="f">Ballaststoff-Stuhl</span> ist weich und lässt sich deshalb leichter ausscheiden.',
+    'The slow stool arrives': 'Der langsame Stuhl kommt an',
+    'With <span class="l">little fiber</span>, the stool is smaller and moves slowly. Slow movement through the colon is one cause of constipation.':
+      'Mit <span class="l">wenig Ballaststoffen</span> ist der Stuhl kleiner und wandert langsam. Langsames Wandern durch den Dickdarm ist eine Ursache für Verstopfung.',
+    'When stool moves slowly, too much water is taken out of it. It turns hard, dry and lumpy, and is harder to pass.':
+      'Wandert der Stuhl langsam, wird ihm zu viel Wasser entzogen. Er wird hart, trocken und klumpig und lässt sich schwerer ausscheiden.',
+    'Not drinking enough liquid can also make stool harder.': 'Auch zu wenig zu trinken kann den Stuhl härter machen.',
+  };
+  const LANG_KEY = 'patient-ed-lang';
+  let LANG = 'en';
+  const tr = s => (LANG === 'de' && DE[s] != null ? DE[s] : s);
+  // Measure a label's width in picture units: a hidden text is added, measured and removed at once.
+  const textWidth = (s, cls) => { const m = document.createElementNS(NS, 'text'); m.setAttribute('visibility', 'hidden'); if (cls) m.setAttribute('class', cls);
+    m.textContent = s; svg.appendChild(m); const w = m.getComputedTextLength(); m.remove(); return w; };
   const f1 = v => v.toFixed(1);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -409,7 +477,13 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
     if (A > 3) {
       const op = clamp(A / 14), yt = g.yAt(xq, -1, 0), yb = g.yAt(xq, 1, 0);
       const arrow = (y0, dir) => `<path d="M${f1(xq)},${f1(y0 - dir * 30)}L${f1(xq)},${f1(y0 - dir * 9)}M${f1(xq - 7)},${f1(y0 - dir * 17)}L${f1(xq)},${f1(y0 - dir * 7)}L${f1(xq + 7)},${f1(y0 - dir * 17)}" stroke="var(--lead)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-      out += `<g data-part="squeeze" opacity="${f1(op)}">${arrow(yt, 1)}${arrow(yb, -1)}${xq > 300 ? `<text class="small" x="${f1(xq - 12)}" y="${f1(yb + 30)}" text-anchor="end">squeeze</text>` : ''}</g>`;
+      // The German word is long. Where it fits left of the arrow, clear of the small-intestine tube, it sits there as in English,
+      // lowered below the unsqueezed wall it runs under;
+      // nearer the start it sits centred under the arrow, kept right of that tube.
+      const sqW = LANG === 'de' ? textWidth(tr('squeeze'), 'small') : 0;
+      const sqName = LANG === 'de' && xq - 12 - sqW < 262 ? `<text class="small" x="${f1(Math.max(xq, 264 + sqW / 2))}" y="${f1(yb + 50)}" text-anchor="middle">${tr('squeeze')}</text>`
+        : `<text class="small" x="${f1(xq - 12)}" y="${f1(LANG === 'de' ? Math.max(yb + 30, ...[0, 0.25, 0.5, 0.75, 1].map(k => g.yAt(xq - 12 - sqW * k, 1, 0) + 18)) : yb + 30)}" text-anchor="end">${tr('squeeze')}</text>`;
+      out += `<g data-part="squeeze" opacity="${f1(op)}">${arrow(yt, 1)}${arrow(yb, -1)}${xq > 300 ? sqName : ''}</g>`;
     }
     return { svg: out, j, st, g };
   }
@@ -436,19 +510,19 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
       `<path d="${LOC_PATH}" fill="none" stroke="#c27a6b" stroke-width="24" stroke-dasharray="2 9" stroke-linejoin="round" opacity="0.7"/>` +
       `<path id="locPath" d="${LOC_PATH}" fill="none" stroke="none"/>` +
       `<g id="locDots"></g></g>` +
-      `<text class="small loc" x="62" y="198" text-anchor="middle">start</text>` +
-      `<text class="small loc" x="160" y="212">rectum</text>` +
+      `<text class="small loc" x="62" y="198" text-anchor="middle">${tr('start')}</text>` +
+      `<text class="small loc" x="160" y="212">${tr('rectum')}</text>` +
       `</g>`;
   }
   function legendSVG() {
-    const x = 290;
-    return `<text class="cap" x="${x}" y="34">The colon (large intestine), opened along its length and</text>` +
-      `<text class="cap" x="${x}" y="58">laid out straight: waste enters at the left end, and the rectum</text>` +
-      `<text class="cap" x="${x}" y="82">is at the right. The same colon is drawn twice.</text>` +
+    const x = 290, x2 = LANG === 'de' ? x + 290 : x + 190;   // the German name of the first stool is longer, so the second sits further right
+    return `<text class="cap" x="${x}" y="34">${tr('The colon (large intestine), opened along its length and')}</text>` +
+      `<text class="cap" x="${x}" y="58">${tr('laid out straight: waste enters at the left end, and the rectum')}</text>` +
+      `<text class="cap" x="${x}" y="82">${tr('is at the right. The same colon is drawn twice.')}</text>` +
       `<path d="M${x + 10},${108 - 10}L${x + 14.5},${108 + 2}A5.2,5.2 0 1 1 ${x + 5.5},${108 + 2}Z" fill="${C.water}" stroke="#fff" stroke-width="1" transform="translate(0,2)"/>` +
-      `<text class="cap" x="${x + 28}" y="116">water the colon takes back into the blood</text>` +
-      `<circle cx="${x + 10}" cy="140" r="8" fill="var(--series-2)" stroke="#fff" stroke-width="2"/><text class="cap" x="${x + 28}" y="146">little-fiber stool</text>` +
-      `<circle cx="${x + 190}" cy="140" r="8" fill="var(--series-1)" stroke="#fff" stroke-width="2"/><text class="cap" x="${x + 208}" y="146">more-fiber stool, on the map</text>`;
+      `<text class="cap" x="${x + 28}" y="116">${tr('water the colon takes back into the blood')}</text>` +
+      `<circle cx="${x + 10}" cy="140" r="8" fill="var(--series-2)" stroke="#fff" stroke-width="2"/><text class="cap" x="${x + 28}" y="146">${tr('little-fiber stool')}</text>` +
+      `<circle cx="${x2}" cy="140" r="8" fill="var(--series-1)" stroke="#fff" stroke-width="2"/><text class="cap" x="${x2 + 18}" y="146">${tr('more-fiber stool, on the map')}</text>`;
   }
 
   // ---------- names on the picture ----------
@@ -456,29 +530,38 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
   function namesSVG(L, F) {
     let o = '';
     // the two cases, at the left end of each strip
-    o += `<text class="head l" x="18" y="${TUBES.l.cy - 10}">Little</text><text class="head l" x="18" y="${TUBES.l.cy + 20}">fiber</text>`;
-    o += `<text class="head f" x="18" y="${TUBES.f.cy - 10}">More</text><text class="head f" x="18" y="${TUBES.f.cy + 20}">fiber</text>`;
+    if (LANG === 'de') {
+      // "Ballaststoffe" is too wide for the space left of the strip, so in German each name sits above the strip's closed end.
+      o += `<text class="head l" x="18" y="${TUBES.l.cy - 126}">Wenig</text><text class="head l" x="18" y="${TUBES.l.cy - 94}">Ballaststoffe</text>`;
+      o += `<text class="head f" x="18" y="${TUBES.f.cy - 126}">Mehr</text><text class="head f" x="18" y="${TUBES.f.cy - 94}">Ballaststoffe</text>`;
+    } else {
+      o += `<text class="head l" x="18" y="${TUBES.l.cy - 10}">Little</text><text class="head l" x="18" y="${TUBES.l.cy + 20}">fiber</text>`;
+      o += `<text class="head f" x="18" y="${TUBES.f.cy - 10}">More</text><text class="head f" x="18" y="${TUBES.f.cy + 20}">fiber</text>`;
+    }
     // the wall, named above the top strip
     const gl = L.g, cyL = TUBES.l.cy;
     const xa = 352, xb = 508, xc = 690;
-    o += `<text x="300" y="234">lining (mucosa)</text>` + lead(352, 240, xa, gl.yAt(xa, -1, 0.9));
-    o += `<text x="470" y="262">blood vessels in the wall</text>` + lead(508, 268, xb, gl.yAt(xb, -1, 0.63));
-    o += `<text x="640" y="234">muscle layers</text>` + lead(700, 240, xc, gl.yAt(xc, -1, 0.3));
+    o += `<text x="300" y="234">${tr('lining (mucosa)')}</text>` + lead(352, 240, xa, gl.yAt(xa, -1, 0.9));
+    o += `<text x="470" y="262">${tr('blood vessels in the wall')}</text>` + lead(508, 268, xb, gl.yAt(xb, -1, 0.63));
+    o += `<text x="640" y="234">${tr('muscle layers')}</text>` + lead(700, 240, xc, gl.yAt(xc, -1, 0.3));
     const pm = (FOLDS[7] + FOLDS[8]) / 2;
-    o += `<text x="800" y="262">pouch</text>` + lead(820, 268, pm + 6, cyL - 30);
+    o += `<text x="800" y="262">${tr('pouch')}</text>` + lead(820, 268, pm + 6, cyL - 30);
     // each stool's name follows it
     const sl = L.st, wl = L.j.w, szl = stoolSize(TUBES.l, wl);
-    const lname = wl > 0.8 ? 'liquid waste' : sl.s < 0.5 ? 'stool losing water' : sl.s < 0.76 ? 'stool drying and cracking' : 'hard, dry lumps';
-    const lx = clamp(sl.x + 10, 272, 760);
+    const lname = tr(wl > 0.8 ? 'liquid waste' : sl.s < 0.5 ? 'stool losing water' : sl.s < 0.76 ? 'stool drying and cracking' : 'hard, dry lumps');
+    const lx = clamp(sl.x + 10, 272, LANG === 'de' ? Math.min(760, 985 - textWidth(lname)) : 760);
     o += `<text x="${f1(lx)}" y="${cyL + 146}" data-name="stool-l">${lname}</text>` + lead(lx + 8, cyL + 128, sl.x, cyL + szl.dy + (sl.s > 0.6 ? 20 : sl.b * 0.6));
     const sf = F.st, wf = F.j.w, cyF = TUBES.f.cy, szf = stoolSize(TUBES.f, wf);
-    const fname = szf.s < 0.2 ? 'liquid waste with fiber' : 'soft, bulky stool: fiber holds water';
-    const fx = clamp(sf.x - 40, 300, 640);
-    o += `<text x="${f1(fx)}" y="${cyF + 178}" data-name="stool-f">${fname}</text>` + lead(fx + 24, cyF + 160, sf.x - 10, cyF + szf.dy + sf.b * 0.6);
+    const fname = tr(szf.s < 0.2 ? 'liquid waste with fiber' : 'soft, bulky stool: fiber holds water');
+    const fw = LANG === 'de' ? textWidth(fname) : 0;
+    const fx = clamp(sf.x - 40, 300, LANG === 'de' ? Math.min(640, 985 - fw) : 640);
+    // In German the long name is pushed left, so its leader starts under the stool rather than at the name's start.
+    const fl = LANG === 'de' ? clamp(sf.x - 10, fx + 24, fx + fw - 24) : fx + 24;
+    o += `<text x="${f1(fx)}" y="${cyF + 178}" data-name="stool-f">${fname}</text>` + lead(fl, cyF + 160, sf.x - 10, cyF + szf.dy + sf.b * 0.6);
     // the route, named under the bottom strip
-    o += `<text x="20" y="${cyF + 136}">start of the colon</text>` + lead(96, cyF + 118, XS - 34, cyF + 44);
-    o += `<text x="20" y="${cyF + 178}">from the small intestine</text>` + lead(150, cyF + 160, 236, cyF + 140);
-    o += `<text x="900" y="${cyF + 136}" text-anchor="middle">rectum</text>` + lead(900, cyF + 118, 920, F.g.yAt(920, 1, 0.1));
+    o += `<text x="20" y="${cyF + 136}">${tr('start of the colon')}</text>` + lead(96, cyF + 118, XS - 34, cyF + 44);
+    o += `<text x="20" y="${cyF + 178}">${tr('from the small intestine')}</text>` + lead(150, cyF + 160, 236, cyF + 140);
+    o += `<text x="900" y="${cyF + 136}" text-anchor="middle">${tr('rectum')}</text>` + lead(900, cyF + 118, 920, F.g.yAt(920, 1, 0.1));
     return o;
   }
 
@@ -509,7 +592,8 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
   document.getElementById('defs').innerHTML = defsSVG();
   document.getElementById('locator').innerHTML = locatorSVG();
   document.getElementById('legend').innerHTML = legendSVG();
-  const locPath = document.getElementById('locPath'), locLen = locPath.getTotalLength();
+  let locPath = document.getElementById('locPath');
+  const locLen = locPath.getTotalLength();
 
   function draw(t) {
     const L = tubeSVG('l', t), F = tubeSVG('f', t);
@@ -531,8 +615,8 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
   function showMoment(m) {
     shownMoment = m;
     const M = MOMENTS[m - 1];
-    document.getElementById('momentTitle').textContent = M.title;
-    document.getElementById('steps').innerHTML = M.steps.map(s => '<li>' + s + '</li>').join('');
+    document.getElementById('momentTitle').textContent = tr(M.title);
+    document.getElementById('steps').innerHTML = M.steps.map(s => '<li>' + tr(s) + '</li>').join('');
     svg.setAttribute('data-moment', String(m));
     for (const b of document.querySelectorAll('.stops button')) b.setAttribute('aria-pressed', String(Number(b.dataset.m) === m));
   }
@@ -542,8 +626,8 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
     playing = on;
     svg.setAttribute('data-playing', on ? '1' : '0');
     const b = document.getElementById('play');
-    b.innerHTML = on ? ICON_PAUSE + '<span>Pause</span>' : ICON_PLAY + '<span>' + (T0 >= 1 ? 'Play again' : 'Play') + '</span>';
-    b.setAttribute('aria-label', on ? 'Pause the journey' : 'Play the journey');
+    b.innerHTML = on ? ICON_PAUSE + '<span>' + tr('Pause') + '</span>' : ICON_PLAY + '<span>' + tr(T0 >= 1 ? 'Play again' : 'Play') + '</span>';
+    b.setAttribute('aria-label', tr(on ? 'Pause the journey' : 'Play the journey'));
     cancelAnimationFrame(raf);
     if (on) { last = performance.now(); raf = requestAnimationFrame(tick); }
   }
@@ -570,7 +654,41 @@ details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
   const det = document.getElementById('sources');
   document.getElementById('closeSources').addEventListener('click', () => { det.open = false; });
 
+  // ---------- the language menu ----------
+  // Every fixed text on the page, with its English kept so English can be restored exactly.
+  const FIXED = [];
+  const fix = (el, attr) => { if (el) FIXED.push({ el, attr, en: attr ? el.getAttribute(attr) : el.innerHTML }); };
+  ['h1', '#notice', '#allpages', '#picTitle', '.foot > p', '#sources > summary', '#closeSources', '#sources h3', '#sourceList ~ .srcnote'].forEach(q => fix(document.querySelector(q)));
+  document.querySelectorAll('.stops button > span:last-child').forEach(el => fix(el));
+  fix(document.querySelector('nav.track'), 'aria-label');
+  const EN_TITLE = document.title;
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = tr(EN_TITLE);
+    for (const f of FIXED) { const v = tr(f.en); if (f.attr) f.el.setAttribute(f.attr, v); else f.el.innerHTML = v; }
+    document.getElementById('deSrcNote').hidden = LANG !== 'de';
+    document.getElementById('lang').value = LANG;
+    document.getElementById('locator').innerHTML = locatorSVG();
+    locPath = document.getElementById('locPath');
+    document.getElementById('legend').innerHTML = legendSVG();
+    shownMoment = 0; draw(T0); setPlaying(playing);
+  }
+  function startLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'de' || q === 'en') return q;
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) { /* storage blocked: fall through */ }
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  document.getElementById('lang').addEventListener('change', e => {
+    const lang = e.target.value;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* storage blocked: the choice lasts for this visit */ }
+    try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u.href); } } catch (err) { /* address not rewritable here */ }
+    applyLang(lang);
+  });
+
   draw(T0); showMoment(1); setPlaying(false);
+  if (startLang() === 'de') applyLang('de'); else document.getElementById('lang').value = 'en';
   reduce.addEventListener('change', () => { if (reduce.matches) setPlaying(false); });
 })();
 </script>
