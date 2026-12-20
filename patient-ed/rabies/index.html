@@ -29,7 +29,7 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 p { margin: 0; }
 .app {
   height: 100vh; height: 100dvh; max-width: 1280px; margin: 0 auto; padding: 8px 16px 8px;
@@ -40,13 +40,16 @@ h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
 .notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
 .notice strong { color: var(--ink); font-weight: 600; }
 .allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+.hright { display: flex; align-items: flex-start; gap: 8px; }
+.langsel { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; padding: 0 8px; cursor: pointer; max-width: 150px; }
+.langsel:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 /* the picture: the body, the close-up and the time bar */
 figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .views { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: 560fr 430fr; gap: 10px; align-items: center; }
 .views svg { width: 100%; height: auto; max-height: 100%; display: block; border-radius: 12px; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg text { font-family: system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", Roboto, sans-serif; }
 .lbl { fill: var(--label); font-size: 18px; font-weight: 560; paint-order: stroke; stroke: var(--halo); stroke-width: 4.5px; stroke-linejoin: round; }
 .lbl.big { font-size: 20px; font-weight: 650; }
 .lbl.bad { fill: var(--bad); }
@@ -94,9 +97,12 @@ details.src .srcbox {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1100px, calc(100vw - 24px));
   max-height: 66vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
-  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 0 16px 12px; font-size: 14px; line-height: 1.4; z-index: 10;
 }
 .srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox .srchead { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -16px 4px; padding: 8px 12px 6px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.srcbox .srchead h2 { margin: 0; }
+.srcbox .srcclose { min-height: 44px; min-width: 64px; font-weight: 600; flex: none; align-self: center; }
 .srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
 .srcbox li { margin: 0 0 6px; }
 .srcbox a { color: inherit; overflow-wrap: anywhere; }
@@ -132,6 +138,23 @@ details.src .srcbox {
   .capline { flex-wrap: wrap; }
   details.src .srcbox { bottom: 12px; max-height: 80vh; }
 }
+/* the other languages: Devanagari needs room for its vowel marks; longer languages get slightly smaller step text */
+html[lang="hi"] h1 { line-height: 1.45; }
+html[lang="hi"] .notice, html[lang="hi"] .tl-labels, html[lang="hi"] .cap, html[lang="hi"] .q { line-height: 1.5; }
+html[lang="hi"] .seg button { line-height: 1.45; }
+html[lang="hi"] .script h2 { line-height: 1.45; }
+html[lang="hi"] .script li { line-height: 1.55; }
+@media (min-aspect-ratio: 1/1) and (min-width: 601px) {
+  html[lang="fr"] .script li, html[lang="es"] .script li, html[lang="sw"] .script li { font-size: 16px; margin-bottom: 6px; }
+  html[lang="fr"] .script h2, html[lang="es"] .script h2, html[lang="sw"] .script h2 { font-size: 17px; }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) {
+  html[lang="fr"] .script li, html[lang="es"] .script li, html[lang="sw"] .script li { font-size: 17.5px; margin-bottom: 8px; }
+}
+@media (max-width: 600px) {
+  header { grid-template-columns: minmax(0, 1fr); }
+  .hright { order: -1; justify-self: end; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -142,7 +165,10 @@ details.src .srcbox {
       <h1 id="title"></h1>
       <p class="notice" id="notice"></p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html"></a>
+    <div class="hright">
+      <select id="lang" class="langsel"></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
   </header>
 
   <figure class="pic" id="pic">
@@ -159,7 +185,8 @@ details.src .srcbox {
       <details class="src" id="sources">
         <summary id="src-sum"></summary>
         <div class="srcbox">
-          <h2 id="src-h"></h2>
+          <div class="srchead"><h2 id="src-h"></h2><button type="button" class="btn srcclose" id="src-close"></button></div>
+          <p class="note" id="src-lang" hidden></p>
           <p class="note" id="src-note1"></p>
           <ol id="srclist"></ol>
           <p class="note" id="src-note2"></p>
@@ -188,7 +215,8 @@ details.src .srcbox {
 // ---------------------------------------------------------------------------------------------
 // Every visible string on the page. Translate this object only. Numbers in [ ] are source numbers.
 // ---------------------------------------------------------------------------------------------
-const STR = {
+const LANGS = {};
+LANGS.en = {
   title: 'Rabies: from the bite to the brain',
   noticeStrong: 'For educational use only.',
   noticeRest: ' This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
@@ -246,6 +274,7 @@ const STR = {
     water: ['soap and', 'water'], antib: ['antibodies', 'hold the virus'] },
   srcSummary: 'Sources',
   srcHead: 'Sources',
+  close: 'Close',
   srcNote1: 'The small numbers point to these sources. Each was opened and read on 20 December 2026.',
   sources: [
     ['World Health Organization. Rabies (fact sheet). 17 September 2026. Key facts; Overview; Symptoms; Prevention.', 'https://www.who.int/news-room/fact-sheets/detail/rabies'],
@@ -256,7 +285,256 @@ const STR = {
     ['Centers for Disease Control and Prevention. Rabies Post-exposure Prophylaxis Guidance. Updated 30 November 2026. Wound care; Human rabies immune globulin.', 'https://www.cdc.gov/rabies/hcp/clinical-care/post-exposure-prophylaxis.html'],
   ],
   srcNote2: 'The picture is a schematic. The shape of the virus, the layers of the close-up, the way washing carries virus out and antibodies gather on it, and the speed of the virus in the animation are drawings that follow the sources’ words; they are not measurements. This page gives no care steps, doses or schedules, because care differs by place.',
+  langLabel: 'Language',
+  srcLang: '',
 };
+let STR = LANGS.en;
+
+// ---------------------------------------------------------------------------------------------
+// French, Spanish, Swahili and Hindi (TRANSLATE-RURAL.md, John 2026-12-20). Written by a model
+// without a native speaker; not yet checked. Same keys as LANGS.en. The sources panel stays in English
+// apart from its headings and the srcLang line. Each sentence keeps its English source numbers.
+// ---------------------------------------------------------------------------------------------
+const KEEP_EN = { sources: LANGS.en.sources, srcNote1: LANGS.en.srcNote1, srcNote2: LANGS.en.srcNote2 };
+const LANG_NAMES = { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' };
+
+LANGS.fr = Object.assign({}, KEEP_EN, {
+  title: 'La rage : de la morsure au cerveau',
+  noticeStrong: 'À des fins éducatives uniquement.',
+  noticeRest: ' Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+  allPages: 'Toutes les pages',
+  langLabel: 'Langue',
+  qSite: 'Où est la morsure ?',
+  site: { leg: 'Morsure à la jambe', face: 'Morsure au visage' },
+  qCare: 'Que se passe-t-il après la morsure ?',
+  care: { none: 'Ni lavage, ni vaccin', care: 'Lavée, puis vaccin' },
+  play: 'Lancer', pause: 'Pause',
+  cap: ['Dessin schématique, pas à l\'échelle. Le virus est dessiné bien plus grand qu\'il n\'est, et la barre du temps montre seulement l\'ordre des événements.', [5]],
+  cap2: ['Vacciner les chiens arrête la rage là où elle commence.', [1]],
+  ariaBody: 'Un enfant debout à côté d\'un chien, avec les nerfs dessinés comme vus à travers la peau : le cerveau, la moelle épinière et les nerfs du visage, des bras et des jambes. La morsure est entourée et le chemin du virus est dessiné en rouge.',
+  ariaZoom: 'Gros plan de la morsure, coupée à travers la peau, la graisse et le muscle, avec de la salive et du virus dans la plaie et un nerf qui part vers le cerveau.',
+  aria: { site: 'Où est la morsure', care: 'Que se passe-t-il après la morsure' },
+  cases: {
+    none_leg: { h: 'Morsure à la jambe, ni lavage ni vaccin', steps: [
+      ['Un chien qui a la rage porte le virus dans sa salive. Une morsure ou une griffure fait entrer la salive dans la plaie.', [1, 5]],
+      ['Le virus entre dans un nerf à l\'endroit de la morsure.', [5]],
+      ['Il remonte le nerf jusqu\'à la colonne vertébrale et au cerveau. Cela prend des semaines ou des mois, et la personne se sent bien.', [5, 2, 1]],
+      ['Le premier signe est souvent une douleur, des picotements ou des démangeaisons à l\'endroit de la morsure.', [5, 4, 1]],
+      ['Les signes commencent quand le virus atteint le cerveau. Une fois les signes commencés, la rage tue presque toujours.', [2, 1]] ] },
+    none_face: { h: 'Morsure au visage, ni lavage ni vaccin', steps: [
+      ['Un chien qui a la rage porte le virus dans sa salive. Une morsure ou une griffure fait entrer la salive dans la plaie.', [1, 5]],
+      ['Le virus entre dans un nerf à l\'endroit de la morsure.', [5]],
+      ['Il remonte le nerf jusqu\'au cerveau. Le visage est près du cerveau, donc cela peut arriver plus tôt.', [5, 4]],
+      ['Le premier signe est souvent une douleur, des picotements ou des démangeaisons à l\'endroit de la morsure.', [5, 4, 1]],
+      ['Les signes commencent quand le virus atteint le cerveau. Une fois les signes commencés, la rage tue presque toujours.', [2, 1]] ] },
+    care_leg: { h: 'Morsure à la jambe, lavée, puis vaccin', steps: [
+      ['Un chien qui a la rage porte le virus dans sa salive. Une morsure ou une griffure fait entrer la salive dans la plaie.', [1, 5]],
+      ['Laver la morsure tout de suite avec du savon et beaucoup d\'eau rend la rage beaucoup moins probable.', [5, 6]],
+      ['Le vaccin aide le corps à fabriquer ses propres anticorps. Les anticorps sont les soldats du corps contre les microbes.', [6]],
+      ['Parfois, un médicament fait d\'anticorps est mis dans la plaie. Il protège la plaie jusqu\'à ce que les anticorps du corps soient prêts.', [6, 1]],
+      ['Cela arrête le virus avant qu\'il atteigne le cerveau. Cela marche seulement si c\'est fait avant que les signes commencent.', [1, 2]] ] },
+    care_face: { h: 'Morsure au visage, lavée, puis vaccin', steps: [
+      ['Un chien qui a la rage porte le virus dans sa salive. Une morsure ou une griffure fait entrer la salive dans la plaie.', [1, 5]],
+      ['Laver la morsure tout de suite avec du savon et beaucoup d\'eau rend la rage beaucoup moins probable.', [5, 6]],
+      ['Le vaccin aide le corps à fabriquer ses propres anticorps. Les anticorps sont les soldats du corps contre les microbes.', [6]],
+      ['Parfois, un médicament fait d\'anticorps est mis dans la plaie. Il protège la plaie jusqu\'à ce que les anticorps du corps soient prêts.', [6, 1]],
+      ['Cela arrête le virus avant qu\'il atteigne le cerveau. Le visage est près du cerveau, donc le virus n\'a qu\'un court chemin à faire.', [1, 5]] ] },
+  },
+  time: {
+    none_leg: ['Morsure', 'Des semaines ou des mois, souvent 2 à 3 mois : la personne se sent bien', 'Le virus atteint le cerveau : les signes commencent'],
+    none_face: ['Morsure', 'Peut arriver plus tôt si la morsure est près de la tête', 'Le virus atteint le cerveau : les signes commencent'],
+    care_leg: ['Morsure, lavée tout de suite', 'Vaccin, avant tout signe', 'Virus arrêté avant le cerveau'],
+    care_face: ['Morsure, lavée tout de suite', 'Vaccin, avant tout signe', 'Virus arrêté avant le cerveau'],
+  },
+  body: { brain: 'cerveau', cord: ['moelle', 'épinière'], nerves: 'nerfs', bite: 'morsure', dog: ['chien avec la rage :', 'virus dans sa salive'],
+    path: ['chemin', 'du virus'], reach: ['le virus atteint', 'le cerveau'], stopped: ['virus arrêté', 'à la morsure'] },
+  zoom: { title: 'Gros plan de la morsure, dessiné bien plus grand', skin: 'peau', fat: 'graisse', muscle: 'muscle', spit: ['salive avec', 'virus'],
+    nerveNone: ['nerf, va', 'au cerveau'], nerveCare: ['le nerf vers le', 'cerveau reste propre'], enter: ['le virus entre', 'dans le nerf'],
+    water: ['savon et', 'eau'], antib: ['les anticorps', 'retiennent', 'le virus'] },
+  srcSummary: 'Sources',
+  srcHead: 'Sources',
+  close: 'Fermer',
+  srcLang: 'Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.',
+});
+
+LANGS.es = Object.assign({}, KEEP_EN, {
+  title: 'Rabia: de la mordedura al cerebro',
+  noticeStrong: 'Solo con fines educativos.',
+  noticeRest: ' Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+  allPages: 'Todas las páginas',
+  langLabel: 'Idioma',
+  qSite: '¿Dónde está la mordedura?',
+  site: { leg: 'Mordedura en la pierna', face: 'Mordedura en la cara' },
+  qCare: '¿Qué pasa después de la mordedura?',
+  care: { none: 'Sin lavar, sin vacuna', care: 'Lavada, luego vacuna' },
+  play: 'Iniciar', pause: 'Pausa',
+  cap: ['Dibujo esquemático, no a escala. El virus está dibujado mucho más grande de lo que es, y la barra de tiempo solo muestra el orden de los hechos.', [5]],
+  cap2: ['Vacunar a los perros detiene la rabia donde empieza.', [1]],
+  ariaBody: 'Un niño de pie junto a un perro, con los nervios dibujados como si se vieran a través de la piel: el cerebro, la médula espinal y los nervios de la cara, los brazos y las piernas. La mordedura está marcada con un círculo y el camino del virus está dibujado en rojo.',
+  ariaZoom: 'Primer plano de la mordedura, cortada a través de la piel, la grasa y el músculo, con saliva y virus en la herida y un nervio que va hacia el cerebro.',
+  aria: { site: 'Dónde está la mordedura', care: 'Qué pasa después de la mordedura' },
+  cases: {
+    none_leg: { h: 'Mordedura en la pierna, sin lavar y sin vacuna', steps: [
+      ['Un perro con rabia tiene el virus en su saliva. Una mordedura o un rasguño mete la saliva en la herida.', [1, 5]],
+      ['El virus entra en un nervio en el lugar de la mordedura.', [5]],
+      ['Sube por el nervio hasta la columna y el cerebro. Esto tarda semanas o meses, y la persona se siente bien.', [5, 2, 1]],
+      ['La primera señal suele ser dolor, hormigueo o picazón donde fue la mordedura.', [5, 4, 1]],
+      ['Las señales empiezan cuando el virus llega al cerebro. Una vez que empiezan las señales, la rabia casi siempre mata.', [2, 1]] ] },
+    none_face: { h: 'Mordedura en la cara, sin lavar y sin vacuna', steps: [
+      ['Un perro con rabia tiene el virus en su saliva. Una mordedura o un rasguño mete la saliva en la herida.', [1, 5]],
+      ['El virus entra en un nervio en el lugar de la mordedura.', [5]],
+      ['Sube por el nervio hasta el cerebro. La cara está cerca del cerebro, así que esto puede pasar antes.', [5, 4]],
+      ['La primera señal suele ser dolor, hormigueo o picazón donde fue la mordedura.', [5, 4, 1]],
+      ['Las señales empiezan cuando el virus llega al cerebro. Una vez que empiezan las señales, la rabia casi siempre mata.', [2, 1]] ] },
+    care_leg: { h: 'Mordedura en la pierna, lavada, luego vacuna', steps: [
+      ['Un perro con rabia tiene el virus en su saliva. Una mordedura o un rasguño mete la saliva en la herida.', [1, 5]],
+      ['Lavar la mordedura enseguida con jabón y mucha agua hace que la rabia sea mucho menos probable.', [5, 6]],
+      ['La vacuna ayuda al cuerpo a hacer sus propios anticuerpos. Los anticuerpos son los soldados del cuerpo contra los microbios.', [6]],
+      ['A veces se pone en la herida un medicamento hecho de anticuerpos. Protege la herida hasta que los anticuerpos del propio cuerpo estén listos.', [6, 1]],
+      ['Esto detiene el virus antes de que llegue al cerebro. Solo funciona si se hace antes de que empiecen las señales.', [1, 2]] ] },
+    care_face: { h: 'Mordedura en la cara, lavada, luego vacuna', steps: [
+      ['Un perro con rabia tiene el virus en su saliva. Una mordedura o un rasguño mete la saliva en la herida.', [1, 5]],
+      ['Lavar la mordedura enseguida con jabón y mucha agua hace que la rabia sea mucho menos probable.', [5, 6]],
+      ['La vacuna ayuda al cuerpo a hacer sus propios anticuerpos. Los anticuerpos son los soldados del cuerpo contra los microbios.', [6]],
+      ['A veces se pone en la herida un medicamento hecho de anticuerpos. Protege la herida hasta que los anticuerpos del propio cuerpo estén listos.', [6, 1]],
+      ['Esto detiene el virus antes de que llegue al cerebro. La cara está cerca del cerebro, así que el virus tiene solo un camino corto.', [1, 5]] ] },
+  },
+  time: {
+    none_leg: ['Mordedura', 'Semanas o meses, a menudo 2 a 3 meses: la persona se siente bien', 'El virus llega al cerebro: empiezan las señales'],
+    none_face: ['Mordedura', 'Puede ser antes si la mordedura está cerca de la cabeza', 'El virus llega al cerebro: empiezan las señales'],
+    care_leg: ['Mordedura, lavada enseguida', 'Vacuna, antes de cualquier señal', 'Virus detenido antes del cerebro'],
+    care_face: ['Mordedura, lavada enseguida', 'Vacuna, antes de cualquier señal', 'Virus detenido antes del cerebro'],
+  },
+  body: { brain: 'cerebro', cord: ['médula', 'espinal'], nerves: 'nervios', bite: 'mordedura', dog: ['perro con rabia:', 'virus en su saliva'],
+    path: ['camino', 'del virus'], reach: ['el virus llega', 'al cerebro'], stopped: ['virus detenido', 'en la mordedura'] },
+  zoom: { title: 'Primer plano de la mordedura, mucho más grande', skin: 'piel', fat: 'grasa', muscle: 'músculo', spit: ['saliva con', 'virus'],
+    nerveNone: ['nervio, va', 'al cerebro'], nerveCare: ['el nervio al', 'cerebro queda limpio'], enter: ['el virus entra', 'en el nervio'],
+    water: ['jabón y', 'agua'], antib: ['los anticuerpos', 'sujetan', 'el virus'] },
+  srcSummary: 'Fuentes',
+  srcHead: 'Fuentes',
+  close: 'Cerrar',
+  srcLang: 'Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.',
+});
+
+LANGS.sw = Object.assign({}, KEEP_EN, {
+  title: 'Kichaa cha mbwa: kutoka jeraha la kung’atwa hadi ubongoni',
+  noticeStrong: 'Kwa madhumuni ya elimu tu.',
+  noticeRest: ' Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+  allPages: 'Kurasa zote',
+  langLabel: 'Lugha',
+  qSite: 'Jeraha la kung’atwa liko wapi?',
+  site: { leg: 'Kung’atwa mguuni', face: 'Kung’atwa usoni' },
+  qCare: 'Nini kinatokea baada ya kung’atwa?',
+  care: { none: 'Bila kuosha, bila chanjo', care: 'Kuoshwa, kisha chanjo' },
+  play: 'Anza', pause: 'Simamisha',
+  cap: ['Mchoro wa mfano, si kwa vipimo halisi. Virusi vimechorwa vikubwa sana kuliko vilivyo, na mstari wa muda unaonyesha mpangilio wa matukio tu.', [5]],
+  cap2: ['Kuwachanja mbwa huzuia kichaa cha mbwa pale kinapoanzia.', [1]],
+  ariaBody: 'Mtoto amesimama kando ya mbwa, na mishipa ya fahamu imechorwa kana kwamba inaonekana kupitia ngozi: ubongo, uti wa mgongo na mishipa ya fahamu ya uso, mikono na miguu. Jeraha limezungushiwa duara na njia ya virusi imechorwa kwa rangi nyekundu.',
+  ariaZoom: 'Jeraha la kung’atwa likiwa limekuzwa, limekatwa kupitia ngozi, mafuta na misuli, likiwa na mate na virusi ndani, na mshipa wa fahamu unaoelekea kwenye ubongo.',
+  aria: { site: 'Jeraha la kung’atwa liko wapi', care: 'Nini kinatokea baada ya kung’atwa' },
+  cases: {
+    none_leg: { h: 'Kung’atwa mguuni, bila kuosha na bila chanjo', steps: [
+      ['Mbwa mwenye kichaa cha mbwa ana virusi kwenye mate yake. Kung’atwa au kukwaruzwa huingiza mate kwenye jeraha.', [1, 5]],
+      ['Virusi huingia kwenye mshipa wa fahamu pale palipong’atwa.', [5]],
+      ['Hupanda kwenye mshipa wa fahamu hadi mgongoni na kwenye ubongo. Hii huchukua wiki hadi miezi, na mtu hujisikia mzima.', [5, 2, 1]],
+      ['Dalili ya kwanza mara nyingi ni maumivu, kuchomachoma au muwasho pale alipong’atwa.', [5, 4, 1]],
+      ['Dalili huanza virusi vinapofika kwenye ubongo. Dalili zikishaanza, kichaa cha mbwa karibu kila mara huua.', [2, 1]] ] },
+    none_face: { h: 'Kung’atwa usoni, bila kuosha na bila chanjo', steps: [
+      ['Mbwa mwenye kichaa cha mbwa ana virusi kwenye mate yake. Kung’atwa au kukwaruzwa huingiza mate kwenye jeraha.', [1, 5]],
+      ['Virusi huingia kwenye mshipa wa fahamu pale palipong’atwa.', [5]],
+      ['Hupanda kwenye mshipa wa fahamu hadi kwenye ubongo. Uso uko karibu na ubongo, kwa hiyo hii inaweza kutokea mapema zaidi.', [5, 4]],
+      ['Dalili ya kwanza mara nyingi ni maumivu, kuchomachoma au muwasho pale alipong’atwa.', [5, 4, 1]],
+      ['Dalili huanza virusi vinapofika kwenye ubongo. Dalili zikishaanza, kichaa cha mbwa karibu kila mara huua.', [2, 1]] ] },
+    care_leg: { h: 'Kung’atwa mguuni, kuoshwa, kisha chanjo', steps: [
+      ['Mbwa mwenye kichaa cha mbwa ana virusi kwenye mate yake. Kung’atwa au kukwaruzwa huingiza mate kwenye jeraha.', [1, 5]],
+      ['Kuosha jeraha mara moja kwa sabuni na maji mengi hupunguza sana hatari ya kichaa cha mbwa.', [5, 6]],
+      ['Chanjo husaidia mwili kutengeneza kingamwili zake wenyewe. Kingamwili ni askari wa mwili wanaopigana na vijidudu.', [6]],
+      ['Wakati mwingine dawa ya kingamwili huwekwa kwenye jeraha. Hulinda jeraha hadi kingamwili za mwili zenyewe ziwe tayari.', [6, 1]],
+      ['Hii huzuia virusi kabla havijafika kwenye ubongo. Hufanya kazi tu ikitolewa kabla dalili hazijaanza.', [1, 2]] ] },
+    care_face: { h: 'Kung’atwa usoni, kuoshwa, kisha chanjo', steps: [
+      ['Mbwa mwenye kichaa cha mbwa ana virusi kwenye mate yake. Kung’atwa au kukwaruzwa huingiza mate kwenye jeraha.', [1, 5]],
+      ['Kuosha jeraha mara moja kwa sabuni na maji mengi hupunguza sana hatari ya kichaa cha mbwa.', [5, 6]],
+      ['Chanjo husaidia mwili kutengeneza kingamwili zake wenyewe. Kingamwili ni askari wa mwili wanaopigana na vijidudu.', [6]],
+      ['Wakati mwingine dawa ya kingamwili huwekwa kwenye jeraha. Hulinda jeraha hadi kingamwili za mwili zenyewe ziwe tayari.', [6, 1]],
+      ['Hii huzuia virusi kabla havijafika ubongoni. Uso uko karibu na ubongo, hivyo virusi vina njia fupi tu.', [1, 5]] ] },
+  },
+  time: {
+    none_leg: ['Kung’atwa', 'Wiki hadi miezi, mara nyingi miezi 2 hadi 3: mtu hujisikia mzima', 'Virusi vinafika kwenye ubongo: dalili zinaanza'],
+    none_face: ['Kung’atwa', 'Inaweza kuwa mapema zaidi jeraha likiwa karibu na kichwa', 'Virusi vinafika kwenye ubongo: dalili zinaanza'],
+    care_leg: ['Kung’atwa, kuoshwa mara moja', 'Chanjo, kabla ya dalili yoyote', 'Virusi vimezuiwa kabla ya ubongo'],
+    care_face: ['Kung’atwa, kuoshwa mara moja', 'Chanjo, kabla ya dalili yoyote', 'Virusi vimezuiwa kabla ya ubongo'],
+  },
+  body: { brain: 'ubongo', cord: ['uti wa', 'mgongo'], nerves: ['mishipa ya', 'fahamu'], bite: 'jeraha', dog: ['mbwa mwenye kichaa:', 'virusi kwenye mate'],
+    path: ['njia ya', 'virusi'], reach: ['virusi vinafika', 'kwenye ubongo'], stopped: ['virusi vimezuiwa', 'kwenye jeraha'] },
+  zoom: { title: 'Jeraha la kung’atwa, limekuzwa sana', skin: 'ngozi', fat: 'mafuta', muscle: 'misuli', spit: ['mate yenye', 'virusi'],
+    nerveNone: ['mshipa wa fahamu,', 'hadi ubongoni'], nerveCare: ['mshipa wa fahamu', 'uko safi'], enter: ['virusi vinaingia', 'kwenye mshipa'],
+    water: ['sabuni na', 'maji'], antib: ['kingamwili', 'zinashika', 'virusi'] },
+  srcSummary: 'Vyanzo',
+  srcHead: 'Vyanzo',
+  close: 'Funga',
+  srcLang: 'Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri za ukurasa wa Kiingereza.',
+});
+
+LANGS.hi = Object.assign({}, KEEP_EN, {
+  lh: 26,
+  title: 'रेबीज़: काटने से दिमाग़ तक',
+  noticeStrong: 'केवल शैक्षिक उपयोग के लिए।',
+  noticeRest: ' यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+  allPages: 'सभी पेज',
+  langLabel: 'भाषा',
+  qSite: 'कहाँ काटा है?',
+  site: { leg: 'पैर पर काटा', face: 'चेहरे पर काटा' },
+  qCare: 'काटने के बाद क्या होता है?',
+  care: { none: 'न धोया, न टीका', care: 'धोया, फिर टीका' },
+  play: 'चलाएँ', pause: 'रोकें',
+  cap: ['सरल चित्र, असली नाप में नहीं। वायरस असल से बहुत बड़ा बनाया गया है, और समय की पट्टी सिर्फ़ घटनाओं का क्रम दिखाती है।', [5]],
+  cap2: ['कुत्तों को टीका लगाने से रेबीज़ वहीं रुक जाता है जहाँ से शुरू होता है।', [1]],
+  ariaBody: 'एक बच्चा कुत्ते के पास खड़ा है, और नसें ऐसे बनाई गई हैं जैसे त्वचा के आर-पार दिख रही हों: दिमाग़, रीढ़ की नस, और चेहरे, बाँहों और पैरों की नसें। काटने की जगह पर घेरा है और वायरस का रास्ता लाल रंग में बना है।',
+  ariaZoom: 'काटने का घाव बहुत बड़ा करके दिखाया गया है, त्वचा, चर्बी और मांसपेशी के आर-पार कटा हुआ; घाव में लार और वायरस हैं और एक नस दिमाग़ की ओर जाती है।',
+  aria: { site: 'कहाँ काटा है', care: 'काटने के बाद क्या होता है' },
+  cases: {
+    none_leg: { h: 'पैर पर काटा, न धोया, न टीका', steps: [
+      ['रेबीज़ वाले कुत्ते की लार में वायरस होता है। काटने या खरोंचने से लार घाव में चली जाती है।', [1, 5]],
+      ['काटी हुई जगह पर वायरस एक नस में घुस जाता है।', [5]],
+      ['वह नस के रास्ते ऊपर रीढ़ और दिमाग़ तक जाता है। इसमें हफ़्तों से महीनों लगते हैं, और व्यक्ति ठीक महसूस करता है।', [5, 2, 1]],
+      ['पहला लक्षण अक्सर काटी हुई जगह पर दर्द, झनझनाहट या खुजली होता है।', [5, 4, 1]],
+      ['जब वायरस दिमाग़ तक पहुँचता है, तब लक्षण शुरू होते हैं। लक्षण शुरू होने के बाद रेबीज़ से लगभग हमेशा मौत हो जाती है।', [2, 1]] ] },
+    none_face: { h: 'चेहरे पर काटा, न धोया, न टीका', steps: [
+      ['रेबीज़ वाले कुत्ते की लार में वायरस होता है। काटने या खरोंचने से लार घाव में चली जाती है।', [1, 5]],
+      ['काटी हुई जगह पर वायरस एक नस में घुस जाता है।', [5]],
+      ['वह नस के रास्ते ऊपर दिमाग़ तक जाता है। चेहरा दिमाग़ के पास है, इसलिए यह जल्दी भी हो सकता है।', [5, 4]],
+      ['पहला लक्षण अक्सर काटी हुई जगह पर दर्द, झनझनाहट या खुजली होता है।', [5, 4, 1]],
+      ['जब वायरस दिमाग़ तक पहुँचता है, तब लक्षण शुरू होते हैं। लक्षण शुरू होने के बाद रेबीज़ से लगभग हमेशा मौत हो जाती है।', [2, 1]] ] },
+    care_leg: { h: 'पैर पर काटा, धोया, फिर टीका', steps: [
+      ['रेबीज़ वाले कुत्ते की लार में वायरस होता है। काटने या खरोंचने से लार घाव में चली जाती है।', [1, 5]],
+      ['काटी हुई जगह को तुरंत साबुन और खूब पानी से धोने से रेबीज़ होने की संभावना बहुत कम हो जाती है।', [5, 6]],
+      ['टीका शरीर को अपनी एंटीबॉडी बनाने में मदद करता है। एंटीबॉडी शरीर में कीटाणुओं से लड़ने वाले सिपाही हैं।', [6]],
+      ['कभी-कभी एंटीबॉडी वाली दवा घाव में डाली जाती है। यह घाव की रक्षा तब तक करती है जब तक शरीर की अपनी एंटीबॉडी तैयार न हो जाएँ।', [6, 1]],
+      ['यह वायरस को दिमाग़ तक पहुँचने से पहले रोक देता है। यह तभी काम करता है जब लक्षण शुरू होने से पहले हो।', [1, 2]] ] },
+    care_face: { h: 'चेहरे पर काटा, धोया, फिर टीका', steps: [
+      ['रेबीज़ वाले कुत्ते की लार में वायरस होता है। काटने या खरोंचने से लार घाव में चली जाती है।', [1, 5]],
+      ['काटी हुई जगह को तुरंत साबुन और खूब पानी से धोने से रेबीज़ होने की संभावना बहुत कम हो जाती है।', [5, 6]],
+      ['टीका शरीर को अपनी एंटीबॉडी बनाने में मदद करता है। एंटीबॉडी शरीर में कीटाणुओं से लड़ने वाले सिपाही हैं।', [6]],
+      ['कभी-कभी एंटीबॉडी वाली दवा घाव में डाली जाती है। यह घाव की रक्षा तब तक करती है जब तक शरीर की अपनी एंटीबॉडी तैयार न हो जाएँ।', [6, 1]],
+      ['यह वायरस को दिमाग़ तक पहुँचने से पहले रोक देता है। चेहरा दिमाग़ के पास है, इसलिए वायरस का रास्ता छोटा ही होता है।', [1, 5]] ] },
+  },
+  time: {
+    none_leg: ['काटा', 'हफ़्तों से महीनों तक, अक्सर 2 से 3 महीने: व्यक्ति ठीक महसूस करता है', 'वायरस दिमाग़ तक पहुँचा: लक्षण शुरू'],
+    none_face: ['काटा', 'घाव सिर के पास हो तो जल्दी भी हो सकता है', 'वायरस दिमाग़ तक पहुँचा: लक्षण शुरू'],
+    care_leg: ['काटा, तुरंत धोया', 'टीका, किसी भी लक्षण से पहले', 'वायरस दिमाग़ से पहले रुक गया'],
+    care_face: ['काटा, तुरंत धोया', 'टीका, किसी भी लक्षण से पहले', 'वायरस दिमाग़ से पहले रुक गया'],
+  },
+  body: { brain: 'दिमाग़', cord: ['रीढ़ की', 'नस'], nerves: 'नसें', bite: 'काटने का घाव', dog: ['रेबीज़ वाला कुत्ता:', 'लार में वायरस'],
+    path: ['वायरस का', 'रास्ता'], reach: ['वायरस दिमाग़', 'तक पहुँचा'], stopped: ['वायरस घाव पर', 'ही रुक गया'] },
+  zoom: { title: 'काटने का घाव, बहुत बड़ा करके', skin: 'त्वचा', fat: 'चर्बी', muscle: 'मांसपेशी', spit: ['वायरस वाली', 'लार'],
+    nerveNone: ['नस, दिमाग़', 'तक जाती है'], nerveCare: ['दिमाग़ तक की नस', 'साफ़ रहती है'], enter: ['वायरस नस', 'में घुसता है'],
+    water: ['साबुन और', 'पानी'], antib: ['एंटीबॉडी', 'वायरस को', 'पकड़ती हैं'] },
+  srcSummary: 'स्रोत',
+  srcHead: 'स्रोत',
+  close: 'बंद करें',
+  srcLang: 'स्रोत अंग्रेज़ी में हैं; हिन्दी के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+});
+
 
 // ---------------------------------------------------------------------------------------------
 // Drawing helpers
@@ -276,10 +554,26 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // a label: lines of text at (x, y), anchor, and an optional leader to a point
 function label(lines, x, y, anchor, to, cls = '', from) {
   lines = Array.isArray(lines) ? lines : [lines];
-  let s = '';
+  const LH = STR.lh || 22;
+  let s = '<g class="lab"' + (to ? ' data-tx="' + f(to[0]) + '" data-ty="' + f(to[1]) + '"' : '') + '>';
   if (to) { const fx = from ? from[0] : x, fy = from ? from[1] : y - 6; s += '<path class="lead" d="M' + f(fx) + ',' + f(fy) + 'L' + f(to[0]) + ',' + f(to[1]) + '"/><circle class="lead-dot" cx="' + f(to[0]) + '" cy="' + f(to[1]) + '" r="2.6"/>'; }
-  lines.forEach((t, i) => { s += '<text class="lbl ' + cls + '" x="' + f(x) + '" y="' + f(y + i * 22) + '" text-anchor="' + anchor + '">' + esc(t) + '</text>'; });
-  return s;
+  lines.forEach((t, i) => { s += '<text class="lbl ' + cls + '" x="' + f(x) + '" y="' + f(y + i * LH) + '" text-anchor="' + anchor + '">' + esc(t) + '</text>'; });
+  return s + '</g>';
+}
+// In the other languages the words have other widths, so each leader starts at the edge of its own words,
+// on the side that faces the point it names. English keeps its hand-set starts.
+function fixLeaders(root) {
+  if (STR === LANGS.en) return;
+  root.querySelectorAll('g.lab[data-tx]').forEach(g => {
+    let L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
+    g.querySelectorAll('text').forEach(t => { const b = t.getBBox(); L = Math.min(L, b.x); R = Math.max(R, b.x + b.width); T = Math.min(T, b.y); B = Math.max(B, b.y + b.height); });
+    const tx = +g.dataset.tx, ty = +g.dataset.ty, pad = 4;
+    let sx, sy;
+    if (tx > R + pad) { sx = R + pad; sy = clamp(ty, T + 6, B - 6); }
+    else if (tx < L - pad) { sx = L - pad; sy = clamp(ty, T + 6, B - 6); }
+    else { sx = clamp(tx, L + 4, R - 4); sy = ty < T ? T - pad : B + pad; }
+    g.querySelector('path.lead').setAttribute('d', 'M' + f(sx) + ',' + f(sy) + 'L' + f(tx) + ',' + f(ty));
+  });
 }
 // a point at distance s along a polyline
 function along(pts, s) {
@@ -383,7 +677,7 @@ function bodyStatic(site, care) {
   L += label(STR.body.nerves, 10, 470, 'start', [2 * CX - 230, 470], '', [72, 466]);
   L += label(STR.body.dog, 552, 404, 'end', dg([268, 452]), '', [dg([300, 430])[0], 430]);
   if (site === 'leg') L += label(STR.body.bite, 268, 578, 'start', [b[0] + 4, b[1] + 12], 'big', [266, 572]);
-  else L += label(STR.body.bite, 296, 124, 'start', [b[0] + 8, b[1] + 6], 'big', [292, 118]);
+  else L += STR === LANGS.en ? label(STR.body.bite, 296, 124, 'start', [b[0] + 8, b[1] + 6], 'big', [292, 118]) : label(STR.body.bite, 300, 140, 'start', [b[0] + 8, b[1] + 6], 'big');
   s += '<g id="bodylabels">' + L + '</g><g id="bodylabels-dyn"></g>';
   return s;
 }
@@ -440,7 +734,7 @@ function zoomStatic(care) {
   // fixed labels
   let L = '';
   L += label(STR.zoom.skin, 330, 136, 'start', [350, 152], '', [346, 130]);
-  L += label(STR.zoom.fat, 402, 262, 'start');
+  L += STR === LANGS.en ? label(STR.zoom.fat, 402, 262, 'start') : label(STR.zoom.fat, 448, 262, 'end');
   L += label(STR.zoom.muscle, 76, 430, 'start');
   L += label(STR.zoom.spit, 44, 196, 'start', [200, 192], '', [132, 196]);
   L += label(care ? STR.zoom.nerveCare : STR.zoom.nerveNone, care ? 236 : 290, 414, 'start', [330, 372], care ? 'good' : '', [care ? 300 : 318, 396]);
@@ -451,7 +745,7 @@ function zoomStatic(care) {
 // ---------------------------------------------------------------------------------------------
 // State, the per-frame drawing, and the controls
 // ---------------------------------------------------------------------------------------------
-const state = { site: 'leg', care: 'none', t: 0, playing: true, last: 0, hold: 0 };
+const state = { site: 'leg', care: 'none', t: 0, playing: true, last: 0, hold: 0, lang: 'en' };
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DUR = { none: 10500, care: 9500 }, HOLD = 2600;
 const $ = id => document.getElementById(id);
@@ -509,7 +803,7 @@ function frame() {
   }
   $('zspit').innerHTML = spit;
   $('zdyn').innerHTML = z;
-  $('zlabels-dyn').innerHTML = zl;
+  $('zlabels-dyn').innerHTML = zl; fixLeaders($('zlabels-dyn'));
 
   // --- the body ---
   const route = ROUTE[site], Lr = plen(route);
@@ -524,7 +818,7 @@ function frame() {
     if (bite > 0) { const p = along(route, tr * Lr); for (let k = 0; k < 3; k++) { const q = along(route, Math.max(0, tr * Lr - k * 7)); d += virus(q[0], q[1], q[2], 1.25, bite); } }
     const g = ease(clamp((t - arrive) / 0.08));
     $('brain-glow').setAttribute('opacity', f(g));
-    if (tr > 0.25) bl += site === 'leg' ? label(STR.body.path, 312, 398, 'start', [228, 410], 'bad', [308, 394]) : label(STR.body.path, 262, 74, 'start', [219, 85], 'bad', [258, 74]);
+    if (tr > 0.25) bl += site === 'leg' ? (STR === LANGS.en ? label(STR.body.path, 312, 398, 'start', [228, 410], 'bad', [308, 394]) : label(STR.body.path, 306, 262, 'start', [208, 292], 'bad')) : (STR === LANGS.en ? label(STR.body.path, 262, 74, 'start', [219, 85], 'bad', [258, 74]) : label(STR.body.path, 262, 84, 'start', [219, 85], 'bad'));
     if (g > 0.1) bl += label(STR.body.reach, 262, 28, 'start', [CX + 22, 38], 'bad big', [258, 30]);
   } else {
     $('trail').setAttribute('opacity', '0');
@@ -532,10 +826,10 @@ function frame() {
     const b = BITE[site], stop = ease(clamp((t - 0.45) / 0.25));
     if (bite > 0) d += virus(b[0] + 2, b[1] - 1, -1.2, 1.25, bite * (1 - 0.6 * stop));
     for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.6, r = 12 - 4 * stop; if (stop > 0.02) d += antibody(b[0] + Math.cos(a) * r, b[1] + Math.sin(a) * r, a + Math.PI / 2, stop); }
-    if (stop > 0.3) bl += site === 'leg' ? label(STR.body.stopped, 268, 600, 'start', null, 'good') : label(STR.body.stopped, 296, 148, 'start', null, 'good');
+    if (stop > 0.3) bl += site === 'leg' ? label(STR.body.stopped, 268, 600, 'start', null, 'good') : (STR === LANGS.en ? label(STR.body.stopped, 296, 148, 'start', null, 'good') : label(STR.body.stopped, 300, 164, 'start', null, 'good'));
   }
   $('bodydyn').innerHTML = d;
-  $('bodylabels-dyn').innerHTML = bl;
+  $('bodylabels-dyn').innerHTML = bl; fixLeaders($('bodylabels-dyn'));
 
   // --- the time bar ---
   const prog = care ? clamp(t / 0.9) : clamp(t / arrive);
@@ -547,9 +841,11 @@ function buildCase() {
   const care = state.care === 'care';
   $('body').innerHTML = bodyStatic(state.site, care);
   $('zoom').innerHTML = zoomStatic(care);
+  fixLeaders($('body')); fixLeaders($('zoom'));
   const c = STR.cases[key()];
   $('case-h').textContent = c.h;
-  $('steps').innerHTML = c.steps.map(([t, refs]) => '<li>' + esc(t) + '<sup>' + refs.join(',') + '</sup></li>').join('');
+  const wj = STR === LANGS.en ? '' : '\u2060';   // keeps the source numbers on the line of the last word (Hindi breaks after the danda)
+  $('steps').innerHTML = c.steps.map(([t, refs]) => '<li>' + esc(t) + wj + '<sup>' + refs.join(',') + '</sup></li>').join('');
   $('script').className = 'script' + (care ? ' care' : '');
   $('script').setAttribute('data-case', key());
   $('tl-track').className = 'tl-track' + (care ? ' care' : '');
@@ -579,6 +875,7 @@ function tick(now) {
 }
 
 function fillStatic() {
+  document.documentElement.lang = state.lang;
   document.title = STR.title;
   $('title').textContent = STR.title;
   $('notice').innerHTML = '<strong>' + esc(STR.noticeStrong) + '</strong>' + esc(STR.noticeRest);
@@ -589,11 +886,30 @@ function fillStatic() {
   $('care').querySelectorAll('button').forEach(b => { b.textContent = STR.care[b.dataset.v]; });
   $('cap').innerHTML = esc(STR.cap[0]) + '<sup>' + STR.cap[1].join(',') + '</sup> ' + esc(STR.cap2[0]) + '<sup>' + STR.cap2[1].join(',') + '</sup>';
   $('body').setAttribute('aria-label', STR.ariaBody); $('zoom').setAttribute('aria-label', STR.ariaZoom);
-  $('src-sum').textContent = STR.srcSummary; $('src-h').textContent = STR.srcHead;
+  $('src-sum').textContent = STR.srcSummary; $('src-h').textContent = STR.srcHead; $('src-close').textContent = STR.close;
+  $('src-lang').textContent = STR.srcLang; $('src-lang').hidden = !STR.srcLang;
+  $('lang').setAttribute('aria-label', STR.langLabel);
   $('src-note1').textContent = STR.srcNote1; $('src-note2').textContent = STR.srcNote2;
   $('srclist').innerHTML = STR.sources.map(([t, u], i) => '<li data-n="' + (i + 1) + '">' + esc(t) + ' <a href="' + u + '">' + esc(u) + '</a></li>').join('');
 }
 
+// the language: ?lang=, then the choice stored by any patient page, then the browser's language, then English
+function pickLang() {
+  const ok = l => l && Object.prototype.hasOwnProperty.call(LANGS, l) ? l : null;
+  let q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  let st = null; try { st = localStorage.getItem('patient-ed-lang'); } catch (e) {}
+  const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+  return ok(q) || ok(st) || ok(nav) || 'en';
+}
+function applyLang(l) {
+  state.lang = LANGS[l] ? l : 'en';
+  STR = LANGS[state.lang];
+  $('lang').value = state.lang;
+  fillStatic(); buildCase(); frame(); setPlaying(state.playing);
+}
+$('lang').innerHTML = Object.keys(LANG_NAMES).map(l => '<option value="' + l + '" lang="' + l + '">' + LANG_NAMES[l] + '</option>').join('');
+$('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+state.lang = pickLang(); STR = LANGS[state.lang]; $('lang').value = state.lang;
 fillStatic();
 ['site', 'care'].forEach(g => $(g).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.dataset.v === state[g]) return;
@@ -601,6 +917,7 @@ fillStatic();
   state.t = state.playing ? 0 : 1; state.hold = 0;
   buildCase(); frame();
 }));
+$('src-close').addEventListener('click', () => { $('sources').open = false; $('src-sum').focus(); });
 $('play').addEventListener('click', () => {
   if (!state.playing && state.t >= 1) state.t = 0;
   setPlaying(!state.playing);
