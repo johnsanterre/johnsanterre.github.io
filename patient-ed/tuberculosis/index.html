@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tuberculosis (TB): how the germ lives in the lung</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/tuberculosis/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page for rural and low-resource settings (patient-ed/RURAL-BRIEF.md, DESIGN.md). John's clean style tokens from references/clean-style/clean.css.
+     Every visible string is in the STR object in the script, so the page can be translated without rewriting it.
+     Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --bad-text: #b42323;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --bad-text: #e66767;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 322px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 1px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.notice strong { color: var(--ink); font-weight: 600; }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+.topright { display: flex; gap: 8px; align-items: flex-start; }
+.langsel { font: inherit; font-size: 15px; min-height: 44px; height: 44px; padding: 0 6px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; max-width: 140px; }
+html[lang="hi"] .script li { line-height: 1.45; }
+/* a longer word on the Play button leaves the slider too short for its marks, so the slider takes its own line */
+html:not([lang="en"]) .row { flex-wrap: wrap; }
+html:not([lang="en"]) .med { min-width: 200px; }
+html:not([lang="en"]) .med.off { display: none; }
+html[lang="hi"] h1 { line-height: 1.35; }
+.langsel:focus-visible, .allpages:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+figure.pic svg { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; aspect-ratio: 1000 / 770; display: block; }
+.capline { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.capline .cap { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.legend { display: none; }
+
+.side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cases button { font: inherit; font-size: 15.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; line-height: 1.2; }
+.cases button .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--wash); border: 1px solid var(--border); }
+.cases button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.cases button[aria-pressed="true"] .dot { background: var(--surface); color: var(--ink); }
+.row { display: flex; align-items: center; gap: 10px; }
+.btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; min-width: 48px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.play .ico { width: 14px; height: 14px; display: inline-block; }
+.med { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.med.off { visibility: hidden; }
+.med label { font-size: 13px; color: var(--ink-2); line-height: 1.2; }
+.med input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: #2f7a55; touch-action: none; }
+.ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -6px; position: relative; height: 15px; }
+.ticks span:nth-child(2) { position: absolute; left: 35%; transform: translateX(-50%); }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--ink); padding-top: 6px; }
+.script.disease { border-top-color: #a8324f; }
+.script.medicine { border-top-color: #2f7a55; }
+.script h2 { font-size: 18px; font-weight: 650; margin: 0 0 3px; line-height: 1.25; }
+.script .status { font-size: 14.5px; font-weight: 600; color: #2f7a55; margin: 0 0 4px; min-height: 0; }
+.script .status:empty { display: none; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { font-size: 15.5px; line-height: 1.34; margin: 0 0 6px; padding-left: 2px; }
+.script li.now { font-weight: 600; }
+.script li::marker { font-weight: 650; }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; font-weight: 400; }
+details.src > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 10px; list-style: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src .srcbox {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1100px, calc(100vw - 32px));
+  max-height: 64vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+}
+.srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
+.srcbox li { margin: 0 0 6px; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox .note { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
+
+/* iPad portrait */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 12px 18px 10px; gap: 6px; }
+  figure.pic svg { flex: none; height: auto; aspect-ratio: 1000 / 770; }
+  .side { display: grid; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 18px; }
+  .cases { grid-column: 1; grid-row: 1; }
+  .row { grid-column: 1; grid-row: 2; align-self: start; flex-wrap: wrap; }
+  .script { grid-column: 2; grid-row: 1 / span 2; }
+  .script h2 { font-size: 21px; }
+  .script li { font-size: 17.5px; line-height: 1.36; margin-bottom: 7px; }
+  h1 { font-size: 25px; }
+  html:not([lang="en"]) .script li { font-size: 16px; margin-bottom: 6px; }
+  html:not([lang="en"]) h1 { font-size: 23px; }
+  .notice { font-size: 13.5px; }
+}
+/* phone: vertical scrolling is allowed; the picture carries numbers and a list of names below it */
+@media (max-width: 599px) {
+  html, body { height: auto; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  .app { height: auto; display: flex; flex-direction: column; padding: 10px 12px 18px; }
+  figure.pic { display: contents; }
+  .legend { order: 2; } .side { order: 3; } .capline { order: 4; margin-top: 10px; }
+  header { gap: 0 8px; grid-template-columns: minmax(0, 1fr); }
+  .topright { order: -1; justify-content: flex-end; margin-bottom: 6px; }
+  h1 { font-size: 20px; }
+  figure.pic svg { order: 1; flex: none; height: auto; aspect-ratio: 1000 / 770; margin-top: 8px; }
+  .legend { display: block; margin: 6px 0 0; padding-left: 26px; font-size: 14px; line-height: 1.35; columns: 2; column-gap: 18px; }
+  .legend li { break-inside: avoid; margin-bottom: 2px; }
+  .legend li.lh { list-style: none; column-span: all; margin-left: -26px; color: var(--ink-2); }
+  .capline { flex-wrap: wrap; }
+  .side { margin-top: 10px; gap: 10px; }
+  .script li { font-size: 16.5px; }
+  details.src .srcbox { bottom: 12px; max-height: 80vh; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="notice" id="notice"></p>
+    </div>
+    <div class="topright">
+      <select class="langsel" id="lang"></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
+  </header>
+
+  <figure class="pic">
+    <svg id="pic" viewBox="0 0 1000 770" preserveAspectRatio="xMidYMid meet" role="img"></svg>
+    <ol class="legend" id="legend"></ol>
+    <div class="capline">
+      <p class="cap" id="cap"></p>
+      <details class="src" id="sources">
+        <summary id="src-sum"></summary>
+        <div class="srcbox">
+          <h2 id="src-h"></h2>
+          <p class="note" id="src-lang" hidden></p>
+          <p class="note" id="src-note1"></p>
+          <ol id="srclist"></ol>
+          <p class="note" id="src-note2"></p>
+        </div>
+      </details>
+    </div>
+  </figure>
+
+  <section class="side" id="side">
+    <div class="cases" id="cases" role="group"></div>
+    <div class="row">
+      <button type="button" class="btn play" id="play" aria-pressed="true"></button>
+      <div class="med off" id="med">
+        <label for="months" id="months-l"></label>
+        <input type="range" id="months" min="0" max="100" step="1" value="0">
+        <div class="ticks" id="ticks"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="case-h"></h2>
+      <p class="status" id="status"></p>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ================= every visible string (English). Sentences and their sources: SOURCES.md =================
+  var STR = {
+    title: 'Tuberculosis (TB): how the germ lives in the lung',
+    noticeStrong: 'For educational use only.',
+    noticeRest: ' This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
+    allPages: 'All pages',
+    casesLabel: 'Stage of TB',
+    langLabel: 'Language',
+    picLabel: 'A person in a home, with the chest see-through to show the windpipe and lungs, and a large circle showing a tiny piece of lung greatly enlarged, where TB germs are breathed in, walled in, break out, and die on medicine.',
+    caption: 'Schematic drawing, not to scale. The circle shows a tiny piece of the lung, greatly enlarged. The germs and droplets are drawn much larger than they are. The time line of the medicine is not to scale.',
+    play: 'Play', pause: 'Pause',
+    sliderLabel: 'Time on medicine',
+    ticks: ['Start', '8 weeks', 'End'],
+    sourcesSummary: 'Sources',
+    sourcesTitle: 'Sources',
+    sourcesNote1: 'The small numbers in the steps point to these sources. Each was opened and read on 20 December 2026.',
+    sourcesNote2: 'The picture is a schematic. Where TB is drawn in the lung, the shape of the hole, the place of the germs that hold out, and the timing of the cough are drawings that follow the sources\' words; they are not measurements. The drawing does not show how the lung heals, because the sources opened do not describe it.',
+    magTitle: 'Inside the lung, greatly enlarged',
+    magTitleLegend: 'The circle: inside the lung, greatly enlarged.',
+    cases: {
+      inhaled: { btn: 'Germs breathed in', h: 'Germs breathed in', steps: [
+        ['TB is an illness caused by a germ too small to see. It most often harms the lungs.', '1'],
+        ['A person with TB in the lungs puts germs into the air when they cough, talk or sing. The germs can stay in the air for hours.', '2,4'],
+        ['Someone else breathes that air. The germs go down the windpipe to the tiny air sacs of the lungs.', '4'],
+        ['Defender cells swallow the germs. Most germs die, but a few can stay alive.', '4'],
+        ['TB does not pass by shaking hands, sharing food or drink, or touching bedding.', '2']
+      ] },
+      asleep: { btn: 'Germs asleep', h: 'Germs asleep (TB infection)', steps: [
+        ['In 2 to 8 weeks, defender cells build a wall around the germs.', '4'],
+        ['The germs stay alive inside the wall, but they are asleep.', '3,4'],
+        ['The person does not feel sick and cannot pass TB to anyone.', '1,2,4'],
+        ['About 1 in 4 people in the world has been infected with TB germs.', '1'],
+        ['In about 5 to 10 of every 100 people, the germs wake up later. This is more likely when the body\'s defences are weak, as with HIV, too little food, or diabetes.', '1,4']
+      ] },
+      disease: { btn: 'TB disease', h: 'TB disease', steps: [
+        ['If the wall breaks down, the germs get out and multiply.', '4'],
+        ['TB often shows in the top part of the lung. It damages the lung and can leave a hole, called a cavity, full of germs.', '4'],
+        ['Each cough carries germs up the air tubes and out into the air of the home.', '2,4'],
+        ['A cough and a hole in the lung make TB more likely to pass to others, most of all to people in the same home.', '2,4,5'],
+        ['Signs: a cough for 3 weeks or more, sometimes with blood, fever, night sweats and weight loss. They can stay mild for months.', '1,3,5']
+      ] },
+      medicine: { btn: 'On medicine', h: 'On medicine', steps: [
+        ['TB can be cured with medicine taken for months.', '1,4'],
+        ['Most germs die in the first 8 weeks. The person may feel better.', '4,5'],
+        ['A few germs hold out longer. The medicine goes on for months to kill them all.', '4'],
+        ['If the medicine stops too soon, the germs still alive grow again. The person can get sick and spread TB again.', '1,4,5'],
+        ['Those germs may then no longer die from the usual medicine. This is called drug-resistant TB.', '1,4']
+      ] }
+    },
+    status: ['Start of medicine: many germs alive.', 'First weeks: germs dying fast.', 'After 8 weeks: most germs dead, a few hold out.', 'End: the last germs have had time to die.'],
+    labels: {
+      air: 'TB germs in the air', windpipe: 'windpipe', lung: 'lung', top: 'top of the lung',
+      tube: 'air tube', sacs: 'air sacs', germs: 'TB germs', cell: 'defender cell',
+      wall: 'wall of defender cells', sleeping: 'sleeping germs',
+      cavity: 'hole (cavity)', many: 'germs multiplying', broken: 'broken wall', out: 'germs carried out by a cough',
+      dying: 'germs dying', holdout: 'a few germs hold out', none: 'no living germs left'
+    },
+    sources: [
+      { org: 'World Health Organization', title: 'Tuberculosis (fact sheet)', date: '12 November 2026', where: 'Overview, Symptoms, Treatment and Prevention', url: 'https://www.who.int/news-room/fact-sheets/detail/tuberculosis' },
+      { org: 'Centers for Disease Control and Prevention (CDC)', title: 'Tuberculosis: Causes and How It Spreads', date: 'updated 17 January 2025', where: 'Causes; How it spreads', url: 'https://www.cdc.gov/tb/causes/index.html' },
+      { org: 'Centers for Disease Control and Prevention (CDC)', title: 'Clinical Overview of Tuberculosis', date: 'updated 6 January 2025', where: 'Types; Signs and symptoms', url: 'https://www.cdc.gov/tb/hcp/clinical-overview/index.html' },
+      { org: 'Centers for Disease Control and Prevention (CDC)', title: 'Core Curriculum on Tuberculosis: What the Clinician Should Know, 7th edition', date: '2021', where: 'Chapter 1 (pp. 9, 11-15, 17); Chapter 3 (pp. 50-51); Chapter 5 (pp. 99, 102-103); Chapter 6, Table 6.1 (p. 138); Glossary, "cavity" (p. 197)', url: 'https://www.cdc.gov/tb/media/Core_Curriculum_TB_eBook.pdf' },
+      { org: 'NHS (England)', title: 'Tuberculosis (TB)', date: 'reviewed 10 September 2026', where: 'Symptoms; Causes; Treatment', url: 'https://www.nhs.uk/conditions/tuberculosis-tb/' }
+    ]
+  };
+  var ORDER = ['inhaled', 'asleep', 'disease', 'medicine'];
+
+  // ================= the same strings in French, Spanish, Swahili and Hindi (patient-ed/TRANSLATE-RURAL.md) =================
+  // Written by Claude on 2026-12-20 without a native speaker; not checked. Each sentence keeps the English sentence's source numbers.
+  // The sources stay in English (EN.sources); only their headings and one line about the language are translated.
+  var EN = STR;
+  var LANGS = { en: EN };
+  LANGS.fr = {
+    title: 'La tuberculose (TB) : le microbe dans le poumon',
+    noticeStrong: 'À des fins éducatives uniquement.',
+    noticeRest: ' Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+    allPages: 'Toutes les pages',
+    langLabel: 'Langue',
+    casesLabel: 'Stade de la TB',
+    picLabel: 'Une personne dans une maison, la poitrine transparente pour montrer la trachée et les poumons, et un grand cercle qui montre un petit morceau de poumon très agrandi, où les microbes de la TB sont respirés, enfermés dans un mur, en sortent, puis meurent sous traitement.',
+    caption: 'Dessin schématique, pas à l\'échelle. Le cercle montre un tout petit morceau du poumon, très agrandi. Les microbes et les gouttelettes sont dessinés bien plus gros qu\'en réalité. La ligne du temps du traitement n\'est pas à l\'échelle.',
+    play: 'Lecture', pause: 'Pause',
+    sliderLabel: 'Temps sous traitement',
+    ticks: ['Début', '8 semaines', 'Fin'],
+    sourcesSummary: 'Sources',
+    sourcesTitle: 'Sources',
+    sourcesLang: 'Les sources sont en anglais ; les phrases dans cette langue sont des traductions de la page en anglais.',
+    magTitle: 'Dans le poumon, très agrandi',
+    magTitleLegend: 'Le cercle : dans le poumon, très agrandi.',
+    cases: {
+      inhaled: { btn: 'Microbes respirés', h: 'Microbes respirés', steps: [
+        ['La TB est une maladie causée par un microbe trop petit pour être vu. Elle touche le plus souvent les poumons.', '1'],
+        ['Une personne qui a la TB des poumons met des microbes dans l\'air quand elle tousse, parle ou chante. Les microbes peuvent rester dans l\'air pendant des heures.', '2,4'],
+        ['Une autre personne respire cet air. Les microbes descendent par la trachée jusqu\'aux petits sacs d\'air des poumons.', '4'],
+        ['Des cellules de défense avalent les microbes. La plupart des microbes meurent, mais quelques-uns peuvent rester en vie.', '4'],
+        ['La TB ne passe pas en serrant la main, en partageant la nourriture ou la boisson, ni en touchant la literie.', '2']
+      ] },
+      asleep: { btn: 'Microbes endormis', h: 'Microbes endormis (infection par la TB)', steps: [
+        ['En 2 à 8 semaines, des cellules de défense construisent un mur autour des microbes.', '4'],
+        ['Les microbes restent vivants dans le mur, mais ils dorment.', '3,4'],
+        ['La personne ne se sent pas malade et ne peut passer la TB à personne.', '1,2,4'],
+        ['Environ 1 personne sur 4 dans le monde a été infectée par les microbes de la TB.', '1'],
+        ['Chez environ 5 à 10 personnes sur 100, les microbes se réveillent plus tard. C\'est plus probable quand les défenses du corps sont faibles, comme avec le VIH, le manque de nourriture ou le diabète.', '1,4']
+      ] },
+      disease: { btn: 'TB maladie', h: 'La TB maladie', steps: [
+        ['Si le mur se casse, les microbes sortent et se multiplient.', '4'],
+        ['La TB se voit souvent dans le haut du poumon. Elle abîme le poumon et peut laisser un trou, appelé caverne, plein de microbes.', '4'],
+        ['Chaque toux emporte des microbes par les tubes d\'air jusque dans l\'air de la maison.', '2,4'],
+        ['La toux et un trou dans le poumon rendent la TB plus facile à passer aux autres, surtout aux personnes de la même maison.', '2,4,5'],
+        ['Signes : une toux de 3 semaines ou plus, parfois avec du sang, de la fièvre, des sueurs la nuit et une perte de poids. Ils peuvent rester légers pendant des mois.', '1,3,5']
+      ] },
+      medicine: { btn: 'Sous traitement', h: 'Sous traitement', steps: [
+        ['La TB peut être guérie avec des médicaments pris pendant des mois.', '1,4'],
+        ['La plupart des microbes meurent dans les 8 premières semaines. La personne peut se sentir mieux.', '4,5'],
+        ['Quelques microbes tiennent plus longtemps. Le traitement continue pendant des mois pour les tuer tous.', '4'],
+        ['Si le traitement s\'arrête trop tôt, les microbes encore vivants repoussent. La personne peut retomber malade et passer de nouveau la TB.', '1,4,5'],
+        ['Ces microbes peuvent alors ne plus mourir avec les médicaments habituels. On appelle cela la TB résistante aux médicaments.', '1,4']
+      ] }
+    },
+    status: ['Début du traitement : beaucoup de microbes vivants.', 'Premières semaines : les microbes meurent vite.', 'Après 8 semaines : la plupart des microbes sont morts, quelques-uns tiennent.', 'Fin : les derniers microbes ont eu le temps de mourir.'],
+    labels: {
+      air: 'microbes dans l\'air', windpipe: 'trachée', lung: 'poumon', top: 'haut du poumon',
+      tube: 'tube d\'air', sacs: 'sacs d\'air', germs: 'microbes de la TB', cell: 'cellule de défense',
+      wall: 'mur de cellules de défense', sleeping: 'microbes endormis',
+      cavity: 'trou (caverne)', many: 'microbes qui se multiplient', broken: 'mur cassé', out: 'microbes rejetés par la toux',
+      dying: 'microbes qui meurent', holdout: 'quelques microbes tiennent', none: 'plus aucun microbe vivant'
+    }
+  };
+  LANGS.es = {
+    title: 'La tuberculosis (TB): el microbio en el pulmón',
+    noticeStrong: 'Solo con fines educativos.',
+    noticeRest: ' Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+    allPages: 'Todas las páginas',
+    langLabel: 'Idioma',
+    casesLabel: 'Etapa de la TB',
+    picLabel: 'Una persona en una casa, con el pecho transparente para mostrar la tráquea y los pulmones, y un círculo grande que muestra un pedacito de pulmón muy aumentado, donde los microbios de la TB se respiran, quedan encerrados en un muro, se escapan y mueren con el tratamiento.',
+    caption: 'Dibujo esquemático, no a escala. El círculo muestra un pedacito del pulmón, muy aumentado. Los microbios y las gotitas se dibujan mucho más grandes de lo que son. La línea de tiempo del tratamiento no está a escala.',
+    play: 'Reproducir', pause: 'Pausa',
+    sliderLabel: 'Tiempo con tratamiento',
+    ticks: ['Inicio', '8 semanas', 'Fin'],
+    sourcesSummary: 'Fuentes',
+    sourcesTitle: 'Fuentes',
+    sourcesLang: 'Las fuentes están en inglés; las frases en este idioma son traducciones de la página en inglés.',
+    magTitle: 'Dentro del pulmón, muy aumentado',
+    magTitleLegend: 'El círculo: dentro del pulmón, muy aumentado.',
+    cases: {
+      inhaled: { btn: 'Microbios respirados', h: 'Microbios respirados', steps: [
+        ['La TB es una enfermedad causada por un microbio demasiado pequeño para verlo. La mayoría de las veces daña los pulmones.', '1'],
+        ['Una persona con TB en los pulmones echa microbios al aire cuando tose, habla o canta. Los microbios pueden quedarse en el aire por horas.', '2,4'],
+        ['Otra persona respira ese aire. Los microbios bajan por la tráquea hasta los pequeños sacos de aire de los pulmones.', '4'],
+        ['Las células de defensa se tragan los microbios. La mayoría de los microbios mueren, pero algunos pueden seguir vivos.', '4'],
+        ['La TB no se pasa al dar la mano, al compartir comida o bebida, ni al tocar la ropa de cama.', '2']
+      ] },
+      asleep: { btn: 'Microbios dormidos', h: 'Microbios dormidos (infección de TB)', steps: [
+        ['En 2 a 8 semanas, las células de defensa construyen un muro alrededor de los microbios.', '4'],
+        ['Los microbios siguen vivos dentro del muro, pero están dormidos.', '3,4'],
+        ['La persona no se siente enferma y no le puede pasar la TB a nadie.', '1,2,4'],
+        ['Cerca de 1 de cada 4 personas en el mundo se ha infectado con microbios de la TB.', '1'],
+        ['En unas 5 a 10 de cada 100 personas, los microbios despiertan más tarde. Esto es más probable cuando las defensas del cuerpo están débiles, como con el VIH, la falta de comida o la diabetes.', '1,4']
+      ] },
+      disease: { btn: 'Enfermedad de TB', h: 'Enfermedad de TB', steps: [
+        ['Si el muro se rompe, los microbios salen y se multiplican.', '4'],
+        ['La TB se ve a menudo en la parte de arriba del pulmón. Daña el pulmón y puede dejar un hueco, llamado caverna, lleno de microbios.', '4'],
+        ['Cada tos lleva microbios por los tubos de aire y los saca al aire de la casa.', '2,4'],
+        ['La tos y un hueco en el pulmón hacen más probable que la TB pase a otros, sobre todo a las personas de la misma casa.', '2,4,5'],
+        ['Señales: tos por 3 semanas o más, a veces con sangre, fiebre, sudores de noche y pérdida de peso. Pueden ser leves por meses.', '1,3,5']
+      ] },
+      medicine: { btn: 'Con tratamiento', h: 'Con tratamiento', steps: [
+        ['La TB se puede curar con medicinas tomadas durante meses.', '1,4'],
+        ['La mayoría de los microbios mueren en las primeras 8 semanas. La persona puede sentirse mejor.', '4,5'],
+        ['Algunos microbios aguantan más tiempo. El tratamiento sigue por meses para matarlos a todos.', '4'],
+        ['Si el tratamiento se para demasiado pronto, los microbios que siguen vivos vuelven a crecer. La persona puede enfermarse y pasar la TB otra vez.', '1,4,5'],
+        ['Entonces esos microbios pueden dejar de morir con la medicina de siempre. Esto se llama TB resistente a los medicamentos.', '1,4']
+      ] }
+    },
+    status: ['Inicio del tratamiento: muchos microbios vivos.', 'Primeras semanas: los microbios mueren rápido.', 'Después de 8 semanas: la mayoría de los microbios muertos, algunos aguantan.', 'Fin: los últimos microbios han tenido tiempo de morir.'],
+    labels: {
+      air: 'microbios en el aire', windpipe: 'tráquea', lung: 'pulmón', top: 'arriba del pulmón',
+      tube: 'tubo de aire', sacs: 'sacos de aire', germs: 'microbios de la TB', cell: 'célula de defensa',
+      wall: 'muro de células de defensa', sleeping: 'microbios dormidos',
+      cavity: 'hueco (caverna)', many: 'microbios que se multiplican', broken: 'muro roto', out: 'microbios que salen con la tos',
+      dying: 'microbios que mueren', holdout: 'algunos microbios aguantan', none: 'no quedan microbios vivos'
+    }
+  };
+  LANGS.sw = {
+    title: 'Kifua kikuu (TB): kijidudu ndani ya pafu',
+    noticeStrong: 'Kwa madhumuni ya elimu tu.',
+    noticeRest: ' Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+    allPages: 'Kurasa zote',
+    langLabel: 'Lugha',
+    casesLabel: 'Hatua ya TB',
+    picLabel: 'Mtu ndani ya nyumba, kifua chake kinaonekana ndani ili kuonyesha bomba la pumzi na mapafu, na duara kubwa linaloonyesha kipande kidogo cha pafu kilichokuzwa sana, ambapo vijidudu vya TB vinavutwa kwa pumzi, vinazungushiwa ukuta, vinatoka, kisha vinakufa kwa dawa.',
+    caption: 'Mchoro wa mfano, si kwa kipimo halisi. Duara linaonyesha kipande kidogo sana cha pafu, kilichokuzwa sana. Vijidudu na matone vimechorwa vikubwa zaidi kuliko vilivyo. Mstari wa muda wa dawa si kwa kipimo halisi.',
+    play: 'Cheza', pause: 'Simamisha',
+    sliderLabel: 'Muda wa kutumia dawa',
+    ticks: ['Mwanzo', 'Wiki 8', 'Mwisho'],
+    sourcesSummary: 'Vyanzo',
+    sourcesTitle: 'Vyanzo',
+    sourcesLang: 'Vyanzo viko kwa Kiingereza; sentensi za lugha hii ni tafsiri za ukurasa wa Kiingereza.',
+    magTitle: 'Ndani ya pafu, limekuzwa sana',
+    magTitleLegend: 'Duara: ndani ya pafu, limekuzwa sana.',
+    cases: {
+      inhaled: { btn: 'Kuvuta vijidudu', h: 'Vijidudu vinavutwa kwa pumzi', steps: [
+        ['TB ni ugonjwa unaosababishwa na kijidudu kidogo mno kisichoonekana kwa macho. Mara nyingi hudhuru mapafu.', '1'],
+        ['Mtu mwenye TB ya mapafu hutoa vijidudu hewani anapokohoa, anapoongea au anapoimba. Vijidudu vinaweza kukaa hewani kwa saa kadhaa.', '2,4'],
+        ['Mtu mwingine anavuta hewa hiyo. Vijidudu vinashuka kupitia bomba la pumzi hadi kwenye vifuko vidogo vya hewa vya mapafu.', '4'],
+        ['Seli za kinga humeza vijidudu. Vijidudu vingi hufa, lakini vichache vinaweza kubaki hai.', '4'],
+        ['TB haiambukizwi kwa kushikana mikono, kushiriki chakula au kinywaji, wala kugusa matandiko.', '2']
+      ] },
+      asleep: { btn: 'Vijidudu vimelala', h: 'Vijidudu vimelala (maambukizi ya TB)', steps: [
+        ['Ndani ya wiki 2 hadi 8, seli za kinga hujenga ukuta kuzunguka vijidudu.', '4'],
+        ['Vijidudu vinabaki hai ndani ya ukuta, lakini vimelala.', '3,4'],
+        ['Mtu hajisikii mgonjwa na hawezi kumwambukiza mtu yeyote TB.', '1,2,4'],
+        ['Karibu mtu 1 kati ya 4 duniani ameambukizwa vijidudu vya TB.', '1'],
+        ['Kwa karibu watu 5 hadi 10 kati ya kila 100, vijidudu huamka baadaye. Hili hutokea zaidi kinga ya mwili ikiwa dhaifu, kama kwa VVU, chakula kidogo, au kisukari.', '1,4']
+      ] },
+      disease: { btn: 'Ugonjwa wa TB', h: 'Ugonjwa wa TB', steps: [
+        ['Ukuta ukivunjika, vijidudu hutoka na kuzaliana.', '4'],
+        ['Mara nyingi TB huonekana sehemu ya juu ya pafu. Huharibu pafu na inaweza kuacha tundu, linaloitwa kaviti, lililojaa vijidudu.', '4'],
+        ['Kila kikohozi hubeba vijidudu juu kupitia njia za hewa na kuvitoa kwenye hewa ya nyumba.', '2,4'],
+        ['Kikohozi na tundu kwenye pafu hufanya TB iwe rahisi zaidi kuwaambukiza wengine, hasa watu wa nyumba moja.', '2,4,5'],
+        ['Dalili: kikohozi cha wiki 3 au zaidi, wakati mwingine chenye damu, homa, kutokwa jasho usiku na kupungua uzito. Zinaweza kubaki hafifu kwa miezi.', '1,3,5']
+      ] },
+      medicine: { btn: 'Kutumia dawa', h: 'Kutumia dawa', steps: [
+        ['TB inatibika kwa dawa zinazotumiwa kwa miezi.', '1,4'],
+        ['Vijidudu vingi hufa katika wiki 8 za kwanza. Mtu anaweza kujisikia nafuu.', '4,5'],
+        ['Vijidudu vichache hustahimili muda mrefu zaidi. Dawa huendelea kwa miezi ili kuviua vyote.', '4'],
+        ['Dawa zikisimamishwa mapema mno, vijidudu vilivyo hai hukua tena. Mtu anaweza kuugua tena na kuambukiza TB tena.', '1,4,5'],
+        ['Kisha vijidudu hivyo huenda visife tena kwa dawa za kawaida. Hii inaitwa TB sugu ya dawa.', '1,4']
+      ] }
+    },
+    status: ['Mwanzo wa dawa: vijidudu vingi viko hai.', 'Wiki za kwanza: vijidudu vinakufa haraka.', 'Baada ya wiki 8: vijidudu vingi vimekufa, vichache vinastahimili.', 'Mwisho: vijidudu vya mwisho vimepata muda wa kufa.'],
+    labels: {
+      air: 'vijidudu hewani', windpipe: 'bomba la pumzi', lung: 'pafu', top: 'juu ya pafu',
+      tube: 'njia ya hewa', sacs: 'vifuko vya hewa', germs: 'vijidudu vya TB', cell: 'seli ya kinga',
+      wall: 'ukuta wa seli za kinga', sleeping: 'vijidudu vilivyolala',
+      cavity: 'tundu (kaviti)', many: 'vijidudu vinazaliana', broken: 'ukuta uliovunjika', out: 'vijidudu vinatolewa kwa kikohozi',
+      dying: 'vijidudu vinakufa', holdout: 'vijidudu vichache vinastahimili', none: 'hakuna kijidudu hai'
+    }
+  };
+  LANGS.hi = {
+    title: 'टीबी: कीटाणु फेफड़े में कैसे रहता है',
+    noticeStrong: 'केवल शैक्षिक उपयोग के लिए।',
+    noticeRest: ' यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+    allPages: 'सभी पेज',
+    langLabel: 'भाषा',
+    casesLabel: 'टीबी की अवस्था',
+    picLabel: 'एक घर में एक व्यक्ति, जिसकी छाती पारदर्शी है ताकि सांस की नली और फेफड़े दिखें, और एक बड़ा गोला जो फेफड़े का एक छोटा टुकड़ा बहुत बड़ा करके दिखाता है, जहाँ टीबी के कीटाणु सांस से अंदर जाते हैं, एक दीवार में बंद होते हैं, बाहर निकलते हैं, और दवा से मरते हैं।',
+    caption: 'सरल रेखा-चित्र, असली नाप में नहीं। गोला फेफड़े का एक बहुत छोटा टुकड़ा बहुत बड़ा करके दिखाता है। कीटाणु और बूंदें असल से बहुत बड़ी बनाई गई हैं। दवा की समय-रेखा असली नाप में नहीं है।',
+    play: 'चलाएँ', pause: 'रोकें',
+    sliderLabel: 'दवा का समय',
+    ticks: ['शुरू', '8 हफ़्ते', 'अंत'],
+    sourcesSummary: 'स्रोत',
+    sourcesTitle: 'स्रोत',
+    sourcesLang: 'स्रोत अंग्रेज़ी में हैं; इस भाषा के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+    magTitle: 'फेफड़े के अंदर, बहुत बड़ा करके',
+    magTitleLegend: 'गोला: फेफड़े के अंदर, बहुत बड़ा करके।',
+    cases: {
+      inhaled: { btn: 'कीटाणु सांस में गए', h: 'कीटाणु सांस के साथ अंदर गए', steps: [
+        ['टीबी एक बीमारी है जो इतने छोटे कीटाणु से होती है कि वह आँख से नहीं दिखता। यह ज़्यादातर फेफड़ों को नुकसान पहुँचाती है।', '1'],
+        ['फेफड़ों की टीबी वाला व्यक्ति खांसते, बोलते या गाते समय हवा में कीटाणु छोड़ता है। कीटाणु कई घंटों तक हवा में रह सकते हैं।', '2,4'],
+        ['कोई दूसरा व्यक्ति वह हवा सांस में लेता है। कीटाणु सांस की नली से नीचे जाकर फेफड़ों की छोटी हवा की थैलियों तक पहुँचते हैं।', '4'],
+        ['रक्षक कोशिकाएँ कीटाणुओं को निगल लेती हैं। ज़्यादातर कीटाणु मर जाते हैं, पर कुछ ज़िंदा रह सकते हैं।', '4'],
+        ['टीबी हाथ मिलाने, खाना-पीना बाँटने, या बिस्तर छूने से नहीं फैलती।', '2']
+      ] },
+      asleep: { btn: 'कीटाणु सोए हुए', h: 'कीटाणु सोए हुए (टीबी का संक्रमण)', steps: [
+        ['2 से 8 हफ़्तों में रक्षक कोशिकाएँ कीटाणुओं के चारों ओर एक दीवार बना देती हैं।', '4'],
+        ['कीटाणु दीवार के अंदर ज़िंदा रहते हैं, पर सोए रहते हैं।', '3,4'],
+        ['व्यक्ति बीमार महसूस नहीं करता और किसी को टीबी नहीं दे सकता।', '1,2,4'],
+        ['दुनिया में लगभग 4 में से 1 व्यक्ति को टीबी के कीटाणुओं का संक्रमण हो चुका है।', '1'],
+        ['हर 100 में से लगभग 5 से 10 लोगों में कीटाणु बाद में जाग जाते हैं। ऐसा तब ज़्यादा होता है जब शरीर की रक्षा कमज़ोर हो, जैसे एचआईवी, कम खाना, या डायबिटीज़ में।', '1,4']
+      ] },
+      disease: { btn: 'टीबी की बीमारी', h: 'टीबी की बीमारी', steps: [
+        ['अगर दीवार टूट जाए, तो कीटाणु बाहर निकलकर बढ़ने लगते हैं।', '4'],
+        ['टीबी अक्सर फेफड़े के ऊपरी हिस्से में दिखती है। यह फेफड़े को नुकसान पहुँचाती है और कीटाणुओं से भरा एक छेद छोड़ सकती है, जिसे कैविटी कहते हैं।', '4'],
+        ['हर खांसी कीटाणुओं को हवा की नलियों से ऊपर ले जाकर घर की हवा में छोड़ देती है।', '2,4'],
+        ['खांसी और फेफड़े में छेद होने से टीबी दूसरों तक ज़्यादा आसानी से पहुँचती है, सबसे ज़्यादा एक ही घर के लोगों तक।', '2,4,5'],
+        ['लक्षण: 3 हफ़्ते या ज़्यादा की खांसी, कभी-कभी खून के साथ, बुखार, रात में पसीना और वज़न घटना। ये महीनों तक हल्के रह सकते हैं।', '1,3,5']
+      ] },
+      medicine: { btn: 'दवा के दौरान', h: 'दवा के दौरान', steps: [
+        ['टीबी महीनों तक ली गई दवा से ठीक हो सकती है।', '1,4'],
+        ['ज़्यादातर कीटाणु पहले 8 हफ़्तों में मर जाते हैं। व्यक्ति बेहतर महसूस कर सकता है।', '4,5'],
+        ['कुछ कीटाणु ज़्यादा समय तक टिके रहते हैं। उन सबको मारने के लिए दवा महीनों तक चलती है।', '4'],
+        ['अगर दवा बहुत जल्दी बंद हो जाए, तो जो कीटाणु अभी ज़िंदा हैं वे फिर से बढ़ते हैं। व्यक्ति फिर बीमार हो सकता है और फिर से टीबी फैला सकता है।', '1,4,5'],
+        ['तब हो सकता है कि वे कीटाणु आम दवा से न मरें। इसे दवा-प्रतिरोधी टीबी कहते हैं।', '1,4']
+      ] }
+    },
+    status: ['दवा की शुरुआत: बहुत से कीटाणु ज़िंदा।', 'पहले कुछ हफ़्ते: कीटाणु तेज़ी से मर रहे हैं।', '8 हफ़्तों के बाद: ज़्यादातर कीटाणु मर चुके, कुछ टिके हुए।', 'अंत: आखिरी कीटाणुओं को मरने का समय मिल गया।'],
+    labels: {
+      air: 'हवा में कीटाणु', windpipe: 'सांस की नली', lung: 'फेफड़ा', top: 'ऊपरी फेफड़ा',
+      tube: 'हवा की नली', sacs: 'हवा की थैलियाँ', germs: 'टीबी के कीटाणु', cell: 'रक्षक कोशिका',
+      wall: 'रक्षक कोशिकाओं की दीवार', sleeping: 'सोए हुए कीटाणु',
+      cavity: 'छेद (कैविटी)', many: 'बढ़ते कीटाणु', broken: 'टूटी दीवार', out: 'खांसी से बाहर जाते कीटाणु',
+      dying: 'मरते कीटाणु', holdout: 'कुछ कीटाणु टिके हुए', none: 'कोई ज़िंदा कीटाणु नहीं बचा'
+    }
+  };
+  window.PATIENT_ED_STRINGS = LANGS;   // read by test.cjs
+  var LANG_NAMES = [['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['sw', 'Kiswahili'], ['hi', 'हिन्दी']];
+
+  // ================= small helpers =================
+  var $ = function (id) { return document.getElementById(id); };
+  var f = function (v) { return (Math.round(v * 10) / 10).toString(); };
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // closed smooth curve through points (Catmull-Rom as cubic Beziers)
+  function blob(p) {
+    var n = p.length, d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 0; i < n; i++) {
+      var a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]);
+    }
+    return d + 'Z';
+  }
+  function open(p) {
+    var d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]);
+    }
+    return d;
+  }
+  function P(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 2) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>'; }
+  function ring(cx, cy, r, n, wob, R) { var p = []; for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2; var k = 1 + (R ? (R() - 0.5) * 2 * wob : 0); p.push([cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k]); } return p; }
+  // a point along a polyline, s from 0 to 1
+  function along(pts, s) {
+    var L = [0]; for (var i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    var want = L[L.length - 1] * Math.max(0, Math.min(1, s)); for (var j = 1; j < pts.length; j++) if (L[j] >= want) { var u = (want - L[j - 1]) / (L[j] - L[j - 1] || 1); return [pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * u, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * u, Math.atan2(pts[j][1] - pts[j - 1][1], pts[j][0] - pts[j - 1][0])]; }
+    var q = pts[pts.length - 1]; return [q[0], q[1], 0];
+  }
+  var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+
+  // ================= the geometry (1000 by 700 plate) =================
+  var MOUTH = [310, 193], SPOT = [372, 352], SPOT_R = 26, MAG = [742, 345], MAG_R = 232;
+  var CORE = [770, 372];
+  // the person is drawn 40 units lower than its own coordinates, and the close-up is drawn larger and moved: PT and MT map their points onto the plate
+  var PDY = 40, MS = 1.056, MAGW = [750, 377], MAGW_R = MAG_R * MS;
+  var PT = function (p) { return [p[0], p[1] + PDY]; }, MT = function (p) { return [MAGW[0] + (p[0] - MAG[0]) * MS, MAGW[1] + (p[1] - MAG[1]) * MS]; };                                       // where the germs settle in the close-up
+  var TUBE = [[470, 140], [552, 196], [628, 252], [690, 300], [728, 334]];
+  var WINDPIPE = [[310, 196], [310, 240], [311, 300], [312, 345]], TO_SPOT = [[312, 345], [340, 366], [360, 360], [372, 352]];
+  var R0 = rng(7);
+  // the tissue: air sacs on a jittered grid, with blood cells in the walls between them
+  var SACS = [], WALLDOTS = [];
+  (function () {
+    var s = 46;
+    for (var row = -7; row <= 7; row++) for (var col = -7; col <= 7; col++) {
+      var x = MAG[0] + col * s + (row % 2 ? s / 2 : 0) + (R0() - 0.5) * 12, y = MAG[1] + row * s * 0.88 + (R0() - 0.5) * 12;
+      if (Math.hypot(x - MAG[0], y - MAG[1]) > MAG_R + 30) continue;
+      var near = false; for (var k = 0; k <= 40; k++) { var q = along(TUBE, k / 40); if (Math.hypot(q[0] - x, q[1] - y) < 44) near = true; }
+      if (near) continue;
+      SACS.push(ring(x, y, 19 + R0() * 4, 9, 0.13, R0));
+      for (var m = 0; m < 2; m++) { var a = R0() * Math.PI * 2; WALLDOTS.push([x + Math.cos(a) * 25, y + Math.sin(a) * 25]); }
+    }
+  })();
+  var CAVITY = ring(CORE[0], CORE[1], 92, 15, 0.17, rng(11)), CAV_RIM = CAVITY.map(function (p) { return [CORE[0] + (p[0] - CORE[0]) * 1.2, CORE[1] + (p[1] - CORE[1]) * 1.2]; });
+  // germs inside the hole and in its rim (index order is the order they die on medicine)
+  var CAV_GERMS = [], HOLDOUTS = [];
+  (function () {
+    var R = rng(23);
+    for (var i = 0; i < 64; i++) { var a = R() * Math.PI * 2, r = 30 + R() * 72; CAV_GERMS.push([CORE[0] + Math.cos(a) * r, CORE[1] + Math.sin(a) * r * 0.95, R() * 180]); }
+    for (var j = 0; j < 6; j++) { var b = j / 6 * Math.PI * 2 + 0.4, rr = 104 + R() * 6; HOLDOUTS.push([CORE[0] + Math.cos(b) * rr, CORE[1] + Math.sin(b) * rr, R() * 180]); }
+  })();
+  var GRAN_CELLS = [];
+  (function () { var R = rng(5); [[48, 14], [74, 20]].forEach(function (rw) { for (var i = 0; i < rw[1]; i++) { var a = i / rw[1] * Math.PI * 2 + rw[0] * 0.01; GRAN_CELLS.push([CORE[0] + Math.cos(a) * rw[0], CORE[1] + Math.sin(a) * rw[0], a, 13 + R() * 3]); } }); })();
+  var BROKEN = [];
+  (function () { var R = rng(9); for (var i = 0; i < 9; i++) { var a = R() * Math.PI * 2, r = 118 + R() * 30; BROKEN.push([CORE[0] + Math.cos(a) * r, CORE[1] + Math.sin(a) * r, a, 13 + R() * 3]); } })();
+  // germs floating in the room air: base place and drift phase
+  var AIR = [[188, 236, 0.1], [120, 300, 0.7], [70, 230, 1.3], [210, 120, 2.1], [430, 96, 2.9], [446, 210, 3.4], [96, 420, 4.0], [150, 520, 4.6], [40, 360, 5.2], [180, 40, 5.9], [452, 300, 0.4], [60, 600, 1.0], [395, 40, 1.7], [30, 470, 2.6]];
+  var BURST = []; (function () { var R = rng(31); for (var i = 0; i < 14; i++) { var a = -Math.PI / 2 + (R() - 0.5) * 2.6, D = 90 + R() * 150; BURST.push([a, D]); } })();
+  // the germs that drift in to be breathed in
+  var INFLOW = [[40, 150], [90, 90], [20, 260], [150, 170], [60, 330]];
+
+  // ================= drawing pieces =================
+  var FONT = "system-ui, 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', -apple-system, Segoe UI, sans-serif";
+  var C = { ink: '#26211f', halo: '#fffdf8', germ: '#b3306a', germLine: '#6f1840', dead: '#b8adb0', deadLine: '#8f8488', sac: 'url(#g-sac)', sacLine: '#c9787a', wall: '#d98f8c', blood: '#b84a4d', mac: 'url(#g-mac)', macLine: '#9b86ad', nuc: '#8b6fa5', cav: 'url(#g-cav)', rim: '#ead9ae', rimLine: '#c9b27c' };
+  function germ(x, y, a, alive, len) {
+    len = len || 18; var w = len * 0.34;
+    return '<rect x="' + f(-len / 2) + '" y="' + f(-w / 2) + '" width="' + f(len) + '" height="' + f(w) + '" rx="' + f(w / 2) + '" transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(a) + ')" fill="' + (alive ? C.germ : C.dead) + '" stroke="' + (alive ? C.germLine : C.deadLine) + '" stroke-width="1"' + (alive ? '' : ' opacity="0.75" stroke-dasharray="4 3"') + '/>';
+  }
+  function cell(x, y, r, seed, extra) {
+    var R = rng(seed), p = ring(x, y, r, 10, 0.16, R);
+    return P(blob(p), C.mac, C.macLine, 1.4) + '<ellipse cx="' + f(x + r * 0.15) + '" cy="' + f(y - r * 0.1) + '" rx="' + f(r * 0.42) + '" ry="' + f(r * 0.3) + '" fill="' + C.nuc + '" opacity="0.85"/>' + (extra || '');
+  }
+  function droplet(x, y, a, op) {
+    return '<g opacity="' + f(op) + '"><circle cx="' + f(x) + '" cy="' + f(y) + '" r="9" fill="#ffffff" fill-opacity="0.55" stroke="#9b7b8c" stroke-width="1"/>' + germ(x, y, a, true, 11) + '</g>';
+  }
+  function label(text, at, pos, anchor, size) {
+    size = size || 19;
+    var tx = pos[0], ty = pos[1], wd = text.length * size * 0.53, ex = anchor === 'end' ? tx + 4 : (anchor === 'middle' ? tx : tx - 4), ey = anchor === 'middle' ? ty - size * 0.95 : ty - size * 0.3;
+    if (anchor === 'start' && at[0] > tx + wd) ex = tx + wd + 6;
+    if (anchor === 'start' && at[0] >= tx && at[0] <= tx + wd) { ex = at[0]; ey = at[1] > ty ? ty + 6 : ty - size; }
+    if (anchor === 'end' && at[0] < tx - wd) ex = tx - wd - 6;
+    if (anchor === 'middle' && at[1] > ty) ey = ty + 6;
+    return '<g class="lbl"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + C.ink + '" stroke-width="1.4"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.4" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="1"/>' +
+      '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + anchor + '" font-size="' + size + '" font-family="' + FONT + '" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + esc(text) + '</text></g>';
+  }
+  function marker(n, at, pos) {
+    return '<g class="lbl mk"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0]) + '" y2="' + f(pos[1]) + '" stroke="' + C.ink + '" stroke-width="2"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="4.5" fill="' + C.ink + '"/>' +
+      '<circle cx="' + f(pos[0]) + '" cy="' + f(pos[1]) + '" r="27" fill="' + C.halo + '" stroke="' + C.ink + '" stroke-width="2.5"/><text x="' + f(pos[0]) + '" y="' + f(pos[1] + 11) + '" text-anchor="middle" font-size="32" font-weight="700" font-family="' + FONT + '" fill="' + C.ink + '">' + n + '</text></g>';
+  }
+
+  var DEFS = '<clipPath id="plate"><rect x="0" y="0" width="1000" height="770" rx="14"/></clipPath>' +
+    '<clipPath id="magclip"><circle cx="' + MAG[0] + '" cy="' + MAG[1] + '" r="' + MAG_R + '"/></clipPath>' +
+    '<linearGradient id="g-wall" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#eedcbb"/><stop offset="1" stop-color="#d9bb8f"/></linearGradient>' +
+    '<linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98157"/><stop offset="1" stop-color="#8d6a45"/></linearGradient>' +
+    '<linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2e8"/><stop offset="0.7" stop-color="#eef0e2"/><stop offset="1" stop-color="#c9b98a"/></linearGradient>' +
+    '<linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c6646"/><stop offset="1" stop-color="#714630"/></linearGradient>' +
+    '<radialGradient id="g-face" cx="0.45" cy="0.42" r="0.65"><stop offset="0" stop-color="#a87150"/><stop offset="1" stop-color="#7a4d34"/></radialGradient>' +
+    '<linearGradient id="g-cloth" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#5f7048"/><stop offset="1" stop-color="#3f4c2c"/></linearGradient>' +
+    '<radialGradient id="g-inside" cx="0.5" cy="0.4" r="0.7"><stop offset="0" stop-color="#f7e3d8"/><stop offset="1" stop-color="#e5bba8"/></radialGradient>' +
+    '<radialGradient id="g-lung" cx="0.42" cy="0.32" r="0.8"><stop offset="0" stop-color="#f6bfb9"/><stop offset="1" stop-color="#cf7477"/></radialGradient>' +
+    '<radialGradient id="g-heart" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#cf6a64"/><stop offset="1" stop-color="#8f3236"/></radialGradient>' +
+    '<radialGradient id="g-sac" cx="0.42" cy="0.38" r="0.7"><stop offset="0" stop-color="#fffaf6"/><stop offset="0.75" stop-color="#fbe7e1"/><stop offset="1" stop-color="#f1c9c2"/></radialGradient>' +
+    '<radialGradient id="g-mac" cx="0.38" cy="0.34" r="0.8"><stop offset="0" stop-color="#fcfafd"/><stop offset="1" stop-color="#d9cbe6"/></radialGradient>' +
+    '<radialGradient id="g-cav" cx="0.45" cy="0.42" r="0.7"><stop offset="0" stop-color="#7d3f45"/><stop offset="1" stop-color="#43171f"/></radialGradient>' +
+    '<radialGradient id="g-core" cx="0.45" cy="0.42" r="0.7"><stop offset="0" stop-color="#f8efd6"/><stop offset="1" stop-color="#e6d2a4"/></radialGradient>' +
+    '<radialGradient id="g-glass" cx="0.35" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-blot"><stop offset="0" stop-color="#b8915f" stop-opacity="0.14"/><stop offset="1" stop-color="#b8915f" stop-opacity="0"/></radialGradient>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>' +
+    '<filter id="in" x="-4%" y="-4%" width="108%" height="108%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="9" result="blur"/>' +
+    '<feFlood flood-color="#5b2a1e" flood-opacity="0.5" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>';
+
+  // the room: plastered wall, packed-earth floor, a small window with a wooden shutter
+  function room() {
+    var R = rng(3), s = '<rect x="0" y="0" width="1000" height="770" fill="url(#g-wall)"/>';
+    for (var i = 0; i < 26; i++) s += '<ellipse cx="' + f(R() * 1000) + '" cy="' + f(R() * 600) + '" rx="' + f(30 + R() * 70) + '" ry="' + f(12 + R() * 30) + '" fill="url(#g-blot)" opacity="' + f(0.5 + R() * 0.5) + '"/>';
+    s += '<path d="M0,690 L1000,690 L1000,770 L0,770Z" fill="url(#g-floor)"/><path d="M0,690 L1000,690" stroke="#7c5b3a" stroke-width="3" opacity="0.6"/>';
+    s += '<rect x="22" y="26" width="104" height="132" rx="3" fill="#6d4a2c"/><rect x="32" y="36" width="84" height="112" fill="url(#g-sky)"/>';
+    s += '<path d="M40,148 Q60,120 80,130 T116,124 L116,148Z" fill="#7d9a5a" opacity="0.8"/><path d="M74,36 L74,148 M32,92 L116,92" stroke="#6d4a2c" stroke-width="5"/>';
+    s += '<path d="M126,26 L166,40 L166,148 L126,158Z" fill="#7a5532" stroke="#5a3b20" stroke-width="2"/><path d="M136,52 L158,58 M136,84 L158,88 M136,116 L158,118" stroke="#5a3b20" stroke-width="1.5" opacity="0.7"/>';
+    return s;
+  }
+  // the person, seen from the front, with the chest see-through
+  var CHEST = [[206, 290], [310, 274], [414, 290], [440, 420], [432, 590], [310, 636], [188, 590], [180, 420]];
+  var LUNG_R = [[338, 300], [366, 296], [404, 336], [426, 420], [428, 520], [414, 582], [376, 594], [344, 572], [330, 520], [318, 470], [324, 420], [326, 344]];
+  var LUNG_L = LUNG_R.map(function (p) { return [620 - p[0], p[1]]; });
+  LUNG_L[8] = [294, 584]; LUNG_L[9] = [302, 520]; LUNG_L[10] = [298, 440];
+  function person(kase, t) {
+    var s = '';
+    // body and wrap
+    s += P(blob([[284, 236], [336, 236], [350, 262], [430, 280], [468, 320], [488, 470], [498, 760], [122, 760], [132, 470], [152, 320], [190, 280], [270, 262]]), 'url(#g-skin)');
+    s += P('M196,280 L282,262 L310,318 L338,262 L424,280 L466,320 L486,470 L496,760 L124,760 L134,470 L154,320Z', 'url(#g-cloth)', '#36421f', 2);
+    var R = rng(17); for (var i = 0; i < 40; i++) { var x = 140 + R() * 340, y = 300 + R() * 400; s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(2 + R() * 2) + '" fill="#c9b46a" opacity="0.5"/>'; }
+    s += P('M150,360 Q160,470 150,740 M470,360 Q460,470 470,740', null, '#2f3a1a', 2.2, 'opacity="0.55"');
+    // neck
+    s += P('M286,200 L284,262 L310,316 L336,262 L334,200Z', 'url(#g-skin)');
+    // the see-through chest
+    s += '<clipPath id="chestclip"><path d="' + blob(CHEST) + '"/></clipPath>';
+    s += P(blob(CHEST), 'url(#g-inside)', '#5f3c28', 3, 'filter="url(#in)"');
+    s += '<g clip-path="url(#chestclip)">';
+    for (var k = 0; k < 7; k++) { var y0 = 318 + k * 42; s += P('M186,' + (y0 + 30) + ' Q250,' + (y0 - 12) + ' 304,' + (y0 + 8), null, '#c79c86', 9, 'opacity="0.35"') + P('M434,' + (y0 + 30) + ' Q370,' + (y0 - 12) + ' 316,' + (y0 + 8), null, '#c79c86', 9, 'opacity="0.35"'); }
+    s += '<g id="lungs">';
+    s += P(blob(LUNG_L), 'url(#g-lung)', '#a9555a', 2) + P(blob(LUNG_R), 'url(#g-lung)', '#a9555a', 2);
+    s += P(open([[192, 404], [236, 420], [282, 432]]), null, '#a9555a', 1.4, 'opacity="0.6"') + P(open([[186, 470], [240, 470], [298, 500]]), null, '#a9555a', 1.4, 'opacity="0.6"') + P(open([[426, 430], [380, 452], [324, 500]]), null, '#a9555a', 1.4, 'opacity="0.6"');
+    var R2 = rng(41); for (var j = 0; j < 140; j++) { var lx = 196 + R2() * 228, ly = 310 + R2() * 270; if (Math.abs(lx - 310) < 18) continue; s += '<circle cx="' + f(lx) + '" cy="' + f(ly) + '" r="' + f(2 + R2() * 2.5) + '" fill="#fbe1dc" opacity="0.35"/>'; }
+    // airways
+    var br = [[[312, 345], [280, 372], [250, 400], [232, 440]], [[312, 345], [342, 370], [372, 398], [392, 440]], [[280, 372], [252, 360], [230, 332]], [[342, 370], [366, 356], [372, 352]], [[250, 400], [214, 420]], [[372, 398], [404, 410]], [[232, 440], [222, 500], [226, 548]], [[392, 440], [398, 500], [392, 548]], [[232, 440], [260, 520]], [[392, 440], [362, 520]]];
+    br.forEach(function (b, i) { s += P(open(b), null, '#e9c9b6', i < 2 ? 13 : 7) + P(open(b), null, '#f8e6da', i < 2 ? 8 : 3.5); });
+    s += '</g>';
+    s += P(blob([[300, 470], [342, 452], [372, 480], [366, 540], [330, 578], [296, 560], [284, 512]]), 'url(#g-heart)', '#7c2a2e', 1.5, 'opacity="0.9"');
+    // what is at the spot in each case
+    if (kase === 'asleep') s += '<circle cx="' + SPOT[0] + '" cy="' + SPOT[1] + '" r="8" fill="#efe2bf" stroke="#b79d68" stroke-width="2"/>';
+    if (kase === 'disease' || kase === 'medicine') s += P(blob(ring(SPOT[0], SPOT[1], 14, 9, 0.2, rng(12))), '#ead9ae', '#b39765', 2) + P(blob(ring(SPOT[0], SPOT[1], 10, 9, 0.2, rng(13))), '#5a2229');
+    s += '</g>';
+    // windpipe through the neck
+    s += P(open(WINDPIPE), null, '#d9b3a0', 20, 'opacity="0.9"') + P(open(WINDPIPE), null, '#f6e2d6', 12, 'opacity="0.9"');
+    for (var w = 0; w < 6; w++) { var wy = 214 + w * 21; s += P('M302,' + wy + ' Q310,' + (wy + 4) + ' 319,' + wy, null, '#c9a08b', 2, 'opacity="0.9"'); }
+    // head
+    s += '<g id="head">';
+    s += '<ellipse cx="252" cy="160" rx="10" ry="17" fill="#7f5036"/><ellipse cx="368" cy="160" rx="10" ry="17" fill="#7f5036"/>';
+    s += '<ellipse cx="310" cy="152" rx="56" ry="68" fill="url(#g-face)"/>';
+    var hair = [[254, 150], [252, 112], [270, 88], [310, 76], [350, 88], [368, 112], [366, 150], [356, 118], [330, 104], [290, 104], [264, 118]];
+    s += P(blob(hair), '#1d1410');
+    var R3 = rng(51); for (var h = 0; h < 34; h++) { var ha = Math.PI + h / 33 * Math.PI, hr = 58 + R3() * 6; s += '<circle cx="' + f(310 + Math.cos(ha) * hr * 0.98) + '" cy="' + f(140 + Math.sin(ha) * hr * 1.08) + '" r="' + f(6 + R3() * 3) + '" fill="#1d1410"/>'; }
+    s += P('M280,134 Q291,128 302,134', null, '#24170f', 3.2) + P('M318,134 Q329,128 340,134', null, '#24170f', 3.2);
+    s += P('M308,150 Q303,170 300,176 Q310,182 320,176', null, '#5d3a26', 2, 'opacity="0.8"');
+    s += '</g>';
+    return s;
+  }
+  // the mouth and eyes, which change with the cough (drawn each frame)
+  function face(cough) {
+    var o = cough * 9, s = '';
+    if (cough > 0.3) s += P('M282,147 Q291,152 300,147', null, '#24170f', 2.6) + P('M320,147 Q329,152 338,147', null, '#24170f', 2.6);
+    else s += '<ellipse cx="291" cy="148" rx="8" ry="5" fill="#f3ece4"/><circle cx="291" cy="148" r="4" fill="#2a1a12"/><ellipse cx="329" cy="148" rx="8" ry="5" fill="#f3ece4"/><circle cx="329" cy="148" r="4" fill="#2a1a12"/>';
+    s += '<ellipse cx="310" cy="' + f(194 + o * 0.3) + '" rx="' + f(13 - o * 0.3) + '" ry="' + f(3 + o) + '" fill="#4a1f1c"/>';
+    s += P('M296,193 Q310,' + f(187 - o * 0.2) + ' 324,193', null, '#6e3b32', 3);
+    return s;
+  }
+
+  // ================= the close-up: one tiny piece of lung =================
+  function tissue() {
+    var s = '<circle cx="' + MAG[0] + '" cy="' + MAG[1] + '" r="' + MAG_R + '" fill="' + C.wall + '"/>';
+    WALLDOTS.forEach(function (d, i) { s += '<ellipse cx="' + f(d[0]) + '" cy="' + f(d[1]) + '" rx="4" ry="2.6" transform="rotate(' + (i * 37 % 180) + ' ' + f(d[0]) + ' ' + f(d[1]) + ')" fill="' + C.blood + '" opacity="0.8"/>'; });
+    SACS.forEach(function (p) { s += P(blob(p), C.sac, C.sacLine, 1.3); });
+    // the small air tube, with its lining
+    s += P(open(TUBE), null, '#c77775', 54) + P(open(TUBE), null, '#f1d8cf', 44) + P(open(TUBE), null, '#fbf0ea', 32);
+    for (var i = 1; i < 18; i++) { var q = along(TUBE, i / 18), nx = -Math.sin(q[2]), ny = Math.cos(q[2]); [1, -1].forEach(function (k) { s += P('M' + f(q[0] + nx * k * 21) + ',' + f(q[1] + ny * k * 21) + 'l' + f(nx * k * -5) + ',' + f(ny * k * -5), null, '#d9a59c', 1.4); }); }
+    return s;
+  }
+  function closeUp(kase, t) {
+    var s = '<g transform="translate(' + MAGW[0] + ' ' + MAGW[1] + ') scale(' + MS + ') translate(' + (-MAG[0]) + ' ' + (-MAG[1]) + ')"><g clip-path="url(#magclip)">' + tissue();
+    if (kase === 'inhaled') {
+      s += cell(718, 410, 34, 61, germ(712, 404, 30, true, 15) + germ(726, 416, 110, true, 15));
+      s += cell(824, 300, 32, 62, germ(822, 296, 70, true, 15));
+      s += cell(800, 452, 30, 63);
+      s += germ(772, 352, 20, true) + germ(860, 380, 120, true);
+    } else if (kase === 'asleep') {
+      s += '<circle cx="' + CORE[0] + '" cy="' + CORE[1] + '" r="92" fill="#e9c6a7" stroke="#c8a07a" stroke-width="3"/>';
+      s += '<circle cx="' + CORE[0] + '" cy="' + CORE[1] + '" r="40" fill="url(#g-core)"/>';
+      GRAN_CELLS.forEach(function (c, i) { s += cell(c[0], c[1], c[3], 100 + i); });
+      [[760, 362, 20], [784, 380, 140], [768, 390, 80], [786, 356, 60]].forEach(function (g) { s += germ(g[0], g[1], g[2], true, 15); });
+    } else {
+      // TB disease and medicine: the wall has broken down and left a hole open to the air tube
+      s += P(blob(CAV_RIM), C.rim, C.rimLine, 2.5);
+      var R = rng(71); for (var i = 0; i < 50; i++) { var a = R() * Math.PI * 2, r = 96 + R() * 12; s += '<circle cx="' + f(CORE[0] + Math.cos(a) * r) + '" cy="' + f(CORE[1] + Math.sin(a) * r) + '" r="' + f(3 + R() * 4) + '" fill="#dcc690" opacity="0.7"/>'; }
+      s += P(open([[652, 268], [690, 300], [716, 324]]), null, '#c77775', 44) + P(open([[652, 268], [690, 300], [716, 324]]), null, '#f6e4dc', 32);
+      s += P(blob(CAVITY), C.cav, '#3a1218', 2);
+      BROKEN.forEach(function (c, i) { s += cell(c[0], c[1], c[3], 200 + i); });
+      var alive = kase === 'disease' ? CAV_GERMS.length : Math.round(CAV_GERMS.length * Math.pow(Math.max(0, 1 - t / 0.35), 1.2));
+      var hold = kase === 'disease' || t < 0.35 ? HOLDOUTS.length : Math.max(0, Math.round(HOLDOUTS.length * (1 - (t - 0.35) / 0.6)));
+      CAV_GERMS.forEach(function (g, i) {
+        if (i < alive) s += germ(g[0], g[1], g[2], true);
+        else if (kase === 'medicine') { var fade = Math.max(0, 1 - t * 1.15); if (fade > 0.05) s += '<g opacity="' + f(fade) + '">' + germ(g[0], g[1], g[2], false) + '</g>'; }
+      });
+      HOLDOUTS.forEach(function (g, i) { s += i < hold ? germ(g[0], g[1], g[2], true) : (t < 0.99 ? '<g opacity="0.6">' + germ(g[0], g[1], g[2], false) + '</g>' : ''); });
+    }
+    s += '<g id="magdyn"></g></g>';
+    s += '<circle cx="' + MAG[0] + '" cy="' + MAG[1] + '" r="' + MAG_R + '" fill="url(#g-glass)"/>';
+    s += '<circle cx="' + MAG[0] + '" cy="' + MAG[1] + '" r="' + MAG_R + '" fill="none" stroke="#3b3632" stroke-width="7"/><circle cx="' + MAG[0] + '" cy="' + MAG[1] + '" r="' + (MAG_R + 4) + '" fill="none" stroke="#fffdf8" stroke-width="1.5" opacity="0.8"/></g>';
+    return s;
+  }
+  // the two lines from the spot on the lung to the close-up
+  function connector() {
+    var S = PT(SPOT), d = Math.hypot(MAGW[0] - S[0], MAGW[1] - S[1]), th = Math.atan2(MAGW[1] - S[1], MAGW[0] - S[0]), b = Math.acos((SPOT_R - MAGW_R) / d), s = '';
+    [1, -1].forEach(function (k) { var a = th + k * b; s += '<line x1="' + f(S[0] + SPOT_R * Math.cos(a)) + '" y1="' + f(S[1] + SPOT_R * Math.sin(a)) + '" x2="' + f(MAGW[0] + MAGW_R * Math.cos(a)) + '" y2="' + f(MAGW[1] + MAGW_R * Math.sin(a)) + '" stroke="#3b3632" stroke-width="2" opacity="0.7"/>'; });
+    return s + '<circle cx="' + S[0] + '" cy="' + S[1] + '" r="' + SPOT_R + '" fill="none" stroke="#3b3632" stroke-width="3"/><circle cx="' + S[0] + '" cy="' + S[1] + '" r="' + (SPOT_R + 2.5) + '" fill="none" stroke="#fffdf8" stroke-width="1.5" opacity="0.8"/>';
+  }
+
+  // the names on the picture for each case: [text, point, text position, anchor]
+  function labelsFor(kase, t) {
+    var L = STR.labels, out = [], A = PT, B = MT;
+    if (kase !== 'asleep' && !(kase === 'medicine' && t > 0.3)) out.push([L.air, [AIR[1][0] + 6, AIR[1][1] - 6], [14, 232], 'start']);
+    out.push([L.windpipe, A([304, 262]), [14, 330], 'start']);
+    out.push([L.lung, A([222, 470]), [14, 512], 'start']);
+    out.push([L.top, A([SPOT[0] + 18, SPOT[1] - 22]), [520, 252], 'end']);
+    var TOPY = 100, BOTY = 680;
+    // a long name at the top right would touch the circle's rim, so it moves up a row (no English name is that long)
+    var RY = function (txt) { return txt.length * 19 * 0.53 > 190 ? TOPY + 4 : TOPY + 44; };
+    if (kase === 'inhaled') out.push([L.tube, B([600, 232]), [566, TOPY], 'middle'], [L.sacs, B([884, 236]), [930, RY(L.sacs)], 'middle'], [L.cell, B([718, 444]), [640, BOTY], 'middle'], [L.germs, B([772, 352]), [880, BOTY], 'middle']);
+    if (kase === 'asleep') out.push([L.tube, B([600, 232]), [566, TOPY], 'middle'], [L.sacs, B([884, 236]), [930, RY(L.sacs)], 'middle'], [L.wall, B([CORE[0] - 58, CORE[1] + 30]), [640, BOTY], 'middle'], [L.sleeping, B([784, 380]), [880, BOTY], 'middle']);
+    if (kase === 'disease') out.push([L.out, B([620, 246]), [610, TOPY], 'middle'], [L.many, B([800, 330]), [900, RY(L.many)], 'middle'], [L.cavity, B([740, 410]), [640, BOTY], 'middle'], [L.broken, B([BROKEN[0][0], BROKEN[0][1]]), [880, BOTY], 'middle']);
+    if (kase === 'medicine') {
+      if (t < 0.35) out.push([t < 0.02 ? L.germs : L.dying, B([CAV_GERMS[60][0], CAV_GERMS[60][1]]), [900, RY(t < 0.02 ? L.germs : L.dying)], 'middle']);
+      out.push([L.cavity, B([740, 410]), [640, BOTY], 'middle']);
+      var hp = HOLDOUTS[0];
+      out.push([t < 0.95 ? L.holdout : L.none, B([hp[0], hp[1]]), [880, BOTY], 'middle']);
+    }
+    return out;
+  }
+
+  // ================= state, rendering and the animation =================
+  var state = { kase: 'inhaled', t: 0, playing: true, phase: 0 };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = function () { return window.innerWidth < 600; };
+  var svg = $('pic');
+
+  function render() {
+    var k = state.kase, t = state.t;
+    var s = '<defs>' + DEFS + '</defs><g clip-path="url(#plate)">' + room() + '<g id="air"></g>' + '<g id="person" transform="translate(0 ' + PDY + ')">' + person(k, t) + '<g id="face"></g><g id="route"></g></g>' + connector() + closeUp(k, t) + '</g>';
+    var labs = labelsFor(k, t);
+    if (!narrow()) s += '<text x="' + f(MAGW[0]) + '" y="40" text-anchor="middle" font-size="22" font-weight="650" font-family="' + FONT + '" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke">' + esc(STR.magTitle) + '</text>';
+    s += '<g id="labels">' + labs.map(function (l, i) { return narrow() ? marker(i + 1, l[1], markerPos(l)) : label(l[0], l[1], l[2], l[3]); }).join('') + '</g>';
+    svg.innerHTML = s;
+    if (!narrow()) fitLabels();
+    $('legend').innerHTML = '<li class="lh" value="0">' + esc(STR.magTitleLegend) + '</li>' + labs.map(function (l) { return '<li>' + esc(l[0]) + '</li>'; }).join('');
+    frame();
+  }
+  // Longer words in other languages: keep every name inside the plate and off its neighbours by sliding it sideways.
+  // In English every name already fits, so nothing moves.
+  function fitLabels() {
+    var gs = [].slice.call(svg.querySelectorAll('#labels g.lbl')), items = gs.map(function (g) { var t = g.querySelector('text'), b = t.getBBox(); return { g: g, t: t, l: g.querySelector('line'), x: b.x, y: b.y, w: b.width, h: b.height, dx: 0 }; });
+    function shift(it, d) { it.dx += d; it.x += d; }
+    items.forEach(function (it) { if (it.x < 8) shift(it, 8 - it.x); if (it.x + it.w > 992) shift(it, 992 - it.x - it.w); });
+    for (var pass = 0; pass < 6; pass++) {
+      var moved = false;
+      items.sort(function (a, b) { return a.x - b.x; });
+      for (var i = 0; i < items.length; i++) for (var j = i + 1; j < items.length; j++) {
+        var a = items[i], c = items[j];
+        if (a.y < c.y + c.h && c.y < a.y + a.h && a.x + a.w + 10 > c.x) {
+          var over = a.x + a.w + 10 - c.x, room = 992 - c.x - c.w, toRight = Math.min(over, Math.max(0, room));
+          shift(c, toRight); if (over - toRight > 0) shift(a, -(over - toRight)); moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    items.forEach(function (it) { if (!it.dx) return; it.t.setAttribute('x', f(+it.t.getAttribute('x') + it.dx)); it.l.setAttribute('x2', f(+it.l.getAttribute('x2') + it.dx)); });
+  }
+  // on a phone the names become numbers placed near the text's spot
+  function markerPos(l) { var p = l[2]; return [Math.max(32, Math.min(968, p[0] + (l[3] === 'start' ? 30 : 0))), Math.max(32, Math.min(738, p[1] - 8))]; }
+
+  // one frame of the movement; phase runs 0 to 1 over 3 seconds
+  function frame() {
+    var k = state.kase, p = state.phase, t = state.t, air = '', route = '', mag = '';
+    var cough = 0, breath = Math.sin(p * Math.PI * 2) * 0.5 + 0.5;
+    var coughing = k === 'disease' || (k === 'medicine' && t < 0.35);
+    var strength = k === 'disease' ? 1 : Math.max(0, 1 - t / 0.35);
+    if (coughing) { var c = (p - 0.06) / 0.12; cough = c > 0 && c < 1 ? Math.sin(c * Math.PI) : 0; }
+    // germs that hang in the air of the room
+    var nAir = k === 'asleep' ? 0 : k === 'inhaled' ? 6 : Math.round(AIR.length * strength);
+    for (var i = 0; i < nAir; i++) { var a = AIR[i]; air += droplet(a[0] + Math.sin(p * 6.283 + a[2]) * 5, a[1] + Math.cos(p * 6.283 + a[2] * 1.3) * 4, a[2] * 40 + p * 30, 0.9); }
+    if (coughing) {
+      var q = (p - 0.08) / 0.8, n = Math.round(BURST.length * strength);
+      if (q > 0 && q < 1) for (var j = 0; j < n; j++) { var b = BURST[j], d = b[1] * ease(q * 1.4); air += droplet(MOUTH[0] + Math.cos(b[0]) * d * 1.2, MOUTH[1] + PDY - 6 + Math.sin(b[0]) * d * 0.75 - q * 20, j * 25, Math.min(1, (1 - q) * 3)); }
+      // in the close-up, germs carried up the air tube by the cough
+      var m = Math.round(8 * strength);
+      for (var g = 0; g < m; g++) { var s1 = 1 - ((p * 1.6 + g / 8) % 1); var at = along(TUBE, s1); mag += germ(at[0], at[1], at[2] * 57.3, true); }
+    }
+    if (k === 'inhaled') {
+      // germs drift in with each breath, go down the windpipe to the lung, and reach the air sacs
+      INFLOW.forEach(function (o, i) { var u = ((p + i * 0.2) % 1); if (u < 0.5) { var e = ease(u * 2) * 0.9; air += droplet(o[0] + (MOUTH[0] - o[0]) * e, o[1] + (MOUTH[1] + PDY - o[1]) * e, i * 50, Math.max(0, Math.min(1, (0.9 - e) * 4))); } else { var path = WINDPIPE.concat(TO_SPOT.slice(1)), at2 = along(path, (u - 0.5) * 2); route += germ(at2[0], at2[1], 90, true, 12); } });
+      for (var h = 0; h < 3; h++) { var u2 = (p + h / 3) % 1, at3 = along(TUBE, u2); mag += germ(at3[0], at3[1], at3[2] * 57.3, true); }
+    }
+    var A = $('air'), R = $('route'), F = $('face'), M = $('magdyn'), Lg = $('lungs'), H = $('person');
+    if (!A) return;
+    A.innerHTML = air; R.innerHTML = route; F.innerHTML = face(cough); M.innerHTML = mag;
+    var sc = 1 + 0.018 * breath - 0.02 * cough;
+    Lg.setAttribute('transform', 'translate(310 440) scale(' + f(1 + 0.03 * (sc - 1) / 0.018 * 0.6) + ' ' + sc.toFixed(4) + ') translate(-310 -440)');
+    H.setAttribute('transform', 'translate(0 ' + f(PDY + cough * 5) + ')');
+  }
+
+  var last = 0, raf = 0;
+  function loop(ts) {
+    if (!state.playing) { raf = 0; return; }
+    // about 20 drawings a second is enough for a breath and a cough, and keeps slow tablets cool
+    if (!last) last = ts;
+    if (ts - last >= 48) { state.phase = (state.phase + (ts - last) / 3000) % 1; last = ts; frame(); }
+    raf = requestAnimationFrame(loop);
+  }
+  function setPlaying(on) {
+    state.playing = on; var b = $('play');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = on ? '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg><span>' + esc(STR.pause) + '</span>'
+      : '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L12 7 L3 13Z" fill="currentColor"/></svg><span>' + esc(STR.play) + '</span>';
+    if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+  }
+
+  function statusIndex(t) { return t < 0.05 ? 0 : t < 0.35 ? 1 : t < 0.95 ? 2 : 3; }
+  function words() {
+    var c = STR.cases[state.kase], sc = $('script');
+    sc.className = 'script ' + state.kase; sc.setAttribute('data-case', state.kase);
+    $('case-h').textContent = c.h;
+    var si = statusIndex(state.t), now = state.kase === 'medicine' ? [0, 1, 2, 2][si] : -1;
+    $('status').textContent = state.kase === 'medicine' ? STR.status[si] : '';
+    $('steps').innerHTML = c.steps.map(function (st, i) { return '<li' + (i === now ? ' class="now"' : '') + '>' + esc(st[0]) + '<sup>' + esc(st[1]) + '</sup></li>'; }).join('');
+  }
+  function setCase(k) {
+    state.kase = k;
+    [].forEach.call(document.querySelectorAll('#cases button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-case') === k ? 'true' : 'false'); });
+    $('med').classList.toggle('off', k !== 'medicine');
+    // a still picture shows the cough cloud in the air
+    if (!state.playing) state.phase = k === 'inhaled' ? 0.3 : 0.32;
+    render(); words();
+  }
+
+  // ================= fill the page from STR (the current language) =================
+  $('cases').innerHTML = ORDER.map(function (k, i) { return '<button type="button" data-case="' + k + '" aria-pressed="false"><span class="dot">' + (i + 1) + '</span><span class="bt"></span></button>'; }).join('');
+  [].forEach.call(document.querySelectorAll('#cases button'), function (b) { b.addEventListener('click', function () { setCase(b.getAttribute('data-case')); }); });
+  $('lang').innerHTML = LANG_NAMES.map(function (l) { return '<option value="' + l[0] + '" lang="' + l[0] + '">' + esc(l[1]) + '</option>'; }).join('');
+  function fillStatic() {
+    document.title = STR.title;
+    $('title').textContent = STR.title;
+    $('notice').innerHTML = '<strong>' + esc(STR.noticeStrong) + '</strong>' + esc(STR.noticeRest);
+    $('allpages').textContent = STR.allPages;
+    $('lang').setAttribute('aria-label', STR.langLabel);
+    svg.setAttribute('aria-label', STR.picLabel);
+    $('cap').textContent = STR.caption;
+    $('src-sum').textContent = STR.sourcesSummary; $('src-h').textContent = STR.sourcesTitle;
+    $('src-lang').textContent = STR.sourcesLang || ''; $('src-lang').hidden = !STR.sourcesLang;
+    $('src-note1').textContent = EN.sourcesNote1; $('src-note2').textContent = EN.sourcesNote2;
+    $('srclist').innerHTML = EN.sources.map(function (s) { return '<li>' + esc(s.org) + '. <i>' + esc(s.title) + '</i>. ' + esc(s.date) + '. ' + esc(s.where) + '. <a href="' + esc(s.url) + '">' + esc(s.url) + '</a></li>'; }).join('');
+    $('months-l').textContent = STR.sliderLabel;
+    [].forEach.call($('ticks').children, function (el, i) { el.textContent = STR.ticks[i]; });
+    $('cases').setAttribute('aria-label', STR.casesLabel);
+    [].forEach.call(document.querySelectorAll('#cases button'), function (b) { b.querySelector('.bt').textContent = STR.cases[b.getAttribute('data-case')].btn; });
+  }
+  // the language: ?lang= in the address, then the stored choice shared by every patient page, then the browser's language, then English
+  var STORE = 'patient-ed-lang', lang = 'en';
+  function pickLang() {
+    var q = (location.search.match(/[?&]lang=([a-z]+)/) || [])[1];
+    if (q && LANGS[q]) return q;
+    var st = null; try { st = localStorage.getItem(STORE); } catch (e) {}
+    if (st) return LANGS[st] ? st : 'en';
+    var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase();
+    return LANGS[nav] ? nav : 'en';
+  }
+  function applyLang(l, keep) {
+    lang = LANGS[l] ? l : 'en'; STR = LANGS[lang];
+    document.documentElement.lang = lang; $('lang').value = lang;
+    if (keep) { try { localStorage.setItem(STORE, lang); } catch (e) {} }
+    fillStatic(); setPlaying(state.playing); render(); words();
+  }
+  $('lang').addEventListener('change', function (e) { applyLang(e.target.value, true); });
+  $('play').addEventListener('click', function () { setPlaying(!state.playing); });
+  $('months').addEventListener('input', function (e) { state.t = +e.target.value / 100; render(); words(); });
+  var wasNarrow = narrow();
+  window.addEventListener('resize', function () { if (narrow() !== wasNarrow) { wasNarrow = narrow(); render(); } });
+
+  state.playing = !reduce;
+  state.phase = reduce ? 0.3 : 0;
+  lang = pickLang(); STR = LANGS[lang]; document.documentElement.lang = lang; $('lang').value = lang;
+  fillStatic();
+  setPlaying(!reduce);
+  setCase('inhaled');
+})();
+</script>
+</body>
+</html>
