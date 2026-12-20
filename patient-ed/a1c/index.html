@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The A1C test: sugar that sticks to red blood cells</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/a1c/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
+  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; position: relative;
+  padding: 12px 20px 10px; display: flex; flex-direction: column; gap: 7px;
+}
+h1 { font-size: 26px; font-weight: 650; margin: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding-right: 120px; }
+.sub { color: var(--ink-2); font-size: 15px; }
+.allpages {
+  position: absolute; top: 6px; right: 14px; min-height: 44px; min-width: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; font-size: 15px; color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+.allpages:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
+.phase { margin: 0; font-size: 21px; font-weight: 650; }
+.stage { flex: 1 1 auto; min-height: 0; display: grid; gap: 10px 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fig { position: relative; min-height: 0; min-width: 0; }
+.fig svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 15px; }
+svg .ftitle { fill: var(--ink); font-size: 19px; font-weight: 650; }
+svg .age { fill: var(--ink-2); font-size: 15px; }
+svg .bartxt { fill: var(--ink-2); font-size: 13px; }
+svg .barhead { fill: var(--ink); font-size: 14px; font-weight: 650; }
+/* labels drawn over the picture: dark text with a light halo, the same in both colour modes */
+svg .onpic { fill: #2b2724; font-size: 14px; font-weight: 600; paint-order: stroke; stroke: rgba(255,250,240,0.88); stroke-width: 4px; stroke-linejoin: round; }
+.lead { stroke: #3d3935; stroke-width: 1.3; fill: none; }
+.bartube { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2; }
+.barfill { fill: var(--series-2); }
+.sugar { fill: var(--series-2); }
+.stuck { fill: #eb6834; stroke: #fff6ea; stroke-width: 2; transition: opacity 0.25s ease; }
+.speck { fill: #f58a3e; stroke: #fff1e0; stroke-width: 1.4; transition: opacity 0.25s ease; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font-size: 14px; color: var(--ink-2); }
+.legend svg { vertical-align: middle; margin-right: 5px; }
+.cap { margin: 0; font-size: 17px; line-height: 1.38; border-top: 3px solid var(--series-2); padding-top: 5px; min-height: 4.2em; }
+.schem { margin: 0; font-size: 13px; color: var(--muted); }
+.ctl { padding-top: 6px; border-top: 1px solid var(--grid); }
+.lever-label { font-size: 14px; color: var(--ink-2); }
+.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
+.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: var(--grid); }
+.slider .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--series-2); }
+.slider .tick { position: absolute; top: 15px; width: 2px; height: 22px; margin-left: -1px; background: var(--baseline); }
+.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--series-2); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
+.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
+.ticks span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+details.sources { font-size: 14px; color: var(--ink-2); }
+details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources > summary::before { content: "\25B8"; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources .srcbody {
+  position: fixed; left: 12px; right: 12px; bottom: 58px; max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
+}
+details.sources ol { margin: 4px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 8px; line-height: 1.35; }
+details.sources a { color: inherit; overflow-wrap: anywhere; }
+details.sources p { margin: 4px 0; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
+.foot .muted { color: var(--muted); font-size: 13px; }
+@media (orientation: portrait) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .cap { min-height: 5.6em; }
+}
+/* Guide mode (index.html?guide): only the label-free drawing, used to write the picture sent to the painting tool. */
+#guideHost { display: none; }
+body.guide main { display: none; }
+body.guide #guideHost { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; background: #fff; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="plasmaG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3dfa6"/><stop offset="0.5" stop-color="#f8ecc4"/><stop offset="1" stop-color="#efd896"/>
+    </linearGradient>
+    <linearGradient id="wallTopG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9665f"/><stop offset="0.75" stop-color="#d68f84"/><stop offset="1" stop-color="#e9b4a8"/>
+    </linearGradient>
+    <linearGradient id="wallBotG" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#b9665f"/><stop offset="0.75" stop-color="#d68f84"/><stop offset="1" stop-color="#e9b4a8"/>
+    </linearGradient>
+    <pattern id="wallTex" patternUnits="userSpaceOnUse" width="46" height="18">
+      <ellipse cx="11" cy="7" rx="8" ry="2.2" fill="#a5524c" opacity="0.35"/>
+      <ellipse cx="34" cy="14" rx="7" ry="2" fill="#a5524c" opacity="0.3"/>
+      <path d="M0,3 Q23,0 46,3" stroke="#f3c9be" stroke-width="0.8" fill="none" opacity="0.6"/>
+    </pattern>
+    <!-- a red blood cell seen face-on: darker thick rim, paler thin centre (the dimple) -->
+    <radialGradient id="rbcFace" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#dc6f74"/><stop offset="0.3" stop-color="#d6626a"/>
+      <stop offset="0.55" stop-color="#c3404a"/><stop offset="0.74" stop-color="#b0242e"/>
+      <stop offset="0.86" stop-color="#bd323c"/><stop offset="0.95" stop-color="#a41d27"/><stop offset="1" stop-color="#7a111a"/>
+    </radialGradient>
+    <radialGradient id="rbcShine" cx="0.32" cy="0.26" r="0.6">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rbcLowLight" cx="0.66" cy="0.74" r="0.55">
+      <stop offset="0" stop-color="#4a0710" stop-opacity="0.22"/><stop offset="1" stop-color="#4a0710" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur1" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="blurFar" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <radialGradient id="plasmaDepth" cx="0.5" cy="0.5" r="0.7">
+      <stop offset="0" stop-color="#fffbe9" stop-opacity="0.35"/><stop offset="1" stop-color="#c99a4a" stop-opacity="0.12"/>
+    </radialGradient>
+    <linearGradient id="rbcSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#da626a"/><stop offset="0.22" stop-color="#c5404a"/><stop offset="0.6" stop-color="#ad222d"/><stop offset="1" stop-color="#7e121c"/>
+    </linearGradient>
+    <radialGradient id="insetG" cx="0.45" cy="0.4" r="0.65">
+      <stop offset="0" stop-color="#f4c2c0"/><stop offset="1" stop-color="#e49b9b"/>
+    </radialGradient>
+    <radialGradient id="hbG" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#c0505f"/><stop offset="1" stop-color="#6d1428"/>
+    </radialGradient>
+    <filter id="cellShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3.5" flood-color="#6b3a20" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+</svg>
+<main>
+  <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  <div class="top">
+    <h1>The A1C test: sugar that sticks to red blood cells</h1>
+    <span class="sub">Why one blood test shows the average blood sugar of the past 2 to 3 months</span>
+  </div>
+  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <p class="phase" id="phase" aria-live="polite">A new red blood cell</p>
+
+  <div class="stage" id="stage">
+    <div class="fig"><svg id="svgLow" viewBox="0 0 540 392" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lower blood sugar: a red blood cell in a blood vessel, with a magnified view of the hemoglobin inside it."></svg></div>
+    <div class="fig"><svg id="svgHigh" viewBox="0 0 540 392" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Higher blood sugar: the same picture with more sugar in the blood."></svg></div>
+  </div>
+
+  <div class="legend" aria-label="Key to the picture">
+    <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--series-2)"/></svg>Sugar (glucose) in the blood</span>
+    <span><svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden="true"><g fill="url(#hbG)"><circle cx="-4" cy="-4" r="4.6"/><circle cx="4" cy="-4" r="4.6"/><circle cx="-4" cy="4" r="4.6"/><circle cx="4" cy="4" r="4.6"/></g></svg>Hemoglobin, the protein in red cells that carries oxygen</span>
+    <span><svg width="30" height="22" viewBox="-11 -11 30 22" aria-hidden="true"><g fill="url(#hbG)"><circle cx="-4" cy="-4" r="4.6"/><circle cx="4" cy="-4" r="4.6"/><circle cx="-4" cy="4" r="4.6"/><circle cx="4" cy="4" r="4.6"/></g><circle class="stuck" cx="11" cy="-4" r="5"/></svg>Sugar stuck to hemoglobin</span>
+  </div>
+
+  <p class="cap" id="cap"></p>
+  <p class="schem">Schematic drawing, not to scale. Hemoglobin is drawn huge, and the number of sugar dots and the height of the bars show the idea, not measurements.</p>
+
+  <div class="ctl">
+    <div class="lever-label" id="sliderLabel">Drag through one red blood cell&rsquo;s life, then to the test</div>
+    <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="sliderLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="A new red blood cell">
+      <div class="track"><div class="done" id="done"></div></div>
+      <div class="thumb" id="thumb"></div>
+    </div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+  </div>
+
+  <div class="foot">
+    <details class="sources" id="sources">
+      <summary>Sources (6) for every statement on this page</summary>
+      <div class="srcbody">
+        <p><b>Sources.</b> Each statement on this page comes from one of these, opened and read on 19 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p>
+        <ol id="sourceList">
+          <li>MedlinePlus (U.S. National Library of Medicine, NIH). <i>Hemoglobin A1C (HbA1c) Test</i>. Last updated 20 May 2025. Sections &ldquo;What is a hemoglobin A1C test?&rdquo;, &ldquo;What is it used for?&rdquo; and &ldquo;Is there anything else I need to know?&rdquo;. <a href="https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/">https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/</a></li>
+          <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>The A1C Test &amp; Diabetes</i>. Last reviewed April 2018. Opening section; &ldquo;Why do diabetes blood test results vary?&rdquo;; &ldquo;Will the A1C test show short-term changes in blood glucose levels?&rdquo;. <a href="https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test">https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test</a></li>
+          <li>Centers for Disease Control and Prevention (CDC). <i>A1C Test for Diabetes and Prediabetes</i>. Page dated 15 May 2024. <a href="https://www.cdc.gov/diabetes/diabetes-testing/prediabetes-a1c-test.html">https://www.cdc.gov/diabetes/diabetes-testing/prediabetes-a1c-test.html</a></li>
+          <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>Your Guide to Anemia</i>. NIH Publication No. 21-HL-7629, September 2021. &ldquo;What Your Blood Is Made Of&rdquo;, p. 3. <a href="https://www.nhlbi.nih.gov/sites/default/files/publications/nhlbi-ospeec-your-guide-to-anemia-booklet-release-508.pdf">https://www.nhlbi.nih.gov/sites/default/files/publications/nhlbi-ospeec-your-guide-to-anemia-booklet-release-508.pdf</a></li>
+          <li>NHLBI (NIH). <i>Anemia: Hemolytic Anemia</i>. Last updated 24 March 2022. &ldquo;Causes&rdquo;. <a href="https://www.nhlbi.nih.gov/health/anemia/hemolytic-anemia">https://www.nhlbi.nih.gov/health/anemia/hemolytic-anemia</a></li>
+          <li>MedlinePlus (U.S. National Library of Medicine, NIH). <i>Red Blood Cell (RBC) Count</i>. Last updated 7 October 2024. &ldquo;What is a red blood cell count?&rdquo;. <a href="https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/">https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/</a></li>
+        </ol>
+        <p>The picture is a schematic. Hemoglobin is far too small to see; it is drawn large inside a magnified circle. The number of sugar dots, the height of the bars and the ages of the cells are drawn to show the idea and are not measurements. The page explains what the test measures and why; it does not say what any result means for a person. Ask your doctor about your own results.</p>
+      </div>
+    </details>
+    <span class="muted">Not reviewed by a clinician yet.</span>
+  </div>
+</main>
+<svg id="guideHost" viewBox="0 0 440 352" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, cls, s, anchor) {
+    var t = el("text", { x: x, y: y, "class": cls }, parent);
+    if (anchor) t.setAttribute("text-anchor", anchor);
+    t.textContent = s;
+    return t;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // ---- The scene (440 x 352): a stretch of blood vessel. Positions are fixed so a painted picture can sit under the overlays.
+  var SCENE = { x: 0, y: 40, w: 440, h: 352 };
+  var WALL_T = 34, WALL_B = 318;                      // inner edges of the vessel wall
+  var CELL = { cx: 128, cy: 178, r: 90 };             // the red blood cell the slider follows
+  var INSET = { cx: 332, cy: 166, r: 90 };            // magnified view of the inside of that cell
+  var SPOT = { cx: 158, cy: 152, r: 15 };             // the part of the cell that the inset magnifies
+  // other red cells in the blood: face-on discs (r) or seen from the side (a, h, rot); each has an age for the test stage
+  var OTHERS = [
+    { cx: 22, cy: 250, r: 26, age: 0.15 },
+    { cx: 76, cy: 300, a: 28, h: 10, rot: -14, age: 0.55 },
+    { cx: 222, cy: 296, r: 24, age: 0.35 },
+    { cx: 292, cy: 296, a: 28, h: 10, rot: 12, age: 0.8 },
+    { cx: 394, cy: 296, r: 24, age: 0.5 },
+    { cx: 248, cy: 58, r: 20, age: 0.9 },
+    { cx: 380, cy: 48, a: 26, h: 9, rot: 8, age: 0.25 }
+  ];
+  // hemoglobin inside the inset; the order is the order in which sugar sticks
+  var HB = [[300,128],[352,118],[384,160],[318,170],[288,206],[346,206],[378,214],[330,240],[266,162],[404,190]];
+  // where sugar shows as specks on the face of the followed cell (same order of filling)
+  var SPECKS = [[96,140],[150,206],[92,214],[170,130],[124,250],[62,176],[196,176],[112,108],[168,240],[76,232],[142,176],[190,212]];
+  var MAX_STUCK = { low: 3, high: 7 };                // of 10 hemoglobin drawn, at the end of the cell's life (schematic)
+  var FREE = { low: 7, high: 18 };                    // sugar dots in the blood
+
+  function drawCellFace(g, cx, cy, r) {
+    var c = el("g", { filter: "url(#cellShadow)" }, g);
+    el("circle", { cx: cx, cy: cy, r: r, fill: "url(#rbcFace)" }, c);
+    el("circle", { cx: cx, cy: cy, r: r, fill: "url(#rbcLowLight)" }, c);
+    el("circle", { cx: cx, cy: cy, r: r, fill: "url(#rbcShine)" }, c);
+    // soft light on the raised rim, upper left, and a faint glint on the far rim
+    var a0 = 200 * Math.PI / 180, a1 = 290 * Math.PI / 180, rr = r * 0.86;
+    el("path", { d: "M" + (cx + rr * Math.cos(a0)).toFixed(1) + "," + (cy + rr * Math.sin(a0)).toFixed(1) +
+      " A" + rr + "," + rr + " 0 0 1 " + (cx + rr * Math.cos(a1)).toFixed(1) + "," + (cy + rr * Math.sin(a1)).toFixed(1),
+      stroke: "#ffd9d6", "stroke-opacity": 0.35, "stroke-width": Math.max(1.5, r * 0.07), "stroke-linecap": "round", fill: "none", filter: "url(#blur1)" }, c);
+    var b0 = 20 * Math.PI / 180, b1 = 80 * Math.PI / 180, r2 = r * 0.5;
+    el("path", { d: "M" + (cx + r2 * Math.cos(b0)).toFixed(1) + "," + (cy + r2 * Math.sin(b0)).toFixed(1) +
+      " A" + r2 + "," + r2 + " 0 0 1 " + (cx + r2 * Math.cos(b1)).toFixed(1) + "," + (cy + r2 * Math.sin(b1)).toFixed(1),
+      stroke: "#ffe3e0", "stroke-opacity": 0.18, "stroke-width": Math.max(1, r * 0.05), "stroke-linecap": "round", fill: "none", filter: "url(#blur1)" }, c);
+  }
+  function drawCellSide(g, cx, cy, a, h, rot) {
+    // side view of the disc: thick at both ends, thin in the middle
+    var d = "M" + (-a) + ",0 C" + (-a) + "," + (-h) + " " + (-0.55 * a) + "," + (-h) + " " + (-0.25 * a) + "," + (-0.62 * h) +
+            " C" + (-0.1 * a) + "," + (-0.46 * h) + " " + (0.1 * a) + "," + (-0.46 * h) + " " + (0.25 * a) + "," + (-0.62 * h) +
+            " C" + (0.55 * a) + "," + (-h) + " " + a + "," + (-h) + " " + a + ",0" +
+            " C" + a + "," + h + " " + (0.55 * a) + "," + h + " " + (0.25 * a) + "," + (0.62 * h) +
+            " C" + (0.1 * a) + "," + (0.46 * h) + " " + (-0.1 * a) + "," + (0.46 * h) + " " + (-0.25 * a) + "," + (0.62 * h) +
+            " C" + (-0.55 * a) + "," + h + " " + (-a) + "," + h + " " + (-a) + ",0 Z";
+    var c = el("g", { transform: "translate(" + cx + "," + cy + ") rotate(" + rot + ")", filter: "url(#cellShadow)" }, g);
+    el("path", { d: d, fill: "url(#rbcSide)" }, c);
+    el("path", { d: "M" + (-0.8 * a) + "," + (-0.55 * h) + " C" + (-0.6 * a) + "," + (-0.9 * h) + " " + (-0.4 * a) + "," + (-0.8 * h) + " " + (-0.3 * a) + "," + (-0.55 * h),
+      stroke: "#ffd9d6", "stroke-opacity": 0.4, "stroke-width": 1.6, "stroke-linecap": "round", fill: "none" }, c);
+  }
+
+  // the label-free drawing of the vessel and the red cells (also the guide sent to the painting tool)
+  function drawScene(g) {
+    el("rect", { x: 0, y: 0, width: 440, height: 352, fill: "url(#plasmaG)" }, g);
+    el("rect", { x: 0, y: 0, width: 440, height: 352, fill: "url(#plasmaDepth)" }, g);
+    var far = el("g", { filter: "url(#blurFar)", opacity: 0.32 }, g);
+    [[196, 92, 17], [420, 120, 15], [36, 150, 14], [174, 318 - 34, 13], [430, 250, 14]].forEach(function (f) {
+      el("circle", { cx: f[0], cy: f[1], r: f[2], fill: "#c4434c" }, far);
+      el("circle", { cx: f[0], cy: f[1], r: f[2] * 0.45, fill: "#de7c80" }, far);
+    });
+    // vessel wall, top and bottom, with a smooth inner lining
+    el("path", { d: "M0,0 H440 V" + (WALL_T - 3) + " C330," + (WALL_T + 4) + " 150," + (WALL_T - 6) + " 0," + (WALL_T + 2) + " Z", fill: "url(#wallTopG)" }, g);
+    el("path", { d: "M0,0 H440 V" + (WALL_T - 3) + " C330," + (WALL_T + 4) + " 150," + (WALL_T - 6) + " 0," + (WALL_T + 2) + " Z", fill: "url(#wallTex)" }, g);
+    el("path", { d: "M0," + (WALL_T + 2) + " C150," + (WALL_T - 6) + " 330," + (WALL_T + 4) + " 440," + (WALL_T - 3), stroke: "#f2cfc4", "stroke-width": 3, fill: "none" }, g);
+    el("path", { d: "M0,352 H440 V" + (WALL_B + 2) + " C320," + (WALL_B - 5) + " 140," + (WALL_B + 6) + " 0," + (WALL_B - 2) + " Z", fill: "url(#wallBotG)" }, g);
+    el("path", { d: "M0,352 H440 V" + (WALL_B + 2) + " C320," + (WALL_B - 5) + " 140," + (WALL_B + 6) + " 0," + (WALL_B - 2) + " Z", fill: "url(#wallTex)" }, g);
+    el("path", { d: "M0," + (WALL_B - 2) + " C140," + (WALL_B + 6) + " 320," + (WALL_B - 5) + " 440," + (WALL_B + 2), stroke: "#f2cfc4", "stroke-width": 3, fill: "none" }, g);
+    [[WALL_T, 1], [WALL_B, -1]].forEach(function (w) {
+      var lining = el("g", { opacity: 0.55 }, g);
+      for (var x = -10; x < 450; x += 38) {
+        el("ellipse", { cx: x + 19, cy: w[0] - w[1] * 5, rx: 17, ry: 3.6, fill: "none", stroke: "#f6d4ca", "stroke-width": 1 }, lining);
+        el("ellipse", { cx: x + 22, cy: w[0] - w[1] * 5, rx: 5, ry: 1.8, fill: "#a2504a", opacity: 0.6 }, lining);
+      }
+    });
+    OTHERS.forEach(function (o) { if (o.r) drawCellFace(g, o.cx, o.cy, o.r); else drawCellSide(g, o.cx, o.cy, o.a, o.h, o.rot); });
+    drawCellFace(g, CELL.cx, CELL.cy, CELL.r);
+  }
+
+  function hbCluster(g, x, y, s) {
+    var c = el("g", { fill: "url(#hbG)" }, g);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function (p) { el("circle", { cx: x + p[0] * 5.4 * s, cy: y + p[1] * 5.4 * s, r: 6.4 * s }, c); });
+    return c;
+  }
+
+  function buildPanel(svg, kind) {
+    var P = { kind: kind, svg: svg };
+    txt(svg, 0, 22, "ftitle", kind === "low" ? "Lower blood sugar" : "Higher blood sugar");
+    P.age = txt(svg, 440, 22, "age", "", "end");
+    var scene = el("g", { transform: "translate(" + SCENE.x + "," + SCENE.y + ")" }, svg);
+    var clip = el("clipPath", { id: "clip-" + kind }, svg);
+    el("rect", { x: 0, y: 0, width: 440, height: 352, rx: 10 }, clip);
+    var body = el("g", { "clip-path": "url(#clip-" + kind + ")" }, scene);
+    P.drawn = el("g", { "class": "drawn" }, body);
+    drawScene(P.drawn);
+    // painted picture goes here when one is used (see SOURCES.md, "Pictures")
+    if (window.PAINTED) {
+      P.img = el("image", { href: window.PAINTED, x: 0, y: 0, width: 440, height: 352, preserveAspectRatio: "none" }, body);
+      P.drawn.setAttribute("display", "none");
+    }
+    // sugar specks on the face of the followed cell
+    P.specks = SPECKS.map(function (p) { return el("circle", { "class": "speck", cx: p[0], cy: p[1], r: 5 }, body); });
+    // sugar specks on the other cells, shown at the test stage
+    P.otherSpecks = OTHERS.map(function (o, i) {
+      var R = rng(31 + i), list = [];
+      for (var k = 0; k < 6; k++) {
+        var ang = R() * Math.PI * 2, rr, x, y;
+        if (o.r) { rr = o.r * (0.25 + 0.55 * R()); x = o.cx + Math.cos(ang) * rr; y = o.cy + Math.sin(ang) * rr; }
+        else { var u = (R() * 1.6 - 0.8) * o.a, c = Math.cos(o.rot * Math.PI / 180), s = Math.sin(o.rot * Math.PI / 180); x = o.cx + u * c; y = o.cy + u * s; }
+        list.push(el("circle", { "class": "speck", cx: x.toFixed(1), cy: y.toFixed(1), r: 4.2 }, body));
+      }
+      return list;
+    });
+    // free sugar in the blood: placed in the open plasma, away from the cells and the magnified circle
+    var R = rng(kind === "low" ? 7 : 11), pts = [], tries = 0;
+    var avoid = OTHERS.map(function (o) { return [o.cx, o.cy, (o.r || o.a) + 9]; }).concat([[CELL.cx, CELL.cy, CELL.r + 9], [INSET.cx, INSET.cy, INSET.r + 10]]);
+    while (pts.length < FREE[kind] && tries < 4000) {
+      tries++;
+      var x = 12 + R() * 416, y = WALL_T + 12 + R() * (WALL_B - WALL_T - 24);
+      if (avoid.some(function (a) { return Math.hypot(x - a[0], y - a[1]) < a[2]; })) continue;
+      if (x < 136 && y < 112) continue;                   // keep the labels clear
+      if (pts.some(function (p) { return Math.hypot(x - p.x, y - p.y) < 26; })) continue;
+      pts.push({ x: x, y: y, ph: pts.length * 1.9 });
+    }
+    P.free = pts.map(function (p) { p.node = el("circle", { "class": "sugar", cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 6 }, body); return p; });
+    // the magnified view of the inside of the cell
+    var lens = el("g", {}, body);
+    var t1 = Math.atan2(INSET.cy - SPOT.cy, INSET.cx - SPOT.cx);
+    [1, -1].forEach(function (sgn) {
+      var a = t1 + sgn * Math.PI / 2;
+      el("line", { x1: (SPOT.cx + SPOT.r * Math.cos(a)).toFixed(1), y1: (SPOT.cy + SPOT.r * Math.sin(a)).toFixed(1),
+                   x2: (INSET.cx + INSET.r * Math.cos(a)).toFixed(1), y2: (INSET.cy + INSET.r * Math.sin(a)).toFixed(1),
+                   stroke: "#fff7ee", "stroke-width": 1.6, "stroke-dasharray": "4 3", opacity: 0.9 }, lens);
+    });
+    el("circle", { cx: SPOT.cx, cy: SPOT.cy, r: SPOT.r, fill: "none", stroke: "#fff7ee", "stroke-width": 2 }, lens);
+    el("circle", { cx: INSET.cx, cy: INSET.cy, r: INSET.r + 3, fill: "#fff7ee", filter: "url(#cellShadow)" }, lens);
+    el("circle", { cx: INSET.cx, cy: INSET.cy, r: INSET.r, fill: "url(#insetG)" }, lens);
+    P.hb = HB.map(function (p) { return hbCluster(lens, p[0], p[1], 1); });
+    P.stuck = HB.map(function (p) { return el("circle", { "class": "stuck", cx: p[0] + 14, cy: p[1] - 12, r: 7.5 }, lens); });
+    // labels over the picture
+    txt(body, 12, WALL_T + 24, "onpic", "Blood vessel");
+    txt(body, 14, 98, "onpic", "Red blood cell");
+    el("path", { "class": "lead", d: "M58,103 L70,117" }, body);
+    P.insetLabel = txt(body, INSET.cx, INSET.cy + INSET.r + 18, "onpic", "Inside the cell, magnified", "middle");
+
+    // the bar: how much of the hemoglobin has sugar stuck to it
+    var B = { x: 474, y: 100, w: 40, h: 262 };
+    P.barHead1 = txt(svg, 494, 50, "barhead", "Hemoglobin", "middle");
+    P.barHead2 = txt(svg, 494, 67, "barhead", "with sugar", "middle");
+    P.barHead3 = txt(svg, 494, 84, "bartxt", "", "middle");
+    el("rect", { "class": "bartube", x: B.x, y: B.y, width: B.w, height: B.h, rx: 8 }, svg);
+    P.a1c = txt(svg, 494, 386, "barhead", "= the A1C", "middle");
+    P.bar = el("rect", { "class": "barfill", x: B.x + 4, y: B.y + B.h - 4, width: B.w - 8, height: 0, rx: 5 }, svg);
+    P.B = B;
+    return P;
+  }
+
+  var LOW = buildPanel(document.getElementById("svgLow"), "low");
+  var HIGH = buildPanel(document.getElementById("svgHigh"), "high");
+
+  // ---- the story along the slider (0..100)
+  var LIFE_END = 80;           // the cell's life runs from 0 to 80 on the slider: new to about 3 months
+  var TEST_AT = 84;            // from here the picture shows the whole blood sample
+  var PHASES = [
+    { from: 0, name: "A new red blood cell",
+      cap: "Red blood cells are made in the bone marrow, the spongy tissue inside bones. Each one contains hemoglobin, a protein that carries oxygen from the lungs to the rest of the body." },
+    { from: 10, name: "Sugar sticks to hemoglobin",
+      cap: "Sugar (glucose) from food travels in the blood and sticks to the hemoglobin inside red blood cells. Everybody has some sugar stuck to hemoglobin. When there is more sugar in the blood, more of the hemoglobin gets coated with sugar." },
+    { from: 40, name: "The sugar stays stuck",
+      cap: "Sugar stays stuck to hemoglobin for as long as the red blood cell is alive. So a red cell carries a sign of the blood sugar during its whole life, and higher blood sugar leaves more sugar-coated hemoglobin." },
+    { from: 66, name: "A red blood cell lives about 3 months",
+      cap: "Red blood cells live about 3 months, up to 120 days. Then the old cell is broken down, most often in the spleen, and the bone marrow keeps making new ones. Things that change how long red cells live, such as recent blood loss or sickle cell disease, can change the A1C." },
+    { from: TEST_AT, name: "What the A1C test measures",
+      cap: "A blood sample holds red cells of many ages. The A1C test measures the percentage of hemoglobin that has sugar stuck to it, so it shows the average blood sugar of the past 2 to 3 months, with the last 30 days counting most. It does not show short, sudden ups and downs; a home blood sugar check shows the level at that moment." }
+  ];
+  var TICKS = [[0, "New cell"], [LIFE_END / 3, "1 month"], [2 * LIFE_END / 3, "2 months"], [LIFE_END, "About 3 months"], [100, "The test"]];
+
+  var ticksEl = document.getElementById("ticks"), slider = document.getElementById("slider");
+  TICKS.forEach(function (t) {
+    var s = document.createElement("span"); s.style.left = t[0] + "%"; s.textContent = t[1]; ticksEl.appendChild(s);
+    if (t[0] > 0 && t[0] < 100) { var k = document.createElement("div"); k.className = "tick"; k.style.left = "calc(26px + (100% - 52px) * " + (t[0] / 100) + ")"; slider.insertBefore(k, slider.firstChild.nextSibling); }
+  });
+
+  var V = 0, STATE = {};
+  function phaseOf(v) { var p = PHASES[0]; PHASES.forEach(function (q) { if (v >= q.from) p = q; }); return p; }
+  function ageText(t) {
+    if (t < 0.04) return "This cell: new";
+    if (t >= 0.97) return "This cell: about 3 months old";
+    var days = t * 90;
+    if (days < 45) return "This cell: about " + (days < 22 ? "2 weeks" : "1 month") + " old";
+    return "This cell: about " + (days < 67 ? "2 months" : "2½ months") + " old";
+  }
+
+  function renderPanel(P, v) {
+    var t = clamp(v / LIFE_END, 0, 1);                       // the followed cell's age, 0..1 of its life
+    var u = clamp((v - TEST_AT) / (96 - TEST_AT), 0, 1);     // how far into the test stage
+    var maxS = MAX_STUCK[P.kind];
+    var stuck = v < 10 ? 0 : Math.round(maxS * t);
+    P.stuck.forEach(function (s, i) { s.style.opacity = i < stuck ? 1 : 0; });
+    var frac = stuck / HB.length;
+    var nSpecks = Math.round(SPECKS.length * frac);
+    P.specks.forEach(function (s, i) { s.style.opacity = i < nSpecks ? 1 : 0; });
+    // test stage: the other cells show their own sugar by their own age
+    var sum = frac, n = 1;
+    P.otherSpecks.forEach(function (list, i) {
+      var f = maxS * OTHERS[i].age / HB.length;
+      sum += f; n += 1;
+      var k = Math.round(list.length * f * 1.7 * u);
+      list.forEach(function (s, j) { s.style.opacity = j < k ? 1 : 0; });
+    });
+    var cellFrac = frac, sampleFrac = sum / n;
+    var shown = cellFrac + (sampleFrac - cellFrac) * u;
+    var h = shown * (P.B.h - 8);
+    P.bar.setAttribute("height", h.toFixed(1));
+    P.bar.setAttribute("y", (P.B.y + P.B.h - 4 - h).toFixed(1));
+    P.barHead3.textContent = u > 0.5 ? "in the sample" : "in this cell";
+    P.a1c.style.opacity = u > 0.5 ? 1 : 0;
+    P.age.textContent = v >= TEST_AT ? "Blood sample: red cells of many ages" : ageText(t);
+    P.insetLabel.textContent = "Inside the cell, magnified";
+    return { stuck: stuck, specks: nSpecks, bar: +shown.toFixed(3), test: u };
+  }
+
+  function render(v) {
+    V = v;
+    var a = renderPanel(LOW, v), b = renderPanel(HIGH, v), ph = phaseOf(v);
+    document.getElementById("phase").textContent = ph.name;
+    document.getElementById("cap").textContent = ph.cap;
+    slider.setAttribute("aria-valuenow", String(Math.round(v)));
+    slider.setAttribute("aria-valuetext", ph.name);
+    document.getElementById("thumb").style.left = "calc(26px + (100% - 52px) * " + (v / 100) + ")";
+    document.getElementById("done").style.width = v + "%";
+    STATE = { v: Math.round(v), phase: ph.name, low: a, high: b };
+  }
+  window.__state = function () { return JSON.parse(JSON.stringify(STATE)); };
+
+  function valFrom(e) {
+    var r = slider.getBoundingClientRect();
+    return clamp((e.clientX - r.left - 26) / (r.width - 52), 0, 1) * 100;
+  }
+  var dragging = false;
+  slider.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
+    render(valFrom(e)); e.preventDefault();
+  });
+  slider.addEventListener("pointermove", function (e) { if (dragging) render(valFrom(e)); });
+  function end() { dragging = false; }
+  slider.addEventListener("pointerup", end);
+  slider.addEventListener("pointercancel", end);
+  slider.addEventListener("keydown", function (e) {
+    var v = V;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") v += 2;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v -= 2;
+    else if (e.key === "PageUp") v += 10;
+    else if (e.key === "PageDown") v -= 10;
+    else if (e.key === "Home") v = 0;
+    else if (e.key === "End") v = 100;
+    else return;
+    e.preventDefault(); render(clamp(v, 0, 100));
+  });
+  render(0);
+
+  // gentle drift of the sugar in the blood; off with reduced motion
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)"), raf = 0;
+  function tick(ms) {
+    var k = ms / 1000;
+    [LOW, HIGH].forEach(function (P) {
+      P.free.forEach(function (d) {
+        d.node.setAttribute("cx", (d.x + Math.sin(k * 0.8 + d.ph) * 5).toFixed(1));
+        d.node.setAttribute("cy", (d.y + Math.cos(k * 0.6 + d.ph) * 3).toFixed(1));
+      });
+    });
+    raf = requestAnimationFrame(tick);
+  }
+  function motion() { cancelAnimationFrame(raf); if (!reduce.matches) raf = requestAnimationFrame(tick); }
+  if (reduce.addEventListener) reduce.addEventListener("change", motion);
+  motion();
+
+  // guide mode: the label-free drawing alone, for the painting tool
+  if (/[?&]guide\b/.test(location.search)) {
+    document.body.classList.add("guide");
+    var gh = document.getElementById("guideHost");
+    var gg = el("g", {}, gh);
+    drawScene(gg);
+    cancelAnimationFrame(raf);
+  }
+})();
+</script>
+</body>
+</html>
