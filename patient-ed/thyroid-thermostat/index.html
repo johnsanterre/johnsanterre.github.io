@@ -12,479 +12,633 @@
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
   --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
+  --series-1: #2a78d6; --warning: #fab219;
+  --tsh: #c96f12; --hor: #128f86;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --tsh: #f0a54a; --hor: #3cc6bb;
   }
-}
-:root {
-  --tsh: var(--series-2);
-  --hormone: var(--series-1);
-  --band: color-mix(in srgb, var(--series-3) 16%, var(--surface));
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 10px 20px 8px; display: flex; flex-direction: column; gap: 7px;
-}
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.home { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
-.home:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 4px; min-height: 0; min-width: 0; position: relative; }
-.panel.pr::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.ptitle { margin: 0; font-size: 19px; font-weight: 650; }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 15px; }
-svg .note { fill: var(--muted); font-size: 13px; }
-svg .small { font-size: 13px; }
-svg .tsh-t { fill: var(--tsh); font-weight: 650; }
-svg .hor-t { fill: var(--hormone); font-weight: 650; }
-svg .cause-t { fill: var(--ink); font-size: 13px; }
-.cause-bg { fill: var(--surface); fill-opacity: 0.9; stroke: var(--border); }
-/* Tissue keeps natural colours in both light and dark mode; fills come from the gradients in each drawing. */
-.silhouette { stroke: #b98d70; stroke-width: 1.2; }
-.jaw { fill: none; stroke: #b98d70; stroke-width: 1; stroke-opacity: 0.7; }
-.brain { stroke: #b57773; stroke-width: 1.2; }
-.folds path { fill: none; stroke: #b9716d; stroke-width: 1.3; stroke-opacity: 0.45; stroke-linecap: round; }
-.fissure { fill: none; stroke: #9e5d59; stroke-width: 1.8; stroke-opacity: 0.7; }
-svg .brain-t { fill: #5b3431; font-size: 14px; font-weight: 600; stroke: #f2cbc7; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
-.stalk { stroke: #b4554c; stroke-width: 3; stroke-linecap: round; }
-.pit { stroke: #8f3d35; stroke-width: 1.2; }
-.shine { fill: #fff; fill-opacity: 0.45; }
-.lobe { stroke: #6f2820; stroke-width: 1.2; }
-.lobules circle { fill: #e39a8c; fill-opacity: 0.18; stroke: #6f2820; stroke-opacity: 0.25; stroke-width: 0.8; }
-.patch { fill: #ead2c4; stroke: #8a6a5c; stroke-width: 1; stroke-dasharray: 2 2; }
-.ab { stroke: var(--series-3); stroke-width: 2.5; stroke-linecap: round; fill: none; }
-.glow { fill: none; stroke: var(--hormone); stroke-opacity: 0.35; }
-.lead { stroke: var(--muted); stroke-width: 1; fill: none; }
-.route { fill: none; stroke-linecap: round; }
-.route.tsh { stroke: color-mix(in srgb, var(--tsh) 45%, var(--surface)); }
-.route.hor { stroke: color-mix(in srgb, var(--hormone) 45%, var(--surface)); }
-.route.off { stroke-dasharray: 4 6; }
-.dot.tsh { fill: var(--tsh); }
-.dot.hor { fill: var(--hormone); }
-.head-tsh { fill: var(--tsh); }
-.head-hor { fill: var(--hormone); }
-.bar-box { fill: var(--surface); stroke: var(--baseline); stroke-width: 1.5; }
-.bar-band { fill: var(--band); }
-.bar-fill.tsh { fill: color-mix(in srgb, var(--tsh) 70%, var(--surface)); }
-.bar-fill.hor { fill: color-mix(in srgb, var(--hormone) 70%, var(--surface)); }
-.bar-line { stroke: var(--ink); stroke-width: 2.5; }
-.pace-cell { fill: var(--surface); stroke: var(--baseline); stroke-width: 1.5; }
-.pace-cell.on { fill: var(--ink); stroke: var(--ink); }
-.pace-txt { font-size: 14px; }
-.pace-txt.on { fill: var(--surface); font-weight: 650; }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 5.5em; }
-.cap b { font-weight: 650; }
-.cap.h { --c: var(--series-3); }
-.cap.r { --c: var(--ink-2); }
-.schem { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.3; }
-.ctl { padding-top: 6px; border-top: 1px solid var(--grid); }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--series-1) 30%, var(--grid)), var(--grid) 45%, var(--grid) 55%, color-mix(in srgb, var(--series-2) 30%, var(--grid))); }
-.slider .mid { position: absolute; top: -6px; width: 2px; height: 22px; background: var(--baseline); left: 50%; }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink-2); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t1 { left: 50%; transform: translateX(-50%); }
-.ticks .t2 { right: 0; }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+body { margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
+  font: 16px/1.38 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+main { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 8px 16px 10px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ttl { min-width: 0; }
+h1 { font-size: 23px; font-weight: 680; margin: 0; display: inline; }
+.sub { color: var(--ink-2); font-size: 16px; margin-left: 10px; }
+.notice { margin: 3px 0 0; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); border-left: 3px solid var(--warning); padding-left: 7px; }
+.notice b { color: var(--ink); font-weight: 650; }
+.allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; min-height: 0; }
+.plate { position: relative; min-width: 0; min-height: 0; }
+.plate svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.panel { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.ctl { display: flex; flex-direction: column; gap: 6px; }
+.cap { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg button { flex: 1 1 0; min-height: 46px; min-width: 44px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--ink);
+  font: inherit; font-size: 16px; padding: 0 8px; cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 650; }
+.seg.off button { color: var(--muted); cursor: default; }
+.seg.off button[aria-pressed="true"] { background: var(--wash); color: var(--muted); font-weight: 400; }
+.row2 { display: flex; gap: 8px; align-items: stretch; }
+.row2 .seg { flex: 1 1 auto; }
+.play { min-height: 46px; min-width: 112px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.play .ic { width: 14px; height: 14px; display: inline-block; }
+.casebox { border-top: 3px solid var(--c, var(--ink-2)); padding-top: 6px; min-height: 0; }
+.casebox h2 { font-size: 19px; line-height: 1.25; margin: 0 0 4px; font-weight: 680; }
+.steps { margin: 0; padding-left: 24px; }
+.steps li { margin: 0 0 6px; padding-left: 2px; }
+.steps li::marker { font-weight: 700; }
+.steps sup { font-size: 10.5px; color: var(--muted); margin-left: 1px; }
+.foot { margin-top: auto; display: flex; align-items: flex-end; gap: 10px; }
+.foot .note { margin: 0; font-size: 12px; line-height: 1.3; color: var(--muted); flex: 1 1 auto; }
+details.sources { flex: none; }
+details.sources > summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 10px; font-size: 15px; color: var(--ink); }
 details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 56px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
-}
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-/* Portrait: the two sides stack, each with its words beside the drawing. */
+details.sources[open] > summary { background: var(--ink); color: var(--surface); }
+.srcbox { position: fixed; left: 12px; right: 12px; top: 12px; bottom: 76px; overflow: auto; z-index: 10; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; }
+.srcbox ol { margin: 6px 0; padding-left: 24px; }
+.srcbox li { margin: 0 0 7px; line-height: 1.35; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox p { margin: 4px 0; }
+
 @media (orientation: portrait) {
-  main { padding: 12px 16px 10px; }
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2px 16px; }
-  .ptitle { grid-column: 1 / -1; }
-  .pic { height: 100%; }
-  .cap { align-self: center; font-size: 18px; min-height: 0; }
-  .panel.pr::before { left: 0; right: 0; top: -9px; bottom: auto; width: auto; height: 2px; }
+  main { padding: 10px 14px 10px; }
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+  .ctl { flex-direction: row; align-items: stretch; gap: 8px; }
+  .ctl .cap { display: none; }
+  .ctl > .seg { flex: 1.5 1 0; }
+  .row2 { flex: 1.1 1 0; }
+  .casebox { height: 268px; overflow: hidden; }
+  .steps { columns: 2; column-gap: 26px; }
+  .sub { font-size: 15px; }
+  .steps li { break-inside: avoid; }
+  .foot { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="top">
-    <div class="titles">
-      <h1>The thyroid thermostat</h1>
-      <span class="sub">Slide to make the thyroid gland weaker or stronger. Watch the brain's signal answer.</span>
+  <header class="top">
+    <div class="ttl">
+      <h1>The thyroid thermostat</h1><span class="sub">how the pituitary and the thyroid keep each other in balance</span>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="home" href="../index.html" id="home">All pages</a>
-  </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </header>
 
-  <p class="phase" id="phase" aria-live="polite">Balanced: TSH and hormone both in their usual range</p>
-
-  <div class="panels" id="panels">
-    <section class="panel ph">
-      <p class="ptitle">Healthy balance</p>
-      <div class="pic">
-        <svg id="svgH" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleH">
-          <title id="titleH">Schematic drawing of a healthy pituitary gland and thyroid gland in balance, with bars for the TSH signal and the thyroid hormone level.</title>
-          <g id="panelH"></g>
-        </svg>
-      </div>
-      <p class="cap h" id="capH"><b>Healthy:</b> The pituitary gland senses thyroid hormone in the blood. When the hormone runs low, it sends more TSH (thyroid stimulating hormone), and the thyroid makes more. When there is enough, TSH is turned down, like a thermostat and a heater.</p>
-    </section>
-    <section class="panel pr">
-      <p class="ptitle" id="titleR">Your slider: balanced</p>
-      <div class="pic">
-        <svg id="svgR" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleRsvg">
-          <title id="titleRsvg">Schematic drawing of the pituitary gland and thyroid gland at the slider's setting, with bars for the TSH signal and the thyroid hormone level.</title>
-          <g id="panelR"></g>
-        </svg>
-      </div>
-      <p class="cap r" id="capR"></p>
-    </section>
-  </div>
-  <p class="schem">Schematic drawing, not to scale. The bars show more or less, not measured amounts. It shows a problem in the thyroid gland itself; rarely the problem is in the pituitary, and then the levels move differently.</p>
-
-  <div class="ctl">
-    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="How much hormone the thyroid gland makes on its own" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Balanced">
-      <div class="track"><div class="mid"></div></div>
-      <div class="thumb" id="thumb"></div>
+  <section class="stage">
+    <div class="plate" id="plate">
+      <svg id="pic" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="picTitle">
+        <title id="picTitle">Schematic atlas drawing: a head and neck seen from the front with the pituitary gland and the thyroid gland marked, an enlarged slice through the pituitary gland at the base of the brain, and an enlarged view of the thyroid gland on the windpipe, with TSH and thyroid hormone travelling in the blood between them.</title>
+      </svg>
     </div>
-    <div class="ticks" aria-hidden="true"><span class="t0">&larr; Underactive (makes too little)</span><span class="t1">Balanced</span><span class="t2">Overactive (makes too much) &rarr;</span></div>
-  </div>
 
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (7) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li>American Thyroid Association (ATA). <i>Thyroid Function Tests</i>, patient brochure (page &copy; 2026). Sections "What is the thyroid gland?", "How does the thyroid gland function?" (the heater and thermostat), "TSH tests" and "T4 tests". <a href="https://www.thyroid.org/thyroid-function-tests/">www.thyroid.org/thyroid-function-tests/</a></li>
-          <li>American Thyroid Association. <i>Adult Hypothyroidism</i>, patient brochure (page &copy; 2026). "What are the symptoms?", "What causes hypothyroidism?", "How is hypothyroidism diagnosed?" (TSH test). <a href="https://www.thyroid.org/hypothyroidism/">www.thyroid.org/hypothyroidism/</a></li>
-          <li>American Thyroid Association. <i>Hyperthyroidism</i>, patient brochure (page &copy; 2026). Symptoms, causes (Graves' disease), "subclinical hyperthyroidism", and the thyroid function tests section (TSH close to zero; the gland does not listen to TSH). <a href="https://www.thyroid.org/hyperthyroidism/">www.thyroid.org/hyperthyroidism/</a></li>
-          <li>American Thyroid Association. <i>Goiter</i>, patient brochure (page &copy; 2026). Causes: Hashimoto's thyroiditis, Graves' disease. <a href="https://www.thyroid.org/goiter/">www.thyroid.org/goiter/</a></li>
-          <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>Hypothyroidism (Underactive Thyroid)</i>. Last reviewed March 2021. Opening definition; "What causes hypothyroidism?" (Hashimoto's disease). <a href="https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism">www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism</a></li>
-          <li>NIDDK, NIH. <i>Hyperthyroidism (Overactive Thyroid)</i>. Last reviewed August 2021. Opening definition; "What causes hyperthyroidism?" (Graves' disease). <a href="https://www.niddk.nih.gov/health-information/endocrine-diseases/hyperthyroidism">www.niddk.nih.gov/health-information/endocrine-diseases/hyperthyroidism</a></li>
-          <li>MedlinePlus, National Library of Medicine (NIH). <i>TSH (Thyroid-stimulating hormone) Test</i>. Last updated 30 October 2024. "What is a TSH test?" and "What do the results mean?". <a href="https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/">medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/</a></li>
-        </ol>
-        <p>The drawing is a schematic. Sizes, the number of moving dots and the height of the bars show the idea and are not measurements. No number from a blood test appears on this page.</p>
+    <aside class="panel">
+      <div class="ctl">
+        <p class="cap">The thyroid gland</p>
+        <div class="seg" id="caseSeg" role="group" aria-label="Which case to show">
+          <button type="button" data-case="healthy" aria-pressed="true">Healthy</button>
+          <button type="button" data-case="under" aria-pressed="false">Underactive</button>
+          <button type="button" data-case="over" aria-pressed="false">Overactive</button>
+        </div>
+        <p class="cap">Stage</p>
+        <div class="row2">
+          <div class="seg off" id="stageSeg" role="group" aria-label="Early or later stage">
+            <button type="button" data-stage="early" aria-pressed="false" aria-disabled="true">Early</button>
+            <button type="button" data-stage="later" aria-pressed="true" aria-disabled="true">Later</button>
+          </div>
+          <button type="button" class="play" id="play" aria-pressed="true"><span class="ic" id="playIc"></span><span id="playTx">Pause</span></button>
+        </div>
       </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
+      <div class="casebox" id="casebox">
+        <h2 id="caseTitle"></h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="foot">
+        <details class="sources" id="sources">
+          <summary>Sources (14)</summary>
+          <div class="srcbox">
+            <p><b>Sources.</b> Every sentence and label on this page comes from one of these, opened and read. The small numbers in the steps point to them. The claim-by-claim list is in SOURCES.md beside this page.</p>
+            <ol id="sourceList">
+              <li>American Thyroid Association. <i>Thyroid Function Tests</i>, patient brochure (page &copy; 2026): "What is the thyroid gland?", "How does the thyroid gland function?" (the heater and the thermostat), "TSH tests", "T4 tests". <a href="https://www.thyroid.org/thyroid-function-tests/">https://www.thyroid.org/thyroid-function-tests/</a></li>
+              <li>American Thyroid Association. <i>Adult Hypothyroidism</i>, patient brochure (page &copy; 2026): symptoms; the TSH test. <a href="https://www.thyroid.org/hypothyroidism/">https://www.thyroid.org/hypothyroidism/</a></li>
+              <li>American Thyroid Association. <i>Hyperthyroidism</i>, patient brochure (page &copy; 2026): causes (Graves' disease), symptoms, subclinical hyperthyroidism, the TSH close to zero. <a href="https://www.thyroid.org/hyperthyroidism/">https://www.thyroid.org/hyperthyroidism/</a></li>
+              <li>American Thyroid Association. <i>Goiter</i>, patient brochure (page &copy; 2026): Hashimoto's thyroiditis and the TSH push. <a href="https://www.thyroid.org/goiter/">https://www.thyroid.org/goiter/</a></li>
+              <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>Hypothyroidism (Underactive Thyroid)</i>, last reviewed March 2021: definition; Hashimoto's disease. <a href="https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism">https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism</a></li>
+              <li>NIDDK, NIH. <i>Hyperthyroidism (Overactive Thyroid)</i>, last reviewed August 2021: definition; the body speeds up. <a href="https://www.niddk.nih.gov/health-information/endocrine-diseases/hyperthyroidism">https://www.niddk.nih.gov/health-information/endocrine-diseases/hyperthyroidism</a></li>
+              <li>NIDDK, NIH. <i>Thyroid Tests</i>, last reviewed May 2017: "TSH test"; thyroid antibodies. <a href="https://www.niddk.nih.gov/health-information/diagnostic-tests/thyroid">https://www.niddk.nih.gov/health-information/diagnostic-tests/thyroid</a></li>
+              <li>MedlinePlus, National Library of Medicine (NIH). <i>TSH (Thyroid-stimulating hormone) Test</i>, updated 30 October 2024: "What is a TSH test?", "What do the results mean?". <a href="https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/">https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/</a></li>
+              <li>MedlinePlus, National Library of Medicine (NIH). <i>Pituitary Disorders</i>, health topic, updated 16 December 2024: summary. <a href="https://medlineplus.gov/pituitarydisorders.html">https://medlineplus.gov/pituitarydisorders.html</a></li>
+              <li>National Cancer Institute (NIH). <i>What Is Thyroid Cancer?</i>, updated 12 February 2025: the thyroid gland, its lobes and isthmus, and what its hormones control. <a href="https://www.cancer.gov/types/thyroid/what-is-thyroid-cancer">https://www.cancer.gov/types/thyroid/what-is-thyroid-cancer</a></li>
+              <li>National Cancer Institute (NIH). <i>Pituitary Tumors Treatment (PDQ), patient version</i>, updated 28 March 2025: surgery section ("The pituitary gland lies just above the sphenoid bone"). <a href="https://www.cancer.gov/types/pituitary/patient/pituitary-treatment-pdq">https://www.cancer.gov/types/pituitary/patient/pituitary-treatment-pdq</a></li>
+              <li>National Cancer Institute, SEER Training Modules. <i>Larynx &amp; Trachea</i> (no date shown; read 20 December 2026). <a href="https://training.seer.cancer.gov/anatomy/respiratory/passages/larynx.html">https://training.seer.cancer.gov/anatomy/respiratory/passages/larynx.html</a></li>
+              <li>National Cancer Institute, SEER Training Modules. <i>Classification &amp; Structure of Blood Vessels</i> (no date shown; read 20 December 2026). <a href="https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html">https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html</a></li>
+              <li>National Cancer Institute, SEER Training Modules. <i>Circulatory Pathways</i> (no date shown; read 20 December 2026): the carotid arteries. <a href="https://training.seer.cancer.gov/anatomy/cardiovascular/blood/pathways.html">https://training.seer.cancer.gov/anatomy/cardiovascular/blood/pathways.html</a></li>
+            </ol>
+            <p>The drawing is a schematic. Sizes, the number of moving dots and the height of the gauges show more or less and are not measurements. No number from a blood test appears on this page.</p>
+          </div>
+        </details>
+        <p class="note">Schematic, not to scale; the gauges show more or less, not lab values. It shows a problem in the thyroid itself; rarely the problem is in the pituitary, and then the levels move differently.<sup>1,8</sup> Not reviewed by a clinician yet.</p>
+      </div>
+    </aside>
+  </section>
 </main>
 
 <script>
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var S = { p: 0.5 };
-  var LO = 0.4, HI = 0.6;   // the drawn "usual range" band on each bar (schematic, not a lab range)
+  var svg = document.getElementById('pic');
+  var NS = 'http://www.w3.org/2000/svg';
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
-  }
-  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  // ---------- curve helpers: smooth curves through point lists (Catmull-Rom as cubic Beziers) ----------
+  function f(v) { return (Math.round(v * 10) / 10).toString(); }
+  function seg(p) { var d = ''; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; }
+  function open(p) { return 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p); }
+  function shape() { var parts = Array.prototype.slice.call(arguments); return parts.map(function (p, i) { return (i ? 'L' : 'M') + f(p[0][0]) + ',' + f(p[0][1]) + (p.length > 1 ? seg(p) : ''); }).join('') + 'Z'; }
+  function blob(p) { var q = [p[p.length - 1]].concat(p, [p[0], p[1]]), d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 1; i <= p.length; i++) { var a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; }
+  function mir(cx, p) { return p.map(function (q) { return [2 * cx - q[0], q[1]]; }); }
+  // A symmetric closed outline from its right half, given from the top of the midline to the bottom of the midline.
+  function sym(cx, half) { return half.concat(mir(cx, half).slice(1, -1).reverse()); }
+  function path(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>'; }
+  function circ(x, y, r, fill, extra) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + fill + '" ' + (extra || '') + '/>'; }
+  function ell(x, y, rx, ry, fill, extra) { return '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + fill + '" ' + (extra || '') + '/>'; }
+  // A blood vessel drawn as a tube: a dark wall, a lighter body and a soft highlight to one side.
+  function tube(p, w, c, extra) { var d = open(p); return '<g ' + (extra || '') + '>' + path(d, null, c[0], w) + path(d, null, c[1], w * 0.66) + path(d, null, c[2], w * 0.18, 'opacity="0.55" transform="translate(' + f(-w * 0.17) + ' 0)"') + '</g>'; }
+  var ART = ['#8b2420', '#cf4a3f', '#f4a294'], VEIN = ['#3f2e5c', '#6c5590', '#ab97cc'];
+  // Deterministic scatter, so the texture is the same on every load.
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
-  // ---------- the model (schematic) ----------
-  // s runs from -1 (gland makes far too little) through 0 (healthy) to +1 (gland makes far too much).
-  // TSH answers first ("early warning"); the hormone level leaves its usual range later.
-  function levels(s) {
-    var a = Math.max(0, -s), b = Math.max(0, s), tsh, hor;
-    if (a > 0) {
-      tsh = 0.5 + 0.45 * clamp(a / 0.6);
-      hor = 0.5 - 0.08 * clamp(a / 0.3) - 0.30 * clamp((a - 0.3) / 0.7);
-    } else {
-      tsh = 0.5 - 0.47 * clamp(b / 0.45);
-      hor = 0.5 + 0.08 * clamp(b / 0.3) + 0.34 * clamp((b - 0.3) / 0.7);
-    }
-    return { s: s, a: a, b: b, tsh: tsh, hor: hor };
-  }
-  function stage(L) {
-    var tIn = L.tsh >= LO - 1e-9 && L.tsh <= HI + 1e-9, hIn = L.hor >= LO && L.hor <= HI;
-    if (tIn && hIn) return 'bal';
-    if (L.s < 0) return hIn ? 'u1' : 'u2';
-    return hIn ? 'o1' : 'o2';
+  // ---------- label with a thin leader line, white halo text ----------
+  var FONT = 'font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"';
+  function label(lines, at, pos, o) {
+    o = o || {}; var anchor = o.anchor || 'start', fs = o.size || 19, s = '';
+    if (at) { var ex = anchor === 'end' ? pos[0] + 6 : anchor === 'middle' ? pos[0] : pos[0] - 6, ey = pos[1] - fs * 0.35;
+      if (o.below) ey = pos[1] + (lines.length - 1) * fs * 1.15 + 6;
+      s += '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="#26211f" stroke-width="1.4"/>' + circ(at[0], at[1], 3.4, '#26211f'); }
+    s += '<text x="' + pos[0] + '" y="' + pos[1] + '" text-anchor="' + anchor + '" font-size="' + fs + '" ' + FONT + ' fill="#26211f" stroke="#fffdf8" stroke-width="5" stroke-linejoin="round" paint-order="stroke">';
+    lines.forEach(function (l, i) { var b = (o.bold === true && i === 0) || (typeof o.bold === 'number' && i < o.bold);
+      s += '<tspan x="' + pos[0] + '" dy="' + (i ? fs * 1.15 : 0) + '"' + (b ? ' font-weight="700"' : '') + (o.color ? ' fill="' + o.color + '"' : '') + '>' + l + '</tspan>'; });
+    return s + '</text>';
   }
 
-  // ---------- drawing ----------
-  var BX1 = 410, BX2 = 490, BW = 40, BT = 52, BB = 340;
-  var TSH_D = 'M152,145 C70,150 56,250 134,262';
-  var HOR_D = 'M196,262 C274,250 260,150 178,145';
-  function yOf(v) { return BB - (BB - BT) * v; }
+  // ---------- defs: gradients, the inner-shade filter and clips ----------
+  var DEFS = '<defs>' +
+    '<linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e1d2"/><stop offset="1" stop-color="#e7b9a0"/></linearGradient>' +
+    '<radialGradient id="g-brain" cx="0.45" cy="0.3" r="0.8"><stop offset="0" stop-color="#f6e6e1"/><stop offset="1" stop-color="#e9cfc8"/></radialGradient>' +
+    '<radialGradient id="g-brainS" cx="0.45" cy="0.35" r="0.7"><stop offset="0" stop-color="#f0cfca"/><stop offset="1" stop-color="#d7a7a1"/></radialGradient>' +
+    '<radialGradient id="g-pit" cx="0.4" cy="0.32" r="0.75"><stop offset="0" stop-color="#f0a99e"/><stop offset="0.6" stop-color="#cf6f63"/><stop offset="1" stop-color="#a5463c"/></radialGradient>' +
+    '<radialGradient id="g-thy" cx="0.42" cy="0.35" r="0.8"><stop offset="0" stop-color="#d98173"/><stop offset="0.55" stop-color="#b45244"/><stop offset="1" stop-color="#83302a"/></radialGradient>' +
+    '<linearGradient id="g-cart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcf6ea"/><stop offset="1" stop-color="#e5d4b3"/></linearGradient>' +
+    '<linearGradient id="g-cartSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a88a5a" stop-opacity="0.45"/><stop offset="0.35" stop-color="#a88a5a" stop-opacity="0"/><stop offset="0.65" stop-color="#a88a5a" stop-opacity="0"/><stop offset="1" stop-color="#a88a5a" stop-opacity="0.45"/></linearGradient>' +
+    '<linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8c49c"/><stop offset="0.45" stop-color="#fbf4e6"/><stop offset="1" stop-color="#d4bf96"/></linearGradient>' +
+    '<linearGradient id="g-trach" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d49a8c"/><stop offset="0.5" stop-color="#efc6b8"/><stop offset="1" stop-color="#cf9384"/></linearGradient>' +
+    '<linearGradient id="g-bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecd5"/><stop offset="1" stop-color="#dfcca6"/></linearGradient>' +
+    '<radialGradient id="g-sinus" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#9b6f97"/><stop offset="1" stop-color="#5d3a5d"/></radialGradient>' +
+    '<radialGradient id="g-lumen" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#e0574c"/><stop offset="1" stop-color="#97231e"/></radialGradient>' +
+    '<radialGradient id="g-air" cx="0.5" cy="0.4" r="0.7"><stop offset="0" stop-color="#5b5059"/><stop offset="1" stop-color="#2f2830"/></radialGradient>' +
+    '<radialGradient id="g-tissue" cx="0.5" cy="0.45" r="0.75"><stop offset="0" stop-color="#f6e6df"/><stop offset="1" stop-color="#e9cbbf"/></radialGradient>' +
+    '<radialGradient id="g-csf" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#eef2f2"/><stop offset="1" stop-color="#dfe6e7"/></radialGradient>' +
+    '<radialGradient id="g-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb347" stop-opacity="0.95"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-pale" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f3ddd2" stop-opacity="0.95"/><stop offset="1" stop-color="#f3ddd2" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-lym" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#c6bdf0"/><stop offset="1" stop-color="#7a6cc0"/></radialGradient>' +
+    '<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>' +
+    '<feGaussianBlur in="inv" stdDeviation="8" result="blur"/><feFlood flood-color="#5e2a20" flood-opacity="0.45" result="col"/><feComposite in="col" in2="blur" operator="in" result="sh"/>' +
+    '<feComposite in="sh" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+    '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>' +
+    '<clipPath id="c-plate"><rect x="0" y="0" width="1000" height="900" rx="16"/></clipPath>' +
+    '<clipPath id="c-loc"><rect x="0" y="0" width="338" height="628"/></clipPath>' +
+    '<clipPath id="c-pit"><rect x="345" y="10" width="645" height="410" rx="12"/></clipPath>' +
+    '<clipPath id="c-thy"><rect x="345" y="434" width="645" height="456" rx="12"/></clipPath>' +
+    '</defs>';
 
-  function buildPanel(g, kind) {
-    var P = { kind: kind, g: g };
-    var defs = el('defs', {}, g);
-    [['tsh', 'head-tsh'], ['hor', 'head-hor']].forEach(function (m) {
-      var mk = el('marker', { id: 'ah-' + m[0] + '-' + kind, viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 16, markerHeight: 16, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' }, defs);
-      el('path', { d: 'M0,0 L10,5 L0,10 Z', 'class': m[1] }, mk);
+  // ================= 1. The locator: a ghosted head and neck from the front =================
+  var LC = 165;
+  var SIL = [[165, 28], [214, 34], [250, 60], [270, 104], [275, 152], [271, 196], [262, 238], [248, 276], [232, 302], [228, 330], [229, 380], [232, 418], [246, 444], [276, 462], [312, 476], [342, 488]];
+  function locator() {
+    var s = '<g clip-path="url(#c-loc)">';
+    var L = mir(LC, SIL).reverse();
+    s += ell(278, 206, 12, 26, '#ecc2aa', 'stroke="#c99a80" stroke-width="1.2"') + ell(52, 206, 12, 26, '#ecc2aa', 'stroke="#c99a80" stroke-width="1.2"');
+    s += path(shape(SIL, [[342, 660], [-12, 660]], L), 'url(#g-skin)', '#c99a80', 1.6, 'filter="url(#in)"');
+    s += '<g opacity="0.5" fill="none" stroke="#b98a72" stroke-width="1.4" stroke-linecap="round">' + path(open([[128, 206], [140, 200], [152, 204]])) + path(open([[178, 204], [190, 200], [202, 206]])) +
+      path(open([[130, 222], [141, 226], [152, 222]])) + path(open([[178, 222], [189, 226], [200, 222]])) + path(open([[165, 214], [162, 240], [156, 256], [165, 262], [174, 256]])) +
+      path(open([[146, 290], [156, 286], [165, 288], [174, 286], [184, 290]])) + path(open([[150, 292], [165, 298], [180, 292]])) + '</g>';
+    s += path(open([[100, 250], [116, 292], [140, 318], [165, 330], [190, 318], [214, 292], [230, 250]]), null, '#c99a80', 1.3, 'opacity="0.6"');
+    s += path(open([[118, 470], [150, 478], [165, 476], [180, 478], [212, 470]]), null, '#c99a80', 1.2, 'opacity="0.5"');
+    // vessels: carotid arteries up from the heart, veins back down; drawn into the head toward the skull base
+    [1, -1].forEach(function (k) {
+      var X = function (x) { return LC + k * (x - LC); };
+      s += tube([[X(214), 660], [X(214), 460], [X(212), 380], [X(215), 300], [X(222), 252], [X(214), 222]], 9, VEIN, 'opacity="0.85"');
+      s += tube([[X(193), 660], [X(193), 460], [X(191), 380], [X(193), 320], [X(200), 268], [X(194), 228], [X(180), 206]], 7, ART, 'opacity="0.9"');
     });
-    // tissue shading: soft gradients in natural tissue colours (the same in light and dark mode)
-    function grad(id, type, attrs, stops) {
-      var gr = el(type, Object.assign({ id: id + '-' + kind }, attrs), defs);
-      stops.forEach(function (s) { el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2] }, gr); });
-    }
-    grad('skin', 'radialGradient', { cx: '50%', cy: '38%', r: '70%' }, [['0', '#f3dfcc'], ['0.6', '#e8c7ab'], ['1', '#cfa486']]);
-    grad('brainG', 'radialGradient', { cx: '45%', cy: '35%', r: '70%' }, [['0', '#f4cfcb'], ['0.7', '#e2a9a5'], ['1', '#c98783']]);
-    grad('pitG', 'radialGradient', { cx: '40%', cy: '35%', r: '70%' }, [['0', '#f0a49a'], ['1', '#b4554c']]);
-    grad('thyG', 'radialGradient', { cx: '42%', cy: '35%', r: '75%' }, [['0', '#d77a6c'], ['0.65', '#b14c40'], ['1', '#842f26']]);
-    grad('jawG', 'radialGradient', { cx: '50%', cy: '50%', r: '50%' }, [['0', '#b88a6c', 0.45], ['1', '#b88a6c', 0]]);
-    var brainClip = el('clipPath', { id: 'brainClip-' + kind }, defs);
-    el('ellipse', { cx: 166, cy: 80, rx: 64, ry: 56 }, brainClip);
-    var thyClip = el('clipPath', { id: 'thyClip-' + kind }, defs);
-    var LOBE_L = 'M143,236 C133,244 130,262 132,278 C134,290 146,296 155,290 C160,286 160,276 158,270 C156,256 152,242 143,236 Z';
-    var LOBE_R = 'M189,236 C199,244 202,262 200,278 C198,290 186,296 177,290 C172,286 172,276 174,270 C176,256 180,242 189,236 Z';
-    var ISTH = 'M156,269 C162,273 170,273 176,269 L176,282 C170,285 162,285 156,282 Z';
-    [LOBE_L, LOBE_R, ISTH].forEach(function (d) { el('path', { d: d }, thyClip); });
-
-    // head, neck and shoulders
-    el('path', { 'class': 'silhouette', fill: 'url(#skin-' + kind + ')', d: 'M120,296 L122,188 C96,166 84,136 84,98 C84,48 118,12 166,12 C214,12 248,48 248,98 C248,136 236,166 210,188 L212,296 C240,310 284,318 302,352 L30,352 C48,318 92,310 120,296 Z' }, g);
-    el('ellipse', { cx: 166, cy: 212, rx: 50, ry: 14, fill: 'url(#jawG-' + kind + ')' }, g);
-    el('path', { 'class': 'jaw', d: 'M122,188 C136,206 150,214 166,214 C182,214 196,206 210,188' }, g);
-    // the brain, with its folds and the groove between its two halves
-    el('ellipse', { 'class': 'brain', fill: 'url(#brainG-' + kind + ')', cx: 166, cy: 80, rx: 64, ry: 56 }, g);
-    var folds = el('g', { 'clip-path': 'url(#brainClip-' + kind + ')', 'class': 'folds' }, g);
-    for (var row = 0; row < 8; row++) {
-      var y0 = 34 + row * 13, d = 'M100,' + y0;
-      for (var xx = 100; xx < 232; xx += 12) {
-        var up = ((xx / 12 + row) % 2) ? -5 : 5;
-        d += ' Q' + (xx + 6) + ',' + (y0 + up) + ' ' + (xx + 12) + ',' + (y0 + ((row * 7 + xx) % 5) - 2);
-      }
-      el('path', { d: d }, folds);
-    }
-    el('path', { 'class': 'fissure', d: 'M166,25 C163,45 169,65 165,85 C162,105 168,120 166,135' }, g);
-    txt(g, 166, 62, ['Brain'], 'brain-t', 'middle');
-    el('line', { 'class': 'stalk', x1: 166, y1: 135, x2: 166, y2: 140 }, g);
-    // signal routes (drawn under the glands)
-    P.tshRoute = el('path', { 'class': 'route tsh', d: TSH_D, 'marker-end': 'url(#ah-tsh-' + kind + ')' }, g);
-    P.horRoute = el('path', { 'class': 'route hor', d: HOR_D, 'marker-end': 'url(#ah-hor-' + kind + ')' }, g);
-    P.dots = el('g', { 'class': 'dots' }, g);
-    // glands
-    el('ellipse', { 'class': 'pit', fill: 'url(#pitG-' + kind + ')', cx: 166, cy: 146, rx: 14, ry: 9 }, g);
-    el('ellipse', { 'class': 'shine', cx: 161, cy: 143, rx: 5, ry: 2.5 }, g);
-    P.glow = el('g', {}, g);
-    P.thy = el('g', {}, g);
-    [LOBE_L, LOBE_R, ISTH].forEach(function (d) { el('path', { 'class': 'lobe', fill: 'url(#thyG-' + kind + ')', d: d }, P.thy); });
-    // the gland's small lobules: a soft bumpy texture
-    var lob = el('g', { 'clip-path': 'url(#thyClip-' + kind + ')', 'class': 'lobules' }, P.thy);
-    [[140, 244], [147, 252], [137, 258], [145, 266], [152, 274], [138, 276], [147, 285], [186, 244], [180, 252], [194, 258], [186, 266], [179, 274], [194, 276], [184, 285], [162, 276], [171, 276]]
-      .forEach(function (c, i) { el('circle', { cx: c[0], cy: c[1], r: 4 + (i % 3) }, lob); });
-    P.cause = el('g', {}, g);
-    // labels
-    txt(g, 262, 92, ['Pituitary gland', 'the thermostat'], '');
-    el('path', { 'class': 'lead', d: 'M258,96 L182,140' }, g);
-    txt(g, 262, 286, ['Thyroid gland', 'the heater'], '');
-    el('path', { 'class': 'lead', d: 'M258,282 L202,268' }, g);
-    txt(g, 8, 196, ['TSH', 'signal'], 'tsh-t');
-    txt(g, 274, 186, ['Thyroid', 'hormone', 'in the blood'], 'hor-t');
-    P.causeLabel = el('g', {}, g);
-    // the two bars
-    txt(g, BX1 + BW / 2, 38, ['TSH'], 'tsh-t', 'middle');
-    txt(g, BX2 + BW / 2, 38, ['Hormone'], 'hor-t', 'middle');
-    [BX1, BX2].forEach(function (x) {
-      el('rect', { 'class': 'bar-box', x: x, y: BT, width: BW, height: BB - BT, rx: 4 }, g);
-      el('rect', { 'class': 'bar-band', x: x + 1, y: yOf(HI), width: BW - 2, height: yOf(LO) - yOf(HI) }, g);
-    });
-    P.tshFill = el('rect', { 'class': 'bar-fill tsh', x: BX1 + 6, width: BW - 12 }, g);
-    P.horFill = el('rect', { 'class': 'bar-fill hor', x: BX2 + 6, width: BW - 12 }, g);
-    P.tshLine = el('line', { 'class': 'bar-line', x1: BX1 - 4, x2: BX1 + BW + 4 }, g);
-    P.horLine = el('line', { 'class': 'bar-line', x1: BX2 - 4, x2: BX2 + BW + 4 }, g);
-    txt(g, BX1 - 8, BT + 12, ['high'], 'note', 'end');
-    txt(g, BX1 - 8, yOf(0.5) + 5, ['usual'], 'note', 'end');
-    txt(g, BX1 - 8, BB - 2, ['low'], 'note', 'end');
-    // the body's pace
-    txt(g, 20, 418, ["Body's pace"], 'small');
-    P.pace = [];
-    ['slower', 'usual', 'faster'].forEach(function (w, i) {
-      var x = 128 + i * 134;
-      var r = el('rect', { 'class': 'pace-cell', x: x, y: 396, width: 126, height: 34, rx: 6 }, g);
-      var t = txt(g, x + 63, 418, [w], 'pace-txt', 'middle');
-      P.pace.push([r, t]);
-    });
-    P.tshLen = P.tshRoute.getTotalLength();
-    P.horLen = P.horRoute.getTotalLength();
-    return P;
+    // inside the head the vessels run deep, so the skin is laid back over them there
+    s += '<clipPath id="c-head"><rect x="0" y="0" width="340" height="318"/></clipPath><g clip-path="url(#c-head)">' + path(shape(SIL, [[342, 660], [-12, 660]], L), 'url(#g-skin)', null, 0, 'opacity="0.5"') + '</g>';
+    // the brain seen through the skull, and the pituitary under it
+    var BR = [[165, 46], [206, 50], [238, 72], [254, 110], [255, 150], [246, 184], [228, 198], [206, 188], [186, 182], [165, 184]];
+    s += path(blob(sym(LC, BR)), 'url(#g-brainS)', '#b98782', 1.2, 'opacity="0.9"');
+    s += path(open([[165, 50], [163, 90], [167, 130], [165, 176]]), null, '#a9716c', 1.4, 'opacity="0.6"');
+    [[[100, 96], [126, 88], [146, 104]], [[188, 100], [208, 86], [232, 98]], [[92, 140], [118, 132], [140, 150]], [[192, 146], [214, 134], [240, 140]], [[118, 172], [138, 160], [150, 176]], [[180, 176], [196, 162], [214, 170]]]
+      .forEach(function (q) { s += path(open(q), null, '#b0716b', 1.2, 'opacity="0.45"'); });
+    s += '<g id="locGlow"></g>';
+    s += path('M162,182L163,188L167,188L168,182Z', '#d99a90') + ell(165, 192, 7, 5, '#c4645c', 'stroke="#8f3d35" stroke-width="0.8"');
+    // voice box, windpipe and thyroid, small
+    s += path('M156,388L174,388L174,660L156,660Z', '#e9c3b5', '#c59b8c', 1);
+    for (var y = 392; y < 640; y += 7) s += path('M156,' + y + 'Q165,' + (y + 2.5) + ' 174,' + y + 'L174,' + (y + 3.5) + 'Q165,' + (y + 6) + ' 156,' + (y + 3.5) + 'Z', '#f5ead6');
+    s += path(blob(sym(LC, [[165, 352], [176, 349], [186, 352], [187, 366], [180, 380], [165, 384]])), 'url(#g-cart)', '#b59c6e', 1);
+    s += path(blob(sym(LC, [[165, 402], [172, 401], [176, 394], [181, 393], [188, 402], [190, 418], [185, 428], [177, 430], [173, 420], [165, 418]])), 'url(#g-thy)', '#6f2820', 1);
+    s += '<g id="locDots"></g>';
+    // the two zoom frames
+    s += '<rect x="149" y="176" width="32" height="32" rx="5" fill="none" stroke="#26211f" stroke-width="1.6" stroke-dasharray="4 3"/>';
+    s += '<rect x="132" y="384" width="66" height="54" rx="6" fill="none" stroke="#26211f" stroke-width="1.6" stroke-dasharray="4 3"/>';
+    s += '</g>';
+    s += '<g stroke="#6f6d68" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.9"><line x1="181" y1="176" x2="345" y2="12"/><line x1="181" y1="208" x2="345" y2="418"/><line x1="198" y1="384" x2="345" y2="436"/><line x1="198" y1="438" x2="345" y2="888"/></g>';
+    s += label(['pituitary', 'gland'], [156, 192], [12, 232], { size: 17 });
+    s += label(['thyroid', 'gland'], [140, 412], [12, 520], { size: 17, below: false });
+    s += label(['blood to and', 'from the heart'], null, [LC, 590], { size: 16, anchor: 'middle' });
+    return s;
   }
-
-  var PH = buildPanel(document.getElementById('panelH'), 'h');
-  var PR = buildPanel(document.getElementById('panelR'), 'r');
-
-  function drawPanel(P, L) {
-    P.g.setAttribute('data-tsh', L.tsh.toFixed(3));
-    P.g.setAttribute('data-hormone', L.hor.toFixed(3));
-    // routes: thickness follows the amount
-    P.tshRoute.setAttribute('stroke-width', (2 + 9 * L.tsh).toFixed(2));
-    P.horRoute.setAttribute('stroke-width', (2 + 9 * L.hor).toFixed(2));
-    P.tshRoute.setAttribute('class', 'route tsh' + (L.tsh < 0.1 ? ' off' : ''));
-    // bars
-    var yt = yOf(L.tsh), yh = yOf(L.hor);
-    P.tshFill.setAttribute('y', yt); P.tshFill.setAttribute('height', BB - yt - 1);
-    P.horFill.setAttribute('y', yh); P.horFill.setAttribute('height', BB - yh - 1);
-    P.tshLine.setAttribute('y1', yt); P.tshLine.setAttribute('y2', yt);
-    P.horLine.setAttribute('y1', yh); P.horLine.setAttribute('y2', yh);
-    // the gland: damaged patches when it makes too little, a glow and antibodies when it makes too much
-    P.thy.style.opacity = (1 - 0.35 * clamp(L.a / 0.8)).toFixed(3);
-    P.cause.textContent = ''; P.glow.textContent = ''; P.causeLabel.textContent = '';
-    var nPatch = Math.round(7 * clamp((L.a - 0.08) / 0.8));
-    var PATCH = [[146, 252, 5], [151, 276, 4], [186, 250, 4], [180, 279, 5], [141, 266, 3], [190, 266, 4], [166, 272, 3]];
-    for (var i = 0; i < nPatch; i++) el('circle', { 'class': 'patch', cx: PATCH[i][0], cy: PATCH[i][1], r: PATCH[i][2] }, P.cause);
-    if (L.b > 0.08) {
-      var gw = 2 + 10 * clamp(L.b / 0.8);
-      el('ellipse', { 'class': 'glow', cx: 166, cy: 266, rx: 44, ry: 36, 'stroke-width': gw.toFixed(1) }, P.glow);
-      var nAb = Math.round(5 * clamp((L.b - 0.08) / 0.7));
-      var AB = [[118, 236, -30], [214, 236, 30], [112, 292, -120], [220, 292, 120], [166, 224, 0]];
-      for (var j = 0; j < nAb; j++) {
-        var x = AB[j][0], y = AB[j][1], rot = AB[j][2];
-        el('path', { 'class': 'ab', d: 'M0,10 L0,0 M0,0 L-6,-8 M0,0 L6,-8', transform: 'translate(' + x + ' ' + y + ') rotate(' + (rot + 180) + ')' }, P.cause);
-      }
-    }
-    var cl = null;
-    if (P.kind === 'r' && nPatch > 0) cl = ['Most often damaged', 'by the immune system', "(Hashimoto's disease)"];
-    else if (P.kind === 'r' && L.b > 0.08) cl = ['Most often, antibodies', 'push the gland', "(Graves' disease)"];
-    if (cl) {
-      el('rect', { 'class': 'cause-bg', x: 254, y: 344, width: 150, height: 50, rx: 6 }, P.causeLabel);
-      txt(P.causeLabel, 260, 358, cl, 'cause-t');
-    }
-    // the body's pace
-    var pace = L.hor < LO ? 0 : L.hor > HI ? 2 : 1;
-    P.pace.forEach(function (c, k) {
-      c[0].setAttribute('class', 'pace-cell' + (k === pace ? ' on' : ''));
-      c[1].setAttribute('class', 'pace-txt' + (k === pace ? ' on' : ''));
-    });
-    P.L = L;
-    drawDots(P, P.t || 0);
-  }
-
-  // moving dots: more dots for more TSH or more hormone
-  function drawDots(P, t) {
-    var L = P.L; if (!L) return;
-    P.dots.textContent = '';
-    [[P.tshRoute, P.tshLen, L.tsh, 'tsh'], [P.horRoute, P.horLen, L.hor, 'hor']].forEach(function (r) {
-      var n = Math.round(12 * r[2]);
-      if (r[2] < 0.1) n = 0;
-      for (var i = 0; i < n; i++) {
-        var f = ((i / n) + t * 0.18) % 1;
-        var pt = r[0].getPointAtLength(f * (r[1] - 10));
-        el('circle', { 'class': 'dot ' + r[3], cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: 4.5 }, P.dots);
-      }
-    });
-  }
-
-  // ---------- words ----------
-  var PHASE = {
-    bal: 'Balanced: TSH and hormone both in their usual range',
-    u1: 'Early underactive: TSH up, hormone still in its usual range',
-    u2: 'Underactive thyroid: TSH high, hormone low',
-    o1: 'Early overactive: TSH down, hormone still in its usual range',
-    o2: 'Overactive thyroid: TSH close to zero, hormone high'
-  };
-  var TITLE = {
-    bal: 'Your slider: balanced',
-    u1: 'Your slider: thyroid starting to fail',
-    u2: 'Your slider: underactive thyroid (hypothyroidism)',
-    o1: 'Your slider: thyroid starting to overwork',
-    o2: 'Your slider: overactive thyroid (hyperthyroidism)'
-  };
-  var CAP = {
-    bal: 'The thyroid answers the TSH signal. The pituitary sends just enough TSH, and the hormone level stays steady.',
-    u1: 'The gland is starting to fail. The pituitary senses less hormone and sends more TSH to make the thyroid work harder. The hormone level is still in its usual range: TSH changes first.',
-    u2: "The damaged gland cannot make enough. TSH is high, yet the hormone stays low, so many of the body's functions slow down (a person may feel cold and tired). The constant push of TSH can make the gland grow (a goiter).",
-    o1: 'The gland is starting to make too much. The pituitary senses the extra hormone and turns its TSH signal down. The hormone level is still in its usual range: TSH changes first.',
-    o2: "TSH is close to zero: the pituitary is trying to stop the gland. But the gland does not listen to TSH and keeps making too much, so many of the body's functions speed up (a person may feel hot and shaky, with a racing heart)."
-  };
-
-  var phaseEl = document.getElementById('phase'), capR = document.getElementById('capR'), titleR = document.getElementById('titleR');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb');
-
-  function render() {
-    var L = levels(2 * S.p - 1), st = stage(L);
-    drawPanel(PH, levels(0));
-    drawPanel(PR, L);
-    phaseEl.textContent = PHASE[st];
-    titleR.textContent = TITLE[st];
-    capR.innerHTML = '<b>' + TITLE[st].replace('Your slider: ', '').replace(/^./, function (c) { return c.toUpperCase(); }) + ':</b> ' + CAP[st];
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.p.toFixed(4) + ')';
-    slider.setAttribute('aria-valuenow', Math.round(S.p * 100));
-    slider.setAttribute('aria-valuetext', PHASE[st]);
-    document.body.setAttribute('data-stage', st);
-  }
-
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.p = clamp((clientX - x0) / w);
-    render();
-  }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
-  });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.p = 0; else if (e.key === 'End') S.p = 1; else if (step) S.p = clamp(S.p + step); else return;
-    e.preventDefault(); render();
+  var LOC_ROUTES = [];
+  [1, -1].forEach(function (k) {
+    var X = function (x) { return LC + k * (x - LC); };
+    LOC_ROUTES.push({ id: 'lcar' + k, pts: [[X(193), 650], [X(193), 460], [X(191), 380], [X(193), 320], [X(200), 268], [X(194), 228], [X(180), 206], [X(170), 196]], kind: 'mix', r: 3.6, gap: 19, speed: 34, fadeOut: 20 });
+    LOC_ROUTES.push({ id: 'ljug' + k, pts: [[X(172), 194], [X(196), 210], [X(214), 222], [X(222), 252], [X(215), 300], [X(212), 380], [X(214), 460], [X(214), 650]], kind: 'mix', r: 3.6, gap: 19, speed: 34, fadeIn: 20 });
   });
 
-  window.addEventListener('resize', render);
-  render();
+  // ================= 2. The pituitary, enlarged: a slice across the base of the brain, seen from the front =================
+  var PC = 670;
+  function pituitary() {
+    var s = '<g clip-path="url(#c-pit)">';
+    s += '<rect x="345" y="10" width="645" height="410" fill="url(#g-csf)"/>';
+    // the brain: white matter inside, a band of grey matter along its surface, the side groove and the temporal lobes
+    var BR = [[670, 180], [688, 172], [710, 166], [746, 164], [784, 176], [804, 200], [820, 244], [846, 292], [884, 326], [940, 338], [1000, 340]];
+    var run = BR.slice().reverse().concat(mir(PC, BR).slice(1));
+    var brainD = shape([[340, -10]], [[1010, -10]], [[1010, 340]], run);
+    s += '<clipPath id="c-brain"><path d="' + brainD + '"/></clipPath>';
+    s += path(brainD, 'url(#g-brain)');
+    s += '<g clip-path="url(#c-brain)">';
+    s += path(open(run), null, '#d6a29c', 44, 'opacity="0.95"');
+    [1, -1].forEach(function (k) {
+      var X = function (x) { return PC + k * (x - PC); };
+      var sulci = [[[X(1000), 228], [X(950), 222], [X(900), 214], [X(856), 206], [X(826), 214]], [[X(930), 338], [X(918), 304], [X(900), 284]], [[X(980), 340], [X(972), 300], [X(960), 276]],
+        [[X(1000), 120], [X(960), 128], [X(930), 118]], [[X(1000), 60], [X(968), 66], [X(948), 50]], [[X(782), 172], [X(800), 140], [X(796), 110]], [[X(886), 10], [X(880), 40], [X(892), 70]]];
+      sulci.forEach(function (q, i) { var d = open(q); s += path(d, null, '#d6a29c', i ? 16 : 22) + path(d, null, '#9e605b', 1.6, 'opacity="0.75"'); });
+    });
+    s += path(blob([[670, 24], [676, 60], [676, 120], [672, 168], [668, 168], [664, 120], [664, 60]]), '#b98d88', '#94605b', 1, 'opacity="0.85"');
+    s += '</g>' + path(open(run), null, '#a9716b', 1.6);
+    // bone under the brain, with the cup (sella) that holds the gland, and the air space of the sphenoid below
+    var BONE = [[340, 352], [420, 350], [486, 345], [524, 337], [560, 331], [586, 327], [598, 336], [614, 348], [640, 356], [670, 358]];
+    var bone = BONE.concat(mir(PC, BONE).reverse().slice(1));
+    var boneD = shape(bone, [[1010, 352]], [[1010, 430]], [[330, 430]]);
+    s += '<clipPath id="c-bone"><path d="' + boneD + '"/></clipPath>' + path(boneD, 'url(#g-bone)', '#b9a377', 2.5);
+    s += '<g clip-path="url(#c-bone)" fill="none" stroke="#c4ae82" stroke-width="1.1" opacity="0.7">';
+    seed = 11; for (var i = 0; i < 70; i++) { var x = 350 + rnd() * 640, y = 360 + rnd() * 60; s += ell(x, y, 3 + rnd() * 5, 2 + rnd() * 3, 'none', 'transform="rotate(' + f(rnd() * 180) + ' ' + f(x) + ' ' + f(y) + ')"'); }
+    s += '</g>';
+    s += path(blob([[600, 384], [640, 376], [700, 376], [740, 384], [758, 412], [752, 444], [588, 444], [582, 412]]), 'url(#g-air)', '#b9a377', 2);
+    // the cavernous spaces beside the gland, each with its artery cut across and small nerves in its wall
+    [1, -1].forEach(function (k) {
+      var X = function (x) { return PC + k * (x - PC); }, P = function (q) { return q.map(function (p) { return [X(p[0]), p[1]]; }); };
+      s += path(blob(P([[598, 256], [603, 292], [598, 324], [578, 337], [548, 335], [526, 322], [514, 298], [520, 272], [540, 254], [570, 246]])), 'url(#g-sinus)', '#4a2c4a', 1.2, 'filter="url(#in)"');
+      s += circ(X(558), 290, 21, 'url(#g-lumen)', 'stroke="#e9b2a6" stroke-width="5"');
+      [[531, 280], [532, 304], [545, 322]].forEach(function (n) { s += circ(X(n[0]), n[1], 5, '#f4ead2', 'stroke="#c8b27e" stroke-width="1"'); });
+      // the artery climbing from below into the space, and on up beside the stalk
+      s += tube(P([[470, 440], [476, 402], [492, 368], [516, 336], [540, 308]]), 20, ART);
+      s += tube(P([[560, 270], [566, 240], [580, 216], [596, 196], [606, 178]]), 16, ART);
+      s += tube(P([[574, 224], [604, 218], [636, 224], [658, 236]]), 6, ART);
+      // the vein from the gland out through the space and down
+      s += tube(P([[604, 318], [586, 318]]), 7, VEIN);
+      s += tube(P([[532, 330], [524, 352], [520, 384], [520, 412], [520, 440]]), 14, VEIN);
+    });
+    // the stalk and the gland
+    s += '<g id="pitGlow"></g>';
+    s += path('M656,172C660,210 662,236 663,262L677,262C678,236 680,210 684,172Z', '#dc9a8f', '#a65c53', 1.3);
+    var PIT = [[670, 254], [706, 256], [736, 268], [748, 292], [744, 322], [720, 344], [690, 354], [650, 354], [620, 344], [596, 322], [592, 292], [604, 268], [634, 256]];
+    s += '<clipPath id="c-pg"><path d="' + blob(PIT) + '"/></clipPath>';
+    s += path(blob(PIT), 'url(#g-pit)', '#8f3d35', 1.6, 'filter="url(#in)"');
+    s += '<g clip-path="url(#c-pg)" fill="#f6c2b8" opacity="0.35">';
+    seed = 5; for (var j = 0; j < 46; j++) s += circ(600 + rnd() * 145, 262 + rnd() * 90, 3 + rnd() * 4, '#f6c2b8', 'stroke="#9b4840" stroke-width="0.6"');
+    s += '</g>' + ell(650, 278, 34, 10, '#fff', 'opacity="0.32" filter="url(#soft)"');
+    s += '<g id="pitDots"></g>';
+    s += '</g>';
+    s += '<rect x="345" y="10" width="645" height="410" rx="12" fill="none" stroke="#cbbfb1" stroke-width="1.5"/>';
+    s += '<rect x="352" y="17" width="470" height="34" rx="8" fill="#fffdf8" opacity="0.9"/>';
+    s += '<text x="362" y="41" font-size="20" ' + FONT + ' fill="#26211f"><tspan font-weight="700">Pituitary gland</tspan><tspan fill="#5b5550"> at the base of the brain, enlarged</tspan></text>';
+    s += label(['brain, cut across'], null, [370, 92], { size: 18 });
+    s += label(['pituitary gland:', 'the thermostat'], [736, 288], [812, 72], { bold: true });
+    s += label(['artery'], [486, 380], [400, 300], { size: 18 });
+    s += label(['bone (sphenoid)'], [430, 372], [360, 406], { size: 18 });
+    s += label(['thyroid hormone', 'arrives; the gland', 'senses it'], [730, 222], [842, 238], { size: 18, color: '#0e6f68', bold: 1 });
+    s += label(['TSH leaves', 'in the blood'], [820, 400], [862, 376], { size: 18, color: '#9a520c', bold: 1 });
+    return s;
+  }
+  var PIT_ROUTES = [];
+  [1, -1].forEach(function (k) {
+    var X = function (x) { return PC + k * (x - PC); }, P = function (q) { return q.map(function (p) { return [X(p[0]), p[1]]; }); };
+    PIT_ROUTES.push({ id: 'part' + k, pts: P([[470, 446], [476, 402], [492, 368], [516, 336], [540, 308], [556, 290], [562, 262], [570, 236], [590, 222], [620, 220], [646, 230], [662, 246], [664, 268], [656, 296]]), kind: 'hor', r: 6.5, gap: 34, speed: 40, fadeOut: 34 });
+    PIT_ROUTES.push({ id: 'pvein' + k, pts: P([[652, 314], [626, 318], [600, 318], [574, 318], [548, 322], [530, 334], [522, 356], [520, 384], [520, 412], [520, 448]]), kind: 'tsh', r: 6.5, gap: 30, speed: 40, fadeIn: 30 });
+  });
 
-  // the dots flow along the routes; with reduced motion they stay still
-  if (!reduce) {
-    var t0 = null;
-    var tick = function (ts) {
-      if (t0 === null) t0 = ts;
-      var t = (ts - t0) / 1000;
-      PH.t = PR.t = t;
-      drawDots(PH, t); drawDots(PR, t);
-      requestAnimationFrame(tick);
-    };
+  // ================= 3. The thyroid, enlarged: the front of the neck with skin and muscle taken away =================
+  var TC = 670;
+  var THY = [[670, 664], [700, 660], [716, 640], [722, 604], [734, 578], [748, 574], [766, 590], [786, 628], [798, 676], [798, 724], [786, 766], [762, 792], [734, 796], [714, 782], [704, 752], [700, 726], [690, 718], [670, 720]];
+  var THY_ALL = sym(TC, THY);
+  function thyroid() {
+    var s = '<g clip-path="url(#c-thy)">';
+    s += '<rect x="345" y="434" width="645" height="456" fill="url(#g-tissue)"/>';
+    // deep muscle behind, as faint fibres
+    s += '<g stroke="#d9ada0" stroke-width="1.4" opacity="0.55">';
+    for (var x = 560; x <= 780; x += 11) s += '<line x1="' + x + '" y1="434" x2="' + (x + (x - 670) * 0.05) + '" y2="890"/>';
+    s += '</g>';
+    [1, -1].forEach(function (k) {
+      var X = function (x) { return TC + k * (x - TC); }, P = function (q) { return q.map(function (p) { return [X(p[0]), p[1]]; }); };
+      s += tube(P([[490, 430], [492, 520], [488, 640], [492, 760], [490, 900]]), 42, VEIN);
+      s += tube(P([[542, 900], [540, 760], [542, 640], [542, 530]]), 28, ART);
+      s += tube(P([[542, 532], [534, 490], [532, 430]]), 22, ART);
+      s += tube(P([[542, 532], [556, 490], [562, 430]]), 17, ART);
+    });
+    // windpipe with its rings, then the ring below the voice box, then the voice box
+    s += path('M628,608L712,608L712,900L628,900Z', 'url(#g-trach)', '#b98777', 1.2);
+    for (var y = 616; y < 900; y += 22) s += path('M628,' + y + 'C650,' + (y + 6) + ' 690,' + (y + 6) + ' 712,' + y + 'L712,' + (y + 12) + 'C690,' + (y + 18) + ' 650,' + (y + 18) + ' 628,' + (y + 12) + 'Z', 'url(#g-ring)', '#b59c6e', 0.8);
+    s += path(blob(sym(TC, [[670, 588], [700, 586], [722, 588], [724, 604], [700, 610], [670, 612]])), 'url(#g-cart)', '#b59c6e', 1.2, 'filter="url(#in)"');
+    s += path(blob(sym(TC, [[670, 508], [684, 490], [716, 482], [748, 486], [756, 520], [750, 556], [728, 574], [700, 580], [670, 582]])), 'url(#g-cart)', '#b59c6e', 1.4, 'filter="url(#in)"');
+    s += path(blob(sym(TC, [[670, 508], [684, 490], [716, 482], [748, 486], [756, 520], [750, 556], [728, 574], [700, 580], [670, 582]])), 'url(#g-cartSide)');
+    s += path(open([[670, 512], [670, 548], [670, 578]]), null, '#fffaf0', 3, 'opacity="0.8"');
+    s += path(open([[612, 534], [640, 548], [652, 570]]), null, '#c9b48a', 1.2, 'opacity="0.6"') + path(open([[728, 534], [700, 548], [688, 570]]), null, '#c9b48a', 1.2, 'opacity="0.6"');
+    // veins leaving the gland: from the lower edge down over the windpipe, and from each side to the large neck vein
+    s += tube([[656, 714], [652, 780], [648, 850], [646, 900]], 9, VEIN) + tube([[684, 714], [688, 780], [692, 850], [694, 900]], 9, VEIN);
+    [1, -1].forEach(function (k) {
+      var X = function (x) { return TC + k * (x - TC); }, P = function (q) { return q.map(function (p) { return [X(p[0]), p[1]]; }); };
+      s += tube(P([[566, 690], [538, 694], [514, 690], [494, 688]]), 10, VEIN);
+      s += tube(P([[553, 500], [572, 508], [584, 528], [590, 556], [594, 584]]), 9, ART);
+    });
+    // the gland: two lobes joined by the isthmus, with a lobular surface and fine vessels
+    s += '<clipPath id="c-tg"><path d="' + blob(THY_ALL) + '"/></clipPath>';
+    s += path(blob(THY_ALL), 'url(#g-thy)', '#6f2820', 1.6, 'filter="url(#in)"');
+    s += '<g clip-path="url(#c-tg)">';
+    seed = 3; for (var j = 0; j < 120; j++) { var px = 540 + rnd() * 260, py = 570 + rnd() * 230; s += circ(px, py, 4 + rnd() * 6, '#e8988a', 'opacity="0.2" stroke="#6f2820" stroke-opacity="0.25" stroke-width="0.7"'); }
+    [[[600, 600], [588, 650], [596, 700], [590, 752]], [[740, 600], [752, 650], [744, 700], [750, 752]], [[620, 690], [646, 700], [670, 694], [694, 700], [720, 690]]]
+      .forEach(function (q) { s += path(open(q), null, '#6a2a44', 1.6, 'opacity="0.35"'); });
+    s += ell(588, 640, 22, 50, '#fff', 'opacity="0.22" filter="url(#soft)"') + ell(752, 640, 22, 50, '#fff', 'opacity="0.22" filter="url(#soft)"');
+    s += '<g id="thyCause"></g>';
+    s += '</g>';
+    s += '<g id="thyAb"></g>';
+    s += '<g id="thyDots"></g>';
+    s += '</g>';
+    s += '<rect x="345" y="434" width="645" height="456" rx="12" fill="none" stroke="#cbbfb1" stroke-width="1.5"/>';
+    s += '<rect x="352" y="441" width="470" height="34" rx="8" fill="#fffdf8" opacity="0.9"/>';
+    s += '<text x="362" y="465" font-size="20" ' + FONT + ' fill="#26211f"><tspan font-weight="700">Thyroid gland</tspan><tspan fill="#5b5550"> at the base of the throat, enlarged</tspan></text>';
+    s += label(['voice box', '(larynx)'], [606, 528], [354, 512], { size: 17 });
+    s += label(['artery from', 'the heart', '(carotid)'], [540, 620], [354, 606], { size: 17 });
+    s += label(['vein back', 'to the heart'], [490, 780], [354, 722], { size: 17 });
+    s += label(['thyroid', 'gland:', 'the heater'], [786, 640], [880, 500], { bold: 2 });
+    s += label(['TSH arrives', 'in the artery'], [748, 548], [880, 610], { size: 18, color: '#9a520c', bold: 1 });
+    s += label(['isthmus', '(the bridge)'], [690, 700], [880, 692], { size: 18 });
+    s += label(['hormone', 'leaves in', 'the veins'], [820, 690], [880, 770], { size: 18, color: '#0e6f68', bold: 1 });
+    s += label(['windpipe', '(trachea)'], [706, 846], [880, 852], { size: 18 });
+    s += '<g id="thyCauseLabel"></g>';
+    return s;
+  }
+  var THY_ROUTES = [];
+  [1, -1].forEach(function (k) {
+    var X = function (x) { return TC + k * (x - TC); }, P = function (q) { return q.map(function (p) { return [X(p[0]), p[1]]; }); };
+    THY_ROUTES.push({ id: 'tcar' + k, pts: P([[542, 900], [540, 760], [542, 640], [542, 532], [534, 490], [532, 426]]), kind: 'mix', r: 6.5, gap: 30, speed: 48 });
+    THY_ROUTES.push({ id: 'tsta' + k, pts: P([[542, 905], [540, 760], [542, 640], [543, 536], [553, 502], [572, 508], [584, 528], [590, 556], [594, 586], [600, 612]]), kind: 'tsh', r: 6.5, gap: 46, speed: 48, fadeOut: 30 });
+    THY_ROUTES.push({ id: 'tjug' + k, pts: P([[490, 426], [492, 520], [488, 640], [492, 760], [490, 905]]), kind: 'mix', r: 6.5, gap: 30, speed: 48 });
+    THY_ROUTES.push({ id: 'tmtv' + k, pts: P([[600, 688], [566, 690], [538, 694], [514, 690], [492, 690], [488, 760], [490, 905]]), kind: 'hor', r: 6.5, gap: 40, speed: 48, fadeIn: 26 });
+  });
+  THY_ROUTES.push({ id: 'titv1', pts: [[656, 700], [656, 714], [652, 780], [648, 850], [646, 905]], kind: 'hor', r: 6, gap: 40, speed: 40, fadeIn: 20 });
+  THY_ROUTES.push({ id: 'titv2', pts: [[684, 700], [684, 714], [688, 780], [692, 850], [694, 905]], kind: 'hor', r: 6, gap: 40, speed: 40, fadeIn: 20 });
+
+  // ================= 4. The gauges: TSH and thyroid hormone in the blood =================
+  var G = { x1: 122, x2: 246, w: 50, top: 718, bot: 846, lo: 0.38, hi: 0.62 };
+  function gy(v) { return G.bot - (G.bot - G.top) * v; }
+  function gauges() {
+    var s = '<rect x="10" y="646" width="320" height="244" rx="12" fill="#fbf8f4" stroke="#ddd2c4" stroke-width="1.3"/>';
+    s += '<text x="26" y="674" font-size="20" font-weight="700" ' + FONT + ' fill="#26211f">In the blood</text>';
+    s += '<text id="gNote" x="26" y="698" font-size="15.5" ' + FONT + ' fill="#5b5550"></text>';
+    [G.x1, G.x2].forEach(function (cx) {
+      s += '<rect x="' + (cx - G.w / 2) + '" y="' + G.top + '" width="' + G.w + '" height="' + (G.bot - G.top) + '" rx="8" fill="#fffdf8" stroke="#b9b1a5" stroke-width="1.5"/>';
+      s += '<rect x="' + (cx - G.w / 2 + 1) + '" y="' + gy(G.hi) + '" width="' + (G.w - 2) + '" height="' + (gy(G.lo) - gy(G.hi)) + '" fill="#cfe9d9"/>';
+    });
+    s += '<rect id="gTsh" x="' + (G.x1 - G.w / 2 + 7) + '" width="' + (G.w - 14) + '" rx="4" fill="#e8973a" opacity="0.88"/>';
+    s += '<rect id="gHor" x="' + (G.x2 - G.w / 2 + 7) + '" width="' + (G.w - 14) + '" rx="4" fill="#23a69c" opacity="0.88"/>';
+    s += '<line id="gTshL" x1="' + (G.x1 - G.w / 2 - 4) + '" x2="' + (G.x1 + G.w / 2 + 4) + '" stroke="#26211f" stroke-width="2.6"/>';
+    s += '<line id="gHorL" x1="' + (G.x2 - G.w / 2 - 4) + '" x2="' + (G.x2 + G.w / 2 + 4) + '" stroke="#26211f" stroke-width="2.6"/>';
+    s += '<g id="gArrows"></g>';
+    [['more', G.top + 12], ['usual', gy(0.5) + 5], ['less', G.bot - 2]].forEach(function (t) { s += '<text x="' + (G.x1 - G.w / 2 - 8) + '" y="' + t[1] + '" text-anchor="end" font-size="14.5" ' + FONT + ' fill="#5b5550">' + t[0] + '</text>'; });
+    s += '<text x="' + (G.x2 + G.w / 2 + 8) + '" y="' + (gy(0.5) + 5) + '" font-size="13.5" ' + FONT + ' fill="#3d7a55">usual</text>';
+    s += '<text x="' + (G.x2 + G.w / 2 + 8) + '" y="' + (gy(0.5) + 21) + '" font-size="13.5" ' + FONT + ' fill="#3d7a55">zone</text>';
+    s += dotShape('tsh', G.x1 - 24, 868, 6.5) + '<text x="' + (G.x1 - 12) + '" y="874" font-size="17" font-weight="700" ' + FONT + ' fill="#9a520c">TSH</text>';
+    s += dotShape('hor', G.x2 - 66, 868, 6.5) + '<text x="' + (G.x2 - 54) + '" y="874" font-size="17" font-weight="700" ' + FONT + ' fill="#0e6f68">thyroid hormone</text>';
+    return s;
+  }
+  function dotShape(kind, x, y, r, a) {
+    var op = a === undefined || a >= 0.999 ? '' : ' opacity="' + a.toFixed(2) + '"';
+    if (kind === 'tsh') { var q = r * 1.3; return '<path d="M' + f(x) + ',' + f(y - q) + 'L' + f(x + q) + ',' + f(y) + 'L' + f(x) + ',' + f(y + q) + 'L' + f(x - q) + ',' + f(y) + 'Z" fill="#f2a43c" stroke="#7d420b" stroke-width="1.3"' + op + '/>'; }
+    return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="#2bb8ad" stroke="#0b5550" stroke-width="1.3"' + op + '/>';
+  }
+
+  svg.insertAdjacentHTML('beforeend', DEFS + '<g clip-path="url(#c-plate)"><rect x="0" y="0" width="1000" height="900" rx="16" fill="#f4efe9"/>' + locator() + pituitary() + thyroid() + gauges() + '</g>');
+
+  // ---------- the routes the dots travel: sampled once by length ----------
+  var probe = document.createElementNS(NS, 'path');
+  probe.setAttribute('fill', 'none'); probe.setAttribute('stroke', 'none');
+  svg.appendChild(probe);
+  function prepare(routes) {
+    routes.forEach(function (r, ri) {
+      probe.setAttribute('d', open(r.pts));
+      var L = probe.getTotalLength(), step = 2, tab = [];
+      for (var d = 0; d <= L; d += step) { var p = probe.getPointAtLength(d); tab.push([p.x, p.y]); }
+      r.len = L; r.tab = tab; r.n = Math.max(1, Math.floor(L / r.gap));
+      r.slots = []; seed = 101 + ri * 37 + r.id.length * 13;
+      for (var i = 0; i < r.n; i++) r.slots.push({ kind: r.kind === 'mix' ? (i % 2 ? 'hor' : 'tsh') : r.kind, th: rnd() });
+    });
+  }
+  prepare(LOC_ROUTES); prepare(PIT_ROUTES); prepare(THY_ROUTES);
+  svg.removeChild(probe);
+  function at(r, d) { var i = Math.max(0, Math.min(r.tab.length - 1, Math.round(d / 2))); return r.tab[i]; }
+  function dotsFor(routes, t, lv) {
+    var s = '';
+    routes.forEach(function (r) {
+      r.slots.forEach(function (sl, i) {
+        var amt = sl.kind === 'tsh' ? lv.tsh : lv.hor;
+        if (sl.th > amt * 1.15) return;
+        var d = (i * r.gap + t * r.speed) % (r.n * r.gap);
+        if (d > r.len) return;
+        var a = 1;
+        if (r.fadeIn && d < r.fadeIn) a = d / r.fadeIn;
+        if (r.fadeOut && d > r.len - r.fadeOut) a = Math.max(0, (r.len - d) / r.fadeOut);
+        if (a <= 0.02) return;
+        var p = at(r, d);
+        s += dotShape(sl.kind, p[0], p[1], r.r, a);
+      });
+    });
+    return s;
+  }
+
+  // ---------- the cases ----------
+  var LEVELS = { healthy: { tsh: 0.5, hor: 0.5 }, 'under-early': { tsh: 0.76, hor: 0.43 }, 'under-later': { tsh: 0.94, hor: 0.18 }, 'over-early': { tsh: 0.24, hor: 0.57 }, 'over-later': { tsh: 0.03, hor: 0.86 } };
+  var NOTE = { healthy: 'TSH and hormone both in their usual zone', 'under-early': 'TSH up; hormone still in its usual zone', 'under-later': 'TSH high; hormone low',
+    'over-early': 'TSH down; hormone still in its usual zone', 'over-later': 'TSH close to zero; hormone high' };
+  var CYCLE_NOTE = ['Hormone dips a little, so TSH goes up', 'Hormone is back up, so TSH goes down'];
+  var TEXT = {
+    healthy: { title: 'Healthy: a thermostat and a heater', color: '#3d7a55', steps: [
+      ['The pituitary, a pea-sized gland at the base of the brain, makes TSH (thyroid stimulating hormone).', '9,7'],
+      ['TSH travels in the blood to the thyroid, a butterfly-shaped gland near the windpipe, and tells it how much hormone to make.', '1,10,8'],
+      ['The thyroid’s hormone reaches every tissue in the blood. It controls heart rate, body temperature and how quickly food is changed into energy.', '1,10'],
+      ['The pituitary senses the hormone: when it runs low, the pituitary sends more TSH; when there is enough, less.', '1,8'],
+      ['Like a thermostat and a heater, they turn each other on and off, so TSH moves the opposite way to the hormone.', '1']] },
+    'under-early': { title: 'Underactive thyroid, early: TSH rises first', color: '#9a520c', steps: [
+      ['Most often the immune system attacks the thyroid (Hashimoto’s disease), and the gland makes less hormone.', '5'],
+      ['The pituitary senses less hormone and sends more TSH, to tell the thyroid to work harder.', '1,8'],
+      ['TSH often changes first, before the hormone level leaves its usual range.', '1'],
+      ['Health professionals usually check the amount of TSH in the blood first.', '7']] },
+    'under-later': { title: 'Underactive thyroid (hypothyroidism)', color: '#9a520c', steps: [
+      ['The damaged gland cannot make enough hormone, so the pituitary keeps sending TSH into the blood.', '5,7'],
+      ['TSH is high, and the hormone is low.', '1,2'],
+      ['Without enough hormone, many of the body’s functions slow down. A person may feel cold and tired.', '5,2'],
+      ['The constant push of TSH can make the gland grow (a goiter).', '4']] },
+    'over-early': { title: 'Overactive thyroid, early: TSH falls first', color: '#0e6f68', steps: [
+      ['Most often, antibodies made by the immune system push the thyroid to make too much hormone (Graves’ disease).', '3,7'],
+      ['The pituitary senses the extra hormone and turns its TSH down.', '7,8'],
+      ['TSH often changes first: it can be low while the hormone is still in its usual range.', '3,1'],
+      ['Health professionals usually check the amount of TSH in the blood first.', '7']] },
+    'over-later': { title: 'Overactive thyroid (hyperthyroidism)', color: '#0e6f68', steps: [
+      ['TSH is close to zero: the pituitary is trying to stop the gland.', '3'],
+      ['But the gland does not listen to TSH and keeps making too much hormone.', '3'],
+      ['With too much hormone, many of the body’s functions speed up. A person may feel hot and shaky, with a racing heart.', '6,3']] }
+  };
+
+  // Hashimoto's: clusters of immune cells and pale, damaged patches. Graves': antibodies docked on the gland. Both are symbols, not to scale.
+  var LYM = [[588, 620], [612, 700], [580, 740], [756, 616], [732, 708], [764, 748], [670, 690], [604, 768], [744, 662], [596, 664]];
+  var PALE = [[598, 650, 26, 36], [748, 690, 26, 40], [610, 744, 22, 24], [736, 612, 20, 24], [664, 694, 18, 14]];
+  var AB = [[548, 640, -90], [556, 720, -110], [578, 770, -140], [616, 790, 180], [792, 640, 90], [784, 720, 110], [762, 770, 140], [724, 790, 180],
+    [600, 600, -45], [740, 596, 45], [650, 666, -10], [690, 666, 10], [566, 600, -70], [774, 600, 70]];
+  function cause(c) {
+    var s = '', ab = '', lab = '';
+    if (c.k === 'under') {
+      var n = c.later ? 10 : 4, np = c.later ? 5 : 2;
+      for (var i = 0; i < np; i++) s += ell(PALE[i][0], PALE[i][1], PALE[i][2], PALE[i][3], 'url(#g-pale)');
+      if (c.later) s += path(blob(THY_ALL), '#f2d6cb', null, 0, 'opacity="0.28"');
+      seed = 21;
+      for (var j = 0; j < n; j++) { var cx = LYM[j][0], cy = LYM[j][1];
+        for (var m = 0; m < 7; m++) { var a = m * 0.9 + rnd(), rr = m ? 7 + rnd() * 3 : 0, x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a);
+          s += circ(x, y, 4.6, 'url(#g-lym)', 'stroke="#4b3f8a" stroke-width="0.8"') + circ(x - 0.6, y - 0.4, 2.4, '#4b3f8a', 'opacity="0.8"'); } }
+      lab = label(['immune cells', 'attacking', 'the gland', '(Hashimoto’s)'], [LYM[2][0], LYM[2][1] + 8], [356, 806], { size: 17, bold: 1, color: '#4b3f8a' });
+    } else if (c.k === 'over') {
+      var na = c.later ? 14 : 6;
+      for (var q = 0; q < na; q++) { var A = AB[q];
+        ab += '<g transform="translate(' + A[0] + ' ' + A[1] + ') rotate(' + A[2] + ')"><path d="M0,0 L0,-11 M0,-11 L-7,-19 M0,-11 L7,-19" fill="none" stroke="#fffdf8" stroke-width="6.5" stroke-linecap="round"/>' +
+          '<path d="M0,0 L0,-11 M0,-11 L-7,-19 M0,-11 L7,-19" fill="none" stroke="#3e4fb2" stroke-width="3.4" stroke-linecap="round"/></g>'; }
+      lab = label(['antibodies', 'pushing the', 'gland to work', '(Graves’)'], [AB[2][0] - 10, AB[2][1] + 10], [356, 806], { size: 17, bold: 1, color: '#3e4fb2' });
+    }
+    document.getElementById('thyCause').innerHTML = s;
+    document.getElementById('thyAb').innerHTML = ab;
+    document.getElementById('thyCauseLabel').innerHTML = lab;
+  }
+
+  // ---------- state ----------
+  var S = { k: 'healthy', later: true, playing: !reduce, t: 0, cur: { tsh: 0.5, hor: 0.5 }, tgt: { tsh: 0.5, hor: 0.5 }, note: NOTE.healthy };
+  function key() { return S.k === 'healthy' ? 'healthy' : S.k + (S.later ? '-later' : '-early'); }
+  var caseSeg = document.getElementById('caseSeg'), stageSeg = document.getElementById('stageSeg'), playBtn = document.getElementById('play');
+  var stepsEl = document.getElementById('steps'), titleEl = document.getElementById('caseTitle'), boxEl = document.getElementById('casebox');
+
+  function setCase() {
+    var K = key(), T = TEXT[K];
+    S.tgt = { tsh: LEVELS[K].tsh, hor: LEVELS[K].hor };
+    if (reduce || !S.playing) S.cur = { tsh: S.tgt.tsh, hor: S.tgt.hor };
+    [].forEach.call(caseSeg.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.case === S.k)); });
+    var off = S.k === 'healthy';
+    stageSeg.classList.toggle('off', off);
+    [].forEach.call(stageSeg.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(off ? false : (b.dataset.stage === 'later') === S.later)); b.setAttribute('aria-disabled', String(off)); });
+    titleEl.textContent = T.title;
+    boxEl.style.setProperty('--c', T.color);
+    stepsEl.innerHTML = T.steps.map(function (st) { return '<li>' + st[0] + '<sup>' + st[1] + '</sup></li>'; }).join('');
+    document.body.setAttribute('data-case', K);
+    cause({ k: S.k, later: S.later });
+    draw();
+  }
+  function levelsNow() {
+    if (S.k === 'healthy' && S.playing && !reduce) {
+      var w = 2 * Math.PI * S.t / 9;
+      return { tsh: S.cur.tsh - 0.085 * Math.sin(w - 0.9), hor: S.cur.hor + 0.075 * Math.sin(w), cyc: Math.cos(w - 0.9) < 0 ? 0 : 1 };
+    }
+    return { tsh: S.cur.tsh, hor: S.cur.hor, cyc: -1 };
+  }
+  var el = function (id) { return document.getElementById(id); };
+  function draw() {
+    var lv = levelsNow();
+    el('locDots').innerHTML = dotsFor(LOC_ROUTES, S.t, lv);
+    el('pitDots').innerHTML = dotsFor(PIT_ROUTES, S.t, lv);
+    el('thyDots').innerHTML = dotsFor(THY_ROUTES, S.t, lv);
+    var g = Math.max(0, Math.min(0.9, (lv.tsh - 0.3) * 1.5));
+    el('pitGlow').innerHTML = g > 0.01 ? ell(670, 304, 110, 80, 'url(#g-glow)', 'opacity="' + g.toFixed(2) + '"') : '';
+    el('locGlow').innerHTML = g > 0.01 ? ell(165, 192, 16, 13, 'url(#g-glow)', 'opacity="' + g.toFixed(2) + '"') : '';
+    var yt = gy(lv.tsh), yh = gy(lv.hor);
+    el('gTsh').setAttribute('y', f(yt)); el('gTsh').setAttribute('height', f(Math.max(0, G.bot - 4 - yt)));
+    el('gHor').setAttribute('y', f(yh)); el('gHor').setAttribute('height', f(Math.max(0, G.bot - 4 - yh)));
+    ['gTshL', 'gHorL'].forEach(function (id, i) { var y = f(i ? yh : yt); el(id).setAttribute('y1', y); el(id).setAttribute('y2', y); });
+    var ar = '';
+    [[G.x1, lv.tsh, '#9a520c'], [G.x2, lv.hor, '#0e6f68']].forEach(function (a) {
+      var d = a[1] - 0.5; if (Math.abs(d) < 0.1) return;
+      var x = a[0] + G.w / 2 + 14, y = gy(a[1]), up = d > 0;
+      ar += '<path d="M' + x + ',' + f(up ? y - 9 : y + 9) + 'L' + (x + 9) + ',' + f(up ? y + 5 : y - 5) + 'L' + (x - 9) + ',' + f(up ? y + 5 : y - 5) + 'Z" fill="' + a[2] + '"/>';
+    });
+    el('gArrows').innerHTML = ar;
+    var note = lv.cyc >= 0 ? CYCLE_NOTE[lv.cyc] : NOTE[key()];
+    if (note !== S.note || el('gNote').textContent === '') { el('gNote').textContent = note; S.note = note; }
+    S.lv = lv;
+  }
+  function setPlaying(p) {
+    S.playing = p;
+    playBtn.setAttribute('aria-pressed', String(p));
+    document.getElementById('playTx').textContent = p ? 'Pause' : 'Play';
+    document.getElementById('playIc').innerHTML = p ? '<svg viewBox="0 0 14 14" width="14" height="14"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M3,1L13,7L3,13Z" fill="currentColor"/></svg>';
+    if (!p) S.cur = { tsh: S.tgt.tsh, hor: S.tgt.hor };
+    draw();
+  }
+
+  caseSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.k = b.dataset.case; setCase(); });
+  stageSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || S.k === 'healthy') return; S.later = b.dataset.stage === 'later'; setCase(); });
+  playBtn.addEventListener('click', function () { setPlaying(!S.playing); });
+
+  var last = null;
+  function tick(ts) {
+    if (last === null) last = ts;
+    var dt = Math.min(0.1, (ts - last) / 1000); last = ts;
+    if (S.playing) {
+      S.t += dt;
+      var k = 1 - Math.exp(-dt * 3.2);
+      S.cur.tsh += (S.tgt.tsh - S.cur.tsh) * k; S.cur.hor += (S.tgt.hor - S.cur.hor) * k;
+      draw();
+    }
     requestAnimationFrame(tick);
   }
+  setPlaying(S.playing);
+  setCase();
+  requestAnimationFrame(tick);
+  // for the page's own test
+  window.thyState = function () { return { key: key(), playing: S.playing, t: S.t, tsh: S.lv.tsh, hor: S.lv.hor, tgt: S.tgt, note: S.note }; };
 })();
 </script>
 </body>
