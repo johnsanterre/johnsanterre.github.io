@@ -24,11 +24,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust
 body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 6px; }
 a { color: inherit; }
-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
+.lang { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 22px; background: transparent; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
 header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
 .notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+.allpages { grid-row: 1 / span 2; grid-column: 3; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 18px; min-height: 0; }
 figure.plate { margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
@@ -76,6 +78,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
   .play { min-height: 52px; align-self: stretch; }
   ol.script { font-size: 17px; gap: 9px; }
   .case { font-size: 20px; }
+  html[lang="de"] ol.script { font-size: 16px; }   /* German steps are longer; 6% smaller keeps the sources link on screen */
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -84,6 +87,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header>
   <h1>Where inhaled medicine goes <span>&middot; the press, the breath and the spacer</span></h1>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
   <a class="allpages" href="../index.html">All pages</a>
 </header>
 
@@ -256,6 +260,63 @@ var CASES = {
     plan: { bigSpacer: 27, big: [['tongue', 2], ['wall', 1]], smallSpacer: 3, smallMouth: [['wall', 2], ['base', 1]], smallAir: 24, smallAirMid: 0 } }
 };
 
+
+// ---------- German (TRANSLATE-DE.md). Written by Claude without a native speaker; not checked by a German clinician. ----------
+var LANG = 'en';
+var DE_CASES = {
+  together: { title: 'Nur Inhalator, Drücken und Einatmen zugleich',
+    steps: ['Das sind Kopf, Hals und Brust von der Seite. Die Luft geht durch den Mund, am Rachen und Kehlkopf vorbei, die Luftröhre hinunter in die Atemwege der Lunge.',
+      'Ein Inhalator sprüht eine feste Dosis durch den Mund zu den Atemwegen, wo sie gebraucht wird.',
+      'Hier wird gedrückt, wenn das Einatmen beginnt; ein langsamer, tiefer Atemzug trägt die kleinen Tröpfchen hinunter in die Atemwege.',
+      'Trotzdem landen die größeren Tröpfchen auf der Zunge und im Rachen. Laut einer US-Asthma-Leitlinie bleiben mit dem Inhalator allein 50 bis 80 Prozent in Mund und Rachen.'] },
+  apart: { title: 'Nur Inhalator, Drücken und Einatmen getrennt',
+    steps: ['Gleichzeitig zu drücken und einzuatmen ist für viele Menschen schwer, besonders für kleine Kinder und ältere Erwachsene.',
+      'Ein Fehler, den die Leitlinie nennt: beim Drücken mit dem Einatmen aufhören, wie hier.',
+      'Dann gelangt weniger Medikament hinunter in die Lunge.',
+      'Medikament, das auf Zunge und Rachen bleibt, kann den Hals reizen. Bei einem Kortison-Inhalator kann es zu Soor (einer Infektion im Mund) oder Heiserkeit führen.'] },
+  spacer: { title: 'Mit Inhalierhilfe: das Ventil hält den Sprühstoß',
+    steps: ['Eine Inhalierhilfe ist ein Rohr, das auf den Inhalator passt und ihn vom Mund fernhält. Der Sprühstoß geht zuerst in das Rohr.',
+      'Die größeren Tröpfchen bleiben in der Inhalierhilfe, also landet weniger Medikament auf der Zunge und hinten im Mund. Das senkt das Risiko für Halsreizung und Soor.',
+      'Das Einatmen zieht die kleineren Tröpfchen heraus, und mehr Medikament gelangt hinunter in die Lunge.',
+      'Mit einem Einwegventil wartet der Sprühstoß im Rohr, sodass Drücken und Einatmen nicht genau gleichzeitig kommen müssen. Ein einfaches Rohr ohne Ventil braucht beides weiterhin zugleich.'] }
+};
+var DE = {
+  // the page's fixed words
+  'Where inhaled medicine goes': 'Wohin der Sprühstoß gelangt',   // shorter than the literal title, so the header stays one line in portrait
+  '· the press, the breath and the spacer': '· Drücken, Einatmen und Inhalierhilfe',
+  'All pages': 'Alle Seiten',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'Three cases': 'Drei Fälle',
+  'Inhaler alone': 'Nur Inhalator', 'press and breath together': 'Drücken und Einatmen zugleich', 'press and breath apart': 'Drücken und Einatmen getrennt',
+  'With a spacer': 'Mit Inhalierhilfe', 'the valve holds the puff': 'das Ventil hält den Sprühstoß',
+  'Play one puff': 'Sprühstoß abspielen', 'Play': 'Abspielen', 'Pause': 'Pause', 'Pause the puff': 'Sprühstoß anhalten',
+  'Schematic drawing, not to scale; the dots are not measured amounts. Not reviewed by a clinician yet.': 'Schematische Zeichnung, nicht maßstabsgetreu; die Punkte sind keine gemessenen Mengen. Noch nicht ärztlich geprüft.',
+  'Sources for every statement (6)': 'Quellen für jede Aussage (6)',
+  'Sources.': 'Quellen.',
+  'Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.': 'Jeder Satz und jede Beschriftung auf dieser Seite stammt aus einer dieser Quellen, jede geöffnet und gelesen am 20. Dezember 2026. Die Liste Aussage für Aussage steht in SOURCES.md neben dieser Seite.',
+  'The picture is schematic. The lung is drawn from the side behind a cut down the middle of the head and neck, so the windpipe and the airways of one lung share one picture; the heart is left out. The number of dots in each place shows the idea and is not a measurement; the one number on the page (50 to 80 percent) is quoted from the 2007 guideline. How much a spacer changes depends on the inhaler and the spacer. All pictures are drawings.': 'Das Bild ist schematisch. Die Lunge ist von der Seite hinter einem Schnitt durch die Mitte von Kopf und Hals gezeichnet, sodass Luftröhre und Atemwege einer Lunge in einem Bild stehen; das Herz ist weggelassen. Die Zahl der Punkte an jeder Stelle zeigt das Prinzip und ist keine Messung; die einzige Zahl auf der Seite (50 bis 80 Prozent) stammt aus der Leitlinie von 2007. Wie viel eine Inhalierhilfe ändert, hängt vom Inhalator und von der Inhalierhilfe ab. Alle Bilder sind Zeichnungen.',
+  'A side view of the head, neck and chest, cut down the middle, with an inhaler at the lips. It shows the mouth, the tongue, the back of the throat, the voice box, the windpipe and the airways branching inside one lung, and the droplets of one puff of medicine travelling and settling. A small strip shows when the press comes and when the breath in runs.': 'Seitenansicht von Kopf, Hals und Brust, in der Mitte durchgeschnitten, mit einem Inhalator an den Lippen. Sie zeigt Mund, Zunge, Rachen, Kehlkopf, Luftröhre und die Verzweigung der Atemwege in einer Lunge sowie die Tröpfchen eines Sprühstoßes, die wandern und sich absetzen. Ein kleiner Streifen zeigt, wann gedrückt und wann eingeatmet wird.',
+  // the picture (a | breaks the line)
+  'SIDE VIEW, CUT DOWN THE MIDDLE': 'SEITENANSICHT, IN DER MITTE GESCHNITTEN',
+  'ONE PUFF': 'EIN SPRÜHSTOSS', 'press': 'drücken', 'breath in': 'einatmen', 'time': 'Zeit',
+  'THE DOTS': 'DIE PUNKTE', 'a larger droplet': 'ein größeres Tröpfchen', 'a smaller droplet': 'ein kleineres Tröpfchen', 'moving with the puff': 'fliegt mit dem Sprühstoß',
+  'back of the throat': 'Rachen', 'tongue': 'Zunge', 'voice box': 'Kehlkopf', 'windpipe': 'Luftröhre', 'lung': 'Lunge',
+  'bronchial tubes': 'Bronchien', 'smaller airways (bronchioles)': 'kleinere Atemwege (Bronchiolen)',
+  'inhaler, with its canister of medicine': 'Inhalator mit Medikamentenbehälter',
+  'spacer': 'Inhalierhilfe', 'one-way valve': 'Einwegventil',
+  'large droplets left in the spacer': 'große Tröpfchen bleiben|in der Inhalierhilfe',
+  'less lands in the mouth and throat': 'weniger landet|in Mund und Rachen',
+  'more reaches the airways': 'mehr erreicht die Atemwege',
+  'larger droplets land on the tongue and throat': 'größere Tröpfchen landen|auf Zunge und Rachen',
+  'small droplets reach the airways': 'kleine Tröpfchen erreichen|die Atemwege',
+  'more left in the mouth and throat': 'mehr bleibt in|Mund und Rachen',
+  'less reaches the airways': 'weniger erreicht die Atemwege'
+};
+var DE_TITLE = 'Wohin inhaliertes Medikament gelangt: Drücken, Einatmen und Inhalierhilfe';
+var DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+function tr(x) { return (LANG === 'de' && x && DE[x] != null) ? DE[x] : x; }
+function de() { return LANG === 'de'; }
+
 // Build the droplets of one puff for a case. Each droplet has stages: a path, a start time and a duration.
 function stage(pts, t0, d, ease) { return { p: pts, L: plen(pts), t0: t0, d: d, ease: ease || 'out' }; }
 function jitter(pts, R, amt) { return pts.map(function (q, i) { return (i === 0 || i === pts.length - 1) ? q : [q[0] + (R() - 0.5) * amt, q[1] + (R() - 0.5) * amt]; }); }
@@ -384,7 +445,7 @@ function drawStatic() {
   // teeth
   s += path(blob([[350, 236], [361, 235], [363, 255], [352, 257]]), '#fbf7ee', '#b8ad95', 1) + path(blob([[353, 280], [363, 280], [364, 298], [355, 299]]), '#fbf7ee', '#b8ad95', 1);
   s += '</g>';
-  s += '<text x="20" y="808" font-size="13" fill="#7a6e64" letter-spacing="1">SIDE VIEW, CUT DOWN THE MIDDLE</text>';
+  s += '<text x="20" y="808" font-size="13" fill="#7a6e64" letter-spacing="1">' + tr('SIDE VIEW, CUT DOWN THE MIDDLE') + '</text>';
   s += '</g>';
   GS.innerHTML = s;
 }
@@ -393,8 +454,10 @@ function drawStatic() {
 function label(text, at, pos, anchor, cls, attach) {
   var col = cls === 'hot' ? C.hot : cls === 'cool' ? C.cool : C.ink, wt = cls ? '650' : '400';
   var ex = attach ? attach[0] : anchor === 'end' ? pos[0] + 5 : pos[0] - 5, ey = attach ? attach[1] : pos[1] - 6;
-  return '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + col + '" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.4" fill="' + col + '"/>' +
-    '<text class="lab" x="' + pos[0] + '" y="' + pos[1] + '" text-anchor="' + anchor + '" font-size="19" font-weight="' + wt + '" fill="' + col + '" stroke="#fbf7f1" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
+  var lines = tr(text).split('|');
+  return '<g class="lab"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + col + '" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.4" fill="' + col + '"/>' +
+    '<text class="lab" x="' + pos[0] + '" y="' + pos[1] + '" text-anchor="' + anchor + '" font-size="19" font-weight="' + wt + '" fill="' + col + '" stroke="#fbf7f1" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' +
+    lines.map(function (l, i) { return '<tspan x="' + pos[0] + '" dy="' + (i ? 22 : 0) + '">' + l + '</tspan>'; }).join('') + '</text></g>';
 }
 function inhaler(ox, press) {
   var dy = 9 * press, s = '';
@@ -420,18 +483,18 @@ function lips() {
 }
 function timing(cs, t) {
   var x0 = 842, w = 140, X = function (tt) { return x0 + w * tt / T_END; }, s = '';
-  s += '<text x="738" y="456" font-size="15" font-weight="700" fill="#3b3430" letter-spacing="0.5">ONE PUFF</text>';
-  s += '<text x="738" y="496" font-size="17" fill="' + C.ink + '">press</text><text x="738" y="540" font-size="17" fill="' + C.ink + '">breath in</text>';
+  s += '<text x="738" y="456" font-size="15" font-weight="700" fill="#3b3430" letter-spacing="0.5">' + tr('ONE PUFF') + '</text>';
+  s += '<text x="738" y="496" font-size="17" fill="' + C.ink + '">' + tr('press') + '</text><text x="738" y="540" font-size="17" fill="' + C.ink + '">' + tr('breath in') + '</text>';
   s += '<line x1="' + x0 + '" y1="490" x2="' + (x0 + w) + '" y2="490" stroke="#cbbfb3" stroke-width="1.5"/><line x1="' + x0 + '" y1="534" x2="' + (x0 + w) + '" y2="534" stroke="#cbbfb3" stroke-width="1.5"/>';
   s += path('M' + f(X(cs.press) - 8) + ',473 L' + f(X(cs.press) + 8) + ',473 L' + f(X(cs.press)) + ',490 Z', C.ink, null);
   s += '<rect x="' + f(X(cs.breath[0])) + '" y="526" width="' + f(X(cs.breath[1]) - X(cs.breath[0])) + '" height="16" rx="8" fill="#8cbbe6" stroke="#4f86b8" stroke-width="1.2"/>';
-  s += path('M' + x0 + ',570 L' + (x0 + w) + ',570 M' + (x0 + w - 8) + ',565 L' + (x0 + w) + ',570 L' + (x0 + w - 8) + ',575', null, '#8a7d70', 1.4) + '<text x="' + (x0 + w) + '" y="592" text-anchor="end" font-size="14" fill="#7a6e64">time</text>';
+  s += path('M' + x0 + ',570 L' + (x0 + w) + ',570 M' + (x0 + w - 8) + ',565 L' + (x0 + w) + ',570 L' + (x0 + w - 8) + ',575', null, '#8a7d70', 1.4) + '<text x="' + (x0 + w) + '" y="592" text-anchor="end" font-size="14" fill="#7a6e64">' + tr('time') + '</text>';
   s += '<line x1="' + f(X(t)) + '" y1="466" x2="' + f(X(t)) + '" y2="554" stroke="#c2502a" stroke-width="2.4"/>';
   // what the dots are
-  s += '<text x="738" y="680" font-size="15" font-weight="700" fill="#3b3430" letter-spacing="0.5">THE DOTS</text>';
-  s += '<circle cx="748" cy="709" r="4.6" fill="' + C.dropSet + '" stroke="#ffffff" stroke-width="1.1"/><text x="764" y="715" font-size="17" fill="' + C.ink + '">a larger droplet</text>';
-  s += '<circle cx="748" cy="741" r="3.1" fill="' + C.dropSet + '" stroke="#ffffff" stroke-width="1.1"/><text x="764" y="747" font-size="17" fill="' + C.ink + '">a smaller droplet</text>';
-  s += '<circle cx="748" cy="773" r="4.6" fill="#d9ecff" opacity="0.8"/><circle cx="748" cy="773" r="3.2" fill="' + C.drop + '"/><text x="764" y="779" font-size="17" fill="' + C.ink + '">moving with the puff</text>';
+  s += '<text x="738" y="680" font-size="15" font-weight="700" fill="#3b3430" letter-spacing="0.5">' + tr('THE DOTS') + '</text>';
+  s += '<circle cx="748" cy="709" r="4.6" fill="' + C.dropSet + '" stroke="#ffffff" stroke-width="1.1"/><text x="764" y="715" font-size="17" fill="' + C.ink + '">' + tr('a larger droplet') + '</text>';
+  s += '<circle cx="748" cy="741" r="3.1" fill="' + C.dropSet + '" stroke="#ffffff" stroke-width="1.1"/><text x="764" y="747" font-size="17" fill="' + C.ink + '">' + tr('a smaller droplet') + '</text>';
+  s += '<circle cx="748" cy="773" r="4.6" fill="#d9ecff" opacity="0.8"/><circle cx="748" cy="773" r="3.2" fill="' + C.drop + '"/><text x="764" y="779" font-size="17" fill="' + C.ink + '">' + tr('moving with the puff') + '</text>';
   return s;
 }
 function nearest(list, x, y, maxX) { var best = -1, bd = 1e9; list.forEach(function (i) { var n = TREE[i]; if (maxX && n.x > maxX) return; var d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = i; } }); return TREE[best]; }
@@ -446,7 +509,7 @@ function dynLabels(key) {
     L.push(['inhaler, with its canister of medicine', [64, 112], [20, 58], 'start', '', [70, 66]]);
     L.push(['spacer', [205, 328], [228, 362], 'end', '', [200, 346]]);
     L.push(['one-way valve', [327, 270], [290, 394], 'end', '', [270, 378]]);
-    L.push(['large droplets left in the spacer', [214, 215], [130, 178], 'start', 'hot', [214, 186]]);
+    L.push(['large droplets left in the spacer', [214, 215], de() ? [104, 156] : [130, 178], 'start', 'hot', [214, 186]]);   // German: two lines, set higher and left, clear of the face
     L.push(['less lands in the mouth and throat', [549, 300], [726, 336], 'start', 'hot']);
     L.push(['more reaches the airways', air, [330, 758], 'end', 'cool']);
   } else {
@@ -463,12 +526,11 @@ function dynLabels(key) {
 }
 // Labels that run past the plate's right edge are wrapped onto two lines.
 function wrapLabel(l) {
-  if (l[3] !== 'start' || l[0].length * 9.6 + l[2][0] < 992) return label(l[0], l[1], l[2], l[3], l[4], l[5]);
-  var words = l[0].split(' '), a = [], b = [];
+  var txt = tr(l[0]);
+  if (txt.indexOf('|') >= 0 || l[3] !== 'start' || txt.length * 9.6 + l[2][0] < 992) return label(l[0], l[1], l[2], l[3], l[4], l[5]);
+  var words = txt.split(' '), a = [], b = [];
   words.forEach(function (w) { if ((a.concat([w]).join(' ').length * 9.6 + l[2][0]) < 992 && !b.length) a.push(w); else b.push(w); });
-  var s = label(a.join(' '), l[1], l[2], l[3], l[4]);
-  var col = l[4] === 'hot' ? C.hot : l[4] === 'cool' ? C.cool : C.ink;
-  return s + '<text class="lab" x="' + l[2][0] + '" y="' + (l[2][1] + 22) + '" font-size="19" font-weight="650" fill="' + col + '" stroke="#fbf7f1" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + b.join(' ') + '</text>';
+  return label(a.join(' ') + '|' + b.join(' '), l[1], l[2], l[3], l[4]);
 }
 
 var state = 'together', t = T_END, playing = false, last = 0, raf = 0;
@@ -509,15 +571,15 @@ function drawDyn() {
 var btns = [].slice.call(document.querySelectorAll('.casebtn'));
 var playBtn = document.getElementById('play'), playText = document.getElementById('playText'), playIcon = document.getElementById('playIcon');
 function setText() {
-  var cs = CASES[state];
-  document.getElementById('kicker').textContent = 'Case ' + cs.n + ' of 3';
-  document.getElementById('case').textContent = cs.title;
-  document.getElementById('script').innerHTML = cs.steps.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  var cs = CASES[state], dc = de() ? DE_CASES[state] : cs;
+  document.getElementById('kicker').textContent = (de() ? 'Fall ' : 'Case ') + cs.n + (de() ? ' von 3' : ' of 3');
+  document.getElementById('case').textContent = dc.title;
+  document.getElementById('script').innerHTML = dc.steps.map(function (x) { return '<li>' + x + '</li>'; }).join('');
   btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.state === state ? 'true' : 'false'); });
 }
 function setPlayUI() {
   var lbl = playing ? 'Pause' : (t >= T_END ? 'Play one puff' : 'Play');
-  playText.textContent = lbl; playBtn.setAttribute('aria-label', lbl === 'Pause' ? 'Pause the puff' : 'Play one puff');
+  playText.textContent = tr(lbl); playBtn.setAttribute('aria-label', tr(lbl === 'Pause' ? 'Pause the puff' : 'Play one puff'));
   playIcon.setAttribute('d', playing ? 'M5 3 H8.5 V17 H5 Z M11.5 3 H15 V17 H11.5 Z' : 'M5 3 L17 10 L5 17 Z');
 }
 function tick(now) {
@@ -538,6 +600,38 @@ btns.forEach(function (b) { b.addEventListener('click', function () { state = b.
 playBtn.addEventListener('click', function () { if (playing) pause(); else play(); });
 
 drawStatic(); setText(); drawDyn(); setPlayUI();
+
+// ---------- language: English or German ----------
+var EN_TITLE = document.title, plateTitle = document.getElementById('plateTitle'), EN_PLATE_TITLE = plateTitle.textContent;
+var fixed = [];   // [text node, English text] for the page's fixed words
+(function collect(el) {
+  [].slice.call(el.childNodes).forEach(function (n) {
+    if (n.nodeType === 3) { if (n.nodeValue.trim()) fixed.push([n, n.nodeValue]); }
+    else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT)$/.test(n.tagName) && ['plate', 'case', 'script', 'kicker', 'play'].indexOf(n.id) < 0 && !(n.tagName === 'LI' && n.closest('.srcbox'))) collect(n);
+  });
+})(document.body);
+var labelled = [].slice.call(document.querySelectorAll('[aria-label]')).filter(function (e) { return e.id !== 'lang' && e.id !== 'play'; }).map(function (e) { return [e, e.getAttribute('aria-label')]; });
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+  plateTitle.textContent = tr(EN_PLATE_TITLE);
+  fixed.forEach(function (x) { var k = x[1].trim(); x[0].nodeValue = LANG === 'de' && DE[k] != null ? x[1].replace(k, DE[k]) : x[1]; });
+  labelled.forEach(function (x) { x[0].setAttribute('aria-label', tr(x[1])); });
+  var box = document.querySelector('.srcbox'), note = document.getElementById('de-src-note');
+  if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; box.insertBefore(note, box.firstChild); }
+  if (LANG !== 'de' && note) note.remove();
+  document.getElementById('lang').value = LANG;
+  drawStatic(); setText(); drawDyn(); setPlayUI();
+}
+function startLang() {
+  try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { var st = localStorage.getItem('patient-ed-lang'); if (st === 'de' || st === 'en') return st; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+document.getElementById('lang').addEventListener('change', function (e) { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+window.__inhLang = function () { return LANG; };
+applyLang(startLang());
 })();
 </script>
 </body>

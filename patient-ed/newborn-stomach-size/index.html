@@ -29,6 +29,8 @@ a { color: inherit; }
 .top .sub { color: var(--ink-2); font-size: 14px; flex: 1; }
 .allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+.lang { min-height: 44px; height: 44px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--ink-2); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
 .notice { margin: 0; font-size: 12px; color: var(--muted); padding: 2px 8px; border-left: 3px solid var(--warning); background: var(--wash); }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; min-height: 0; }
 figure.plate { margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
@@ -47,7 +49,7 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
 .play { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--wash); border: 1px solid var(--border); border-radius: 10px;
   min-height: 48px; padding: 4px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; touch-action: manipulation; }
 .play svg { width: 18px; height: 18px; flex: none; }
-.stages button:focus-visible, .play:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+.stages button:focus-visible, .play:focus-visible, .allpages:focus-visible, summary:focus-visible, .lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
 .case { font-size: 18px; font-weight: 650; margin: 4px 0 0; }
 ol.script { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.36; }
 ol.script li::marker { font-weight: 650; color: var(--accent); }
@@ -62,6 +64,10 @@ details.sources > summary::-webkit-details-marker { display: none; }
   background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); font-size: 13px; }
 .srcbox ol { padding-left: 20px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; }
 .srcbox a { word-break: break-all; }
+/* German runs longer: in landscape the panel takes 50 px more of the plate's spare width (the drawing is limited by height there, so it keeps its size). */
+@media (orientation: landscape) { html[lang="de"] .stage { grid-template-columns: minmax(0, 1fr) 400px; } }
+/* and in portrait the age buttons give their label 8 px more, so "Wochen danach" stays on one line. */
+@media (orientation: portrait) { html[lang="de"] .stages button { gap: 6px; padding-right: 8px; } }
 @media (orientation: portrait) {
   .stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
   .panel { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "g p" "c c" "s s" "f f"; column-gap: 12px; row-gap: 4px; }
@@ -78,6 +84,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header class="top">
   <h1>Why a newborn feeds so often</h1>
   <span class="sub">The stomach over the first days</span>
+  <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
   <a class="allpages" href="../index.html">All pages</a>
 </header>
 <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
@@ -95,6 +102,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
       <p>Schematic drawing. The stomachs are drawn in proportion to each other; the body around them is simplified. The feed runs sped up, with no times shown. Not reviewed by a clinician yet.</p>
       <details class="sources" id="sources"><summary>Sources (5)</summary>
         <div class="srcbox">
+          <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p>Every statement on this page comes from one of these, each opened and read on 2026-12-20. The two figures come from source 3 and are quoted as it gives them.</p>
           <ol id="srclist">
             <li>NHS. <i>Breastfeeding: the first few days.</i> nhs.uk, page last reviewed 14 September 2026. Colostrum; how often in the first few days; the milk coming in; fewer but longer feeds; each feed making more milk. <a href="https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/">https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/</a></li>
@@ -110,6 +118,75 @@ details.sources > summary::-webkit-details-marker { display: none; }
   </section>
 </main>
 <script>
+// ---------------- German (patient-ed/TRANSLATE-DE.md) ----------------
+// Claude's German, written without a native speaker and not yet checked by one. Each key is the English exactly as the page writes it.
+let LANG = 'en';
+const DE = {
+  'Why a newborn feeds so often': 'Warum ein Neugeborenes so oft trinkt',
+  'The stomach over the first days': 'Der Magen in den ersten Tagen',
+  'All pages': 'Alle Seiten',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'A newborn seen from the front with the belly drawn see-through, showing the stomach filling with milk and emptying into the small intestine':
+    'Ein Neugeborenes von vorn, der Bauch durchsichtig gezeichnet: Der Magen füllt sich mit Milch und leert sich in den Dünndarm',
+  "The baby's age": 'Alter des Babys',
+  'Schematic drawing. The stomachs are drawn in proportion to each other; the body around them is simplified. The feed runs sped up, with no times shown. Not reviewed by a clinician yet.':
+    'Schematische Zeichnung. Die Mägen stehen im richtigen Größenverhältnis zueinander; der Körper ist vereinfacht. Die Mahlzeit läuft beschleunigt, ohne Zeitangaben. Noch nicht fachlich geprüft.',
+  'Sources (5)': 'Quellen (5)',
+  'Every statement on this page comes from one of these, each opened and read on 2026-12-20. The two figures come from source 3 and are quoted as it gives them.':
+    'Jede Aussage auf dieser Seite stammt aus einer dieser Quellen; jede wurde am 20.12.2026 geöffnet und gelesen. Die beiden Zahlen stammen aus Quelle 3 und sind so wiedergegeben, wie sie dort stehen.',
+  'Left off for want of agreement: object comparisons (the leaflets name a hazelnut, a small marble and a walnut for different days), and any figure for the later weeks (one leaflet gives 60 to 85 mL at 10 to 12 days, another document 60 to 80 mL at day 5). Source 5 gives "1 to 5 mls" per feed at birth, lower than source 3. The page gives no feeding amounts or times as advice.':
+    'Weggelassen, weil die Quellen sich nicht einig sind: Vergleiche mit Gegenständen (die Merkblätter nennen für verschiedene Tage eine Haselnuss, eine kleine Murmel und eine Walnuss) und jede Zahl für die späteren Wochen (ein Merkblatt nennt 60 bis 85 mL mit 10 bis 12 Tagen, ein anderes Dokument 60 bis 80 mL an Tag 5). Quelle 5 nennt 1 bis 5 mL pro Mahlzeit bei der Geburt, weniger als Quelle 3. Die Seite gibt keine Trinkmengen oder Zeiten als Rat.',
+  // in the picture
+  'food pipe (esophagus)': 'Speiseröhre\n(Ösophagus)',
+  'stomach': 'Magen', 'milk': 'Milch', 'small intestine': 'Dünndarm', 'liver': 'Leber', 'way out of the stomach': 'Magenausgang', 'large intestine': 'Dickdarm',
+  'STOMACH CAPACITY': 'MAGENVOLUMEN', 'ONE FEED, SPED UP': 'MAHLZEIT IM ZEITRAFFER', 'dashed: the other ages': 'gestrichelt: die anderen Alter',
+  '5 to 7 mL': '5 bis 7 mL', '22 to 27 mL': '22 bis 27 mL', 'larger': 'größer',
+  // lines of the cards, keyed by the English lines joined with a space
+  'at birth, from an NHS hospital leaflet (3)': ['bei der Geburt, laut einem', 'NHS-Klinikmerkblatt (3)'],
+  'at 3 to 5 days, from an NHS hospital leaflet (3)': ['mit 3 bis 5 Tagen, laut einem', 'NHS-Klinikmerkblatt (3)'],
+  'no figure shown: the sources disagree on it': ['keine Zahl: Die Quellen', 'sind sich nicht einig'],
+  'Milk goes down the food pipe and fills the stomach.': ['Milch fließt durch die', 'Speiseröhre und', 'füllt den Magen.'],
+  'A small feed fills the small stomach.': ['Eine kleine Mahlzeit', 'füllt den kleinen', 'Magen.'],
+  'The stomach slowly empties into the small intestine.': ['Der Magen leert sich', 'langsam in den', 'Dünndarm.'],
+  'Nearly empty, it is ready to fill again.': ['Fast leer ist er bereit,', 'sich wieder zu füllen.'],
+  // the panel
+  'Play the feed': 'Mahlzeit abspielen', 'Pause the feed': 'Mahlzeit anhalten',
+  'At birth': 'Bei der Geburt', 'Days 3 to 5': 'Tag 3 bis 5', 'The weeks after': 'Wochen danach', 'larger, no figure': 'größer, ohne Zahl',
+  'At birth: a very small stomach': 'Bei der Geburt: ein sehr kleiner Magen',
+  'Days 3 to 5: the stomach grows': 'Tag 3 bis 5: Der Magen wächst',
+  'The weeks after: bigger feeds, longer gaps': 'Wochen danach: größere Mahlzeiten, längere Pausen',
+  'The drawing shows a newborn\'s belly as if the skin were see-through. Milk goes down the food pipe into the stomach.<sup>4</sup>':
+    'Die Zeichnung zeigt den Bauch eines Neugeborenen, als wäre die Haut durchsichtig. Milch fließt durch die Speiseröhre in den Magen.<sup>4</sup>',
+  'At birth the stomach is tiny, and it does not need much to fill it.<sup>3, 5</sup>':
+    'Bei der Geburt ist der Magen winzig; schon wenig füllt ihn.<sup>3, 5</sup>',
+  'One NHS hospital leaflet gives its capacity at birth as around 5 to 7 mL.<sup>3</sup>':
+    'Laut einem NHS-Klinikmerkblatt fasst er bei der Geburt etwa 5 bis 7 mL.<sup>3</sup>',
+  'The first milk, colostrum, is a very concentrated food, so a small amount is enough.<sup>1</sup> The small amounts match the size of the stomach.<sup>3</sup>':
+    'Die erste Milch, die Vormilch (Kolostrum), ist sehr konzentrierte Nahrung, daher genügt eine kleine Menge.<sup>1</sup> Die kleinen Mengen passen zur Magengröße.<sup>3</sup>',
+  'The stomach slowly empties into the small intestine.<sup>4</sup> In the first few days a newborn may want to feed very often, every 1 to 3 hours.<sup>1, 2</sup>':
+    'Der Magen leert sich langsam in den Dünndarm.<sup>4</sup> In den ersten Tagen will ein Neugeborenes vielleicht sehr oft trinken, alle 1 bis 3 Stunden.<sup>1, 2</sup>',
+  'As babies grow, their bellies grow too.<sup>2</sup>': 'Wenn Babys wachsen, wächst auch ihr Bauch.<sup>2</sup>',
+  'An NHS hospital leaflet gives 22 to 27 mL at 3 to 5 days. The dashed outline inside is the stomach at birth.<sup>3</sup>':
+    'Ein NHS-Klinikmerkblatt nennt 22 bis 27 mL mit 3 bis 5 Tagen. Innen gestrichelt: der Magen bei Geburt.<sup>3</sup>',
+  'Around 2 to 4 days after birth the breasts may feel fuller. This is often called the milk "coming in".<sup>1</sup>':
+    'Etwa 2 bis 4 Tage nach der Geburt können sich die Brüste voller anfühlen, oft „Milcheinschuss“ genannt.<sup>1</sup>',
+  'Each feed tells the body to make more milk for the next one, and frequent feeding helps the milk supply grow.<sup>1, 2</sup>':
+    'Jede Mahlzeit sagt dem Körper, mehr Milch für die nächste zu bilden; häufiges Trinken hilft, sie zu steigern.<sup>1, 2</sup>',
+  'The baby can gradually drink more at each feed.<sup>2</sup>': 'Das Baby kann nach und nach bei jeder Mahlzeit mehr trinken.<sup>2</sup>',
+  'The stomach keeps growing as the baby grows.<sup>2</sup> The sources disagree on its size, so the drawing only shows it larger.':
+    'Der Magen wächst mit dem Baby weiter.<sup>2</sup> Die Quellen nennen keine einheitliche Größe, daher ist er nur größer gezeichnet.',
+  'Once the breasts make more mature milk, a few days in, feeds become fewer but longer.<sup>1</sup>':
+    'Sobald die Brüste nach einigen Tagen reifere Milch bilden, werden die Mahlzeiten seltener, aber länger.<sup>1</sup>',
+  'Over the first few weeks and months, the time between feeds gets longer.<sup>2</sup>':
+    'In den ersten Wochen und Monaten wird die Zeit zwischen den Mahlzeiten länger.<sup>2</sup>',
+  'Each feed still fills the stomach, and between feeds it still empties into the small intestine.<sup>4</sup>':
+    'Jede Mahlzeit füllt weiterhin den Magen, und dazwischen leert er sich weiterhin in den Dünndarm.<sup>4</sup>',
+};
+const tr = s => LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s;
+// A list of lines: in German, the lines given for the English lines joined with a space.
+const trLines = a => { const d = LANG === 'de' && DE[a.join(' ')]; return Array.isArray(d) ? d : a; };
+
 // The picture: a newborn seen from the front, the organs of the belly seen through the skin, drawn in SVG on an 800 by 800 plate.
 // The shapes are Claude's drawing from standard anatomy; no clinician has checked them.
 const PAINTED = null; // the painted outside of the baby, as a data URI, when one is used
@@ -267,19 +344,19 @@ const NS = (() => {
       ['liver', T([262, 400]), [196, 430], 'end'],
       ['way out of the stomach', T(pylorus(u)), [196, 520], 'end'],
       ['large intestine', T([256, 650]), [196, 650], 'end'],
-    ].map(l => label(...l)).join('');
+    ].map(([text, ...rest]) => label(tr(text), ...rest)).join('');
   }
   const FONT = 'font-family="-apple-system, Helvetica Neue, Arial, sans-serif"';
   function cards(stage) {
-    const big = { birth: '5 to 7 mL', d35: '22 to 27 mL', later: 'larger' }[stage];
-    const sub = { birth: ['at birth, from an NHS', 'hospital leaflet (3)'], d35: ['at 3 to 5 days, from an', 'NHS hospital leaflet (3)'], later: ['no figure shown: the', 'sources disagree on it'] }[stage];
+    const big = tr({ birth: '5 to 7 mL', d35: '22 to 27 mL', later: 'larger' }[stage]);
+    const sub = { birth: ['at birth, from an NHS', 'hospital leaflet (3)'], d35: ['at 3 to 5 days, from an', 'NHS hospital leaflet (3)'], later: ['no figure shown: the', 'sources disagree on it'] }[stage], subL = trLines(sub);
     let s = '<g id="volcard"><rect x="576" y="10" width="214" height="134" rx="12" fill="#fffdf8" opacity="0.94" stroke="#d8cbbf"/>';
-    s += '<text x="590" y="34" font-size="12.5" letter-spacing="1.2" fill="#6f5a50" ' + FONT + '>STOMACH CAPACITY</text>';
+    s += '<text x="590" y="34" font-size="12.5" letter-spacing="1.2" fill="#6f5a50" ' + FONT + '>' + tr('STOMACH CAPACITY') + '</text>';
     s += '<text x="590" y="70" font-size="29" font-weight="700" fill="' + C.ink + '" ' + FONT + '>' + big + '</text>';
-    s += sub.map((l, i) => '<text x="590" y="' + (93 + 17 * i) + '" font-size="14" fill="#4d4440" ' + FONT + '>' + l + '</text>').join('');
-    s += '<text x="590" y="134" font-size="12.5" fill="#6f5a50" ' + FONT + '>dashed: the other ages</text></g>';
+    s += subL.map((l, i) => '<text x="590" y="' + (93 + 17 * i) + '" font-size="14" fill="#4d4440" ' + FONT + '>' + l + '</text>').join('');
+    s += '<text x="590" y="134" font-size="12.5" fill="#6f5a50" ' + FONT + '>' + tr('dashed: the other ages') + '</text></g>';
     s += '<g id="phasecard"><rect x="10" y="10" width="214" height="134" rx="12" fill="#fffdf8" opacity="0.94" stroke="#d8cbbf"/>';
-    s += '<text x="24" y="34" font-size="12.5" letter-spacing="1.2" fill="#6f5a50" ' + FONT + '>ONE FEED, SPED UP</text>';
+    s += '<text x="24" y="34" font-size="12.5" letter-spacing="1.2" fill="#6f5a50" ' + FONT + '>' + tr('ONE FEED, SPED UP') + '</text>';
     s += '<text id="phasetext" x="24" y="60" font-size="17" fill="' + C.ink + '" ' + FONT + '></text>';
     s += '<rect x="24" y="126" width="186" height="6" rx="3" fill="#e6dcd2"/><rect id="phasebar" x="24" y="126" width="0" height="6" rx="3" fill="#b4532a"/></g>';
     return s;
@@ -331,7 +408,7 @@ const NS = (() => {
     gm.setAttribute('stroke-dasharray', '0 ' + f(Math.max(0, head - band)) + ' ' + f(Math.min(band, head)) + ' ' + f(GL * 2));
     gm.setAttribute('opacity', f(0.85 * e));
     const ph = PHASES.find(p => t >= p[0] && t < p[1]) || PHASES[3], tx = root.querySelector('#phasetext');
-    const lines = ph[2].map((l, i) => '<tspan x="24" dy="' + (i ? 21 : 0) + '">' + l + '</tspan>').join('');
+    const lines = trLines(ph[2]).map((l, i) => '<tspan x="24" dy="' + (i ? 21 : 0) + '">' + l + '</tspan>').join('');
     if (tx.innerHTML !== lines) tx.innerHTML = lines;
     root.querySelector('#phasebar').setAttribute('width', f(186 * t));
     return { level: lv, phase: PHASES.indexOf(ph) };
@@ -370,16 +447,16 @@ const STAGES = {
   const CYCLE = 10000;
   const st = { stage: 'birth', playing: !reduce, t: reduce ? 0.36 : 0.0, level: 0, phase: 0 };
   let last = null, raf = 0;
-  stagesEl.innerHTML = Object.entries(STAGES).map(([k, v]) => '<button type="button" data-stage="' + k + '" aria-pressed="false">' + NS.icon(k) + '<span><b>' + v.name + '</b><small>' + v.small + '</small></span></button>').join('');
+  const buildButtons = () => stagesEl.innerHTML = Object.entries(STAGES).map(([k, v]) => '<button type="button" data-stage="' + k + '" aria-pressed="false">' + NS.icon(k) + '<span><b>' + tr(v.name) + '</b><small>' + tr(v.small) + '</small></span></button>').join('');
   function draw() { const r = NS.frame(plate, st.stage, st.t); st.level = r.level; st.phase = r.phase; }
   function setStage(k) {
     st.stage = k; plate.innerHTML = NS.svg(k); draw();
     stagesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === k)));
-    document.getElementById('case').textContent = STAGES[k].title;
-    document.getElementById('script').innerHTML = STAGES[k].steps.map(s => '<li>' + s + '</li>').join('');
+    document.getElementById('case').textContent = tr(STAGES[k].title);
+    document.getElementById('script').innerHTML = STAGES[k].steps.map(s => '<li>' + tr(s) + '</li>').join('');
   }
   const PLAY = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2 L16 9 L4 16 Z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4" height="14" fill="currentColor"/><rect x="11" y="2" width="4" height="14" fill="currentColor"/></svg>';
-  function setPlay(on) { st.playing = on; play.innerHTML = on ? PAUSE + 'Pause the feed' : PLAY + 'Play the feed'; play.setAttribute('aria-pressed', String(on)); last = null; if (on && !raf) raf = requestAnimationFrame(tick); }
+  function setPlay(on) { st.playing = on; play.innerHTML = on ? PAUSE + tr('Pause the feed') : PLAY + tr('Play the feed'); play.setAttribute('aria-pressed', String(on)); last = null; if (on && !raf) raf = requestAnimationFrame(tick); }
   function tick(now) {
     raf = 0; if (!st.playing) return;
     if (last !== null) { st.t = (st.t + (now - last) / CYCLE) % 1; draw(); }
@@ -390,7 +467,33 @@ const STAGES = {
   window.nsState = () => ({ ...st });
   window.nsSet = (k, t) => { if (t !== undefined) st.t = t; setStage(k); };
   window.nsGuide = () => NS.svg('birth', { guide: true });
-  setStage('birth'); setPlay(st.playing);
+
+  // ---------------- the language menu ----------------
+  // The page's own text nodes and attributes, recorded in English once; the parts the script writes are rewritten by setStage and setPlay.
+  const has = v => Object.prototype.hasOwnProperty.call(DE, v), STATIC = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest('#plate, #stages, #case, #script, #play, #srclist')) continue;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+    if (m[2] && has(m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] });
+  }
+  document.querySelectorAll('[aria-label], [alt], [title]').forEach(el => ['aria-label', 'alt', 'title'].forEach(a => { const v = el.getAttribute(a); if (v && has(v)) STATIC.push({ el, attr: a, en: v }); }));
+  const TITLE_EN = document.title, langSel = document.getElementById('lang'), deSrcNote = document.getElementById('deSrcNote'), LANG_KEY = 'patient-ed-lang';
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = tr(TITLE_EN);
+    STATIC.forEach(x => { if (x.attr) x.el.setAttribute(x.attr, tr(x.en)); else x.node.nodeValue = x.pre + tr(x.en) + x.post; });
+    langSel.value = LANG; deSrcNote.hidden = LANG !== 'de';
+    buildButtons(); setStage(st.stage); setPlay(st.playing);
+  }
+  function startLang() {
+    const q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); if (q) return q[1];
+    try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'de') return v; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  langSel.addEventListener('change', () => { try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {} applyLang(langSel.value); });
+  applyLang(startLang());
 })();
 </script>
 </body>

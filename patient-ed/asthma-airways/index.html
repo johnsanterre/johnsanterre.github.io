@@ -26,12 +26,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust
 body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 6px; }
 a { color: inherit; }
-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
 header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
 header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
 .notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+.allpages { grid-row: 1 / span 2; grid-column: 3; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+/* The language menu: a native select styled like "All pages", just left of it. */
+#lang { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; margin: 0; padding: 0 30px 0 14px; border: 1px solid var(--border); border-radius: 22px; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+#lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 .stage { display: grid; grid-template-columns: 168px minmax(0, 1fr) 300px; grid-template-areas: "ctrl plate panel"; gap: 0 16px; min-height: 0; }
 figure.plate { grid-area: plate; margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
@@ -100,6 +106,21 @@ details.sources > summary::-webkit-details-marker { display: none; }
 @media (orientation: portrait) { .grp .row { flex-direction: row; } }
 .pfoot { display: none; margin-top: auto; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
 .pfoot p { margin: 0; }
+/* German runs about a third longer. In portrait the steps, the buttons and the notice share the height with the picture,
+   so German takes slightly smaller type there (never more than 10 percent below the English sizes) and tighter gaps,
+   to keep the picture within 5 percent of its English size. */
+html[lang="de"] .notice { font-size: 11px; }
+@media (orientation: portrait) {
+  html[lang="de"] header h1 span { font-size: 15px; }
+  html[lang="de"] ol.script { font-size: 16.5px; gap: 5px; line-height: 1.34; }
+  html[lang="de"] .case { font-size: 19px; }
+  html[lang="de"] .sbtn { padding: 5px 8px 5px 42px; }
+  html[lang="de"] .sbtn b { font-size: 14px; }
+  html[lang="de"] .sbtn small { font-size: 12px; }
+  html[lang="de"] .grp .row .sbtn { min-height: 60px; }
+  html[lang="de"] .stage { gap: 6px; }
+  html[lang="de"] .panel { gap: 5px; padding-top: 4px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -107,7 +128,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header>
   <h1>Asthma and the airways <span>&middot; two ways an airway narrows, and where each kind of medicine works</span></h1>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-  <a class="allpages" href="../index.html">All pages</a>
+  <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+  <a class="allpages" id="allPages" href="../index.html">All pages</a>
 </header>
 
 <main class="stage">
@@ -167,8 +189,9 @@ details.sources > summary::-webkit-details-marker { display: none; }
 </main>
 
 <template id="sourceTpl">
+  <p class="srcde" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
   <p><b>Sources.</b> Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p>
-  <ol class="sourceList">
+  <ol class="sourceList" lang="en">
     <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>Asthma: What Is Asthma?</i> Opening section. <a href="https://www.nhlbi.nih.gov/health/asthma">https://www.nhlbi.nih.gov/health/asthma</a></li>
     <li>NHLBI. <i>Asthma: Causes and Triggers</i>. Last updated 17 April 2024. "How asthma affects the lungs". <a href="https://www.nhlbi.nih.gov/health/asthma/causes">https://www.nhlbi.nih.gov/health/asthma/causes</a></li>
     <li>NHLBI. <i>Asthma: Asthma Attack</i>. Opening section and figure. <a href="https://www.nhlbi.nih.gov/health/asthma/attacks">https://www.nhlbi.nih.gov/health/asthma/attacks</a></li>
@@ -215,6 +238,99 @@ function blob(p) { var n = p.length, d = 'M' + P(p[0]); for (var i = 0; i < n; i
 function ring(rf, n) { n = n || 220; var d = ''; for (var i = 0; i < n; i++) { var a = i / n * TAU; d += (i ? 'L' : 'M') + P(pol(rf(a), a)); } return d + 'Z'; }
 function arc(rf, a0, a1, n) { var d = ''; for (var i = 0; i <= n; i++) { var a = lerp(a0, a1, i / n); d += (i ? 'L' : 'M') + P(pol(rf(a), a)); } return d; }
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+// ---------- German: every English string the patient sees, and its German (brief ../TRANSLATE-DE.md) ----------
+// Labels in the picture are keyed by their lines joined with "\n", because German breaks its lines in other places.
+var LANG_KEY = 'patient-ed-lang', lang = 'en';
+var DE_TITLE = 'Asthma: wie ein Atemweg eng wird und wo jede Art von Medikament wirkt';
+var DE = {
+  // title bar, controls, key, foot
+  'Asthma and the airways': 'Asthma und die Atemwege',
+  '· two ways an airway narrows, and where each kind of medicine works': '· zwei Arten, wie ein Atemweg eng wird, und wo jede Art von Medikament wirkt',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'What the picture shows': 'Was das Bild zeigt',
+  'Key to the picture': 'Legende zum Bild',
+  'The airway': 'Der Atemweg',
+  'Open airway': 'Offener Atemweg',
+  'wide passage': 'weiter Durchgang',
+  'Flare-up': 'Anfall',
+  'swelling and squeezing': 'Schwellung und Zusammenziehen',
+  'Medicine and its target': 'Medikament und Ziel',
+  'Reliever': 'Bedarfs­medikament',
+  'works on the muscle': 'wirkt auf den Muskel',
+  'Controller': 'Langzeit­medikament',
+  'works on the swelling': 'wirkt auf die Schwellung',
+  'Key': 'Legende',
+  'Muscle squeezing': 'Muskel zieht sich zusammen',
+  'Muscle relaxing': 'Muskel entspannt sich',
+  'Where the medicine works': 'Wo das Medikament wirkt',
+  'Open passage, for comparison': 'Offener Durchgang, zum Vergleich',
+  'Schematic drawing, greatly enlarged, not to scale. Not reviewed by a clinician yet.': 'Schematische Zeichnung, stark vergrößert, nicht maßstabsgetreu. Noch nicht ärztlich geprüft.',
+  'Sources for every statement (9)': 'Quellen für jede Aussage (9)',
+  // the inset and the picture's description
+  'Where it is': 'Wo er liegt',
+  'One small airway (marked),': 'Kleiner Atemweg (markiert),',
+  'cut across and enlarged': 'quer geschnitten, vergrößert',
+  'Drawing, greatly enlarged: one small airway in the lung cut straight across. From the middle outward: the open passage for air, a film of mucus, the lining, the inner wall, a ring of muscle, and the outer layer of the wall, with lung tissue around it. A small inset shows where in the lungs such an airway sits.':
+    'Zeichnung, stark vergrößert: ein kleiner Atemweg in der Lunge, quer durchgeschnitten. Von der Mitte nach außen: der offene Durchgang für die Luft, ein Schleimfilm, die Schleimhaut, die innere Wand, ein Muskelring und die äußere Schicht der Wand, ringsum Lungengewebe. Ein kleines Bild zeigt, wo in der Lunge ein solcher Atemweg liegt.',
+  // the sources panel: its own notes (the entries stay in English)
+  'Sources.': 'Quellen.',
+  'Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.':
+    'Jeder Satz und jede Beschriftung auf dieser Seite stammt aus einer dieser Quellen; jede wurde am 20. Dezember 2026 geöffnet und gelesen. Die Liste Aussage für Aussage steht in SOURCES.md neben dieser Seite.',
+  'The picture is a schematic. The sizes of the layers, the folds, the mucus and the arrows show the idea and are not measurements. The page names medicine classes only, and says nothing about which medicine a person should use or when.':
+    'Das Bild ist ein Schema. Die Größe der Schichten, die Falten, der Schleim und die Pfeile zeigen das Prinzip und sind keine Messwerte. Die Seite nennt nur Arten von Medikamenten und sagt nichts dazu, welches Medikament jemand anwenden sollte oder wann.',
+  // the doctor's script
+  'An open airway': 'Ein offener Atemweg',
+  'This is one small airway deep in the lung, cut straight across and greatly enlarged. Air moves through the open middle.':
+    'Das ist ein kleiner Atemweg tief in der Lunge, quer durchgeschnitten und stark vergrößert. Die Luft strömt durch die offene Mitte.',
+  'Its wall has a soft inner layer with a lining and a thin film of mucus. A ring of muscle wraps around the wall.':
+    'Seine Wand hat eine weiche innere Schicht mit einer Schleimhaut und einem dünnen Schleimfilm. Ein Muskelring umgibt die Wand.',
+  'In asthma, the airways can become swollen (inflamed) and narrowed at times. The next button shows a flare-up.':
+    'Bei Asthma können die Atemwege zeitweise anschwellen (sich entzünden) und eng werden. Die nächste Taste zeigt einen Anfall.',
+  'A flare-up: narrowed from inside and from outside': 'Ein Anfall: verengt von innen und von außen',
+  'In asthma the airways can be too sensitive. They react and narrow too much.': 'Bei Asthma können die Atemwege zu empfindlich sein. Sie reagieren und verengen sich zu stark.',
+  'From the inside, the wall swells and makes more mucus, which can clog the airway.': 'Von innen schwillt die Wand an und bildet mehr Schleim, der den Atemweg verstopfen kann.',
+  'From the outside, the ring of muscle tightens and squeezes the airway smaller.': 'Von außen spannt sich der Muskelring an und drückt den Atemweg enger zusammen.',
+  'Less air gets in and out of the lungs, and breathing out is harder.': 'Weniger Luft kommt in die Lunge und wieder hinaus, und das Ausatmen fällt schwerer.',
+  'A reliever works on the muscle': 'Ein Bedarfsmedikament wirkt auf den Muskel',
+  'The reliever shown here is a quick-relief medicine called a bronchodilator: a medicine that opens the airway.':
+    'Das hier gezeigte Bedarfsmedikament ist ein schnell linderndes Mittel, ein Bronchodilatator: ein Medikament, das den Atemweg öffnet.',
+  'It relaxes the ring of muscle, so the airway opens and air can flow through.': 'Es entspannt den Muskelring, sodass sich der Atemweg öffnet und Luft durchströmen kann.',
+  'It starts to work within minutes.': 'Es beginnt innerhalb von Minuten zu wirken.',
+  'In the picture the wall is still swollen. The swelling is what a controller works on.': 'Im Bild ist die Wand noch geschwollen. Auf die Schwellung wirkt ein Langzeitmedikament.',
+  'A controller works on the swelling': 'Ein Langzeitmedikament wirkt auf die Schwellung',
+  'A controller, or long-term control medicine, works by calming the swelling (inflammation) in the airway wall. An inhaled corticosteroid, a steroid medicine breathed in, is one kind.':
+    'Ein Langzeitmedikament (Controller) wirkt, indem es die Schwellung (Entzündung) in der Wand des Atemwegs beruhigt. Ein inhalatives Kortikosteroid, ein eingeatmetes Steroid-Medikament, ist eine Art davon.',
+  'It does not work at once. Its full effect can take one to two weeks or longer.': 'Es wirkt nicht sofort. Die volle Wirkung kann ein bis zwei Wochen oder länger dauern.',
+  'With less swelling, the airway narrows less, so flare-ups can be fewer and milder.': 'Mit weniger Schwellung verengt sich der Atemweg weniger, sodass Anfälle seltener und milder sein können.',
+  'Some controller inhalers also hold a long-acting bronchodilator, added to help keep the airway from narrowing.':
+    'Manche Langzeit-Inhalatoren enthalten zusätzlich einen lang wirkenden Bronchodilatator, der helfen soll, eine Verengung des Atemwegs zu verhindern.',
+  // labels in the picture
+  'Ring of muscle\naround the wall': 'Muskelring\num die Wand',
+  'Inner wall\nand its lining': 'Innere Wand und\nihre Schleimhaut',
+  'Thin film\nof mucus': 'Dünner\nSchleimfilm',
+  'Open passage for air': 'Offener Durchgang für Luft',
+  'Outer layer\nof the wall': 'Äußere Schicht\nder Wand',
+  'Muscle tightens\nand squeezes': 'Muskel spannt sich\nan und drückt zu',
+  'Wall swells\n(inflammation)': 'Wand schwillt an\n(Entzündung)',
+  'More mucus,\nwhich can clog': 'Mehr Schleim, der\nverstopfen kann',
+  'Narrowed passage:\nless air gets through': 'Verengter Durchgang:\nweniger Luft kommt durch',
+  'Reliever works here:\nmuscle relaxes': 'Bedarfsmedikament wirkt\nhier: Muskel entspannt',
+  'Wall still\nswollen': 'Wand noch\ngeschwollen',
+  'Mucus': 'Schleim',
+  'Passage opens wider': 'Durchgang wird weiter',
+  'Ring of muscle': 'Muskelring',
+  'Controller works\nhere: swelling\ncalms': 'Langzeitmedikament\nwirkt hier: die\nSchwellung klingt ab',
+  'Dashed circle: size of the\npassage in the open airway': 'Gestrichelter Kreis: Größe des\nDurchgangs im offenen Atemweg'
+};
+function tr(s) { return lang === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
+function pickLang() {
+  try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { var st = localStorage.getItem(LANG_KEY); if (st === 'de' || st === 'en') return st; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
 
 // ---------- gradients and filters ----------
 defs.innerHTML = [
@@ -462,7 +578,7 @@ function drawLabels(g) {
     passage: { a: -Math.PI / 2, r: function (a) { return Math.max(6, g.rL(a) * 0.3); }, x: CX, y: 150, side: 'T' }
   };
   Object.keys(spots).forEach(function (key) {
-    var sp = spots[key], lines = T.lab[key], c = cls[key] || '', anc = pol(sp.r(sp.a), sp.a), lh = 20;
+    var sp = spots[key], lines = tr(T.lab[key].join('\n')).split('\n'), c = cls[key] || '', anc = pol(sp.r(sp.a), sp.a), lh = 20;
     var y0 = sp.side === 'T' ? sp.y - (lines.length - 1) * lh : sp.y - (lines.length - 1) * lh / 2;
     var anchor = sp.side === 'L' ? 'end' : sp.side === 'R' ? 'start' : 'middle';
     var from = sp.side === 'L' ? [sp.x + 6, sp.y - 5] : sp.side === 'R' ? [sp.x - 6, sp.y - 5] : [sp.x, sp.y + 8];
@@ -473,7 +589,8 @@ function drawLabels(g) {
   if (p.ref > 0.05) {
     var ra = Math.PI / 2 + 0.42, ra2 = pol(OPEN_PASSAGE, ra);
     s.push('<g opacity="' + f(p.ref) + '"><path class="lead" d="M' + P([CX - 40, 790]) + 'L' + P(ra2) + '"/>');
-    s.push('<text class="lab halo" text-anchor="middle"><tspan x="' + CX + '" y="808">Dashed circle: size of the</tspan><tspan x="' + CX + '" y="828">passage in the open airway</tspan></text></g>');
+    var dl = tr('Dashed circle: size of the\npassage in the open airway').split('\n');
+    s.push('<text class="lab halo" text-anchor="middle"><tspan x="' + CX + '" y="808">' + esc(dl[0]) + '</tspan><tspan x="' + CX + '" y="828">' + esc(dl[1]) + '</tspan></text></g>');
   }
   GL.innerHTML = s.join('');
 }
@@ -485,9 +602,9 @@ var cur = copy(S.open), state = 'open', raf = 0;
 var btns = [].slice.call(document.querySelectorAll('.sbtn'));
 function setText(s) {
   var T = TXT[s];
-  document.getElementById('kicker').textContent = T.kicker;
-  document.getElementById('case').textContent = T.title;
-  document.getElementById('script').innerHTML = T.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  document.getElementById('kicker').textContent = tr(T.kicker);
+  document.getElementById('case').textContent = tr(T.title);
+  document.getElementById('script').innerHTML = T.steps.map(function (t) { return '<li>' + esc(tr(t)) + '</li>'; }).join('');
   btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.state === s ? 'true' : 'false'); });
 }
 function go(s) {
@@ -508,8 +625,35 @@ btns.forEach(function (b) { b.addEventListener('click', function () { go(b.datas
 // Only one fold-away of sources is visible at a time (landscape: control column; portrait: under the steps).
 ['sources', 'sources2'].forEach(function (id) { var d = document.getElementById(id);
   d.addEventListener('toggle', function () { if (d.open) ['sources', 'sources2'].forEach(function (o) { if (o !== id) document.getElementById(o).open = false; }); }); });
-Object.defineProperty(window, '__aw', { get: function () { return { state: state, p: copy(cur), moving: !!raf }; } });
-setText('open'); draw(cur);
+Object.defineProperty(window, '__aw', { get: function () { return { state: state, p: copy(cur), moving: !!raf, lang: lang }; } });
+
+// ---------- the language switch ----------
+// The fixed text (title bar, buttons, key, foot, inset, the sources' own notes) is read once in English and rewritten from DE;
+// the steps and the labels in the picture look up the language each time they are written.
+var STATIC = [], STATIC_ATTR = [];
+(function collect() {
+  var skip = 'script, style, select, #kicker, #case, #script, #g-labels, .sourceList, .srcde';
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+  while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+  document.querySelectorAll('[aria-label]').forEach(function (e) { if (e.id === 'lang') return; STATIC_ATTR.push({ el: e, en: e.getAttribute('aria-label') }); });
+})();
+var EN_TITLE = document.title, langSel = document.getElementById('lang');
+function applyLang(l) {
+  lang = l === 'de' ? 'de' : 'en';
+  document.documentElement.lang = lang;
+  document.title = lang === 'de' ? DE_TITLE : EN_TITLE;
+  STATIC.forEach(function (s) { var core = s.en.trim(); s.node.nodeValue = lang === 'de' && DE[core] !== undefined ? s.en.replace(core, DE[core]) : s.en; });
+  STATIC_ATTR.forEach(function (s) { s.el.setAttribute('aria-label', tr(s.en)); });
+  [].forEach.call(document.querySelectorAll('.srcde'), function (p) { p.hidden = lang !== 'de'; });
+  langSel.value = lang;
+  setText(state); draw(cur);
+}
+langSel.addEventListener('change', function () {
+  try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+  try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+  applyLang(langSel.value);
+});
+applyLang(pickLang());
 })();
 </script>
 </body>

@@ -33,12 +33,15 @@ body {
 .app { height: 100vh; height: 100dvh; display: grid; padding: 12px 16px 10px; gap: 8px;
   grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "head head" "plate panel"; }
-header { grid-area: head; position: relative; padding-right: 120px; min-height: 48px; }
+header { grid-area: head; position: relative; padding-right: 228px; min-height: 48px; }
 h1 { font-size: 21px; font-weight: 680; margin: 0; letter-spacing: -0.01em; }
 h1 span { font-weight: 450; color: var(--ink-2); font-size: 15px; margin-left: 10px; letter-spacing: 0; }
 #notice { margin: 3px 0 0; font-size: 12px; line-height: 1.3; color: var(--ink-2); border-left: 3px solid var(--warning); padding-left: 7px; }
-a.allpages { position: absolute; top: 0; right: 0; min-width: 96px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+.tright { position: absolute; top: 0; right: 0; display: flex; gap: 8px; }
+a.allpages { min-width: 96px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
+select.lang { min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+select.lang:focus-visible,
 a.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
 
 #plate { grid-area: plate; min-height: 0; min-width: 0; background: #f3ebe2; border-radius: 14px; overflow: hidden; position: relative; }
@@ -97,6 +100,9 @@ details#sources[open] > summary { background: var(--ink); color: var(--surface);
   .foot { grid-area: foot; align-self: end; }
 }
 @media (orientation: landscape) { .ctl { display: flex; flex-direction: column; gap: 8px; } }
+/* German runs longer: the steps in landscape are set 3 percent smaller, closer together (TRANSLATE-DE.md allows up to about 10 percent) */
+@media (orientation: landscape) { html[lang="de"] #script { font-size: 14.5px; gap: 4px; } }
+@media (orientation: portrait) { html[lang="de"] #script { gap: 4px; } }
 
 /* SVG */
 svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #231d1a; font-size: 19px; }
@@ -113,7 +119,7 @@ svg .dot { fill: #2b2421; }
   <header>
     <h1>Creatinine and eGFR <span>One kidney filter, close up, greatly enlarged</span></h1>
     <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-    <a class="allpages" href="../index.html">All pages</a>
+    <div class="tright"><select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select><a class="allpages" href="../index.html">All pages</a></div>
   </header>
 
   <div id="plate" aria-label="Drawing of one kidney filter (glomerulus) close up, with creatinine from muscle passing through it"></div>
@@ -183,6 +189,81 @@ const IMG = { kidney: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
   const NS = 'http://www.w3.org/2000/svg', W = 1000, H = 860;
   const f = v => (+v).toFixed(1);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- German (TRANSLATE-DE.md, 2026-12-20): every English string the patient sees, and its German ----------
+  const DE_TITLE = 'Kreatinin und eGFR: ein Nierenfilter aus der Nähe';
+  const DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+  const DE = {
+    'Creatinine and eGFR': 'Kreatinin und eGFR',
+    'One kidney filter, close up, greatly enlarged': 'Ein Nierenfilter aus der Nähe, stark vergrößert',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'Drawing of one kidney filter (glomerulus) close up, with creatinine from muscle passing through it': 'Zeichnung eines Nierenfilters (Glomerulus) aus der Nähe, durch den Kreatinin aus den Muskeln hindurchgeht',
+    'One kidney filter, greatly enlarged': 'Ein Nierenfilter, stark vergrößert',
+    'The filter': 'Der Filter', 'Working': 'Funktioniert', 'Partly scarred': 'Teils vernarbt', 'Mostly scarred': 'Größtenteils vernarbt',
+    'Same filter, other muscle': 'Filter gleich, Muskeln anders', 'More muscle': 'Mehr Muskeln', 'Less muscle': 'Weniger Muskeln',
+    'Pause': 'Anhalten', 'Play': 'Abspielen', 'Blood flows through the filter.': 'Blut fließt durch den Filter.',
+    'eGFR stages and their guideline terms': 'eGFR-Stadien und ihre Namen in der Leitlinie',
+    'eGFR is an estimate, not an exact measure.': 'Die eGFR ist ein Schätzwert, kein genauer Messwert.',
+    'The filter is unchanged here, but the estimate made from creatinine can mislead.': 'Der Filter ist hier unverändert, aber die Schätzung aus dem Kreatinin kann in die Irre führen.',
+    'Schematic drawing, not to scale. The gold dots show the idea of the level, not a count or a lab value. Not reviewed by a clinician yet.':
+      'Schema, nicht maßstabsgetreu. Die goldenen Punkte zeigen die Idee des Werts, keine Anzahl und keinen Laborwert. Noch nicht ärztlich geprüft.',
+    'Sources (10)': 'Quellen (10)', 'Sources for every statement': 'Quellen für jede Aussage',
+    'Each sentence and label on this page comes from one of these, opened and read in December 2026. The claim-by-claim list is in this page\'s SOURCES.md.':
+      'Jeder Satz und jede Beschriftung auf dieser Seite stammt aus einer dieser Quellen, geöffnet und gelesen im Dezember 2026. Die Liste Aussage für Aussage steht in der Datei SOURCES.md dieser Seite.',
+    'The two small painted pictures (the muscle and the kidney) were made from Claude\'s own drawings with an image model and checked against them; the filter itself is a drawing.':
+      'Die beiden kleinen gemalten Bilder (der Muskel und die Niere) wurden mit einem Bildmodell aus Claudes eigenen Zeichnungen gemacht und mit ihnen abgeglichen; der Filter selbst ist eine Zeichnung.',
+    'Filter working': 'Der Filter funktioniert', 'Filter partly scarred': 'Filter teils vernarbt', 'Filter mostly scarred': 'Filter größtenteils vernarbt',
+    'Same filter, more muscle': 'Gleicher Filter, mehr Muskeln', 'Same filter, less muscle': 'Gleicher Filter, weniger Muskeln',
+    'this filter': 'dieser Filter',
+    'Normal or high': 'Normal oder hoch', 'Mildly decreased': 'Leicht vermindert', 'Mildly to moderately decreased': 'Leicht bis mäßig vermindert',
+    'Moderately to severely decreased': 'Mäßig bis stark vermindert', 'Severely decreased': 'Stark vermindert', 'Kidney failure': 'Nierenversagen',
+    'This is one of the kidney’s filters, the glomerulus: a cluster of tiny blood vessels inside a cup. Each kidney has about a million.':
+      'Das ist ein Nierenfilter (Glomerulus): ein Knäuel winziger Blutgefäße in einem Becher. Jede Niere hat etwa eine Million.',
+    'Muscles make a waste called creatinine as they work, and the blood carries it here.':
+      'Arbeitende Muskeln bilden den Abfallstoff Kreatinin; das Blut bringt ihn hierher.',
+    'The thin walls let wastes and water pass into the cup and on into the tubule, where they become urine. Blood cells and proteins stay in the blood.':
+      'Die dünnen Wände lassen Abfallstoffe und Wasser in den Becher und ins Nierenkanälchen, wo Urin daraus wird. Blutzellen und Eiweiße bleiben im Blut.',
+    'A blood test measures how much creatinine is in the blood. In a healthy person the level is usually fairly stable over time.':
+      'Ein Bluttest misst, wie viel Kreatinin im Blut ist. Bei Gesunden bleibt der Wert meist recht stabil.',
+    'The lab uses that level, with age and sex, to estimate how well the kidneys filter: the eGFR.':
+      'Daraus schätzt das Labor mit Alter und Geschlecht, wie gut die Nieren filtern: die eGFR.',
+    'Kidney disease can attack the filters. Here some loops have turned to scar tissue, and the walls of the others are thick.':
+      'Nierenkrankheiten können die Filter angreifen. Hier sind einige Schlingen zu Narbengewebe geworden, und die Wände der übrigen sind dick.',
+    'Less creatinine gets through, so less leaves in the urine and more builds up in the blood.':
+      'Weniger Kreatinin kommt durch. So geht weniger mit dem Urin hinaus, und mehr sammelt sich im Blut an.',
+    'The blood level takes time to catch up with the change; the picture speeds this up.':
+      'Der Blutwert braucht Zeit, um der Veränderung zu folgen; das Bild zeigt es schneller.',
+    'The eGFR falls. Filtering in stage G3a or lower for more than 3 months is one sign of chronic kidney disease.':
+      'Die eGFR sinkt. Eine Filterleistung im Stadium G3a oder darunter über mehr als 3 Monate ist ein Zeichen einer chronischen Nierenkrankheit.',
+    'Now most of the loops are scar tissue, and little creatinine gets through.':
+      'Jetzt sind die meisten Schlingen Narbengewebe, und wenig Kreatinin kommt durch.',
+    'The creatinine level rises as the condition of the kidneys becomes more serious.':
+      'Der Kreatininwert steigt, je ernster der Zustand der Nieren wird.',
+    'Damaged filters can also let protein leak into the urine.':
+      'Geschädigte Filter können außerdem Eiweiß in den Urin durchlassen.',
+    'Waste and extra fluid can build up in the body.':
+      'Abfallstoffe und überschüssige Flüssigkeit können sich im Körper ansammeln.',
+    'The last stage, G5, is called kidney failure: the kidneys no longer do a good job filtering waste from the blood.':
+      'Das letzte Stadium, G5, heißt Nierenversagen: Die Nieren filtern Abfallstoffe nicht mehr gut aus dem Blut.',
+    'The filter is the same as in “Working”.': 'Der Filter ist derselbe wie bei „Funktioniert“.',
+    'People make different amounts of creatinine, depending on how much muscle they have.':
+      'Menschen bilden unterschiedlich viel Kreatinin, je nachdem, wie viel Muskelmasse sie haben.',
+    'More muscle makes more creatinine, so the level in the blood is higher, while the kidneys filter just as before.':
+      'Mehr Muskeln bilden mehr Kreatinin. Deshalb ist der Wert im Blut höher, während die Nieren genauso filtern wie vorher.',
+    'With much more or much less muscle than usual, the creatinine number can mislead. Another blood marker, cystatin C, is not affected by muscle size.':
+      'Bei viel mehr oder viel weniger Muskeln als üblich kann der Kreatininwert in die Irre führen. Ein anderer Blutwert, Cystatin C, hängt nicht von der Muskelmasse ab.',
+    'Muscles can get smaller, for example in a long illness or with aging.':
+      'Muskeln können kleiner werden, zum Beispiel bei einer langen Krankheit oder im Alter.',
+    'Less muscle makes less creatinine, so the level in the blood is lower, while the kidneys filter just as before.':
+      'Weniger Muskeln bilden weniger Kreatinin. Deshalb ist der Wert im Blut niedriger, während die Nieren genauso filtern wie vorher.',
+    'With much less muscle than usual, the creatinine number can mislead. Another blood marker, cystatin C, is not affected by muscle size.':
+      'Bei viel weniger Muskeln als üblich kann der Kreatininwert in die Irre führen. Ein anderer Blutwert, Cystatin C, hängt nicht von der Muskelmasse ab.',
+  };
+  let LANG = 'en';
+  const tx = s => (LANG === 'de' && s && DE[s] != null) ? DE[s] : s;
+  const L = (en, de) => LANG === 'de' ? de : en;      // picture labels: each line set by hand in German so it fits
 
   // ---------- geometry helpers ----------
   // Smooth curve through points (Catmull-Rom as cubic Beziers).
@@ -293,6 +374,7 @@ const IMG = { kidney: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
 
   // ---------- build the plate ----------
   const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'One kidney filter, greatly enlarged' });
+  const SVG_EN_LABEL = svg.getAttribute('aria-label');
   document.getElementById('plate').appendChild(svg);
   svg.innerHTML = `
   <defs>
@@ -440,35 +522,35 @@ const IMG = { kidney: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
 
   // ---------- labels with leader lines ----------
   function label(lines, tx, ty, anchor, ax, ay, cls = '') {
-    let h = ''; const lh = 22;
+    let h = '<g class="lab">'; const lh = 22;
     if (ax != null) { const lx = anchor === 'end' ? tx + 6 : anchor === 'start' ? tx - 6 : tx, ly = ty - 6;
       h += '<path class="lead" d="M' + f(lx) + ',' + f(ly) + ' L' + f(ax) + ',' + f(ay) + '"/><circle class="dot" cx="' + f(ax) + '" cy="' + f(ay) + '" r="3"/>'; }
     lines.forEach((t, i) => h += '<text class="halo ' + (i === 0 ? 'b ' : '') + cls + '" x="' + f(tx) + '" y="' + f(ty + i * lh) + '" text-anchor="' + anchor + '">' + t + '</text>');
-    return h; }
+    return h + '</g>'; }
   function drawLabels(cs) {
     const scar = new Set(cs.scar), openL = LOBES.filter(l => !scar.has(l.k)), scarL = LOBES.filter(l => scar.has(l.k));
     let h = '';
-    h += label(['muscle', 'makes', 'creatinine', 'as it works'], 128, 56, 'start');
-    h += label(['blood in'], 182, 334, 'start');
-    h += label(['blood out,', 'back to the body'], 600, 62, 'start');
-    h += label(['creatinine', 'in the blood'], 988, 154, 'end');
-    h += label(['the level a', 'blood test', 'measures'], 988, 494, 'end');
+    h += label(L(['muscle', 'makes', 'creatinine', 'as it works'], ['Muskel', 'bildet bei', 'der Arbeit', 'Kreatinin']), 128, 56, 'start');
+    h += label(L(['blood in'], ['Blut hinein']), 182, 334, 'start');
+    h += label(L(['blood out,', 'back to the body'], ['Blut hinaus,', 'zurück in den Körper']), 600, 62, 'start');
+    h += label(L(['creatinine', 'in the blood'], ['Kreatinin', 'im Blut']), 988, 154, 'end');
+    h += label(L(['the level a', 'blood test', 'measures'], ['diesen Wert', 'misst ein', 'Bluttest']), 988, 494, 'end');
     // glomerulus, its walls and any scar: fixed anchors so leaders never cross
     const gl = LOBES[NL - 1], gq = gl.P.pts[Math.round(gl.P.pts.length * 0.12)];
-    h += label(['glomerulus:', 'a cluster of', 'tiny blood vessels'], 18, 398, 'start', gq[0] - 8, gq[1] + 10);
+    h += label(L(['glomerulus:', 'a cluster of', 'tiny blood vessels'], ['Glomerulus:', 'Knäuel winziger', 'Blutgefäße']), 18, 398, 'start', gq[0] - 8, gq[1] + 10);
     const wl = openL[openL.length - 1];
-    if (wl) { const p = wl.tipPt, o = cs.thick ? 16 : 14; h += label(cs.thick ? ['thick walls'] : ['thin filter', 'walls'], 18, 488, 'start', p[0] + Math.cos(wl.ang) * o, p[1] + Math.sin(wl.ang) * o); }
-    if (scarL.length) { const s = scarL.find(l => l.k === 5) || scarL.find(l => l.k === 6) || scarL[0], p = [ROOT[0] + s.dx * s.L * 0.7, ROOT[1] + s.dy * s.L * 0.7]; h += label(['scar tissue'], 18, 566, 'start', p[0], p[1]); }
-    h += label(['glomerular capsule:', 'a two-layered cup'], 730, 268, 'start', C[0] + RX * Math.cos(-0.72), C[1] + RY * Math.sin(-0.72));
-    h += label(['filtered fluid:', 'water and wastes'], 744, 396, 'start', C[0] + IRX * 0.9 * Math.cos(-0.12), C[1] + IRY * 0.9 * Math.sin(-0.12));
-    h += label(['tubule:', 'the fluid', 'becomes urine'], 1000 - 12, 608, 'end', TUB[3][0] + 10, TUB[3][1] - 18);
-    if (cs.leak) h += label(['protein can', 'leak through'], 744, 492, 'start', C[0] + IRX * 0.88 * Math.cos(0.42), C[1] + IRY * 0.88 * Math.sin(0.42));
-    h += label(['kidney'], 140, 790, 'start', 112, 762);
-    h += label(['one filter,', 'greatly enlarged'], 18, 622, 'start');
+    if (wl) { const p = wl.tipPt, o = cs.thick ? 16 : 14; h += label(cs.thick ? L(['thick walls'], ['dicke Wände']) : L(['thin filter', 'walls'], ['dünne', 'Filterwände']), 18, 488, 'start', p[0] + Math.cos(wl.ang) * o, p[1] + Math.sin(wl.ang) * o); }
+    if (scarL.length) { const s = scarL.find(l => l.k === 5) || scarL.find(l => l.k === 6) || scarL[0], p = [ROOT[0] + s.dx * s.L * 0.7, ROOT[1] + s.dy * s.L * 0.7]; h += label(L(['scar tissue'], ['Narbengewebe']), 18, 566, 'start', p[0], p[1]); }
+    h += label(L(['glomerular capsule:', 'a two-layered cup'], ['Glomeruluskapsel:', 'ein Becher mit', 'zwei Schichten']), 730, 268, 'start', C[0] + RX * Math.cos(-0.72), C[1] + RY * Math.sin(-0.72));
+    h += label(L(['filtered fluid:', 'water and wastes'], ['gefilterte', 'Flüssigkeit:', 'Wasser und', 'Abfallstoffe']), 744, 396, 'start', C[0] + IRX * 0.9 * Math.cos(-0.12), C[1] + IRY * 0.9 * Math.sin(-0.12));
+    h += label(L(['tubule:', 'the fluid', 'becomes urine'], ['Nierenkanälchen:', 'die Flüssigkeit', 'wird zu Urin']), 1000 - 12, 608, 'end', TUB[3][0] + 10, TUB[3][1] - 18);
+    if (cs.leak) h += label(L(['protein can', 'leak through'], ['Eiweiß kann', 'durchsickern']), 744, 492, 'start', C[0] + IRX * 0.88 * Math.cos(0.42), C[1] + IRY * 0.88 * Math.sin(0.42));
+    h += label(L(['kidney'], ['Niere']), 140, 790, 'start', 112, 762);
+    h += label(L(['one filter,', 'greatly enlarged'], ['ein Filter,', 'stark vergrößert']), 18, 622, 'start');
     // key to the dots
-    const ky = 840; h += '<g transform="translate(230,' + ky + ')"><circle cx="0" cy="-6" r="7" fill="url(#gGold)" stroke="#7a5600"/><text class="halo" x="14" y="0">creatinine</text>'
-      + '<ellipse cx="140" cy="-6" rx="10" ry="6.5" fill="url(#gRbc)" stroke="#7a1a14"/><text class="halo" x="156" y="0">red blood cell</text>'
-      + '<circle cx="306" cy="-6" r="6" fill="url(#gProt)" stroke="#3f2a85"/><text class="halo" x="318" y="0">protein (albumin)</text></g>';
+    const ky = 840; h += '<g transform="translate(230,' + ky + ')"><circle cx="0" cy="-6" r="7" fill="url(#gGold)" stroke="#7a5600"/><text class="halo" x="14" y="0">' + L('creatinine', 'Kreatinin') + '</text>'
+      + '<ellipse cx="140" cy="-6" rx="10" ry="6.5" fill="url(#gRbc)" stroke="#7a1a14"/><text class="halo" x="156" y="0">' + L('red blood cell', 'rote Blutzelle') + '</text>'
+      + '<circle cx="306" cy="-6" r="6" fill="url(#gProt)" stroke="#3f2a85"/><text class="halo" x="318" y="0">' + L('protein (albumin)', 'Eiweiß (Albumin)') + '</text></g>';
     G('labels').innerHTML = h;
   }
 
@@ -516,7 +598,7 @@ const IMG = { kidney: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
   }
   function setPlaying(on) {
     S.playing = on; const b = document.getElementById('play'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.querySelector('span').textContent = on ? 'Pause' : 'Play';
+    b.querySelector('span').textContent = tx(on ? 'Pause' : 'Play');
     b.querySelector('svg').innerHTML = on ? '<rect x="1.5" y="1" width="3" height="10"/><rect x="7.5" y="1" width="3" height="10"/>' : '<path d="M2 1 L11 6 L2 11 Z"/>';
     if (on && !S.raf) { S.last = 0; S.raf = requestAnimationFrame(frame); }
     if (!on) { if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; S.level = S.target; place(); }
@@ -528,10 +610,10 @@ const IMG = { kidney: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
   function setCase(key) {
     S.key = key; const cs = CASES[key];
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.case === key ? 'true' : 'false'));
-    document.getElementById('case').textContent = cs.title;
-    document.getElementById('script').innerHTML = SCRIPT[key].map(t => '<li>' + t + '</li>').join('');
-    lad.querySelectorAll('tr').forEach(tr => { const on = cs.rows.includes(tr.dataset.g); tr.classList.toggle('on', on); tr.querySelector('.tag').textContent = on && tr.dataset.g === cs.rows[0] ? cs.tag : ''; });
-    document.getElementById('ladnote').textContent = cs.mislead ? 'The filter is unchanged here, but the estimate made from creatinine can mislead.' : 'eGFR is an estimate, not an exact measure.';
+    document.getElementById('case').textContent = tx(cs.title);
+    document.getElementById('script').innerHTML = SCRIPT[key].map(t => '<li>' + tx(t) + '</li>').join('');
+    lad.querySelectorAll('tr').forEach((tr, i) => { const on = cs.rows.includes(tr.dataset.g); tr.classList.toggle('on', on); tr.children[1].textContent = tx(STAGES[i][1]); tr.querySelector('.tag').textContent = on && tr.dataset.g === cs.rows[0] ? tx(cs.tag) : ''; });
+    document.getElementById('ladnote').textContent = tx(cs.mislead ? 'The filter is unchanged here, but the estimate made from creatinine can mislead.' : 'eGFR is an estimate, not an exact measure.');
     drawTuft(cs); drawLabels(cs); setMuscle(cs.muscle);
     S.target = targetOf(cs); if (!S.playing) S.level = S.target;
     place();
@@ -540,6 +622,46 @@ const IMG = { kidney: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
   document.getElementById('play').addEventListener('click', () => setPlaying(!S.playing));
   window.ceState = () => ({ key: S.key, playing: S.playing, level: S.level, target: S.target, T: S.T });
   setCase('work'); S.level = S.target; setPlaying(S.playing); place();
+
+  // ---------- language: English or German ----------
+  const EN_TITLE = document.title;
+  const fixed = [];   // [text node, English text] for the page's fixed words
+  (function collect(node) {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) { if (n.nodeValue.trim()) fixed.push([n, n.nodeValue]); }
+      else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT)$/.test(n.tagName) && !['plate', 'case', 'script', 'ladder', 'ladnote', 'play'].includes(n.id) && !(n.tagName === 'LI' && n.closest('.srcbox'))) collect(n);
+    }
+  })(document.body);
+  const labelled = [...document.querySelectorAll('[aria-label]')].filter(e => e.id !== 'lang' && e !== svg).map(e => [e, e.getAttribute('aria-label')]);
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+    fixed.forEach(([n, en]) => { const k = en.trim(); n.nodeValue = LANG === 'de' && DE[k] != null ? en.replace(k, DE[k]) : en; });
+    labelled.forEach(([e, en]) => e.setAttribute('aria-label', tx(en)));
+    svg.setAttribute('aria-label', tx(SVG_EN_LABEL));
+    const box = document.querySelector('.srcbox'); let note = document.getElementById('de-src-note');
+    if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; box.insertBefore(note, box.firstChild); }
+    if (LANG !== 'de' && note) note.remove();
+    document.getElementById('lang').value = LANG;
+    document.querySelector('#play span').textContent = tx(S.playing ? 'Pause' : 'Play');
+    setCase(S.key);
+  }
+  function startLang() {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { const s = localStorage.getItem('patient-ed-lang'); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+  window.ceLang = () => LANG;
+  // for the test: the drawn structures as points in picture units, so a test can see whether a label covers one
+  window.cePicture = () => {
+    const ring = (rx, ry, n) => Array.from({ length: n }, (_, i) => [C[0] + rx * Math.cos(i / n * 2 * Math.PI), C[1] + ry * Math.sin(i / n * 2 * Math.PI)]);
+    const rect = (x, y, w, h) => { const o = []; for (let i = 0; i <= 12; i++) o.push([x + w * i / 12, y], [x + w * i / 12, y + h], [x, y + h * i / 12], [x + w, y + h * i / 12]); return o; };
+    return { 'vessel in': PA.pts, 'vessel out': PE.pts, tubule: PT.pts, capsule: ring(RX, RY, 120), tuft: LOBES.flatMap(l => l.P.pts),
+      'sample tube': rect(VX - 6, VY - 22, VW + 12, VH + 22), 'muscle box': rect(14, 14, 214, 236), kidney: rect(53, 657, 68, 133) };
+  };
+  applyLang(startLang());
 })();
 </script>
 </body>

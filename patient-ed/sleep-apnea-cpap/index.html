@@ -24,12 +24,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust
 body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 6px; }
 a { color: inherit; }
-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
 header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
 header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
 .notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+.allpages { grid-row: 1 / span 2; grid-column: 3; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+/* The language menu: a native select styled like "All pages", just left of it. */
+#lang { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; margin: 0; padding: 0 30px 0 14px; border: 1px solid var(--border); border-radius: 22px; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+#lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 0 18px; min-height: 0; grid-template-areas: "plate panel"; }
 figure.plate { grid-area: plate; margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 figure.plate svg { width: 100%; height: 100%; display: block; }
@@ -75,8 +81,18 @@ details.sources > summary::-webkit-details-marker { display: none; }
   main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "plate" "panel"; gap: 8px; }
   .states { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .state { min-height: 56px; font-size: 14.5px; }
-  ol.script { font-size: 17px; gap: 9px; }
+  /* gap 7 px (was 9): the language menu wraps the English title to a second line in portrait, and the four steps of "Open airway" then pushed the Sources link 3 px off the screen. */
+  ol.script { font-size: 17px; gap: 7px; }
   .case { font-size: 20px; }
+}
+/* German: the notice runs to a second line, so it is set slightly smaller (within 10 percent of the English size). */
+html[lang="de"] .notice { font-size: 11px; }
+/* In portrait the steps sit under the picture, and the five German steps of "Blockiert" are about two lines longer than the English:
+   slightly smaller step text (15.5 px against 17, within 10 percent) and tighter gaps keep the Sources link on the screen. */
+@media (orientation: portrait) {
+  html[lang="de"] ol.script { font-size: 15.5px; gap: 5px; line-height: 1.32; }
+  html[lang="de"] .case { font-size: 19px; }
+  html[lang="de"] .panel { gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -85,7 +101,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header>
   <h1>Sleep apnea and CPAP <span>&middot; the throat closes in sleep, and steady air holds it open</span></h1>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-  <a class="allpages" href="../index.html">All pages</a>
+  <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+  <a class="allpages" id="allPages" href="../index.html">All pages</a>
 </header>
 
 <main>
@@ -117,8 +134,9 @@ details.sources > summary::-webkit-details-marker { display: none; }
       <details class="sources" id="sources">
         <summary>Sources for every statement (7)</summary>
         <div class="srcbox">
+          <p class="srcde" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p><b>Sources.</b> Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p>
-          <ol id="sourceList">
+          <ol id="sourceList" lang="en">
             <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>What Is Sleep Apnea?</i> Last updated 9 January 2025. Opening and types of sleep apnea. <a href="https://www.nhlbi.nih.gov/health/sleep-apnea">https://www.nhlbi.nih.gov/health/sleep-apnea</a></li>
             <li>NHLBI (NIH). <i>Sleep Apnea: Causes and Risk Factors</i>. Last updated 9 January 2025. "Obstructive sleep apnea" and its figure. <a href="https://www.nhlbi.nih.gov/health/sleep-apnea/causes">https://www.nhlbi.nih.gov/health/sleep-apnea/causes</a></li>
             <li>NHLBI (NIH). <i>Sleep Apnea: Treatment</i>. Last updated 9 January 2025. Breathing devices. <a href="https://www.nhlbi.nih.gov/health/sleep-apnea/treatment">https://www.nhlbi.nih.gov/health/sleep-apnea/treatment</a></li>
@@ -141,6 +159,98 @@ var svg = document.getElementById('plate');
 var defs = document.getElementById('defs');
 var GS = document.getElementById('g-static'), GD = document.getElementById('g-dyn'), GT = document.getElementById('g-trace'), GH = document.getElementById('g-head');
 var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+// ---------- German: every English string the patient sees, and its German (brief ../TRANSLATE-DE.md) ----------
+// Labels in the picture are keyed by their lines joined with "\n", because German breaks its lines in other places.
+var LANG_KEY = 'patient-ed-lang', lang = 'en';
+var DE_TITLE = 'Schlafapnoe: Der Rachen schließt sich im Schlaf, und CPAP-Luft hält ihn offen';
+var DE = {
+  // title bar, buttons, foot
+  'Sleep apnea and CPAP': 'Schlafapnoe und CPAP',
+  '· the throat closes in sleep, and steady air holds it open': '· der Rachen schließt sich im Schlaf, und gleichmäßige Luft hält ihn offen',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'What the airway does': 'Was der Atemweg tut',
+  'Open airway': 'Offener Atemweg',
+  'Narrowed: snoring': 'Verengt: Schnarchen',
+  'Blocked: breathing stops': 'Blockiert: Atmung setzt aus',
+  'With CPAP': 'Mit CPAP',
+  'Pause': 'Pause',
+  'Breathe': 'Atmen',
+  'Next moment': 'Nächster Moment',
+  'Pause the breathing': 'Atmung anhalten',
+  'Run the breathing': 'Atmung laufen lassen',
+  'Show the next moment of the breath': 'Den nächsten Moment des Atemzugs zeigen',
+  'Schematic drawing, not to scale; the breath line is a drawing, not a test result. Not reviewed by a clinician yet.':
+    'Schematische Zeichnung, nicht maßstabsgetreu; die Atemkurve ist gezeichnet, kein Testergebnis. Noch nicht ärztlich geprüft.',
+  'Sources for every statement (7)': 'Quellen für jede Aussage (7)',
+  // the sources panel: its own notes (the entries stay in English)
+  'Sources.': 'Quellen.',
+  'Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.':
+    'Jeder Satz und jede Beschriftung auf dieser Seite stammt aus einer dieser Quellen; jede wurde am 20. Dezember 2026 geöffnet und gelesen. Die Liste Aussage für Aussage steht in SOURCES.md neben dieser Seite.',
+  'The picture is schematic. The shapes of the face, nose, mouth, throat, voice box, windpipe, food pipe and neck bones are drawn from general anatomy and simplified. The breath line has no scale and shows no measurement; the page shows no numbers. The page names no device and shows no machine setting.':
+    'Das Bild ist ein Schema. Die Formen von Gesicht, Nase, Mund, Rachen, Kehlkopf, Luftröhre, Speiseröhre und Halswirbeln sind nach allgemeiner Anatomie gezeichnet und vereinfacht. Die Atemkurve hat keine Skala und zeigt keine Messung; die Seite zeigt keine Zahlen. Die Seite nennt kein Gerät und zeigt keine Geräteeinstellung.',
+  'A person asleep on their back with the head on a pillow, seen from the side, with forehead, closed eye and hair; the face and neck are cut open down the middle to show the nasal passage, the roof of the mouth, the soft palate, the tongue, the throat, the voice box and the windpipe. Under it, a line draws the air flowing in and out over time.':
+    'Ein Mensch schläft auf dem Rücken, den Kopf auf einem Kissen, von der Seite gesehen, mit Stirn, geschlossenem Auge und Haar; Gesicht und Hals sind in der Mitte aufgeschnitten und zeigen die Nasenhöhle, das Gaumendach, den weichen Gaumen, die Zunge, den Rachen, den Kehlkopf und die Luftröhre. Darunter zeichnet eine Linie, wie die Luft mit der Zeit ein- und ausströmt.',
+  // the breath line
+  'Air in and out of the lungs, over time ': 'Luft in die Lunge und hinaus, mit der Zeit ',
+  '· a drawing, not a measurement': '· eine Zeichnung, keine Messung',
+  'in': 'ein', 'out': 'aus',
+  'breathing stops': 'Atmung setzt aus',
+  'starts again with a snort or gasp →': 'setzt mit Schnauben oder Japsen wieder ein →',
+  'breathing gets very shallow': 'die Atmung wird sehr flach',
+  'smaller breaths; the ripple is the vibration of snoring': 'kleinere Atemzüge; die Zacken sind das Vibrieren beim Schnarchen',
+  'the airway stays open, so breathing goes on': 'der Atemweg bleibt offen, so geht die Atmung weiter',
+  'even breaths in and out': 'gleichmäßige Atemzüge ein und aus',
+  // labels in the picture
+  'Nasal passage': 'Nasenhöhle',
+  'Roof of the mouth\n(hard palate)': 'Gaumendach\n(harter Gaumen)',
+  'Tongue': 'Zunge',
+  'Soft palate': 'Weicher Gaumen',
+  'Throat (upper airway)': 'Rachen (obere Atemwege)',
+  'Voice box': 'Kehlkopf',
+  'Windpipe, to the lungs': 'Luftröhre, zur Lunge',
+  'Food pipe,\nto the stomach': 'Speiseröhre,\nzum Magen',
+  'Relaxed, narrowed throat;\nsoft parts vibrate: snoring': 'Entspannter, verengter Rachen;\nweiche Teile vibrieren: Schnarchen',
+  'Tongue and soft palate\nblock the airway: no air gets through': 'Zunge und weicher Gaumen\nverschließen den Atemweg:\nkeine Luft kommt durch',
+  'Airway opens again': 'Atemweg öffnet\nsich wieder',  // two lines, so the throat's leader line does not run through it
+  'Tongue falls back;\nthe airway narrows and closes': 'Zunge fällt zurück;\nder Atemweg wird eng und schließt sich',
+  'Mask over the nose': 'Maske über der Nase',
+  'Motor blows air\ninto the tube': 'Motor bläst Luft\nin den Schlauch',
+  'Steady air pressure\nholds the airway open': 'Gleichmäßiger Luftdruck\nhält den Atemweg offen',
+  // the doctor's script
+  'This is a person asleep on their back, with the face and neck cut open down the middle so we can see inside.':
+    'Das ist ein Mensch, der auf dem Rücken schläft. Gesicht und Hals sind in der Mitte aufgeschnitten, damit wir hineinsehen können.',
+  'Air enters through the nose or mouth.': 'Die Luft kommt durch die Nase oder den Mund hinein.',
+  'It passes behind the soft palate and the tongue, then past the voice box and down the windpipe to the lungs.':
+    'Sie strömt hinter dem weichen Gaumen und der Zunge vorbei, dann am Kehlkopf vorbei und durch die Luftröhre hinunter in die Lunge.',
+  'Here the passage is open, and air flows in and out freely.': 'Hier ist der Durchgang offen, und die Luft strömt frei ein und aus.',
+  'In sleep, the tongue, mouth and throat relax and narrow.': 'Im Schlaf entspannen sich Zunge, Mund und Rachen und werden enger.',
+  'As air passes, these soft parts vibrate. That sound is snoring.': 'Wenn Luft vorbeiströmt, vibrieren diese weichen Teile. Dieses Geräusch ist das Schnarchen.',
+  'The narrowing can reduce the air that gets through.': 'Die Verengung kann die Luft verringern, die durchkommt.',
+  'Not everyone who snores has sleep apnea.': 'Nicht jeder, der schnarcht, hat eine Schlafapnoe.',
+  'In obstructive sleep apnea, the tongue falls back, and with the soft palate it blocks the airway.':
+    'Bei der obstruktiven Schlafapnoe fällt die Zunge zurück und verschließt mit dem weichen Gaumen den Atemweg.',
+  'Air stops flowing. The pause can last from a few seconds to minutes.': 'Die Luft hört auf zu strömen. Die Pause kann wenige Sekunden bis Minuten dauern.',
+  'During the pause, the body may not get enough oxygen.': 'Während der Pause bekommt der Körper möglicherweise nicht genug Sauerstoff.',
+  'Breathing starts again with a snort or a choking sound.': 'Die Atmung setzt mit einem Schnauben oder einem Würgelaut wieder ein.',
+  'This can happen many times a night, so sleep is broken and the person may be drowsy by day.':
+    'Das kann viele Male pro Nacht passieren, sodass der Schlaf unterbrochen ist und die Person tagsüber schläfrig sein kann.',
+  'A CPAP machine has a motor that blows air into a tube, which leads to a mask over the nose.':
+    'Ein CPAP-Gerät hat einen Motor, der Luft in einen Schlauch bläst; der Schlauch führt zu einer Maske über der Nase.',
+  'It gives steady, mild air pressure.': 'Es gibt einen gleichmäßigen, leichten Luftdruck ab.',
+  'The pressure keeps the airway open, so it does not get too narrow.': 'Der Druck hält den Atemweg offen, sodass er nicht zu eng wird.',
+  'People may notice better sleep, less or no snoring, and less daytime sleepiness.':
+    'Manche bemerken möglicherweise besseren Schlaf, weniger oder kein Schnarchen und weniger Müdigkeit am Tag.'
+};
+function tr(s) { return lang === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
+function pickLang() {
+  try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { var st = localStorage.getItem(LANG_KEY); if (st === 'de' || st === 'en') return st; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
 
 // ---------- helpers ----------
 function f(v) { return (Math.round(v * 10) / 10).toString(); }
@@ -305,20 +415,20 @@ function drawTrace(state) {
   for (var i = 0; i <= 600; i++) { var t = K.W * i / 600; pts.push([trX(t, K.W), TR.y - TR.amp * K.at(t).flow]); }
   var d = 'M' + pts.map(P).join('L');
   var s = '<rect x="62" y="664" width="868" height="126" rx="12" fill="#fbf8f3" stroke="#e2d9cc"/>';
-  s += '<text class="tr-t" x="80" y="688">Air in and out of the lungs, over time <tspan class="tr-n">&#183; a drawing, not a measurement</tspan></text>';
+  s += '<text class="tr-t" x="80" y="688">' + tr('Air in and out of the lungs, over time ') + '<tspan class="tr-n">' + tr('\u00b7 a drawing, not a measurement') + '</tspan></text>';
   s += '<line x1="' + TR.x0 + '" y1="' + TR.y + '" x2="' + TR.x1 + '" y2="' + TR.y + '" stroke="#d6ccbe" stroke-width="1" stroke-dasharray="3 4"/>';
-  s += '<text class="tr-n" x="88" y="' + (TR.y - 12) + '" text-anchor="middle" font-size="13">in</text><text class="tr-n" x="88" y="' + (TR.y + 22) + '" text-anchor="middle" font-size="13">out</text>';
+  s += '<text class="tr-n" x="88" y="' + (TR.y - 12) + '" text-anchor="middle" font-size="13">' + tr('in') + '</text><text class="tr-n" x="88" y="' + (TR.y + 22) + '" text-anchor="middle" font-size="13">' + tr('out') + '</text>';
   if (state === 'blocked') {
     s += '<rect x="' + f(trX(10.5, 20)) + '" y="700" width="' + f(trX(17, 20) - trX(10.5, 20)) + '" height="76" rx="6" fill="#a52c16" fill-opacity="0.08"/>';
-    s += '<text class="tr-a" x="' + f((trX(10.5, 20) + trX(17, 20)) / 2) + '" y="' + (TR.y + 30) + '" text-anchor="middle" fill="#a52c16">breathing stops</text>';
-    s += '<text class="tr-a" x="' + f(trX(16.9, 20)) + '" y="' + (TR.y - 22) + '" text-anchor="end" fill="#a52c16">starts again with a snort or gasp &#8594;</text>';
-    s += '<text class="tr-a" x="' + f(trX(4.2, 20)) + '" y="' + (TR.y + 30) + '" text-anchor="middle" fill="#7a3d2c">breathing gets very shallow</text>';
+    s += '<text class="tr-a" x="' + f((trX(10.5, 20) + trX(17, 20)) / 2) + '" y="' + (TR.y + 30) + '" text-anchor="middle" fill="#a52c16">' + tr('breathing stops') + '</text>';
+    s += '<text class="tr-a" x="' + f(trX(16.9, 20)) + '" y="' + (TR.y - 22) + '" text-anchor="end" fill="#a52c16">' + tr('starts again with a snort or gasp \u2192') + '</text>';
+    s += '<text class="tr-a" x="' + f(trX(4.2, 20)) + '" y="' + (TR.y + 30) + '" text-anchor="middle" fill="#7a3d2c">' + tr('breathing gets very shallow') + '</text>';
   } else if (state === 'narrow') {
-    s += '<text class="tr-a" x="' + f(trX(6.75, 13.5)) + '" y="' + (TR.y + 34) + '" text-anchor="middle" fill="#7a3d2c">smaller breaths; the ripple is the vibration of snoring</text>';
+    s += '<text class="tr-a" x="' + f(trX(6.75, 13.5)) + '" y="' + (TR.y + 34) + '" text-anchor="middle" fill="#7a3d2c">' + tr('smaller breaths; the ripple is the vibration of snoring') + '</text>';
   } else if (state === 'cpap') {
-    s += '<text class="tr-a" x="' + f(trX(6.75, 13.5)) + '" y="' + (TR.y + 34) + '" text-anchor="middle" fill="#1d5a8c">the airway stays open, so breathing goes on</text>';
+    s += '<text class="tr-a" x="' + f(trX(6.75, 13.5)) + '" y="' + (TR.y + 34) + '" text-anchor="middle" fill="#1d5a8c">' + tr('the airway stays open, so breathing goes on') + '</text>';
   } else {
-    s += '<text class="tr-a" x="' + f(trX(6.75, 13.5)) + '" y="' + (TR.y + 34) + '" text-anchor="middle" fill="#4d4540">even breaths in and out</text>';
+    s += '<text class="tr-a" x="' + f(trX(6.75, 13.5)) + '" y="' + (TR.y + 34) + '" text-anchor="middle" fill="#4d4540">' + tr('even breaths in and out') + '</text>';
   }
   s += path(d, null, state === 'cpap' ? '#2f78b5' : state === 'open' ? '#3b6e8f' : '#a8492f', 2.6);
   s += '<g id="playhead"></g>';
@@ -327,7 +437,7 @@ function drawTrace(state) {
 
 // ---------- labels ----------
 function label(text, at, pos, anchor, cls) {
-  cls = cls || ''; var lines = text.split('\n'), tx = pos[0], ty = pos[1];
+  cls = cls || ''; var lines = tr(text).split('\n'), tx = pos[0], ty = pos[1];
   var ex = anchor === 'end' ? tx + 6 : anchor === 'middle' ? tx : tx - 6, ey = ty - 6;
   var t = '<text class="lab ' + cls + '" x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + anchor + '">' + lines.map(function (l, i) { return '<tspan x="' + f(tx) + '" dy="' + (i ? 21 : 0) + '">' + l + '</tspan>'; }).join('') + '</text>';
   if (anchor === 'middle') ey = at[1] < ty ? ty - 20 : ty + 21 * (lines.length - 1) + 7;
@@ -407,7 +517,7 @@ function frame() {
   var ph = document.getElementById('playhead');
   if (ph) { var px = trX(T, K.W), py = TR.y - TR.amp * m.flow;
     ph.innerHTML = '<line x1="' + f(px) + '" y1="700" x2="' + f(px) + '" y2="782" stroke="#26211f" stroke-width="1.2" opacity="0.5"/><circle cx="' + f(px) + '" cy="' + f(py) + '" r="6.5" fill="#26211f" stroke="#fbf8f3" stroke-width="2.5"/>'; }
-  window.__sa = { state: state, t: Math.round(T * 100) / 100, c: Math.round(c * 1000) / 1000, flow: Math.round(m.flow * 1000) / 1000, playing: playing, reduced: REDUCED };
+  window.__sa = { state: state, t: Math.round(T * 100) / 100, c: Math.round(c * 1000) / 1000, flow: Math.round(m.flow * 1000) / 1000, playing: playing, reduced: REDUCED, lang: lang };
 }
 
 // ---------- the doctor's script ----------
@@ -435,8 +545,8 @@ var SCRIPT = {
     'People may notice better sleep, less or no snoring, and less daytime sleepiness.'] }
 };
 function setScript() {
-  document.getElementById('case').textContent = SCRIPT[state].title;
-  document.getElementById('script').innerHTML = SCRIPT[state].steps.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  document.getElementById('case').textContent = tr(SCRIPT[state].title);
+  document.getElementById('script').innerHTML = SCRIPT[state].steps.map(function (x) { return '<li>' + tr(x) + '</li>'; }).join('');
 }
 
 // ---------- controls ----------
@@ -451,10 +561,10 @@ function choose(s) {
 btns.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.state); }); });
 var bBtn = document.getElementById('breath'), bText = document.getElementById('breathText'), bIcon = document.getElementById('breathIcon');
 function setBreathBtn() {
-  if (REDUCED) { bText.textContent = 'Next moment'; bIcon.setAttribute('d', 'M4 4 L11 10 L4 16 Z M11 4 L18 10 L11 16 Z'); bBtn.setAttribute('aria-label', 'Show the next moment of the breath'); return; }
-  bText.textContent = playing ? 'Pause' : 'Breathe';
+  if (REDUCED) { bText.textContent = tr('Next moment'); bIcon.setAttribute('d', 'M4 4 L11 10 L4 16 Z M11 4 L18 10 L11 16 Z'); bBtn.setAttribute('aria-label', tr('Show the next moment of the breath')); return; }
+  bText.textContent = tr(playing ? 'Pause' : 'Breathe');
   bIcon.setAttribute('d', playing ? 'M5 3 h3.5 v14 H5 Z M11.5 3 H15 v14 h-3.5 Z' : 'M5 3 L17 10 L5 17 Z');
-  bBtn.setAttribute('aria-label', playing ? 'Pause the breathing' : 'Run the breathing');
+  bBtn.setAttribute('aria-label', tr(playing ? 'Pause the breathing' : 'Run the breathing'));
 }
 bBtn.addEventListener('click', function () {
   if (REDUCED) { var ks = CASES[state].keys; keyIdx = (keyIdx + 1) % ks.length; T = ks[keyIdx]; frame(); return; }
@@ -476,7 +586,35 @@ function tick(now) {
 window.__seek = function (t) { T = t; blendT = 1; frame(); };
 if (REDUCED) { T = CASES.open.keys[0]; phase = 0.1; }
 document.getElementById('outPath').setAttribute('d', OUT);
-drawStatic(); setScript(); drawTrace(state); setBreathBtn(); frame();
+drawStatic();
+
+// ---------- the language switch ----------
+// The fixed text (title bar, buttons, foot, the picture's description, the sources' own notes) is read once in English and rewritten from DE;
+// the steps, the breath line, the labels and the breath button look up the language each time they are written.
+var STATIC = [], STATIC_ATTR = [];
+(function collect() {
+  var skip = 'script, style, select, #case, #script, #g-trace, #g-head, #breath, #sourceList, .srcde';
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+  while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+  document.querySelectorAll('[aria-label]').forEach(function (e) { if (e.id === 'lang' || e.id === 'breath') return; STATIC_ATTR.push({ el: e, en: e.getAttribute('aria-label') }); });
+})();
+var EN_TITLE = document.title, langSel = document.getElementById('lang');
+function applyLang(l) {
+  lang = l === 'de' ? 'de' : 'en';
+  document.documentElement.lang = lang;
+  document.title = lang === 'de' ? DE_TITLE : EN_TITLE;
+  STATIC.forEach(function (x) { var core = x.en.trim(); x.node.nodeValue = lang === 'de' && DE[core] !== undefined ? x.en.replace(core, DE[core]) : x.en; });
+  STATIC_ATTR.forEach(function (x) { x.el.setAttribute('aria-label', tr(x.en)); });
+  [].forEach.call(document.querySelectorAll('.srcde'), function (p) { p.hidden = lang !== 'de'; });
+  langSel.value = lang;
+  setScript(); drawTrace(state); setBreathBtn(); frame();
+}
+langSel.addEventListener('change', function () {
+  try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+  try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+  applyLang(langSel.value);
+});
+applyLang(pickLang());
 if (!REDUCED) requestAnimationFrame(tick);
 })();
 </script>
