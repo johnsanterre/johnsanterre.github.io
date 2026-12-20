@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epilepsy: a burst of signals in the brain</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/epilepsy/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page for rural and low-resource settings (patient-ed/RURAL-BRIEF.md, DESIGN.md, README.md).
+     John's clean style tokens from references/clean-style/clean.css. Every sentence is listed with its source in SOURCES.md;
+     the design reasoning is in DESIGN-NOTES.md. Every visible string is in the STR object in the script, for translation. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.14); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --fit: #c2410c; --calm: #2a78d6; --med: #2f7d4f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --fit: #f0783c; --calm: #5b9ee9; --med: #56b37c;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 336px; grid-template-rows: auto minmax(0, 1fr); gap: 6px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+header .hd { display: contents; }
+header h1 { grid-column: 1; grid-row: 1; align-self: center; }
+header .topnav { grid-column: 2; grid-row: 1 / span 2; }
+header .notice { grid-column: 1; grid-row: 2; }
+html:not([lang="en"]) header .topnav { grid-row: 1; }
+html:not([lang="en"]) header .notice { grid-column: 1 / -1; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.notice strong { color: var(--ink); font-weight: 600; }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+.topnav { display: flex; gap: 8px; align-items: center; }
+.lang { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; min-width: 44px; padding: 0 8px; cursor: pointer; }
+.lang:focus-visible, .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+.capline { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.capline .cap { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+
+.side { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cases button { font: inherit; font-size: 16px; line-height: 1.2; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 52px; padding: 6px 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; }
+.cases button .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.cases button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; border-color: var(--ink); }
+.row { display: flex; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; min-width: 48px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.btn svg { width: 14px; height: 14px; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--calm); padding-top: 6px; }
+.script[data-case="focal"], .script[data-case="whole"] { border-top-color: var(--fit); }
+.script[data-case="medicine"] { border-top-color: var(--med); }
+.script h2 { font-size: 18px; font-weight: 650; margin: 0 0 6px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 26px; }
+.script li { font-size: 16.5px; line-height: 1.38; margin: 0 0 8px; padding-left: 2px; }
+.script li::marker { font-weight: 700; }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 2px; }
+details.src > summary { cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 14px; list-style: none; border: 1px solid var(--border); border-radius: 8px; }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src .srcbox {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1100px, calc(100vw - 32px));
+  max-height: 64vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+}
+.srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
+.srcbox li { margin: 0 0 6px; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox .note { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
+
+/* labels on the picture */
+#pic text { font-family: system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", Roboto, sans-serif; }
+#pic .lbl { font-size: 19px; fill: #1f1a17; paint-order: stroke; stroke: #f4ede6; stroke-width: 5px; stroke-linejoin: round; }
+#pic .lbl.hot { fill: #9a2c06; font-weight: 600; }
+#pic .lbl.med { fill: #1e5c37; font-weight: 600; }
+#pic .lbl.ttl { font-weight: 600; }
+#pic .lead { stroke: #2b2420; stroke-width: 1.3; fill: none; }
+#pic .anchor { fill: #2b2420; }
+
+@media (max-aspect-ratio: 1/1) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 12px 16px 10px; gap: 8px; }
+  figure.pic svg { flex: none; height: auto; aspect-ratio: 900 / 720; }
+  .side { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px 18px; align-content: start; }
+  .side .ctlcol { grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 10px; }
+  .cases { grid-template-columns: 1fr; }
+  .script { grid-column: 2; grid-row: 1 / span 2; }
+  .script h2 { font-size: 20px; }
+  .script li { font-size: 18px; line-height: 1.38; margin-bottom: 9px; }
+  h1 { font-size: 24px; }
+  .notice { font-size: 13.5px; }
+  /* the longer languages: a narrower button column and type at most about 8 percent smaller (TRANSLATE-RURAL.md, Fit) */
+  html:not([lang="en"]) .side { grid-template-columns: 250px minmax(0, 1fr); }
+  html:not([lang="en"]) .script li { font-size: 16.5px; margin-bottom: 7px; }
+  html:not([lang="en"]) .script h2 { font-size: 19px; }
+  html:not([lang="en"]) h1 { font-size: 22px; }
+}
+/* a phone: the page may scroll down, never sideways */
+@media (max-width: 600px) {
+  body { overflow-x: hidden; overflow-y: auto; height: auto; }
+  html { height: auto; }
+  .app { height: auto; min-height: 100vh; display: flex; flex-direction: column; padding: 10px 12px 16px; gap: 10px; }
+  header { gap: 6px 8px; grid-template-columns: minmax(0, 1fr); }
+  header .topnav, html:not([lang="en"]) header .topnav { grid-column: 1; grid-row: 1; justify-self: end; }
+  header h1 { grid-row: 2; }
+  header .notice, html:not([lang="en"]) header .notice { grid-column: 1; grid-row: 3; }
+  h1 { font-size: 20px; }
+  .notice { font-size: 12.5px; }
+  .allpages { padding: 0 10px; font-size: 14px; }
+  figure.pic svg { width: 100%; height: auto; aspect-ratio: 750 / 540; }
+  #pic .lbl { font-size: 30px; stroke-width: 7px; }
+  #pic .lead { stroke-width: 2px; }
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .side .ctlcol { display: flex; flex-direction: column; gap: 10px; }
+  .cases { grid-template-columns: 1fr 1fr; }
+  .cases button { font-size: 15px; }
+  .script { overflow: visible; }
+  .script li, html:not([lang="en"]) .script li { font-size: 17px; }
+  html:not([lang="en"]) h1 { font-size: 20px; }
+  details.src .srcbox { bottom: 12px; max-height: 80vh; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hd">
+      <h1 id="title"></h1>
+      <p class="notice" id="notice"></p>
+    </div>
+    <div class="topnav">
+      <select class="lang" id="lang"><option value="en">English</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option><option value="sw" lang="sw">Kiswahili</option><option value="hi" lang="hi">हिन्दी</option></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
+  </header>
+
+  <figure class="pic">
+    <svg id="pic" viewBox="0 0 900 720" preserveAspectRatio="xMidYMid meet" role="img"></svg>
+    <div class="capline">
+      <p class="cap" id="cap"></p>
+      <details class="src" id="sources">
+        <summary id="srcbtn"></summary>
+        <div class="srcbox">
+          <p class="note" id="srclang" hidden></p>
+          <h2 id="srchead"></h2>
+          <p class="note" id="srcnote"></p>
+          <ol id="srclist"></ol>
+          <p class="note" id="srcgaps"></p>
+        </div>
+      </details>
+    </div>
+  </figure>
+
+  <section class="side" id="side">
+    <div class="ctlcol">
+      <div class="cases" id="cases" role="group"></div>
+      <div class="row"><button type="button" class="btn" id="play" aria-pressed="true"></button></div>
+    </div>
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="case-h"></h2>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------------------------
+// Every visible string on the page, in one place, so the page can be translated without rewriting it.
+// The numbers in [brackets] at the end of a step point to the source list (STR.sources), in order.
+// ---------------------------------------------------------------------------------------------
+const STR_EN = {
+  title: 'Epilepsy: a burst of signals in the brain',
+  noticeBold: 'For educational use only.',
+  noticeRest: 'This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
+  allPages: 'All pages',
+  langLabel: 'Language',
+  srcLangLine: '',
+  picLabel: 'A head seen from the side with the skull opened to show the brain, its nerve cells and the spinal cord, and a magnified circle of a few nerve cells passing electrical signals.',
+  caption: 'Schematic drawing, not to scale. The signals are drawn much larger and slower than they really are.',
+  casesLabel: 'What the picture shows',
+  pause: 'Pause', play: 'Play',
+  sourcesBtn: 'Sources', sourcesHead: 'Sources',
+  sourcesNote: 'The small numbers after each step point to these sources. Each was opened and read on 20 December 2026.',
+  sourcesGaps: 'The picture is a schematic: the network of dots and lines stands for the brain’s nerve cells, and the glow stands for the burst of signals; neither is a measurement. Each source says the medicine it names controls certain types of seizures; the page names no medicine. Left out for want of a plain source sentence: what a long fit does to the brain, and how a scar or an infection in the brain sets off a fit.',
+  cases: {
+    healthy:  { btn: 'Healthy brain',      head: 'A healthy brain: calm signals' },
+    focal:    { btn: 'Fit in one part',    head: 'A fit that starts in one part' },
+    whole:    { btn: 'Fit in whole brain', head: 'A fit in the whole brain' },
+    medicine: { btn: 'With medicine',      head: 'With medicine for fits' },
+  },
+  steps: {
+    healthy: [
+      ['The brain has billions of tiny nerve cells.', [6]],
+      ['Nerve cells talk to each other with small electrical signals.', [6]],
+      ['These signals let us move, see, feel and think.', [6]],
+      ['Signals travel from the brain down the spinal cord and nerves to the muscles.', [6]],
+    ],
+    focal: [
+      ['In a fit, a group of brain cells sends out too many electrical signals at once.', [1, 5]],
+      ['A fit can start in just one part of the brain.', [3, 4]],
+      ['What the person feels depends on that part. Movement, feeling, sight, hearing, taste or mood can change for a short time.', [1]],
+      ['The person may stay awake during this kind of fit.', [3, 11]],
+      ['A hard birth, a head injury, a brain infection or a stroke can cause epilepsy. For about half of people, no cause is found.', [1]],
+    ],
+    whole: [
+      ['The burst can spread to both sides of the brain.', [3, 4]],
+      ['The person is no longer aware and may fall down.', [1, 3, 5, 11]],
+      ['Signals from the brain move the muscles. In this kind of fit the muscles stiffen and jerk.', [3, 6]],
+      ['Most fits last from 30 seconds to 2 minutes. A very long fit is dangerous, and so are falls, water and fire during a fit.', [1, 4]],
+      ['Epilepsy is not catching. It does not spread from person to person.', [1, 2]],
+    ],
+    medicine: [
+      ['Medicine for fits calms the extra electrical signals in the brain.', [7, 8, 9, 10]],
+      ['With the right medicine, up to 7 in 10 people with epilepsy can stop having fits.', [1]],
+      ['The medicine controls fits but does not cure epilepsy.', [5, 7, 8, 10]],
+      ['If the medicine is stopped suddenly, fits can get worse.', [7, 8, 10]],
+      ['With treatment, many people with epilepsy live a full life.', [1, 2, 5]],
+    ],
+  },
+  labels: {
+    brain: 'brain',
+    skull: 'skull',
+    cord: 'spinal cord',
+    insetTitle: 'nerve cells, much enlarged',
+    signals: 'signals between nerve cells',
+    calm: 'small, calm signals',
+    burst: 'too many signals at once',
+    start: 'where the fit starts',
+    spread: 'the burst spreads to the whole brain',
+    muscles1: 'signals to the muscles:', muscles2: 'the body stiffens and jerks',
+    aware: 'not aware',
+    notCatching1: 'not catching: it does not', notCatching2: 'spread to other people',
+    medCalm: 'medicine calms the extra signals',
+    burstPh1: 'too many signals', burstPh2: 'at once', musclesPh: 'to the muscles',
+    startPh: 'where the fit starts', spreadPh: 'the burst spreads to the whole brain', medCalmPh: 'medicine calms the extra signals', calmPh: 'small, calm signals', insetMedPh: 'signals calm again',
+    insetMed: 'signals calm again',
+  },
+  sources: [
+    ['World Health Organization', 'Epilepsy (fact sheet)', '7 February 2024', 'Key facts; Overview; Signs and symptoms; Causes; Treatment', 'https://www.who.int/news-room/fact-sheets/detail/epilepsy'],
+    ['Centers for Disease Control and Prevention (CDC)', 'About Epilepsy', '15 May 2024', 'Whole page', 'https://www.cdc.gov/epilepsy/about/index.html'],
+    ['Centers for Disease Control and Prevention (CDC)', 'Types of Seizures', '15 May 2024', 'Generalized seizures; focal seizures', 'https://www.cdc.gov/epilepsy/about/types-of-seizures.html'],
+    ['MedlinePlus, National Library of Medicine (NIH)', 'Seizures (health topic)', 'Last updated 26 September 2026', 'Summary', 'https://medlineplus.gov/seizures.html'],
+    ['MedlinePlus, National Library of Medicine (NIH)', 'Epilepsy (health topic)', 'Last updated 9 January 2026', 'Summary', 'https://medlineplus.gov/epilepsy.html'],
+    ['National Institute of Child Health and Human Development (NICHD, NIH)', 'What are the parts of the nervous system?', 'Last reviewed 1 October 2018', 'Whole page', 'https://www.nichd.nih.gov/health/topics/neuro/conditioninfo/parts'],
+    ['MedlinePlus Drug Information, National Library of Medicine (NIH)', 'Carbamazepine', 'Last revised 15 March 2026', 'Why is this medication prescribed?; How should this medicine be used?', 'https://medlineplus.gov/druginfo/meds/a682237.html'],
+    ['MedlinePlus Drug Information, National Library of Medicine (NIH)', 'Phenytoin', 'Last revised 15 December 2023', 'Why is this medication prescribed?; How should this medicine be used?', 'https://medlineplus.gov/druginfo/meds/a682022.html'],
+    ['MedlinePlus Drug Information, National Library of Medicine (NIH)', 'Phenobarbital', 'Last revised 15 May 2020', 'Why is this medication prescribed?', 'https://medlineplus.gov/druginfo/meds/a682007.html'],
+    ['MedlinePlus Drug Information, National Library of Medicine (NIH)', 'Levetiracetam', 'Last revised 20 April 2024', 'Why is this medication prescribed?; How should this medicine be used?', 'https://medlineplus.gov/druginfo/meds/a699059.html'],
+    ['NHS (Open Government Licence; adapted, not NHS material)', 'Epilepsy: symptoms', 'Page last reviewed 6 March 2025', 'Symptoms of seizures; types of seizure', 'https://www.nhs.uk/conditions/epilepsy/symptoms/'],
+  ],
+};
+
+
+// ---------------------------------------------------------------------------------------------
+// The four other languages (John, 2026-12-20: "French, Spanish, Swahili and Hindi first"), same keys as STR_EN.
+// Written by a model without a native speaker; not yet checked (TRANSLATE-RURAL.md). Each step keeps its
+// English step's source numbers. A "\n" in a label breaks it onto two lines. The sources stay in English.
+// ---------------------------------------------------------------------------------------------
+const TR = {
+  fr: {
+    title: "Épilepsie : une décharge de signaux dans le cerveau",
+    notice: "À des fins éducatives uniquement. Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.",
+    noticeBold: "À des fins éducatives uniquement.",
+    allPages: "Toutes les pages",
+    langLabel: "Langue",
+    picLabel: "Une tête vue de côté, le crâne ouvert pour montrer le cerveau, ses cellules nerveuses et la moelle épinière, et un cercle agrandi de quelques cellules nerveuses qui se passent des signaux électriques.",
+    caption: "Dessin schématique, pas à l'échelle. Les signaux sont dessinés bien plus grands et plus lents qu'en réalité.",
+    casesLabel: "Ce que montre l'image",
+    pause: "Pause", play: "Lecture",
+    sourcesBtn: "Sources", sourcesHead: "Sources",
+    srcLangLine: "Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.",
+    cases: {
+      healthy:  { btn: "Cerveau sain",               head: "Un cerveau sain : des signaux calmes" },
+      focal:    { btn: "Crise dans une partie",      head: "Une crise qui commence dans une partie" },
+      whole:    { btn: "Crise dans tout le cerveau", head: "Une crise dans tout le cerveau" },
+      medicine: { btn: "Avec médicament",            head: "Avec un médicament contre les crises" },
+    },
+    steps: {
+      healthy: [
+        "Le cerveau a des milliards de petites cellules nerveuses.",
+        "Les cellules nerveuses se parlent avec de petits signaux électriques.",
+        "Ces signaux nous permettent de bouger, de voir, de sentir et de penser.",
+        "Les signaux descendent du cerveau par la moelle épinière et les nerfs jusqu'aux muscles.",
+      ],
+      focal: [
+        "Pendant une crise, un groupe de cellules du cerveau envoie trop de signaux électriques en même temps.",
+        "Une crise peut commencer dans une seule partie du cerveau.",
+        "Ce que la personne ressent dépend de cette partie. Les mouvements, les sensations, la vue, l'ouïe, le goût ou l'humeur peuvent changer pendant un court moment.",
+        "La personne peut rester éveillée pendant ce type de crise.",
+        "Une naissance difficile, une blessure à la tête, une infection du cerveau ou un AVC peuvent causer l'épilepsie. Pour environ la moitié des personnes, on ne trouve pas de cause.",
+      ],
+      whole: [
+        "La décharge peut s'étendre aux deux côtés du cerveau.",
+        "La personne ne se rend plus compte de rien et peut tomber.",
+        "Les signaux du cerveau font bouger les muscles. Dans ce type de crise, les muscles se raidissent et font des secousses.",
+        "La plupart des crises durent de 30 secondes à 2 minutes. Une crise très longue est dangereuse, tout comme les chutes, l'eau et le feu pendant une crise.",
+        "L'épilepsie ne s'attrape pas. Elle ne passe pas d'une personne à une autre.",
+      ],
+      medicine: [
+        "Le médicament contre les crises calme les signaux électriques en trop dans le cerveau.",
+        "Avec le bon médicament, jusqu'à 7 personnes sur 10 qui ont l'épilepsie peuvent ne plus avoir de crises.",
+        "Le médicament contrôle les crises mais ne guérit pas l'épilepsie.",
+        "Si on arrête le médicament d'un coup, les crises peuvent s'aggraver.",
+        "Avec un traitement, beaucoup de personnes qui ont l'épilepsie vivent une vie pleine.",
+      ],
+    },
+    labels: {
+      brain: "cerveau", skull: "crâne", cord: "moelle épinière",
+      insetTitle: "cellules nerveuses,\ntrès agrandies",
+      signals: "signaux entre les\ncellules nerveuses",
+      calm: "petits signaux calmes", calmPh: "petits signaux\ncalmes",
+      burst: "trop de signaux à la fois",
+      start: "là où la crise commence", startPh: "là où la crise commence",
+      spread: "la décharge s'étend à tout le cerveau", spreadPh: "la décharge s'étend à tout le cerveau",
+      muscles1: "signaux vers les muscles :", muscles2: "raideur et secousses",
+      aware: "inconscient",
+      notCatching1: "l'épilepsie ne s'attrape pas :", notCatching2: "elle ne passe pas aux autres",
+      medCalm: "le médicament calme les signaux en trop", medCalmPh: "le médicament calme les signaux en trop",
+      insetMed: "les signaux\nredeviennent calmes", insetMedPh: "les signaux se\ncalment à nouveau",
+      burstPh1: "trop de signaux", burstPh2: "à la fois", musclesPh: "vers les muscles",
+    },
+  },
+  es: {
+    title: "Epilepsia: una descarga de señales en el cerebro",
+    notice: "Solo con fines educativos. Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.",
+    noticeBold: "Solo con fines educativos.",
+    allPages: "Todas las páginas",
+    langLabel: "Idioma",
+    picLabel: "Una cabeza vista de lado, con el cráneo abierto para mostrar el cerebro, sus células nerviosas y la médula espinal, y un círculo ampliado de algunas células nerviosas que se pasan señales eléctricas.",
+    caption: "Dibujo esquemático, no a escala. Las señales se dibujan mucho más grandes y más lentas de lo que son en realidad.",
+    casesLabel: "Lo que muestra la imagen",
+    pause: "Pausa", play: "Reproducir",
+    sourcesBtn: "Fuentes", sourcesHead: "Fuentes",
+    srcLangLine: "Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.",
+    cases: {
+      healthy:  { btn: "Cerebro sano",              head: "Un cerebro sano: señales tranquilas" },
+      focal:    { btn: "Crisis en una parte",       head: "Una crisis que empieza en una parte" },
+      whole:    { btn: "Crisis en todo el cerebro", head: "Una crisis en todo el cerebro" },
+      medicine: { btn: "Con medicamento",           head: "Con medicamento para las crisis" },
+    },
+    steps: {
+      healthy: [
+        "El cerebro tiene miles de millones de pequeñas células nerviosas.",
+        "Las células nerviosas se comunican entre sí con pequeñas señales eléctricas.",
+        "Estas señales nos permiten movernos, ver, sentir y pensar.",
+        "Las señales bajan del cerebro por la médula espinal y los nervios hasta los músculos.",
+      ],
+      focal: [
+        "En una crisis, un grupo de células del cerebro envía demasiadas señales eléctricas a la vez.",
+        "Una crisis puede empezar en una sola parte del cerebro.",
+        "Lo que siente la persona depende de esa parte. El movimiento, las sensaciones, la vista, el oído, el gusto o el ánimo pueden cambiar por un rato corto.",
+        "La persona puede seguir despierta durante este tipo de crisis.",
+        "Un parto difícil, una lesión en la cabeza, una infección del cerebro o un derrame cerebral pueden causar epilepsia. En cerca de la mitad de las personas no se encuentra la causa.",
+      ],
+      whole: [
+        "La descarga puede extenderse a los dos lados del cerebro.",
+        "La persona ya no se da cuenta de nada y puede caerse.",
+        "Las señales del cerebro mueven los músculos. En este tipo de crisis, los músculos se ponen rígidos y se sacuden.",
+        "La mayoría de las crisis duran de 30 segundos a 2 minutos. Una crisis muy larga es peligrosa, y también lo son las caídas, el agua y el fuego durante una crisis.",
+        "La epilepsia no se contagia. No pasa de una persona a otra.",
+      ],
+      medicine: [
+        "El medicamento para las crisis calma las señales eléctricas de más en el cerebro.",
+        "Con el medicamento adecuado, hasta 7 de cada 10 personas con epilepsia pueden dejar de tener crisis.",
+        "El medicamento controla las crisis, pero no cura la epilepsia.",
+        "Si el medicamento se deja de golpe, las crisis pueden empeorar.",
+        "Con tratamiento, muchas personas con epilepsia viven una vida plena.",
+      ],
+    },
+    labels: {
+      brain: "cerebro", skull: "cráneo", cord: "médula espinal",
+      insetTitle: "células nerviosas,\nmuy ampliadas",
+      signals: "señales entre\ncélulas nerviosas",
+      calm: "señales pequeñas\ny tranquilas", calmPh: "señales pequeñas\ny tranquilas",
+      burst: "demasiadas señales\na la vez",
+      start: "donde empieza la crisis", startPh: "donde empieza la crisis",
+      spread: "la descarga se extiende a todo el cerebro", spreadPh: "la descarga se extiende a todo el cerebro",
+      muscles1: "señales a los músculos:", muscles2: "rigidez y sacudidas",
+      aware: "inconsciente",
+      notCatching1: "no se contagia: no pasa", notCatching2: "a otras personas",
+      medCalm: "el medicamento calma las señales de más", medCalmPh: "el medicamento calma las señales de más",
+      insetMed: "las señales se\ncalman otra vez", insetMedPh: "las señales se\ncalman otra vez",
+      burstPh1: "demasiadas", burstPh2: "señales a la vez", musclesPh: "a los músculos",
+    },
+  },
+  sw: {
+    title: "Kifafa: mlipuko wa ishara katika ubongo",
+    notice: "Kwa madhumuni ya elimu tu. Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.",
+    noticeBold: "Kwa madhumuni ya elimu tu.",
+    allPages: "Kurasa zote",
+    langLabel: "Lugha",
+    picLabel: "Kichwa kinachoonekana kwa upande, fuvu likiwa limefunguliwa kuonyesha ubongo, seli zake za neva na uti wa mgongo, na duara lililokuzwa la seli chache za neva zinazopitisha ishara za umeme.",
+    caption: "Mchoro rahisi, si kwa kipimo halisi. Ishara zimechorwa kubwa zaidi na polepole zaidi kuliko zilivyo kweli.",
+    casesLabel: "Picha inaonyesha nini",
+    pause: "Simamisha", play: "Endelea",
+    sourcesBtn: "Vyanzo", sourcesHead: "Vyanzo",
+    srcLangLine: "Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri za ukurasa wa Kiingereza.",
+    cases: {
+      healthy:  { btn: "Ubongo wenye afya",     head: "Ubongo wenye afya: ishara tulivu" },
+      focal:    { btn: "Shambulio sehemu moja", head: "Shambulio linaloanza sehemu moja" },
+      whole:    { btn: "Shambulio ubongo wote", head: "Shambulio katika ubongo wote" },
+      medicine: { btn: "Kwa dawa",              head: "Kwa dawa ya kifafa" },
+    },
+    steps: {
+      healthy: [
+        "Ubongo una mabilioni ya seli ndogo za neva.",
+        "Seli za neva huwasiliana kwa ishara ndogo za umeme.",
+        "Ishara hizi hutuwezesha kusogea, kuona, kuhisi na kufikiri.",
+        "Ishara husafiri kutoka kwenye ubongo, kupitia uti wa mgongo na neva, hadi kwenye misuli.",
+      ],
+      focal: [
+        "Wakati wa shambulio, kundi la seli za ubongo hutuma ishara nyingi mno za umeme kwa wakati mmoja.",
+        "Shambulio linaweza kuanza katika sehemu moja tu ya ubongo.",
+        "Kile mtu anachohisi kinategemea sehemu hiyo. Mwendo, hisia, kuona, kusikia, ladha au hali ya moyo vinaweza kubadilika kwa muda mfupi.",
+        "Mtu anaweza kubaki macho wakati wa shambulio la aina hii.",
+        "Uzazi mgumu, jeraha la kichwa, maambukizi ya ubongo au kiharusi vinaweza kusababisha kifafa. Kwa karibu nusu ya watu, chanzo hakipatikani.",
+      ],
+      whole: [
+        "Mlipuko unaweza kuenea pande zote mbili za ubongo.",
+        "Mtu hajitambui tena na anaweza kuanguka.",
+        "Ishara kutoka kwenye ubongo husogeza misuli. Katika shambulio la aina hii, misuli hukakamaa na kurukaruka.",
+        "Mashambulio mengi hudumu kati ya sekunde 30 na dakika 2. Shambulio refu sana ni hatari, na vivyo hivyo kuanguka, maji na moto wakati wa shambulio.",
+        "Kifafa hakiambukizi. Hakienei kutoka kwa mtu mmoja kwenda kwa mwingine.",
+      ],
+      medicine: [
+        "Dawa ya kifafa hutuliza ishara za umeme zilizozidi katika ubongo.",
+        "Kwa dawa sahihi, hadi watu 7 kati ya 10 wenye kifafa wanaweza kuacha kupata mashambulio.",
+        "Dawa hudhibiti mashambulio lakini haiponyi kifafa.",
+        "Dawa ikisimamishwa ghafla, mashambulio yanaweza kuwa mabaya zaidi.",
+        "Kwa matibabu, watu wengi wenye kifafa huishi maisha kamili.",
+      ],
+    },
+    labels: {
+      brain: "ubongo", skull: "fuvu la kichwa", cord: "uti wa mgongo",
+      insetTitle: "seli za neva,\nzimekuzwa sana",
+      signals: "ishara kati ya\nseli za neva",
+      calm: "ishara ndogo, tulivu", calmPh: "ishara ndogo,\ntulivu",
+      burst: "ishara nyingi mno\nkwa wakati mmoja",
+      start: "shambulio linaanzia hapa", startPh: "shambulio linaanzia hapa",
+      spread: "mlipuko unaenea ubongo wote", spreadPh: "mlipuko unaenea ubongo wote",
+      muscles1: "ishara kwenda kwenye misuli:", muscles2: "mwili hukakamaa na kurukaruka",
+      aware: "hajitambui",
+      notCatching1: "kifafa hakiambukizi:", notCatching2: "hakienei kwa watu wengine",
+      medCalm: "dawa hutuliza ishara zilizozidi", medCalmPh: "dawa hutuliza ishara zilizozidi",
+      insetMed: "ishara zimetulia tena", insetMedPh: "ishara zimetulia\ntena",
+      burstPh1: "ishara nyingi mno", burstPh2: "kwa pamoja", musclesPh: "kwenda kwenye misuli",
+    },
+  },
+  hi: {
+    title: "मिर्गी: दिमाग में संकेतों का उछाल",
+    notice: "केवल शैक्षिक उपयोग के लिए। यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।",
+    noticeBold: "केवल शैक्षिक उपयोग के लिए।",
+    allPages: "सभी पेज",
+    langLabel: "भाषा",
+    picLabel: "बगल से दिखता एक सिर, जिसकी खोपड़ी खोलकर दिमाग, उसकी नस-कोशिकाएँ और रीढ़ की नस दिखाई गई हैं, और कुछ नस-कोशिकाओं का बड़ा करके दिखाया गया घेरा, जो एक-दूसरे को बिजली के संकेत भेज रही हैं।",
+    caption: "सरल चित्र, असली नाप में नहीं। संकेतों को असल से बहुत बड़ा और धीमा दिखाया गया है।",
+    casesLabel: "चित्र क्या दिखाता है",
+    pause: "रोकें", play: "चलाएँ",
+    sourcesBtn: "स्रोत", sourcesHead: "स्रोत",
+    srcLangLine: "स्रोत अंग्रेज़ी में हैं; हिन्दी के वाक्य अंग्रेज़ी पेज के अनुवाद हैं।",
+    cases: {
+      healthy:  { btn: "स्वस्थ दिमाग",          head: "स्वस्थ दिमाग: शांत संकेत" },
+      focal:    { btn: "एक हिस्से में दौरा",     head: "एक हिस्से से शुरू होने वाला दौरा" },
+      whole:    { btn: "पूरे दिमाग में दौरा",    head: "पूरे दिमाग में फैला दौरा" },
+      medicine: { btn: "दवा के साथ",            head: "दौरे की दवा के साथ" },
+    },
+    steps: {
+      healthy: [
+        "दिमाग में अरबों छोटी-छोटी नस-कोशिकाएँ होती हैं।",
+        "नस-कोशिकाएँ बिजली के छोटे संकेतों से आपस में बात करती हैं।",
+        "इन्हीं संकेतों से हम हिलते-डुलते, देखते, महसूस करते और सोचते हैं।",
+        "संकेत दिमाग से रीढ़ की नस और नसों के रास्ते मांसपेशियों तक जाते हैं।",
+      ],
+      focal: [
+        "दौरे में, दिमाग की कोशिकाओं का एक समूह एक साथ बहुत ज़्यादा बिजली के संकेत भेजता है।",
+        "दौरा दिमाग के सिर्फ़ एक हिस्से में शुरू हो सकता है।",
+        "व्यक्ति क्या महसूस करता है, यह उस हिस्से पर निर्भर करता है। हिलना-डुलना, महसूस करना, देखना, सुनना, स्वाद या मन थोड़ी देर के लिए बदल सकते हैं।",
+        "इस तरह के दौरे में व्यक्ति जागा हुआ रह सकता है।",
+        "मुश्किल जन्म, सिर की चोट, दिमाग का संक्रमण या ब्रेन स्ट्रोक मिर्गी का कारण बन सकते हैं। लगभग आधे लोगों में कोई कारण नहीं मिलता।",
+      ],
+      whole: [
+        "यह उछाल दिमाग के दोनों तरफ़ फैल सकता है।",
+        "व्यक्ति को होश नहीं रहता और वह गिर सकता है।",
+        "दिमाग के संकेत ही मांसपेशियों को हिलाते हैं। इस तरह के दौरे में मांसपेशियाँ अकड़ जाती हैं और झटके खाती हैं।",
+        "ज़्यादातर दौरे 30 सेकंड से 2 मिनट तक चलते हैं। बहुत लंबा दौरा खतरनाक है, और दौरे के समय गिरना, पानी और आग भी खतरनाक हैं।",
+        "मिर्गी छूत की बीमारी नहीं है। यह एक व्यक्ति से दूसरे में नहीं फैलती।",
+      ],
+      medicine: [
+        "दौरे की दवा दिमाग में ज़रूरत से ज़्यादा बिजली के संकेतों को शांत करती है।",
+        "सही दवा से, मिर्गी वाले 10 में से 7 तक लोगों के दौरे बंद हो सकते हैं।",
+        "दवा दौरों को काबू में रखती है, पर मिर्गी को ठीक नहीं करती।",
+        "अगर दवा अचानक बंद कर दी जाए, तो दौरे और बिगड़ सकते हैं।",
+        "इलाज के साथ, मिर्गी वाले बहुत से लोग भरपूर ज़िंदगी जीते हैं।",
+      ],
+    },
+    labels: {
+      brain: "दिमाग", skull: "खोपड़ी", cord: "रीढ़ की नस",
+      insetTitle: "नस-कोशिकाएँ,\nबहुत बड़ी करके",
+      signals: "नस-कोशिकाओं के बीच संकेत",
+      calm: "छोटे, शांत संकेत", calmPh: "छोटे, शांत संकेत",
+      burst: "एक साथ बहुत\nज़्यादा संकेत",
+      start: "दौरा यहाँ से शुरू होता है", startPh: "दौरा यहाँ से शुरू होता है",
+      spread: "उछाल पूरे दिमाग में फैल जाता है", spreadPh: "उछाल पूरे दिमाग में फैल जाता है",
+      muscles1: "मांसपेशियों तक संकेत:", muscles2: "शरीर अकड़ता है, झटके खाता है",
+      aware: "होश नहीं",
+      notCatching1: "छूत की बीमारी नहीं:", notCatching2: "दूसरों में नहीं फैलती",
+      medCalm: "दवा ज़्यादा संकेतों को शांत करती है", medCalmPh: "दवा ज़्यादा संकेतों को शांत करती है",
+      insetMed: "संकेत फिर शांत", insetMedPh: "संकेत फिर शांत",
+      burstPh1: "बहुत ज़्यादा", burstPh2: "संकेत एक साथ", musclesPh: "मांसपेशियों तक",
+    },
+  },
+};
+const LANGS = ['en', 'fr', 'es', 'sw', 'hi'];
+let lang = 'en', STR = STR_EN;
+
+// ---------------------------------------------------------------------------------------------
+// The drawing: a head seen from the left side (the face looks left), the skull opened over the brain,
+// the spinal column opened down the back of the neck, and a magnified circle of nerve cells.
+// Plate 900 by 660. Shapes are Claude's drawing from standard anatomy; no clinician has checked them.
+// ---------------------------------------------------------------------------------------------
+const W = 900, H = 720, DY = 24, f = v => v.toFixed(1);
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const P = (d, fill, stroke, w = 2, extra = '') => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + extra + '/>';
+// points along a closed smooth outline, for testing whether a point lies inside it
+const densify = p => { const q = [p[p.length - 1], ...p, p[0], p[1]], out = []; for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+  for (let k = 0; k < 10; k++) { const s = k / 10, r = 1 - s; out.push([0, 1].map(j => r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j])); } } return out; };
+const inside = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+
+const C = { plate: '#f4ede6', skin: '#8a5a3c', skinDark: '#5e3a24', skinLight: '#a87252', skinLine: '#4a2c1b', hair: '#1c1613', bone: '#efe3c8', boneLine: '#b49d70',
+  brain: '#ecbcb4', brainDark: '#d69690', sulcus: '#b06f6c', cereb: '#e0a7a1', cord: '#f6e2cf', cordLine: '#c2a07e', cloth: '#2f4b73', clothDark: '#22385a', stripe: '#d49a2c',
+  node: '#9a5a5a', edge: '#b88080', calm: '#ffd23f', fit: '#ff5a1f', med: '#2f7d4f', medGlow: '#7cc796', fitGlow: '#ff7a3c', tissue: '#f1cfc6', soma: '#d58f8a', somaLine: '#9b5552' };
+
+// head outline (skin), face to the left
+const HEAD = [[248, 100], [300, 70], [400, 48], [500, 52], [590, 82], [650, 140], [676, 215], [668, 292], [640, 350], [600, 392], [574, 440], [570, 510], [592, 566], [690, 600], [800, 624], [940, 660],
+  [940, 760], [-40, 760], [-40, 660], [60, 632], [190, 600], [296, 562], [334, 510], [338, 448], [318, 422], [268, 412], [222, 404], [200, 386], [192, 362],
+  [196, 346], [187, 334], [192, 322], [186, 310], [195, 297], [204, 289], [176, 278], [160, 264], [170, 250], [188, 228], [197, 204], [195, 184], [208, 160], [222, 130]];
+// the opened skull: its outer edge, then the cut along the base of the window
+const SKULL = [[262, 116], [306, 88], [400, 68], [498, 72], [578, 100], [632, 152], [654, 218], [648, 286], [622, 334], [578, 352], [520, 356], [452, 334], [376, 304], [306, 272], [262, 242], [250, 196]];
+const SKULL_IN = [[276, 132], [314, 104], [402, 84], [496, 88], [570, 114], [618, 160], [638, 220], [632, 280], [610, 322], [576, 338], [520, 342], [456, 322], [382, 292], [314, 262], [274, 234], [264, 196]];
+const BRAIN = [[284, 152], [318, 116], [402, 96], [496, 100], [566, 126], [612, 170], [630, 228], [622, 278], [600, 298], [552, 300], [520, 304], [470, 322], [410, 318], [350, 296], [306, 268], [282, 236], [276, 192]];
+const CEREB = [[548, 306], [596, 300], [622, 312], [618, 332], [586, 340], [548, 334], [532, 320]];
+const STEM = [[492, 300], [528, 302], [534, 330], [530, 352], [512, 356], [500, 340]];
+const SULCI = [
+  [[332, 268], [372, 252], [412, 246], [452, 234], [490, 226], [520, 232]],                // the deep side groove (lateral fissure)
+  [[446, 100], [440, 132], [428, 160], [430, 190], [418, 222]],                             // central groove
+  [[404, 98], [398, 128], [382, 150], [386, 180], [374, 214], [380, 238]],
+  [[492, 104], [486, 140], [472, 166], [478, 196], [468, 222]],
+  [[336, 126], [352, 150], [338, 176], [350, 204], [330, 228]],
+  [[300, 178], [320, 196], [306, 222]],
+  [[538, 118], [526, 150], [542, 176], [528, 204], [544, 224]],
+  [[586, 156], [570, 182], [590, 206], [576, 236], [596, 262]],
+  [[612, 214], [596, 240], [610, 270]],
+  [[372, 284], [404, 276], [438, 282], [470, 296]],
+  [[360, 120], [374, 136], [366, 160]],
+  [[512, 248], [540, 256], [566, 270], [590, 282]],
+  [[300, 236], [318, 250], [340, 248]],
+  [[452, 266], [484, 262], [510, 272]],
+];
+const BRAIN_POLY = densify(BRAIN);
+const FOCUS = [520, 176];                       // where the drawn fit starts
+const INSET = { c: [770, 210], r: 112 };
+
+// a fixed pseudo-random network of nerve cells inside the brain (seeded, so the picture never changes between loads)
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const NET = (() => {
+  const r = rng(112), nodes = [];
+  for (let k = 0; k < 4000 && nodes.length < 58; k++) {
+    const x = 270 + r() * 370, y = 90 + r() * 240;
+    if (![[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].every(([dx, dy]) => inside(BRAIN_POLY, x + dx, y + dy))) continue;
+    if (nodes.some(n => Math.hypot(n[0] - x, n[1] - y) < 30)) continue;
+    nodes.push([x, y]);
+  }
+  const edges = [], seen = new Set();
+  nodes.forEach((n, i) => {
+    nodes.map((m, j) => [j, Math.hypot(m[0] - n[0], m[1] - n[1])]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([j, d]) => {
+      const key = Math.min(i, j) + '-' + Math.max(i, j); if (seen.has(key) || d > 70) return; seen.add(key);
+      const a = nodes[i], b = nodes[j], bend = (r() - 0.5) * 0.5, mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend;
+      edges.push({ a, b, q: [mx, my], phase: r(), dir: r() < 0.5, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] });
+    });
+  });
+  return { nodes, edges };
+})();
+const qpt = (e, s) => { const [a, b, q] = e.dir ? [e.a, e.b, e.q] : [e.b, e.a, e.q], r = 1 - s; return [r * r * a[0] + 2 * r * s * q[0] + s * s * b[0], r * r * a[1] + 2 * r * s * q[1] + s * s * b[1]]; };
+
+// the magnified nerve cells: bodies, branches, and the long fibres (axons) between them
+const CELLS = [[-62, -46], [8, -70], [66, -18], [-36, 22], [40, 52], [-74, 66]].map(([x, y]) => [INSET.c[0] + x, INSET.c[1] + y]);
+const AXONS = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 4], [3, 5], [5, 4]].map(([i, j], k) => {
+  const a = CELLS[i], b = CELLS[j], bend = k % 2 ? 0.22 : -0.22;
+  return { a, b, q: [(a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend], dir: true, phase: (k * 0.37) % 1 };
+});
+const DENDRITES = CELLS.map((c, i) => Array.from({ length: 5 }, (_, k) => { const ang = k * 1.26 + i * 0.7, l = 20 + (k * 7 + i * 3) % 12;
+  return [[c[0], c[1]], [c[0] + Math.cos(ang) * l * 0.55, c[1] + Math.sin(ang) * l * 0.55 + 2], [c[0] + Math.cos(ang + 0.25) * l, c[1] + Math.sin(ang + 0.25) * l]]; }));
+
+function defs() {
+  return '<defs>' +
+    '<clipPath id="plate"><rect x="0" y="' + (-DY) + '" width="' + W + '" height="' + H + '" rx="14"/></clipPath>' +
+    '<clipPath id="brainclip"><path d="' + blob(BRAIN) + '"/></clipPath>' +
+    '<clipPath id="insetclip"><circle cx="' + INSET.c[0] + '" cy="' + INSET.c[1] + '" r="' + INSET.r + '"/></clipPath>' +
+    '<linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + C.skinLight + '"/><stop offset="0.55" stop-color="' + C.skin + '"/><stop offset="1" stop-color="' + C.skinDark + '"/></linearGradient>' +
+    '<radialGradient id="g-cheek" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b07a58" stop-opacity="0.55"/><stop offset="1" stop-color="#b07a58" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-brain" cx="0.42" cy="0.35" r="0.75"><stop offset="0" stop-color="#f6d3cc"/><stop offset="0.6" stop-color="' + C.brain + '"/><stop offset="1" stop-color="' + C.brainDark + '"/></radialGradient>' +
+    '<linearGradient id="g-bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8efdc"/><stop offset="1" stop-color="#e3d2ac"/></linearGradient>' +
+    '<linearGradient id="g-cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C.cloth + '"/><stop offset="1" stop-color="' + C.clothDark + '"/></linearGradient>' +
+    '<radialGradient id="g-tissue" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#f8e2dc"/><stop offset="1" stop-color="#e5b7ae"/></radialGradient>' +
+    '<radialGradient id="g-fit" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="' + C.fit + '" stop-opacity="0.85"/><stop offset="0.55" stop-color="' + C.fitGlow + '" stop-opacity="0.45"/><stop offset="1" stop-color="' + C.fitGlow + '" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-calm" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6c2"/><stop offset="0.5" stop-color="' + C.calm + '" stop-opacity="0.9"/><stop offset="1" stop-color="' + C.calm + '" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-hot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff1d6"/><stop offset="0.45" stop-color="' + C.fit + '" stop-opacity="0.95"/><stop offset="1" stop-color="' + C.fit + '" stop-opacity="0"/></radialGradient>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>' +
+    '</defs>';
+}
+
+// the parts that do not move: skin, hair, clothing, skull, brain, cord, network lines, the magnifier
+function staticLayer() {
+  let s = '<rect x="0" y="' + (-DY) + '" width="' + W + '" height="' + H + '" rx="14" fill="' + C.plate + '"/><g clip-path="url(#plate)">';
+  s += P(blob(HEAD), 'url(#g-skin)', C.skinLine, 2.2);
+  // cheek, jaw shadow, lips, nostril, ear-side shading
+  s += '<ellipse cx="262" cy="320" rx="70" ry="56" fill="url(#g-cheek)"/>';
+  s += P(open([[214, 398], [250, 404], [300, 410]]), null, '#4a2c1b', 1.4, 'opacity="0.45"');
+  s += P(open([[188, 322], [198, 324], [206, 322]]), null, '#3d2114', 2, 'opacity="0.7"');
+  s += P(blob([[187, 310], [196, 304], [204, 312], [205, 320], [190, 321]]), '#7b4636', '#4a2a1c', 0.8) + P(blob([[190, 324], [205, 323], [206, 336], [198, 343], [189, 335]]), '#84503e', '#4a2a1c', 0.8) + P(open([[200, 330], [203, 336]]), null, '#c08a74', 1.6, 'opacity="0.6"');
+  s += '<ellipse cx="188" cy="276" rx="7" ry="4" transform="rotate(25 188 276)" fill="#3a2015" opacity="0.8"/>';
+  s += P(open([[176, 252], [196, 262], [204, 284]]), null, '#4a2c1b', 1.2, 'opacity="0.35"');
+  // hair: a band of short tight curls along the top and back of the head, outside the opened skull
+  s += P(open([[226, 128], [250, 100], [300, 70], [400, 48], [500, 52], [590, 82], [650, 140], [676, 215], [668, 292], [640, 350]]), null, C.hair, 14, 'opacity="0.95"');
+  const r = rng(7); let curls = '';
+  [[226, 128], [250, 100], [300, 70], [400, 48], [500, 52], [590, 82], [650, 140], [676, 215], [668, 292], [640, 350]].reduce((a, b) => { for (let k = 0; k < 14; k++) { const t = k / 14, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+    curls += '<circle cx="' + f(x + (r() - 0.5) * 6) + '" cy="' + f(y + (r() - 0.5) * 6) + '" r="' + f(1.6 + r() * 1.4) + '" fill="none" stroke="#3b312b" stroke-width="1" opacity="0.6"/>'; } return b; });
+  s += curls;
+  // the opened spinal column down the back of the neck
+  s += P('M492,340 L548,348 L552,700 L496,700 Z', 'url(#g-bone)', C.boneLine, 1.5);
+  for (let y = 372; y < 700; y += 38) s += P('M494,' + y + ' L550,' + (y + 2), null, C.boneLine, 2, 'opacity="0.8"') + P(blob([[546, y - 30], [562, y - 24], [563, y - 10], [550, y - 6]]), '#eadcbc', C.boneLine, 1.2);
+  s += P('M512,352 C514,420 516,520 518,700 L530,700 C528,520 528,420 528,352 Z', C.cord, C.cordLine, 1.4);
+  // clothing over the shoulders: a plain wrap with a woven border
+  const CLOTH = [[-40, 660], [60, 632], [190, 604], [280, 578], [330, 604], [390, 626], [460, 636], [560, 628], [612, 592], [700, 612], [800, 634], [940, 668], [940, 760], [-40, 760]];
+  s += P(blob(CLOTH), 'url(#g-cloth)', '#1a2a44', 1.5);
+  s += P(open([[280, 584], [330, 612], [390, 634], [460, 644], [560, 636], [612, 600]]), null, C.stripe, 9) + P(open([[280, 584], [330, 612], [390, 634], [460, 644], [560, 636], [612, 600]]), null, '#7a4f12', 2, 'stroke-dasharray="3 9" opacity="0.8"');
+  s += P(open([[120, 640], [200, 672], [300, 694]]), null, '#1a2a44', 2, 'opacity="0.6"') + P(open([[700, 630], [760, 662], [820, 694]]), null, '#1a2a44', 2, 'opacity="0.6"');
+  // the opened skull, then the brain inside it
+  s += P(blob(SKULL), 'url(#g-bone)', C.boneLine, 1.8);
+  s += P(blob(SKULL_IN), '#d9b2a6', '#b88f84', 1.2);
+  s += P(blob(CEREB), C.cereb, C.sulcus, 1.4) + [0, 1, 2, 3].map(k => P(open([[540 + k * 2, 312 + k * 7], [580, 306 + k * 8], [614, 314 + k * 6]]), null, C.sulcus, 1, 'opacity="0.55"')).join('');
+  s += P(blob(STEM), '#e7b9ae', C.sulcus, 1.3);
+  s += P(blob(BRAIN), 'url(#g-brain)', C.sulcus, 2);
+  s += SULCI.map(p => P(open(p), null, C.sulcus, 2.2, 'opacity="0.75"') + P(open(p.map(q => [q[0] + 2, q[1] + 2])), null, '#fbe3dc', 1.2, 'opacity="0.6"')).join('');
+  // the network of nerve cells (drawn faint), over the brain
+  s += '<g id="net" opacity="0.8">' + NET.edges.map(e => P('M' + f(e.a[0]) + ',' + f(e.a[1]) + 'Q' + f(e.q[0]) + ',' + f(e.q[1]) + ' ' + f(e.b[0]) + ',' + f(e.b[1]), null, C.edge, 1.1, 'opacity="0.75"')).join('') +
+    NET.nodes.map(n => '<circle cx="' + f(n[0]) + '" cy="' + f(n[1]) + '" r="3.2" fill="' + C.node + '"/>').join('') + '</g>';
+  s += '</g>';
+  return s;
+}
+
+// the magnified circle (its tissue, cells and fibres); the moving parts are added per frame
+function insetStatic() {
+  const { c, r } = INSET;
+  let s = '<g id="inset"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r + 5) + '" fill="#fbf7f2" stroke="#3a302a" stroke-width="2.5"/>';
+  s += '<g clip-path="url(#insetclip)"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" fill="url(#g-tissue)"/>';
+  const rr = rng(31); for (let k = 0; k < 60; k++) s += '<circle cx="' + f(c[0] + (rr() - 0.5) * 2 * r) + '" cy="' + f(c[1] + (rr() - 0.5) * 2 * r) + '" r="' + f(1.5 + rr() * 2.5) + '" fill="#e3aca3" opacity="0.5"/>';
+  s += AXONS.map(a => P('M' + f(a.a[0]) + ',' + f(a.a[1]) + 'Q' + f(a.q[0]) + ',' + f(a.q[1]) + ' ' + f(a.b[0]) + ',' + f(a.b[1]), null, '#b57670', 4.5) + P('M' + f(a.a[0]) + ',' + f(a.a[1]) + 'Q' + f(a.q[0]) + ',' + f(a.q[1]) + ' ' + f(a.b[0]) + ',' + f(a.b[1]), null, '#f3d3cc', 1.6)).join('');
+  s += DENDRITES.map(ds => ds.map(d => P(open(d), null, C.somaLine, 2.2)).join('')).join('');
+  s += '<g id="somas">' + CELLS.map((p, i) => '<path d="' + blob([[p[0] - 13, p[1] - 4], [p[0] - 2, p[1] - 13], [p[0] + 12, p[1] - 7], [p[0] + 11, p[1] + 8], [p[0] - 3, p[1] + 12]]) + '" fill="' + C.soma + '" stroke="' + C.somaLine + '" stroke-width="1.6"/>' +
+    '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="4" fill="#8a4a4a"/>').join('') + '</g>';
+  s += '<g id="insetdyn"></g></g></g>';
+  return s;
+}
+
+// where the magnifier looks: two lines from the brain spot to the edge of the circle
+function magnifierLines() {
+  const [px, py] = FOCUS, [cx, cy] = INSET.c, R = INSET.r + 5, d = Math.hypot(cx - px, cy - py), th = Math.atan2(cy - py, cx - px), al = Math.asin(R / d);
+  const t1 = [px + Math.cos(th - al) * Math.sqrt(d * d - R * R), py + Math.sin(th - al) * Math.sqrt(d * d - R * R)], t2 = [px + Math.cos(th + al) * Math.sqrt(d * d - R * R), py + Math.sin(th + al) * Math.sqrt(d * d - R * R)];
+  return '<path class="magline" d="M' + f(px) + ',' + f(py) + 'L' + f(t1[0]) + ',' + f(t1[1]) + 'M' + f(px) + ',' + f(py) + 'L' + f(t2[0]) + ',' + f(t2[1]) + '" stroke="#3a302a" stroke-width="1.3" stroke-dasharray="5 4" fill="none" opacity="0.7"/>' +
+    '<circle cx="' + px + '" cy="' + py + '" r="20" fill="none" stroke="#3a302a" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.8"/>';
+}
+
+// labels: [text key or literal, anchor point or null, text position, anchor (start|middle|end), class]
+// On a phone the picture is cropped to the head and the inset (PHONE_VIEW) and the labels are larger,
+// so each label has a phone position (ph), or null when the phone leaves it off (the steps say it in words).
+const PHONE_VIEW = '150 0 750 540', FULL_VIEW = '0 0 ' + W + ' ' + H;
+const phoneMq = window.matchMedia('(max-width: 600px)');
+function labelsFor(kase) {
+  const L = STR.labels, ic = INSET.c, ir = INSET.r, under = [ic[0], ic[1] + ir + 32], underPh = [ic[0], ic[1] + ir + 36];
+  const out = [
+    { t: L.skull, at: [292, 92], to: [14, 30], anc: 'start', cls: '', ph: null },
+    { t: L.brain, at: [330, 168], to: [14, 76], anc: 'start', cls: '', ph: { to: lang === 'en' ? [162, 90] : [162, 62] } },
+    { t: L.cord, at: [524, 470], to: [604, 470], anc: 'start', cls: '', ph: { at: [524, 430], to: [584, 440] } },
+    { t: L.insetTitle, at: null, to: [ic[0], ic[1] - ir - 14], anc: 'middle', cls: 'ttl', ph: null, up: true },
+  ];
+  const inset = (txt, cls, ph2) => ({ t: txt, at: null, to: under, anc: 'middle', cls, ph: { to: underPh, t: ph2 } });
+  if (kase === 'healthy') out.push({ t: L.signals, at: [302, 240], to: [14, 470], anc: 'start', cls: '', ph: null }, inset(L.calm, '', L.calmPh));
+  if (kase === 'focal') out.push({ t: L.start, at: [FOCUS[0] - 16, FOCUS[1] - 14], to: [392, 4], anc: 'start', cls: 'hot', ph: { to: lang === 'en' ? [330, 6] : [230, 12], t: L.startPh } }, inset(L.burst, 'hot', [L.burstPh1, L.burstPh2]));
+  if (kase === 'whole') out.push({ t: L.spread, at: [404, 112], to: [392, 4], anc: 'start', cls: 'hot', ph: { to: lang === 'en' ? [330, 6] : [230, 12], t: L.spreadPh } }, inset(L.burst, 'hot', [L.burstPh1, L.burstPh2]),
+    { t: L.aware, at: [226, 210], to: [14, 130], anc: 'start', cls: 'hot', ph: { to: [166, 486] } },
+    { t: [L.muscles1, L.muscles2], at: [526, 560], to: [604, 516], anc: 'start', cls: 'hot', ph: { at: [524, 486], to: [584, 488], t: [L.musclesPh] } },
+    { t: [L.notCatching1, L.notCatching2], at: null, to: [14, 488], anc: 'start', cls: '', ph: null });
+  if (kase === 'medicine') out.push({ t: L.medCalm, at: [FOCUS[0] - 16, FOCUS[1] - 14], to: [392, 4], anc: 'start', cls: 'med', ph: { to: lang === 'en' ? [330, 6] : [230, 12], t: L.medCalmPh } }, inset(L.insetMed, 'med', L.insetMedPh),
+    { t: L.signals, at: [302, 240], to: [14, 470], anc: 'start', cls: '', ph: null });
+  return out;
+}
+function drawLabels(kase) {
+  const phone = phoneMq.matches;
+  const lh = (phone ? 30 : 19) * 1.15;
+  return '<g id="labels">' + labelsFor(kase).map(l => {
+    if (phone && l.ph === null) return '';
+    const at = phone && l.ph && l.ph.at ? l.ph.at : l.at, t = phone && l.ph && l.ph.t ? l.ph.t : l.t, anc = l.anc;
+    const lines = (Array.isArray(t) ? t : [t]).flatMap(x => x.split('\n'));
+    let to = phone && l.ph && l.ph.to ? l.ph.to : l.to;
+    if (l.up) to = [to[0], to[1] - (lines.length - 1) * lh];   // extra lines of a title above the circle go upward
+    let s = '<g class="lab">';
+    if (at) {
+      // the leader runs from the end of the label nearest the anchor
+      const x0 = anc === 'start' && at[0] > to[0] ? to[0] + 6 : to[0] - 4, y0 = at[1] > to[1] ? (anc === 'start' && at[0] < to[0] ? to[1] + 4 : to[1] + (lines.length - 1) * lh + 4) : to[1] - (phone ? 26 : 18);
+      s += '<path class="lead" d="M' + f(x0) + ',' + f(y0) + 'L' + f(at[0]) + ',' + f(at[1]) + '"/><circle class="anchor" cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.2"/>';
+    }
+    s += '<text class="lbl ' + l.cls + '" x="' + f(to[0]) + '" y="' + f(to[1]) + '" text-anchor="' + anc + '">' + lines.map((x, i) => '<tspan x="' + f(to[0]) + '" dy="' + (i ? '1.15em' : '0') + '">' + x + '</tspan>').join('') + '</text></g>';
+    return s;
+  }).join('') + '</g>';
+}
+
+// ---------------------------------------------------------------------------------------------
+// State, frames and controls
+// ---------------------------------------------------------------------------------------------
+const svg = document.getElementById('pic');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let kase = 'healthy', playing = !reduce, t = 1.7, last = null, since = 0;   // since: seconds in the current case (the burst spreads over the first seconds)
+
+function build() {
+  svg.setAttribute('viewBox', phoneMq.matches ? PHONE_VIEW : FULL_VIEW);
+  svg.innerHTML = defs() + '<g transform="translate(0,' + DY + ')">' + staticLayer() + '<g id="dyn" clip-path="url(#plate)"></g>' + '<g id="eye"></g>' + magnifierLines() + insetStatic() + drawLabels(kase) + '</g>';
+  frame();
+}
+// how strongly an edge of the network is firing (0 calm, 1 full burst)
+function burstAt(x, y) {
+  if (kase === 'focal') return Math.max(0, 1 - Math.hypot(x - FOCUS[0], y - FOCUS[1]) / 96);
+  if (kase === 'whole') { const R = reduce || !playing && since === 0 ? 999 : 70 + since * 150; return Math.hypot(x - FOCUS[0], y - FOCUS[1]) < R ? 1 : 0; }
+  return 0;
+}
+function frame() {
+  const dyn = document.getElementById('dyn'), eye = document.getElementById('eye'), idyn = document.getElementById('insetdyn'), somas = document.getElementById('somas');
+  let s = '';
+  // glow of the burst
+  if (kase === 'focal') { const pulse = 0.75 + 0.25 * Math.sin(t * 9); s += '<g clip-path="url(#brainclip)"><circle cx="' + FOCUS[0] + '" cy="' + FOCUS[1] + '" r="' + f(104 * (0.92 + 0.08 * pulse)) + '" fill="url(#g-fit)" opacity="' + f(pulse) + '"/></g>'; }
+  if (kase === 'whole') { const R = reduce || !playing && since === 0 ? 420 : Math.min(420, 70 + since * 150), pulse = 0.75 + 0.25 * Math.sin(t * 9);
+    s += '<g clip-path="url(#brainclip)"><circle cx="' + FOCUS[0] + '" cy="' + FOCUS[1] + '" r="' + f(R) + '" fill="' + C.fitGlow + '" opacity="' + f(0.42 * pulse) + '"/><circle cx="' + FOCUS[0] + '" cy="' + FOCUS[1] + '" r="' + f(Math.min(R, 130)) + '" fill="url(#g-fit)" opacity="' + f(pulse) + '"/></g>'; }
+  // with medicine: the spot where fits started is drawn calmed, a small held glow inside a green ring (a schematic, not a measurement)
+  if (kase === 'medicine') { const pulse = 0.5 + 0.5 * Math.sin(t * 2); s += '<g clip-path="url(#brainclip)"><circle id="medring" cx="' + FOCUS[0] + '" cy="' + FOCUS[1] + '" r="58" fill="' + C.medGlow + '" opacity="0.28"/></g>' +
+    '<circle cx="' + FOCUS[0] + '" cy="' + FOCUS[1] + '" r="58" fill="none" stroke="' + C.med + '" stroke-width="3" opacity="0.75"/>' +
+    '<circle cx="' + FOCUS[0] + '" cy="' + FOCUS[1] + '" r="' + f(16 + 3 * pulse) + '" fill="url(#g-fit)" opacity="' + f(0.3 + 0.12 * pulse) + '"/>'; }
+  // the signals travelling along the network
+  NET.edges.forEach(e => {
+    const b = burstAt(e.mid[0], e.mid[1]);
+    const period = b > 0 ? 0.55 + (1 - b) * 1.2 : 3.4, travel = b > 0 ? 0.34 : 0.8, n = b > 0.5 ? 2 : 1;
+    for (let k = 0; k < n; k++) {
+      const ph = ((t / period + e.phase + k / n) % 1) * period;
+      if (ph > travel) continue;
+      const [x, y] = qpt(e, ph / travel), hot = b > 0;
+      s += '<circle class="sig" cx="' + f(x) + '" cy="' + f(y) + '" r="' + (hot ? 7.5 : 7) + '" fill="url(#' + (hot ? 'g-hot' : 'g-calm') + ')"/>';
+    }
+  });
+  // signals running down the spinal cord to the muscles in a fit of the whole brain
+  if (kase === 'whole') for (let k = 0; k < 5; k++) { const y = 352 + (((t * 1.4 + k / 5) % 1) * 250); s += '<circle class="sig" cx="' + f(521 + (y - 352) * 0.008) + '" cy="' + f(y) + '" r="8" fill="url(#g-hot)"/>'; }
+  else { const ph = (t / 3.6) % 1; if (ph < 0.5) { const y = 352 + ph / 0.5 * 250; s += '<circle class="sig" cx="' + f(521 + (y - 352) * 0.008) + '" cy="' + f(y) + '" r="7" fill="url(#g-calm)"/>'; } }
+  dyn.innerHTML = s;
+  // the eye: open and looking, or closed when the person is not aware
+  eye.innerHTML = kase === 'whole'
+    ? P(open([[214, 214], [224, 220], [236, 218]]), null, '#2a170e', 2.6) + [0, 1, 2].map(k => P('M' + (218 + k * 6) + ',' + (217 + k) + 'l-3,6', null, '#2a170e', 1.3)).join('') + P(open([[210, 200], [226, 196], [242, 202]]), null, '#3a2418', 1.6, 'opacity="0.6"')
+    : P(blob([[212, 214], [222, 206], [236, 208], [240, 216], [230, 222], [218, 221]]), '#f7efe6', '#3a2418', 1.4) + '<ellipse cx="218" cy="214" rx="5" ry="6.4" fill="#2b1a10"/><circle cx="216.5" cy="212" r="1.4" fill="#fff"/>' +
+      P(open([[210, 207], [224, 202], [238, 206]]), null, '#2a170e', 2.2) + P(open([[208, 196], [226, 192], [244, 198]]), null, '#2a170e', 3, 'opacity="0.85"');
+  // the magnified cells: calm single pulses, or every fibre firing at once
+  const fit = kase === 'focal' || kase === 'whole';
+  let is = '';
+  AXONS.forEach(a => {
+    const period = fit ? 0.6 : 3.2, travel = fit ? 0.45 : 0.9, n = fit ? 3 : 1;
+    for (let k = 0; k < n; k++) { const ph = ((t / period + a.phase + k / n) % 1) * period; if (ph > travel) continue; const [x, y] = qpt(a, ph / travel);
+      is += '<circle class="sig" cx="' + f(x) + '" cy="' + f(y) + '" r="' + (fit ? 11 : 9) + '" fill="url(#' + (fit ? 'g-hot' : 'g-calm') + ')"/>'; }
+  });
+  if (fit) is += CELLS.map((p, i) => '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + f(22 + 4 * Math.sin(t * 10 + i)) + '" fill="url(#g-fit)" opacity="0.8"/>').join('');
+  idyn.innerHTML = is;
+  somas.setAttribute('opacity', fit ? '0.95' : '1');
+}
+function loop(now) {
+  if (last !== null && playing) { const dt = Math.min(0.1, (now - last) / 1000); t += dt; since += dt; frame(); }
+  last = now; requestAnimationFrame(loop);
+}
+
+function renderText() {
+  document.getElementById('case-h').textContent = STR.cases[kase].head;
+  document.getElementById('script').setAttribute('data-case', kase);
+  document.getElementById('steps').innerHTML = STR_EN.steps[kase].map(([en, refs], i) => '<li>' + (lang === 'en' ? en : STR.steps[kase][i]) + '<sup>' + refs.join(',') + '</sup></li>').join('');
+  document.querySelectorAll('#cases button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === kase)));
+}
+function setCase(k) { kase = k; since = 0; build(); renderText(); }
+function setPlay(on) {
+  playing = on; const b = document.getElementById('play');
+  b.setAttribute('aria-pressed', String(on));
+  b.innerHTML = (on ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z" fill="currentColor"/></svg>') + (on ? STR.pause : STR.play);
+}
+
+// fill in every string, in the chosen language
+function applyLang(l) {
+  lang = LANGS.includes(l) ? l : 'en';
+  STR = lang === 'en' ? STR_EN : TR[lang];
+  document.documentElement.lang = lang;
+  document.getElementById('title').textContent = STR.title;
+  document.title = STR.title;
+  const bold = STR.noticeBold, rest = lang === 'en' ? STR.noticeRest : STR.notice.slice(bold.length).trim();
+  document.getElementById('notice').innerHTML = '<strong>' + bold + '</strong> ' + rest;
+  document.getElementById('allpages').textContent = STR.allPages;
+  const sel = document.getElementById('lang');
+  sel.value = lang; sel.setAttribute('aria-label', STR.langLabel); sel.title = STR.langLabel;
+  svg.setAttribute('aria-label', STR.picLabel);
+  document.getElementById('cap').textContent = STR.caption;
+  document.getElementById('srcbtn').textContent = STR.sourcesBtn;
+  document.getElementById('srchead').textContent = STR.sourcesHead;
+  const sl = document.getElementById('srclang'); sl.textContent = STR.srcLangLine; sl.hidden = !STR.srcLangLine; sl.lang = lang;
+  document.getElementById('srcnote').textContent = STR_EN.sourcesNote;     // the sources panel stays in English
+  document.getElementById('srcgaps').textContent = STR_EN.sourcesGaps;
+  cases.setAttribute('aria-label', STR.casesLabel);
+  cases.querySelectorAll('button').forEach(b => { b.lastChild.textContent = STR.cases[b.dataset.case].btn; });
+  setPlay(playing);
+  build(); renderText();
+}
+document.getElementById('srclist').innerHTML = STR_EN.sources.map(([org, title, date, where, url]) => '<li lang="en">' + org + '. <i>' + title + (/[?.]$/.test(title) ? '' : '.') + '</i> ' + date + '. ' + where + '. <a href="' + url + '">' + url + '</a></li>').join('');
+const cases = document.getElementById('cases');
+const dotColour = { healthy: 'var(--calm)', focal: 'var(--fit)', whole: 'var(--fit)', medicine: 'var(--med)' };
+cases.innerHTML = Object.keys(STR_EN.cases).map(k => '<button type="button" data-case="' + k + '" aria-pressed="false"><span class="dot" style="background:' + dotColour[k] + '"></span><span class="btxt"></span></button>').join('');
+cases.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCase(b.dataset.case); });
+document.getElementById('play').addEventListener('click', () => setPlay(!playing));
+// the language: ?lang= in the address, then the choice stored by any patient page, then the browser's language, then English
+const KEY = 'patient-ed-lang';
+const pick = () => {
+  const q = new URLSearchParams(location.search).get('lang'); if (q && LANGS.includes(q)) return q;
+  try { const st = localStorage.getItem(KEY); if (st) return LANGS.includes(st) ? st : 'en'; } catch (e) {}
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS.includes(nav) ? nav : 'en';
+};
+document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem(KEY, e.target.value); } catch (er) {} applyLang(e.target.value); });
+kase = 'healthy';
+applyLang(pick());
+phoneMq.addEventListener('change', build);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
