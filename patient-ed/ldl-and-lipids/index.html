@@ -1,544 +1,661 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LDL, HDL and the cholesterol test</title>
+<title>What a cholesterol test counts: LDL, HDL and triglycerides</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/ldl-and-lipids/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
-/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
+  --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --accent: #a8650a; --on: #0b0b0b; --on-ink: #f9f9f7; --now: rgba(250,178,25,0.26); --frame: rgba(11,11,11,0.10);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
+    --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --accent: #f3b843; --on: #f0efec; --on-ink: #0d0d0d; --now: rgba(250,178,25,0.22); --frame: rgba(255,255,255,0.12);
   }
 }
-/* One colour per particle. LDL is yellow, as on the plaque-and-statins page. */
-:root { --ldl: #e9a000; --hdl: var(--series-3); --vldl: var(--series-2); --lpa: #7b4fc0; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 10px 20px 6px; display: flex; flex-direction: column; gap: 7px;
-}
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.home { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
-.home:focus-visible, .slider:focus-visible .thumb, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 21px; font-weight: 650; }
-.stage { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: 0 22px; }
-.pic { position: relative; min-height: 0; min-width: 0; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.side { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
-.say { margin: 0; font-size: 17px; line-height: 1.4; border-top: 3px solid var(--c, var(--ink-2)); padding-top: 5px; min-height: 8.6em; }
-/* The test report card: what each line counts. It shows no numbers. */
-.card { border: 1px solid var(--border); border-radius: 8px; background: var(--page); padding: 8px 10px 6px; font-size: 14px; }
-.card .ctitle { margin: 0 0 4px; font-weight: 650; font-size: 15px; }
-.card ul { list-style: none; margin: 0; padding: 0; }
-.card li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 4px 6px 4px 8px; border-left: 4px solid transparent; border-radius: 3px; color: var(--ink-2); }
-.card li .nm { font-weight: 600; color: var(--ink); }
-.card li .what { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; }
-.card li svg { grid-row: 1; grid-column: 2; }
-.card li.on { border-left-color: var(--c); background: var(--wash); color: var(--ink); }
-.card .sep { margin: 6px 0 2px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--baseline); padding-top: 4px; }
-.card .nonum { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.ctl { padding-top: 4px; border-top: 1px solid var(--grid); }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; user-select: none; -webkit-user-select: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .stop { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--baseline); }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink-2); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider .thumb::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--c, var(--ink-2)); }
-.ticks { position: relative; height: 22px; margin: 0 26px; font-size: 15px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
-.ticks span:first-child { transform: none; }
-.ticks span:last-child { transform: translateX(-100%); }
-.ticks span.on { color: var(--ink); font-weight: 650; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 14px; font-size: 13px; color: var(--muted); }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; color: var(--ink); }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 56px; max-height: 64vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5; font-size: 13px; line-height: 1.4;
-}
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 6px; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.what2 { color: var(--ink-2); }
-
-/* Drawing. Tissue keeps natural colours in light and dark mode; the gradients are in the SVG. */
-.lbl { fill: #3a2a26; font-size: 15px; font-weight: 600; paint-order: stroke; stroke: #fbf3ef; stroke-width: 4px; stroke-linejoin: round; }
-.lbl-s { fill: #3a2a26; font-size: 13.5px; paint-order: stroke; stroke: #fbf3ef; stroke-width: 4px; stroke-linejoin: round; }
-.lbl-liver { fill: #fff3ee; font-size: 18px; font-weight: 650; paint-order: stroke; stroke: #5e2219; stroke-width: 4px; stroke-linejoin: round; }
-.lbl-legend { fill: var(--ink-2); font-size: 14px; }
-.lbl-out { fill: var(--ink-2); font-size: 13.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.lead-out { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
-.legend .chol { stroke: var(--ink-2); stroke-width: 0.6; }
-.lead { stroke: #5a4540; stroke-width: 1.2; fill: none; }
-.rec { fill: none; stroke: var(--series-1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.chol { fill: #6b3f00; }
-.fat { fill: #fff6d6; stroke: #b98d2c; stroke-width: 0.9; }
-.lpa-ring { fill: none; stroke: var(--lpa); stroke-width: 2.4; }
-.lpa-spike { stroke: var(--lpa); stroke-width: 2.4; stroke-linecap: round; }
-svg.st-0 .flow .chol, svg.st-0 .flow .fat + .chol { fill: #2b1600; stroke: #fff8e0; stroke-width: 1.1; }
-.pt { transition: opacity 0.35s; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 12px 16px; gap: 10px; }
+header.top { display: flex; align-items: flex-start; gap: 14px; flex: none; }
+.titles { flex: 1; min-width: 0; }
+h1 { font-size: 23px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+h1 span { font-weight: 400; color: var(--ink-2); }
+.notice { font-size: 12.5px; line-height: 1.35; color: var(--muted); margin: 4px 0 0; }
+.allpages { flex: none; min-height: 44px; min-width: 44px; padding: 0 18px; display: inline-flex; align-items: center;
+  border: 1px solid var(--border); border-radius: 22px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
+main.stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 16px; }
+figure.pic { margin: 0; min-width: 0; min-height: 0; border-radius: 18px; overflow: hidden; background: #f8ead0;
+  box-shadow: inset 0 0 0 1px var(--frame); position: relative; }
+figure.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+.side { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.lines { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+.lines .lbl { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin: 0 0 -2px 2px; }
+.lines button { min-height: 50px; min-width: 44px; display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 6px; text-align: left;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer;
+  font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lines button b { display: block; font-size: 15px; line-height: 1.15; }
+.lines button small { display: block; font-size: 12px; line-height: 1.2; color: var(--muted); margin-top: 1px; }
+.lines button[aria-pressed="true"] { background: var(--on); color: var(--on-ink); border-color: var(--on); }
+.lines button[aria-pressed="true"] small { color: var(--on-ink); opacity: 0.8; }
+.lines button svg { width: 36px; height: 36px; flex: none; }
+#b-lpa { grid-column: 1 / -1; }
+.script { flex: 1; min-height: 0; overflow: hidden; border-top: 2px solid var(--ink); padding-top: 9px; }
+.script h2 { font-size: 17.5px; line-height: 1.25; margin: 0 0 6px; }
+#steps { margin: 0; padding-left: 26px; font-size: 15.5px; line-height: 1.34; }
+#steps li { margin: 0 0 4px; padding: 2px 6px; border-radius: 8px; transition: background 0.25s; }
+#steps li::marker { font-weight: 700; color: var(--accent); }
+#steps li.now { background: var(--now); }
+.note { font-size: 13px; line-height: 1.35; color: var(--muted); margin: 6px 0 0; }
+.foot { display: flex; align-items: center; gap: 10px; flex: none; }
+#play { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink); cursor: pointer; font: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
+#play[hidden] { display: none; }
+#play svg { width: 14px; height: 14px; }
+.sources > summary { list-style: none; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--border);
+  background: var(--surface); display: inline-flex; align-items: center; cursor: pointer; font-size: 15px; touch-action: manipulation; }
+.sources > summary::-webkit-details-marker { display: none; }
+.sources[open] > summary { background: var(--on); color: var(--on-ink); }
+.srcpanel { position: fixed; z-index: 10; left: 16px; right: 16px; bottom: 72px; max-height: 72vh; overflow: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 14px; padding: 12px 18px; box-shadow: 0 10px 40px rgba(0,0,0,0.25); font-size: 14px; line-height: 1.4; }
+.srcpanel ol { padding-left: 24px; margin: 6px 0; }
+.srcpanel li { margin: 0 0 7px; }
+.srcpanel .what { color: var(--ink-2); }
+.srcpanel a { color: var(--accent); word-break: break-all; }
+.srcpanel p { margin: 6px 0; color: var(--ink-2); }
+.meta { font-size: 12px; color: var(--muted); line-height: 1.3; flex: 1; text-align: right; margin: 0; }
+/* labels drawn on the picture: the picture keeps its natural colours in dark mode too */
+.lb { font-size: 19px; fill: #2a211c; stroke: #fbf1dc; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+.lb.on-cell { stroke: #fbe3dc; }
+.lb.strong { font-weight: 700; }
+.lead { stroke: #2a211c; stroke-width: 1.3; fill: none; }
+.region { font-size: 23px; font-weight: 700; paint-order: stroke; stroke-linejoin: round; stroke-width: 5px; }
+.legend { font-size: 16px; fill: #3a2f27; }
 @media (orientation: portrait) {
-  main { padding: 12px 16px 8px; }
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px 0; }
-  .side { flex-direction: row; gap: 18px; }
-  .side > * { flex: 1 1 0; min-width: 0; }
-  .say { font-size: 18px; min-height: 0; }
+  body { padding: 14px 16px; }
+  main.stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+  .lines { grid-template-columns: repeat(5, 1fr); }
+  #b-lpa { grid-column: auto; }
+  .lines button { flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 6px 4px; min-height: 84px; }
+  .lines button svg { width: 34px; height: 34px; }
+  .script { flex: none; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #steps li { transition: none; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <div class="titles">
-      <h1>LDL, HDL and the cholesterol test</h1>
-      <span class="sub">Cholesterol and fat ride through the blood inside tiny particles. Slide to each line of the test to see what it measures.</span>
-    </div>
-    <a class="home" href="../index.html" id="home">All pages</a>
+<header class="top">
+  <div class="titles">
+    <h1>What a cholesterol test counts <span>· the particles that carry cholesterol and fat in the blood, cut open</span></h1>
+    <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
   </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-
-  <p class="phase" id="phase" aria-live="polite"></p>
-
-  <div class="stage">
-    <div class="pic">
-      <svg id="pic" viewBox="0 0 760 470" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="picTitle">
-        <title id="picTitle">Schematic cutaway of an artery running past the liver, with fat cells and muscle above it and a small plaque in the artery wall. Round particles in the blood carry cholesterol and fat: LDL, HDL, VLDL and Lp(a). Not to scale.</title>
-      </svg>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+<main class="stage">
+  <figure class="pic" id="pic">
+    <svg id="art" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="gPlasma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0d8"/><stop offset="1" stop-color="#f4dfb4"/></linearGradient>
+        <radialGradient id="gLiver" cx="0.15" cy="0.45" r="0.9"><stop offset="0" stop-color="#f6cfc6"/><stop offset="0.7" stop-color="#efb6ad"/><stop offset="1" stop-color="#e4a198"/></radialGradient>
+        <radialGradient id="gNuc" cx="0.6" cy="0.35" r="0.8"><stop offset="0" stop-color="#cfa6c6"/><stop offset="1" stop-color="#9b6d98"/></radialGradient>
+        <linearGradient id="gMuscle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8463f"/><stop offset="0.55" stop-color="#cf5d53"/><stop offset="1" stop-color="#a73c37"/></linearGradient>
+        <radialGradient id="gDrop" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff8d8"/><stop offset="0.6" stop-color="#fbe7a8"/><stop offset="1" stop-color="#f1d17e"/></radialGradient>
+        <radialGradient id="gShade" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="0.38" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.82" stop-color="#000000" stop-opacity="0.06"/><stop offset="1" stop-color="#3a1e00" stop-opacity="0.32"/></radialGradient>
+        <radialGradient id="gCore" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff7e2"/><stop offset="1" stop-color="#f2d6a2"/></radialGradient>
+        <radialGradient id="gHalo"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset="0.45" stop-color="#ffe066" stop-opacity="0.9"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gHaloBig"><stop offset="0.7" stop-color="#ffd23f" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        <filter id="blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+        <clipPath id="liverClip"><path id="liverClipPath" d="M0,0Z"/></clipPath>
+        <clipPath id="muscleClip"><path id="muscleClipPath" d="M0,0Z"/></clipPath>
+      </defs>
+      <g id="bg"></g>
+      <g id="liverFill"></g>
+      <g id="liverTex" clip-path="url(#liverClip)"></g>
+      <g id="liverMem"></g>
+      <g id="cells"></g>
+      <g id="dyn"></g>
+      <g id="labels"></g>
+      <g id="legend"></g>
+    </svg>
+  </figure>
+  <aside class="side">
+    <div class="lines" role="group" aria-label="Lines of a cholesterol test">
+      <p class="lbl">Lines of a cholesterol test (lipid panel). Tap one.</p>
+      <button type="button" id="b-total" data-case="total" aria-pressed="true"><svg viewBox="0 0 60 60" aria-hidden="true"></svg><span><b>Total cholesterol</b><small>every particle</small></span></button>
+      <button type="button" id="b-ldl" data-case="ldl" aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"></svg><span><b>LDL cholesterol</b><small>LDL particles</small></span></button>
+      <button type="button" id="b-hdl" data-case="hdl" aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"></svg><span><b>HDL cholesterol</b><small>HDL particles</small></span></button>
+      <button type="button" id="b-tg" data-case="tg" aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"></svg><span><b>Triglycerides</b><small>fat, mostly in VLDL</small></span></button>
+      <button type="button" id="b-lpa" data-case="lpa" aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"></svg><span><b>Lp(a)</b><small>a separate test</small></span></button>
     </div>
-    <div class="side">
-      <p class="say" id="say"></p>
-      <div class="card" id="card">
-        <p class="ctitle">A cholesterol test (lipid panel)</p>
-        <ul>
-          <li data-s="0"><span class="nm">Total cholesterol</span><svg class="icons" data-icons="ldl,hdl,vldl,lpa" width="62" height="20" viewBox="0 0 62 20" aria-hidden="true"></svg><span class="what">All the cholesterol in the blood, in every kind of particle</span></li>
-          <li data-s="1"><span class="nm">LDL cholesterol</span><svg class="icons" data-icons="ldl" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"></svg><span class="what">The cholesterol inside LDL particles. Often worked out from the other numbers (marked "calculated")</span></li>
-          <li data-s="2"><span class="nm">HDL cholesterol</span><svg class="icons" data-icons="hdl" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"></svg><span class="what">The cholesterol inside HDL particles</span></li>
-          <li data-s="3"><span class="nm">Triglycerides</span><svg class="icons" data-icons="vldl" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"></svg><span class="what">A type of fat in the blood. VLDL particles carry it to the tissues</span></li>
-        </ul>
-        <p class="sep">A separate test, not usually part of a routine panel</p>
-        <ul>
-          <li data-s="4"><span class="nm">Lp(a)</span><svg class="icons" data-icons="lpa" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"></svg><span class="what">A type of LDL particle</span></li>
-        </ul>
-        <p class="nonum">This page shows no numbers and reads no one's results.</p>
-      </div>
+    <section class="script" aria-live="polite">
+      <h2 id="sTitle"></h2>
+      <ol id="steps"></ol>
+      <p class="note" id="sNote"></p>
+    </section>
+    <div class="foot">
+      <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg><span id="playText">Play</span></button>
+      <details class="sources" id="sources">
+        <summary>Sources (19)</summary>
+        <div class="srcpanel">
+          <p>Every sentence and label on this page comes from these sources, all opened and read in December 2026. The page shows no test values, units or ranges, and reads no one's results.</p>
+          <ol id="srclist">
+            <li><b>Cholesterol Levels</b> (lab test page), MedlinePlus, U.S. National Library of Medicine, updated 15 October 2024. <span class="what">What a cholesterol test measures; total cholesterol includes LDL and HDL; LDL often "calculated"; VLDL mainly carries triglycerides, LDL mainly cholesterol; VLDL not usually on a routine test.</span> <a href="https://medlineplus.gov/lab-tests/cholesterol-levels/">https://medlineplus.gov/lab-tests/cholesterol-levels/</a></li>
+            <li><b>Triglycerides Test</b>, MedlinePlus, updated 9 December 2024. <span class="what">The body uses triglycerides for energy; stored in fat cells; released as fuel for muscles.</span> <a href="https://medlineplus.gov/lab-tests/triglycerides-test/">https://medlineplus.gov/lab-tests/triglycerides-test/</a></li>
+            <li><b>Lipoprotein (a) Blood Test</b>, MedlinePlus, updated 13 March 2025. <span class="what">Lp(a) is a type of LDL; stickier; genes set the level; adult level by age 5; not a routine screening test.</span> <a href="https://medlineplus.gov/lab-tests/lipoprotein-a-blood-test/">https://medlineplus.gov/lab-tests/lipoprotein-a-blood-test/</a></li>
+            <li><b>LDL: The "Bad" Cholesterol</b>, MedlinePlus, updated 22 March 2024. <span class="what">Fats must be attached to proteins to move through the blood; a high LDL level leads to cholesterol buildup in the arteries.</span> <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
+            <li><b>HDL: The "Good" Cholesterol</b>, MedlinePlus, updated 3 August 2026. <span class="what">HDL carries cholesterol from other parts of the body back to the liver, which removes it from the body.</span> <a href="https://medlineplus.gov/hdlthegoodcholesterol.html">https://medlineplus.gov/hdlthegoodcholesterol.html</a></li>
+            <li><b>Triglycerides</b>, MedlinePlus, updated 10 August 2025. <span class="what">Triglycerides are the most common fat in the body; VLDL carries them to the tissues.</span> <a href="https://medlineplus.gov/triglycerides.html">https://medlineplus.gov/triglycerides.html</a></li>
+            <li><b>VLDL Cholesterol</b>, MedlinePlus, updated 25 August 2025. <span class="what">The liver makes VLDL and releases it into the bloodstream; VLDL mainly carries triglycerides to the tissues.</span> <a href="https://medlineplus.gov/vldlcholesterol.html">https://medlineplus.gov/vldlcholesterol.html</a></li>
+            <li><b>APOB gene, Normal Function</b>, MedlinePlus Genetics, updated 1 January 2020. <span class="what">Apolipoprotein B-100 is made in the liver and is part of VLDL and LDL; LDLs are the primary carriers of cholesterol; it lets LDL attach to receptors, particularly in the liver.</span> <a href="https://medlineplus.gov/genetics/gene/apob/">https://medlineplus.gov/genetics/gene/apob/</a></li>
+            <li><b>LDLR gene, Normal Function</b>, MedlinePlus Genetics, updated 1 January 2020. <span class="what">Receptors pick up LDL and carry it into the cell, where it is broken down to release cholesterol; receptors return to the surface; their number on liver cells sets how quickly cholesterol leaves the blood.</span> <a href="https://medlineplus.gov/genetics/gene/ldlr/">https://medlineplus.gov/genetics/gene/ldlr/</a></li>
+            <li><b>Blood Cholesterol: What Is Blood Cholesterol?</b>, National Heart, Lung, and Blood Institute (NIH), updated 17 April 2024. <span class="what">Lipoproteins are small, round particles made of fats and proteins that carry cholesterol in the blood; cholesterol builds up on the vessel wall as plaque.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol">https://www.nhlbi.nih.gov/health/blood-cholesterol</a></li>
+            <li><b>Blood Cholesterol: Diagnosis</b>, NHLBI, updated 18 April 2024. <span class="what">The lines of a lipid panel; Lp(a) is not usually part of a routine panel and changes little through life.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol/diagnosis">https://www.nhlbi.nih.gov/health/blood-cholesterol/diagnosis</a></li>
+            <li><b>HDL (Good), LDL (Bad) Cholesterol and Triglycerides</b>, American Heart Association patient page, reviewed 13 March 2026. <span class="what">Only a fraction of blood cholesterol is carried by HDL; triglycerides are the most common fat in the body.</span> <a href="https://www.heart.org/en/health-topics/cholesterol/hdl-good-ldl-bad-cholesterol-and-triglycerides">https://www.heart.org/en/health-topics/cholesterol/hdl-good-ldl-bad-cholesterol-and-triglycerides</a></li>
+            <li><b>Lipoproteins</b> (MeSH scope note D008074), Medical Subject Headings, U.S. National Library of Medicine, 2026. <span class="what">Round particles with a core of triglycerides and cholesterol esters inside a layer of free cholesterol, phospholipids and proteins (apolipoproteins).</span> <a href="https://id.nlm.nih.gov/mesh/D008074.html">https://id.nlm.nih.gov/mesh/D008074.html</a></li>
+            <li><b>Lipoproteins, LDL</b> (MeSH D008077), NLM, 2026. <span class="what">LDL: core mainly cholesterol esters with smaller amounts of triglycerides; surface with a single copy of apolipoprotein B-100; size 18 to 25 nm.</span> <a href="https://id.nlm.nih.gov/mesh/D008077.html">https://id.nlm.nih.gov/mesh/D008077.html</a></li>
+            <li><b>Lipoproteins, HDL</b> (MeSH D008075), NLM, 2026. <span class="what">HDL: 4 to 13 nm; made in the liver without a lipid core; collects cholesterol from the tissues and takes it to the liver; main protein apolipoprotein A-I.</span> <a href="https://id.nlm.nih.gov/mesh/D008075.html">https://id.nlm.nih.gov/mesh/D008075.html</a></li>
+            <li><b>Lipoproteins, VLDL</b> (MeSH D008079), NLM, 2026. <span class="what">VLDL: 30 to 80 nm; core mainly triglycerides; carries them to the tissues; as triglycerides are removed it becomes IDL, then LDL.</span> <a href="https://id.nlm.nih.gov/mesh/D008079.html">https://id.nlm.nih.gov/mesh/D008079.html</a></li>
+            <li><b>Lipoprotein(a)</b> (MeSH D017270), NLM, 2026. <span class="what">Like LDL, with an extra protein, apolipoprotein(a), linked to its apolipoprotein B-100.</span> <a href="https://id.nlm.nih.gov/mesh/D017270.html">https://id.nlm.nih.gov/mesh/D017270.html</a></li>
+            <li><b>Triglycerides</b> (MeSH D014280), NLM, 2026. <span class="what">A triglyceride is built from glycerol and three fatty acids.</span> <a href="https://id.nlm.nih.gov/mesh/D014280.html">https://id.nlm.nih.gov/mesh/D014280.html</a></li>
+            <li><b>Cholesterol, LDL</b> (D008078) and <b>Cholesterol, HDL</b> (D008076), MeSH, NLM, 2026. <span class="what">"LDL cholesterol" and "HDL cholesterol" are the cholesterol contained in those particles.</span> <a href="https://id.nlm.nih.gov/mesh/D008078.html">https://id.nlm.nih.gov/mesh/D008078.html</a></li>
+          </ol>
+          <p><b>About the drawing.</b> A simplified drawing, about a million times life size; only a slice of each cell is shown. Particles are drawn in the size order the sources give (VLDL largest, HDL smallest), not to exact ratios. The numbers of molecules and receptors are chosen to be easy to see, not measured. The sources say the receptor carries LDL into the cell; the small pocket and bubble it is drawn in, and the way fat leaves VLDL, are simplified. Not yet reviewed by a clinician.</p>
+        </div>
+      </details>
+      <p class="meta">Simplified drawing, about a million times life size. Not yet reviewed by a clinician.</p>
     </div>
-  </div>
-
-  <div class="ctl">
-    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Which line of the cholesterol test to look at" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Total cholesterol">
-      <div class="track"><div class="stop" style="left:0%"></div><div class="stop" style="left:25%"></div><div class="stop" style="left:50%"></div><div class="stop" style="left:75%"></div><div class="stop" style="left:100%"></div></div>
-      <div class="thumb" id="thumb"></div>
-    </div>
-    <div class="ticks" id="ticks" aria-hidden="true"><span style="left:0%">Total</span><span style="left:25%">LDL</span><span style="left:50%">HDL</span><span style="left:75%">Triglycerides</span><span style="left:100%">Lp(a)</span></div>
-  </div>
-
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (11) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these, each opened and read on 19 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li><b>Cholesterol Levels</b> (lab test page). MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 15 October 2024. <span class="what2">What a cholesterol test measures; total cholesterol includes HDL and LDL; LDL may be "calculated" from total cholesterol, HDL and triglycerides; VLDL mainly carries triglycerides and LDL mainly carries cholesterol; the liver makes cholesterol and removes extra.</span> <a href="https://medlineplus.gov/lab-tests/cholesterol-levels/">https://medlineplus.gov/lab-tests/cholesterol-levels/</a></li>
-          <li><b>Triglycerides Test</b>. MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 9 December 2024. <span class="what2">Triglycerides are a fat in the blood; extra calories are stored as triglycerides in fat cells; cells release them into the blood as fuel for muscles.</span> <a href="https://medlineplus.gov/lab-tests/triglycerides-test/">https://medlineplus.gov/lab-tests/triglycerides-test/</a></li>
-          <li><b>Lipoprotein (a) Blood Test</b>. MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 13 March 2025. <span class="what2">Lipoproteins are particles of protein and fats; Lp(a) is a type of LDL and is stickier than other LDL particles; genes control how much is made; the adult level is usually reached by age 5.</span> <a href="https://medlineplus.gov/lab-tests/lipoprotein-a-blood-test/">https://medlineplus.gov/lab-tests/lipoprotein-a-blood-test/</a></li>
-          <li><b>LDL: The "Bad" Cholesterol</b>. MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 22 March 2024. <span class="what2">LDL and HDL are lipoproteins; fats must be attached to proteins to move through the blood; a high LDL level leads to a buildup of cholesterol in the arteries.</span> <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
-          <li><b>HDL: The "Good" Cholesterol</b>. MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 3 August 2026. <span class="what2">HDL carries cholesterol from other parts of the body back to the liver, which removes it from the body.</span> <a href="https://medlineplus.gov/hdlthegoodcholesterol.html">https://medlineplus.gov/hdlthegoodcholesterol.html</a></li>
-          <li><b>Triglycerides</b>. MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 10 August 2025. <span class="what2">Triglycerides are the most common fat in the body, from food and extra calories; VLDL particles carry them to the tissues.</span> <a href="https://medlineplus.gov/triglycerides.html">https://medlineplus.gov/triglycerides.html</a></li>
-          <li><b>APOB gene</b> (Normal Function). MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Last updated 1 January 2020. <span class="what2">LDLs are the main carriers of cholesterol in the blood; LDL attaches to receptors on cells, particularly in the liver.</span> <a href="https://medlineplus.gov/genetics/gene/apob/">https://medlineplus.gov/genetics/gene/apob/</a></li>
-          <li><b>LDLR gene</b> (Normal Function). MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Last updated 1 January 2020. <span class="what2">LDL receptors sit on the surface of many cells and pick up LDL from the blood; they are particularly abundant in the liver.</span> <a href="https://medlineplus.gov/genetics/gene/ldlr/">https://medlineplus.gov/genetics/gene/ldlr/</a></li>
-          <li><b>Blood Cholesterol: What Is Blood Cholesterol?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 17 April 2024. <span class="what2">Lipoproteins are small, round particles made of fats and proteins that carry cholesterol in the blood; HDL carries cholesterol to the liver to be flushed out of the body.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol">https://www.nhlbi.nih.gov/health/blood-cholesterol</a></li>
-          <li><b>Blood Cholesterol: Diagnosis</b>. National Heart, Lung, and Blood Institute (NIH). Last updated 18 April 2024. <span class="what2">What a lipoprotein (lipid) panel reports; the Lp(a) test is not usually part of a routine panel; inherited genes set the Lp(a) level, which changes little from childhood to old age.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol/diagnosis">https://www.nhlbi.nih.gov/health/blood-cholesterol/diagnosis</a></li>
-          <li><b>HDL (Good), LDL (Bad) Cholesterol and Triglycerides</b>. American Heart Association, patient page. Last reviewed 13 March 2026. <span class="what2">HDL carries cholesterol away from the arteries and back to the liver; only a fraction of blood cholesterol is carried by HDL; triglycerides are the most common fat in the body and store extra energy.</span> <a href="https://www.heart.org/en/health-topics/cholesterol/hdl-good-ldl-bad-cholesterol-and-triglycerides">https://www.heart.org/en/health-topics/cholesterol/hdl-good-ldl-bad-cholesterol-and-triglycerides</a></li>
-        </ol>
-        <p>The drawing is a schematic, not to scale. The particles are drawn the same size; their real sizes differ and are not shown. The number of particles, the dots inside them and the purple ring that marks Lp(a) show the idea, not measurements or structures. No number from a blood test appears on this page.</p>
-      </div>
-    </details>
-    <span>Schematic drawing, not to scale; every particle is drawn the same size. Not reviewed by a clinician yet.</span>
-  </div>
+  </aside>
 </main>
-
 <script>
-(function () {
-  'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var svg = document.getElementById('pic');
-  var R = 10;                      // every particle is drawn the same size (not to scale)
-  var LIN = 328, PLAQ_X = 620, PLAQ_W = 80, PLAQ_H = 24;
-
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const art = $('art');
+const f = v => (+v).toFixed(1);
+const D = Math.PI / 180;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+const win = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const lerp = (a, b, u) => a + (b - a) * u;
+const lerpP = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// A smooth curve through points (Catmull-Rom as cubic Beziers), sampled into a dense list of points.
+function bez(p, n = 12) {
+  const out = [p[0]];
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    for (let k = 1; k <= n; k++) { const s = k / n, r = 1 - s; out.push([0, 1].map(j => r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j])); }
   }
-  function text(parent, x, y, s, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls, 'text-anchor': anchor || 'start' }, parent);
-    t.textContent = s; return t;
+  return out;
+}
+const poly = pts => 'M' + pts.map(p => f(p[0]) + ',' + f(p[1])).join('L');
+function pathLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+function atLen(pts, u) { // point and direction at fraction u of a polyline
+  const L = pathLen(pts) * clamp(u, 0, 1); let acc = 0;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (acc + l >= L || i === pts.length - 1) { const s = l ? (L - acc) / l : 0; return { p: [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s], d: [b[0] - a[0], b[1] - a[1]] }; } acc += l; }
+  return { p: pts[pts.length - 1], d: [1, 0] };
+}
+function offsetPts(pts, d) { // shift each point along the normal (t.y, -t.x)
+  return pts.map((p, i) => { const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const L = Math.hypot(tx, ty) || 1; return [p[0] + ty / L * d, p[1] - tx / L * d]; });
+}
+function nearestOn(pts, q) { let bi = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bi = i; } });
+  const a = pts[Math.max(bi - 1, 0)], b = pts[Math.min(bi + 1, pts.length - 1)], tx = b[0] - a[0], ty = b[1] - a[1]; return { p: pts[bi], ang: Math.atan2(-tx, ty) / D }; }
+function along(pts, step) { const out = []; let acc = step / 2;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    while (acc <= L) { const u = acc / L; out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); acc += step; } acc -= L; }
+  return out; }
+
+// ---------- the view box grows to fill the frame; the scene is laid out in the 1000 by 740 core ----------
+let VB = { x: 0, y: 0, w: 1000, h: 740 };
+function fitView() {
+  const r = $('pic').getBoundingClientRect(); if (!r.width || !r.height) return;
+  const a = r.width / r.height;
+  if (a < 1000 / 740) { const h = 1000 / a; VB = { x: 0, y: -(h - 740) / 2, w: 1000, h }; }
+  else { const w = 740 * a; VB = { x: -(w - 1000) / 2, y: 0, w, h: 740 }; }
+  art.setAttribute('viewBox', [VB.x, VB.y, VB.w, VB.h].map(f).join(' '));
+}
+
+// ---------- membranes: a band with a row of heads on each face ----------
+function membrane(pts, c, step = 7.5) {
+  let s = '<path d="' + poly(offsetPts(pts, -5.5)) + '" fill="none" stroke="' + c.band + '" stroke-width="11" stroke-linejoin="round"/>';
+  for (const [d, r] of [[-2.2, 2.7], [-8.8, 2.3]]) {
+    let h = ''; for (const p of along(offsetPts(pts, d), step)) h += '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + r + '"/>';
+    s += '<g fill="' + c.head + '" stroke="' + c.line + '" stroke-width="0.6">' + h + '</g>';
   }
-  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-  function clamp(x) { return Math.max(0, Math.min(1, x)); }
-  function bump(x) { var d = Math.abs(x - PLAQ_X); return d >= PLAQ_W ? 0 : PLAQ_H * (0.5 + 0.5 * Math.cos(Math.PI * d / PLAQ_W)); }
+  return s + '<path d="' + poly(pts) + '" fill="none" stroke="' + c.line + '" stroke-width="1.2" opacity="0.7"/>';
+}
+const LIVER_M = { band: '#f6cfc7', head: '#eea79f', line: '#b9655f' };
+const MUSCLE_M = { band: '#e7978f', head: '#f2b2aa', line: '#8f3431' };
+const FAT_M = { band: '#f5ddca', head: '#f3c9b0', line: '#b8866a' };
 
-  // ---------- gradients and the particle symbols ----------
-  var defs = el('defs', {}, svg);
-  function grad(id, type, attrs, stops) {
-    var g = el(type, Object.assign({ id: id }, attrs), defs);
-    stops.forEach(function (s) { el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] === undefined ? 1 : s[2] }, g); });
+// ---------- the liver cell surface (left), with a pocket when an LDL is being pulled in ----------
+const baseX = y => 240 + 62 * Math.sin(Math.PI * (y + 10) / 760);
+function memX(y, pk) { let x = baseX(y); if (pk) { const dy = y - pk.cy; if (Math.abs(dy) < pk.R) { const w = pk.cx - Math.sqrt(pk.R * pk.R - dy * dy); if (w < x) x = w; } } return x; }
+function liverPts(pk) { const pts = []; for (let y = -420; y <= 1180; y += 4) pts.push([memX(y, pk), y]); return pts; }
+let liverCacheKey = null;
+function drawLiver(pk) {
+  const key = pk ? [pk.cx, pk.cy, pk.R].map(Math.round).join(',') : 'base';
+  if (key === liverCacheKey) return; liverCacheKey = key;
+  const pts = liverPts(pk), fill = poly(pts) + 'L-900,1180L-900,-420Z';
+  $('liverClipPath').setAttribute('d', fill);
+  $('liverFill').innerHTML = '<path d="' + fill + '" fill="url(#gLiver)"/>';
+  $('liverMem').innerHTML = membrane(pts, LIVER_M);
+}
+function liverTexture() {
+  const R = rng(11); let s = '';
+  for (let i = 0; i < 140; i++) { const x = -260 + R() * 540, y = -400 + R() * 1560; s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(1.2 + R() * 1.8) + '" fill="#d98a83" opacity="' + f(0.25 + R() * 0.35) + '"/>'; }
+  for (const [x, y, w] of [[40, 160, 150], [20, 720, 170], [-40, -40, 160], [60, 980, 140]]) {
+    for (let k = 0; k < 3; k++) { const yy = y + k * 13; s += '<path d="M' + x + ',' + yy + ' q' + w / 6 + ',-7 ' + w / 3 + ',0 t' + w / 3 + ',0 t' + w / 3 + ',0" fill="none" stroke="#e39a92" stroke-width="2.4" stroke-linecap="round"/>'; }
   }
-  grad('g-liver', 'radialGradient', { cx: '38%', cy: '35%', r: '75%' }, [['0', '#b45a48'], ['0.55', '#8e3a2c'], ['1', '#5e2219']]);
-  grad('g-wall', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [['0', '#c98276'], ['0.55', '#dfa196'], ['1', '#edbdb2']]);
-  grad('g-wall2', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [['0', '#edbdb2'], ['0.45', '#dfa196'], ['1', '#c98276']]);
-  grad('g-blood', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [['0', '#e9b4ab'], ['0.18', '#f4d6cf'], ['0.82', '#f4d6cf'], ['1', '#e9b4ab']]);
-  grad('g-fatcell', 'radialGradient', { cx: '45%', cy: '40%', r: '65%' }, [['0', '#fff7da'], ['0.75', '#f8e6ae'], ['1', '#ecd08a']]);
-  grad('g-muscle', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [['0', '#b8463c'], ['0.5', '#d0675a'], ['1', '#a63a31']]);
-  grad('g-plaque', 'radialGradient', { cx: '50%', cy: '30%', r: '70%' }, [['0', '#fbe3a1'], ['0.7', '#f0c45f'], ['1', '#d9a33a']]);
-  grad('g-ldl', 'radialGradient', { cx: '38%', cy: '32%', r: '70%' }, [['0', '#ffe9a8'], ['0.6', '#f6bd2c'], ['1', '#c98a00']]);
-  grad('g-hdl', 'radialGradient', { cx: '38%', cy: '32%', r: '70%' }, [['0', '#b8f0d6'], ['0.6', '#2fbf88'], ['1', '#0f7d56']]);
-  grad('g-vldl', 'radialGradient', { cx: '38%', cy: '32%', r: '70%' }, [['0', '#ffd1b8'], ['0.6', '#f07e4c'], ['1', '#b04a1f']]);
-
-  var CARGO = {
-    ldl: [['c', -3.6, -2.6], ['c', 3.2, -3.4], ['c', -2.6, 3.6], ['c', 3.8, 2.8], ['c', 0.2, 0.2]],
-    lpa: [['c', -3.6, -2.6], ['c', 3.2, -3.4], ['c', -2.6, 3.6], ['c', 3.8, 2.8], ['c', 0.2, 0.2]],
-    hdl: [['c', -2.6, -1.4], ['c', 2.8, 1.8]],
-    vldl: [['f', -3.4, -2.8], ['f', 3.6, -1.6], ['f', -0.8, 4.0], ['c', 3.6, 4.4]]
-  };
-  function drawParticle(kind, g, scale) {
-    var k = scale || 1;
-    if (kind === 'lpa') {
-      el('circle', { r: (R + 3.2) * k, 'class': 'lpa-ring' }, g);
-      for (var i = 0; i < 8; i++) {
-        var a = i * Math.PI / 4, r1 = (R + 3.2) * k, r2 = (R + 6.5) * k;
-        el('line', { 'class': 'lpa-spike', x1: (Math.cos(a) * r1).toFixed(2), y1: (Math.sin(a) * r1).toFixed(2), x2: (Math.cos(a) * r2).toFixed(2), y2: (Math.sin(a) * r2).toFixed(2) }, g);
-      }
-    }
-    var shellKind = kind === 'lpa' ? 'ldl' : kind;
-    el('circle', { r: R * k, fill: 'url(#g-' + shellKind + ')', stroke: 'rgba(60,30,0,0.35)', 'stroke-width': 0.8 }, g);
-    var items = [];
-    CARGO[kind].forEach(function (c) {
-      items.push(c[0] === 'c' ? el('circle', { 'class': 'chol', cx: c[1] * k, cy: c[2] * k, r: 1.9 * k }, g)
-                              : el('circle', { 'class': 'fat', cx: c[1] * k, cy: c[2] * k, r: 3.1 * k }, g));
-    });
-    el('ellipse', { cx: -3.4 * k, cy: -4.6 * k, rx: 3.2 * k, ry: 1.8 * k, fill: '#fff', 'fill-opacity': 0.45 }, g);
-    return items;
+  for (const [x, y, a] of [[150, 90, 20], [40, 260, -30], [200, 600, 65], [90, 470, 10], [210, 800, -20], [40, 900, 40], [150, -90, 30], [-60, 120, 70]]) {
+    s += '<g transform="translate(' + x + ',' + y + ') rotate(' + a + ')"><ellipse rx="27" ry="12" fill="#e7907d" stroke="#b25846" stroke-width="1.6"/><path d="M-19,0 l5,-7 l5,13 l5,-13 l5,13 l5,-13 l5,7" fill="none" stroke="#c46a57" stroke-width="1.3"/></g>';
   }
-  // small icons for the report card (the gradients they use live in this page's main drawing)
-  [].forEach.call(document.querySelectorAll('svg.icons'), function (ic) {
-    ic.getAttribute('data-icons').split(',').forEach(function (k, i) {
-      var g = el('g', { transform: 'translate(' + (10 + i * 14) + ' 10)' }, ic);
-      drawParticle(k, g, k === 'lpa' ? 0.5 : 0.72);
-    });
-  });
+  s += '<ellipse cx="-40" cy="650" rx="128" ry="150" fill="url(#gNuc)" stroke="#7d4f7b" stroke-width="3"/><ellipse cx="-40" cy="650" rx="121" ry="143" fill="none" stroke="#b58ab0" stroke-width="1.2"/>';
+  for (let i = 0; i < 45; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * 0.85; s += '<circle cx="' + f(-40 + Math.cos(a) * 120 * r) + '" cy="' + f(650 + Math.sin(a) * 140 * r) + '" r="' + f(2 + R() * 3) + '" fill="#7f5280" opacity="0.45"/>'; }
+  s += '<circle cx="10" cy="610" r="17" fill="#6f4470" opacity="0.8"/>';
+  $('liverTex').innerHTML = s;
+}
 
-  // ---------- the scene ----------
-  var scene = el('g', { id: 'scene' }, svg);
-  // tissue above the artery: fat cells and muscle
-  var tissueClip = el('clipPath', { id: 'tissueClip' }, defs);
-  el('rect', { x: 352, y: 16, width: 408, height: 140, rx: 14 }, tissueClip);
-  var tissue = el('g', { 'clip-path': 'url(#tissueClip)' }, scene);
-  el('rect', { x: 352, y: 16, width: 408, height: 140, fill: '#efd9c6' }, tissue);
-  var rf = rng(7);
-  for (var row = 0; row < 4; row++) {
-    for (var col = 0; col < 6; col++) {
-      var cx = 366 + col * 36 + (row % 2) * 18 + (rf() - 0.5) * 6, cy = 30 + row * 34 + (rf() - 0.5) * 6;
-      if (cx > 560) continue;
-      el('ellipse', { cx: cx, cy: cy, rx: 18 + rf() * 2, ry: 16.5 + rf() * 2, fill: 'url(#g-fatcell)', stroke: '#c9a46a', 'stroke-width': 1.3 }, tissue);
-      el('ellipse', { cx: cx + 10, cy: cy + 8, rx: 3, ry: 2, fill: '#8a6a9a', 'fill-opacity': 0.55 }, tissue);
-    }
+// ---------- the muscle cell (upper right) and the fat cell (lower right) ----------
+const MUSCLE = bez([[1500, 320], [980, 322], [902, 313], [846, 288], [812, 240], [800, 172], [805, 92], [818, 0], [832, -140], [842, -440]], 10);
+const FATC = [990, 615], FATR = 212;
+const FAT = []; for (let a = 0; a <= 360; a += 2) FAT.push([FATC[0] + FATR * Math.cos(a * D), FATC[1] + FATR * Math.sin(a * D)]);
+function cellsLayer() {
+  const mFill = poly(MUSCLE) + 'L1500,-440Z';
+  $('muscleClipPath').setAttribute('d', mFill);
+  let s = '<path d="' + mFill + '" fill="url(#gMuscle)"/>';
+  let st = ''; for (let x = 790; x < 1500; x += 9) st += '<path d="M' + x + ',-440V330" stroke="' + ((x / 9) % 2 ? '#8e302e' : '#e7877d') + '" stroke-width="' + ((x / 9) % 2 ? 3.4 : 1.3) + '" opacity="' + ((x / 9) % 2 ? 0.42 : 0.55) + '"/>';
+  st += '<path d="M780,-440V330" stroke="none"/>';
+  for (const [x, y] of [[930, 292], [1040, 120], [880, -60], [1080, 270]]) st += '<ellipse cx="' + x + '" cy="' + y + '" rx="30" ry="8" fill="#6d3553" opacity="0.85"/><ellipse cx="' + (x - 6) + '" cy="' + (y - 2) + '" rx="12" ry="3" fill="#a46a8c" opacity="0.7"/>';
+  s += '<g clip-path="url(#muscleClip)">' + st + '<path d="M780,10 L1500,40 M780,150 L1500,170" stroke="#f0a59a" stroke-width="1" opacity="0.35"/></g>';
+  s += membrane(MUSCLE, MUSCLE_M);
+  // fat cell: a thin rim of cell around one large drop of stored fat
+  s += '<circle cx="' + FATC[0] + '" cy="' + FATC[1] + '" r="' + FATR + '" fill="#f4dccb"/>';
+  s += '<circle cx="' + FATC[0] + '" cy="' + FATC[1] + '" r="' + (FATR - 15) + '" fill="url(#gDrop)" stroke="#e2bf73" stroke-width="1.5"/>';
+  s += '<g transform="translate(' + f(FATC[0] + (FATR - 9) * Math.cos(200 * D)) + ',' + f(FATC[1] + (FATR - 9) * Math.sin(200 * D)) + ') rotate(110)"><ellipse rx="34" ry="7.5" fill="#9b6f9b"/><ellipse rx="22" ry="3" fill="#c39cc0" opacity="0.7"/></g>';
+  s += membrane(FAT, FAT_M);
+  // LDL receptors on the body cells too ("many types of cells")
+  for (const tgt of [[806, 96], [852, 292]]) { const n = nearestOn(MUSCLE, tgt); s += receptor(n.p[0], n.p[1], n.ang); }
+  for (const a of [185, 205]) s += receptor(FATC[0] + FATR * Math.cos(a * D), FATC[1] + FATR * Math.sin(a * D), a);
+  $('cells').innerHTML = s;
+}
+function background() {
+  const R = rng(5); let s = '<rect x="-900" y="-600" width="2800" height="2000" fill="url(#gPlasma)"/>';
+  const cols = ['#fab219', '#3fb39a', '#f2a066', '#fab219'];
+  for (let i = 0; i < 26; i++) { const x = 300 + R() * 520, y = -200 + R() * 1150, r = 5 + R() * 15;
+    s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + cols[i % 4] + '" opacity="' + f(0.12 + R() * 0.12) + '" filter="url(#blur3)"/>'; }
+  $('bg').innerHTML = s;
+}
+
+// ---------- molecules ----------
+function chol(x, y, a, s, glow) { // cholesterol: a small rigid ring body with a short tail
+  let o = glow ? '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(17 * s) + '" fill="url(#gHalo)"/>' : '';
+  return o + '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + f(a) + ') scale(' + f(s) + ')"><path d="M-8,-3.6 h11 l3.2,3.6 l-3.2,3.6 h-11 a3.6,3.6 0 0 1 0,-7.2z" fill="' + (glow ? '#ffbe2a' : '#d4861a') + '" stroke="' + (glow ? '#8f5200' : '#75470f') + '" stroke-width="1.1"/><path d="M-4.5,-3.4v6.8M-0.5,-3.4v6.8" stroke="' + (glow ? '#b86d00' : '#8d5a16') + '" stroke-width="0.9"/><path d="M6.2,0 l4,-2.2 l3,1.6" fill="none" stroke="' + (glow ? '#8f5200' : '#75470f') + '" stroke-width="1.3" stroke-linecap="round"/></g>';
+}
+function tg(x, y, a, s, glow) { // triglyceride: a glycerol backbone with three fatty-acid tails
+  let o = glow ? '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(18 * s) + '" fill="url(#gHalo)"/>' : '';
+  const tails = 'M0,-5.5 q3.5,-2.4 7,0 t7,0 M0,0 q3.5,-2.4 7,0 t7,0 M0,5.5 q3.5,-2.4 7,0 t7,0';
+  return o + '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + f(a) + ') scale(' + f(s) + ') translate(-6,0)"><path d="' + tails + '" fill="none" stroke="#8a6d1c" stroke-width="3.6" stroke-linecap="round"/><path d="' + tails + '" fill="none" stroke="' + (glow ? '#fff06a' : '#ead27a') + '" stroke-width="2.1" stroke-linecap="round"/><path d="M0,-7.5 V7.5" stroke="#6f5410" stroke-width="3.4" stroke-linecap="round"/></g>';
+}
+function receptor(x, y, ang, sc = 1) { // the LDL receptor: a blue Y standing out of the membrane
+  const d = 'M-7,0 L13,0 M13,0 L25,-9.5 M13,0 L25,9.5';
+  return '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + f(ang) + ') scale(' + sc + ')"><path d="' + d + '" stroke="#173f7a" stroke-width="7.4" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="#2a78d6" stroke-width="4.6" stroke-linecap="round" fill="none"/><path d="M-5,-1 L12,-1" stroke="#8cc0f5" stroke-width="1.3" stroke-linecap="round"/></g>';
+}
+
+// ---------- particles, cut open ----------
+const KIND = {
+  ldl: { shell: '#fab219', dark: '#a8700a', head: '#ffd66e' },
+  vldl: { shell: '#f2a066', dark: '#a85d2a', head: '#ffc79b' },
+  hdl: { shell: '#45b59b', dark: '#1d7461', head: '#9be3cf' },
+};
+const SPECK = (() => { const R = rng(3), out = []; while (out.length < 420) { const x = R() * 2 - 1, y = R() * 2 - 1; if (x * x + y * y < 0.9) out.push([x, y, R()]); } return out; })();
+// Cargo positions inside the cut wedge: [kind, radius fraction, angle fraction, tilt], spaced apart.
+function cargoLayout(seed, nT, nC, minD) {
+  const R = rng(seed), out = []; let tries = 0;
+  const want = [...Array(nT).fill('t'), ...Array(nC).fill('c')];
+  for (const k of want) { while (tries++ < 20000) { const rr = 0.2 + 0.66 * Math.sqrt(R()), u = 0.06 + 0.88 * R(); const th = (WEDGE[0] + 2 + u * (WEDGE[1] - WEDGE[0] - 4)) * D, x = rr * Math.cos(th), y = rr * Math.sin(th);
+      if (out.every(o => Math.hypot(o.x - x, o.y - y) > minD)) { out.push({ k, rr, u, x, y, a: R() * 360 }); break; } } }
+  return out;
+}
+const WEDGE = [-62, 78];
+const LAYOUT = { ldl: cargoLayout(21, 2, 10, 0.25), vldl: cargoLayout(8, 18, 5, 0.17), hdl: cargoLayout(4, 0, 5, 0.34) };
+function belt(x, y, r, rot, ry, col, hi, wob = 0.045, freq = 15) { // a protein wrapped round the front of the particle
+  const pts = []; for (let i = 0; i <= 80; i++) { const ph = Math.PI * i / 80, bx = 0.93 * Math.cos(ph), by = ry * Math.sin(ph);
+    const w = wob * Math.sin(freq * ph), nx = Math.cos(ph) * w, ny = Math.sin(ph) * w * 2.2; const px = (bx + nx) * r, py = (by + ny) * r;
+    pts.push([x + px * Math.cos(rot * D) - py * Math.sin(rot * D), y + px * Math.sin(rot * D) + py * Math.cos(rot * D)]); }
+  const d = poly(bez(pts.filter((_, i) => i % 2 === 0), 4));
+  return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + f(r * 0.1) + '" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + hi + '" stroke-width="' + f(r * 0.032) + '" stroke-linecap="round" transform="translate(' + f(-r * 0.012) + ',' + f(-r * 0.018) + ')" opacity="0.9"/>';
+}
+function beltPoint(x, y, r, rot, ry, ph) { const px = 0.93 * Math.cos(ph) * r, py = ry * Math.sin(ph) * r; return [x + px * Math.cos(rot * D) - py * Math.sin(rot * D), y + px * Math.sin(rot * D) + py * Math.cos(rot * D)]; }
+// o: {x, y, r, kind, rot, col (override), nT, nC, glow: 'c' | 't' | null, whole, alpha, lite, apoA}
+function particle(o) {
+  const { x, y, r } = o, rot = o.rot || 0, col = o.col || KIND[o.kind], lay = LAYOUT[o.lay || o.kind];
+  const sc = clamp(r / 92, 0.62, 1.15);
+  let s = '<g opacity="' + f(o.alpha == null ? 1 : o.alpha) + '">';
+  if (o.whole) s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r * 1.55) + '" fill="url(#gHaloBig)"/>';
+  if (!o.lite) s += '<ellipse cx="' + f(x + r * 0.05) + '" cy="' + f(y + r * 0.12) + '" rx="' + f(r) + '" ry="' + f(r * 0.97) + '" fill="#6b4318" opacity="0.18" filter="url(#blur6)"/>';
+  s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + col.shell + '"/>';
+  const a0 = (WEDGE[0] + rot) * D, a1 = (WEDGE[1] + rot) * D;
+  const inWedge = (px, py) => { let a = Math.atan2(py, px) - a0; a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return a < (a1 - a0) + 0.08; };
+  if (!o.lite) { // the outer surface seen face on: the heads of the shell molecules
+    let h = ''; const n = Math.min(SPECK.length, Math.round(r * r / 55));
+    for (let i = 0; i < n; i++) { const [u, v, w] = SPECK[i]; if (inWedge(u, v)) continue; h += '<circle cx="' + f(x + u * r) + '" cy="' + f(y + v * r) + '" r="' + f(1.5 + w * 1.4) + '"/>'; }
+    s += '<g fill="' + col.head + '" opacity="0.75">' + h + '</g>';
   }
-  for (var f = 0; f < 7; f++) {
-    var y = 18 + f * 20;
-    el('rect', { x: 566, y: y, width: 200, height: 18, rx: 9, fill: 'url(#g-muscle)', stroke: '#8c2e27', 'stroke-width': 0.8 }, tissue);
-    for (var s = 570 + (f % 2) * 3; s < 762; s += 6) el('line', { x1: s, y1: y + 2, x2: s, y2: y + 16, stroke: '#7d241e', 'stroke-opacity': 0.35, 'stroke-width': 1 }, tissue);
-    el('ellipse', { cx: 600 + (f * 37) % 140, cy: y + 9, rx: 5, ry: 2, fill: '#5a2a5e', 'fill-opacity': 0.45 }, tissue);
+  s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="url(#gShade)"/>';
+  // proteins on the surface
+  if (o.kind === 'hdl' || o.apoA) { s += belt(x, y, r, rot - 18, 0.5, '#155e4e', '#5fc7ae', 0.05, 11) + belt(x, y, r, rot + 52, 0.42, '#155e4e', '#5fc7ae', 0.05, 11); }
+  else s += belt(x, y, r, rot, 0.36, '#9c4a26', '#df915f');
+  // the cut: a wedge opened to show the core
+  const P = a => [x + r * Math.cos(a), y + r * Math.sin(a)], sh = Math.max(6, r * 0.085), Q = a => [x + (r - sh) * Math.cos(a), y + (r - sh) * Math.sin(a)];
+  const p0 = P(a0), p1 = P(a1), q0 = Q(a0), q1 = Q(a1);
+  s += '<path d="M' + f(x) + ',' + f(y) + 'L' + f(p0[0]) + ',' + f(p0[1]) + 'A' + f(r) + ',' + f(r) + ' 0 0 1 ' + f(p1[0]) + ',' + f(p1[1]) + 'Z" fill="url(#gCore)" stroke="' + col.dark + '" stroke-width="1.6"/>';
+  s += '<path d="M' + f(x) + ',' + f(y) + 'L' + f(p1[0]) + ',' + f(p1[1]) + '" stroke="#5a3a10" stroke-width="' + f(r * 0.05) + '" opacity="0.13"/>';
+  s += '<path d="M' + f(p0[0]) + ',' + f(p0[1]) + 'A' + f(r) + ',' + f(r) + ' 0 0 1 ' + f(p1[0]) + ',' + f(p1[1]) + 'L' + f(q1[0]) + ',' + f(q1[1]) + 'A' + f(r - sh) + ',' + f(r - sh) + ' 0 0 0 ' + f(q0[0]) + ',' + f(q0[1]) + 'Z" fill="' + col.shell + '" stroke="' + col.dark + '" stroke-width="1"/>';
+  if (!o.lite) { // one layer of shell molecules: heads out, tails in
+    let h = '', tl = ''; const hr = clamp(2.6 * sc, 1.8, 3), n = Math.max(5, Math.round(r * (a1 - a0) / (2.25 * hr)));
+    for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, cx = x + (r - hr) * Math.cos(a), cy = y + (r - hr) * Math.sin(a);
+      h += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(hr) + '"/>';
+      tl += 'M' + f(x + (r - 2 * hr) * Math.cos(a)) + ',' + f(y + (r - 2 * hr) * Math.sin(a)) + 'L' + f(x + (r - sh - 1) * Math.cos(a)) + ',' + f(y + (r - sh - 1) * Math.sin(a)); }
+    s += '<path d="' + tl + '" stroke="' + col.dark + '" stroke-width="0.9" opacity="0.65"/><g fill="' + col.head + '" stroke="' + col.dark + '" stroke-width="0.6">' + h + '</g>';
   }
-  el('rect', { x: 352, y: 16, width: 408, height: 140, rx: 14, fill: 'none', stroke: '#b8907a', 'stroke-width': 1.2 }, scene);
-
-  // the artery, cut open lengthwise
-  el('rect', { x: 204, y: 150, width: 556, height: 28, fill: 'url(#g-wall)' }, scene);
-  el('rect', { x: 204, y: 178, width: 556, height: LIN - 178, fill: 'url(#g-blood)' }, scene);
-  el('rect', { x: 204, y: LIN, width: 556, height: 44, fill: 'url(#g-wall2)' }, scene);
-  var rw = rng(3);
-  [[150, 178], [LIN, 372]].forEach(function (b) {   // muscle fibres of the wall
-    for (var i = 0; i < 40; i++) {
-      var x = 210 + rw() * 540, yy = b[0] + 5 + rw() * (b[1] - b[0] - 10);
-      el('path', { d: 'M' + x.toFixed(1) + ',' + yy.toFixed(1) + ' q8,-2 16,0', fill: 'none', stroke: '#a9574b', 'stroke-opacity': 0.25, 'stroke-width': 1.1 }, scene);
-    }
-  });
-  el('line', { x1: 204, y1: 178, x2: 760, y2: 178, stroke: '#b0473b', 'stroke-width': 2.2 }, scene);
-  // plaque in the lower wall
-  var top = [], bot = [];
-  for (var x = PLAQ_X - PLAQ_W; x <= PLAQ_X + PLAQ_W; x += 4) { top.push(x + ' ' + (LIN - bump(x)).toFixed(1)); bot.push(x + ' ' + (LIN + 0.6 * bump(x)).toFixed(1)); }
-  el('path', { d: 'M' + top.join(' L') + ' L' + bot.reverse().join(' L') + ' Z', fill: 'url(#g-plaque)', stroke: '#b9832a', 'stroke-width': 1.2 }, scene);
-  var rp = rng(19);
-  for (var i = 0; i < 26; i++) {
-    var px = PLAQ_X + (rp() * 2 - 1) * PLAQ_W * 0.7, h = bump(px), py = LIN - h * 0.85 + rp() * h * 1.3;
-    if (h > 8) el('circle', { cx: px.toFixed(1), cy: py.toFixed(1), r: 1.8, 'class': 'chol', 'fill-opacity': 0.7 }, scene);
+  // the cargo
+  let nT = o.nT == null ? lay.filter(c => c.k === 't').length : o.nT, nC = o.nC == null ? lay.filter(c => c.k === 'c').length : o.nC;
+  const gs = o.lite ? clamp(r / 16, 0.5, 1) : clamp(r / 100, 0.8, 1.25), rin = r - sh - 6 * gs;
+  let cargo = '', glowing = '';
+  for (const c of lay) {
+    if (c.k === 't' ? nT-- <= 0 : nC-- <= 0) continue;
+    const th = (WEDGE[0] + rot + 2 + c.u * (WEDGE[1] - WEDGE[0] - 4)) * D, cx = x + c.rr * rin * Math.cos(th), cy = y + c.rr * rin * Math.sin(th);
+    const g = (o.glow === 'c' && c.k === 'c') || (o.glow === 't' && c.k === 't');
+    const m = c.k === 'c' ? chol(cx, cy, c.a, gs, g) : tg(cx, cy, c.a, gs, g);
+    if (g) glowing += m; else cargo += o.glow ? '<g opacity="0.72">' + m + '</g>' : m;
   }
-  el('path', { d: 'M204,' + LIN + ' L' + (PLAQ_X - PLAQ_W) + ',' + LIN + ' L' + top.join(' L') + ' L760,' + LIN, fill: 'none', stroke: '#b0473b', 'stroke-width': 2.2 }, scene);
+  s += cargo + glowing;
+  s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="none" stroke="' + col.dark + '" stroke-width="' + f(1.3 * sc) + '" opacity="0.75"/>';
+  if (o.apoa) s += apoA(x, y, r, rot);
+  return s + '</g>';
+}
+// Lp(a): the extra protein, apolipoprotein(a), linked to the particle's apolipoprotein B-100
+function apoA(x, y, r, rot) {
+  const start = beltPoint(x, y, r, rot, 0.36, 0.38 * Math.PI);
+  const ctrl = [[0.42, 0.33], [0.78, 0.66], [1.18, 0.82], [1.55, 0.62], [1.66, 0.22], [1.5, -0.14], [1.2, -0.2]].map(([u, v]) => [x + u * r, y + v * r]);
+  ctrl[0] = start; const pts = bez(ctrl, 14), L = pathLen(pts);
+  let s = '<path d="' + poly(pts) + '" fill="none" stroke="#4d2f7a" stroke-width="' + f(r * 0.035) + '"/>';
+  const n = Math.round(L / (r * 0.105));
+  for (let i = 1; i <= n; i++) { const p = atLen(pts, i / n).p, br = r * (i % 2 ? 0.068 : 0.05);
+    s += '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + f(br) + '" fill="#7d52b3" stroke="#4d2f7a" stroke-width="1.2"/><circle cx="' + f(p[0] - br * 0.3) + '" cy="' + f(p[1] - br * 0.35) + '" r="' + f(br * 0.35) + '" fill="#c3a5ec" opacity="0.8"/>'; }
+  return s + '<circle cx="' + f(start[0]) + '" cy="' + f(start[1]) + '" r="' + f(r * 0.04) + '" fill="#4d2f7a"/>';
+}
 
-  // the liver, beside the artery
-  var LIVER_D = 'M-6,58 C40,36 118,38 166,72 C194,94 206,130 206,176 L206,330 C206,358 197,382 178,400 C154,421 124,428 98,446 C72,463 22,462 -6,452 Z';
-  var liverClip = el('clipPath', { id: 'liverClip' }, defs);
-  el('path', { d: LIVER_D }, liverClip);
-  el('path', { d: LIVER_D, fill: 'url(#g-liver)', stroke: '#4e1a13', 'stroke-width': 1.4 }, scene);
-  var lob = el('g', { 'clip-path': 'url(#liverClip)', fill: 'none', stroke: '#5a1e16', 'stroke-opacity': 0.28, 'stroke-width': 1 }, scene);
-  for (var ly = 40; ly < 470; ly += 30) {
-    for (var lx = -10; lx < 220; lx += 34) {
-      var ox = lx + ((ly / 30) % 2) * 17, hx = 'M';
-      for (var a = 0; a < 6; a++) { var an = Math.PI / 3 * a + Math.PI / 6; hx += (ox + 17 * Math.cos(an)).toFixed(1) + ',' + (ly + 17 * Math.sin(an)).toFixed(1) + (a < 5 ? ' L' : ' Z'); }
-      el('path', { d: hx }, lob);
-      el('circle', { cx: ox, cy: ly, r: 1.6, fill: '#4a1510', 'fill-opacity': 0.35, stroke: 'none' }, lob);
-    }
+// ---------- labels with thin leader lines ----------
+function label(lines, at, anchor, o = {}) {
+  const al = o.align || 'start', cls = 'lb' + (o.cls ? ' ' + o.cls : '');
+  let s = '';
+  if (anchor) { const from = o.from || [al === 'end' ? at[0] + 6 : at[0] - 6, at[1] - 6];
+    s += '<path class="lead" d="M' + f(from[0]) + ',' + f(from[1]) + 'L' + f(anchor[0]) + ',' + f(anchor[1]) + '"/><circle cx="' + f(anchor[0]) + '" cy="' + f(anchor[1]) + '" r="3.2" fill="#2a211c" stroke="#fff6e6" stroke-width="1.2"/>'; }
+  s += '<text class="' + cls + '" x="' + f(at[0]) + '" y="' + f(at[1]) + '" text-anchor="' + al + '">' + [].concat(lines).map((l, i) => '<tspan x="' + f(at[0]) + '" dy="' + (i ? '1.18em' : '0') + '">' + l + '</tspan>').join('') + '</text>';
+  return o.alpha != null ? '<g opacity="' + f(o.alpha) + '">' + s + '</g>' : s;
+}
+function route(pts, col, arrow = true) {
+  const d = poly(pts); let s = '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 11" opacity="0.8"/>';
+  if (arrow) { const e = pts[pts.length - 1], q = pts[Math.max(0, pts.length - 4)], a = Math.atan2(e[1] - q[1], e[0] - q[0]) / D;
+    s += '<path d="M0,0 L-13,-7 L-10,0 L-13,7 Z" fill="' + col + '" opacity="0.9" transform="translate(' + f(e[0]) + ',' + f(e[1]) + ') rotate(' + f(a) + ')"/>'; }
+  return s;
+}
+
+// ---------- the five cases ----------
+const LIVER_SITES = [95, 205, 535, 645];
+const liverRec = (y, skip) => LIVER_SITES.filter(v => v !== skip).map(v => receptor(baseX(v), v, Math.atan2(-(62 * Math.PI / 760) * Math.cos(Math.PI * (v + 10) / 760), 1) / D)).join('');
+const R_LDL = 118, R_VLDL = 172, Y0 = 370, DOCK = [baseX(Y0) + 26 + R_LDL, Y0], DEEP = 150, PR = R_LDL + 26;
+
+function sceneTotal() {
+  let s = particle({ x: 482, y: 222, r: 165, kind: 'vldl', rot: -6, glow: 'c' });
+  s += particle({ x: 640, y: 504, r: 112, kind: 'ldl', rot: 8, glow: 'c' });
+  s += particle({ x: 420, y: 598, r: 54, kind: 'hdl', rot: 0, glow: 'c' });
+  let l = label('VLDL: the largest, mainly fat', [530, 34], [560, 76], { from: [600, 42] });
+  l += label('LDL: mainly cholesterol', [540, 690], [620, 614], { from: [620, 672] });
+  l += label('HDL: the smallest', [318, 702], [404, 650], { from: [380, 684] });
+  l += label(['outer shell: fat-like', 'molecules and protein'], [318, 432], [356, 330], { from: [336, 414] });
+  l += label(['glowing: the cholesterol', 'the total counts'], [650, 352], [690, 466], { from: [690, 380] });
+  return { s, l };
+}
+function sceneLpa() {
+  let s = particle({ x: 450, y: 208, r: 104, kind: 'ldl', rot: 0 });
+  s += particle({ x: 540, y: 478, r: 104, kind: 'ldl', rot: 0, whole: true, apoa: true });
+  let l = label('an ordinary LDL particle', [520, 84], [470, 150], { from: [528, 90] });
+  l += label(['Lp(a): a type of LDL particle,', 'measured by its own test'], [330, 690], [500, 556], { from: [470, 668] });
+  l += label(['extra protein:', 'apolipoprotein(a)'], [700, 372], [705, 452], { from: [712, 412] });
+  l += label(['its link to the LDL\'s own protein', '(apolipoprotein B-100)'], [318, 384], [...beltPoint(540, 478, 104, 0, 0.36, 0.38 * Math.PI)], { from: [470, 420] });
+  return { s, l };
+}
+function sceneLdl(t) {
+  let s = '', l = '', pk = null, cx, cy, rot = 0, pa = 1, ves = 0, rec = [DOCK[0] - 26 - R_LDL, Y0, 0];
+  const start = [610, 150], prev = [700, -200];
+  if (t < 0.26) { const u = ease(win(t, 0, 0.26)); [cx, cy] = lerpP(start, DOCK, u); rot = 34 * (1 - u); }
+  else if (t < 0.42) { [cx, cy] = DOCK; }
+  else if (t < 0.66) { const u = ease(win(t, 0.42, 0.66)); cx = lerp(DOCK[0], DEEP, u); cy = Y0; pk = { cx, cy, R: PR }; rec = [cx - PR, Y0, 0]; }
+  else { cx = DEEP; cy = Y0; ves = 1 - win(t, 0.74, 0.82); pa = 1 - win(t, 0.72, 0.79);
+    const u = ease(win(t, 0.75, 0.88)); rec = [lerp(DEEP - PR, baseX(Y0), u), Y0, 0]; }
+  drawLiver(pk);
+  s += liverRec(0);
+  if (ves > 0) { const ring = []; for (let a = 0; a <= 360; a += 3) ring.push([cx + PR * Math.cos(a * D), cy + PR * Math.sin(a * D)]); s += '<g opacity="' + f(ves) + '">' + membrane(ring, LIVER_M) + '</g>'; }
+  s += receptor(rec[0], rec[1], rec[2]);
+  if (pa > 0) s += particle({ x: cx, y: cy, r: R_LDL, kind: 'ldl', rot, glow: 'c', alpha: pa });
+  // the particle is broken down: its cholesterol spreads into the cell
+  if (t > 0.72) { const R = rng(31); let m = '';
+    for (let i = 0; i < 10; i++) { const a0 = R() * 6.28, r0 = R() * 80, tx = 20 + R() * 210, ty = 200 + R() * 340, a = R() * 360;
+      const u = ease(win(t, 0.72, 0.84)), fade = 1 - win(t, 0.86, 0.95);
+      const x = lerp(DEEP + Math.cos(a0) * r0, Math.min(tx, baseX(ty) - 30), u), y = lerp(Y0 + Math.sin(a0) * r0, ty, u);
+      m += '<g opacity="' + f(fade) + '">' + chol(x, y, a + 90 * u, 1.18, false) + '</g>'; }
+    s += m; }
+  // the next LDL arrives from the blood
+  if (t > 0.86) { const u = ease(win(t, 0.86, 1)); const p = lerpP(prev, start, u); s += particle({ x: p[0], y: p[1], r: R_LDL, kind: 'ldl', rot: 34, glow: 'c' }); }
+  // labels
+  const la = t < 0.5 ? 1 - win(t, 0.44, 0.5) : win(t, 0.93, 1);
+  const P = t > 0.86 ? lerpP(prev, start, ease(win(t, 0.86, 1))) : [cx, cy], pr = t > 0.86 ? 34 : rot;
+  if (la > 0) {
+    l += label('LDL particle, cut open', [470, 200], [P[0] + R_LDL * Math.cos(-112 * D), P[1] + R_LDL * Math.sin(-112 * D)], { alpha: la, from: [492, 206] });
+    const th = (WEDGE[0] + pr + 40) * D; l += label(['glowing: its cholesterol,', 'what the LDL line counts'], [520, 560], [P[0] + 0.55 * R_LDL * Math.cos(th), P[1] + 0.55 * R_LDL * Math.sin(th)], { alpha: la, from: [580, 540] });
+    const bp = beltPoint(P[0], P[1], R_LDL, pr, 0.36, 0.64 * Math.PI); l += label(['protein the receptor holds', '(apolipoprotein B-100)'], [330, 640], bp, { alpha: la, from: [360, 620] });
   }
-  el('path', { d: 'M-6,206 C40,196 70,214 96,236', fill: 'none', stroke: '#4a1510', 'stroke-opacity': 0.45, 'stroke-width': 2, 'stroke-linecap': 'round' }, scene);
-  el('path', { d: 'M20,96 C60,78 110,78 146,96', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.16, 'stroke-width': 10, 'stroke-linecap': 'round' }, scene);
-  // LDL receptors on the liver cells that face the blood (as on the plaque-and-statins page)
-  var RECY = [196, 228, 258, 290];
-  var recG = el('g', { id: 'receptors' }, scene);
-  RECY.forEach(function (y) { el('path', { 'class': 'rec', d: 'M198,' + y + ' H212 M212,' + y + ' L222,' + (y - 9) + ' M212,' + y + ' L222,' + (y + 9) }, recG); });
-
-  // ---------- moving particles ----------
-  var flowG = el('g', { 'class': 'flow parts' }, svg);
-  var jobsG = el('g', { 'class': 'jobs parts' }, svg);
-  var labels = el('g', { 'class': 'labels' }, svg);
-
-  var FLOW = [];
-  var rr = rng(41);
-  [['ldl', 9], ['hdl', 4], ['vldl', 3], ['lpa', 2]].forEach(function (p) {
-    for (var i = 0; i < p[1]; i++) FLOW.push({ kind: p[0], x0: rr(), lane: rr(), speed: 0.022 + 0.014 * rr() });
-  });
-  // spread the lanes evenly so particles do not sit on top of each other
-  FLOW.forEach(function (p, i) { p.lane = ((i * 0.618) % 1); });
-  FLOW.forEach(function (p) { p.g = el('g', { 'class': 'pt pt-' + p.kind, 'data-kind': p.kind }, flowG); drawParticle(p.kind, p.g); });
-
-  // Each job is a particle (or a fat droplet) moving through keyframes [phase, x, y, opacity] once per period.
-  var JOBS = {
-    1: [
-      { kind: 'ldl', period: 5, off: 0.0, k: [[0, 430, 262, 0], [0.1, 420, 262, 1], [0.6, 228, 258, 1], [0.75, 228, 258, 1], [0.92, 176, 258, 0.6], [1, 166, 258, 0]] },
-      { kind: 'ldl', period: 5, off: 0.45, k: [[0, 500, 214, 0], [0.1, 490, 212, 1], [0.6, 228, 196, 1], [0.75, 228, 196, 1], [0.92, 176, 196, 0.6], [1, 166, 196, 0]] },
-      { kind: 'ldl', period: 6, off: 0.2, k: [[0, 540, 240, 0], [0.1, 548, 236, 1], [0.5, 604, 196, 1], [0.8, 606, 118, 1], [1, 606, 108, 0]] },
-      { kind: 'ldl', period: 6, off: 0.7, k: [[0, 500, 276, 0], [0.1, 512, 278, 1], [0.6, 612, 298, 1], [0.85, 618, 322, 1], [1, 618, 324, 0]] }
-    ],
-    2: [
-      { kind: 'hdl', period: 7, off: 0.0, extra: true, k: [[0, 632, 322, 0], [0.12, 630, 314, 1], [0.3, 596, 284, 1], [0.76, 244, 290, 1], [0.84, 228, 290, 1], [0.93, 182, 290, 0.5], [1, 170, 290, 0]] },
-      { kind: 'hdl', period: 7, off: 0.5, extra: true, k: [[0, 690, 112, 0], [0.1, 690, 126, 1], [0.3, 680, 204, 1], [0.78, 244, 228, 1], [0.86, 228, 228, 1], [0.94, 182, 228, 0.5], [1, 170, 228, 0]] }
-    ],
-    3: [
-      { kind: 'vldl', period: 7, off: 0.0, drop: 0.44, k: [[0, 250, 206, 0], [0.08, 262, 206, 1], [0.4, 452, 202, 1], [0.6, 452, 202, 1], [0.92, 690, 210, 1], [1, 700, 210, 0]] },
-      { kind: 'fat', period: 7, off: 0.0, k: [[0, 452, 200, 0], [0.43, 452, 200, 0], [0.46, 452, 194, 1], [0.76, 452, 86, 1], [0.9, 452, 86, 0], [1, 452, 86, 0]] },
-      { kind: 'vldl', period: 7, off: 0.5, drop: 0.44, k: [[0, 420, 236, 0], [0.08, 432, 236, 1], [0.4, 662, 202, 1], [0.6, 662, 202, 1], [0.92, 740, 250, 1], [1, 748, 250, 0]] },
-      { kind: 'fat', period: 7, off: 0.5, k: [[0, 662, 200, 0], [0.43, 662, 200, 0], [0.46, 662, 194, 1], [0.76, 662, 76, 1], [0.9, 662, 76, 0], [1, 662, 76, 0]] }
-    ],
-    4: [
-      { kind: 'lpa', period: 6, off: 0.0, k: [[0, 330, 286, 0], [0.08, 340, 286, 1], [0.45, 586, 294, 1], [0.52, 590, 300, 1], [0.9, 590, 300, 1], [1, 590, 300, 0]] },
-      { kind: 'lpa', period: 6, off: 0.5, k: [[0, 380, 262, 0], [0.08, 392, 264, 1], [0.45, 648, 294, 1], [0.52, 650, 300, 1], [0.9, 650, 300, 1], [1, 650, 300, 0]] }
-    ]
-  };
-  Object.keys(JOBS).forEach(function (st) {
-    var g = el('g', { 'data-stage': st, style: 'display:none' }, jobsG);
-    JOBS[st].forEach(function (j) {
-      j.g = el('g', { 'class': 'pt job job-' + j.kind }, g);
-      if (j.kind === 'fat') el('circle', { 'class': 'fat', r: 4.2 }, j.g);
-      else {
-        j.items = drawParticle(j.kind, j.g);
-        if (j.extra) j.extraEl = el('circle', { 'class': 'chol', cx: -0.4, cy: -5.4, r: 2.1 }, j.g);  // cholesterol picked up on the way
-      }
-    });
-    JOBS[st].g = g;
-  });
-  function at(k, p) {
-    for (var i = 1; i < k.length; i++) {
-      if (p <= k[i][0]) {
-        var a = k[i - 1], b = k[i], u = (p - a[0]) / Math.max(1e-6, b[0] - a[0]);
-        return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u];
-      }
-    }
-    var l = k[k.length - 1]; return [l[1], l[2], l[3]];
+  const ra = t < 0.5 ? 1 - win(t, 0.4, 0.46) : win(t, 0.9, 0.96);
+  if (ra > 0) l += label(['LDL receptor', '(a catcher)'], [30, 250], [rec[0] + 20, rec[1] - 6], { cls: 'on-cell', from: [128, 256], alpha: ra });
+  if (t > 0.48 && t < 0.76) { const a2 = win(t, 0.48, 0.54) * (1 - win(t, 0.7, 0.76)); l += label(['pulled into the liver cell,', 'held by its receptor'], [440, 200], [cx + 0.5 * R_LDL, cy - 0.87 * R_LDL], { alpha: a2, from: [434, 194] }); }
+  if (t > 0.76 && t < 0.98) { const a3 = win(t, 0.76, 0.82) * (1 - win(t, 0.92, 0.98)); l += label(['broken down:', 'its cholesterol released'], [440, 200], [190, 290], { alpha: a3, from: [434, 194] });
+    l += label(['the receptor goes back', 'to the surface'], [440, 520], [rec[0] + 22, rec[1] + 6], { alpha: a3, from: [434, 514] }); }
+  return { s, l };
+}
+const HDL_OUT = bez([[336, 205], [470, 120], [620, 140], [722, 190]], 10);
+const HDL_BACK = bez([[722, 196], [690, 380], [560, 520], [366, 545]], 10);
+function sceneHdl(t) {
+  drawLiver(null);
+  let s = liverRec(0) + route(HDL_OUT, '#2f9b82') + route(HDL_BACK, '#2f9b82'), l = '';
+  const N = 5, got = k => win(t, 0.3 + k * 0.042, 0.37 + k * 0.042), given = k => win(t, 0.84 + k * 0.016, 0.89 + k * 0.016);
+  let p, alpha = 1, nC = 0, r;
+  for (let k = 0; k < N; k++) nC += (got(k) >= 1 ? 1 : 0) - (given(k) > 0 ? 1 : 0);
+  if (t < 0.3) { p = atLen(HDL_OUT, ease(win(t, 0.04, 0.3))).p; alpha = win(t, 0, 0.06); }
+  else if (t < 0.55) p = HDL_OUT[HDL_OUT.length - 1];
+  else if (t < 0.84) p = atLen(HDL_BACK, ease(win(t, 0.55, 0.84))).p;
+  else { p = HDL_BACK[HDL_BACK.length - 1]; alpha = 1 - win(t, 0.95, 1); }
+  r = 42 + 26 * clamp(nC / N, 0, 1);
+  const R = rng(17); let fly = '';
+  for (let k = 0; k < N; k++) {
+    const src = [822 + R() * 50, 120 + k * 32 + R() * 8], dst = [p[0] + (R() - 0.5) * r * 0.6, p[1] + (R() - 0.5) * r * 0.6], tgt = [100 + R() * 150, 470 + R() * 140], a = R() * 360;
+    const g = got(k), gv = given(k);
+    if (g > 0 && g < 1) { const q = lerpP(src, dst, ease(g)); fly += chol(q[0], q[1], a, 0.9, true); }
+    if (gv > 0) { const q = lerpP(p, [Math.min(tgt[0], baseX(tgt[1]) - 30), tgt[1]], ease(gv)); fly += '<g opacity="' + f(1 - win(t, 0.93, 0.99)) + '">' + chol(q[0], q[1], a, 0.9, false) + '</g>'; }
   }
-
-  // ---------- labels ----------
-  text(labels, 64, 262, 'Liver', 'lbl-liver', 'middle');
-  text(labels, 750, 198, 'Blood in an artery', 'lbl-s', 'end');
-  text(labels, 750, 362, 'Artery wall', 'lbl-s', 'end');
-  text(labels, PLAQ_X, 392, 'Plaque in the wall', 'lbl-out', 'middle');
-  el('path', { 'class': 'lead-out', d: 'M' + PLAQ_X + ',380 L' + PLAQ_X + ',' + (LIN + 6) }, labels);
-  var fatLbl = text(labels, 362, 36, 'Fat cells', 'lbl', 'start');
-  var musLbl = text(labels, 752, 36, 'Muscle', 'lbl', 'end');
-  var dyn = el('g', {}, labels);
-
-  // legend
-  var leg = el('g', { 'class': 'legend' }, svg);
-  [['ldl', 'LDL', 404], ['hdl', 'HDL', 474], ['vldl', 'VLDL', 544], ['lpa', 'Lp(a)', 626]].forEach(function (l) {
-    var g = el('g', { transform: 'translate(' + l[2] + ' 446)' }, leg); drawParticle(l[0], g);
-    text(leg, l[2] + (l[0] === 'lpa' ? 21 : 16), 451, l[1], 'lbl-legend');
-  });
-  var lg2 = el('g', { transform: 'translate(410 418)' }, leg);
-  el('circle', { 'class': 'chol', cx: 0, cy: 0, r: 3 }, lg2); text(leg, 419, 423, 'cholesterol', 'lbl-legend');
-  var lg3 = el('g', { transform: 'translate(510 418)' }, leg);
-  el('circle', { 'class': 'fat', cx: 0, cy: 0, r: 4.5 }, lg3); text(leg, 520, 423, 'fat', 'lbl-legend');
-
-  // ---------- words ----------
-  var STAGES = [
-    { key: 'total', c: 'var(--ink-2)', name: 'Total cholesterol',
-      phase: 'Total cholesterol: all the cholesterol in the blood',
-      say: 'Cholesterol is a waxy, fat-like substance. It and other fats must be attached to proteins to move through the blood, so they ride inside tiny round particles (lipoproteins). The total counts the cholesterol in all of them together, including LDL and HDL.' },
-    { key: 'ldl', c: 'var(--ldl)', name: 'LDL cholesterol',
-      phase: 'LDL cholesterol: the main carrier of cholesterol',
-      say: 'LDL particles carry most of the cholesterol in the blood to the body’s cells. Catchers on cells (LDL receptors), most of all in the liver, pull LDL in. When the LDL level is high, cholesterol builds up in the artery wall as plaque. Lp(a) is a type of LDL.' },
-    { key: 'hdl', c: 'var(--hdl)', name: 'HDL cholesterol',
-      phase: 'HDL cholesterol: the trip back to the liver',
-      say: 'HDL particles carry cholesterol from other parts of the body, away from the arteries, back to the liver. The liver then removes it from the body. HDL carries only a fraction of the cholesterol in the blood.' },
-    { key: 'tg', c: 'var(--vldl)', name: 'Triglycerides',
-      phase: 'Triglycerides: fat the body uses for energy',
-      say: 'Triglycerides are the most common fat in the body. They come from food and from extra calories, which the body stores in fat cells. When the body needs energy it releases them, and VLDL particles carry them through the blood to the tissues, as fuel for working muscles.' },
-    { key: 'lpa', c: 'var(--lpa)', name: 'Lp(a)',
-      phase: 'Lp(a): a type of LDL, measured by a separate test',
-      say: 'Lp(a) is a type of LDL particle. It is stickier than other LDL, so it may be more likely to cause blockages and blood clots in arteries. Genes set how much Lp(a) the body makes; the adult level is usually reached by age 5 and changes little after that.' }
-  ];
-  var FOCUS = { 0: ['ldl', 'hdl', 'vldl', 'lpa'], 1: ['ldl', 'lpa'], 2: ['hdl'], 3: ['vldl'], 4: ['lpa'] };
-
-  var phaseEl = document.getElementById('phase'), sayEl = document.getElementById('say');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb');
-  var cardItems = [].slice.call(document.querySelectorAll('#card li'));
-  var tickEls = [].slice.call(document.querySelectorAll('#ticks span'));
-  var S = { p: 0, st: -1 };
-
-  function drawDyn(st) {
-    dyn.textContent = '';
-    fatLbl.textContent = 'Fat cells'; musLbl.textContent = 'Muscle';
-    recG.style.opacity = st === 1 || st === 0 ? 1 : 0.45;
-    if (st === 1) {
-      text(dyn, 214, 404, 'LDL receptors: catchers', 'lbl-out', 'start');
-      text(dyn, 214, 420, 'on liver cells', 'lbl-out', 'start');
-      el('path', { 'class': 'lead-out', d: 'M222,392 L214,300' }, dyn);
-      text(dyn, 612, 140, 'to the body’s cells', 'lbl-s', 'start');
-    } else if (st === 2) {
-      text(dyn, 236, 318, '← back to the liver', 'lbl-s', 'start');
-    } else if (st === 3) {
-      fatLbl.textContent = 'Fat cells: store it';
-      musLbl.textContent = 'Muscle: fuel to work';
-    } else if (st === 4) {
-      text(dyn, 452, 318, 'stickier', 'lbl-s', 'start');
-    }
+  s += particle({ x: p[0], y: p[1], r, kind: 'hdl', glow: 'c', nC, alpha }) + fly;
+  l += label('HDL particle, cut open', [450, 400], [p[0] - r * 0.6, p[1] + r * 0.82], { from: [530, 382], alpha: alpha });
+  l += label(['made in the liver,', 'empty at first'], [330, 300], [366, 186], { from: [350, 278] });
+  l += label(['picks up cholesterol', 'from a body cell'], [560, 72], [812, 150], { from: [700, 80] });
+  l += label(['carries it back', 'to the liver'], [372, 612], atLen(HDL_BACK, 0.78).p, { from: [420, 592] });
+  return { s, l };
+}
+const TG_START = [baseX(300) + 8 + R_VLDL, 300], TG_AT = [600, 398], TG_END = [470, 215];
+function sceneTg(t) {
+  drawLiver(null);
+  let s = liverRec(0) + route(bez([[306, 300], [360, 296], [420, 318]], 8), '#d98b4c') + route(bez([[700, 236], [740, 160], [800, 120]], 8), '#d98b4c') + route(bez([[720, 540], [770, 570], [812, 600]], 8), '#d98b4c'), l = '';
+  const N = 18, rel = k => win(t, 0.28 + k * 0.022, 0.37 + k * 0.022);
+  let n = 0; for (let k = 0; k < N; k++) if (rel(k) > 0) n++;
+  const fr = n / N, r = lerp(R_VLDL, R_LDL, fr), col = { shell: mixHex(KIND.vldl.shell, KIND.ldl.shell, fr), dark: mixHex(KIND.vldl.dark, KIND.ldl.dark, fr), head: mixHex(KIND.vldl.head, KIND.ldl.head, fr) };
+  let p, alpha = 1;
+  if (t < 0.28) { p = lerpP(TG_START, TG_AT, ease(win(t, 0.05, 0.28))); alpha = win(t, 0, 0.06); }
+  else if (t < 0.72) p = TG_AT;
+  else { p = lerpP(TG_AT, TG_END, ease(win(t, 0.72, 0.92))); alpha = 1 - win(t, 0.94, 1); }
+  s += particle({ x: p[0], y: p[1], r, kind: 'vldl', lay: 'vldl', col, glow: 't', nT: Math.round(18 - 16 * fr), alpha });
+  const R = rng(9); let fly = '';
+  for (let k = 0; k < N; k++) {
+    const a0 = R() * 6.28, r0 = 0.2 + R() * 0.5, toMuscle = k % 2 === 0;
+    const dst = toMuscle ? [865 + R() * 120, 70 + R() * 200] : [855 + R() * 120, 520 + R() * 170], a = R() * 360, u = rel(k);
+    if (u <= 0) continue;
+    const src = [TG_AT[0] + Math.cos(a0) * r0 * R_VLDL, TG_AT[1] + Math.sin(a0) * r0 * R_VLDL], q = lerpP(src, dst, ease(u));
+    const fade = toMuscle ? 1 - win(t, 0.37 + k * 0.022 + 0.02, 0.37 + k * 0.022 + 0.1) : 1 - win(t, 0.94, 1);
+    if (fade > 0) fly += '<g opacity="' + f(fade) + '">' + tg(q[0], q[1], a, 1, true) + '</g>';
   }
-
-  function setStage(st) {
-    if (st === S.st) return;
-    S.st = st;
-    var d = STAGES[st];
-    phaseEl.textContent = d.phase;
-    sayEl.textContent = d.say;
-    document.documentElement.style.setProperty('--c', d.c);
-    sayEl.style.setProperty('--c', d.c);
-    svg.setAttribute('class', 'st-' + st);
-    document.body.setAttribute('data-stage', d.key);
-    var focus = FOCUS[st];
-    FLOW.forEach(function (p) { p.g.style.opacity = focus.indexOf(p.kind) >= 0 ? 1 : 0.18; });
-    Object.keys(JOBS).forEach(function (k) { JOBS[k].g.style.display = +k === st ? '' : 'none'; });
-    cardItems.forEach(function (li) { li.classList.toggle('on', +li.getAttribute('data-s') === st); });
-    tickEls.forEach(function (t, i) { t.classList.toggle('on', i === st); });
-    slider.setAttribute('aria-valuetext', d.name);
-    drawDyn(st);
-    frame(reduce ? 0 : clock);
+  s += fly;
+  const name = fr < 0.15 ? 'VLDL particle, cut open' : fr < 1 || t < 0.72 ? 'VLDL, giving up its fat' : 'smaller now: an LDL particle';
+  l += label(name, [t > 0.72 ? 560 : 470, t > 0.72 ? 64 : 60], [p[0] + r * Math.cos(-100 * D), p[1] + r * Math.sin(-100 * D)], { alpha, from: t > 0.72 ? [572, 70] : [520, 66] });
+  if (t < 0.7) l += label(['made in the liver,', 'full of fat'], [318, 140], [360, 296], { from: [340, 158], alpha: 1 - win(t, 0.62, 0.7) });
+  if (t > 0.28 || t < 0.02) {
+    const th = (WEDGE[0] + 30) * D;
+    l += label(['glowing: triglycerides (fat),', 'what this line counts'], [520, 664], [p[0] + 0.62 * r * Math.cos(th), p[1] + 0.62 * r * Math.sin(th)], { from: [600, 646], alpha: t > 0.72 ? 1 - win(t, 0.72, 0.78) : 1 });
   }
+  l += label(['fuel for', 'the muscle'], [960, 380], [900, 250], { align: 'end', from: [920, 360] });
+  l += label(['stored in', 'the fat cell'], [960, 470], [880, 560], { align: 'end', from: [900, 494] });
+  return { s, l };
+}
 
-  function render() {
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.p.toFixed(4) + ')';
-    slider.setAttribute('aria-valuenow', Math.round(S.p * 100));
-    setStage(Math.round(S.p * 4));
-  }
+const CASES = {
+  total: { title: 'Total cholesterol: all the cholesterol in the blood', scene: sceneTotal,
+    aria: 'Three particles cut open in the blood between a liver cell and a muscle cell and a fat cell: a large VLDL full of fat, an LDL full of cholesterol and a small HDL, with the cholesterol in all three glowing. Simplified drawing, magnified roughly a million times.',
+    steps: ['Cholesterol is a waxy, fat-like substance. To travel in the blood it rides inside tiny round particles made of fat and protein.',
+      'Each particle has a thin shell of fat-like molecules and protein around a core of cholesterol and fat.',
+      'The particles differ. VLDL is the largest and mainly carries fat; LDL mainly carries cholesterol; HDL is the smallest.',
+      'Total cholesterol counts the cholesterol in all of them together, LDL and HDL included.'],
+    note: 'This page shows no numbers and reads no one\'s results.' },
+  ldl: { title: 'LDL cholesterol: the cholesterol inside LDL particles', scene: sceneLdl, period: 11, rest: 0.34,
+    aria: 'An LDL particle, cut open to show the cholesterol inside, caught by a blue LDL receptor on a liver cell, then pulled into the cell and broken down while the receptor returns to the surface. Simplified drawing.',
+    steps: ['LDL particles are the main carriers of cholesterol in the blood.',
+      'Each LDL carries one copy of a protein, apolipoprotein B-100, that lets it attach to receptors on cells, most of all in the liver.',
+      'The receptor carries the LDL into the cell, where it is broken down to release its cholesterol. The receptor then returns to the surface to catch more.',
+      'The number of receptors on liver cells sets how quickly cholesterol leaves the blood. When the LDL level is high, cholesterol builds up in the artery walls as plaque.'],
+    now: t => t < 0.26 || t >= 0.9 ? 0 : t < 0.44 ? 1 : 2,
+    note: 'The LDL line is often worked out from the total, HDL and triglycerides, and marked "calculated"; it can also be measured directly.' },
+  hdl: { title: 'HDL cholesterol: the cholesterol inside HDL particles', scene: sceneHdl, period: 12, rest: 0.47,
+    aria: 'A small HDL particle leaves the liver nearly empty, collects cholesterol from a muscle cell, grows fuller and carries it back to the liver. Simplified drawing.',
+    steps: ['The liver makes HDL particles that start out with no core of fat or cholesterol inside.',
+      'HDL picks up cholesterol from other parts of the body.',
+      'It carries the cholesterol back to the liver, and the liver removes it from the body.',
+      'HDL carries only a fraction of the cholesterol in the blood.'],
+    now: t => t < 0.28 ? 0 : t < 0.55 ? 1 : t < 0.95 ? 2 : 0, note: '' },
+  tg: { title: 'Triglycerides: the fat carried in the blood', scene: sceneTg, period: 13, rest: 0.5,
+    aria: 'A large VLDL particle made by the liver, cut open to show glowing triglyceride molecules, gives fat to a muscle cell and a fat cell, shrinks and becomes an LDL particle. Simplified drawing.',
+    steps: ['Triglycerides are the most common type of fat in the body. Each one is built from glycerol and three fatty acids.',
+      'The liver makes VLDL particles, filled mostly with triglycerides, and releases them into the blood.',
+      'VLDL carries the triglycerides to the tissues. Muscles use them as fuel, and fat cells store them.',
+      'As the triglycerides are removed, the VLDL becomes smaller and turns into an LDL particle.'],
+    now: t => t < 0.28 ? 1 : t < 0.72 ? 2 : 3,
+    note: 'VLDL itself is not usually a line on a routine test, because it is hard to measure.' },
+  lpa: { title: 'Lp(a): one kind of LDL, measured by a separate test', scene: sceneLpa,
+    aria: 'An ordinary LDL particle beside an Lp(a) particle, which is the same kind of particle with an extra beaded protein, apolipoprotein(a), linked to it. Simplified drawing.',
+    steps: ['Lp(a) is a type of LDL particle with one extra protein, apolipoprotein(a), linked to its own protein.',
+      'Lp(a) particles are stickier than other LDL particles, so they may be more likely to cause blockages and blood clots in arteries.',
+      'Genes control how much Lp(a) the body makes. The adult level is usually reached by age 5 and stays about the same.',
+      'It is measured by a separate test, not usually part of a routine cholesterol test.'],
+    note: '' },
+};
 
-  // ---------- drawing a moment in time ----------
-  function frame(t) {
-    FLOW.forEach(function (p) {
-      var u = (p.x0 + p.speed * t) % 1;
-      var x = 222 + u * 528;
-      var floor = LIN - bump(x) - R - 3, ceil = 178 + R + 4;
-      var y = ceil + p.lane * Math.max(0, floor - ceil);
-      var op = Math.min(1, u / 0.04, (1 - u) / 0.04);
-      p.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
-      p.g.setAttribute('opacity', op.toFixed(2));
-    });
-    var jobs = JOBS[S.st];
-    if (!jobs) return;
-    jobs.forEach(function (j) {
-      // with reduced motion each job is drawn still, part way along its route
-      var ph = reduce ? (j.kind === 'fat' ? 0.6 : (j.kind === 'lpa' ? 0.7 : 0.35 + j.off * 0.2)) : ((t / j.period) + j.off) % 1;
-      var v = at(j.k, ph);
-      j.g.setAttribute('transform', 'translate(' + v[0].toFixed(1) + ' ' + v[1].toFixed(1) + ')');
-      j.g.setAttribute('opacity', v[2].toFixed(2));
-      if (j.drop && j.items) j.items[1].style.display = ph > j.drop && ph < 0.97 ? 'none' : '';
-    });
-  }
-
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.p = clamp((clientX - x0) / w); render();
-  }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
-  });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) {
-    if (dragging !== e.pointerId) return;
-    dragging = null;
-    S.p = Math.round(S.p * 4) / 4; render();    // settle on the nearest line of the test
-  }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var st = Math.round(S.p * 4);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') st = Math.min(4, st + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') st = Math.max(0, st - 1);
-    else if (e.key === 'Home') st = 0; else if (e.key === 'End') st = 4; else return;
-    e.preventDefault(); S.p = st / 4; render();
-  });
-
-  var clock = 0;
+// ---------- state, drawing and controls ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const state = { kind: 'total', t: 0, playing: false };
+let raf = 0, last = 0;
+function legend() {
+  const y = VB.y + VB.h - 30, x0 = 312;
+  let s = '<rect x="' + (x0 - 12) + '" y="' + f(y - 21) + '" width="554" height="38" rx="19" fill="#fffaf0" opacity="0.86" stroke="#d9c49c"/>';
+  s += chol(x0 + 10, y - 2, 0, 1, false) + '<text class="legend" x="' + (x0 + 30) + '" y="' + f(y + 4) + '">cholesterol</text>';
+  s += tg(x0 + 140, y - 2, 0, 1, false) + '<text class="legend" x="' + (x0 + 158) + '" y="' + f(y + 4) + '">triglyceride (fat)</text>';
+  s += receptor(x0 + 305, y - 2, -90, 0.7) + '<text class="legend" x="' + (x0 + 322) + '" y="' + f(y + 4) + '">LDL receptor</text>';
+  s += '<path d="M' + (x0 + 438) + ',' + f(y - 2) + ' q5,-6 10,0 t10,0 t10,0" fill="none" stroke="#9c4a26" stroke-width="6" stroke-linecap="round"/><text class="legend" x="' + (x0 + 476) + '" y="' + f(y + 4) + '">protein</text>';
+  const top = VB.y + 34;
+  s += '<text class="region" x="' + f(Math.max(VB.x + 18, -60)) + '" y="' + f(top) + '" fill="#6e2a25" stroke="#f8d9d2">Liver cell</text>';
+  s += '<text class="region" x="' + f(Math.min(VB.x + VB.w - 18, 1060)) + '" y="' + f(top) + '" text-anchor="end" fill="#fff4ef" stroke="#86302c">Muscle cell</text>';
+  s += '<text class="region" x="' + f(Math.min(VB.x + VB.w - 18, 1060)) + '" y="' + f(Math.min(VB.y + VB.h - 70, 800)) + '" text-anchor="end" fill="#6a4a16" stroke="#fdf0c8">Fat cell</text>';
+  s += '<text class="region" x="545" y="' + f(top) + '" text-anchor="middle" fill="#8a6a2a" stroke="#fbf0d8" style="font-weight:600;font-style:italic">Blood</text>';
+  $('legend').innerHTML = s;
+}
+function render() {
+  const C = CASES[state.kind];
+  if (!C.period) drawLiver(null);
+  const out = C.period ? C.scene(state.t) : C.scene();
+  $('dyn').innerHTML = (C.period ? '' : liverRec(0)) + out.s;
+  $('labels').innerHTML = out.l;
+  const k = C.now ? C.now(state.t) : -1;
+  [...$('steps').children].forEach((li, i) => li.classList.toggle('now', i === k));
+}
+function setCase(kind) {
+  state.kind = kind; const C = CASES[kind];
+  document.querySelectorAll('.lines button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === kind)));
+  $('sTitle').textContent = C.title;
+  $('steps').innerHTML = C.steps.map(s => '<li>' + s + '</li>').join('');
+  $('sNote').textContent = C.note; $('sNote').hidden = !C.note;
+  art.setAttribute('aria-label', C.aria);
+  $('play').hidden = !C.period;
+  if (!C.period) setPlaying(false);
+  else { state.t = state.playing ? 0 : C.rest; }
   render();
-  frame(0);
-  if (!reduce) {
-    var last = null;
-    var tick = function (ts) {
-      var dt = last === null ? 0 : Math.min(0.1, (ts - last) / 1000);
-      last = ts; clock += dt;
-      frame(clock);
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
+}
+function setPlaying(on) {
+  state.playing = !!on && !!CASES[state.kind].period;
+  $('play').setAttribute('aria-pressed', String(state.playing));
+  $('playText').textContent = state.playing ? 'Pause' : 'Play';
+  $('playIcon').setAttribute('d', state.playing ? 'M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z' : 'M2,1 L13,7 L2,13 Z');
+  cancelAnimationFrame(raf);
+  if (state.playing) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  else if (CASES[state.kind].period) { render(); }
+}
+function tick(now) {
+  if (!state.playing) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  state.t = (state.t + dt / CASES[state.kind].period) % 1;
+  render(); raf = requestAnimationFrame(tick);
+}
+document.querySelectorAll('.lines button').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.case; const wasPlaying = state.playing;
+  state.playing = false; cancelAnimationFrame(raf);
+  setCase(k);
+  if (CASES[k].period && (wasPlaying || !reduce.matches)) { state.t = 0; setPlaying(true); }
+}));
+$('play').addEventListener('click', () => setPlaying(!state.playing));
+
+// button icons, drawn with the same particle shapes
+function icons() {
+  const mini = (o) => particle(Object.assign({ lite: true, rot: 0 }, o));
+  $('b-total').querySelector('svg').innerHTML = mini({ x: 24, y: 24, r: 20, kind: 'vldl', glow: 'c', nT: 3, nC: 2 }) + mini({ x: 43, y: 41, r: 13, kind: 'ldl', glow: 'c', nT: 0, nC: 2 }) + mini({ x: 16, y: 49, r: 7, kind: 'hdl', nC: 0 });
+  $('b-ldl').querySelector('svg').innerHTML = mini({ x: 30, y: 30, r: 25, kind: 'ldl', glow: 'c', nT: 0, nC: 4 });
+  $('b-hdl').querySelector('svg').innerHTML = mini({ x: 30, y: 30, r: 17, kind: 'hdl', glow: 'c', nC: 2 });
+  $('b-tg').querySelector('svg').innerHTML = mini({ x: 30, y: 30, r: 27, kind: 'vldl', glow: 't', nT: 5, nC: 0 });
+  $('b-lpa').querySelector('svg').innerHTML = mini({ x: 24, y: 26, r: 19, kind: 'ldl', apoa: true, nT: 0, nC: 2 });
+}
+
+function layout() { fitView(); legend(); render(); }
+background(); liverTexture(); cellsLayer(); icons();
+setCase('total');
+layout();
+addEventListener('resize', layout);
+document.addEventListener('visibilitychange', () => { if (document.hidden && state.playing) { cancelAnimationFrame(raf); } else if (state.playing) { last = performance.now(); raf = requestAnimationFrame(tick); } });
+window.LIPIDS = { state, setCase, setPlaying, render, cases: Object.keys(CASES), reducedMotion: () => reduce.matches };
 })();
 </script>
 </body>
