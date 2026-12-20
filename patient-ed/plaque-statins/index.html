@@ -11,486 +11,599 @@
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
-  --warning: #fab219; --good-text: #006300; --bad-text: #b42323;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219;
+  --plate: #f4ede6; --plate-ink: #26211f;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
-    --warning: #fab219; --good-text: #0ca30c; --bad-text: #e66767;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.06);
+    --series-1: #3987e5; --warning: #fab219;
   }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-h1 { font-size: 24px; font-weight: 650; margin: 0; }
-h2 { font-size: 17px; font-weight: 650; margin: 0; }
-p { margin: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.muted { color: var(--muted); }
-a { color: inherit; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.banner { padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 15px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.seg button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 0 18px; min-height: 48px; min-width: 44px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
-.seg button:last-child { border-right: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.seg button:focus-visible, .slider:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--page); color: var(--ink); font: 16px/1.38 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overflow: hidden; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
-/* One-screen layout: header, notice, two panels, footer. */
-.app {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 16px 8px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px;
-}
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; min-height: 0; }
-.panel { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; border-top: 2px solid var(--ink); padding-top: 6px; }
-.panel > * { flex-shrink: 0; }
-.panel > .seg { align-self: flex-start; }
-.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink-2); }
-.legend svg { vertical-align: -3px; margin-right: 4px; }
-.panel > .pic { flex: 1 1 auto; min-height: 0; width: 100%; display: block; }
-.say { font-size: 17px; line-height: 1.38; min-height: calc(1.38em * 4); }
-.ctl-label { font-size: 13px; color: var(--ink-2); }
+/* One screen: a title bar across the top, the picture with its scene tabs, and the doctor's steps beside it (under it in portrait). */
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) 336px; grid-template-rows: auto minmax(0, 1fr); gap: 8px 18px; padding: 10px 16px 12px; }
+.bar { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 14px; }
+.titles { flex: 1; min-width: 0; }
+h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; display: inline; }
+.sub { display: inline; margin-left: 10px; color: var(--ink-2); font-size: 15px; }
+.notice { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+#allPages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; background: var(--surface); font-size: 15px; }
 
-/* The years slider: a 48 px tall touch strip with a 44 px thumb. */
-.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; border-radius: 24px; }
-.slider .track { position: absolute; left: 22px; right: 22px; top: 19px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: color-mix(in srgb, var(--warning) 75%, var(--ink) 10%); }
-.slider .thumb { position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
-.slider .thumb::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--warning); }
-.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); padding: 0 4px; }
+.stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.tabs { display: flex; gap: 6px; padding-left: 10px; }
+.tabs button { min-height: 50px; padding: 0 22px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--wash); color: var(--ink-2); font-size: 17px; display: inline-flex; align-items: center; gap: 9px; }
+.tabs button .n { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border: 1.5px solid currentColor; }
+.tabs button[aria-selected="true"] { background: var(--plate); color: var(--plate-ink); font-weight: 650; border-color: transparent; position: relative; z-index: 1; }
+.pic { flex: 1; min-height: 0; background: var(--plate); border-radius: 14px; position: relative; overflow: hidden; }
+.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; }
 
-/* Footer with the fold-away sources, which open as a panel that scrolls inside itself. */
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 6px; }
-details.sources > summary { cursor: pointer; font-size: 15px; color: var(--ink); min-height: 44px; display: flex; align-items: center; padding: 0 6px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "+ "; font-weight: 650; margin-right: 4px; }
-details.sources[open] > summary::before { content: "- "; }
-.srcpanel {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1080px, calc(100vw - 32px));
-  max-height: 62vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.18); padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--ink); z-index: 10;
-}
-.srcpanel ol { margin: 4px 0 0; padding-left: 20px; }
-.srcpanel li { margin: 0 0 6px; }
-.srcpanel .what { color: var(--ink-2); }
-.srcpanel a { word-break: break-all; }
+.side { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.ctrls { display: flex; gap: 8px; align-self: start; width: 100%; }
+#statin { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); text-align: left; }
+#statin .track { flex: none; width: 54px; height: 32px; border-radius: 16px; background: var(--grid); position: relative; transition: background 0.2s; }
+#statin .knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35); transition: left 0.2s; }
+#statin[aria-checked="true"] { border-color: var(--series-1); }
+#statin[aria-checked="true"] .track { background: var(--series-1); }
+#statin[aria-checked="true"] .knob { left: 25px; }
+#statin .lbl { display: flex; flex-direction: column; line-height: 1.2; }
+#statin .lbl b { font-size: 17px; }
+#statin .lbl span { font-size: 13px; color: var(--ink-2); }
+#play { flex: none; min-width: 96px; min-height: 58px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+#play[hidden] { display: none; }
+#play svg { width: 14px; height: 14px; fill: currentColor; }
 
+.script { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+#scriptTitle { margin: 2px 0 0; font-size: 17px; font-weight: 700; }
+#scriptHint { margin: 0; font-size: 13px; color: var(--muted); }
+#steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+#steps button { width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left; min-height: 48px; padding: 8px 10px; border: 1.5px solid transparent; border-radius: 12px; background: transparent; font-size: 15.5px; line-height: 1.36; }
+#steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; border: 1.5px solid var(--ink-2); color: var(--ink-2); margin-top: 1px; }
+#steps button.now { background: var(--wash); border-color: var(--ink); }
+#steps button.now .num { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+#steps .flag { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+#statinNote { margin: 2px 0 0; padding: 8px 10px 8px 12px; border-left: 4px solid var(--series-1); background: var(--wash); border-radius: 0 10px 10px 0; font-size: 15.5px; }
+#statinNote[hidden] { display: none; }
+.foot { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+#srcBtn { flex: none; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 15px; }
+
+/* Sources: one link opens a panel that scrolls inside itself. */
+#sources { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(900px, calc(100vw - 40px)); max-height: calc(100dvh - 60px); display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+#sources[hidden] { display: none; }
+#sources .head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--grid); }
+#sources h2 { margin: 0; font-size: 18px; }
+#srcClose { min-width: 64px; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+#sources .body { overflow: auto; padding: 10px 18px 16px; font-size: 14px; line-height: 1.45; }
+#sourceList { margin: 6px 0; padding-left: 22px; }
+#sourceList li { margin-bottom: 8px; }
+#sourceList .what, #sources .note { color: var(--ink-2); }
+#sourceList a { word-break: break-all; color: var(--series-1); }
+
+/* Portrait: the picture across the full width, the controls and the steps under it. */
 @media (orientation: portrait) {
-  .panels { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-  .say { min-height: calc(1.38em * 3); }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .sub { display: block; margin: 2px 0 0; }
+  .side { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto auto; gap: 8px 18px; }
+  .ctrls { flex-direction: column; grid-row: 1; grid-column: 1; }
+  .script { grid-row: 1 / span 2; grid-column: 2; }
+  .foot { grid-row: 2; grid-column: 1; flex-direction: column; align-items: flex-start; align-self: end; }
+  #steps button { min-height: 46px; padding: 6px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-
-/* SVG drawing colours */
-.wall { fill: color-mix(in srgb, var(--bad-text) 20%, var(--surface)); }
-.wall-edge { fill: none; stroke: color-mix(in srgb, var(--bad-text) 45%, var(--surface)); stroke-width: 1.5; }
-.blood { fill: color-mix(in srgb, var(--bad-text) 7%, var(--surface)); }
-.lining { fill: none; stroke: color-mix(in srgb, var(--bad-text) 70%, var(--surface)); stroke-width: 3; stroke-linejoin: round; }
-.plaque { fill: color-mix(in srgb, var(--warning) 42%, var(--surface)); stroke: color-mix(in srgb, var(--warning) 70%, var(--ink) 30%); stroke-width: 1.5; }
-.ldl { fill: var(--warning); stroke: color-mix(in srgb, var(--warning) 55%, var(--ink) 45%); stroke-width: 1.2; }
-.chol { fill: color-mix(in srgb, var(--warning) 80%, var(--ink) 20%); }
-.wbc { fill: color-mix(in srgb, var(--surface) 85%, var(--series-1) 15%); stroke: var(--ink-2); stroke-width: 1.2; }
-.nuc { fill: color-mix(in srgb, var(--series-1) 45%, var(--ink-2)); }
-.cell { fill: color-mix(in srgb, var(--series-2) 16%, var(--surface)); stroke: color-mix(in srgb, var(--series-2) 60%, var(--surface)); stroke-width: 2; }
-.rec { fill: none; stroke: var(--series-1); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.gear { fill: color-mix(in srgb, var(--series-2) 40%, var(--surface)); stroke: color-mix(in srgb, var(--series-2) 60%, var(--ink) 40%); stroke-width: 1.5; }
-.gear.slow { fill: color-mix(in srgb, var(--neutral-series) 22%, var(--surface)); stroke: var(--muted); }
-.statin { fill: var(--series-1); }
-.lbl { fill: var(--ink-2); font-size: 15px; }
-.lbl-b { fill: var(--ink); font-size: 16px; font-weight: 650; }
-.lbl-s { fill: var(--ink-2); font-size: 14px; }
-.lbl-statin { fill: var(--series-1); font-size: 15px; font-weight: 650; }
-.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.pointer { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
 </style>
 </head>
 <body>
-<main class="app">
-  <div class="top">
-    <h1>Plaque and statins</h1>
-    <span class="sub">How LDL cholesterol builds up in an artery wall over the years, and what a statin changes in the liver.</span>
+<div class="app">
+  <header class="bar">
+    <div class="titles">
+      <h1>Plaque and statins</h1><p class="sub">An artery wall, where plaque grows, and a liver cell, where a statin acts. Greatly enlarged, not to scale.</p>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    </div>
+    <a id="allPages" href="../index.html">All pages</a>
+  </header>
+
+  <section class="stage" aria-label="Picture">
+    <div class="tabs" role="tablist" aria-label="Choose the scene">
+      <button type="button" role="tab" id="tab-artery" data-tab="artery" aria-selected="true" aria-controls="pic"><span class="n">1</span>In the artery wall</button>
+      <button type="button" role="tab" id="tab-liver" data-tab="liver" aria-selected="false" aria-controls="pic"><span class="n">2</span>In the liver cell</button>
+    </div>
+    <div class="pic" id="pic" role="tabpanel">
+      <svg id="art" viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="">
+        <defs id="defs"></defs>
+        <g id="scene"></g>
+        <g id="moving"></g>
+        <g id="labels"></g>
+      </svg>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="ctrls">
+      <button type="button" id="statin" role="switch" aria-checked="false"><span class="track"><span class="knob"></span></span><span class="lbl"><b>Statin</b><span id="statinState">Off: no statin</span></span></button>
+      <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span></button>
+    </div>
+    <div class="script">
+      <h2 id="scriptTitle"></h2>
+      <p id="scriptHint"></p>
+      <ol id="steps"></ol>
+      <p id="statinNote" hidden></p>
+    </div>
+    <div class="foot">
+      <button type="button" id="srcBtn" aria-controls="sources">Sources (7)</button>
+      <span>Not reviewed by a clinician yet.</span>
+    </div>
+  </aside>
+</div>
+
+<div id="sources" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
+  <div class="head"><h2 id="srcTitle">Sources for every statement</h2><button type="button" id="srcClose">Close</button></div>
+  <div class="body">
+    <p class="note">Each source was opened and read on 19 and 20 December 2026.</p>
+    <ol id="sourceList">
+      <li><b>LDL: The "Bad" Cholesterol.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 22 March 2024. <span class="what">LDL is a lipoprotein; the liver makes cholesterol; a high LDL level leads to a buildup of cholesterol in the arteries, which become narrowed, slowing blood flow.</span> <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
+      <li><b>Cholesterol (High Cholesterol).</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 18 March 2025. <span class="what">A high LDL level leads to the buildup of plaque in the arteries.</span> <a href="https://medlineplus.gov/cholesterol.html">https://medlineplus.gov/cholesterol.html</a></li>
+      <li><b>Statins.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 5 May 2025. <span class="what">Statins lower LDL by slowing how much cholesterol the liver makes; they increase the liver's ability to remove LDL already in the blood; this can slow the formation of plaques in the arteries.</span> <a href="https://medlineplus.gov/statins.html">https://medlineplus.gov/statins.html</a></li>
+      <li><b>Atherosclerosis: What Is Atherosclerosis?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 28 October 2024. <span class="what">Fat, blood cells and other substances form plaque in the walls of arteries; plaque is fat, cholesterol, calcium and other substances; it often starts in childhood and gets worse with age; it can affect arteries in the heart, brain, arms, legs, pelvis and kidneys; as plaque builds up, arteries narrow and blood flow falls.</span> <a href="https://www.nhlbi.nih.gov/health/atherosclerosis">https://www.nhlbi.nih.gov/health/atherosclerosis</a></li>
+      <li><b>Atherosclerosis: Causes and Risk Factors.</b> National Heart, Lung, and Blood Institute (NIH). Last updated 28 October 2024. <span class="what">Plaque starts with damage to the arteries; inflammatory cells release signals that make cholesterol and cell waste collect at the damaged spots; white blood cells eat the cholesterol and clump together, forming plaque; as it grows, the artery narrows.</span> <a href="https://www.nhlbi.nih.gov/health/atherosclerosis/causes">https://www.nhlbi.nih.gov/health/atherosclerosis/causes</a></li>
+      <li><b>Blood Cholesterol: What Is Blood Cholesterol?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 17 April 2024. <span class="what">Lipoproteins are small, round particles that carry cholesterol in the blood; LDL is one of them; high LDL may create a buildup of plaque in the arteries.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol">https://www.nhlbi.nih.gov/health/blood-cholesterol</a></li>
+      <li><b>LIPITOR (atorvastatin calcium) tablets, prescribing information</b> (FDA-approved labeling), Viatris Specialty LLC, revised April 2024, sections 12.1 Mechanism of Action and 12.2 Pharmacodynamics, on DailyMed (U.S. National Library of Medicine). <span class="what">A statin blocks HMG-CoA reductase, the enzyme step that limits how fast cholesterol is made; the liver is the main site of cholesterol making and LDL clearance; in animal studies the liver cell put out more LDL receptors and took up more LDL.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65</a></li>
+    </ol>
+    <p class="note">The drawings are schematics. Sizes, counts of particles and receptors, plaque sizes and speeds are chosen to be easy to see and are not measurements: an LDL particle is far smaller than a blood cell. The picture shows cholesterol collecting in the wall but not the route it takes there, which the sources above do not describe. That more LDL receptors appear with a statin is stated in the label from animal studies. The small picture of the heart was painted by an image model from Claude's own drawing and checked against it; the small liver is a drawing.</p>
   </div>
-
-  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-
-  <div class="panels">
-    <section class="panel" id="artery-panel" aria-labelledby="h-artery">
-      <h2 id="h-artery">1. Inside an artery, over many years</h2>
-      <div class="legend" aria-hidden="true">
-        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="ldl" cx="7" cy="7" r="5"/></svg>LDL particle (carries cholesterol)</span>
-        <span><svg width="16" height="16" viewBox="0 0 16 16"><circle class="wbc" cx="8" cy="8" r="7"/><circle class="nuc" cx="8" cy="8" r="2.6"/></svg>White blood cell</span>
-        <span><svg width="18" height="12" viewBox="0 0 18 12"><path class="plaque" d="M1 11 Q9 -3 17 11 Z"/></svg>Plaque</span>
-      </div>
-      <svg class="pic" id="artery" viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Two arteries side by side, one with lower LDL and one with higher LDL in the blood. Schematic, not to scale."></svg>
-      <div>
-        <div class="slider" id="years" role="slider" tabindex="0" aria-label="Years go by" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Younger">
-          <div class="track"><div class="fill"></div></div>
-          <div class="thumb"></div>
-        </div>
-        <div class="ends"><span>Younger</span><span>Drag to let the years go by</span><span>Older</span></div>
-      </div>
-      <p class="say" id="artery-text" aria-live="polite"></p>
-    </section>
-
-    <section class="panel" id="liver-panel" aria-labelledby="h-liver">
-      <h2 id="h-liver">2. In the liver, without and with a statin</h2>
-      <div class="legend" aria-hidden="true">
-        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="ldl" cx="7" cy="7" r="5"/></svg>LDL particle</span>
-        <span><svg width="16" height="16" viewBox="0 0 16 16"><path class="rec" d="M8 15 V8 M8 8 L3 2 M8 8 L13 2"/></svg>LDL receptor (a catcher on the cell)</span>
-        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="chol" cx="7" cy="7" r="3"/></svg>Cholesterol the liver makes</span>
-      </div>
-      <svg class="pic" id="liver" viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A liver cell next to the blood, with LDL receptors on its surface and the enzyme that makes cholesterol inside. Schematic, not to scale."></svg>
-      <div class="seg" role="group" aria-label="Compare without and with a statin" id="statin-seg">
-        <button type="button" aria-pressed="true" data-statin="0">Without a statin</button>
-        <button type="button" aria-pressed="false" data-statin="1">With a statin</button>
-      </div>
-      <p class="say" id="liver-text" aria-live="polite"></p>
-    </section>
-  </div>
-
-  <footer class="foot">
-    <span>Schematic drawing, not to scale. The page shows no numbers.</span>
-    <details class="sources" id="sources">
-      <summary>Sources (8)</summary>
-      <div class="srcpanel">
-        <p class="what">The facts on this page come from these sources. Each was opened and read on 19 December 2026.</p>
-        <ol id="source-list">
-          <li><b>LDL: The "Bad" Cholesterol.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 22 March 2024. <span class="what">What LDL is; the liver makes cholesterol; high LDL leads to buildup in arteries that narrows them.</span> <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
-          <li><b>Cholesterol (High Cholesterol).</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 18 March 2025. <span class="what">The body makes all the cholesterol it needs; a high LDL level leads to plaque; plaque sticks to artery walls.</span> <a href="https://medlineplus.gov/cholesterol.html">https://medlineplus.gov/cholesterol.html</a></li>
-          <li><b>Statins.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 5 May 2025. <span class="what">Statins lower LDL by slowing how much cholesterol the liver makes, and improve the liver's ability to clear LDL from the blood.</span> <a href="https://medlineplus.gov/statins.html">https://medlineplus.gov/statins.html</a></li>
-          <li><b>Atherosclerosis.</b> MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH). Reviewed 27 January 2026. <span class="what">Fat, cholesterol and other substances build up in the walls of arteries; over time plaques narrow arteries.</span> <a href="https://medlineplus.gov/ency/article/000171.htm">https://medlineplus.gov/ency/article/000171.htm</a></li>
-          <li><b>Atherosclerosis: What Is Atherosclerosis?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 28 October 2024. <span class="what">Plaque is fat, cholesterol, calcium and other substances from the blood; it develops slowly, often starts in childhood and gets worse with age; it narrows arteries and reduces blood flow.</span> <a href="https://www.nhlbi.nih.gov/health/atherosclerosis">https://www.nhlbi.nih.gov/health/atherosclerosis</a></li>
-          <li><b>Atherosclerosis: Causes and Risk Factors.</b> National Heart, Lung, and Blood Institute (NIH). Last updated 28 October 2024. <span class="what">White blood cells eat the cholesterol and clump together, forming plaque.</span> <a href="https://www.nhlbi.nih.gov/health/atherosclerosis/causes">https://www.nhlbi.nih.gov/health/atherosclerosis/causes</a></li>
-          <li><b>Blood Cholesterol: What Is Blood Cholesterol?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 17 April 2024. <span class="what">LDL is a lipoprotein that carries cholesterol in the blood; high LDL may create a buildup of plaque.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol">https://www.nhlbi.nih.gov/health/blood-cholesterol</a></li>
-          <li><b>LIPITOR (atorvastatin calcium) tablets, prescribing information</b> (FDA-approved labeling), Viatris Specialty LLC, revised April 2024, sections 12.1 Mechanism of Action and 12.2 Pharmacodynamics, on DailyMed (U.S. National Library of Medicine). <span class="what">A statin blocks HMG-CoA reductase, the enzyme step that limits how fast the liver makes cholesterol; the liver is the main site of action; more LDL receptors on liver cells take up more LDL.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65</a></li>
-        </ol>
-        <p class="what">The drawing is a schematic: sizes, counts of particles and speeds are chosen to be easy to see and are not measurements.</p>
-      </div>
-    </details>
-  </footer>
-</main>
+</div>
 
 <script>
 (function () {
   "use strict";
-  var NS = "http://www.w3.org/2000/svg";
+  var W = 1000, H = 860;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var f = function (v) { return (+v).toFixed(1); };
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  // A smooth curve through points (Catmull-Rom as cubic Beziers), as on the feeding page.
+  function seg(p) { var d = ""; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += "C" + f(b[0] + (c[0] - a[0]) / 6) + "," + f(b[1] + (c[1] - a[1]) / 6) + " " + f(c[0] - (e[0] - b[0]) / 6) + "," + f(c[1] - (e[1] - b[1]) / 6) + " " + f(c[0]) + "," + f(c[1]); } return d; }
+  function open(p) { return "M" + f(p[0][0]) + "," + f(p[0][1]) + seg(p); }
+  function blob(p) { var q = [p[p.length - 1]].concat(p, [p[0], p[1]]), d = "M" + f(p[0][0]) + "," + f(p[0][1]);
+    for (var i = 1; i <= p.length; i++) { var a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+      d += "C" + f(b[0] + (c[0] - a[0]) / 6) + "," + f(b[1] + (c[1] - a[1]) / 6) + " " + f(c[0] - (e[0] - b[0]) / 6) + "," + f(c[1] - (e[1] - b[1]) / 6) + " " + f(c[0]) + "," + f(c[1]); } return d + "Z"; }
+  // A band between two curves given as functions of x.
+  function band(top, bot, x0, x1, step) { var a = [], b = [], x; step = step || 20;
+    for (x = x0; x <= x1 + 0.1; x += step) { a.push([x, top(x)]); b.push([x, bot(x)]); }
+    b.reverse(); return open(a) + "L" + f(b[0][0]) + "," + f(b[0][1]) + seg(b) + "Z"; }
+  function P(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || "none") + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : "") + (extra ? " " + extra : "") + "/>"; }
+  function E(cx, cy, rx, ry, fill, extra) { return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + fill + '"' + (extra ? " " + extra : "") + "/>"; }
+  function C(cx, cy, r, fill, extra) { return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + fill + '"' + (extra ? " " + extra : "") + "/>"; }
+  var NS = "http://www.w3.org/2000/svg";
+  function mk(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
-  var state = { years: 0, statin: 0, bloodCount: 14 };
+  var INK = "#26211f";
+  var DEFS =
+    '<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="7" result="blur"/>' +
+    '<feFlood flood-color="#6b3526" flood-opacity="0.45" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>' +
+    '<linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab3a8"/><stop offset="0.18" stop-color="#f6d6cc"/><stop offset="0.6" stop-color="#f8ddd4"/><stop offset="1" stop-color="#e9b0a5"/></linearGradient>' +
+    '<linearGradient id="g-media" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf7d74"/><stop offset="0.5" stop-color="#dc9188"/><stop offset="1" stop-color="#c8716a"/></linearGradient>' +
+    '<linearGradient id="g-adv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efdcc6"/><stop offset="1" stop-color="#e4c9ad"/></linearGradient>' +
+    '<radialGradient id="g-core" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stop-color="#f0cd6a"/><stop offset="0.65" stop-color="#f3d98f"/><stop offset="1" stop-color="#efd9b0"/></radialGradient>' +
+    '<radialGradient id="g-foam" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e9dcc6"/></radialGradient>' +
+    '<radialGradient id="g-ldl" cx="0.36" cy="0.32" r="0.72"><stop offset="0" stop-color="#ffe49a"/><stop offset="0.55" stop-color="#fab219"/><stop offset="1" stop-color="#d9940c"/></radialGradient>' +
+    '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e88b80"/><stop offset="0.45" stop-color="#d4554b"/><stop offset="0.8" stop-color="#bf3b33"/><stop offset="1" stop-color="#a52f29"/></radialGradient>' +
+    '<radialGradient id="g-wbc" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#fbf6fb"/><stop offset="1" stop-color="#ddd0e0"/></radialGradient>' +
+    '<radialGradient id="g-cell" cx="0.42" cy="0.38" r="0.8"><stop offset="0" stop-color="#f7d6cc"/><stop offset="0.7" stop-color="#efbfb3"/><stop offset="1" stop-color="#e2a597"/></radialGradient>' +
+    '<radialGradient id="g-nuc" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#b996c0"/><stop offset="1" stop-color="#8a6596"/></radialGradient>' +
+    '<radialGradient id="g-enz" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#f3b37a"/><stop offset="1" stop-color="#cf7a3c"/></radialGradient>' +
+    '<linearGradient id="g-chan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecbdb2"/><stop offset="0.25" stop-color="#f7dbd2"/><stop offset="0.75" stop-color="#f7dbd2"/><stop offset="1" stop-color="#eab6aa"/></linearGradient>' +
+    '<clipPath id="plate"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath>' +
+    '<radialGradient id="g-liv" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.1"/></radialGradient>' +
+    '<clipPath id="inset-clip"><rect x="0" y="0" width="128" height="120" rx="8"/></clipPath>';
+  document.getElementById("defs").innerHTML = DEFS;
 
-  function el(name, attrs, parent) {
-    var e = document.createElementNS(NS, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function txt(x, y, cls, s, parent, anchor) {
-    var t = el("text", { x: x, y: y, "class": cls + " halo" }, parent);
-    if (anchor) t.setAttribute("text-anchor", anchor);
-    t.textContent = s;
-    return t;
-  }
-  // Seeded random numbers, so the drawing is the same every time.
-  function rng(seed) {
-    var s = seed >>> 0;
-    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  }
-
-  /* ---------------- Panel 1: two arteries ---------------- */
-  var artery = document.getElementById("artery");
-  var X0 = 10, X1 = 510, CX = 268, HALF = 150;
-  // Lengthwise view of an artery: wall on top, blood in the middle, wall below.
-  var strips = [
-    { name: "Lower LDL in the blood", top: 0, max: 14, ldl: 6, enter: 1, seed: 11 },
-    { name: "Higher LDL in the blood", top: 172, max: 56, ldl: 18, enter: 3, seed: 29 }
-  ];
-  strips.forEach(function (s) {
-    var g = el("g", { transform: "translate(0," + s.top + ")" }, artery);
-    s.g = g;
-    s.wallTop = 22; s.liningTop = 46; s.liningBot = 136; s.wallBot = 162;
-    el("rect", { x: X0, y: s.wallTop, width: X1 - X0, height: s.liningTop - s.wallTop, "class": "wall" }, g);
-    el("rect", { x: X0, y: s.liningTop, width: X1 - X0, height: s.liningBot - s.liningTop, "class": "blood" }, g);
-    el("rect", { x: X0, y: s.liningBot, width: X1 - X0, height: s.wallBot - s.liningBot, "class": "wall" }, g);
-    el("line", { x1: X0, y1: s.wallTop, x2: X1, y2: s.wallTop, "class": "wall-edge" }, g);
-    el("line", { x1: X0, y1: s.wallBot, x2: X1, y2: s.wallBot, "class": "wall-edge" }, g);
-    el("line", { x1: X0, y1: s.liningTop, x2: X1, y2: s.liningTop, "class": "lining" }, g);
-    s.plaque = el("path", { "class": "plaque" }, g);
-    s.inside = el("g", {}, g);
-    s.lining = el("path", { "class": "lining" }, g);
-    s.parts = el("g", {}, g);
-    txt(X0 + 2, 16, "lbl-b", s.name, g);
-    txt(X1 - 2, 16, "lbl", "Blood flows this way →", g, "end");
-    txt(X0 + 8, s.wallBot - 8, "lbl-s", "Artery wall", g);
-    s.plaqueLabel = txt(CX, s.wallBot - 6, "lbl-s", "Plaque", g, "middle");
-    // Fixed spots inside the plaque for cholesterol and white blood cells.
-    var r = rng(s.seed); s.spots = [];
-    for (var i = 0; i < 90; i++) s.spots.push({ u: r() * 2 - 1, v: r(), kind: r() < 0.3 ? "wbc" : "chol" });
-    // LDL particles flowing in the blood.
-    r = rng(s.seed + 7); s.flow = [];
-    for (i = 0; i < s.ldl; i++) s.flow.push({ x0: r(), lane: 0.1 + 0.8 * r(), speed: 0.035 + 0.02 * r() });
-    s.flowEls = s.flow.map(function () { return el("circle", { r: 5, "class": "ldl" }, s.parts); });
-    // LDL particles that slip into the wall.
-    s.enterEls = []; for (i = 0; i < s.enter; i++) s.enterEls.push(el("circle", { r: 5, "class": "ldl" }, s.parts));
-  });
-
-  function bump(x, h) {
-    var d = Math.abs(x - CX);
-    if (d >= HALF) return 0;
-    return h * (0.5 + 0.5 * Math.cos(Math.PI * d / HALF));
-  }
-  function plaqueHeight(s, t) { return s.max * Math.pow(t, 1.15); }
-
-  function drawPlaque(s, t) {
-    var h = plaqueHeight(s, t), base = s.liningBot, top = [], bot = [], x;
-    for (x = CX - HALF; x <= CX + HALF; x += 6) {
-      var f = bump(x, h);
-      top.push(x.toFixed(1) + " " + (base - f).toFixed(1));
-      bot.push(x.toFixed(1) + " " + (base + 0.3 * f).toFixed(1));
+  function label(text, at, pos, anchor, opts) {
+    opts = opts || {};
+    var lines = text.split("\n"), tx = pos[0], ty = pos[1], fs = opts.size || 20, s = "";
+    if (at) {
+      var ex = tx, ey = ty - fs * 0.35;
+      if (opts.from === "top") { ey = ty - fs * 0.95; } else if (opts.from === "bottom") { ey = ty + (lines.length - 1) * fs * 1.15 + fs * 0.3; }
+      else { ex = anchor === "end" ? tx + 6 : anchor === "middle" ? tx : tx - 6; }
+      s += '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + INK + '" stroke-width="1.4"/>' + C(at[0], at[1], 3.6, INK);
     }
-    s.plaque.setAttribute("d", h < 0.5 ? "" : "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z");
-    s.lining.setAttribute("d", "M" + X0 + " " + base + " L" + (CX - HALF) + " " + base + " L" + top.join(" L") + " L" + X1 + " " + base);
-    s.plaqueLabel.style.display = h > 10 ? "" : "none";
-    // Fill the plaque with cholesterol and white blood cells as it grows.
-    while (s.inside.firstChild) s.inside.removeChild(s.inside.firstChild);
-    var shown = Math.floor(s.spots.length * Math.min(1, h / 56));
-    for (var i = 0; i < shown; i++) {
-      var sp = s.spots[i];
-      var px = CX + sp.u * HALF * 0.8;
-      var f2 = bump(px, h);
-      var py = base - f2 * 0.92 + sp.v * f2 * 1.15;
-      var rad = sp.kind === "wbc" ? 6 : 2.6;
-      if (f2 < rad * 2.6) continue;
-      if (sp.kind === "wbc") {
-        el("circle", { cx: px, cy: py, r: rad, "class": "wbc" }, s.inside);
-        el("circle", { cx: px, cy: py, r: 2.2, "class": "nuc" }, s.inside);
-      } else {
-        el("circle", { cx: px, cy: py, r: rad, "class": "chol" }, s.inside);
-      }
+    s += '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + (anchor || "start") + '" font-size="' + fs + '"' + (opts.bold ? ' font-weight="650"' : "") + ' fill="' + (opts.color || INK) + '" stroke="#fffdf8" stroke-width="5" paint-order="stroke" stroke-linejoin="round">';
+    lines.forEach(function (ln, i) { s += '<tspan x="' + f(tx) + '" dy="' + (i ? fs * 1.15 : 0) + '">' + ln + "</tspan>"; });
+    return s + "</text>";
+  }
+  // Small symbols reused in the drawings.
+  function ldlDot(x, y, r) { r = r || 8; return C(x, y, r, "url(#g-ldl)", 'stroke="#a8740a" stroke-width="1.2"'); }
+  function rbc(x, y, r, tilt, rot) { return '<g transform="translate(' + f(x) + "," + f(y) + ") rotate(" + f(rot) + ')">' + E(0, 0, r, r * tilt, "url(#g-rbc)", 'stroke="#99302a" stroke-width="1"') + E(0, 0, r * 0.45, r * tilt * 0.42, "#e9978c", 'opacity="0.75"') + "</g>"; }
+  function wbc(x, y, r, seed) { var R = rng(seed), pts = [], i; for (i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2, rr = r * (0.9 + 0.16 * R()); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+    var s = P(blob(pts), "url(#g-wbc)", "#8f7b95", 1.3);
+    // A lobed nucleus, as in a white blood cell.
+    s += P(blob([[x - r * 0.5, y - r * 0.05], [x - r * 0.25, y - r * 0.4], [x + r * 0.05, y - r * 0.15], [x + r * 0.35, y - r * 0.38], [x + r * 0.55, y], [x + r * 0.25, y + r * 0.3], [x - r * 0.05, y + r * 0.12], [x - r * 0.35, y + r * 0.35]]), "#8c5a9c", "#6c3f7c", 1);
+    return s; }
+  function foam(x, y, r, seed) { var R = rng(seed), pts = [], i, s;
+    for (i = 0; i < 9; i++) { var a = i / 9 * Math.PI * 2, rr = r * (0.88 + 0.2 * R()); pts.push([x + Math.cos(a) * rr * 1.08, y + Math.sin(a) * rr * 0.9]); }
+    s = P(blob(pts), "url(#g-foam)", "#a8906e", 1.2);
+    for (i = 0; i < 9; i++) { var a2 = R() * 6.28, d = r * 0.62 * Math.sqrt(R()); s += C(x + Math.cos(a2) * d, y + Math.sin(a2) * d * 0.85, r * (0.14 + 0.08 * R()), "#f2c54c", 'stroke="#c99a26" stroke-width="0.7"'); }
+    s += E(x + r * 0.35, y - r * 0.3, r * 0.28, r * 0.2, "#8c5a9c", 'opacity="0.85"');
+    return s; }
+
+  /* =================== Scene 1: the artery wall, cut open lengthwise =================== */
+  var CX = 520, HW = 255;
+  var WAVE = function (x, ph) { return 3.2 * Math.sin(x / 95 + ph) + 1.6 * Math.sin(x / 41 + ph * 2); };
+  // Plaque height in viewBox units for each step, without and with a statin (with a statin the plaque forms more slowly).
+  var PLAQUE = { 0: [7, 7], 1: [30, 24], 2: [105, 70], 3: [205, 125] };
+  function bump(x) { var d = (x - CX) / (x < CX ? HW * 1.06 : HW * 0.92); if (Math.abs(d) >= 1) return 0; var b = Math.pow(1 - d * d, 1.7); return b * (1 + 0.045 * Math.sin(x / 23) + 0.03 * Math.sin(x / 9)); }
+  var TOP = { out: 122, med: 158, int: 232, lin: 239, lum: 246 };
+  function arteryGeom(stage, statin) {
+    var h = PLAQUE[stage][statin ? 1 : 0];
+    var g = { h: h };
+    g.p = function (x) { return h * bump(x); };
+    g.lin = function (x) { return 580 + WAVE(x, 1.3) - g.p(x); };       // top of the lower lining, facing the blood
+    g.int = function (x) { return g.lin(x) + 6 + 0.05 * g.p(x); };                     // under the lining
+    g.med = function (x) { return 593 + WAVE(x, 1.3) + 0.13 * g.p(x); };// top of the muscle layer, pushed down a little by plaque
+    g.adv = function (x) { return g.med(x) + 72; };
+    g.out = function (x) { return g.adv(x) + 34; };
+    g.top = function (x) { return TOP.lum + WAVE(x, 0.2); };            // the upper lining, facing the blood
+    return g;
+  }
+  function drawArtery(st) {
+    var g = arteryGeom(st.stage, st.statin), s = "", R = rng(7), i, x;
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4ede6"/>';
+    // Loose tissue outside the artery.
+    for (i = 0; i < 26; i++) { var yy = i < 13 ? 20 + R() * 90 : 708 + R() * 145, xx = R() * W; s += P(open([[xx, yy], [xx + 40, yy + 6 - R() * 12], [xx + 90, yy + 2 - R() * 8]]), null, "#e7d3bf", 1.4, 'opacity="0.8"'); }
+    // ---- upper wall, from the outside in ----
+    var up = function (y0) { return function (x) { return y0 + WAVE(x, 0.2); }; };
+    s += P(band(up(TOP.out), up(TOP.med), -20, 1020), "url(#g-adv)", "#cdb196", 1.2);
+    s += P(band(up(TOP.med), up(TOP.int), -20, 1020), "url(#g-media)", "#b9655d", 1, 'filter="url(#in)"');
+    s += P(band(up(TOP.int), up(TOP.lin), -20, 1020), "#f2d3c6");
+    s += P(band(up(TOP.lin), up(TOP.lum), -20, 1020), "#e4a49c", "#c07a72", 1);
+    // ---- lower wall ----
+    s += P(band(g.adv, g.out, -20, 1020, 10), "url(#g-adv)", "#cdb196", 1.2);
+    s += P(band(g.med, g.adv, -20, 1020, 10), "url(#g-media)", "#b9655d", 1, 'filter="url(#in)"');
+    s += P(band(g.int, g.med, -20, 1020, 10), "#f2d3c6");
+    // The plaque itself, between the lining and the muscle layer.
+    if (g.h > 10) s += P(band(function (x) { return g.int(x) + 1; }, function (x) { return g.med(x) - 2; }, CX - HW * 0.93, CX + HW * 0.93, 8), "url(#g-core)", "#c9a248", 1.2, 'filter="url(#in)"');
+    // Texture of the outer coat: wavy fibres; one small vessel in the upper wall.
+    function fibres(yf, n, seed) { var r = rng(seed), out = ""; for (var k = 0; k < n; k++) { var x0 = r() * 1040 - 20, y0 = yf(x0) + r() * 26 + 4; out += P(open([[x0, y0], [x0 + 22, y0 - 3], [x0 + 46, y0 + 2], [x0 + 70, y0 - 2]]), null, "#d2b597", 1.2, 'opacity="0.8"'); } return out; }
+    s += fibres(up(TOP.out), 30, 3) + fibres(g.adv, 30, 4);
+    s += C(812, 140, 11, "#c76a60", 'stroke="#a24f47" stroke-width="2"') + C(812, 140, 5, "#b33c34");
+    // Muscle cells: long spindle shapes along the wall, with wavy elastic lines between their rows.
+    function muscle(y0f, y1f, seed) { var r = rng(seed), out = ""; for (var row = 0; row < 4; row++) { for (var xm = -10 + row * 13; xm < 1020; xm += 52) { var y0 = y0f(xm), y1 = y1f(xm), ym = y0 + (row + 0.6) * (y1 - y0) / 4.3;
+      out += E(xm + r() * 10, ym + r() * 3, 19, 3.2, "#b8564f", 'opacity="0.55"') + E(xm + r() * 10 + 2, ym, 4.5, 1.8, "#8e3a3a", 'opacity="0.6"'); } }
+      for (var l = 1; l < 4; l++) { var pts = []; for (var xe = -20; xe <= 1020; xe += 24) pts.push([xe, y0f(xe) + l * (y1f(xe) - y0f(xe)) / 4 + 1.6 * Math.sin(xe / 7 + l)]); out += P(open(pts), null, "#f1c7b8", 1.3, 'opacity="0.9"'); }
+      return out; }
+    s += muscle(up(TOP.med), up(TOP.int), 11) + muscle(g.med, g.adv, 12);
+    // ---- the channel with the blood ----
+    s += P(band(g.top, g.lin, -20, 1020, 10), "url(#g-lumen)");
+    // faint flow streaks
+    for (i = 0; i < 7; i++) { var v = 0.15 + i * 0.12, pts = []; for (x = -20; x <= 1020; x += 40) pts.push([x, g.top(x) + v * (g.lin(x) - g.top(x))]); s += P(open(pts), null, "#ffffff", 1.2, 'opacity="0.35"'); }
+    // ---- the linings, drawn over the channel edges: flattened cells with their nuclei ----
+    function lining(yf, dir, damaged) { var out = "", pts = [], xl; for (xl = -20; xl <= 1020; xl += 8) pts.push([xl, yf(xl)]);
+      out += P(open(pts), null, "#d98f88", 6) + P(open(pts), null, "#efbdb5", 3);
+      for (xl = 6; xl < 1000; xl += 34) { if (damaged && Math.abs(xl - 512) < 26) continue; var y = yf(xl) + dir * 3, sl = Math.atan2(yf(xl + 4) - yf(xl - 4), 8) * 180 / Math.PI;
+        out += '<ellipse cx="' + f(xl) + '" cy="' + f(y) + '" rx="9" ry="2.6" fill="#9c4a58" opacity="0.8" transform="rotate(' + f(sl) + " " + f(xl) + " " + f(y) + ')"/>'; }
+      return out; }
+    // Over the plaque the lining is stretched into a covering layer.
+    if (g.h > 10) s += P(band(g.lin, g.int, CX - HW * 1.05, CX + HW * 0.95, 8), "#f1d2c8", "#d49a90", 1);
+    s += lining(g.top, -1, false);
+    var damaged = st.stage <= 1;
+    s += lining(g.lin, 1, damaged);
+    // ---- what is in the wall at each step ----
+    var spots = [], R2 = rng(41);
+    for (i = 0; i < 140; i++) spots.push([R2() * 2 - 1, R2(), R2()]);
+    function inPlaque(u, v, pad) { var xp = CX + u * HW * 0.82, t0 = g.int(xp) + pad, t1 = g.med(xp) - pad; if (t1 - t0 < 2) return null; return [xp, t0 + v * (t1 - t0)]; }
+    var marks = {};
+    if (st.stage === 0) {
+      // The damaged spot: a break in the lining, raw and reddened.
+      s += P(blob([[478, g.lin(478) - 1], [500, g.lin(500) - 5], [525, g.lin(525) - 3], [548, g.lin(548) + 1], [530, g.lin(530) + 8], [500, g.lin(500) + 8]]), "#d9655b", "#b4473f", 1.2, 'opacity="0.85"');
+      s += P(open([[486, g.lin(486) + 2], [498, g.lin(498) - 3], [510, g.lin(510) + 2], [522, g.lin(522) - 3], [536, g.lin(536) + 2]]), null, "#8e2f2a", 1.4);
+      marks.damage = [512, g.lin(512)];
     }
-  }
-
-  function drawFlow(s, t, time) {
-    var h = plaqueHeight(s, t);
-    s.flow.forEach(function (p, i) {
-      var u = (p.x0 + p.speed * time) % 1;
-      var x = X0 + 8 + u * (X1 - X0 - 16);
-      var floor = s.liningBot - bump(x, h) - 7, ceil = s.liningTop + 7;
-      var y = ceil + p.lane * Math.max(0, floor - ceil);
-      s.flowEls[i].setAttribute("cx", x.toFixed(1));
-      s.flowEls[i].setAttribute("cy", y.toFixed(1));
-    });
-    // Particles slipping into the wall where the plaque is, each on its own three-second cycle.
-    s.enterEls.forEach(function (c, i) {
-      var period = 3.2, ph = ((time / period) + i / s.enterEls.length) % 1;
-      var x = CX + (i - (s.enterEls.length - 1) / 2) * 60;
-      var surface = s.liningBot - bump(x, h);
-      var y0 = surface - 26, y1 = surface + 10;
-      var y = y0 + (y1 - y0) * Math.min(1, ph / 0.7);
-      var op = ph < 0.7 ? 1 : Math.max(0, 1 - (ph - 0.7) / 0.3);
-      c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1));
-      c.setAttribute("opacity", op.toFixed(2));
-    });
-  }
-
-  /* ---------------- Panel 2: the liver cell ---------------- */
-  var liver = document.getElementById("liver");
-  var MEM = 134; // the liver cell's surface
-  el("rect", { x: 10, y: 34, width: 500, height: MEM - 34, "class": "blood" }, liver);
-  el("rect", { x: 10, y: 22, width: 500, height: 12, "class": "wall" }, liver);
-  el("line", { x1: 10, y1: 34, x2: 510, y2: 34, "class": "lining" }, liver);
-  txt(12, 16, "lbl-b", "Blood next to the liver", liver);
-  txt(508, 16, "lbl", "Blood flows this way →", liver, "end");
-  el("rect", { x: 10, y: MEM, width: 500, height: 200, rx: 18, "class": "cell" }, liver);
-  txt(24, 326, "lbl-b", "Liver cell", liver);
-  var recG = el("g", {}, liver);
-  var gearG = el("g", {}, liver);
-  var cholG = el("g", {}, liver);
-  var ldlG = el("g", {}, liver);
-  var catchG = el("g", {}, liver);
-  var statinG = el("g", {}, liver);
-
-  // The cholesterol maker: an enzyme drawn as a gear.
-  var GX = 360, GY = 236;
-  (function () {
-    var pts = [], n = 10;
-    for (var i = 0; i < n * 2; i++) {
-      var a = Math.PI * i / n, rr = i % 2 ? 30 : 38;
-      pts.push((Math.cos(a) * rr).toFixed(1) + " " + (Math.sin(a) * rr).toFixed(1));
+    if (st.stage >= 1) {
+      // Cholesterol drops and cell waste collecting under the lining.
+      var nDrops = st.stage === 1 ? 26 : st.stage === 2 ? 60 : 110;
+      for (i = 0; i < nDrops; i++) { var sp = spots[i], q = inPlaque(sp[0] * (st.stage === 1 ? 0.55 : 1), sp[1], 4); if (!q) continue;
+        if (sp[2] < 0.7) s += C(q[0], q[1], 3 + sp[2] * 4, "#f5c540", 'stroke="#c99a26" stroke-width="0.8"');
+        else s += P(blob([[q[0] - 4, q[1]], [q[0], q[1] - 3], [q[0] + 4, q[1] - 1], [q[0] + 2, q[1] + 3]]), "#9a8a78", null); }
+      var qd = inPlaque(-0.05, 0.5, 2); marks.chol = qd || [CX, g.int(CX) + 3];
     }
-    var gear = el("path", { d: "M" + pts.join(" L") + " Z", "class": "gear" }, gearG);
-    el("circle", { cx: 0, cy: 0, r: 10, fill: "var(--surface)", stroke: "var(--ink-2)", "stroke-width": 1.2 }, gearG);
-    liver._gear = gear;
-  })();
-  var gearLabel1 = txt(GX, GY + 60, "lbl", "Cholesterol maker", liver, "middle");
-  var gearLabel2 = txt(GX, GY + 78, "lbl-s", "(an enzyme, HMG-CoA reductase)", liver, "middle");
-  // The statin: small blue pieces that sit on the gear.
-  [[-26, -30], [30, -22], [-8, 36]].forEach(function (p) {
-    el("rect", { x: GX + p[0] - 9, y: GY + p[1] - 6, width: 18, height: 12, rx: 5, "class": "statin" }, statinG);
-  });
-  txt(GX + 46, GY - 34, "lbl-statin", "Statin", statinG);
-
-  var RECX = { 0: [90, 220, 350], 1: [60, 112, 164, 216, 268, 320, 372, 424] };
-  var recEls = [];
-  function drawReceptors() {
-    while (recG.firstChild) recG.removeChild(recG.firstChild);
-    recEls = RECX[state.statin].map(function (x) {
-      return el("path", { d: "M" + x + " " + (MEM + 12) + " V" + (MEM - 6) + " M" + x + " " + (MEM - 6) + " L" + (x - 9) + " " + (MEM - 20) + " M" + x + " " + (MEM - 6) + " L" + (x + 9) + " " + (MEM - 20), "class": "rec" }, recG);
-    });
-    var lab = txt(RECX[state.statin][0] - 6, MEM + 34, "lbl-s", state.statin ? "More LDL receptors" : "LDL receptors", recG);
-    lab.setAttribute("id", "rec-label");
+    if (st.stage === 1) {
+      // Inflammatory cells at the damaged spot, sending signals.
+      s += wbc(470, g.lin(470) + 2, 14, 5) + wbc(560, g.lin(560) + 1, 14, 9);
+      marks.inflam = [560, g.lin(560) - 6];
+    }
+    if (st.stage >= 2) {
+      // White blood cells that have eaten cholesterol, clumped together.
+      var placed = [], tries = st.stage === 2 ? 60 : 120, R3 = rng(53);
+      for (i = 0; i < tries; i++) { var u = R3() * 2 - 1, v = R3(), rr = 13 + R3() * 5, q2 = inPlaque(u, v, rr * 0.9); if (!q2) continue;
+        if (st.stage === 3 && Math.abs(u) < 0.45 && v > 0.25 && v < 0.85) continue; // the soft core in the middle
+        if (placed.some(function (p) { return Math.hypot(p[0] - q2[0], p[1] - q2[1]) < p[2] + rr - 3; })) continue;
+        placed.push([q2[0], q2[1], rr]); s += foam(q2[0], q2[1], rr, 100 + i); }
+      placed.sort(function (a, b) { return a[1] - b[1]; });
+      marks.foam = placed.length ? placed[Math.floor(placed.length * 0.7)] : [CX, g.int(CX) + 10];
+    }
+    if (st.stage === 3) {
+      // Calcium: chalky flecks deep in the plaque.
+      var R4 = rng(77), cal = [];
+      for (i = 0; i < 14; i++) { var q3 = inPlaque(R4() * 1.2 - 0.6, 0.75 + R4() * 0.2, 6); if (!q3) continue; var c0 = q3[0], c1 = q3[1], sz = 5 + R4() * 7;
+        s += P(blob([[c0 - sz, c1], [c0 - sz * 0.3, c1 - sz * 0.7], [c0 + sz * 0.8, c1 - sz * 0.4], [c0 + sz, c1 + sz * 0.3], [c0, c1 + sz * 0.6]]), "#fbf8ee", "#bdb39a", 1); cal.push([c0, c1]); }
+      marks.calcium = cal.length ? cal[Math.floor(cal.length / 2)] : null;
+    }
+    marks.plaqueTop = [CX + 40, g.lin(CX + 40)];
+    marks.narrow = [CX, (g.top(CX) + g.lin(CX)) / 2];
+    st.geom = g; st.marks = marks;
+    return s;
   }
 
-  // LDL particles in the blood: 14 slots, of which bloodCount are shown.
-  var r2 = rng(101), bloodSlots = [];
-  for (var i = 0; i < 14; i++) bloodSlots.push({ x0: r2(), lane: 0.12 + 0.6 * r2(), speed: 0.03 + 0.02 * r2(), el: el("circle", { r: 5.5, "class": "ldl" }, ldlG) });
-  // One caught particle per receptor, each on its own cycle.
-  var catchEls = [];
-  for (i = 0; i < 8; i++) catchEls.push(el("circle", { r: 5.5, "class": "ldl" }, catchG));
-  // Cholesterol leaving the gear.
-  var cholEls = [];
-  for (i = 0; i < 6; i++) cholEls.push(el("circle", { r: 3.2, "class": "chol" }, cholG));
-
-  function drawLiver(time) {
-    var target = state.statin ? 6 : 14;
-    if (reduce.matches) state.bloodCount = target;
-    var n = state.bloodCount;
-    bloodSlots.forEach(function (p, i) {
-      var u = (p.x0 + p.speed * time) % 1;
-      p.el.setAttribute("cx", (16 + u * 488).toFixed(1));
-      p.el.setAttribute("cy", (44 + p.lane * (MEM - 58 - 44)).toFixed(1));
-      var op = i < Math.floor(n) ? 1 : (i < n ? n - Math.floor(n) : 0);
-      p.el.setAttribute("opacity", op.toFixed(2));
-    });
-    var xs = RECX[state.statin];
-    catchEls.forEach(function (c, i) {
-      if (i >= xs.length) { c.setAttribute("opacity", 0); return; }
-      var x = xs[i], ph = ((time / 2.6) + i * 0.37) % 1, cx, cy, op = 1;
-      if (ph < 0.45) { var a = ph / 0.45; cx = x - 34 * (1 - a); cy = 70 + (MEM - 26 - 70) * a; }
-      else if (ph < 0.6) { cx = x; cy = MEM - 26; }
-      else { var b = (ph - 0.6) / 0.4; cx = x; cy = MEM - 26 + 70 * b; op = 1 - b; }
-      c.setAttribute("cx", cx.toFixed(1)); c.setAttribute("cy", cy.toFixed(1)); c.setAttribute("opacity", op.toFixed(2));
-    });
-    // The gear turns fast without a statin and slowly with one; it makes fewer cholesterol dots with one.
-    var turn = (time * (state.statin ? 8 : 40)) % 360;
-    gearG.setAttribute("transform", "translate(" + GX + "," + GY + ") rotate(" + turn.toFixed(1) + ")");
-    liver._gear.setAttribute("class", state.statin ? "gear slow" : "gear");
-    statinG.style.display = state.statin ? "" : "none";
-    var made = state.statin ? 2 : 6;
-    cholEls.forEach(function (c, i) {
-      if (i >= made) { c.setAttribute("opacity", 0); return; }
-      var ph = ((time / 3) + i / made) % 1;
-      var ang = -2.4 + i * 0.55;
-      var d = 44 + ph * 90;
-      c.setAttribute("cx", (GX + Math.cos(ang) * d).toFixed(1));
-      c.setAttribute("cy", (GY + Math.sin(ang) * d * 0.55 + 10).toFixed(1));
-      c.setAttribute("opacity", (1 - ph).toFixed(2));
-    });
+  function arteryLabels(st) {
+    var g = st.geom, m = st.marks, s = "";
+    // A key for the moving parts, and the wall.
+    s += ldlDot(30, 36, 9) + label("LDL particle: carries cholesterol in the blood", null, [48, 43], "start");
+    s += rbc(30, 76, 13, 0.55, 0) + label("blood cells", null, [52, 83], "start");
+    s += label("blood flows this way →", null, [978, 43], "end", { color: "#5a4f4a" });
+    s += label("artery wall, cut open lengthwise", [930, TOP.med + 10], [978, 92], "end", { from: "bottom" });
+    s += label("inner layer of the wall", [300, g.top(300) - 2], [300, 112], "middle", { from: "bottom" });
+    var lowY = 738;
+    if (st.stage === 0) {
+      s += label("a damaged spot\nin the wall", m.damage, [600, lowY + 22], "start", { from: "top" });
+    }
+    if (st.stage === 1) {
+      s += label("cholesterol and cell waste\ncollect at the damaged spot", m.chol, [372, lowY + 22], "start", { from: "top" });
+      s += label("cells that come to the damage\nand send signals", m.inflam, [680, lowY + 22], "start", { from: "top" });
+    }
+    if (st.stage === 2) {
+      s += label("white blood cells that ate\ncholesterol, clumped together", [m.foam[0], m.foam[1]], [372, lowY + 22], "start", { from: "top" });
+      s += label("plaque, in the\nartery wall", m.plaqueTop, [700, lowY + 22], "start", { from: "top" });
+    }
+    if (st.stage === 3) {
+      s += label("plaque: fat, cholesterol,\ncalcium and white blood cells", [CX - 70, g.int(CX - 70) + 40], [372, lowY + 22], "start", { from: "top" });
+      if (m.calcium) s += label("calcium", m.calcium, [700, lowY + 22], "start", { from: "top" });
+      s += label(st.statin ? "narrower, but less than\nwithout a statin" : "narrowed: less blood\ngets through", m.narrow, [CX + 240, m.narrow[1] - 6], "start", { from: "side" });
+    }
+    return s;
   }
 
-  /* ---------------- Words ---------------- */
-  var arteryText = document.getElementById("artery-text");
-  var liverText = document.getElementById("liver-text");
-  function stageText(t) {
-    if (t < 0.15) return "Younger. LDL particles carry cholesterol through the blood. Plaque often starts to form in childhood, and it grows slowly.";
-    if (t < 0.5) return "Years go by. When the LDL level is high, more cholesterol builds up in the artery wall. White blood cells eat the cholesterol and clump together. This lump is plaque.";
-    if (t < 0.8) return "More years. Plaque is made of fat, cholesterol, calcium and other things from the blood. It gets worse with age and pushes into the artery.";
-    return "Older. In the artery with higher LDL, the plaque has narrowed the path, so less blood gets through. The artery with lower LDL has less buildup.";
+  // Moving parts in the artery: blood cells and LDL particles flowing, signals from the cells at the damaged spot.
+  var A = null;
+  function buildArteryMoving() {
+    var mv = document.getElementById("moving"); mv.innerHTML = "";
+    var R = rng(19), i;
+    A = { rbc: [], ldl: [], wbc: [], sig: [] };
+    for (i = 0; i < 20; i++) { var gr = mk("g", {}, mv); gr.innerHTML = rbc(0, 0, 15 + R() * 3, 0.35 + R() * 0.65, R() * 60 - 30); A.rbc.push({ el: gr, x0: R(), lane: 0.08 + 0.84 * R(), sp: 0.045 + 0.02 * R() }); }
+    for (i = 0; i < 2; i++) { var gw = mk("g", {}, mv); gw.innerHTML = wbc(0, 0, 17, 30 + i); A.wbc.push({ el: gw, x0: 0.3 + 0.5 * i, lane: 0.3 + 0.35 * i, sp: 0.032 }); }
+    for (i = 0; i < 14; i++) { var c = mk("circle", { "class": "ldl-blood", r: 8, fill: "url(#g-ldl)", stroke: "#a8740a", "stroke-width": 1.2 }, mv); A.ldl.push({ el: c, x0: R(), lane: 0.06 + 0.88 * R(), sp: 0.04 + 0.02 * R() }); }
+    for (i = 0; i < 4; i++) A.sig.push(mk("circle", { fill: "none", stroke: "#8c5a9c", "stroke-width": 2, "stroke-dasharray": "4 5" }, mv));
   }
-  var LIVER = [
-    "The liver makes cholesterol. Liver cells also have catchers on their surface, called LDL receptors, that pull LDL out of the blood.",
-    "A statin slows a helper protein (an enzyme) the liver uses to make cholesterol, so the liver makes less. Liver cells also put out more LDL receptors and pull more LDL out of the blood. Less LDL is left in the blood."
-  ];
+  function tickArtery(t) {
+    var g = state.geom;
+    function place(p, rmin) { var u = (p.x0 + p.sp * t) % 1, x = -40 + u * 1080, top = g.top(x) + rmin, bot = g.lin(x) - rmin; return [x, top + p.lane * Math.max(0, bot - top)]; }
+    A.rbc.forEach(function (p) { var q = place(p, 14); p.el.setAttribute("transform", "translate(" + f(q[0]) + "," + f(q[1]) + ")"); });
+    A.wbc.forEach(function (p) { var q = place(p, 18); p.el.setAttribute("transform", "translate(" + f(q[0]) + "," + f(q[1]) + ")"); });
+    var n = state.ldlShown;
+    A.ldl.forEach(function (p, i) { var q = place(p, 10); p.el.setAttribute("cx", f(q[0])); p.el.setAttribute("cy", f(q[1])); p.el.setAttribute("opacity", f(i < Math.floor(n) ? 1 : i < n ? n - Math.floor(n) : 0)); });
+    var on = state.stage === 1;
+    A.sig.forEach(function (c, i) { if (!on) { c.setAttribute("opacity", 0); return; }
+      var cx = i < 2 ? 470 : 560, cy = g.lin(cx) + 2, ph = reduce.matches ? 0.5 : ((t / 2.2) + (i % 2) * 0.5) % 1;
+      c.setAttribute("cx", f(cx)); c.setAttribute("cy", f(cy)); c.setAttribute("r", f(18 + ph * 34)); c.setAttribute("opacity", f(0.9 * (1 - ph))); });
+  }
 
-  /* ---------------- Controls ---------------- */
-  var slider = document.getElementById("years");
-  var thumb = slider.querySelector(".thumb"), fill = slider.querySelector(".fill"), track = slider.querySelector(".track");
-  function setYears(v) {
-    v = Math.max(0, Math.min(100, Math.round(v)));
-    state.years = v;
-    slider.setAttribute("aria-valuenow", v);
-    slider.setAttribute("aria-valuetext", v < 15 ? "Younger" : v < 80 ? "Years go by" : "Older");
-    var pct = v / 100;
-    thumb.style.left = "calc(22px + (100% - 44px) * " + pct + ")";
-    fill.style.width = (pct * 100) + "%";
-    var t = pct;
-    strips.forEach(function (s) { drawPlaque(s, t); });
-    var say = stageText(t);
-    if (arteryText.textContent !== say) arteryText.textContent = say;
-    if (reduce.matches) frame(0);
+  /* =================== Scene 2: one liver cell beside a blood channel in the liver =================== */
+  var SURF = 300; // the liver cell's surface facing the blood
+  function surf(x) { return SURF + 3 * Math.sin(x / 70) + 2 * Math.sin(x / 23); }
+  var RECX = { 0: [250, 500, 750], 1: [120, 228, 336, 444, 552, 660, 768, 876] };
+  var ENZ = [430, 548];
+  function drawLiver(st) {
+    var s = "", R = rng(5), i, x;
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4ede6"/>';
+    // The neighbouring liver cell above the channel, and the cells at the sides.
+    s += P("M-20,-20 L1020,-20 L1020,78 " + seg([[1020, 78], [800, 84], [600, 76], [400, 82], [200, 77], [-20, 82]]).replace(/^C/, "C") + " Z", "url(#g-cell)", "#c88779", 1.5, 'filter="url(#in)"');
+    // The blood channel.
+    s += P(band(function (x) { return 84 + 3 * Math.sin(x / 80); }, surf, -20, 1020, 10), "url(#g-chan)");
+    for (i = 0; i < 6; i++) { var v = 0.15 + i * 0.14, pts = []; for (x = -20; x <= 1020; x += 40) pts.push([x, 90 + v * 205]); s += P(open(pts), null, "#ffffff", 1.2, 'opacity="0.35"'); }
+    // Our liver cell: its outline, with the edges of the neighbouring cells beside it.
+    var cellPts = [[28, surf(28) + 4]]; for (x = 60; x <= 940; x += 40) cellPts.push([x, surf(x)]); cellPts.push([972, surf(972) + 6]);
+    var cellD = open(cellPts) + "C990,420 994,700 976,836 C900,856 120,858 30,840 C8,700 10,420 28," + f(surf(28) + 4) + "Z";
+    s += P("M-20," + (SURF + 20) + " L20," + (SURF + 20) + " C2,420 0,700 20,860 L-20,860 Z", "url(#g-cell)", "#c88779", 1.5);
+    s += P("M1020," + (SURF + 20) + " L984," + (SURF + 20) + " C1002,420 1004,700 986,860 L1020,860 Z", "url(#g-cell)", "#c88779", 1.5);
+    s += P(cellD, "url(#g-cell)", "#b66f62", 2.2, 'filter="url(#in)"');
+    // Granules in the cytoplasm.
+    for (i = 0; i < 340; i++) { var gx = 50 + R() * 900, gy = SURF + 30 + R() * 520; if (Math.hypot(gx - 790, gy - 640) < 120) continue; s += C(gx, gy, 1.2 + R() * 2, "#c98478", 'opacity="' + f(0.25 + R() * 0.35) + '"'); }
+    // Small finger-like projections on the surface facing the blood.
+    for (x = 40; x < 965; x += 13) { if (RECX[st.statin ? 1 : 0].some(function (r) { return Math.abs(r - x) < 12; })) continue; var y0 = surf(x);
+      s += P("M" + f(x - 3.5) + "," + f(y0 + 2) + " L" + f(x - 3) + "," + f(y0 - 9) + " Q" + f(x) + "," + f(y0 - 14) + " " + f(x + 3) + "," + f(y0 - 9) + " L" + f(x + 3.5) + "," + f(y0 + 2) + "Z", "#ebb3a6", "#c07c70", 1); }
+    // Energy bodies (mitochondria), with their folds.
+    [[200, 640, 20], [130, 420, -15], [900, 480, 70], [420, 770, 10], [600, 800, -25], [610, 690, 15], [90, 560, 60], [930, 790, -40]].forEach(function (m, k) {
+      s += '<g transform="translate(' + m[0] + "," + m[1] + ") rotate(" + m[2] + ')">' + E(0, 0, 34, 14, "#e39a7c", 'stroke="#b8654f" stroke-width="1.4"') +
+        P("M-24,-6 Q-18,6 -12,-6 Q-6,6 0,-6 Q6,6 12,-6 Q18,6 24,-6", null, "#b8654f", 1.2) + "</g>"; });
+    // Folded inner membranes, where the enzyme sits.
+    for (i = 0; i < 4; i++) { var pts2 = []; for (x = 260; x <= 600; x += 20) pts2.push([x, 520 + i * 34 + 9 * Math.sin(x / 34 + i)]); s += P(open(pts2), null, "#c4767a", 5, 'opacity="0.55"') + P(open(pts2), null, "#f3cfc8", 2);
+      for (x = 268; x <= 596; x += 12) s += C(x, 520 + i * 34 + 9 * Math.sin(x / 34 + i) - 4, 1.8, "#9c4a58", 'opacity="0.6"'); }
+    // The nucleus.
+    s += P(blob([[690, 640], [720, 560], [800, 532], [880, 570], [905, 650], [870, 730], [790, 752], [712, 712]]), "url(#g-nuc)", "#6c4a78", 2);
+    for (i = 0; i < 40; i++) { var nx = 730 + R() * 150, ny = 570 + R() * 150; if (Math.hypot(nx - 800, ny - 642) < 95) s += C(nx, ny, 2 + R() * 3, "#6f4a7c", 'opacity="0.45"'); }
+    s += C(822, 628, 20, "#5e3a6c", 'opacity="0.9"');
+    // The enzyme that makes cholesterol: a lumpy protein on the membrane, with a pocket on top.
+    var ex = ENZ[0], ey = ENZ[1];
+    st.enzD = blob([[ex - 44, ey + 14], [ex - 46, ey - 12], [ex - 28, ey - 34], [ex - 10, ey - 30], [ex - 6, ey - 14], [ex + 8, ey - 14], [ex + 12, ey - 32], [ex + 32, ey - 34], [ex + 48, ey - 10], [ex + 44, ey + 16], [ex + 20, ey + 30], [ex - 20, ey + 30]]);
+    s += '<g id="enzyme">' + P(st.enzD, "url(#g-enz)", "#9a5222", 2, 'filter="url(#in)"') + P(open([[ex - 30, ey + 4], [ex - 10, ey + 12], [ex + 12, ey + 10], [ex + 30, ey + 2]]), null, "#b2622c", 1.3, 'opacity="0.6"') + "</g>";
+    // The statin, sitting in the enzyme's pocket and blocking it.
+    if (st.statin) s += '<g id="statinPiece">' + P(blob([[ex - 9, ey - 34], [ex + 9, ey - 34], [ex + 8, ey - 14], [ex, ey - 9], [ex - 8, ey - 14]]), "#2a78d6", "#174f96", 1.6) + C(ex - 2, ey - 26, 3, "#9cc3f2") + "</g>";
+    // Receptors: blue Ys on the surface, the fork open into the blood.
+    RECX[st.statin ? 1 : 0].forEach(function (rx) { var y0 = surf(rx);
+      s += P("M" + rx + "," + f(y0 + 16) + " V" + f(y0 - 10) + " M" + rx + "," + f(y0 - 10) + " L" + (rx - 11) + "," + f(y0 - 28) + " M" + rx + "," + f(y0 - 10) + " L" + (rx + 11) + "," + f(y0 - 28), null, "#2a78d6", 4.4, 'class="rec"'); });
+    // A highlight ring around the part the doctor is pointing at.
+    if (st.focus >= 0) {
+      var ring = "";
+      if (st.focus === 0) ring = E(ex, ey - 4, 74, 58, "none", 'stroke="#2a78d6" stroke-width="3" stroke-dasharray="8 6"');
+      if (st.focus === 1) ring = '<rect x="' + (RECX[st.statin ? 1 : 0][0] - 40) + '" y="' + (SURF - 52) + '" width="' + (RECX[st.statin ? 1 : 0].slice(-1)[0] - RECX[st.statin ? 1 : 0][0] + 80) + '" height="98" rx="26" fill="none" stroke="#2a78d6" stroke-width="3" stroke-dasharray="8 6"/>';
+      if (st.focus === 2) ring = '<rect x="10" y="92" width="980" height="186" rx="30" fill="none" stroke="#2a78d6" stroke-width="3" stroke-dasharray="8 6"/>';
+      s += '<g id="focusRing">' + ring + "</g>";
+    }
+    return s;
   }
-  function valueFromX(clientX) {
-    var r = track.getBoundingClientRect();
-    return (clientX - r.left) / r.width * 100;
+  function liverLabels(st) {
+    var s = "", ex = ENZ[0], ey = ENZ[1], rx = RECX[st.statin ? 1 : 0];
+    s += ldlDot(30, 32, 9) + label("LDL particle: carries cholesterol", null, [48, 39], "start");
+    s += label("blood flows this way →", null, [978, 39], "end", { color: "#5a4f4a" });
+    s += label("blood next to the liver cell", null, [978, 70], "end");
+    var rl = rx[st.statin ? 6 : 2], pl = rx[st.statin ? 4 : 1];
+    s += label(st.statin ? "more LDL receptors:\ncatchers on the liver cell" : "LDL receptors:\ncatchers on the liver cell", [rl + 9, surf(rl) - 24], [rl - 60, 378], "start", { from: "top" });
+    s += label("LDL pulled into\nthe cell", [pl, 404], [pl + 26, 448], "start", { from: "side" });
+    s += label("liver cell", null, [940, 830], "end", { bold: true, size: 22 });
+    s += label("enzyme that makes cholesterol\n(HMG-CoA reductase)", [ex + 40, ey + 10], [ex + 96, ey + 24], "start", { from: "side" });
+    s += label("cholesterol the\nliver makes", [ex - 84, ey - 46], [ex - 140, 470], "end", { from: "side" });
+    if (st.statin) s += label("statin, blocking the enzyme", [ex + 4, ey - 26], [ex + 96, ey - 36], "start", { from: "side", color: "#174f96", bold: true });
+    return s;
   }
-  var dragging = null;
-  slider.addEventListener("pointerdown", function (e) {
-    dragging = e.pointerId;
-    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
-    setYears(valueFromX(e.clientX));
-    e.preventDefault();
-  });
-  slider.addEventListener("pointermove", function (e) { if (dragging === e.pointerId) setYears(valueFromX(e.clientX)); });
-  function endDrag(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener("pointerup", endDrag);
-  slider.addEventListener("pointercancel", endDrag);
-  slider.addEventListener("keydown", function (e) {
-    var k = e.key, v = state.years;
-    if (k === "ArrowRight" || k === "ArrowUp") v += 5;
-    else if (k === "ArrowLeft" || k === "ArrowDown") v -= 5;
-    else if (k === "Home") v = 0;
-    else if (k === "End") v = 100;
-    else return;
-    e.preventDefault(); setYears(v);
-  });
+  var L = null;
+  function buildLiverMoving() {
+    var mv = document.getElementById("moving"); mv.innerHTML = "";
+    var R = rng(101), i;
+    L = { rbc: [], ldl: [], caught: [], ves: [], chol: [] };
+    for (i = 0; i < 7; i++) { var gr = mk("g", {}, mv); gr.innerHTML = rbc(0, 0, 16, 0.35 + R() * 0.6, R() * 50 - 25); L.rbc.push({ el: gr, x0: R(), lane: 0.15 + 0.7 * R(), sp: 0.04 + 0.015 * R() }); }
+    for (i = 0; i < 14; i++) L.ldl.push({ el: mk("circle", { "class": "ldl-blood", r: 8, fill: "url(#g-ldl)", stroke: "#a8740a", "stroke-width": 1.2 }, mv), x0: R(), lane: 0.1 + 0.68 * R(), sp: 0.03 + 0.02 * R() });
+    for (i = 0; i < 8; i++) { L.ves.push(mk("circle", { r: 14, fill: "#f6d9cf", stroke: "#c07c70", "stroke-width": 1.6 }, mv)); L.caught.push(mk("circle", { r: 8, fill: "url(#g-ldl)", stroke: "#a8740a", "stroke-width": 1.2 }, mv)); }
+    for (i = 0; i < 6; i++) L.chol.push(mk("circle", { r: 5, fill: "#e0a91d", stroke: "#a87812", "stroke-width": 1 }, mv));
+  }
+  function tickLiver(t) {
+    L.rbc.forEach(function (p) { var u = (p.x0 + p.sp * t) % 1; p.el.setAttribute("transform", "translate(" + f(-40 + u * 1080) + "," + f(100 + p.lane * 175) + ")"); });
+    var n = state.ldlShown;
+    L.ldl.forEach(function (p, i) { var u = (p.x0 + p.sp * t) % 1; p.el.setAttribute("cx", f(-30 + u * 1060)); p.el.setAttribute("cy", f(104 + p.lane * 160)); p.el.setAttribute("opacity", f(i < Math.floor(n) ? 1 : i < n ? n - Math.floor(n) : 0)); });
+    // Each receptor catches an LDL particle, and the cell pulls it inside in a small bubble.
+    var xs = RECX[state.statin ? 1 : 0];
+    L.caught.forEach(function (c, i) { var v = L.ves[i];
+      if (i >= xs.length) { c.setAttribute("opacity", 0); v.setAttribute("opacity", 0); return; }
+      var x = xs[i], y0 = surf(x), ph = reduce.matches ? 0.5 : ((t / 3.2) + i * 0.37) % 1, cx, cy, op = 1, vo = 0;
+      if (ph < 0.4) { var a = ph / 0.4; cx = x - 50 * (1 - a); cy = 170 + (y0 - 36 - 170) * a; }
+      else if (ph < 0.58) { cx = x; cy = y0 - 36; }
+      else { var b = (ph - 0.58) / 0.42; cx = x; cy = y0 + 20 + 110 * b; op = 1 - b * b; vo = op; }
+      c.setAttribute("cx", f(cx)); c.setAttribute("cy", f(cy)); c.setAttribute("opacity", f(op));
+      v.setAttribute("cx", f(cx)); v.setAttribute("cy", f(cy)); v.setAttribute("opacity", f(vo)); });
+    // The enzyme puts out cholesterol drops: many without a statin, few with one.
+    var made = state.statin ? 2 : 6, ex = ENZ[0], ey = ENZ[1];
+    L.chol.forEach(function (c, i) { if (i >= made) { c.setAttribute("opacity", 0); return; }
+      var ph = reduce.matches ? (i + 0.5) / made * 0.8 : ((t / 3.4) + i / made) % 1, ang = -2.95 + i * 0.17, d = 54 + ph * 100;
+      c.setAttribute("cx", f(ex + Math.cos(ang) * d)); c.setAttribute("cy", f(ey + Math.sin(ang) * d * 0.7)); c.setAttribute("opacity", f(1 - ph * 0.85)); });
+    var enz = document.getElementById("enzyme");
+    if (enz) { var k = state.statin || reduce.matches ? 0 : Math.sin(t * 5) * 1.6; enz.setAttribute("transform", "rotate(" + f(k) + " " + ex + " " + ey + ")"); }
+  }
 
-  var seg = document.getElementById("statin-seg");
-  function setStatin(on) {
-    state.statin = on ? 1 : 0;
-    seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.statin === state.statin)); });
-    liverText.textContent = LIVER[state.statin];
-    drawReceptors();
-    if (reduce.matches) frame(0);
+  /* =================== Insets: where this is in the body =================== */
+  var INSET = { heart: "data:image/jpeg;base64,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" }; // the painted heart (images/raw/heart-outside-1.png, cropped); the liver stays a drawing
+  function inset(kind) {
+    var x = 14, y = 712, w = 336, h = 136, s = "";
+    s += '<g id="inset" transform="translate(' + x + "," + y + ')"><rect x="0" y="0" width="' + w + '" height="' + h + '" rx="12" fill="#fffdf8" stroke="#d8c9b8" stroke-width="1.5"/>';
+    s += '<g transform="translate(8,8)"><g clip-path="url(#inset-clip)"><rect width="128" height="120" fill="#f4ede6"/>';
+    if (kind === "artery") { s += '<image id="heartImg" href="' + INSET.heart + '" x="0" y="0" width="128" height="120" preserveAspectRatio="xMidYMid slice"/>';
+      s += '<rect x="72" y="66" width="16" height="16" fill="none" stroke="#111" stroke-width="2"/>'; }
+    else { // The liver from the front, the same outline as on the PCSK9 page.
+      var LIVER_D = "M24 84 C 30 46 92 26 160 34 C 212 40 262 50 282 66 C 290 74 282 82 266 86 C 232 96 200 112 166 134 C 136 152 104 172 72 172 C 42 170 20 146 16 118 C 14 102 18 92 24 84 Z";
+      s += '<g transform="translate(6,30) scale(0.42)">' + P(LIVER_D, "#a5473a", "#7a3226", 2.4) + P(LIVER_D, "url(#g-liv)") + P("M166 36 C 160 66 156 96 150 136", null, "#7a3226", 2, 'opacity="0.6"') + "</g>";
+      s += '<rect x="40" y="62" width="14" height="14" fill="none" stroke="#111" stroke-width="2"/>'; }
+    s += "</g></g>";
+    var cap = kind === "artery" ? ["Where: the heart’s own", "arteries are one place", "plaque forms. The", "square marks the piece", "cut open here."] : ["Where: the liver.", "The square marks", "the spot shown here,", "greatly enlarged."];
+    s += '<text x="146" y="30" font-size="16" fill="' + INK + '">' + cap.map(function (c, i) { return '<tspan x="146" dy="' + (i ? 20 : 0) + '">' + c + "</tspan>"; }).join("") + "</text></g>";
+    return s;
   }
-  seg.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    setStatin(b.dataset.statin === "1");
-  });
 
-  /* ---------------- Animation ---------------- */
-  var last = null, clock = 0, running = false;
-  function frame(time) {
-    strips.forEach(function (s) { drawFlow(s, state.years / 100, time); });
-    drawLiver(time);
+  /* =================== The doctor's script =================== */
+  var SCRIPT = {
+    artery: {
+      title: "Plaque growing, step by step",
+      hint: "Tap a step to show it.",
+      steps: [
+        "This is an artery, cut open and enlarged. Yellow LDL particles carry cholesterol in the blood. Plaque starts at a spot where the wall is damaged.",
+        "Cells come to the damaged spot and send signals. Cholesterol and cell waste collect there. A high LDL level leads to more cholesterol building up.",
+        "White blood cells eat the cholesterol and clump together. This is plaque, in the wall of the artery.",
+        "Plaque is fat, cholesterol, calcium and other things from the blood. It often starts in childhood and grows with age. As it builds up, the artery narrows and less blood gets through."
+      ],
+      statin: "With a statin: there is less LDL in the blood, and this can slow the formation of plaque. Compare the plaque at steps 3 and 4 with the statin off and on."
+    },
+    liver: [
+      { title: "In the liver cell, without a statin", hint: "Tap a step to point to its part.",
+        steps: ["The liver makes cholesterol. An enzyme (HMG-CoA reductase) sets how fast.", "Liver cells have catchers on their surface, called LDL receptors. They pull LDL out of the blood.", "The liver is the main place where cholesterol is made and where LDL is cleared from the blood."] },
+      { title: "In the liver cell, with a statin", hint: "Tap a step to point to its part.",
+        steps: ["The statin blocks the enzyme, so the liver makes less cholesterol.", "The liver removes more LDL that is already in the blood. It puts out more LDL receptors to catch it.|Receptors rising: shown in animal studies.", "Less LDL is left in the blood."] }
+    ]
+  };
+
+  /* =================== State and drawing =================== */
+  var state = { tab: "artery", stage: 0, statin: false, focus: -1, playing: !reduce.matches, ldlShown: 14, geom: null, marks: null, built: "" };
+  var scene = document.getElementById("scene"), labels = document.getElementById("labels"), art = document.getElementById("art");
+  var clock = 0;
+  function render() {
+    var st = { stage: state.stage, statin: state.statin, focus: state.focus };
+    if (state.tab === "artery") {
+      scene.innerHTML = drawArtery(st) ;
+      state.geom = st.geom; state.marks = st.marks;
+      labels.innerHTML = arteryLabels(st) + inset("artery");
+      if (state.built !== "artery") { buildArteryMoving(); state.built = "artery"; }
+      art.setAttribute("aria-label", "An artery cut open lengthwise, greatly enlarged, at step " + (state.stage + 1) + " of plaque growing" + (state.statin ? ", with a statin" : "") + ". Schematic, not to scale.");
+    } else {
+      scene.innerHTML = drawLiver(st);
+      labels.innerHTML = liverLabels(st) + inset("liver");
+      if (state.built !== "liver") { buildLiverMoving(); state.built = "liver"; }
+      art.setAttribute("aria-label", "One liver cell beside the blood, greatly enlarged, " + (state.statin ? "with a statin blocking the cholesterol-making enzyme and more LDL receptors" : "without a statin") + ". Schematic, not to scale.");
+    }
+    renderScript();
+    if (reduce.matches || !state.playing) { state.ldlShown = state.statin ? 6 : 14; tick(clock); }
   }
+  var stepsEl = document.getElementById("steps"), note = document.getElementById("statinNote");
+  function renderScript() {
+    var sc = state.tab === "artery" ? SCRIPT.artery : SCRIPT.liver[state.statin ? 1 : 0];
+    document.getElementById("scriptTitle").textContent = sc.title + (state.tab === "artery" && state.statin ? ", with a statin" : "");
+    document.getElementById("scriptHint").textContent = sc.hint;
+    var now = state.tab === "artery" ? state.stage : state.focus;
+    stepsEl.innerHTML = sc.steps.map(function (s, i) { var parts = s.split("|");
+      return '<li><button type="button" data-i="' + i + '" class="' + (i === now ? "now" : "") + '" aria-pressed="' + (i === now) + '"><span class="num">' + (i + 1) + "</span><span>" + parts[0] + (parts[1] ? '<span class="flag">' + parts[1] + "</span>" : "") + "</span></button></li>"; }).join("");
+    if (state.tab === "artery" && state.statin) { note.hidden = false; note.textContent = sc.statin; } else { note.hidden = true; note.textContent = ""; }
+  }
+  stepsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i;
+    if (state.tab === "artery") state.stage = i; else state.focus = state.focus === i ? -1 : i;
+    render(); });
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () {
+    state.tab = b.dataset.tab; state.focus = -1;
+    document.querySelectorAll(".tabs button").forEach(function (o) { o.setAttribute("aria-selected", String(o === b)); });
+    render(); }); });
+  var sw = document.getElementById("statin");
+  sw.addEventListener("click", function () { state.statin = !state.statin; sw.setAttribute("aria-checked", String(state.statin));
+    document.getElementById("statinState").textContent = state.statin ? "On: a statin is acting" : "Off: no statin"; render(); });
+  var playBtn = document.getElementById("play");
+  function setPlayLabel() { playBtn.setAttribute("aria-pressed", String(!state.playing));
+    playBtn.innerHTML = state.playing ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z"/></svg><span>Play</span>'; }
+  playBtn.addEventListener("click", function () { state.playing = !state.playing; setPlayLabel(); if (state.playing) start(); });
+
+  function tick(t) { if (state.tab === "artery") tickArtery(t); else tickLiver(t); }
+  var last = null, running = false;
   function loop(now) {
-    if (reduce.matches) { running = false; return; }
-    var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
-    last = now; clock += dt;
+    if (!state.playing || reduce.matches) { running = false; last = null; return; }
+    var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000); last = now; clock += dt;
     var target = state.statin ? 6 : 14;
-    // The count of LDL in the blood eases toward its new level over a few seconds.
-    state.bloodCount += Math.sign(target - state.bloodCount) * Math.min(Math.abs(target - state.bloodCount), dt * 3);
-    frame(clock);
-    requestAnimationFrame(loop);
+    state.ldlShown += Math.sign(target - state.ldlShown) * Math.min(Math.abs(target - state.ldlShown), dt * 4);
+    tick(clock); requestAnimationFrame(loop);
   }
-  function start() {
-    if (reduce.matches) { frame(0); return; }
-    if (!running) { running = true; last = null; requestAnimationFrame(loop); }
-  }
-  if (reduce.addEventListener) reduce.addEventListener("change", start);
+  function start() { if (reduce.matches) { state.playing = false; playBtn.hidden = true; state.ldlShown = state.statin ? 6 : 14; tick(clock); return; }
+    playBtn.hidden = false; if (state.playing && !running) { running = true; last = null; requestAnimationFrame(loop); } }
+  if (reduce.addEventListener) reduce.addEventListener("change", function () { if (!reduce.matches) state.playing = true; setPlayLabel(); start(); render(); });
 
-  setStatin(false);
-  setYears(0);
-  start();
+  // Sources open from one link.
+  var src = document.getElementById("sources");
+  document.getElementById("srcBtn").addEventListener("click", function () { src.hidden = false; document.getElementById("srcClose").focus(); });
+  document.getElementById("srcClose").addEventListener("click", function () { src.hidden = true; document.getElementById("srcBtn").focus(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !src.hidden) src.hidden = true; });
+
+  // For the page's own test.
+  window.__ps = { state: state, set: function (o) { for (var k in o) state[k] = o[k]; render(); } };
+
+  render(); setPlayLabel(); start();
 })();
 </script>
 </body>
