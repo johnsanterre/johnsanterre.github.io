@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epidural: where the needle and the thin tube sit</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/epidural/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.13); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --accent: #c2502a; --sel-bg: #0b0b0b; --sel-ink: #fcfcfb; --med: #2f8f7a;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #161615; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #ec8a5e; --sel-bg: #f0efec; --sel-ink: #161615; --med: #5cc2a8; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 6px; }
+a { color: inherit; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
+header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
+#notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+  padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+main { display: grid; min-height: 0; gap: 8px 20px; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "pic panel"; }
+figure.plate { grid-area: pic; margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; }
+figure.plate svg { flex: 1 1 auto; min-height: 0; width: 100%; display: block; }
+figure.plate figcaption { font-size: 12.5px; color: var(--muted); padding-top: 3px; }
+#signals { position: absolute; font: inherit; font-size: 14px; font-weight: 600; color: #26211f; background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(38,33,31,0.28); border-radius: 22px; min-height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 7px;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+#signals svg { width: 14px; height: 14px; flex: none; }
+#signals[aria-pressed="true"] { background: #26211f; color: #fcfcfb; border-color: #26211f; }
+.panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; gap: 8px; border-left: 1px solid var(--grid); padding-left: 18px; }
+.kicker { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 2px 0 0; }
+/* The stages as a rail that runs inward, along the needle's path */
+#stages { display: flex; flex-direction: column; gap: 4px; position: relative; }
+#stages::before { content: ""; position: absolute; left: 21px; top: 24px; bottom: 24px; width: 2px; background: var(--grid); }
+#stages button { position: relative; font: inherit; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 12px;
+  min-height: 50px; padding: 4px 10px 4px 50px; text-align: left; font-size: 15.5px; line-height: 1.22; cursor: pointer; touch-action: manipulation; }
+#stages button .n { position: absolute; left: 8px; top: calc(50% - 14px); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 13.5px; font-weight: 700; background: var(--surface); border: 2px solid var(--muted); color: var(--ink-2); }
+#stages button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); font-weight: 600; }
+#stages button[aria-pressed="true"] .n { background: var(--accent); border-color: var(--accent); color: #fff; }
+#stages button:focus-visible, #signals:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.words { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+#case { font-size: 19px; font-weight: 650; margin: 4px 0 0; line-height: 1.25; border-top: 2px solid var(--accent); padding-top: 8px; }
+#script { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 7px; font-size: 16px; line-height: 1.36; }
+#script li::marker { font-weight: 700; color: var(--accent); }
+#sigline { margin: 0; font-size: 14.5px; line-height: 1.35; color: var(--ink-2); border-left: 3px solid #d8432a; padding-left: 9px; }
+#sigline:empty { display: none; }
+.foot { margin-top: auto; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; }
+.foot p { margin: 0 0 2px; }
+details.sources > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; }
+details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; right: 16px; bottom: 60px; width: min(620px, calc(100vw - 32px)); max-height: 66vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.28); font-size: 13px; color: var(--ink); }
+.srcbox ol { padding-left: 20px; margin: 4px 0; } .srcbox li { margin: 6px 0; } .srcbox p { margin: 4px 0; }
+.srcbox a { word-break: break-all; }
+/* plate text */
+.plate text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lab { font-size: 18px; fill: #26211f; paint-order: stroke; stroke: #fbf8f2; stroke-width: 4.5px; stroke-linejoin: round; }
+.lab.hot { fill: #b2341a; font-weight: 650; }
+.lab.med { fill: #1f6f5e; font-weight: 650; }
+.lab.sig { fill: #b2341a; font-weight: 600; }
+.lab.small { font-size: 15px; }
+.dir { font-size: 13px; letter-spacing: 0.08em; fill: #6f6458; paint-order: stroke; stroke: #fbf8f2; stroke-width: 4px; }
+/* portrait: the picture across the top, the rail and the words under it */
+@media (orientation: portrait) {
+  main { grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "pic pic" "rail words" "foot words"; gap: 10px 22px; }
+  .foot { grid-area: foot; margin-top: 0; }
+  figure.plate svg { flex: none; height: auto; aspect-ratio: 1000 / 900; }
+  .panel { display: contents; }
+  .railcol { grid-area: rail; }
+  .words { grid-area: words; }
+  #case { margin-top: 0; }
+}
+.railcol { display: flex; flex-direction: column; gap: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Epidural <span>· where the needle and the thin tube sit</span></h1>
+  <a class="allpages" href="../index.html">All pages</a>
+  <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+</header>
+<main>
+  <figure class="plate" id="plate">
+    <svg id="pic" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The lower back cut down the middle and seen from the side, with the layers from the skin to the nerves named">
+      <defs id="defs"></defs>
+      <g id="static"></g>
+      <g id="dyn"></g>
+    </svg>
+    <button id="signals" type="button" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="sigicon" d="M2 1 L13 7 L2 13 Z" fill="currentColor"/></svg><span>Pain signals</span></button>
+    <figcaption>The lower back cut down the middle, seen from the side; the back of the body is on the right. Schematic drawing, not to scale.</figcaption>
+  </figure>
+  <section class="panel">
+    <div class="railcol">
+      <p class="kicker">Show</p>
+      <div id="stages" role="group" aria-label="Stages">
+        <button type="button" data-stage="0" aria-pressed="true"><span class="n">1</span>The layers</button>
+        <button type="button" data-stage="1" aria-pressed="false"><span class="n">2</span>The needle reaches the space</button>
+        <button type="button" data-stage="2" aria-pressed="false"><span class="n">3</span>A thin tube is left in place</button>
+        <button type="button" data-stage="3" aria-pressed="false"><span class="n">4</span>Medicine spreads</button>
+      </div>
+    </div>
+    <div class="words">
+      <h2 id="case"></h2>
+      <ol id="script"></ol>
+      <p id="sigline"></p>
+    </div>
+    <div class="foot">
+        <p>Not reviewed by a clinician yet.</p>
+        <details class="sources" id="sources"><summary>Sources for every statement (10)</summary>
+          <div class="srcbox">
+            <p>Every statement on this page comes from one of these. The full list, claim by claim, is in SOURCES.md beside this page.</p>
+            <ol id="srclist">
+              <li>NHS. Epidural. Page last reviewed 1 February 2023. <a href="https://www.nhs.uk/tests-and-treatments/epidural/">https://www.nhs.uk/tests-and-treatments/epidural/</a></li>
+              <li>Royal Berkshire NHS Foundation Trust. Epidurals and spinals. June 2026. <a href="https://www.royalberkshire.nhs.uk/media/llahowgm/epidurals-and-spinals_jun26.pdf">https://www.royalberkshire.nhs.uk/media/llahowgm/epidurals-and-spinals_jun26.pdf</a></li>
+              <li>The Shrewsbury and Telford Hospital NHS Trust. Epidural Anaesthetic (information for patients). <a href="https://sath.nhs.uk/wp-content/uploads/2025/04/Epidural-Anaesthetic-Leaflet-v3.pdf">https://sath.nhs.uk/wp-content/uploads/2025/04/Epidural-Anaesthetic-Leaflet-v3.pdf</a></li>
+              <li>Hull University Teaching Hospitals NHS Trust. Lumbar puncture. HEY509/2025, updated 30 September 2025. <a href="https://www.hey.nhs.uk/patient-leaflet/lumbar-puncture/">https://www.hey.nhs.uk/patient-leaflet/lumbar-puncture/</a></li>
+              <li>Hull University Teaching Hospitals NHS Trust. Epidural injections. HEY609/2026, updated 28 February 2026. <a href="https://hey.nhs.uk/patient-leaflet/epidural-injections">https://hey.nhs.uk/patient-leaflet/epidural-injections</a></li>
+              <li>NIAMS (National Institutes of Health). Back Pain. Last reviewed February 2023. <a href="https://www.niams.nih.gov/health-topics/back-pain">https://www.niams.nih.gov/health-topics/back-pain</a></li>
+              <li>Guy's and St Thomas' NHS Foundation Trust. Epidural injections for arm or leg pain. 2914/VER5, September 2026. <a href="https://www.guysandstthomas.nhs.uk/health-information/epidural-injections-arm-or-leg-pain">https://www.guysandstthomas.nhs.uk/health-information/epidural-injections-arm-or-leg-pain</a></li>
+              <li>Obstetric Anaesthetists' Association (Labour Pains). Epidural analgesia. 2026. CC BY-NC-ND 4.0. <a href="https://www.labourpains.org/during-labour/epidural-advice-and-information">https://www.labourpains.org/during-labour/epidural-advice-and-information</a></li>
+              <li>Obstetric Anaesthetists' Association (Labour Pains). Birth afterthoughts: my epidural didn't work. 2026. CC BY-NC-ND 4.0. <a href="https://www.labourpains.org/home-special-circumstances/understanding-epidurals-common-questions-answered">https://www.labourpains.org/home-special-circumstances/understanding-epidurals-common-questions-answered</a></li>
+              <li>Milton Keynes University Hospital NHS Foundation Trust. Epidural Your Choice. MIDW/PI/39, version 4. <a href="https://www.mkuh.nhs.uk/wp-content/uploads/2022/03/Epidural-your-choice.pdf">https://www.mkuh.nhs.uk/wp-content/uploads/2022/03/Epidural-your-choice.pdf</a></li>
+            </ol>
+            <p>The drawing is Claude's from standard anatomy, simplified; the shapes and sizes are not measurements.</p>
+          </div>
+        </details>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+const W = 1000, H = 900, f = v => (+v).toFixed(1);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---------- drawing helpers: smooth curves through points (Catmull-Rom as cubic Beziers) ----------
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+  for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const P = (d, fill, stroke, w, extra) => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>';
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Colours shared with the slipped-disc page, so bone, disc, nerve and lining match across the atlas.
+const C = { plate: '#f4efe7', out: '#f8f4ee', ink: '#26211f', bone: '#f2e4c4', boneDeep: '#e3cf9f', cortex: '#a98c57', marrow: '#ead2a0',
+  ring: '#e9e3d6', ringLine: '#b9ad97', gel: '#aecadb', nerve: '#f3d27a', nerveMid: '#e9c25c', nerveLine: '#9d7b26', dura: '#cfc3d8', duraLine: '#8f7fa3',
+  csf: '#e9f0f4', fat: '#f6e3b7', fatLine: '#e1c486', lig: '#ead48b', flavum: '#e6c45a', flavLine: '#b8952f', inter: '#efe2bd', interLine: '#cdb47a',
+  space: '#f7edd6', skin: '#eab9a2', skinLine: '#c0826a', med: '#3aa58c', sig: '#d8432a', steel: '#9aa3ab' };
+
+// ---------- the anatomy (fixed): 1000 by 900 units, about 7 units to the millimetre ----------
+const BODY = [[-40, 228], [298, 528], [598, 828], [898, 1130]];           // top and bottom of each vertebral body
+const XB0 = 44, XB1 = 250;                                                   // front and back of the bodies
+const XS0 = 266, XS1 = 382;                                                  // the lining (dura): front and back walls, outer edges
+const XL = 412, XSP = 448, XTIP = 686, XSS = 710, XFAT = 792, XSKIN = 818;   // arch wall, end of the yellow ligament, spine tip, band over the tips, fat, skin
+const TIP = [397, 310], ENTRY = [XSKIN, 350];                                // the needle's tip in the epidural space and its way in through the skin
+const ANG = Math.atan2(ENTRY[1] - TIP[1], ENTRY[0] - TIP[0]);
+const onLine = x => TIP[1] + (x - TIP[0]) * Math.tan(ANG);
+const CATH_IN = [[398, 310], [394, 278], [394, 200], [396, 130], [399, 62]];  // the tube beyond the needle tip, up the space
+const CATH_OUT = [[XSKIN + 2, 350], [858, 330], [890, 272], [915, 182], [934, 92], [946, -20]];
+
+function bodyShape(T, B) {
+  const m = (T + B) / 2;
+  return blob([[XB0 + 10, T + 1], [150, T + 5], [XB1 - 6, T + 1], [XB1, T + 18], [XB1 - 5, m], [XB1, B - 18], [XB1 - 6, B - 1], [150, B - 5], [XB0 + 10, B - 1], [XB0, B - 20], [XB0 + 7, m], [XB0, T + 20]]);
+}
+function discShape(B, T2) {
+  const m = (B + T2) / 2;
+  return blob([[XB0 + 6, B - 4], [150, B + 2], [XB1 - 4, B - 4], [XB1 + 6, m], [XB1 - 4, T2 + 4], [150, T2 - 2], [XB0 + 6, T2 + 4], [XB0 - 6, m]]);
+}
+// A polygon with its corners rounded (radius r), for bone outlines that keep a crisp shape.
+function rounded(pts, r) {
+  let d = ''; const n = pts.length;
+  for (let i = 0; i < n; i++) { const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+    const la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), rr = Math.min(r, la / 2.2, lc / 2.2);
+    const p1 = [b[0] + (a[0] - b[0]) * rr / la, b[1] + (a[1] - b[1]) * rr / la], p2 = [b[0] + (c[0] - b[0]) * rr / lc, b[1] + (c[1] - b[1]) * rr / lc];
+    d += (i ? 'L' : 'M') + f(p1[0]) + ',' + f(p1[1]) + 'Q' + f(b[0]) + ',' + f(b[1]) + ' ' + f(p2[0]) + ',' + f(p2[1]); }
+  return d + 'Z';
+}
+// The back of one vertebra cut down the middle: the arch (lamina) at the canal wall, then the narrow spine (spinous process)
+// running back to a rounded point, sloping a little downward. It is much slimmer than the body in front.
+function archShape(T, B) {
+  const yc = (T + B) / 2 + 60, tilt = x => (x - XL) * 0.15;
+  const pts = [[0, -70], [26, -66], [64, -40], [150, -33], [222, -33], [256, -20], [XTIP - XL, 0], [256, 22], [222, 36], [150, 35], [64, 43], [26, 70], [0, 72], [-3, 30], [-3, -30]];
+  return rounded(pts.map(([dx, dy]) => [XL + dx, yc + dy + tilt(XL + dx)]), 12);
+}
+// Two nerve roots leave the sac toward the side (drawn fainter: they lie to one side of a cut down the middle).
+const ROOTS = [[[286, 136], [272, 160], [256, 186], [232, 214]], [[286, 430], [272, 454], [256, 480], [232, 508]]];
+const SIGPATH = [[232, 508], [256, 480], [272, 454], [284, 432], [291, 400], [292, 330], [292, 180], [292, 40], [292, -30]];
+
+function spongy() {
+  let s = '<pattern id="spongy" patternUnits="userSpaceOnUse" width="44" height="44"><rect width="44" height="44" fill="' + C.bone + '"/>';
+  seed = 11;
+  for (let i = 0; i < 9; i++) { const x = rnd() * 44, y = rnd() * 44, rx = 3 + rnd() * 4, ry = 2.5 + rnd() * 3.5, a = rnd() * 180;
+    for (const dx of [-44, 0, 44]) for (const dy of [-44, 0, 44]) s += '<ellipse cx="' + f(x + dx) + '" cy="' + f(y + dy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" transform="rotate(' + f(a) + ' ' + f(x + dx) + ' ' + f(y + dy) + ')" fill="' + C.marrow + '" stroke="#d2b67d" stroke-width="0.8"/>'; }
+  return s + '</pattern>';
+}
+function fatPattern() {
+  let s = '<pattern id="fatp" patternUnits="userSpaceOnUse" width="36" height="36"><rect width="36" height="36" fill="' + C.fat + '"/>';
+  seed = 23;
+  const pts = [[6, 6], [22, 4], [33, 14], [14, 18], [4, 28], [24, 26], [34, 34]];
+  for (const [x, y] of pts) for (const dx of [-36, 0, 36]) for (const dy of [-36, 0, 36]) s += '<ellipse cx="' + (x + dx) + '" cy="' + (y + dy) + '" rx="' + f(7 + rnd() * 2) + '" ry="' + f(6 + rnd() * 2) + '" fill="#f9ebc8" stroke="' + C.fatLine + '" stroke-width="0.9"/>';
+  return s + '</pattern>';
+}
+function defs() {
+  return spongy() + fatPattern() +
+    '<radialGradient id="g-shade" cx="0.5" cy="0.5" r="0.62"><stop offset="0.6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity="0.22"/></radialGradient>' +
+    '<linearGradient id="g-csf" x1="0" x2="1"><stop offset="0" stop-color="#dfe9ef"/><stop offset="0.5" stop-color="#f1f6f9"/><stop offset="1" stop-color="#dce7ee"/></linearGradient>' +
+    '<radialGradient id="g-gel" cx="0.45" cy="0.45" r="0.6"><stop offset="0" stop-color="#d9e6ee"/><stop offset="1" stop-color="' + C.gel + '"/></radialGradient>' +
+    '<linearGradient id="g-skin" x1="0" x2="1"><stop offset="0" stop-color="#f2cdb9"/><stop offset="0.7" stop-color="' + C.skin + '"/><stop offset="1" stop-color="#d99a80"/></linearGradient>' +
+    '<linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="0.35" stop-color="#c3cad1"/><stop offset="0.7" stop-color="#8d959d"/><stop offset="1" stop-color="#5f666d"/></linearGradient>' +
+    '<linearGradient id="g-hub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="1" stop-color="#b9cfe0" stop-opacity="0.95"/></linearGradient>' +
+    '<linearGradient id="g-space" x1="0" x2="1"><stop offset="0" stop-color="#f3e5c6"/><stop offset="0.5" stop-color="#faf2df"/><stop offset="1" stop-color="#f3e5c6"/></linearGradient>' +
+    '<linearGradient id="g-gown" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d8e2"/><stop offset="1" stop-color="#8fa9bb"/></linearGradient>' +
+    '<radialGradient id="g-face" cx="0.4" cy="0.4" r="0.7"><stop offset="0" stop-color="#f1cdb6"/><stop offset="1" stop-color="#d5a084"/></radialGradient>' +
+    '<linearGradient id="g-med" x1="0" x2="1"><stop offset="0" stop-color="#2f8f7a"/><stop offset="0.5" stop-color="#78cbb5"/><stop offset="1" stop-color="#2f8f7a"/></linearGradient>' +
+    '<linearGradient id="g-rootfade" gradientUnits="userSpaceOnUse" x1="292" y1="0" x2="228" y2="0"><stop offset="0.45" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '<mask id="rootmask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="900"><rect x="0" y="0" width="1000" height="900" fill="url(#g-rootfade)"/></mask>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>' +
+    '<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '<clipPath id="plateclip"><rect width="' + W + '" height="' + H + '" rx="16"/></clipPath>' +
+    // the epidural space: behind the lining, in front of it, and around the roots as they leave
+    '<clipPath id="epi"><rect x="' + XS1 + '" y="-50" width="' + (XL - XS1 + 2) + '" height="1000"/><rect x="' + (XB1 + 7) + '" y="-50" width="' + (XS0 - XB1 - 7) + '" height="1000"/>' +
+      ROOTS.map(r => '<path d="' + open(r) + '" fill="none" stroke="#000" stroke-width="26"/>').join('') + '</clipPath>' +
+    '<clipPath id="inset"><rect x="10" y="624" width="240" height="266" rx="12"/></clipPath>';
+}
+function bone(d, id) {
+  return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath>' + P(d, 'url(#spongy)') + P(d, 'url(#g-shade)') +
+    '<path d="' + d + '" fill="none" stroke="' + C.boneDeep + '" stroke-width="12" clip-path="url(#' + id + ')"/>' + P(d, null, C.cortex, 1.8);
+}
+function fibres(x0, x1, y0, y1, step, slope, color, w, op) {
+  let s = ''; for (let y = y0; y < y1; y += step) s += '<path d="M' + x0 + ',' + f(y) + ' L' + x1 + ',' + f(y + slope) + '" stroke="' + color + '" stroke-width="' + w + '" opacity="' + op + '" fill="none"/>'; return s;
+}
+function anatomy() {
+  let s = '<rect width="' + W + '" height="' + H + '" rx="16" fill="' + C.plate + '"/><g clip-path="url(#plateclip)">';
+  s += '<rect x="' + XSKIN + '" y="0" width="' + (W - XSKIN) + '" height="' + H + '" fill="' + C.out + '"/>';
+  // soft tissue behind the bones: the band over the spine tips, the bands between the spines, the yellow ligament between the arches, fat and skin
+  s += '<rect x="' + XFAT + '" y="-10" width="' + (XSKIN - XFAT) + '" height="' + (H + 20) + '" fill="url(#g-skin)"/>' + P('M' + XSKIN + ',-10 L' + XSKIN + ',' + (H + 10), null, C.skinLine, 2.2);
+  s += P('M' + (XSKIN - 4) + ',-10 L' + (XSKIN - 4) + ',' + (H + 10), null, '#e3a68c', 1.2, 'opacity="0.8"');
+  s += '<rect x="' + (XSS - 2) + '" y="-10" width="' + (XFAT - XSS + 2) + '" height="' + (H + 20) + '" fill="url(#fatp)"/>';
+  s += '<rect x="' + (XTIP - 8) + '" y="-10" width="' + (XSS - XTIP + 8) + '" height="' + (H + 20) + '" fill="' + C.lig + '"/>' + fibres(XTIP - 6, XSS, -10, H + 10, 7, 26, '#c9ad5a', 0.9, 0.55).replace(/M(\d+)/g, 'M$1');
+  s += '<rect x="' + (XSP - 4) + '" y="-10" width="' + (XTIP - XSP) + '" height="' + (H + 20) + '" fill="' + C.inter + '"/>' + fibres(XSP, XTIP - 6, -40, H + 10, 9, 34, C.interLine, 1, 0.6);
+  s += '<rect x="' + (XL - 2) + '" y="-10" width="' + (XSP - XL + 4) + '" height="' + (H + 20) + '" fill="' + C.flavum + '"/>' + fibres(XL, XSP, -10, H + 10, 6, 8, C.flavLine, 0.9, 0.55);
+  // the epidural spaces, the lining with the fluid, and the nerves floating in it
+  s += '<rect x="' + XS1 + '" y="-10" width="' + (XL - XS1) + '" height="' + (H + 20) + '" fill="url(#g-space)"/>';
+  s += '<rect x="' + XB1 + '" y="-10" width="' + (XS0 - XB1) + '" height="' + (H + 20) + '" fill="url(#g-space)"/>';
+  s += '<rect x="' + XS0 + '" y="-10" width="' + (XS1 - XS0) + '" height="' + (H + 20) + '" fill="url(#g-csf)"/>';
+  seed = 41;
+  for (let i = 0; i < 8; i++) {
+    const x0 = 279 + i * 12.6, ph = rnd() * 6, amp = 2 + rnd() * 2.5, pts = [];
+    for (let y = -20; y <= H + 20; y += 60) pts.push([x0 + amp * Math.sin(y / 70 + ph), y]);
+    const d = open(pts);
+    s += P(d, null, C.nerveLine, 7.2, 'opacity="0.75"') + P(d, null, C.nerveMid, 5.6) + P(d, null, '#fbe7a4', 1.6, 'opacity="0.9"');
+  }
+  // the roots leaving to the side, each in a sleeve of the lining
+  // a soft shadow inside the lining gives the sac some depth
+  s += '<rect x="' + XS0 + '" y="-10" width="14" height="' + (H + 20) + '" fill="#8f9fb0" opacity="0.10"/><rect x="' + (XS1 - 18) + '" y="-10" width="14" height="' + (H + 20) + '" fill="#8f9fb0" opacity="0.10"/>';
+  for (const x of [XS0, XS1]) s += '<rect x="' + (x - (x === XS0 ? 0 : 4)) + '" y="-10" width="4" height="' + (H + 20) + '" fill="' + C.dura + '" stroke="' + C.duraLine + '" stroke-width="0.8"/>';
+  // the bodies and discs, and the band along their backs
+  BODY.forEach(([T, B], k) => { if (k < BODY.length - 1) { const T2 = BODY[k + 1][0], d = discShape(B, T2), m = (B + T2) / 2;
+    s += P(d, C.ring, C.ringLine, 1.6);
+    for (let j = 1; j <= 4; j++) { const inset = j * 9; s += P(blob([[XB0 + inset, m - (T2 - B) / 2 + 4 + j * 2.5], [XB1 - inset, m - (T2 - B) / 2 + 4 + j * 2.5], [XB1 - inset + 4, m], [XB1 - inset, m + (T2 - B) / 2 - 4 - j * 2.5], [XB0 + inset, m + (T2 - B) / 2 - 4 - j * 2.5], [XB0 + inset - 4, m]]), null, C.ringLine, 0.9, 'opacity="0.55"'); }
+    s += '<ellipse cx="160" cy="' + m + '" rx="50" ry="' + f((T2 - B) / 2 - 14) + '" fill="url(#g-gel)" stroke="#8fb0c4" stroke-width="1"/>'; } });
+  BODY.forEach(([T, B], k) => { s += bone(bodyShape(T, B), 'vb' + k); });
+  s += '<rect x="' + XB1 + '" y="-10" width="6" height="' + (H + 20) + '" fill="' + C.lig + '" opacity="0.9"/>';
+  s += '<rect x="' + (XB0 - 9) + '" y="-10" width="6" height="' + (H + 20) + '" fill="' + C.lig + '" opacity="0.8"/>';
+  s += '<g mask="url(#rootmask)">' + ROOTS.map(r => { const d = open(r); return P(d, null, C.duraLine, 19) + P(d, null, C.dura, 16.5) + P(d, null, C.nerveLine, 9.5) + P(d, null, C.nerveMid, 7.5) + P(d, null, '#fbe7a4', 2, 'opacity="0.9"'); }).join('') + '</g>';
+  // the arches and spines
+  BODY.forEach(([T, B], k) => { s += bone(archShape(T, B), 'va' + k); });
+  s += '</g>';
+  s += '<text class="dir" x="52" y="24">&#8592; FRONT OF THE BODY</text><text class="dir" x="' + (W - 12) + '" y="24" text-anchor="end">BACK &#8594;</text>';
+  s += inset();
+  return s;
+}
+
+// ---------- the small outside view: sitting on the edge of a bed, curled forward, with the spine drawn inside ----------
+const INSET_IMG = '';   // the painted figure, when one is chosen (a data URI); otherwise the drawing below is used
+function figure() {
+  const ox = 10, oy = 624, t = (x, y) => [ox + x, oy + y], T = pts => pts.map(p => t(p[0], p[1]));
+  let s = '';
+  s += '<rect x="' + (ox + 118) + '" y="' + (oy + 184) + '" width="140" height="90" rx="6" fill="#e7e1d6" stroke="#c9bfab" stroke-width="1.2"/>' + P(open(T([[118, 186], [240, 186]])), null, '#fffdf8', 3);
+  s += P(open(T([[0, 258], [240, 258]])), null, '#d8d0c2', 1.5);
+  // legs: thighs on the bed edge, lower legs hanging, feet on a low stool
+  s += '<rect x="' + (ox + 40) + '" y="' + (oy + 246) + '" width="58" height="12" rx="3" fill="#cfc4b2"/>';
+  s += P(blob(T([[196, 178], [150, 164], [96, 160], [76, 164], [70, 180], [80, 192], [120, 190], [170, 192], [200, 190]])), 'url(#g-gown)', '#6f8798', 1.2);
+  s += P(blob(T([[72, 176], [64, 214], [60, 242], [70, 248], [80, 244], [86, 212], [90, 186]])), 'url(#g-face)', '#a8735e', 1.1);
+  s += P(blob(T([[56, 242], [84, 241], [94, 248], [90, 252], [54, 252]])), '#e0b49c', '#a8735e', 1);
+  // body curled forward over the thighs, back to the right
+  const back = [[202, 180], [214, 158], [220, 128], [214, 98], [198, 72], [176, 54], [156, 46]];
+  s += P(blob(T([...back, [146, 58], [140, 84], [136, 114], [138, 144], [150, 166], [176, 178]])), 'url(#g-gown)', '#6f8798', 1.3);
+  // folds in the gown
+  for (const fold of [[[200, 96], [186, 118], [182, 142]], [[192, 150], [172, 160], [160, 172]], [[170, 70], [160, 84]], [[120, 170], [104, 176]]])
+    s += P(open(T(fold)), null, '#6f8798', 1, 'opacity="0.45"');
+  // arm wrapped round the knees, head bowed
+  s += P(blob(T([[164, 60], [156, 92], [132, 132], [100, 160], [88, 166], [84, 157], [110, 130], [138, 94], [150, 60]])), '#a9bfcd', '#6f8798', 1.1);
+  s += P(blob(T([[86, 156], [96, 152], [100, 162], [90, 168]])), '#e0b49c', '#a8735e', 0.9);
+  s += '<ellipse cx="' + (ox + 132) + '" cy="' + (oy + 58) + '" rx="21" ry="20" fill="url(#g-face)" stroke="#a8735e" stroke-width="1.1"/>';
+  s += P(blob(T([[151, 54], [153, 40], [143, 31], [126, 32], [114, 40], [111, 52], [118, 48], [126, 44], [138, 46], [146, 58]])), '#6b5446', '#4f3d32', 0.8);
+  s += '<ellipse cx="' + (ox + 141) + '" cy="' + (oy + 58) + '" rx="3.4" ry="5" fill="#d9a185" stroke="#a8735e" stroke-width="0.8"/>';
+  return s;
+}
+function inset() {
+  const ox = 10, oy = 624, t = (x, y) => [ox + x, oy + y], T = pts => pts.map(p => t(p[0], p[1]));
+  let s = '<g clip-path="url(#inset)"><rect x="10" y="624" width="240" height="266" rx="12" fill="#fbf8f3"/>';
+  s += INSET_IMG ? '<image href="' + INSET_IMG + '" x="-3" y="624" width="266" height="266" preserveAspectRatio="none"/>' : figure();
+  // the spine inside the back: bones, the cord that stops partway down, and the nerves continuing below it
+  const spine = T([[150, 54], [170, 62], [189, 78], [201, 100], [205, 128], [201, 154], [192, 176]]);
+  const sp = sample(spine, 26);
+  sp.slice(0, 24).forEach((q, i) => { const nx = sp[Math.min(i + 1, 25)][0] - q[0], ny = sp[Math.min(i + 1, 25)][1] - q[1], a = Math.atan2(ny, nx) * 180 / Math.PI;
+    s += '<rect x="' + f(q[0] - 3.4) + '" y="' + f(q[1] - 3.2) + '" width="6.8" height="6.4" rx="2" transform="rotate(' + f(a) + ' ' + f(q[0]) + ' ' + f(q[1]) + ')" fill="' + C.bone + '" stroke="' + C.cortex + '" stroke-width="0.8" opacity="0.95"/>'; });
+  s += P(open(sp.slice(22)), null, C.bone, 9, 'opacity="0.95"') + P(open(sp.slice(22)), null, C.cortex, 0.8, 'opacity="0.0"');
+  const cordEnd = 18;                                                   // the cord stops about three quarters of the way down
+  const cord = sp.slice(0, cordEnd + 1).map(q => [q[0] - 4.5, q[1] + 2.5]);
+  s += P(open(cord), null, C.nerveLine, 4.2) + P(open(cord), null, '#f2c94c', 2.8);
+  for (const off of [-1.6, 0.2, 2]) s += P(open(sp.slice(cordEnd, 26).map(q => [q[0] - 4.5 + off, q[1] + 2.5])), null, '#d9a92a', 1.1);
+  const ce = cord[cord.length - 1];
+  s += '<circle cx="' + f(ce[0]) + '" cy="' + f(ce[1]) + '" r="3.2" fill="#b2341a"/>';
+  // the close-up box at the lower back
+  const bx = sp[21];
+  s += '<rect x="' + f(bx[0] - 10) + '" y="' + f(bx[1] - 11) + '" width="22" height="22" fill="none" stroke="#b2341a" stroke-width="1.8" stroke-dasharray="4 3"/>';
+  s += '</g><rect x="10" y="624" width="240" height="266" rx="12" fill="none" stroke="#c9bfab" stroke-width="1.4"/>';
+  s += '<text class="lab small hot" x="' + (ox + 230) + '" y="' + (oy + 22) + '" text-anchor="end">Spinal cord</text><text class="lab small hot" x="' + (ox + 230) + '" y="' + (oy + 39) + '" text-anchor="end">ends here</text>';
+  s += leader([ox + 214, oy + 44], [ce[0] + 1, ce[1] - 3], '#b2341a', 1.1);
+  s += '<text class="lab small" x="' + (ox + 230) + '" y="' + (oy + 214) + '" text-anchor="end">Close-up</text>' + leader([ox + 196, oy + 200], [bx[0] + 4, bx[1] + 12], '#26211f', 1);
+  s += '<text class="lab small" x="' + (ox + 230) + '" y="' + (oy + 240) + '" text-anchor="end">Sitting, curled</text><text class="lab small" x="' + (ox + 230) + '" y="' + (oy + 256) + '" text-anchor="end">forward</text>';
+  return s;
+}
+// n points evenly spaced along a smooth curve through pts
+function sample(pts, n) {
+  const dense = []; for (let i = 0; i < pts.length - 1; i++) { const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], e = pts[Math.min(i + 2, pts.length - 1)];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    for (let k = 0; k < 12; k++) { const u = k / 12, r = 1 - u; dense.push([0, 1].map(j => r * r * r * b[j] + 3 * r * r * u * c1[j] + 3 * r * u * u * c2[j] + u * u * u * c[j])); } }
+  dense.push(pts[pts.length - 1]);
+  return along(dense, n);
+}
+function along(d, n) {
+  const len = [0]; for (let i = 1; i < d.length; i++) len.push(len[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]));
+  const out = []; let j = 1; for (let k = 0; k < n; k++) { const want = len[len.length - 1] * k / (n - 1); while (j < d.length - 1 && len[j] < want) j++;
+    const s = (want - len[j - 1]) / (len[j] - len[j - 1] || 1); out.push([d[j - 1][0] + (d[j][0] - d[j - 1][0]) * s, d[j - 1][1] + (d[j][1] - d[j - 1][1]) * s]); }
+  return out;
+}
+const SIG = sample(SIGPATH, 220);
+const CIN = sample(CATH_IN, 60);
+
+// ---------- the words, stage by stage ----------
+const STAGES = [
+  { title: '1. The layers of the lower back', steps: [
+    'This is the lower back, cut down the middle and seen from the side. The back of the body is on the right.',
+    'The bones of the spine are stacked, with a disc between each pair as a cushion. The bones protect the nerves inside.',
+    'Ligaments, short bands of tough tissue, hold the bones in place.',
+    'Inside the bones, a lining holds the spinal fluid, which bathes the spinal cord and the nerves.',
+    'In the lower back the spinal cord has already ended, higher up. Here, nerves float in the fluid.',
+    'Just outside the lining is a narrow gap: the epidural space.'] },
+  { title: '2. The needle stops in the epidural space', steps: [
+    'The person sits and leans forward, or lies on their side with the knees drawn up.',
+    'The needle goes in through the skin of the lower back, between two bones of the spine.',
+    'Its tip stops in the epidural space, outside the lining.',
+    'A spinal injection is different: it puts medicine into the fluid inside the lining.'] },
+  { title: '3. A thin tube stays in the space', steps: [
+    'A thin, soft plastic tube, called a catheter, is passed through the needle into the epidural space.',
+    'The needle is then taken out, leaving only the tube in the back.',
+    'The tube is taped in place, and the person can move.',
+    'While the tube stays in, more medicine can be given through it.'] },
+  { title: '4. Medicine bathes the nerves', steps: [
+    'Medicine goes down the tube into the epidural space.',
+    'It spreads in the space around the nerves.',
+    'These nerves carry pain signals from the lower body to the brain. The medicine numbs them.',
+    'Some nerves here also work the leg muscles, so the legs can feel heavy or numb.',
+    'It takes about 20 to 30 minutes to work fully.'] }];
+const SIGWORDS = ['Pain signals travel from the lower body, along a nerve root and up the nerves, toward the brain.',
+  'With medicine around the nerve root, the signals stop there.'];
+
+// ---------- state and movement ----------
+const S = { stage: 0, d: 0, c: 0, m: 0, sig: false, p: 0.03 };
+const TARGET = [{ d: 0, c: 0, m: 0 }, { d: 1, c: 0, m: 0 }, { d: 0, c: 1, m: 0 }, { d: 0, c: 1, m: 1 }];
+let phases = [], cur = null, running = false, last = 0;
+function plan(to) {
+  const v = { d: S.d, c: S.c, m: S.m }, ph = [], go = (k, val, ms) => { if (Math.abs(v[k] - val) > 1e-4) { ph.push([k, val, ms]); v[k] = val; } };
+  if (to.m < v.m) go('m', to.m, 600);
+  if (to.c < v.c) go('c', to.c, 450);
+  if (to.c > v.c) { go('d', 1, 1400); go('c', to.c, 1100); }
+  go('d', to.d, to.d > v.d ? 1400 : 900);
+  if (to.m > v.m) go('m', to.m, 2600);
+  return ph;
+}
+const ease = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+function setStage(n) {
+  S.stage = n;
+  document.querySelectorAll('#stages button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.stage === n)));
+  const to = TARGET[n];
+  if (reduce.matches) { Object.assign(S, to); phases = []; cur = null; }
+  else { phases = plan(to); cur = null; }
+  words(); render(); kick();
+}
+function kick() { if (!running && (phases.length || cur || (S.sig && !reduce.matches))) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(64, now - last); last = now;
+  if (!cur && phases.length) { const [k, val, ms] = phases.shift(); cur = { k, from: S[k], to: val, ms, t: 0 }; }
+  if (cur) { cur.t += dt; const u = Math.min(1, cur.t / cur.ms); S[cur.k] = cur.from + (cur.to - cur.from) * ease(u); if (u >= 1) { S[cur.k] = cur.to; cur = null; } }
+  if (S.sig && !reduce.matches) S.p = (S.p + dt / 4200) % 1;
+  render();
+  if (phases.length || cur || (S.sig && !reduce.matches)) requestAnimationFrame(tick); else running = false;
+}
+
+// ---------- labels: text with a thin leader line to each part ----------
+function label(lines, x, y, from, to, cls, anchor) {
+  let s = '';
+  for (const q of to || []) s += leader(from, q, '#3a322e') + '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="3" fill="#3a322e"/>';
+  lines.forEach((t, i) => { s += '<text class="lab' + (cls ? ' ' + cls : '') + '" x="' + x + '" y="' + (y + i * 21) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + t + '</text>'; });
+  return s;
+}
+const RX = 834;
+function leader(a, b, color, w) { return '<line class="leader" x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '" stroke="' + color + '" stroke-width="' + (w || 1.15) + '" stroke-linecap="round"/>'; }
+function labels() {
+  const st = S.stage, blocked = st === 3 && S.m > 0.7, GX = 470;
+  let s = '';
+  // left: over the bodies, each line running straight across to the canal
+  s += label(['Bone of the spine', '(vertebra)'], 60, 96, [150, 124], [[150, 150]]);
+  s += label(['Disc: a cushion', 'between two bones'], 60, 259, null, []);
+  s += label(['Lining (dura)'], 60, 352, [184, 346], [[XS0 + 2, 346]]);
+  s += label(['Spinal fluid'], 60, 404, [170, 398], [[310, 398]]);
+  s += label(['Nerves floating', 'in the fluid'], 60, 452, [196, 450], [[329, 452]]);
+  if (st === 3) s += label(S.sig && blocked ? ['Nerve root bathed in', 'medicine: the signals', 'stop here'] : ['Nerve root bathed', 'in medicine'], 60, 548, [214, 544], [[262, 474]], 'med');
+  else s += label(['A nerve root leaving', 'to the side, toward', 'the lower body'], 60, 548, [232, 544], [[262, 474]]);
+  if (S.sig && !blocked) s += label(['Pain signals travel', 'up toward the brain'], 60, 186, [240, 192], [[289, 192]], 'sig');
+  // the clear soft tissue behind the canal, above the first arch: where the cord is not
+  s += label(['Spinal cord ended', 'higher up &#8593;'], GX, 40, [GX - 4, 34], [[340, 22]], 'hot');
+  // the gap between the first two arches, where the needle goes
+  s += label(['Epidural space'], GX, 262, [GX - 4, 257], [[XS1 + 22, 257]], 'hot');
+  if (st === 1) s += label(['Needle tip stops', 'here, outside the lining'], GX, 356, [GX - 4, 351], [[TIP[0] + 4, TIP[1] + 3]], 'hot');
+  if (st === 2) s += label(['Thin soft tube', '(catheter)'], GX, 356, [GX - 4, 351], [[396, 292]], 'hot');
+  if (st === 3) s += label(['Medicine spreads in', 'the space around', 'the nerves'], GX, 356, [GX - 4, 351], [[400, 372]], 'med');
+  // on the arch itself, and in the gap between the second and third arches
+  s += label(['Back part of', 'the same bone'], GX + 6, 486, null, []);
+  s += label(['Ligaments: tough', 'bands that hold the', 'bones in place'], GX - 6, 612, [GX - 10, 628], [[430, 628]]);
+  s += leader([GX + 176, 607], [XTIP + 12, 622], '#3a322e') + '<circle cx="' + (XTIP + 12) + '" cy="622" r="3" fill="#3a322e"/>';
+  // right: the outside band
+  s += label(['Skin'], RX, 56, [RX - 4, 51], [[XSKIN - 8, 70]]);
+  if (st === 1 && S.d > 0.6) s += label(['Needle'], RX + 50, 420, [RX + 46, 406], [[884, onLine(884)]]);
+  if (st >= 2) s += label(['Taped in place'], RX, 430, [RX - 4, 424], [[XSKIN + 5, 392]]);
+  return s;
+}
+
+// ---------- the parts that change ----------
+function needle() {
+  if (S.d <= 0.001) return '';
+  const back = (1 - S.d) * 540, tx = TIP[0] + Math.cos(ANG) * back, ty = TIP[1] + Math.sin(ANG) * back, a = ANG * 180 / Math.PI;
+  let s = '<g transform="translate(' + f(tx) + ' ' + f(ty) + ') rotate(' + f(a) + ')">';
+  s += '<path d="M12,-4.6 L452,-4.6 L452,4.6 L6,4.6 Q-1,4.2 -2.5,-1.5 Q-1,-6 12,-4.6Z" fill="url(#g-steel)" stroke="#5f666d" stroke-width="0.8"/>';
+  s += '<path d="M8,-1 L440,-1" stroke="#ffffff" stroke-width="1" opacity="0.6"/>';
+  s += '<rect x="452" y="-12" width="66" height="24" rx="5" fill="url(#g-hub)" stroke="#7c95a8" stroke-width="1"/><rect x="462" y="-22" width="12" height="44" rx="4" fill="url(#g-hub)" stroke="#7c95a8" stroke-width="1"/>';
+  return s + '</g>';
+}
+function catheter() {
+  if (S.c <= 0.001) return '';
+  const n = Math.max(2, Math.round(S.c * (CIN.length - 1)) + 1), inside = CIN.slice(0, n);
+  const path = [...CATH_OUT.slice().reverse(), [700, onLine(700)], [560, onLine(560)], ...inside];
+  const d = open(path);
+  let s = P(d, null, '#9aa8b4', 5.4) + P(d, null, '#fbfcfd', 3.6) + P(d, null, '#ffffff', 1, 'opacity="0.9"');
+  const e = inside[inside.length - 1];
+  s += '<circle cx="' + f(e[0]) + '" cy="' + f(e[1]) + '" r="2.8" fill="#fbfcfd" stroke="#9aa8b4" stroke-width="1"/>';
+  if (S.d < 0.05) {   // the needle is out: the tube is taped to the skin
+    s += '<rect x="' + (XSKIN - 1) + '" y="304" width="12" height="96" rx="4" fill="#eaf2f6" fill-opacity="0.75" stroke="#a9bccb" stroke-width="1"/>';
+    s += '<rect x="872" y="246" width="40" height="16" rx="3" transform="rotate(-62 892 254)" fill="#eaf2f6" fill-opacity="0.8" stroke="#a9bccb" stroke-width="1"/>';
+    s += '<rect x="904" y="138" width="40" height="16" rx="3" transform="rotate(-74 924 146)" fill="#eaf2f6" fill-opacity="0.8" stroke="#a9bccb" stroke-width="1"/>';
+  }
+  return s;
+}
+function medicine() {
+  if (S.m <= 0.001) return '';
+  const m = S.m, top = 62 - 560 * m, bot = 62 + 940 * m, m2 = Math.max(0, Math.min(1, (m - 0.25) / 0.75));
+  let s = '<g clip-path="url(#epi)"><g opacity="0.58">';
+  s += '<rect x="' + XS1 + '" y="' + f(top) + '" width="' + (XL - XS1) + '" height="' + f(bot - top) + '" rx="14" fill="url(#g-med)" filter="url(#soft)"/>';
+  if (m2 > 0) { const t2 = 300 - 520 * m2, b2 = 300 + 700 * m2; s += '<rect x="' + (XB1 - 30) + '" y="' + f(t2) + '" width="' + (XS0 - XB1 + 60) + '" height="' + f(b2 - t2) + '" rx="16" fill="' + C.med + '" filter="url(#soft)"/>'; }
+  return s + '</g></g>';
+}
+function signals() {
+  if (!S.sig) return '';
+  const blocked = S.stage === 3 && S.m > 0.7, n = SIG.length;
+  let s = '';
+  if (reduce.matches) {   // still: arrows along the path instead of moving dots
+    const marks = blocked ? [0.02, 0.08] : [0.02, 0.1, 0.22, 0.4, 0.6, 0.8];
+    for (const q of marks) { const i = Math.round(q * (n - 2)), a = SIG[i], b = SIG[i + 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      s += '<g transform="translate(' + f(a[0]) + ' ' + f(a[1]) + ') rotate(' + f(ang) + ')"><path d="M-7,-6 L5,0 L-7,6" fill="none" stroke="' + C.sig + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'; }
+  } else {
+    for (let k = 0; k < 6; k++) { const q = (S.p + k / 6) % 1;
+      let a = Math.min(1, q / 0.04, (1 - q) / 0.06);
+      if (blocked) a = q < 0.11 ? Math.min(1, q / 0.03) * (1 - q / 0.11) : 0;
+      if (a <= 0.01) continue;
+      const pt = SIG[Math.min(n - 1, Math.round(q * (n - 1)))];
+      s += '<circle cx="' + f(pt[0]) + '" cy="' + f(pt[1]) + '" r="6.5" fill="' + C.sig + '" opacity="' + f(a) + '" filter="url(#glow)"/>'; }
+  }
+  if (blocked) { const b = SIG[Math.round(0.13 * (n - 1))]; s += '<path d="M' + f(b[0] - 14) + ',' + f(b[1] - 11) + ' L' + f(b[0] + 14) + ',' + f(b[1] + 11) + '" stroke="' + C.sig + '" stroke-width="4.5" stroke-linecap="round"/>'; }
+  return s;
+}
+function highlight() {
+  if (S.stage > 1) return '';
+  return '<rect x="' + (XS1 + 1) + '" y="-10" width="' + (XL - XS1 - 2) + '" height="' + (H + 20) + '" fill="none" stroke="#b2341a" stroke-width="2" stroke-dasharray="7 5" opacity="0.7" clip-path="url(#plateclip)"/>';
+}
+const dyn = document.getElementById('dyn');
+function render() {
+  dyn.innerHTML = '<g clip-path="url(#plateclip)">' + medicine() + highlight() + catheter() + needle() + signals() + '</g>' + labels();
+}
+function words() {
+  const st = STAGES[S.stage];
+  document.getElementById('case').textContent = st.title;
+  document.getElementById('script').innerHTML = st.steps.map(t => '<li>' + t + '</li>').join('');
+  document.getElementById('sigline').textContent = S.sig ? SIGWORDS[S.stage === 3 ? 1 : 0] : '';
+}
+// The signals button sits on the picture, in the open band outside the skin, bottom right.
+const btn = document.getElementById('signals'), svg = document.getElementById('pic'), fig = document.getElementById('plate');
+function placeButton() {
+  const m = svg.getScreenCTM(), r = fig.getBoundingClientRect(); if (!m) return;
+  const x = m.a * (W - 10) + m.e, y = m.d * (H - 12) + m.f;
+  btn.style.right = f(r.right - x) + 'px'; btn.style.bottom = 'auto'; btn.style.top = f(y - r.top - btn.offsetHeight) + 'px';
+}
+btn.addEventListener('click', () => {
+  S.sig = !S.sig; btn.setAttribute('aria-pressed', String(S.sig));
+  btn.querySelector('span').textContent = S.sig ? 'Stop signals' : 'Pain signals';
+  document.getElementById('sigicon').setAttribute('d', S.sig ? 'M2 2 H12 V12 H2 Z' : 'M2 1 L13 7 L2 13 Z');
+  words(); render(); kick();
+});
+document.querySelectorAll('#stages button').forEach(b => b.addEventListener('click', () => setStage(+b.dataset.stage)));
+reduce.addEventListener('change', () => { if (reduce.matches) { Object.assign(S, TARGET[S.stage]); phases = []; cur = null; render(); } else kick(); });
+
+document.getElementById('defs').innerHTML = defs();
+document.getElementById('static').innerHTML = anatomy();
+words(); render();
+placeButton(); window.addEventListener('resize', placeButton);
+window.epiGuide = () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 624 266 266" width="800" height="800"><defs>' + defs() + '</defs><rect x="-3" y="624" width="266" height="266" fill="#fbf8f3"/>' + figure() + '</svg>';
+window.epiState = () => ({ stage: S.stage, d: S.d, c: S.c, m: S.m, sig: S.sig, p: S.p, animating: !!(phases.length || cur) });
+})();
+</script>
+</body>
+</html>
