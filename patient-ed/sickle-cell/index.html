@@ -23,11 +23,14 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  font-family: system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; }
 .app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 12px 16px 12px; }
 header { display: flex; align-items: flex-start; gap: 16px; }
 header .ttl { flex: 1; min-width: 0; }
+header .tools { flex: none; display: flex; gap: 8px; align-items: flex-start; }
+#lang { min-height: 44px; min-width: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 15px; cursor: pointer; }
 h1 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
 h1 span { font-weight: 400; color: var(--ink-2); }
 .notice { font-size: 12.5px; line-height: 1.35; color: var(--muted); margin: 4px 0 0; }
@@ -75,12 +78,17 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   .foot { grid-column: 1; grid-row: 2; }
   .foot .meta { text-align: left; flex-basis: 100%; }
   .srcpanel { bottom: 16px; top: auto; }
+  /* Spanish and Swahili steps run longest: slightly smaller type (about 8 percent) keeps the picture as large as in English. */
+  html[lang="es"] #steps, html[lang="sw"] #steps { font-size: 16.5px; }
+  html[lang="es"] #steps li, html[lang="sw"] #steps li { margin-bottom: 6px; }
 }
 /* A phone: the page may scroll down, never sideways. The picture carries numbers and the names are listed under it. */
 @media (max-width: 600px) {
   html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
   .app { height: auto; min-height: 100dvh; padding: 10px 12px 16px; }
   h1 { font-size: 19px; }
+  header { flex-wrap: wrap; row-gap: 6px; }
+  header .tools { order: -1; width: 100%; justify-content: flex-end; }
   .stage { display: block; }
   .pic { aspect-ratio: 1000 / 820; width: 100%; }
   .legend { display: block; margin: 6px 0 4px; padding-left: 26px; font-size: 14px; line-height: 1.35; color: var(--ink-2); columns: 2; column-gap: 18px; }
@@ -99,7 +107,10 @@ h1 span { font-weight: 400; color: var(--ink-2); }
       <h1 id="h1"><span></span></h1>
       <p class="notice" id="notice"></p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html"></a>
+    <div class="tools">
+      <select id="lang"></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
   </header>
   <main class="stage">
     <figure class="pic" id="pic" data-case="healthy" data-playing="false">
@@ -127,6 +138,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
           <summary id="srcSum"></summary>
           <div class="srcpanel">
             <h2 id="srcHead"></h2>
+            <p id="srcNote" hidden></p>
             <p id="srcIntro"></p>
             <ol id="srcList"></ol>
           </div>
@@ -139,8 +151,9 @@ h1 span { font-weight: 400; color: var(--ink-2); }
 <script>
 'use strict';
 // ---------- Every word the page shows, in one place, so it can be translated without touching the drawing ----------
-const STR = {
-  lang: 'en',
+const STRINGS = {
+ en: {
+  lang: 'en', langName: 'English', langLabel: 'Language',
   title: 'Sickle cell disease',
   sub: '· inside a small blood vessel',
   notice: 'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
@@ -214,7 +227,221 @@ const STR = {
     ['About Sickle Cell Disease. National Human Genome Research Institute (NIH), last updated 26 May 2020.', 'https://www.genome.gov/Genetic-Disorders/Sickle-Cell-Disease'],
     ['Sickle cell disease. NHS (England), last reviewed 22 Sep 2026.', 'https://www.nhs.uk/conditions/sickle-cell-disease/'],
   ],
+ },
+// French, Spanish, Swahili and Hindi (John chose them on 2026-12-20). Written by a model without a native speaker; not checked.
+// Every language carries the same keys as English. The source list stays in English; srcNote says so in the page's language.
+  fr: {
+    lang: 'fr', langName: 'Français', langLabel: 'Langue',
+    title: 'Drépanocytose',
+    sub: '· dans un petit vaisseau sanguin',
+    notice: 'À des fins éducatives uniquement. Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+    allPages: 'Toutes les pages',
+    show: 'Afficher',
+    play: 'Lecture', pause: 'Pause',
+    sources: 'Sources',
+    meta: 'Pas encore relu par un clinicien.',
+    picTitle: 'Un petit vaisseau sanguin ouvert, avec des globules rouges qui le traversent vers deux branches étroites, le tissu du corps autour, un gros plan de l’intérieur d’un globule rouge, et la main d’un enfant qui montre où se trouvent ces vaisseaux.',
+    pic: { note: 'Dessin simplifié, pas à l’échelle.', inset: 'Dans un globule rouge', hand: 'la main d’un enfant', handSwollen: 'gonflée, douloureuse', flow: 'le sang coule' },
+    cases: {
+      healthy: {
+        btn: 'Sain', title: 'Sang sain',
+        steps: [
+          'Le sang apporte de l’oxygène à toutes les parties du corps. Ce sont les globules rouges qui le transportent.',
+          'Un globule rouge sain est rond et souple. Il se plie pour passer dans les plus petits vaisseaux sanguins.',
+          'Dans chaque globule rouge, l’hémoglobine tient l’oxygène.',
+          'Le sang apporte cet oxygène au corps tout autour du vaisseau.',
+        ],
+        names: { wall: 'paroi du vaisseau sanguin', cell: 'globule rouge rond et souple', bend: 'souple : il se faufile', oxygen: 'oxygène pour le corps', tissue: 'tissu du corps', hb: 'hémoglobine qui porte l’oxygène' },
+      },
+      sickle: {
+        btn: 'En faucille', title: 'Drépanocytose : les globules rouges changent de forme',
+        steps: [
+          'Un enfant atteint de drépanocytose naît avec elle. Elle vient d’un gène de chaque parent.',
+          'Ce gène fabrique une hémoglobine différente, appelée hémoglobine S.',
+          'Là où il y a peu d’oxygène, l’hémoglobine S s’assemble en brins raides. Ils courbent le globule, comme une faucille.',
+          'Les globules en faucille sont durs et collants. Ils s’accrochent à la paroi du vaisseau et ralentissent le sang.',
+          'Les globules en faucille se cassent tôt, donc le corps manque toujours de globules rouges. C’est l’anémie, et elle rend l’enfant très fatigué.',
+        ],
+        names: { stuck: 'globule en faucille :\ndur, courbé, collant', fewer: 'moins de globules rouges', broken: 'un globule en faucille\nqui se casse', oxygen: 'moins d’oxygène', tissue: 'tissu du corps', hb: 'hémoglobine S en brins raides' },
+      },
+      blocked: {
+        btn: 'Bouché', title: 'Un vaisseau bouché : la douleur',
+        steps: [
+          'Les globules en faucille, raides, ne peuvent pas se plier. Dans un vaisseau étroit, ils restent coincés et s’entassent.',
+          'Le sang ne peut pas passer le bouchon, donc il ne peut pas apporter d’oxygène à cet endroit.',
+          'Cette partie du corps fait mal. Cette douleur forte et soudaine s’appelle une crise douloureuse.',
+          'Chez les jeunes enfants, les bouchons dans les petits os font gonfler les mains et les pieds et les rendent douloureux.',
+          'Un bouchon dans les poumons ou le cerveau est très grave. Les poumons ou le cerveau ne reçoivent pas assez d’oxygène.',
+        ],
+        names: { jam: 'globules raides\ncoincés ici', pile: 'les globules s’entassent derrière', none: 'pas de sang, pas d’oxygène', pain: 'douleur', flows: 'ici, le sang passe encore', hb: 'hémoglobine S en brins raides' },
+      },
+    },
+    srcHead: 'Sources de chaque phrase de cette page',
+    srcNote: 'Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.',
+    srcIntro: 'Chaque phrase de la page vient de l’une de ces pages, ouvertes et lues le 2026-12-20. Un dessin, pas une photo : les formes, les tailles et les couleurs des cellules sont dessinées pour montrer l’idée, pas à l’échelle. Pas encore relu par un clinicien.',
+  },
+  es: {
+    lang: 'es', langName: 'Español', langLabel: 'Idioma',
+    title: 'Enfermedad de células falciformes',
+    sub: '· dentro de un vaso sanguíneo pequeño',
+    notice: 'Solo con fines educativos. Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+    allPages: 'Todas las páginas',
+    show: 'Mostrar',
+    play: 'Reproducir', pause: 'Pausa',
+    sources: 'Fuentes',
+    meta: 'Aún no revisado por personal clínico.',
+    picTitle: 'Un vaso sanguíneo pequeño abierto, con glóbulos rojos que pasan por él hacia dos ramas estrechas, el tejido del cuerpo alrededor, una vista de cerca del interior de un glóbulo rojo y la mano de un niño que muestra dónde están estos vasos.',
+    pic: { note: 'Dibujo simplificado, no a escala.', inset: 'Dentro de un glóbulo rojo', hand: 'la mano de un niño', handSwollen: 'hinchada y dolorosa', flow: 'la sangre fluye' },
+    cases: {
+      healthy: {
+        btn: 'Sana', title: 'Sangre sana',
+        steps: [
+          'La sangre lleva oxígeno a todas las partes del cuerpo. Los glóbulos rojos lo llevan.',
+          'Un glóbulo rojo sano es redondo y blando. Se dobla para pasar por los vasos sanguíneos más pequeños.',
+          'Dentro de cada glóbulo rojo, la hemoglobina sujeta el oxígeno.',
+          'La sangre lleva este oxígeno al cuerpo que rodea el vaso.',
+        ],
+        names: { wall: 'pared del vaso sanguíneo', cell: 'glóbulo rojo redondo y blando', bend: 'blando: se aprieta para pasar', oxygen: 'oxígeno para el cuerpo', tissue: 'tejido del cuerpo', hb: 'hemoglobina que lleva oxígeno' },
+      },
+      sickle: {
+        btn: 'Falciformes', title: 'Enfermedad de células falciformes: los glóbulos rojos cambian de forma',
+        steps: [
+          'Un niño con enfermedad de células falciformes nace con ella. Viene de un gen de cada uno de sus padres.',
+          'Ese gen produce una hemoglobina diferente, llamada hemoglobina S.',
+          'Donde hay poco oxígeno, la hemoglobina S se une en hebras rígidas. Estas doblan la célula en una curva, como una hoz.',
+          'Las células falciformes son duras y pegajosas. Se pegan a la pared del vaso y hacen más lenta la sangre.',
+          'Las células falciformes se rompen pronto, así que al cuerpo siempre le faltan glóbulos rojos. Esto es anemia, y hace que el niño esté muy cansado.',
+        ],
+        names: { stuck: 'célula falciforme:\ndura, curva, pegajosa', fewer: 'menos glóbulos rojos', broken: 'una célula falciforme\nque se rompe', oxygen: 'menos oxígeno', tissue: 'tejido del cuerpo', hb: 'hemoglobina S en hebras rígidas' },
+      },
+      blocked: {
+        btn: 'Bloqueado', title: 'Un vaso bloqueado: dolor',
+        steps: [
+          'Las células falciformes rígidas no se pueden doblar. En un vaso estrecho se atascan y se amontonan.',
+          'La sangre no puede pasar el bloqueo, así que no puede llevar oxígeno allí.',
+          'Esa parte del cuerpo duele. Este dolor fuerte y repentino se llama crisis de dolor.',
+          'En los niños pequeños, los bloqueos en los huesos pequeños hacen que las manos y los pies se hinchen y duelan.',
+          'Un bloqueo en los pulmones o en el cerebro es muy grave. Los pulmones o el cerebro no reciben suficiente oxígeno.',
+        ],
+        names: { jam: 'células rígidas\natascadas aquí', pile: 'las células se amontonan detrás', none: 'sin sangre, sin oxígeno', pain: 'dolor', flows: 'aquí la sangre todavía pasa', hb: 'hemoglobina S en hebras rígidas' },
+      },
+    },
+    srcHead: 'Fuentes de cada afirmación de esta página',
+    srcNote: 'Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.',
+    srcIntro: 'Cada frase de la página viene de una de estas páginas, abiertas y leídas el 2026-12-20. Es un dibujo, no una foto: las formas, los tamaños y los colores de las células están dibujados para mostrar la idea, no a escala. Aún no revisado por personal clínico.',
+  },
+  sw: {
+    lang: 'sw', langName: 'Kiswahili', langLabel: 'Lugha',
+    title: 'Ugonjwa wa selimundu',
+    sub: '· ndani ya mshipa mdogo wa damu',
+    notice: 'Kwa madhumuni ya elimu tu. Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+    allPages: 'Kurasa zote',
+    show: 'Onyesha',
+    play: 'Cheza', pause: 'Simamisha',
+    sources: 'Vyanzo',
+    meta: 'Bado haijakaguliwa na mtaalamu wa afya.',
+    picTitle: 'Mshipa mdogo wa damu uliofunguliwa, chembe nyekundu za damu zikipita ndani yake kuelekea matawi mawili membamba, tishu za mwili zinazouzunguka, picha ya karibu ya ndani ya chembe nyekundu moja, na mkono wa mtoto unaoonyesha mahali mishipa kama hii ilipo.',
+    pic: { note: 'Mchoro uliorahisishwa, si kwa kipimo halisi.', inset: 'Ndani ya chembe nyekundu moja', hand: 'mkono wa mtoto', handSwollen: 'umevimba, unauma', flow: 'damu inatiririka' },
+    cases: {
+      healthy: {
+        btn: 'Yenye afya', title: 'Damu yenye afya',
+        steps: [
+          'Damu hubeba oksijeni kwenda kila sehemu ya mwili. Chembe nyekundu za damu ndizo zinazoibeba.',
+          'Chembe nyekundu yenye afya ni ya duara na laini. Hujikunja ili kupita kwenye mishipa midogo kabisa ya damu.',
+          'Ndani ya kila chembe nyekundu, himoglobini hushika oksijeni.',
+          'Damu huleta oksijeni hii kwa mwili wote unaozunguka mshipa.',
+        ],
+        names: { wall: 'ukuta wa mshipa wa damu', cell: 'chembe nyekundu ya duara, laini', bend: 'laini: inajibana ili kupita', oxygen: 'oksijeni kwa mwili', tissue: 'tishu za mwili', hb: 'himoglobini ikibeba oksijeni' },
+      },
+      sickle: {
+        btn: 'Selimundu', title: 'Ugonjwa wa selimundu: chembe nyekundu hubadilika umbo',
+        steps: [
+          'Mtoto mwenye ugonjwa wa selimundu huzaliwa nao. Unatokana na jeni moja kutoka kwa kila mzazi.',
+          'Jeni hiyo hutengeneza himoglobini tofauti, inayoitwa himoglobini S.',
+          'Mahali penye oksijeni kidogo, himoglobini S hujiunga na kuwa nyuzi ngumu. Nyuzi hizo hupinda chembe iwe kama mundu.',
+          'Chembe za selimundu ni ngumu na zinanata. Hunasa kwenye ukuta wa mshipa na kupunguza mwendo wa damu.',
+          'Chembe za selimundu huvunjika mapema, kwa hiyo mwili hukosa chembe nyekundu za kutosha kila wakati. Huu ni upungufu wa damu (anemia), na humfanya mtoto achoke sana.',
+        ],
+        names: { stuck: 'selimundu: ngumu,\nimepinda, inanata', fewer: 'chembe nyekundu chache', broken: 'selimundu ikivunjika', oxygen: 'oksijeni kidogo', tissue: 'tishu za mwili', hb: 'himoglobini S katika nyuzi ngumu' },
+      },
+      blocked: {
+        btn: 'Imeziba', title: 'Mshipa ulioziba: maumivu',
+        steps: [
+          'Chembe ngumu za selimundu haziwezi kujikunja. Katika mshipa mwembamba hukwama na kurundikana.',
+          'Damu haiwezi kupita mahali palipoziba, kwa hiyo haiwezi kuleta oksijeni huko.',
+          'Sehemu hiyo ya mwili inauma. Maumivu haya makali ya ghafla huitwa shambulio la maumivu.',
+          'Kwa watoto wadogo, kuziba katika mifupa midogo hufanya mikono na miguu ivimbe na iume.',
+          'Kuziba katika mapafu au ubongo ni jambo zito sana. Mapafu au ubongo havipati oksijeni ya kutosha.',
+        ],
+        names: { jam: 'chembe ngumu\nzimekwama hapa', pile: 'chembe zinarundikana nyuma', none: 'hakuna damu, hakuna oksijeni', pain: 'maumivu', flows: 'damu bado inapita hapa', hb: 'himoglobini S katika nyuzi ngumu' },
+      },
+    },
+    srcHead: 'Vyanzo vya kila sentensi kwenye ukurasa huu',
+    srcNote: 'Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri ya ukurasa wa Kiingereza.',
+    srcIntro: 'Kila sentensi kwenye ukurasa inatoka katika mojawapo ya kurasa hizi, zilizofunguliwa na kusomwa tarehe 2026-12-20. Ni mchoro, si picha halisi: maumbo, ukubwa na rangi za chembe zimechorwa kuonyesha wazo, si kwa kipimo halisi. Bado haijakaguliwa na mtaalamu wa afya.',
+  },
+  hi: {
+    lang: 'hi', langName: 'हिन्दी', langLabel: 'भाषा',
+    title: 'सिकल सेल रोग',
+    sub: '· एक छोटी खून की नली के अंदर',
+    notice: 'केवल शैक्षिक उपयोग के लिए। यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+    allPages: 'सभी पेज',
+    show: 'दिखाएँ',
+    play: 'चलाएँ', pause: 'रोकें',
+    sources: 'स्रोत',
+    meta: 'अभी किसी डॉक्टर ने इसकी जाँच नहीं की है।',
+    picTitle: 'खोली हुई एक छोटी खून की नली, जिसमें लाल रक्त कोशिकाएँ बहकर दो पतली शाखाओं में जाती हैं, चारों ओर शरीर का ऊतक, एक लाल कोशिका के अंदर का नज़दीकी चित्र, और एक बच्चे का हाथ जो दिखाता है कि ऐसी नलियाँ कहाँ होती हैं।',
+    pic: { note: 'सरल चित्र, असली नाप में नहीं।', inset: 'एक लाल कोशिका के अंदर', hand: 'बच्चे का हाथ', handSwollen: 'सूजा हुआ, दर्द भरा', flow: 'खून बहता है' },
+    cases: {
+      healthy: {
+        btn: 'स्वस्थ', title: 'स्वस्थ खून',
+        steps: [
+          'खून शरीर के हर हिस्से तक ऑक्सीजन पहुँचाता है। लाल रक्त कोशिकाएँ इसे ले जाती हैं।',
+          'स्वस्थ लाल कोशिका गोल और नरम होती है। यह मुड़कर सबसे छोटी खून की नलियों से निकल जाती है।',
+          'हर लाल कोशिका के अंदर हीमोग्लोबिन ऑक्सीजन को पकड़े रहता है।',
+          'खून यह ऑक्सीजन नली के चारों ओर के शरीर तक पहुँचाता है।',
+        ],
+        names: { wall: 'खून की नली की दीवार', cell: 'गोल, नरम लाल कोशिका', bend: 'नरम: दबकर निकल जाती है', oxygen: 'शरीर के लिए ऑक्सीजन', tissue: 'शरीर का ऊतक', hb: 'ऑक्सीजन लिए हुए हीमोग्लोबिन' },
+      },
+      sickle: {
+        btn: 'सिकल कोशिकाएँ', title: 'सिकल सेल रोग: लाल कोशिकाओं का आकार बदल जाता है',
+        steps: [
+          'सिकल सेल रोग वाला बच्चा इसके साथ ही पैदा होता है। यह माँ और पिता, दोनों से मिले एक-एक जीन से होता है।',
+          'यह जीन एक अलग तरह का हीमोग्लोबिन बनाता है, जिसे हीमोग्लोबिन S कहते हैं।',
+          'जहाँ ऑक्सीजन कम होती है, वहाँ हीमोग्लोबिन S जुड़कर सख्त धागे बना लेता है। ये धागे कोशिका को हँसिये जैसा टेढ़ा कर देते हैं।',
+          'सिकल कोशिकाएँ सख्त और चिपचिपी होती हैं। ये नली की दीवार से चिपक जाती हैं और खून को धीमा कर देती हैं।',
+          'सिकल कोशिकाएँ जल्दी टूट जाती हैं, इसलिए शरीर में हमेशा लाल कोशिकाओं की कमी रहती है। इसे खून की कमी (एनीमिया) कहते हैं, और इससे बच्चा बहुत थका रहता है।',
+        ],
+        names: { stuck: 'सिकल कोशिका:\nसख्त, टेढ़ी, चिपचिपी', fewer: 'कम लाल कोशिकाएँ', broken: 'टूटती हुई सिकल कोशिका', oxygen: 'कम ऑक्सीजन', tissue: 'शरीर का ऊतक', hb: 'सख्त धागों में हीमोग्लोबिन S' },
+      },
+      blocked: {
+        btn: 'रुकावट', title: 'बंद नली: दर्द',
+        steps: [
+          'सख्त सिकल कोशिकाएँ मुड़ नहीं सकतीं। पतली नली में ये फँस जाती हैं और इनका ढेर लग जाता है।',
+          'खून रुकावट के पार नहीं जा पाता, इसलिए वहाँ ऑक्सीजन नहीं पहुँचा पाता।',
+          'शरीर का वह हिस्सा दर्द करता है। इस अचानक और तेज़ दर्द को दर्द का दौरा कहते हैं।',
+          'छोटे बच्चों में, छोटी हड्डियों में रुकावट से हाथ और पैर सूज जाते हैं और दर्द करते हैं।',
+          'फेफड़ों या दिमाग में रुकावट बहुत गंभीर होती है। फेफड़ों या दिमाग को पूरी ऑक्सीजन नहीं मिलती।',
+        ],
+        names: { jam: 'सख्त कोशिकाएँ\nयहाँ फँसी हैं', pile: 'पीछे कोशिकाओं का ढेर', none: 'न खून, न ऑक्सीजन', pain: 'दर्द', flows: 'यहाँ खून अब भी बहता है', hb: 'सख्त धागों में हीमोग्लोबिन S' },
+      },
+    },
+    srcHead: 'इस पेज के हर कथन के स्रोत',
+    srcNote: 'स्रोत अंग्रेज़ी में हैं; हिन्दी वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+    srcIntro: 'पेज का हर वाक्य इन्हीं में से किसी एक पेज से लिया गया है, जिन्हें 2026-12-20 को खोलकर पढ़ा गया। यह चित्र है, फ़ोटो नहीं: कोशिकाओं के आकार, नाप और रंग बात समझाने के लिए बनाए गए हैं, असली नाप में नहीं। अभी किसी डॉक्टर ने इसकी जाँच नहीं की है।',
+  },
 };
+const LANGS = ['en', 'fr', 'es', 'sw', 'hi'];
+// Where names sit so that no leader line crosses another name: [x, y, anchor] in picture units, used in every language.
+// Set for the translations on 2026-12-20 and applied to English the same day (the first English places had three crossings).
+const TR_POS = {
+  healthy: { oxygen: [600, 650] },
+  sickle: { stuck: [348, 236], broken: [650, 418], oxygen: [600, 650], tissue: [985, 520, 'end'] },
+  blocked: { jam: [580, 640] },
+};
+const TR_AT = { healthy: { oxygen: [585, 560] }, sickle: { oxygen: [585, 560], tissue: [900, 470] } };
+LANGS.forEach(l => { STRINGS[l].pos = TR_POS; STRINGS[l].at = TR_AT; });
+let STR = STRINGS.en;
 
 (() => {
   const $ = id => document.getElementById(id), f = v => (+v).toFixed(1);
@@ -459,9 +686,10 @@ const STR = {
   let brokenNow = [BROKEN_AT.x, BROKEN_AT.y];
   const INK = '#1e1513', HALO = '#fdf6ef';
   function nameLine(text, p, pos, anchor) {
-    const ex = anchor === 'end' ? pos[0] + 4 : pos[0] - 4;
-    return '<line x1="' + f(p[0]) + '" y1="' + f(p[1]) + '" x2="' + f(ex) + '" y2="' + f(pos[1] - 6) + '" stroke="' + INK + '" stroke-width="1.5"/><circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="4" fill="' + INK + '" stroke="' + HALO + '" stroke-width="1.5"/>' +
-      '<text x="' + pos[0] + '" y="' + pos[1] + '" text-anchor="' + anchor + '" font-size="21" font-weight="600" fill="' + INK + '" stroke="' + HALO + '" stroke-width="6" paint-order="stroke" stroke-linejoin="round" class="lab">' + esc(text) + '</text>';
+    const ex = anchor === 'end' ? pos[0] + 4 : pos[0] - 4, lines = String(text).split('\n');
+    const words = lines.length === 1 ? esc(text) : lines.map((t, i) => '<tspan x="' + pos[0] + '" dy="' + (i ? 23 : 0) + '">' + esc(t) + '</tspan>').join('');
+    return '<g class="nm"><line x1="' + f(p[0]) + '" y1="' + f(p[1]) + '" x2="' + f(ex) + '" y2="' + f(pos[1] - 6) + '" stroke="' + INK + '" stroke-width="1.5"/><circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="4" fill="' + INK + '" stroke="' + HALO + '" stroke-width="1.5"/>' +
+      '<text x="' + pos[0] + '" y="' + pos[1] + '" text-anchor="' + anchor + '" font-size="21" font-weight="600" fill="' + INK + '" stroke="' + HALO + '" stroke-width="6" paint-order="stroke" stroke-linejoin="round" class="lab">' + words + '</text></g>';
   }
   function marker(n, p, pos) {
     const l = Math.hypot(pos[0] - p[0], pos[1] - p[1]) || 1, mx = p[0] + 46 * (pos[0] - p[0]) / l, my = p[1] + 46 * (pos[1] - p[1]) / l;
@@ -497,7 +725,9 @@ const STR = {
   }
   // The names of the case, with their words; on a phone the close-up and the hand are numbered too.
   function allNames() {
-    const names = STR.cases[kase].names, out = NAMES[kase].map(n => [...n, names[n[0]]]);
+    const names = STR.cases[kase].names, moved = (STR.pos && STR.pos[kase]) || {};
+    const pts = (STR.at && STR.at[kase]) || {};
+    const out = NAMES[kase].map(n => { const m = moved[n[0]], a = pts[n[0]] || n[1]; return m ? [n[0], a, [m[0], m[1]], m[2] || n[3], names[n[0]]] : [n[0], a, n[2], n[3], names[n[0]]]; });
     if (numbers) out.push(['inset', [IN.x, IN.y - IN.r], [IN.x + 40, 0], 'start', STR.pic.inset],
       ['hand', [HAND.x + HAND.w - 30, HAND.y + 30], [HAND.x + HAND.w + 40, HAND.y - 20], 'start', kase === 'blocked' ? STR.pic.hand + ': ' + STR.pic.handSwollen : STR.pic.hand]);
     return out;
@@ -505,12 +735,14 @@ const STR = {
   function drawNames() {
     // On a phone the words would be too small, so the picture carries numbers and the list under it carries the words.
     const big = numbers ? 32 : 19;
-    let s = '<text x="28" y="' + (MY + MAIN_HALF + WALL + 32) + '" font-size="' + big + '" font-weight="600" class="lab" fill="#2a1d1a" stroke="#fbeee8" stroke-width="5" paint-order="stroke">' + esc(STR.pic.flow) + '</text>';
+    // On a phone a translated "blood flows" is longer than the English, so it sits a little lower, clear of marker 2.
+    const flowY = MY + MAIN_HALF + WALL + 32 + (numbers && STR.lang !== 'en' ? 24 : 0);
+    let s = '<text x="28" y="' + flowY + '" font-size="' + big + '" font-weight="600" class="lab" fill="#2a1d1a" stroke="#fbeee8" stroke-width="5" paint-order="stroke">' + esc(STR.pic.flow) + '</text>';
     s += '<text x="' + (W - 10) + '" y="' + (H - 12) + '" text-anchor="end" font-size="' + (numbers ? 30 : 17) + '" fill="#2a1d1a" stroke="#fbeee8" stroke-width="5" paint-order="stroke" class="lab">' + esc(STR.pic.note) + '</text>';
     if (!numbers) s += insetTitle() + handTitle(kase);
     s += allNames().map((n, i) => { const p = typeof n[1] === 'function' ? n[1]() : n[1]; return numbers ? marker(i + 1, p, n[2]) : nameLine(n[4], p, n[2], n[3]); }).join('');
     $('names').innerHTML = s;
-    $('legend').innerHTML = numbers ? allNames().map(n => '<li>' + esc(n[4]) + '</li>').join('') : '';
+    $('legend').innerHTML = numbers ? allNames().map(n => '<li>' + esc(n[4].replace(/\n/g, ' ')) + '</li>').join('') : '';
   }
   function setCase(k) {
     kase = k;
@@ -543,27 +775,50 @@ const STR = {
     if (want !== numbers) { numbers = want; drawNames(); }
   }
 
-  // Fill in every word from STR.
-  document.documentElement.lang = STR.lang;
-  document.title = STR.title + ': ' + STR.sub.replace(/^·\s*/, '');
-  $('h1').innerHTML = esc(STR.title) + ' <span>' + esc(STR.sub) + '</span>';
-  $('notice').textContent = STR.notice;
-  $('allpages').textContent = STR.allPages;
-  $('showLbl').textContent = STR.show;
-  $('picTitle').textContent = STR.picTitle;
-  $('meta').textContent = STR.meta;
-  $('srcSum').textContent = STR.sources + ' (' + STR.srcList.length + ')';
-  $('srcHead').textContent = STR.srcHead;
-  $('srcIntro').textContent = STR.srcIntro;
-  $('srcList').innerHTML = STR.srcList.map(([t, u]) => '<li data-url="' + u + '">' + esc(t) + ' <a href="' + u + '">' + u + '</a></li>').join('');
-  $('cases').innerHTML = ORDER.map(k => '<button type="button" data-case="' + k + '" aria-pressed="false">' + ICONS[k] + esc(STR.cases[k].btn) + '</button>').join('');
+  // Fill in every word from the chosen language. Text written later (steps, names, Play) reads STR each time.
+  const STORE = 'patient-ed-lang';
+  function pickLang() {
+    const ok = l => LANGS.includes(l) ? l : null;
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q && ok(q)) return q;
+    let stored = null; try { stored = localStorage.getItem(STORE); } catch (e) {}
+    if (stored) return ok(stored) || 'en';
+    const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+    return ok(nav) || 'en';
+  }
+  function applyLang(lang, remember) {
+    STR = STRINGS[lang] || STRINGS.en;
+    document.documentElement.lang = STR.lang;
+    document.title = STR.title + ': ' + STR.sub.replace(/^·\s*/, '');
+    $('h1').innerHTML = esc(STR.title) + ' <span>' + esc(STR.sub) + '</span>';
+    $('notice').textContent = STR.notice;
+    $('allpages').textContent = STR.allPages;
+    $('lang').setAttribute('aria-label', STR.langLabel);
+    $('lang').value = STR.lang;
+    $('showLbl').textContent = STR.show;
+    $('picTitle').textContent = STR.picTitle;
+    $('meta').textContent = STR.meta;
+    $('srcSum').textContent = STR.sources + ' (' + STRINGS.en.srcList.length + ')';
+    $('srcHead').textContent = STR.srcHead;
+    $('srcNote').textContent = STR.srcNote || '';
+    $('srcNote').hidden = !STR.srcNote;
+    $('srcIntro').textContent = STR.srcIntro;
+    document.querySelectorAll('#cases button').forEach(b => { b.querySelector('.bt').textContent = STR.cases[b.dataset.case].btn; });
+    $('playTxt').textContent = playing ? STR.pause : STR.play;
+    if (remember) { try { localStorage.setItem(STORE, STR.lang); } catch (e) {} }
+    setCase(kase);
+  }
+  $('lang').innerHTML = LANGS.map(l => '<option value="' + l + '" lang="' + l + '">' + esc(STRINGS[l].langName) + '</option>').join('');
+  $('srcList').innerHTML = STRINGS.en.srcList.map(([t, u]) => '<li data-url="' + u + '" lang="en">' + esc(t) + ' <a href="' + u + '">' + u + '</a></li>').join('');
+  $('cases').innerHTML = ORDER.map(k => '<button type="button" data-case="' + k + '" aria-pressed="false">' + ICONS[k] + '<span class="bt"></span></button>').join('');
   $('defs').innerHTML = DEFS + '<clipPath id="handClip"><rect x="' + HAND.x + '" y="' + HAND.y + '" width="' + HAND.w + '" height="' + HAND.h + '" rx="14"/></clipPath>';
   document.querySelectorAll('#cases button').forEach(b => b.addEventListener('click', () => setCase(b.dataset.case)));
   $('play').addEventListener('click', () => setPlaying(!playing));
   reduce.addEventListener('change', () => setPlaying(!reduce.matches));
   addEventListener('resize', fit);
+  $('lang').addEventListener('change', () => applyLang($('lang').value, true));
   numbers = false;
-  setCase('healthy');
+  applyLang(pickLang(), false);
   fit();
   setPlaying(playing);
 })();
