@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The calf pump: how a moving calf moves blood, and why a still leg lets it pool</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/calf-pump/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.13); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --accent: #5f58a8; --sel-bg: #0b0b0b; --sel-ink: #fcfcfb;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #161615; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #a9a3ea; --sel-bg: #f0efec; --sel-ink: #161615; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 6px; }
+a { color: inherit; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
+header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
+.notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+  padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "plate panel" "ctrl panel"; gap: 8px 18px; min-height: 0; }
+figure.plate { grid-area: plate; margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+figure.plate svg { width: 100%; height: 100%; display: block; }
+
+/* the row of cases along the bottom of the picture */
+.ctrl { grid-area: ctrl; display: flex; gap: 8px; align-items: stretch; }
+.sbtn, .pbtn { position: relative; font: inherit; color: var(--ink); background: var(--wash); border: 1px solid var(--border); border-radius: 14px;
+  min-height: 60px; cursor: pointer; touch-action: manipulation; }
+.sbtn { flex: 1 1 0; min-width: 0; text-align: left; padding: 6px 10px 6px 54px; display: flex; flex-direction: column; justify-content: center; }
+.sbtn b { font-size: 15.5px; font-weight: 650; line-height: 1.2; }
+.sbtn small { font-size: 12.5px; color: var(--ink-2); line-height: 1.25; }
+.sbtn svg { position: absolute; left: 8px; top: calc(50% - 19px); width: 38px; height: 38px; }
+.sbtn[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); }
+.sbtn[aria-pressed="true"] small { color: var(--sel-ink); opacity: 0.85; }
+.pbtn { flex: 0 0 112px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; padding: 0 10px; }
+.pbtn svg { width: 16px; height: 16px; }
+.sbtn:focus-visible, .pbtn:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+.panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; gap: 8px; border-left: 1px solid var(--grid); padding-left: 18px; }
+.kicker { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 4px 0 0; }
+.case { font-size: 19px; font-weight: 650; margin: 0; line-height: 1.25; }
+ol.script { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 14px; font-size: 17.5px; line-height: 1.4; }
+ol.script li::marker { font-weight: 700; color: var(--accent); }
+ol.script sup { font-size: 10.5px; color: var(--muted); margin-left: 1px; }
+.pfoot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.pfoot p { margin: 0; }
+
+details.sources > summary { white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none;
+  border: 1px solid var(--border); border-radius: 22px; padding: 0 14px; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; right: 16px; bottom: 64px; width: min(660px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.28); font-size: 13px; color: var(--ink); }
+.srcbox ol { padding-left: 20px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; }
+.srcbox a { word-break: break-all; }
+
+/* plate text */
+.plate text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lab { font-size: 18px; fill: #26211f; }
+.lab.hot { fill: #8c1c24; font-weight: 650; }
+.lab.vein { fill: #3f3a7c; font-weight: 650; }
+.halo { paint-order: stroke; stroke: #f6efe8; stroke-width: 5px; stroke-linejoin: round; }
+.ttl { font-size: 17px; font-weight: 650; fill: #4a3f3a; }
+.lead { stroke: #2b2523; stroke-width: 1.1; fill: none; }
+.lead.hot { stroke: #8c1c24; } .lead.vein { stroke: #3f3a7c; }
+
+@media (orientation: portrait) {
+  .stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "plate" "ctrl" "panel"; gap: 8px; }
+  .panel { border-left: 0; padding-left: 0; border-top: 1px solid var(--grid); padding-top: 6px; }
+  .pfoot { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  ol.script { font-size: 18px; gap: 7px; }
+  .case { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The calf pump <span>&middot; how a moving calf moves blood up the leg, and why a still leg lets it pool</span></h1>
+  <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+
+<main class="stage">
+  <figure class="plate">
+    <svg id="plate" viewBox="0 0 940 800" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plateTitle">
+      <title id="plateTitle">Drawing: the lower leg seen from the side with the skin see-through, showing the shin bone, the calf muscles and a deep vein with valves running up to the heart. A ring on the calf is enlarged in a tall window on the right: one stretch of the deep vein cut open lengthwise, with calf muscle on both sides, two one-way valves, and red blood cells inside.</title>
+      <defs id="defs"></defs>
+      <g id="g-back"></g>
+      <g id="g-skin" clip-path="url(#cPlate)"></g>
+      <g id="g-bones" clip-path="url(#cPlate)"></g>
+      <g id="g-leg" clip-path="url(#cPlate)"></g>
+      <g id="g-cap"></g>
+      <g id="g-labels"></g>
+    </svg>
+  </figure>
+
+  <nav class="ctrl" aria-label="What the picture shows">
+    <button class="sbtn" type="button" data-state="moving" aria-pressed="true"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M14 3 C13 10 11 14 12 20 C13 25 17 27 17 31 L9 34 L24 35 C25 31 24 27 25 22 C27 15 24 9 23 3Z" fill="#f1c6b0" stroke="#a8735e" stroke-width="1.4"/><path d="M22 9 C27 13 27 19 24 23" fill="none" stroke="#b2463f" stroke-width="3.4" stroke-linecap="round"/><path d="M30 26 V10 M26.5 14 L30 9.5 L33.5 14" fill="none" stroke="#5f58a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Moving leg</b><small>the calf pumps</small></button>
+    <button class="sbtn" type="button" data-state="still" aria-pressed="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M3 24 H35 V28 H3Z" fill="#d9d2c8"/><path d="M3 18 H35 V24 H3Z" fill="#efe8de" stroke="#b9ab99" stroke-width="1"/><path d="M5 21 C12 17 22 17 33 19 L33 22 C22 22 12 23 5 23Z" fill="#f1c6b0" stroke="#a8735e" stroke-width="1.2"/><path d="M3 28 V33 M35 28 V33" stroke="#9c8f7f" stroke-width="2"/><circle cx="20" cy="10" r="3.4" fill="#55508f"/><circle cx="26" cy="11" r="3.4" fill="#55508f"/><circle cx="14" cy="11" r="3.4" fill="#55508f"/></svg><b>Still leg</b><small>blood slows and pools</small></button>
+    <button class="sbtn" type="button" data-state="clot" aria-pressed="false"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M13 2 V36 M25 2 V36" stroke="#6f68b8" stroke-width="3"/><path d="M14.5 2 H23.5 V36 H14.5Z" fill="#c98088"/><path d="M14.5 12 C21 13 22 20 19 27 C17 30 15 30 14.5 29Z" fill="#3e0a10"/><path d="M15 16 L20 22 M15 23 L19 17" stroke="#e9c9b8" stroke-width="0.9"/></svg><b>Clot</b><small>can form in slow blood</small></button>
+    <button class="pbtn" type="button" id="play" aria-label="Pause the movement"><svg viewBox="0 0 16 16" aria-hidden="true"><g id="pauseIcon"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></g><path id="playIcon" d="M4 2 L14 8 L4 14Z" fill="currentColor" style="display:none"/></svg><span id="playText">Pause</span></button>
+  </nav>
+
+  <aside class="panel">
+    <p class="kicker" id="kicker">The calf pump</p>
+    <h2 class="case" id="case"></h2>
+    <ol class="script" id="script" aria-live="polite"></ol>
+    <div class="pfoot">
+      <p>Schematic drawing, not to scale; the vein is enlarged on the right and the pump is slowed down. Not reviewed by a clinician yet.</p>
+      <details class="sources" id="sources">
+        <summary>Sources (9)</summary>
+        <div class="srcbox" id="srcbox">
+          <p><b>Sources.</b> Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The small numbers in the steps point here. The claim-by-claim list is in SOURCES.md beside this page.</p>
+          <ol class="sourceList">
+            <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>What Is Venous Thromboembolism?</i> Last updated 19 September 2022. <a href="https://www.nhlbi.nih.gov/health/venous-thromboembolism">https://www.nhlbi.nih.gov/health/venous-thromboembolism</a></li>
+            <li>NHLBI. <i>Venous Thromboembolism: Causes and Risk Factors</i>. Last updated 19 September 2022. "Not moving for long periods of time" and "How blood clots form". <a href="https://www.nhlbi.nih.gov/health/venous-thromboembolism/causes">https://www.nhlbi.nih.gov/health/venous-thromboembolism/causes</a></li>
+            <li>NHLBI. <i>Venous Thromboembolism: Preventing Blood Clots</i>. Last updated 20 September 2022. <a href="https://www.nhlbi.nih.gov/health/venous-thromboembolism/preventing-blood-clots">https://www.nhlbi.nih.gov/health/venous-thromboembolism/preventing-blood-clots</a></li>
+            <li>NHLBI. <i>Venous Thromboembolism: Deep Vein Thrombosis (DVT)</i>. Last updated 19 September 2022. <a href="https://www.nhlbi.nih.gov/health/deep-vein-thrombosis">https://www.nhlbi.nih.gov/health/deep-vein-thrombosis</a></li>
+            <li>NHLBI. <i>Varicose Veins</i>. Last updated 26 September 2023. "What causes varicose veins?" <a href="https://www.nhlbi.nih.gov/health/varicose-veins">https://www.nhlbi.nih.gov/health/varicose-veins</a></li>
+            <li>MedlinePlus (National Library of Medicine, NIH). <i>Deep Vein Thrombosis</i>, health topic summary. Last updated 20 November 2025. <a href="https://medlineplus.gov/deepveinthrombosis.html">https://medlineplus.gov/deepveinthrombosis.html</a></li>
+            <li>Centers for Disease Control and Prevention (CDC). <i>Risk Factors for Blood Clots</i>. 15 May 2024. <a href="https://www.cdc.gov/blood-clots/risk-factors/index.html">https://www.cdc.gov/blood-clots/risk-factors/index.html</a></li>
+            <li>CDC Yellow Book 2026. Reyes NL, Abe K. <i>Deep Vein Thrombosis and Pulmonary Embolism</i>. 23 April 2025. <a href="https://www.cdc.gov/yellow-book/hcp/travel-air-sea/deep-vein-thrombosis-and-pulmonary-embolism.html">https://www.cdc.gov/yellow-book/hcp/travel-air-sea/deep-vein-thrombosis-and-pulmonary-embolism.html</a></li>
+            <li>Oxford Health NHS Foundation Trust, Tissue Viability (Russell F, Williams M). <i>Fundamentals of Lower Limb Management, Part 1: Circulation, Leg Ulcers, Oedema</i>. Training slides, posted September 2025. Slides on blood flow in the veins, "Valves" and "Calf and foot muscle pumps". <a href="https://www.oxfordhealth.nhs.uk/wp-content/uploads/sites/51/2025/09/Fundamentals-of-Lower-Limb-Management-Part-1-Circulation-Leg-Ulcers-Oedema.pdf">https://www.oxfordhealth.nhs.uk/wp-content/uploads/sites/51/2025/09/Fundamentals-of-Lower-Limb-Management-Part-1-Circulation-Leg-Ulcers-Oedema.pdf</a></li>
+          </ol>
+          <p>The picture is a schematic. The shapes of the muscles and bones, the size of the vein and its valves, the place of the clot and the speed of the blood show the idea and are not measurements. The page explains how the body works; it gives no advice on exercises, medicines or stockings.</p>
+        </div>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+'use strict';
+var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var W = 940, H = 800;
+var $ = function (id) { return document.getElementById(id); };
+var GB = $('g-back'), GS = $('g-skin'), GBn = $('g-bones'), GLg = $('g-leg'), GC = $('g-cap'), GL = $('g-labels');
+
+// ---------- helpers ----------
+function f(v) { return (Math.round(v * 10) / 10).toString(); }
+function P(q) { return f(q[0]) + ',' + f(q[1]); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(x, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.max(a, Math.min(b, x)); }
+function smooth(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+function mixc(a, b, t) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(lerp(a[i], b[i], t)); }).join(',') + ')'; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Smooth curves through points (Catmull-Rom as cubic Beziers): open and closed.
+function seg(p) { var d = ''; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + P([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6]) + ' ' + P([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6]) + ' ' + P(c); } return d; }
+function open(p) { return 'M' + P(p[0]) + seg(p); }
+function blob(p) { var n = p.length, d = 'M' + P(p[0]); for (var i = 0; i < n; i++) { var a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+  d += 'C' + P([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6]) + ' ' + P([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6]) + ' ' + P(c); } return d + 'Z'; }
+function path(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>'; }
+// Point on a polyline by its y value (the vein runs upward, so y is enough).
+function alongY(pts, y) { for (var i = 0; i < pts.length - 1; i++) { var a = pts[i], b = pts[i + 1];
+  if ((y <= a[1] && y >= b[1]) || (y >= a[1] && y <= b[1])) { var t = (y - a[1]) / ((b[1] - a[1]) || 1); return [lerp(a[0], b[0], t), y]; } } return pts[pts.length - 1]; }
+
+// ---------- gradients ----------
+$('defs').innerHTML = [
+  '<linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6d6c3"/><stop offset="0.6" stop-color="#f1c6b0"/><stop offset="1" stop-color="#e7b39b"/></linearGradient>',
+  '<linearGradient id="gBone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf4e4"/><stop offset="0.55" stop-color="#f3e6c9"/><stop offset="1" stop-color="#e2cfa6"/></linearGradient>',
+  '<linearGradient id="gGas" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#b94a43"/><stop offset="0.45" stop-color="#d0665c"/><stop offset="1" stop-color="#a23b35"/></linearGradient>',
+  '<linearGradient id="gSol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8443d"/><stop offset="0.5" stop-color="#c25a50"/><stop offset="1" stop-color="#99362f"/></linearGradient>',
+  '<linearGradient id="gTendon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3ead9"/><stop offset="0.5" stop-color="#fbf6ec"/><stop offset="1" stop-color="#e3d6bf"/></linearGradient>',
+  '<linearGradient id="gCapBg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7423b"/><stop offset="0.5" stop-color="#bf564c"/><stop offset="1" stop-color="#a7423b"/></linearGradient>',
+  '<linearGradient id="gWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9bfe0"/><stop offset="0.5" stop-color="#e2dbef"/><stop offset="1" stop-color="#b6aad6"/></linearGradient>',
+  '<radialGradient id="gRbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e0707a"/><stop offset="0.45" stop-color="#cf3a44"/><stop offset="0.85" stop-color="#b01f2a"/><stop offset="1" stop-color="#7d1219"/></radialGradient>',
+  '<radialGradient id="gClot" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#6e1720"/><stop offset="1" stop-color="#2c060b"/></radialGradient>',
+  '<linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ede6" stop-opacity="1"/><stop offset="1" stop-color="#f4ede6" stop-opacity="0"/></linearGradient>',
+  '<clipPath id="cPlate"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="18"/></clipPath>',
+  '<clipPath id="cCap"><rect x="640" y="70" width="270" height="700" rx="26"/></clipPath>'
+].join('');
+
+// ---------- the leg (side view, toes to the left), relaxed; the calf deforms as it tightens ----------
+// Points with x beyond about 290 (the back of the calf) move with the squeeze: outward and a little upward.
+function D(q, u) {
+  var x = q[0], y = q[1], w = clamp((x - 288) / 80), w2 = clamp((x - 284) / 60);
+  return [x + 15 * u * w * Math.exp(-Math.pow((y - 310) / 115, 2)), y - 12 * u * w2 * Math.exp(-Math.pow((y - 430) / 150, 2))];
+}
+function Dl(list, u) { return list.map(function (q) { return D(q, u); }); }
+var SKIN = [[188, -20], [184, 40], [178, 80], [174, 112], [178, 140], [186, 168], [194, 220], [200, 300], [205, 380], [209, 460], [212, 540], [214, 610], [216, 650],
+  [206, 672], [180, 690], [140, 712], [96, 734], [60, 750], [42, 762], [46, 776], [70, 784], [130, 786], [200, 786], [260, 786], [300, 782],
+  [322, 766], [326, 742], [322, 712], [318, 680], [316, 640], [319, 590], [328, 540], [345, 480], [366, 420], [384, 360], [394, 300], [390, 250], [376, 205],
+  [356, 170], [340, 140], [338, 100], [344, 60], [348, 20], [350, -20]];
+// muscles as front and back edges sampled down their length
+function band(ys, front, back) { var a = [], b = []; for (var i = 0; i < ys.length; i++) { a.push([front[i], ys[i]]); b.unshift([back[i], ys[i]]); } return { front: a, back: b.slice().reverse(), all: a.concat(b) }; }
+var GAS = band([126, 160, 200, 250, 300, 350, 400, 440, 470], [322, 308, 303, 302, 304, 306, 308, 310, 311], [334, 352, 370, 382, 382, 370, 348, 326, 314]);
+var SOL = band([190, 240, 300, 360, 420, 480, 540, 590, 622], [292, 290, 290, 292, 294, 296, 298, 300, 301], [318, 344, 362, 368, 360, 342, 324, 312, 305]);
+var ACH = band([466, 540, 610, 670, 714], [302, 299, 298, 300, 306], [313, 310, 308, 310, 314]);
+// the deep vein: from behind the ankle up through the calf to behind the knee and on toward the heart
+var VEIN = [[236, 716], [250, 690], [262, 662], [272, 610], [278, 540], [282, 460], [284, 380], [287, 300], [292, 232], [302, 172], [312, 120], [318, 60], [321, -20]];
+var LEG_VALVES = [600, 505, 300, 205];
+var RING = [284, 400], RING_R = 42;
+
+function drawBack() {
+  var s = ['<g clip-path="url(#cPlate)"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4ede6"/></g>'];
+  // the cone from the ring on the calf to the enlarged window
+  var c1 = [RING[0] + 30, RING[1] - 30], c2 = [RING[0] + 30, RING[1] + 30];
+  s.push(path('M' + P(c1) + 'L640,96 L640,744 L' + P(c2) + 'Z', '#8a7a70', null, 0, 'opacity="0.07"'));
+  s.push(path('M' + P(c1) + 'L640,96 M' + P(c2) + 'L640,744', null, '#8a7a70', 1.2, 'opacity="0.45" stroke-dasharray="5 5"'));
+  GB.innerHTML = s.join('');
+}
+function drawBones() {
+  var s = [];
+  var FEMUR = [[206, -20], [296, -20], [300, 40], [310, 90], [300, 122], [262, 131], [220, 127], [205, 102], [202, 40]];
+  var TIBIA = [[204, 146], [214, 138], [262, 136], [272, 146], [266, 168], [258, 210], [254, 300], [252, 400], [252, 500], [255, 590], [262, 640], [258, 662], [240, 668], [226, 662], [222, 640], [222, 560], [218, 440], [214, 320], [210, 220], [204, 180]];
+  var FIB = [[284, 162], [300, 160], [302, 176], [292, 232], [288, 330], [286, 450], [287, 560], [292, 640], [298, 664], [284, 672], [276, 646], [274, 560], [274, 450], [276, 330], [280, 232], [282, 182]];
+  var TALUS = [[226, 664], [266, 660], [282, 680], [264, 700], [232, 700], [218, 684]];
+  var CALC = [[252, 700], [296, 692], [314, 708], [318, 742], [300, 766], [256, 770], [238, 752], [240, 716]];
+  s.push(path(blob(FEMUR), 'url(#gBone)', '#b9a377', 1.4));
+  s.push(path(blob(FIB), 'url(#gBone)', '#b9a377', 1.2, 'opacity="0.85"'));
+  s.push(path(blob(TIBIA), 'url(#gBone)', '#b9a377', 1.4));
+  s.push(path('M232 180 C236 300 238 440 240 600', null, '#e6d6b4', 3, 'opacity="0.8"'));            // the hollow shaft, as a soft line
+  s.push('<ellipse cx="195" cy="98" rx="13" ry="25" fill="url(#gBone)" stroke="#b9a377" stroke-width="1.3"/>');  // knee cap
+  s.push(path(blob(TALUS), 'url(#gBone)', '#b9a377', 1.2));
+  s.push(path(blob(CALC), 'url(#gBone)', '#b9a377', 1.3));
+  // the foot bones, as a fan of long bones and the toes
+  [[[228, 702], [176, 718], [120, 738], [80, 754]], [[234, 714], [184, 730], [130, 748], [92, 764]], [[222, 690], [180, 704], [140, 722], [104, 740]]].forEach(function (b, i) {
+    s.push(path(open(b), null, '#b9a377', 11 - i, 'opacity="0.9"')); s.push(path(open(b), null, '#f5ead2', 8 - i)); });
+  GBn.innerHTML = s.join('');
+}
+
+// ---------- the states ----------
+// mv: the calf is pumping (1) or still (0); pool: blood pooled; clot: a clot has formed.
+var S = { moving: { mv: 1, pool: 0, clot: 0 }, still: { mv: 0, pool: 1, clot: 0 }, clot: { mv: 0, pool: 1, clot: 1 } };
+var TXT = {
+  moving: { kicker: 'The calf pump', title: 'A moving leg: the calf muscle pumps', steps: [
+    ['Veins carry blood from the leg back up to the heart. In the leg, the blood in the veins is under low pressure and has to go upward, against gravity.', '9,5'],
+    ['Deep veins run through the calf, among its muscles. Inside them, one-way valves open and close to keep blood flowing toward the heart.', '4,9,5'],
+    ['When the calf muscle tightens, it gets shorter and wider and squeezes the veins like a pump. That pushes blood up toward the heart.', '9,5'],
+    ['When the muscle relaxes, the valves keep the blood from flowing back down. Walking makes the calf muscle tighten again and again.', '5,9']] },
+  still: { kicker: 'A still leg', title: 'A still leg: blood slows and pools', steps: [
+    ['When the leg stays still for a long time, such as in bed after surgery or sitting on a long trip, the calf muscle is not squeezing the veins.', '7,8,6'],
+    ['Being still slows the flow of blood through the leg veins.', '2'],
+    ['Slow blood can pool in the deep veins of the leg.', '2,5,9'],
+    ['Slow, pooled blood makes a clot more likely to form.', '2,3']] },
+  clot: { kicker: 'A still leg', title: 'A clot can form in slow blood', steps: [
+    ['A blood clot in a deep vein is called deep vein thrombosis, or DVT. It usually forms in the lower leg, thigh or pelvis.', '4'],
+    ['A clot is made of long protein strands that clump together with platelets and red blood cells.', '2'],
+    ['A clot can break loose and travel in the bloodstream to the lungs. This is called a pulmonary embolism.', '1'],
+    ['Blood that keeps moving makes it harder for clots to form. This is why a care team may ask a person to move around as soon as possible after surgery.', '3']] }
+};
+
+// ---------- the enlarged vein ----------
+var CX = 775, CAP = { x: 640, y: 70, w: 270, h: 700 }, YU = 270, YL = 585;
+function hw(y, p) {   // half-width of the open inside of the vein at height y
+  var base = 43 + 8 * p.pool;
+  var sinus = 9 * (Math.exp(-Math.pow((y - (YU - 28)) / 24, 2)) + Math.exp(-Math.pow((y - (YL - 28)) / 24, 2)));
+  return base + sinus - 19 * p.u;
+}
+function valveTips(yv, o, p) {   // left and right leaflet: base on the wall, tip toward the middle when closed
+  var out = [];
+  [-1, 1].forEach(function (sd) {
+    var B = [CX + sd * hw(yv, p), yv];
+    var To = [CX + sd * (hw(yv - 58, p) - 11), yv - 62], Tc = [CX + sd * 3, yv - 40];
+    out.push({ sd: sd, B: B, T: [lerp(Tc[0], To[0], o), lerp(Tc[1], To[1], o)] });
+  });
+  return out;
+}
+function leaflet(L) {
+  var B = L.B, T = L.T, sd = L.sd;
+  var m1 = [lerp(B[0], T[0], 0.25) - sd * 2, lerp(B[1], T[1], 0.62)], m2 = [lerp(B[0], T[0], 0.7), lerp(B[1], T[1], 0.95)];
+  var n2 = [m2[0] + sd * 8, m2[1] + 2], n1 = [m1[0] + sd * 7, m1[1] - 5], B2 = [B[0] - sd * 1, B[1] - 15];
+  return 'M' + P(B) + 'C' + P(m1) + ' ' + P(m2) + ' ' + P(T) + 'C' + P(n2) + ' ' + P(n1) + ' ' + P(B2) + 'Z';
+}
+// seeded cells: the moving blood, and extra cells that show up as the blood pools
+var R = rng(20261220), CELLS = [], POOL = [];
+for (var i = 0; i < 64; i++) CELLS.push({ y: CAP.y - 10 + R() * (CAP.h + 30), xr: (R() * 2 - 1) * 0.85, rot: R() * 180, ry: 3.4 + 4.6 * R() });
+for (i = 0; i < 54; i++) { var yv = R() < 0.5 ? YU : YL, k = R();
+  POOL.push(k < 0.55 ? { y: yv - 8 - 60 * R(), pocket: R() < 0.5 ? -1 : 1, xr: 0, rot: R() * 180, ry: 3.4 + 4.6 * R() }
+                     : { y: CAP.y + R() * CAP.h, pocket: 0, xr: (R() * 2 - 1) * 0.8, rot: R() * 180, ry: 3.4 + 4.6 * R() }); }
+var FIB_R = []; for (i = 0; i < 22; i++) FIB_R.push([R(), R(), R(), R()]);
+var CLOT_CELLS = []; for (i = 0; i < 9; i++) CLOT_CELLS.push([0.15 + 0.7 * R(), 0.2 + 0.6 * R(), R() * 180]);
+var PLT = []; for (i = 0; i < 12; i++) PLT.push([0.1 + 0.8 * R(), 0.15 + 0.7 * R(), R()]);
+
+function cellX(c, p) {
+  var h = hw(c.y, p) - 9;
+  [[YU, p.oU], [YL, p.oL]].forEach(function (v) {   // inside a valve, the cells pass through the opening between the leaflets
+    if (c.y < v[0] && c.y > v[0] - 62) { var gap = lerp(3, hw(v[0] - 58, p) - 11, v[1]) - 7; h = Math.min(h, Math.max(2, gap)); }
+  });
+  return CX + c.xr * h;
+}
+function cellSvg(x, y, rot, ry, op) {
+  return '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="9" ry="' + f(ry) + '" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')" fill="url(#gRbc)" stroke="#6d0f16" stroke-width="0.7"' + (op < 1 ? ' opacity="' + f(op) + '"' : '') + '/>';
+}
+
+function drawCap(p) {
+  var s = ['<g clip-path="url(#cCap)">'];
+  s.push('<rect x="' + CAP.x + '" y="' + CAP.y + '" width="' + CAP.w + '" height="' + CAP.h + '" fill="url(#gCapBg)"/>');
+  var ys = []; for (var y = CAP.y - 10; y <= CAP.y + CAP.h + 10; y += 10) ys.push(y);
+  var wallIn = function (y, sd) { return CX + sd * hw(y, p); }, wallOut = function (y, sd) { return CX + sd * (hw(y, p) + 9); };
+  // muscle bundles on both sides, bowing in toward the vein as the muscle tightens
+  [-1, 1].forEach(function (sd) {
+    var outer = sd < 0 ? CAP.x : CAP.x + CAP.w, NF = 6;
+    for (var k = 0; k < NF; k++) {
+      var s0 = k / NF, s1 = (k + 1) / NF, a = [], b = [];
+      ys.forEach(function (y) { var w0 = wallOut(y, sd); a.push([lerp(outer, w0, s0) + sd * 1.2, y]); b.unshift([lerp(outer, w0, s1) - sd * 1.2, y]); });
+      var col = k % 2 ? mixc([186, 78, 70], [160, 56, 50], p.u) : mixc([200, 92, 82], [176, 66, 58], p.u);
+      s.push('<path d="M' + a.map(P).join('L') + 'L' + b.map(P).join('L') + 'Z" fill="' + col + '" stroke="#8e322c" stroke-width="0.8"/>');
+      for (var q = 1; q < 3; q++) { var t = q / 3, ln = ys.map(function (y) { var w0 = wallOut(y, sd); return [lerp(lerp(outer, w0, s0), lerp(outer, w0, s1), t), y]; });
+        s.push('<path d="M' + ln.map(P).join('L') + '" fill="none" stroke="#e39b8d" stroke-width="0.8" opacity="0.55"/>'); }
+    }
+    // cross striations, faint
+    var st = []; for (var y2 = CAP.y + 6; y2 < CAP.y + CAP.h; y2 += 7) { st.push('M' + P([outer, y2]) + 'L' + P([wallOut(y2, sd), y2])); }
+    s.push('<path d="' + st.join('') + '" stroke="#f0b2a6" stroke-width="0.6" opacity="0.22"/>');
+    // the vein wall
+    var wa = ys.map(function (y) { return [wallIn(y, sd), y]; }), wb = ys.map(function (y) { return [wallOut(y, sd), y]; }).reverse();
+    s.push('<path d="M' + wa.map(P).join('L') + 'L' + wb.map(P).join('L') + 'Z" fill="url(#gWall)" stroke="#6f68b8" stroke-width="1.4"/>');
+  });
+  // the open inside of the vein, with the blood
+  var la = ys.map(function (y) { return [wallIn(y, -1), y]; }), lb = ys.map(function (y) { return [wallIn(y, 1), y]; }).reverse();
+  s.push('<path d="M' + la.map(P).join('L') + 'L' + lb.map(P).join('L') + 'Z" fill="' + mixc([242, 214, 208], [196, 116, 124], p.pool) + '"/>');
+  // pooled cells, then the moving cells
+  if (p.pool > 0.02) POOL.forEach(function (c) {
+    var x = c.pocket ? CX + c.pocket * (hw(c.y, p) - 11) : CX + c.xr * (hw(c.y, p) - 9);
+    s.push(cellSvg(x, c.y, c.rot, c.ry, p.pool)); });
+  CELLS.forEach(function (c) { s.push(cellSvg(cellX(c, p), c.y, c.rot, c.ry, 1)); });
+  // the valves
+  [[YU, p.oU], [YL, p.oL]].forEach(function (v) { valveTips(v[0], v[1], p).forEach(function (L) {
+    s.push(path(leaflet(L), '#f6f0fb', '#4f4a8f', 1.8)); }); });
+  // the clot: against the wall above the lower valve, with protein strands, platelets and trapped red cells
+  if (p.clot > 0.02) {
+    var y0 = YL - 6, y1 = YL - 178, ca = [], cb = [];
+    for (var j = 0; j <= 16; j++) { var t2 = j / 16, yy = lerp(y0, y1, t2), wl = wallIn(yy, -1);
+      ca.push([wl + 1, yy]); cb.unshift([wl + 6 + 40 * Math.pow(Math.sin(Math.PI * Math.min(1, t2 * 1.08)), 0.7) + 5 * Math.sin(t2 * 13), yy]); }
+    var cl = ca.concat(cb);
+    var g = ['<g opacity="' + f(p.clot) + '">', path(blob(cl), 'url(#gClot)', '#1e0306', 1.4)];
+    var cx0 = function (u, v) { var yy = lerp(y0, y1, v), wl = wallIn(yy, -1); return [wl + 6 + u * 36 * Math.pow(Math.sin(Math.PI * v), 0.7), yy]; };
+    CLOT_CELLS.forEach(function (c) { var q = cx0(c[0], c[1]); g.push(cellSvg(q[0], q[1], c[2], 5, 0.85)); });
+    PLT.forEach(function (c) { var q = cx0(c[0], c[1]); g.push('<ellipse cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" rx="3.2" ry="2.2" fill="#d9c6ea" stroke="#8d76b5" stroke-width="0.6" opacity="0.9"/>'); });
+    var str = []; FIB_R.forEach(function (r) { var a = cx0(r[0], r[1]), b = cx0(r[2], clamp(r[1] + (r[3] - 0.5) * 0.35, 0.05, 0.95)); str.push('M' + P(a) + 'L' + P(b)); });
+    g.push('<path d="' + str.join('') + '" stroke="#e9c9b8" stroke-width="1" opacity="0.75"/>');
+    g.push('</g>');
+    s.push(g.join(''));
+  }
+  // squeeze arrows on both sides as the muscle tightens
+  var sq = p.u * p.mv;
+  if (sq > 0.03) [330, 430, 520, 680].forEach(function (y3) { [-1, 1].forEach(function (sd) {
+    var x0 = wallOut(y3, sd) + sd * 34, x1 = wallOut(y3, sd) + sd * 8;
+    s.push('<g opacity="' + f(sq) + '"><path d="M' + P([x0, y3]) + 'L' + P([x1 + sd * 7, y3]) + '" stroke="#fff6ee" stroke-width="3.2" stroke-linecap="round"/><path d="M' + P([x1, y3]) + 'L' + P([x1 + sd * 10, y3 - 6]) + 'L' + P([x1 + sd * 10, y3 + 6]) + 'Z" fill="#fff6ee"/></g>'); }); });
+  // up toward the heart: an arrow at the top of the vein
+  s.push('<g opacity="0.9"><path d="M' + CX + ',132 V94" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M' + (CX - 9) + ',100 L' + CX + ',86 L' + (CX + 9) + ',100Z" fill="#fff"/></g>');
+  // what the muscle is doing now
+  var phase = p.mv > 0.5 ? (p.u > 0.5 || p.rising ? 'Muscle tightens' : 'Muscle relaxes') : 'Muscle at rest';
+  s.push('<rect x="' + (CX - 78) + '" y="726" width="156" height="30" rx="15" fill="#2b2523" opacity="0.78"/><text x="' + CX + '" y="746" text-anchor="middle" font-size="15" font-weight="600" fill="#fff" id="phase">' + phase + '</text>');
+  s.push('</g>');
+  s.push('<rect x="' + CAP.x + '" y="' + CAP.y + '" width="' + CAP.w + '" height="' + CAP.h + '" rx="26" fill="none" stroke="#7d6b62" stroke-width="2"/>');
+  s.push('<text class="ttl" x="' + CX + '" y="56" text-anchor="middle">A deep vein, enlarged</text>');
+  GC.innerHTML = s.join('');
+}
+
+function drawLeg(p) {
+  var u = p.u, s = [];
+  var skin = Dl(SKIN, u);
+  GS.innerHTML = '<g clip-path="url(#cPlate)">' + path(blob(skin), 'url(#gSkin)', null, 0, 'opacity="0.62"') + '</g>';
+  // muscles: the deeper one, the big one over it, the heel tendon
+  var sol = Dl(SOL.all, u), gas = Dl(GAS.all, u), ach = Dl(ACH.all, u);
+  s.push(path(blob(sol), 'url(#gSol)', '#7e2a26', 1.2));
+  s.push(path(blob(ach), 'url(#gTendon)', '#bba98a', 1.1));
+  s.push(path(blob(gas), 'url(#gGas)', '#7e2a26', 1.3));
+  // fibre lines along each muscle
+  [[GAS, 5, '#e8a093'], [SOL, 4, '#d98a7e']].forEach(function (m) {
+    for (var k = 1; k <= m[1]; k++) { var t = k / (m[1] + 1), ln = [];
+      for (var i = 1; i < m[0].front.length - 1; i++) ln.push(D([lerp(m[0].front[i][0], m[0].back[i][0], t), m[0].front[i][1]], u));
+      s.push(path(open(ln), null, m[2], 0.9, 'opacity="0.6"')); }
+  });
+  // the deep vein: a darker edge, the vein, a highlight; it narrows a little as the muscle squeezes and widens when blood pools
+  var vein = Dl(VEIN, u * 0.4), vd = open(vein), vw = 12 + 3 * p.pool - 3 * u;
+  s.push(path(vd, null, '#4f4a8f', vw + 3.5));
+  s.push(path(vd, null, mixc([111, 104, 184], [85, 80, 143], p.pool), vw));
+  s.push(path(open(vein.map(function (q) { return [q[0] - vw * 0.22, q[1]]; })), null, '#a7a2dc', 2.2, 'opacity="0.7"'));
+  // blood moving along it
+  s.push(path(vd, null, '#efeafc', 3, 'stroke-dasharray="3 15" stroke-dashoffset="' + f(-p.dash) + '" opacity="' + f(0.25 + 0.6 * p.mv) + '"'));
+  // valves along the leg vein
+  LEG_VALVES.forEach(function (yv) { var q = alongY(vein, yv);
+    s.push(path('M' + P([q[0] - vw / 2 + 1, q[1] + 4]) + 'Q' + P([q[0], q[1] + 2]) + ' ' + P([q[0] - 1, q[1] - 7]) + 'M' + P([q[0] + vw / 2 - 1, q[1] + 4]) + 'Q' + P([q[0], q[1] + 2]) + ' ' + P([q[0] + 1, q[1] - 7]), null, '#f4f0ff', 1.6)); });
+  // the clot in the calf vein
+  if (p.clot > 0.02) { var c0 = alongY(vein, 385), c1 = alongY(vein, 440);
+    s.push(path('M' + P(c0) + 'L' + P(c1), null, '#2c060b', vw - 1, 'opacity="' + f(p.clot) + '"'));
+    s.push(path('M' + P([c0[0] - 3, c0[1] + 8]) + 'L' + P([c1[0] + 3, c1[1] - 10]) + 'M' + P([c0[0] + 3, c0[1] + 14]) + 'L' + P([c1[0] - 3, c1[1] - 18]), null, '#e9c9b8', 0.9, 'opacity="' + f(0.7 * p.clot) + '"')); }
+  // arrow toward the heart at the top of the vein
+  var top = alongY(vein, 46);
+  s.push(path('M' + P([top[0] - 9, top[1] + 9]) + 'L' + P([top[0], top[1] - 4]) + 'L' + P([top[0] + 9, top[1] + 9]), null, '#fff', 3));
+  // squeeze arrows on the calf as it tightens
+  var sq = u * p.mv;
+  if (sq > 0.03) [[426, 262, 386, 284], [432, 346, 392, 356], [410, 430, 370, 434]].forEach(function (a) {
+    s.push('<g opacity="' + f(sq) + '"><path d="M' + a[0] + ',' + a[1] + 'L' + (a[2] + 8) + ',' + (a[3] - 2) + '" stroke="#8c1c24" stroke-width="3" stroke-linecap="round"/><path d="M' + P([a[2], a[3]]) + 'L' + P([a[2] + 13, a[3] - 9]) + 'L' + P([a[2] + 10, a[3] + 6]) + 'Z" fill="#8c1c24"/></g>'); });
+  // skin outline and the fat under it
+  var sk = blob(skin);
+  s.push('<g clip-path="url(#cPlate)"><clipPath id="cLeg"><path d="' + sk + '"/></clipPath><path d="' + sk + '" fill="none" stroke="#f7dcc0" stroke-width="16" opacity="0.5" clip-path="url(#cLeg)"/>' + path(sk, null, '#a8735e', 2) + '</g>');
+  // fade the thigh into the plate at the top
+  s.push('<rect x="150" y="0" width="230" height="34" fill="url(#gFade)"/>');
+  // the ring that the window enlarges
+  s.push('<circle cx="' + RING[0] + '" cy="' + RING[1] + '" r="' + RING_R + '" fill="none" stroke="#2b2523" stroke-width="2" opacity="0.75"/>');
+  GLg.innerHTML = s.join('');
+}
+
+// ---------- labels with thin leader lines ----------
+function drawLabels(st, p) {
+  var s = [], lh = 21;
+  function lab(lines, x, y, anchor, to, cls) {
+    cls = cls || '';
+    var y0 = y - (lines.length - 1) * lh / 2, fromX = anchor === 'end' ? x + 6 : x - 6;
+    (Array.isArray(to[0]) ? to : [to]).forEach(function (t) {
+      s.push('<path class="lead ' + cls + '" d="M' + P([fromX, y - 5]) + 'L' + P(t) + '"/><circle cx="' + f(t[0]) + '" cy="' + f(t[1]) + '" r="2.6" fill="#2b2523"/>'); });
+    s.push('<text class="lab halo ' + cls + '" text-anchor="' + anchor + '">' + lines.map(function (ln, i) {
+      return '<tspan x="' + x + '" y="' + f(y0 + i * lh) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>');
+  }
+  var still = st !== 'moving';
+  // the leg
+  s.push('<text class="lab halo vein" x="338" y="34">Up to the heart</text>');
+  lab(['Knee'], 150, 104, 'end', [184, 104]);
+  lab(['Shin bone'], 150, 250, 'end', [228, 250]);
+  if (st === 'clot') lab(['Clot in a', 'deep vein (DVT)'], 150, 384, 'end', [RING[0] - 4, 408], 'hot');
+  lab(['Skin, drawn', 'see-through'], 150, 486, 'end', [207, 486]);
+  lab(['Deep vein', 'in the calf'], 150, 584, 'end', [275, 576], 'vein');
+  lab(still ? ['Calf muscle', 'at rest'] : ['Calf muscle', 'tightens, relaxes'], 420, 200, 'start', [366, 246], still ? '' : 'hot');
+  // the enlarged vein
+  var pv = { u: 0, pool: S[st].pool };
+  lab(still ? ['Calf muscle', 'at rest'] : ['Calf muscle', 'squeezes the vein'], 612, 150, 'end', [668, 178], still ? '' : 'hot');
+  var vU = [CX - hw(YU - 20, pv) + 7, YU - 20], vL = [CX - hw(YL - 20, pv) + 7, YL - 20];
+  lab(['One-way', 'valves'], 612, 318, 'end', [vU, vL], 'vein');
+  if (st === 'clot') lab(['Clot: protein strands,', 'platelets, red cells'], 612, 476, 'end', [CX - hw(YL - 90, pv) + 22, YL - 90], 'hot');
+  lab(st === 'moving' ? ['Red blood cells', 'moving up'] : ['Slow blood', 'pools'], 612, 628, 'end', [CX + 6, 668], st === 'moving' ? '' : 'hot');
+  lab(['Vein wall'], 612, 704, 'end', [CX - hw(704, pv) - 4, 704], 'vein');
+  GL.innerHTML = s.join('');
+}
+
+// ---------- state, cycle and movement ----------
+var state = 'moving', cur = { mv: 1, pool: 0, clot: 0 }, playing = !REDUCED, raf = 0, last = 0, tw = null;
+var cycT = REDUCED ? 0.4 * 2.8 : 0;   // with reduced motion the still frame shows the squeeze
+var dash = 0, PERIOD = 2.8;
+function cycle(t) {   // 0 relaxed to 1 tightened: tighten, hold, relax, rest
+  var ph = (t % PERIOD) / PERIOD;
+  if (ph < 0.3) return { u: smooth(ph / 0.3), rising: true };
+  if (ph < 0.5) return { u: 1, rising: false };
+  if (ph < 0.75) return { u: 1 - smooth((ph - 0.5) / 0.25), rising: false };
+  return { u: 0, rising: false };
+}
+function params() {
+  var c = cycle(cycT), u = c.u * cur.mv;
+  return { mv: cur.mv, pool: cur.pool, clot: cur.clot, u: u, rising: c.rising && cur.mv > 0.5,
+    oU: lerp(0.5, c.u, cur.mv), oL: lerp(0.5, 1 - c.u, cur.mv), dash: dash };
+}
+// The blood moves as a column. As the muscle tightens, the stretch between the valves is squeezed: the closed lower valve holds
+// its bottom still and the blood leaves through the open upper valve (speed rising from the bottom to the top). As the muscle
+// relaxes, the closed upper valve holds its top still and the stretch refills from below. Above and below, the blood moves as a block.
+var PUMP = 220;   // how far the blood moves in one squeeze, in plate units
+function moveCells(dt, du, p) {
+  var dTop = PUMP * Math.max(0, du) * p.mv, dBot = PUMP * Math.max(0, -du) * p.mv, drift = 4 * dt * (1 - p.mv), L = YL - YU;
+  CELLS.forEach(function (c) {
+    var dy;
+    if (c.y < YU) dy = dTop;
+    else if (c.y < YL) { var sf = (YL - c.y) / L; dy = dTop * sf + dBot * (1 - sf); }
+    else dy = dBot;
+    c.y -= dy + drift;
+  });
+  // blood that leaves at the top joins the column below the window at the same spacing, so the cells stay evenly spread
+  CELLS.forEach(function (c) { if (c.y < CAP.y - 14) {
+    var low = CAP.y + CAP.h; CELLS.forEach(function (o) { if (o.y > low) low = o.y; });
+    c.y = low + 7 + Math.random() * 8; c.xr = (Math.random() * 2 - 1) * 0.85; } });
+  POOL.forEach(function (c) { if (!c.pocket) { c.y -= 3 * dt; if (c.y < CAP.y - 14) c.y = CAP.y + CAP.h + 4; } });
+  return dTop + dBot + drift;
+}
+function render() { var p = params(); drawLeg(p); drawCap(p); }
+function frame(now) {
+  var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+  if (tw) { var t = clamp((now - tw.t0) / tw.dur), e = smooth(t);
+    Object.keys(tw.to).forEach(function (k) { cur[k] = lerp(tw.from[k], tw.to[k], e); }); if (t >= 1) tw = null; }
+  if (playing) { var u0 = cycle(cycT).u; cycT += dt; var p = params(); dash += moveCells(dt, cycle(cycT).u - u0, p); }
+  render();
+  raf = (playing || tw) ? requestAnimationFrame(frame) : 0;
+  if (!raf) last = 0;
+}
+function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+
+var btns = [].slice.call(document.querySelectorAll('.sbtn'));
+function setText(st) {
+  var T = TXT[st];
+  $('kicker').textContent = T.kicker;
+  $('case').textContent = T.title;
+  $('script').innerHTML = T.steps.map(function (x) { return '<li>' + esc(x[0]) + '<sup>' + esc(x[1]) + '</sup></li>'; }).join('');
+  btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.state === st ? 'true' : 'false'); });
+}
+function go(st) {
+  state = st; setText(st);
+  var to = S[st];
+  if (REDUCED) { cur = { mv: to.mv, pool: to.pool, clot: to.clot }; tw = null; drawLabels(st, params()); render(); return; }
+  tw = { from: { mv: cur.mv, pool: cur.pool, clot: cur.clot }, to: to, t0: performance.now(), dur: 900 };
+  drawLabels(st, params());
+  kick();
+}
+function setPlaying(on) {
+  playing = on;
+  $('playText').textContent = on ? 'Pause' : 'Play';
+  $('play').setAttribute('aria-label', on ? 'Pause the movement' : 'Play the movement');
+  $('pauseIcon').style.display = on ? '' : 'none'; $('playIcon').style.display = on ? 'none' : '';
+  if (on) kick();
+}
+btns.forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.state); }); });
+$('play').addEventListener('click', function () { setPlaying(!playing); });
+Object.defineProperty(window, '__cp', { get: function () { return { state: state, playing: playing, running: !!raf, cur: { mv: cur.mv, pool: cur.pool, clot: cur.clot }, p: params() }; } });
+
+drawBack(); drawBones(); setText('moving'); drawLabels('moving', params()); setPlaying(playing); render();
+})();
+</script>
+</body>
+</html>
