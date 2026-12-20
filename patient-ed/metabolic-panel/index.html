@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The metabolic panel: what each line of the report measures</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/metabolic-panel/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --accent: #2a63d6; --accent-wash: rgba(42,99,214,0.10); --paper: #fffefa; --paper-line: #e7e3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.13); --wash: rgba(255,255,255,0.05);
+    --accent: #5b92f0; --accent-wash: rgba(91,146,240,0.16); --paper: #f4f1e8; --paper-line: #dcd6c4;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent;
+}
+main {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; position: relative;
+  padding: 8px 14px 10px; display: grid; gap: 8px 12px;
+  grid-template-columns: 258px minmax(0, 1fr) 292px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head head" "report plate side";
+}
+header { grid-area: head; padding-right: 130px; min-height: 44px; }
+h1 { font-size: 21px; font-weight: 650; margin: 0 0 1px; line-height: 1.2; }
+.notice { margin: 0; font-size: 12px; line-height: 1.3; color: var(--ink-2); }
+.allpages {
+  position: absolute; top: 8px; right: 14px; min-height: 44px; min-width: 44px; padding: 0 14px; z-index: 5;
+  display: inline-flex; align-items: center; font-size: 15px; color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+
+/* The lab report: a sheet of paper whose lines are the control. It shows no results and no ranges. */
+.report { grid-area: report; min-height: 0; display: flex; flex-direction: column; position: relative; z-index: 2; }
+.sheet {
+  flex: 1 1 auto; min-height: 0; background: var(--paper); color: #1d1c1a; border: 1px solid #d9d4c4; border-radius: 4px;
+  box-shadow: 0 1px 0 #efe9da, 0 6px 16px rgba(60,45,20,0.12); padding: 8px 0 6px; display: flex; flex-direction: column;
+  background-image: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) 100%);
+}
+.sheet .top { width: 100%; text-align: left; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+  padding: 2px 12px 4px; min-height: 44px; border-bottom: 2px solid #1d1c1a; touch-action: manipulation; }
+.sheet .top b { display: block; font-size: 16px; letter-spacing: 0.02em; }
+.sheet .top span { display: block; font-size: 11.5px; color: #5d5a52; line-height: 1.25; }
+.sheet .top[aria-pressed="true"] { background: var(--accent-wash); box-shadow: inset 4px 0 0 var(--accent); }
+.grp { font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: #5d5a52; padding: 5px 12px 1px; }
+.line {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; width: 100%; min-height: 44px; flex: 1 1 44px; max-height: 50px;
+  border: 0; border-bottom: 1px dotted var(--paper-line); background: none; color: inherit; font: inherit; text-align: left;
+  padding: 0 10px 0 12px; cursor: pointer; touch-action: manipulation; position: relative;
+}
+.line .nm { font-size: 15.5px; font-weight: 600; line-height: 1.1; }
+.line .ds { display: block; font-size: 11.5px; font-weight: 400; color: #66625a; line-height: 1.15; }
+.line svg { width: 18px; height: 18px; }
+.line[aria-pressed="true"] { background: rgba(42,99,214,0.11); box-shadow: inset 4px 0 0 #2a63d6; }
+.line:focus-visible, .sheet .top:focus-visible, .btn:focus-visible, .allpages:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.sheet .foot { font-size: 10.5px; color: #6c685f; padding: 5px 12px 0; line-height: 1.25; }
+
+.plate { grid-area: plate; position: relative; min-height: 0; min-width: 0; }
+.plate > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.side h2 { font-size: 19px; margin: 2px 0 0; line-height: 1.2; }
+.side .sub { font-size: 12.5px; color: var(--ink-2); margin: 0; }
+.script { margin: 4px 0 0; padding: 8px 0 0 22px; border-top: 3px solid var(--accent); font-size: 15.5px; line-height: 1.36; flex: 0 1 auto; }
+.script li { margin: 0 0 7px; padding-left: 2px; }
+.script li::marker { font-weight: 700; color: var(--ink-2); }
+.btn {
+  font: inherit; font-size: 15.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  min-height: 48px; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; touch-action: manipulation;
+}
+.btn .ico { width: 20px; height: 20px; flex: none; }
+.spacer { flex: 1 1 auto; }
+.foot { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.foot .note { font-size: 11.5px; color: var(--muted); line-height: 1.3; margin: 0; }
+.srcbtn { min-height: 44px; font-size: 14.5px; }
+
+.srcpanel {
+  position: absolute; z-index: 10; right: 14px; top: 60px; bottom: 10px; width: min(560px, calc(100% - 28px));
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  display: flex; flex-direction: column;
+}
+.srcpanel[hidden] { display: none; }
+.srcpanel .hd { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--border); }
+.srcpanel .hd b { font-size: 16px; }
+.srcpanel .body { overflow-y: auto; padding: 8px 16px 14px; font-size: 13px; line-height: 1.38; -webkit-overflow-scrolling: touch; }
+.srcpanel ol { padding-left: 20px; margin: 6px 0; }
+.srcpanel li { margin-bottom: 6px; }
+.srcpanel a { color: var(--accent); word-break: break-all; }
+.srcpanel p { margin: 6px 0; color: var(--ink-2); }
+
+/* Portrait: the report and the picture side by side, the doctor's script under them. */
+@media (orientation: portrait) {
+  main {
+    grid-template-columns: 214px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "head head" "report plate" "side side";
+  }
+  header { padding-right: 120px; }
+  .plate { aspect-ratio: 600 / 750; align-self: start; }
+  .sheet { flex: 0 0 auto; }
+  .line { flex: 0 0 auto; min-height: 48px; padding: 0 8px 0 10px; }
+  .grp { letter-spacing: 0; }
+  .side { display: grid; grid-template-columns: 1fr 240px; grid-template-rows: auto auto 1fr; column-gap: 20px; align-content: start; }
+  .side h2, .side .sub { grid-column: 1; }
+  .script { grid-column: 1; grid-row: 3; }
+  .side .ctl { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 8px; }
+  .side .spacer { display: none; }
+  .foot { flex-direction: column; align-items: stretch; }
+  .script { font-size: 16.5px; }
+}
+@media (orientation: landscape) { .side .ctl { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <header>
+    <h1>The metabolic panel: what each line of the report measures</h1>
+    <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  </header>
+  <a class="allpages" href="../index.html">All pages</a>
+
+  <section class="report" aria-label="The lab report. Tap a line.">
+    <div class="sheet" id="sheet">
+      <button class="top" id="line-overview" data-k="overview" aria-pressed="true"><b>Metabolic panel</b><span>One blood sample. Tap a line.</span></button>
+      <div class="grp">Basic panel (BMP): 8 tests</div>
+      <div id="lines-bmp" style="display:contents"></div>
+      <div class="grp">Comprehensive (CMP) adds 6</div>
+      <div id="lines-cmp" style="display:contents"></div>
+    </div>
+  </section>
+
+  <div class="plate" id="plateWrap">
+    <svg id="plate" viewBox="0 0 600 750" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plateTitle">
+      <title id="plateTitle">The trunk of the body with its organs, and a round close-up of the place where the chosen test's substance is made or removed.</title>
+      <defs id="defs"></defs>
+      <g clip-path="url(#c-plate)"><g id="bodyBase"></g>
+      <g id="veil"></g>
+      <g id="glow"></g>
+      <g id="flowBody"></g></g>
+      <g id="zoom"></g>
+      <g id="bodyLabels"></g>
+      <g id="close"></g>
+    </svg>
+  </div>
+
+  <aside class="side" aria-live="polite">
+    <h2 id="caseTitle">The metabolic panel</h2>
+    <p class="sub" id="caseSub">Fourteen lines from one blood sample</p>
+    <ol class="script" id="script"></ol>
+    <div class="ctl">
+      <button class="btn" id="flowBtn" aria-pressed="true"><svg class="ico" viewBox="0 0 20 20" id="flowIco"></svg><span id="flowTxt">Stop the flow</span></button>
+      <div class="spacer"></div>
+      <div class="foot">
+        <button class="btn srcbtn" id="srcBtn" aria-expanded="false" aria-controls="srcPanel">Sources (23)</button>
+        <p class="note">Schematic, not to scale. Not reviewed by a clinician yet.</p>
+      </div>
+    </div>
+  </aside>
+
+  <svg class="threads" id="threads" aria-hidden="true"></svg>
+
+  <div class="srcpanel" id="srcPanel" hidden role="dialog" aria-label="Sources">
+    <div class="hd"><b>Sources for every statement</b><button class="btn" id="srcClose">Close</button></div>
+    <div class="body" id="srcBody"></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------------------------------------
+// Sources. Every sentence and label on the page traces to one of these (SOURCES.md, claim by claim).
+// ---------------------------------------------------------------------------------------------
+const SOURCES = [
+  ['MedlinePlus (National Library of Medicine, NIH)', 'Basic Metabolic Panel (BMP)', 'last updated 10 Sep 2024', 'https://medlineplus.gov/lab-tests/basic-metabolic-panel-bmp/'],
+  ['MedlinePlus (NLM, NIH)', 'Comprehensive Metabolic Panel (CMP)', 'last updated 4 Dec 2023', 'https://medlineplus.gov/lab-tests/comprehensive-metabolic-panel-cmp/'],
+  ['MedlinePlus (NLM, NIH)', 'Blood Glucose Test', 'last updated 30 Dec 2024', 'https://medlineplus.gov/lab-tests/blood-glucose-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Calcium Blood Test', 'last updated 2 Dec 2024', 'https://medlineplus.gov/lab-tests/calcium-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Sodium Blood Test', 'last updated 2 Dec 2024', 'https://medlineplus.gov/lab-tests/sodium-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Potassium Blood Test', 'last updated 12 Nov 2024', 'https://medlineplus.gov/lab-tests/potassium-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Chloride Blood Test', 'last updated 5 Nov 2024', 'https://medlineplus.gov/lab-tests/chloride-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Carbon Dioxide (CO2) in Blood', 'last updated 12 Nov 2024', 'https://medlineplus.gov/lab-tests/carbon-dioxide-co2-in-blood/'],
+  ['MedlinePlus (NLM, NIH)', 'Electrolyte Panel', 'last updated 12 Mar 2024', 'https://medlineplus.gov/lab-tests/electrolyte-panel/'],
+  ['MedlinePlus (NLM, NIH)', 'BUN (Blood Urea Nitrogen)', 'last updated 27 Oct 2024', 'https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/'],
+  ['MedlinePlus (NLM, NIH)', 'Creatinine Test', 'last updated 5 Dec 2023', 'https://medlineplus.gov/lab-tests/creatinine-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Albumin Blood Test', 'last updated 9 Dec 2024', 'https://medlineplus.gov/lab-tests/albumin-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Total Protein and Albumin/Globulin (A/G) Ratio', 'last updated 20 Oct 2024', 'https://medlineplus.gov/lab-tests/total-protein-and-albumin-globulin-a-g-ratio/'],
+  ['MedlinePlus (NLM, NIH)', 'ALT Blood Test', 'last updated 5 Nov 2024', 'https://medlineplus.gov/lab-tests/alt-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'AST Test', 'last updated 5 Nov 2024', 'https://medlineplus.gov/lab-tests/ast-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Alkaline Phosphatase', 'last updated 5 Nov 2024', 'https://medlineplus.gov/lab-tests/alkaline-phosphatase/'],
+  ['MedlinePlus (NLM, NIH)', 'Bilirubin Blood Test', 'last updated 27 Oct 2024', 'https://medlineplus.gov/lab-tests/bilirubin-blood-test/'],
+  ['MedlinePlus (NLM, NIH)', 'Liver Function Tests', 'last updated 5 Dec 2023', 'https://medlineplus.gov/lab-tests/liver-function-tests/'],
+  ['MedlinePlus (NLM, NIH)', 'How to Understand Your Lab Results', 'last updated 4 Sep 2025', 'https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/'],
+  ['National Institute of Diabetes and Digestive and Kidney Diseases (NIH)', 'What Is Diabetes?', 'last reviewed Apr 2023', 'https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes'],
+  ['NIDDK (NIH)', 'Your Digestive System & How It Works', 'last reviewed Dec 2017', 'https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works'],
+  ['NIDDK (NIH)', 'Your Kidneys & How They Work', 'last reviewed Jun 2018', 'https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work'],
+  ['Centers for Disease Control and Prevention', 'About Insulin Resistance and Type 2 Diabetes', 'page dated 15 May 2024', 'https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html'],
+];
+
+// ---------------------------------------------------------------------------------------------
+// Drawing helpers: smooth outlines through points (Catmull-Rom as cubic Beziers), as on the feeding page.
+// ---------------------------------------------------------------------------------------------
+const f = v => (Math.round(v * 10) / 10).toString();
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const shape = (...parts) => parts.map((p, i) => (i ? 'L' : 'M') + f(p[0][0]) + ',' + f(p[0][1]) + (p.length > 1 ? seg(p) : '')).join('') + 'Z';
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const P = (d, fill, stroke, w = 1.5, extra = '') => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>';
+const tube = (pts, wOut, cOut, wIn, cIn, extra = '') => P(open(pts), null, cOut, wOut, extra) + P(open(pts), null, cIn, wIn, extra);
+const mir = (pts, cx = 170) => pts.map(([x, y]) => [2 * cx - x, y]);
+const tr = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
+const scl = (pts, cx, cy, sx, sy) => pts.map(([x, y]) => [cx + (x - cx) * sx, cy + (y - cy) * sy]);
+// A seeded random sequence, so the drawing is the same on every load.
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+// A polyline sampled densely along its smooth curve, with its length, so particles can travel along it.
+function track(pts) { const d = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], e = pts[Math.min(i + 2, pts.length - 1)];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    for (let k = 1; k <= 10; k++) { const s = k / 10, r = 1 - s; d.push([0, 1].map(j => r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j])); } }
+  const L = [0]; for (let i = 1; i < d.length; i++) L.push(L[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]));
+  return { d, L, len: L[L.length - 1] }; }
+function at(tk, s) { const want = tk.len * s; let lo = 0, hi = tk.L.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tk.L[m] < want) lo = m; else hi = m; }
+  const u = (want - tk.L[lo]) / ((tk.L[hi] - tk.L[lo]) || 1); return [tk.d[lo][0] + (tk.d[hi][0] - tk.d[lo][0]) * u, tk.d[lo][1] + (tk.d[hi][1] - tk.d[lo][1]) * u]; }
+const join = (...parts) => parts.reduce((acc, p) => acc.concat(acc.length && p.length && acc[acc.length - 1][0] === p[0][0] && acc[acc.length - 1][1] === p[0][1] ? p.slice(1) : p), []);
+
+// ---------------------------------------------------------------------------------------------
+// The particles: one glyph per substance. Colours follow the liver-tests page (albumin blue, ALT and AST green, bilirubin yellow).
+// ---------------------------------------------------------------------------------------------
+const GLYPH = {
+  glucose: { name: 'glucose', col: '#f0a22e', line: '#9c5f08' },
+  insulin: { name: 'insulin', col: '#2d4fa8', line: '#18306e' },
+  ca: { name: 'calcium', col: '#faf7ff', line: '#6f5fc0' },
+  na: { name: 'sodium', col: '#9a68d6', line: '#5d3793' },
+  k: { name: 'potassium', col: '#e0742f', line: '#8f3f10' },
+  cl: { name: 'chloride', col: '#47a85a', line: '#21642f' },
+  co2: { name: 'carbon dioxide', col: '#6f93b5', line: '#34536f' },
+  urea: { name: 'urea nitrogen', col: '#a9773a', line: '#62410f' },
+  crea: { name: 'creatinine', col: '#c8613a', line: '#7a2e12' },
+  alb: { name: 'albumin', col: '#3f7fd6', line: '#1d4c91' },
+  glob: { name: 'globulin', col: '#8a5cc0', line: '#523180' },
+  alt: { name: 'ALT', col: '#38a874', line: '#17613e' },
+  ast: { name: 'AST', col: '#38a874', line: '#17613e' },
+  alp: { name: 'ALP', col: '#cf5ea3', line: '#7f2a5f' },
+  bili: { name: 'bilirubin', col: '#f0c419', line: '#8a6a00' },
+};
+function glyph(kind, x, y, s = 1, op = 1, rot = 0) {
+  const g = GLYPH[kind], o = op < 1 ? ' opacity="' + f(op) + '"' : '', t = 'transform="translate(' + f(x) + ',' + f(y) + ')' + (s !== 1 ? ' scale(' + s + ')' : '') + (rot ? ' rotate(' + f(rot) + ')' : '') + '"';
+  if (kind === 'glucose') return '<path ' + t + o + ' d="M5.6,0L2.8,4.85L-2.8,4.85L-5.6,0L-2.8,-4.85L2.8,-4.85Z" fill="' + g.col + '" stroke="' + g.line + '" stroke-width="1.3"/>';
+  if (kind === 'insulin') return '<g ' + t + o + ' fill="none" stroke="' + g.col + '" stroke-width="2.4" stroke-linecap="round"><circle cx="0" cy="-5" r="3.6"/><path d="M0,-1.4V7M0,3.6h3M0,6.4h2.4"/></g>';
+  if (kind === 'alb') return '<ellipse ' + t + o + ' rx="6.2" ry="4.2" fill="' + g.col + '" stroke="' + g.line + '" stroke-width="1.2"/>';
+  if (kind === 'glob') return '<path ' + t + o + ' d="M0,7V0M0,0L-5,-6M0,0L5,-6" fill="none" stroke="' + g.col + '" stroke-width="2.8" stroke-linecap="round"/>';
+  if (kind === 'co2') return '<g ' + t + o + '><circle cx="-3.2" r="3.4" fill="' + g.col + '" stroke="' + g.line + '" stroke-width="1"/><circle cx="3.2" r="3.4" fill="' + g.col + '" stroke="' + g.line + '" stroke-width="1"/></g>';
+  return '<circle ' + t + o + ' r="4.6" fill="' + g.col + '" stroke="' + g.line + '" stroke-width="1.3"/>';
+}
+function rbc(x, y, r, rot = 0, edge = 0, op = 1) {     // a red blood cell: a disc with a paler middle, or seen edge-on
+  if (edge) return '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(r) + '" ry="' + f(r * 0.38) + '" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')" fill="url(#g-rbc-edge)" stroke="#8f2a25" stroke-width="0.8"' + (op < 1 ? ' opacity="' + f(op) + '"' : '') + '/>';
+  return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="url(#g-rbc)" stroke="#8f2a25" stroke-width="0.8"' + (op < 1 ? ' opacity="' + f(op) + '"' : '') + '/>';
+}
+
+// ---------------------------------------------------------------------------------------------
+// The body: the trunk from the neck to the thighs, opened at the front, in a 600 by 750 plate (the body uses x 0 to 320).
+// The shapes are Claude's drawing from ordinary anatomy, simplified; no clinician has checked them.
+// ---------------------------------------------------------------------------------------------
+const B = (() => {
+  const outR = [[198, -14], [199, 28], [212, 50], [246, 64], [286, 76], [306, 96], [312, 134], [306, 180], [300, 262], [292, 340], [281, 420], [294, 492], [304, 560], [301, 650], [293, 764]];
+  const innerR = [[184, 764], [176, 646], [170, 612]];
+  const torso = shape(outR, [[293, 764], [184, 764]], innerR.slice(1), [...mir(innerR).reverse().slice(1)], [[156, 764], [47, 764]], mir(outR).reverse());
+  const cavR = [[184, -14], [186, 62], [204, 90], [244, 102], [270, 118], [282, 168], [283, 262], [275, 340], [263, 420], [272, 490], [276, 556], [258, 606], [218, 628], [170, 636]];
+  const cav = [...cavR, ...mir(cavR).reverse().slice(1, -1)];
+  const lungL = [[156, 118], [142, 104], [118, 104], [92, 124], [74, 160], [64, 214], [60, 276], [60, 324], [78, 342], [110, 334], [138, 326], [156, 304], [160, 252], [158, 190]];
+  const lungR = [[184, 118], [198, 104], [222, 104], [250, 124], [268, 160], [278, 214], [282, 276], [282, 326], [264, 342], [236, 336], [214, 326], [206, 302], [222, 282], [222, 252], [204, 228], [190, 190], [184, 150]];
+  const heart = [[166, 222], [186, 208], [212, 207], [232, 217], [246, 240], [251, 268], [247, 296], [237, 320], [222, 327], [198, 318], [178, 306], [164, 290], [159, 262], [160, 238]];
+  const liver = [[56, 344], [92, 330], [140, 326], [190, 330], [232, 338], [258, 350], [250, 362], [220, 372], [190, 384], [160, 402], [132, 424], [104, 436], [78, 432], [60, 410], [52, 378]];
+  const stomach = [[214, 350], [244, 344], [270, 354], [286, 380], [286, 414], [274, 440], [248, 454], [220, 458], [198, 452], [186, 438], [196, 426], [220, 428], [240, 418], [248, 396], [238, 376], [222, 370]];
+  const gall = [[128, 412], [142, 407], [151, 424], [147, 444], [134, 451], [124, 438]];
+  const duo = [[192, 448], [178, 456], [165, 474], [163, 500], [177, 514], [204, 510], [222, 498]];
+  const panc = [[174, 470], [192, 462], [220, 458], [248, 452], [268, 446], [278, 452], [270, 462], [244, 468], [214, 476], [196, 488], [180, 494], [168, 486]];
+  const bile = [[150, 414], [156, 436], [166, 458], [169, 470]];
+  const bean = [[-6, -40], [12, -34], [20, -18], [13, -6], [11, 6], [20, 18], [14, 34], [-4, 40], [-20, 30], [-26, 6], [-24, -20]];
+  const kidL = tr(bean.map(([x, y]) => [-x, y]), 102, 472), kidR = tr(bean, 238, 462);
+  const urL = [[114, 486], [124, 530], [146, 580], [160, 606]], urR = [[226, 478], [216, 530], [196, 580], [182, 606]];
+  const gut = [[108, 512], [150, 500], [200, 504], [238, 512], [252, 540], [246, 576], [214, 592], [170, 597], [128, 591], [104, 568], [98, 538]];
+  const bladder = [[150, 600], [190, 600], [204, 614], [200, 634], [184, 646], [156, 646], [140, 634], [136, 614]];
+  const iliacR = [[250, 502], [270, 494], [287, 510], [290, 546], [278, 582], [256, 604], [234, 616], [218, 606], [230, 584], [244, 556], [246, 526]];
+  const sacrum = [[150, 552], [190, 552], [186, 596], [170, 614], [154, 596]];
+  const pubR = [[178, 630], [212, 612], [234, 622], [214, 640], [178, 644]];
+  const thighWin = [[198, 650], [224, 640], [258, 632], [284, 642], [294, 680], [291, 764], [188, 764], [186, 700]];
+  const femur = [[234, 624], [246, 644], [248, 690], [250, 764]];
+  // Vessels: drawn over the organs so they can be seen.
+  const aorta = [[184, 346], [182, 420], [180, 500], [178, 548]];
+  const iliacArtR = [[178, 548], [200, 572], [222, 600], [236, 634], [242, 690], [246, 764]], iliacArtL = [[178, 548], [156, 572], [134, 602], [118, 640]];
+  const ivc = [[161, 548], [160, 450], [161, 380], [163, 346]], iliacVR = [[161, 548], [184, 566], [206, 596], [226, 632], [232, 690], [234, 764]], iliacVL = [[161, 548], [142, 576], [122, 606], [108, 642]];
+  const portal = [[172, 548], [167, 510], [160, 478], [152, 446], [142, 410]];
+  const renalA = [[[182, 468], [152, 468], [116, 470]], [[182, 464], [206, 462], [226, 462]]], renalV = [[[160, 476], [136, 478], [116, 478]], [[161, 472], [196, 470], [226, 470]]];
+  return { torso, cav, lungL, lungR, heart, liver, stomach, gall, duo, panc, bile, kidL, kidR, urL, urR, gut, bladder, iliacR, sacrum, pubR, thighWin, femur,
+    aorta, iliacArtR, iliacArtL, ivc, iliacVR, iliacVL, portal, renalA, renalV };
+})();
+
+function drawBody() {
+  const R = rng(7); let s = '';
+  // Skin of the trunk, then the body wall cut open in layers (skin, fat, muscle), then the space inside.
+  s += P(B.torso, 'url(#g-skin)', '#b57c63', 2, 'filter="url(#in)"');
+  s += P(blob(scl(B.cav, 170, 330, 1.07, 1.03)), '#f3d39f', '#d6ad78', 1);
+  s += P(blob(scl(B.cav, 170, 330, 1.035, 1.015)), 'url(#g-wall)', '#8c3a33', 1);
+  s += P(blob(B.cav), 'url(#g-cavity)', '#7c3a32', 1.2);
+  // The spine behind everything.
+  for (let y = 96; y < 556; y += 19) s += P(blob([[160, y], [180, y], [182, y + 8], [180, y + 15], [160, y + 15], [158, y + 8]]), 'url(#g-bone)', '#b9a377', 1, 'opacity="0.9"');
+  // Trachea in the neck, with its rings, and the bronchi.
+  s += tube([[170, -14], [170, 60], [170, 124]], 22, '#c9a58e', 19, '#ead6c4');
+  for (let y = -8; y < 120; y += 9) s += P('M160,' + y + 'Q170,' + (y + 4) + ' 180,' + y, null, '#c6a68f', 2.2);
+  s += tube([[170, 124], [152, 144], [132, 168]], 12, '#c9a58e', 9, '#ead6c4') + tube([[170, 124], [188, 144], [208, 166]], 12, '#c9a58e', 9, '#ead6c4');
+  // Ribs and breastbone, drawn behind the organs as in an atlas plate so the organs stay clear.
+  let ribs = '';
+  for (let i = 0; i < 8; i++) { const y = 112 + i * 27, rib = [[176, y], [214, y - 6 + i], [256, y + 8 + i * 2], [282, y + 40 + i * 3]]; ribs += P(open(rib), null, '#efe3c6', 6.5) + P(open(mir(rib)), null, '#efe3c6', 6.5); }
+  s += '<g opacity="0.5">' + ribs + P(blob([[163, 98], [177, 98], [179, 210], [174, 300], [166, 300], [161, 210]]), '#efe3c6', '#bda67a', 1) + '</g>';
+  // Lungs: rounded, with a fine grain of air sacs and the lines between the lobes.
+  [B.lungL, B.lungR].forEach(L => { s += P(blob(L), 'url(#g-lung)', '#a85c63', 1.6, 'filter="url(#in)"') + P(blob(L), 'url(#p-alv)', null, 0, 'opacity="0.22"'); });
+  s += P(open([[150, 150], [120, 200], [84, 262], [64, 290]]), null, '#a1525a', 1.2, 'opacity="0.6"') + P(open([[110, 240], [84, 254], [62, 262]]), null, '#a1525a', 1.2, 'opacity="0.6"');
+  s += P(open([[196, 140], [232, 200], [262, 262], [280, 300]]), null, '#a1525a', 1.2, 'opacity="0.6"');
+  // Great vessels above the heart, behind it.
+  s += tube([[198, 214], [194, 188], [204, 172], [222, 170], [234, 184], [236, 214]], 15, '#7f1f1a', 12, '#c3382e') + tube([[200, 176], [196, 150]], 7, '#7f1f1a', 5, '#c3382e') + tube([[214, 171], [216, 146]], 6, '#7f1f1a', 4.5, '#c3382e');
+  s += tube([[168, 130], [170, 180], [176, 222]], 14, '#3f3f78', 11, '#5558a2');
+  // Heart: an anatomical outline with the pulmonary trunk, the fat in the groove and the arteries on its surface.
+  s += tube([[210, 216], [214, 200], [226, 194]], 13, '#4c3f80', 10, '#7468b3');
+  s += P(blob(B.heart), 'url(#g-heart)', '#6d1d1a', 1.8, 'filter="url(#in)"');
+  const groove = [[214, 211], [208, 246], [214, 288], [228, 323]], rgroove = [[178, 214], [172, 250], [176, 288], [190, 310]];
+  s += P(open(groove), null, '#efcf8c', 6, 'opacity="0.8"') + P(open(groove), null, '#a3302a', 1.8) + P(open(rgroove), null, '#efcf8c', 5, 'opacity="0.7"') + P(open(rgroove), null, '#a3302a', 1.4);
+  s += P(open([[208, 246], [224, 252], [238, 262]]), null, '#a3302a', 1.1, 'opacity="0.8"') + P(open([[212, 276], [228, 286], [242, 292]]), null, '#a3302a', 1.1, 'opacity="0.8"');
+  s += P(blob([[166, 222], [158, 212], [164, 202], [178, 206], [182, 214]]), '#c4504a', '#6d1d1a', 1.4) + '<ellipse cx="228" cy="250" rx="11" ry="20" fill="#ffffff" opacity="0.12" transform="rotate(-20 228 250)"/>';
+  const clav = [[178, 92], [214, 86], [252, 92], [288, 84]];
+  s += tube(clav, 11, '#b9a377', 8.5, '#f2e7cc') + tube(mir(clav), 11, '#b9a377', 8.5, '#f2e7cc');
+  // Stomach, then the liver over its upper edge, the gallbladder and the bile duct.
+  s += P(blob(B.stomach), 'url(#g-stomach)', '#a6655c', 1.5, 'filter="url(#in)"');
+  for (let i = 0; i < 4; i++) s += P(open([[220 + i * 4, 380 + i * 14], [250, 372 + i * 16], [272, 384 + i * 14]]), null, '#b8776d', 1, 'opacity="0.45"');
+  s += P(blob(B.liver), 'url(#g-liver)', '#4e1a14', 1.8, 'filter="url(#in)"') + P(blob(B.liver), 'url(#p-grain)', null, 0, 'opacity="0.35"');
+  s += P(open([[168, 330], [160, 370], [150, 404]]), null, '#5a1e17', 1.3, 'opacity="0.55"');
+  s += '<ellipse cx="104" cy="360" rx="34" ry="13" fill="#ffffff" opacity="0.10" transform="rotate(-8 104 360)"/>';
+  s += P(blob(B.gall), 'url(#g-gall)', '#3f6526', 1.4, 'filter="url(#in)"');
+  // Kidneys (they lie at the back, beside the spine, and are drawn so they can be seen) and the ureters.
+  [B.kidL, B.kidR].forEach((K, i) => { const cx = i ? 238 : 102, cy = i ? 462 : 472, side = i ? -1 : 1;
+    s += P(blob(K), 'url(#g-kidney)', '#55201b', 1.6, 'filter="url(#in)"');
+    s += '<ellipse cx="' + (cx + side * 8) + '" cy="' + cy + '" rx="7" ry="12" fill="#f1d7a4" stroke="#c9a66d" stroke-width="1"/>';
+    s += '<ellipse cx="' + (cx - side * 6) + '" cy="' + (cy - 16) + '" rx="7" ry="10" fill="#ffffff" opacity="0.12"/>'; });
+  [B.urL, B.urR].forEach(U => s += tube(U, 7, '#b98f6c', 4.5, '#f0d7b5'));
+  // Duodenum, pancreas (soft lobules), bile duct joining the duodenum.
+  s += tube(B.duo, 17, '#b8705f', 14, '#efb2a3');
+  s += P(blob(B.panc), 'url(#g-panc)', '#b88445', 1.4, 'filter="url(#in)"');
+  for (let i = 0; i < 26; i++) { const t = i / 25, x = 176 + t * 98, y = 480 - t * 30 + (R() - 0.5) * 8; s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(3 + R() * 2.5) + '" fill="#f6d59f" opacity="0.55"/>'; }
+  s += tube(B.bile, 6, '#3f6526', 3.6, '#9cc06a');
+  // Pelvis: hip bones and sacrum, behind the gut and the bladder.
+  s += P(blob(B.sacrum), 'url(#g-bone)', '#b9a377', 1.2);
+  [B.iliacR, mir(B.iliacR)].forEach((I, k) => { const m = k ? (p => mir(p)) : (p => p); s += P(blob(I), 'url(#g-bone)', '#a88f5f', 1.4, 'filter="url(#in)"');
+    s += P(blob(m([[256, 514], [274, 512], [280, 544], [268, 576], [248, 590], [244, 560], [252, 536]])), '#d9c49a', null, 0, 'opacity="0.55"') + P(open(m([[250, 503], [270, 495], [287, 511], [290, 540]])), null, '#fbf4e2', 3, 'opacity="0.8"'); });
+  [B.pubR, mir(B.pubR)].forEach(I => s += P(blob(I), 'url(#g-bone)', '#a88f5f', 1.2));
+  // Small intestine: a coiled, shaded tube.
+  s += '<clipPath id="c-gut"><path d="' + blob(B.gut) + '"/></clipPath>' + P(blob(B.gut), '#b06a5c');
+  let coils = '';
+  for (let r = 0; r < 7; r++) { const y = 508 + r * 14.5, pts = []; for (let x = 92; x <= 260; x += 14) pts.push([x, y + ((x / 14 + r) % 2 ? 5 : -5) + Math.sin(x * 0.08 + r) * 2]);
+    coils += P(open(pts), null, '#a35a4e', 16) + P(open(pts), null, '#eeb3a5', 12.5) + P(open(tr(pts, 0, -3)), null, '#f9d6cb', 3, 'opacity="0.8"'); }
+  for (let r = 0; r < 4; r++) { const x = 110 + r * 42, pts = [[x, 506], [x + 8, 540], [x - 4, 572], [x + 6, 600]]; coils += P(open(pts), null, '#a35a4e', 15, 'opacity="0.5"') + P(open(pts), null, '#eeb3a5', 11.5, 'opacity="0.55"'); }
+  s += '<g clip-path="url(#c-gut)">' + coils + '</g>' + P(blob(B.gut), null, '#8e4b40', 1.4, 'filter="url(#in)"');
+  // Bladder.
+  s += P(blob(B.bladder), 'url(#g-bladder)', '#9c5a50', 1.5, 'filter="url(#in)"') + P(open([[150, 616], [170, 610], [190, 616]]), null, '#c58d82', 1, 'opacity="0.6"');
+  // Thigh: the left one under the skin, the right one opened to show the muscle and the thigh bone.
+  s += P(blob(scl(B.thighWin, 240, 700, 1.08, 1.04)), '#f3d39f', '#d6ad78', 1);
+  s += '<clipPath id="c-thigh"><path d="' + blob(B.thighWin) + '"/></clipPath>' + P(blob(B.thighWin), 'url(#g-muscle)', '#6e2320', 1.4);
+  let fib = ''; for (let i = 0; i < 30; i++) { const x = 182 + i * 4.2; fib += P(open([[x, 630], [x + 6, 690], [x + 4, 770]]), null, i % 3 ? '#cf6f63' : '#8f2f2a', 0.9, 'opacity="0.55"'); }
+  fib += P(open([[214, 640], [222, 700], [218, 770]]), null, '#f2c7b6', 2.2, 'opacity="0.8"') + P(open([[270, 636], [274, 700], [270, 770]]), null, '#f2c7b6', 2.2, 'opacity="0.8"');
+  s += '<g clip-path="url(#c-thigh)">' + fib + tube(B.femur, 24, '#a88f5f', 21, '#efe2c3') + P(open(B.femur), null, '#d8c49a', 6, 'opacity="0.7"') + '</g>';
+  s += '<circle cx="234" cy="624" r="13" fill="url(#g-bone)" stroke="#a88f5f" stroke-width="1.4"/>';
+  s += P(open([[86, 660], [100, 700], [104, 760]]), null, '#c99178', 3, 'opacity="0.35"');
+  // Vessels drawn over the organs: the aorta and its branches (red), the vena cava and its branches (blue), the portal vein (violet).
+  s += B.renalV.map(v => tube(v, 6.5, '#323264', 4.5, '#5c5fa5')).join('') + B.renalA.map(v => tube(v, 6, '#741b17', 4, '#c8392e')).join('');
+  s += tube(B.ivc, 11, '#323264', 8.5, '#5c5fa5') + tube(B.iliacVR, 9, '#323264', 7, '#5c5fa5') + tube(B.iliacVL, 9, '#323264', 7, '#5c5fa5');
+  s += tube(B.aorta, 10, '#741b17', 7.5, '#c8392e') + tube(B.iliacArtR, 8, '#741b17', 6, '#c8392e') + tube(B.iliacArtL, 8, '#741b17', 6, '#c8392e');
+  s += P(open(B.aorta), null, '#f08e84', 1.6, 'opacity="0.7"') + P(open(B.ivc), null, '#9fa2d8', 1.6, 'opacity="0.6"');
+  s += tube(B.portal, 7.5, '#4a3470', 5.5, '#8a6cbd');
+  return s;
+}
+
+// The parts that a line of the report lights, as shapes (for the dimming mask and the blue outline) and an anchor point for the thread.
+const ORG = {
+  lungs: { shapes: () => [blob(B.lungL), blob(B.lungR)], at: [[252, 236]] },
+  heart: { shapes: () => [blob(B.heart)], at: [[218, 284]] },
+  liver: { shapes: () => [blob(B.liver)], at: [[98, 378]] },
+  gall: { shapes: () => [blob(B.gall)], strokes: () => [[open(B.bile), 7]], at: [[146, 428]] },
+  pancreas: { shapes: () => [blob(B.panc)], at: [[252, 455]] },
+  gut: { shapes: () => [blob(B.gut)], strokes: () => [[open(B.duo), 17]], at: [[196, 556]] },
+  kidneys: { shapes: () => [blob(B.kidL), blob(B.kidR)], at: [[100, 472], [242, 462]] },
+  bladder: { shapes: () => [blob(B.bladder)], strokes: () => [[open(B.urL), 7], [open(B.urR), 7]], at: [[170, 626]] },
+  bones: { shapes: () => [blob(B.iliacR), blob(mir(B.iliacR)), blob(B.sacrum), blob(B.pubR), blob(mir(B.pubR)), 'M247,624a13,13 0 1,1 -26,0a13,13 0 1,1 26,0Z'], strokes: () => [[open(B.femur), 24], [open([[178, 92], [214, 86], [252, 92], [288, 84]]), 11], [open(mir([[178, 92], [214, 86], [252, 92], [288, 84]])), 11]], at: [[266, 540]] },
+  muscle: { shapes: () => [blob(B.thighWin)], at: [[272, 712]] },
+  blood: { shapes: () => [], strokes: () => [[open(B.aorta), 10], [open(B.ivc), 11], [open(B.iliacArtR), 8], [open(B.iliacArtL), 8], [open(B.iliacVR), 9], [open(B.iliacVL), 9], [open(B.portal), 7.5]], at: [[182, 404]] },
+};
+
+// Routes the particles travel in the body, built from vessel pieces.
+const RT = {
+  gutToLiver: [[188, 560], [172, 548], [167, 510], [160, 478], [152, 446], [142, 410], [116, 386]],
+  liverToHeart: [[116, 386], [146, 372], [161, 358], [163, 340], [172, 312], [192, 286]],
+  heartToAorta: [[192, 286], [206, 302], [196, 326], [184, 346]],
+  aortaToKidneys: [[184, 346], [182, 420], [182, 466]],
+  aortaToLeg: [[184, 346], [182, 420], [180, 500], [178, 548], [200, 572], [222, 600], [236, 634], [242, 690], [246, 720], [262, 716], [274, 706]],
+  kidL: [[182, 468], [152, 468], [116, 470], [104, 470], [112, 486], [124, 530], [146, 580], [162, 614], [170, 624]],
+  kidR: [[182, 464], [206, 462], [226, 462], [238, 462], [228, 480], [216, 530], [196, 580], [180, 614], [170, 624]],
+  legToHeart: [[272, 708], [252, 700], [232, 690], [226, 632], [206, 596], [184, 566], [161, 548], [160, 450], [161, 380], [163, 346], [172, 312], [192, 286]],
+  heartToLungL: [[192, 286], [180, 254], [150, 232], [112, 228]],
+  heartToLungR: [[192, 286], [214, 252], [244, 236]],
+  lungLOut: [[112, 228], [126, 196], [150, 156], [168, 128], [170, 70], [170, -16]],
+  lungROut: [[244, 236], [224, 196], [194, 156], [172, 128], [170, 70], [170, -16]],
+  pancToBlood: [[256, 452], [222, 466], [184, 470], [180, 500], [178, 548], [200, 572], [222, 600], [236, 634], [242, 690], [246, 720], [262, 716], [274, 706]],
+  boneToHeart: [[266, 548], [236, 588], [206, 596], [184, 566], [161, 548], [160, 450], [161, 380], [163, 346], [172, 312], [192, 286]],
+  bloodToLiver: [[178, 548], [176, 510], [168, 478], [156, 446], [142, 412], [118, 392]],
+  liverToGut: [[118, 392], [140, 404], [150, 414], [156, 436], [166, 458], [169, 472], [164, 494], [176, 514], [196, 540]],
+};
+const route = (...names) => track(join(...names.map(n => RT[n])));
+
+// ---------------------------------------------------------------------------------------------
+// The close-ups: six scenes drawn in a circle of radius 150 (local coordinates), each with particles that travel or rest.
+// ---------------------------------------------------------------------------------------------
+const CR = 147, CX = 444, CY = 210;
+const SCENES = {};
+
+// A drop of the blood sample: red cells and, in the liquid around them, the substances the panel counts.
+SCENES.blood = {
+  title: 'Close-up: a drop of the blood sample',
+  draw() { const R = rng(3); let s = '<rect x="-160" y="-160" width="320" height="320" fill="url(#g-plasma)"/>';
+    [[-90, -70, 0], [-20, -100, 1], [60, -80, 0], [110, -20, 1], [-110, 20, 1], [-40, 0, 0], [40, 30, 0], [100, 70, 0], [-70, 90, 0], [10, 110, 1], [-130, -20, 0], [30, -30, 1]].forEach(([x, y, e], i) => s += rbc(x, y, 21, i * 37, e));
+    return s; },
+  rest() { const K = ['glucose', 'ca', 'na', 'k', 'cl', 'co2', 'urea', 'crea', 'alb', 'glob', 'alt', 'alp', 'bili', 'glucose', 'na', 'cl', 'alb', 'na', 'urea', 'co2'];
+    const pos = [[-62, -36], [-2, -58], [88, -48], [-82, 52], [12, 70], [72, 8], [-38, 128], [66, 116], [-120, -64], [130, 34], [-6, -134], [128, -78], [-104, 104], [36, -110], [-14, 22], [52, 150 - 70], [-146, 40], [-60, -120], [118, 110], [-34, 70]];
+    return K.map((k, i) => ({ k, p: pos[i], j: 3 })); },
+  tracks: () => [],
+  labels: () => [['red blood cells', [-40, 0], [-40, -16], 'middle'], ['substances the|panel counts', [12, 70], [-30, 94], 'middle']],
+};
+
+// A muscle cell beside a small blood vessel: glucose let in by insulin, or potassium held inside the cell.
+SCENES.muscle = {
+  title: 'Close-up: a muscle cell',
+  vessel: [[-170, -100], [-80, -96], [0, -94], [80, -90], [170, -86]],
+  draw(test) { let s = '<rect x="-160" y="-160" width="320" height="320" fill="#f2ddd0"/>';
+    // the muscle cell: a long fibre with cross-stripes and its nuclei along the edge
+    const top = [[-170, -12], [-90, -20], [0, -22], [90, -18], [170, -10]];
+    const cell = shape(top, [[170, 170], [-170, 170]]);
+    s += P(cell, 'url(#g-fibre)', '#7a2722', 2);
+    s += '<clipPath id="c-fibre"><path d="' + cell + '"/></clipPath><g clip-path="url(#c-fibre)">';
+    for (let x = -170; x < 175; x += 7) s += P(open([[x, -30], [x + 3, 60], [x - 1, 170]]), null, (x / 7) % 2 ? '#d98075' : '#9b3a33', 2.2, 'opacity="0.55"');
+    for (let y = 10; y < 170; y += 22) s += P(open([[-170, y], [0, y + 3], [170, y - 2]]), null, '#7d2a25', 1, 'opacity="0.35"');
+    s += '</g>';
+    [[-120, -6], [-10, -10], [104, -4]].forEach(([x, y]) => s += '<ellipse cx="' + x + '" cy="' + y + '" rx="24" ry="7" fill="#8d4a78" stroke="#5f2b52" stroke-width="1" opacity="0.92"/>');
+    s += P(open(top), null, '#e9a59a', 2.6, 'opacity="0.9"');
+    // the blood vessel: wall, the liquid inside, and its lining cells
+    s += tube(this.vessel, 84, '#b9564e', 72, '#f3c9a5') + P(open(this.vessel), null, '#f8dcb8', 36, 'opacity="0.7"');
+    for (let x = -150; x < 160; x += 46) s += '<ellipse cx="' + x + '" cy="' + f(-58 + x * 0.04) + '" rx="12" ry="3" fill="#8d4a78" opacity="0.65"/>';
+    if (test === 'glucose') [-96, -24, 52, 122].forEach(x => { const y = -21 + Math.abs(x) * 0.02; s += P('M' + (x - 11) + ',' + (y - 9) + 'L' + (x - 11) + ',' + y + 'L' + (x + 11) + ',' + y + 'L' + (x + 11) + ',' + (y - 9), null, '#2d4fa8', 3); });
+    return s; },
+  rest(test) { const R = rng(11), out = [];
+    if (test === 'k') { for (let i = 0; i < 46; i++) out.push({ k: 'k', p: [-150 + R() * 300, 8 + R() * 140], j: 2.5 }); }
+    if (test === 'glucose') [-96, -24, 52, 122].forEach(x => out.push({ k: 'insulin', p: [x, -36], j: 0, s: 1.5 }));
+    return out; },
+  tracks(test) { const v = this.vessel, T = [];
+    T.push({ k: 'rbc', tk: track(v), n: 5, sp: 26, off: -6 }, { k: 'rbc', tk: track(tr(v, 0, 12)), n: 4, sp: 26, edge: 1 });
+    if (test === 'glucose') { T.push({ k: 'glucose', tk: track(tr(v, 0, -8)), n: 6, sp: 26 });
+      [-96, -24, 52, 122].forEach((x, i) => T.push({ k: 'glucose', tk: track([[x - 34, -86], [x - 10, -50], [x, -21], [x + 4, 40], [x + 14, 120]]), n: 2, sp: 30, off: i * 0.27, fade: 1 })); }
+    if (test === 'k') T.push({ k: 'k', tk: track(tr(v, 0, -6)), n: 2, sp: 26 });
+    return T; },
+  labels: test => test === 'glucose'
+    ? [['small blood vessel', [0, -120], [0, -118], 'middle', 1], ['insulin, the key', [-24, -36], [-60, 34], 'middle'], ['glucose enters|the cell', [56, 40], [60, 70], 'middle'], ['muscle cell', [-60, 120], [-30, 118], 'middle', 1]]
+    : [['small blood vessel', [0, -120], [0, -118], 'middle', 1], ['inside the cell:|almost all of it', [-30, 80], [0, 112], 'middle', 1]],
+};
+
+// Spongy bone, where the body stores most of its calcium, with a small blood vessel running through the marrow.
+SCENES.bone = {
+  title: 'Close-up: spongy bone',
+  vessel: [[-170, 40], [-90, 26], [-10, 44], [70, 24], [170, 34]],
+  holes() { const R = rng(55), out = [];
+    for (let gy = -150; gy <= 170; gy += 64) for (let gx = -170; gx <= 170; gx += 60) { const x = gx + (gy / 64 % 2 ? 30 : 0) + (R() - 0.5) * 22, y = gy + (R() - 0.5) * 20;
+      if (Math.abs(y - 34) < 36) continue; const r = 27 + R() * 10; out.push({ c: [x, y], r, pts: Array.from({ length: 8 }, (_, k) => { const a = k / 8 * Math.PI * 2 + R() * 0.4, q = r * (0.75 + R() * 0.45); return [x + q * Math.cos(a), y + q * Math.sin(a) * (0.8 + R() * 0.3)]; }) }); }
+    return out; },
+  draw() { const R = rng(5); let s = '<rect x="-160" y="-160" width="320" height="320" fill="url(#g-bone)"/>';
+    // fine lines in the bone, the layers it is laid down in
+    for (let i = 0; i < 26; i++) { const y = -160 + i * 13; s += P(open([[-170, y], [-60, y + 6], [40, y - 5], [170, y + 4]]), null, '#cdb88a', 0.8, 'opacity="0.45"'); }
+    const H = this.holes(), chan = shape([[-170, 6], [-90, -6], [-10, 12], [70, -8], [170, 2]], [[170, 70], [70, 56], [-10, 78], [-90, 60], [-170, 74]]);
+    [...H.map(o => blob(o.pts)), chan].forEach(d => s += P(d, 'url(#g-marrow)', '#a98c5c', 2.2, 'filter="url(#in)"'));
+    H.forEach(o => { for (let k = 0; k < 3; k++) s += '<circle cx="' + f(o.c[0] + (R() - 0.5) * o.r) + '" cy="' + f(o.c[1] + (R() - 0.5) * o.r) + '" r="' + f(4 + R() * 4) + '" fill="#f6dc9c" stroke="#d9b66a" stroke-width="0.7" opacity="0.85"/>'; });
+    s += tube(this.vessel, 30, '#a5423b', 22, '#f1c39f');
+    return s; },
+  rest() { const R = rng(17), H = this.holes(), out = [];
+    for (let i = 0; i < 3000 && out.length < 150; i++) { const p = [-150 + R() * 300, -150 + R() * 300];
+      if (Math.hypot(p[0], p[1]) > 142 || Math.abs(p[1] - 34) < 44 || H.some(o => Math.hypot(p[0] - o.c[0], p[1] - o.c[1]) < o.r * 1.12 + 2)) continue; out.push({ k: 'ca', p, j: 0, s: 0.42 }); }
+    return out; },
+  tracks() { return [{ k: 'rbc', tk: track(this.vessel), n: 4, sp: 22, r: 8 }, { k: 'ca', tk: track(tr(this.vessel, 0, -3)), n: 1, sp: 22, off: 0.6 }]; },
+  labels: () => [['blood: about 1%|of the calcium', [56, 22], [20, 90], 'middle'], ['bone: stores most of it', [-60, -40], [-30, -66], 'middle', 1]],
+};
+
+// One filter in the kidney (the glomerulus) in its cup, with the tubule that leads to the urine.
+SCENES.kidney = {
+  title: 'Close-up: one filter in the kidney',
+  C: [-40, -30],
+  aff: [[-170, -140], [-130, -112], [-96, -92], [-72, -74]], eff: [[-22, -88], [8, -126], [66, -124], [116, -70], [130, -4], [128, 46], [148, 80], [180, 90]],
+  tub: [[0, 38], [14, 74], [50, 94], [90, 80], [112, 102], [104, 140], [96, 176]],
+  loops() { const R = rng(41), out = []; for (let i = 0; i < 17; i++) { const a = i * 2.39996, rad = 10 + 46 * Math.sqrt((i + 0.5) / 17), q = [this.C[0] + rad * Math.cos(a), this.C[1] + 6 + rad * Math.sin(a) * 0.92], r = 12 + R() * 6;
+      out.push(Array.from({ length: 6 }, (_, k) => { const b = k / 6 * Math.PI * 2 + R(); return [q[0] + r * Math.cos(b) * (0.8 + R() * 0.4), q[1] + r * Math.sin(b) * (0.8 + R() * 0.4)]; })); }
+    return out.sort((p, q) => p[0][1] - q[0][1]); },
+  draw(test) { const R = rng(21), C = this.C; let s = '<rect x="-160" y="-160" width="320" height="320" fill="#f1d5c4"/>';
+    for (let i = 0; i < 34; i++) s += '<circle cx="' + f(-160 + R() * 320) + '" cy="' + f(-160 + R() * 320) + '" r="' + f(2 + R() * 3) + '" fill="#d9a996" opacity="0.5"/>';
+    s += tube(this.tub, 38, '#d29c86', 26, '#fdf0d2') + P(open(this.tub), null, '#fff8e6', 8, 'opacity="0.7"');
+    s += tube(this.eff, 18, '#8e2a24', 12, '#d1584c') + P(open(this.eff), null, '#ee9a90', 3, 'opacity="0.55"');
+    s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="80" fill="#fdf0d2" stroke="#d29c86" stroke-width="13"/>';
+    s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="72" fill="none" stroke="#e7bba6" stroke-width="2" stroke-dasharray="6 5"/>';
+    s += tube(this.aff, 22, '#8e2a24', 16, '#d1584c') + P(open(this.aff), null, '#ee9a90', 3, 'opacity="0.55"');
+    this.loops().forEach(l => s += P(blob(l), null, '#76201b', 10.5) + P(blob(l), null, '#cf5549', 7) + P(open(l.slice(0, 4)), null, '#f2a59b', 2, 'opacity="0.75"'));
+    return s; },
+  rest() { return [{ k: 'alb', p: [-64, -46], j: 2 }, { k: 'alb', p: [-20, -46], j: 2 }, { k: 'alb', p: [-46, 6], j: 2 }]; },
+  tracks(test) { const T = [], gk = { na: 'na', cl: 'cl', bun: 'urea', crea: 'crea' }[test], C = this.C;
+    T.push({ k: 'rbc', tk: track(join(this.aff, [[-66, -40], [-50, 0], [-14, -10], [-10, -50]], this.eff)), n: 7, sp: 30, r: 6.5 });
+    T.push({ k: gk, tk: track(join(this.aff, [[-62, -50], [-30, -8], [-10, 16]], this.tub)), n: 7, sp: 28 });
+    if (test === 'na' || test === 'cl') T.push({ k: gk, tk: track(join(this.aff, [[-60, -40], [-24, 0], [0, 38], [14, 74], [50, 94], [88, 78], [118, 56], [128, 46], [148, 80], [180, 90]])), n: 6, sp: 28, off: 0.08 });
+    return T; },
+  labels: test => {
+    const L = [['filter: a cluster|of tiny blood vessels', [-66, -6], [-40, 66], 'middle'], ['blood cells and|protein stay in', [-20, -46], [64, -67], 'middle'], ['to urine', [104, 104], [56, 124], 'end']];
+    if (test === 'na' || test === 'cl') L.push(['most goes back|into the blood', [128, 30], [64, -20], 'middle']);
+    return L; },
+};
+
+// An air sac in the lung, wrapped in small blood vessels, giving off carbon dioxide into the air that is breathed out.
+SCENES.airsac = {
+  title: 'Close-up: an air sac in the lung',
+  caps: [[[-170, 60], [-90, 30], [-20, 60], [40, 30], [120, 60], [170, 40]], [[-170, -20], [-100, -40], [-40, -10], [30, -40], [100, -10], [170, -30]], [[-60, 170], [-40, 100], [10, 70], [60, 110], [80, 170]]],
+  draw() { const R = rng(9); let s = '<rect x="-160" y="-160" width="320" height="320" fill="#f1c9c5"/>';
+    [[-120, -110, 46], [120, -110, 44], [-130, 110, 44], [130, 110, 46], [-150, 0, 34], [150, 0, 34]].forEach(([x, y, r]) => s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#g-sac)" stroke="#c98a8c" stroke-width="3"/>');
+    s += tube([[0, -170], [0, -120], [4, -84]], 48, '#cf8f8c', 36, '#fbece8');
+    s += '<circle cx="4" cy="12" r="98" fill="url(#g-sac)" stroke="#c98a8c" stroke-width="4"/>';
+    this.caps.forEach(c => s += tube(c, 17, '#8e2a24', 12, '#d1584c'));
+    return s; },
+  rest: () => [],
+  tracks() { const T = [];
+    this.caps.forEach((c, i) => T.push({ k: 'rbc', tk: track(c), n: 3, sp: 26, r: 6, off: i * 0.2 }));
+    this.caps.slice(0, 2).forEach((c, i) => T.push({ k: 'co2', tk: track(c), n: 3, sp: 26, off: 0.15 + i * 0.3 }));
+    [[-40, -10], [40, 30], [10, 70]].forEach(([x, y], i) => T.push({ k: 'co2', tk: track([[x, y], [x * 0.6, y * 0.4 - 20], [2, -70], [0, -120], [0, -170]]), n: 2, sp: 34, off: i * 0.31, fade: 1 }));
+    return T; },
+  labels: () => [['breathed out', [0, -128], [20, -80], 'start'], ['air sac', [60, 50], [64, 52], 'middle'], ['small blood|vessel', [-90, 30], [-50, 90], 'middle']],
+};
+
+// A plate of liver cells between a blood channel and a bile channel that drains to a bile duct.
+SCENES.liver = {
+  title: 'Close-up: liver cells',
+  cells() { const out = []; [-112, -68, 68, 112].forEach(y => { for (let i = 0; i < 6; i++) { const x = -150 + i * 50 + (Math.abs(y) > 90 ? 25 : 0); if (x > 80) continue; out.push([x, y]); } }); return out; },
+  draw(test) { const R = rng(13); let s = '<rect x="-160" y="-160" width="320" height="320" fill="#e9c7b8"/>';
+    // blood channel through the middle
+    s += '<rect x="-170" y="-34" width="340" height="68" fill="url(#g-sinus)"/>' + P('M-170,-34H170M-170,34H170', null, '#b86a5c', 2.5);
+    // bile duct on the right
+    s += tube([[120, -170], [114, -60], [118, 60], [114, 170]], 44, '#6f8e3c', 32, '#dfe9b6') + P(open([[120, -170], [114, -60], [118, 60], [114, 170]]), null, '#c6d98a', 10, 'opacity="0.6"');
+    // the cells
+    this.cells().forEach(([x, y], i) => { const dmg = (test === 'alt' || test === 'ast') && i === 7;
+      const c = blob([[x - 22, y - 18], [x, y - 22], [x + 22, y - 17], [x + 24, y + 2], [x + 21, y + 18], [x, y + 22], [x - 21, y + 18], [x - 24, y]]);
+      s += P(c, dmg ? '#efd5c8' : 'url(#g-hep)', dmg ? '#a06454' : '#8f4f3c', dmg ? 1.8 : 1.4, dmg ? 'stroke-dasharray="5 5"' : '');
+      s += '<circle cx="' + (x - 2) + '" cy="' + (y + 1) + '" r="8.5" fill="' + (dmg ? '#c8a7bd' : '#7b4466') + '" stroke="#53284a" stroke-width="0.8"/><circle cx="' + (x - 4) + '" cy="' + (y - 1) + '" r="2.4" fill="#3e1b38"/>'; });
+    // bile channels between the two rows of cells on each side, draining to the duct
+    s += tube([[-170, -90], [0, -90], [100, -90]], 6, '#5f7e2e', 3.6, '#b9d36e') + tube([[-170, 90], [0, 90], [100, 90]], 6, '#5f7e2e', 3.6, '#b9d36e');
+    if (test === 'bili') s += P(blob([[-134, -6], [-124, -12], [-112, -8], [-106, 2], [-112, 12], [-124, 14], [-132, 8]]), '#9c3b32', '#5e1a15', 1.2) + P('M-128,-4l8,6M-116,-6l-2,10', null, '#5e1a15', 1.2) + '<circle cx="-100" cy="-6" r="3" fill="#9c3b32"/><circle cx="-98" cy="10" r="2.4" fill="#9c3b32"/>';
+    return s; },
+  rest(test) { const R = rng(31), out = [];
+    if (test === 'alt' || test === 'ast') this.cells().forEach(([x, y], i) => { if (i === 7) return; for (let k = 0; k < 3; k++) out.push({ k: test, p: [x + (R() - 0.5) * 26, y + (R() - 0.5) * 22], j: 1.5, s: 0.75 }); });
+    if (test === 'alp') { for (let x = -150; x < 125; x += 18) { out.push({ k: 'alp', p: [x, -84], j: 1, s: 0.7 }); out.push({ k: 'alp', p: [x + 9, 96], j: 1, s: 0.7 }); } for (let y = -150; y < 160; y += 22) out.push({ k: 'alp', p: [97, y], j: 1, s: 0.75 }); }
+    return out; },
+  tracks(test) { const T = [{ k: 'rbc', tk: track([[-180, -8], [0, -4], [180, -10]]), n: 5, sp: 24, r: 9 }, { k: 'rbc', tk: track([[-180, 16], [0, 14], [180, 18]]), n: 4, sp: 24, r: 9, edge: 1 }];
+    const xs = [-150, -100, -50, 0, 50, 100];
+    if (test === 'alb' || test === 'tp') { xs.forEach((x, i) => T.push({ k: 'alb', tk: track([[x, -64], [x + 8, -30], [x + 40, -12], [x + 90, -14]]), n: 1, sp: 20, off: i * 0.17, fade: 1 }));
+      T.push({ k: 'alb', tk: track([[-180, 4], [0, 6], [180, 2]]), n: 5, sp: 24, off: 0.1 }); }
+    if (test === 'tp') { T.push({ k: 'glob', tk: track([[-180, -16], [0, -18], [180, -14]]), n: 4, sp: 24 }); xs.slice(0, 4).forEach((x, i) => T.push({ k: 'glob', tk: track([[x + 20, 64], [x + 24, 30], [x + 60, 18], [x + 110, 20]]), n: 1, sp: 20, off: 0.5 + i * 0.13, fade: 1 })); }
+    if (test === 'alt' || test === 'ast') { const c = this.cells()[7]; [0, 1, 2, 3].forEach(i => T.push({ k: test, tk: track([[c[0] - 8 + i * 5, c[1] - 6], [c[0] + i * 4, c[1] - 30], [c[0] + 30 + i * 8, c[1] - 52], [c[0] + 90, c[1] - 58]]), n: 1, sp: 22, off: i * 0.25, fade: 1 }));
+      T.push({ k: test, tk: track([[-180, 0], [0, 2], [180, -2]]), n: 2, sp: 24 }); }
+    if (test === 'alp') T.push({ k: 'alp', tk: track([[-180, 6], [0, 4], [180, 8]]), n: 2, sp: 24 });
+    if (test === 'bili') { [-100, -40, 20].forEach((x, i) => T.push({ k: 'bili', tk: track([[-116, 0], [x, -16], [x + 4, -60], [x + 10, -90], [60, -90], [100, -90], [116, -40], [118, 60], [114, 170]]), n: 1, sp: 30, off: i * 0.33, fade: 1 }));
+      [-80, 0].forEach((x, i) => T.push({ k: 'bili', tk: track([[-116, 4], [x, 18], [x + 4, 60], [x + 10, 90], [60, 90], [100, 90], [116, 130], [114, 170]]), n: 1, sp: 30, off: 0.16 + i * 0.33, fade: 1 })); }
+    return T; },
+  labels: test => {
+    const L = [['blood channel', [-150, 18], [-136, 22], 'start', 1], ['liver cells', [-25, 112], [-25, 128], 'middle', 1]];
+    if (test === 'bili') { L[0] = ['old red cell|breaks down', [-112, 8], [-80, 40], 'start']; L.push(['bile duct', [116, -60], [80, -100], 'end', 1]); }
+    else if (test === 'alp') L.push(['bile duct', [116, -60], [80, -100], 'end', 1]);
+    else if (test === 'alt' || test === 'ast') L.push(['damaged cell|lets ' + test.toUpperCase() + ' out', [-50, -86], [-10, -112], 'middle', 1]);
+    else L.push(['bile duct', [116, -60], [80, -100], 'end', 1]);
+    return L; },
+};
+
+// ---------------------------------------------------------------------------------------------
+// The fourteen lines of the report, with what each lights, routes and says. Every sentence is sourced in SOURCES.md.
+// ---------------------------------------------------------------------------------------------
+const LINES = [
+  { k: 'glucose', panel: 'bmp', name: 'Glucose', ds: 'blood sugar', g: 'glucose', scene: 'muscle', zoomAt: [272, 712],
+    title: 'Glucose (blood sugar)',
+    organs: [['gut', 'Gut', 'takes in glucose from food'], ['liver', 'Liver', 'stores it and delivers it'], ['pancreas', 'Pancreas', 'makes insulin'], ['muscle', 'Muscle cells', 'use glucose for energy']],
+    flows: [['glucose', ['gutToLiver']], ['glucose', ['liverToHeart', 'heartToAorta', 'aortaToLeg']], ['insulin', ['pancToBlood'], 90]],
+    script: ['Glucose is a sugar and the body’s main source of energy. It comes from the food we eat.',
+      'The gut takes it in, and the blood carries it to the liver, which stores it and delivers it when needed.',
+      'Insulin, a hormone made by the pancreas, works like a key: it lets glucose from the blood into the cells, which use it for energy.',
+      'If the body makes too little insulin, or does not use it well, glucose stays in the blood.'] },
+  { k: 'ca', panel: 'bmp', name: 'Calcium', ds: 'mostly stored in bone', g: 'ca', scene: 'bone', zoomAt: [266, 548],
+    title: 'Calcium',
+    organs: [['bones', 'Bones and teeth', 'store most of the calcium'], ['heart', 'Heart', 'needs calcium to work'], ['muscle', 'Muscles', 'need calcium to work']],
+    flows: [['ca', ['heartToAorta', 'aortaToLeg'], 140]],
+    script: ['About 1% of the body’s calcium is in the blood. The rest is stored in the bones and teeth.',
+      'The calcium in the blood helps the nerves, muscles and heart work properly, and helps the blood clot.',
+      'The test measures the calcium in the blood. It does not tell how much calcium is in the bones.'] },
+  { k: 'na', panel: 'bmp', name: 'Sodium', ds: 'electrolyte', g: 'na', scene: 'kidney', zoomAt: [242, 462],
+    title: 'Sodium',
+    organs: [['gut', 'Gut', 'most sodium comes from food'], ['kidneys', 'Kidneys', 'send the extra out'], ['bladder', 'Bladder', 'the extra leaves in urine']],
+    flows: [['na', ['gutToLiver', 'liverToHeart', 'heartToAorta', 'aortaToKidneys', 'kidL']], ['na', ['gutToLiver', 'liverToHeart', 'heartToAorta', 'aortaToKidneys', 'kidR']]],
+    script: ['Sodium is an electrolyte: a mineral with an electric charge in the body’s fluids.',
+      'It helps control the amount of fluid in the body, and helps the nerves and muscles work.',
+      'Most sodium comes from food. The kidneys keep the minerals the body needs and send the extra out in the urine.',
+      'The body keeps blood sodium in a very narrow range.'] },
+  { k: 'k', panel: 'bmp', name: 'Potassium', ds: 'electrolyte', g: 'k', scene: 'muscle', zoomAt: [272, 712],
+    title: 'Potassium',
+    organs: [['muscle', 'Body cells, such as muscle', 'hold almost all of it'], ['heart', 'Heart', 'needs potassium to work'], ['kidneys', 'Kidneys', 'remove the extra'], ['bladder', 'Bladder', 'it leaves in urine']],
+    flows: [['k', ['legToHeart', 'heartToAorta', 'aortaToKidneys', 'kidL'], 110], ['k', ['legToHeart', 'heartToAorta', 'aortaToKidneys', 'kidR'], 110]],
+    script: ['Potassium is an electrolyte that the cells, nerves, heart and muscles need to work properly.',
+      'Almost all of the body’s potassium is inside the cells. Only a small amount is in the blood.',
+      'The test measures that small amount in the blood.',
+      'The kidneys remove potassium in the urine, to keep the right amount in the blood.'] },
+  { k: 'cl', panel: 'bmp', name: 'Chloride', ds: 'electrolyte', g: 'cl', scene: 'kidney', zoomAt: [242, 462],
+    title: 'Chloride',
+    organs: [['gut', 'Gut', 'chloride from food, mostly salt'], ['kidneys', 'Kidneys', 'remove the extra'], ['bladder', 'Bladder', 'the extra leaves in urine']],
+    flows: [['cl', ['gutToLiver', 'liverToHeart', 'heartToAorta', 'aortaToKidneys', 'kidL']], ['cl', ['gutToLiver', 'liverToHeart', 'heartToAorta', 'aortaToKidneys', 'kidR']]],
+    script: ['Chloride is an electrolyte. It comes from the food we eat, mainly from salt.',
+      'It helps control the amount of fluid in the body, and helps keep blood volume and blood pressure healthy.',
+      'With the other electrolytes, it helps keep acids and bases in balance (pH).',
+      'The body gets rid of extra chloride in the urine.'] },
+  { k: 'co2', panel: 'bmp', name: 'Carbon dioxide', ds: 'mostly as bicarbonate', g: 'co2', scene: 'airsac', zoomAt: [252, 236],
+    title: 'Carbon dioxide (bicarbonate)',
+    organs: [['muscle', 'Body tissue, such as muscle', 'makes it while making energy'], ['blood', 'Blood', 'carries it, mostly as bicarbonate'], ['lungs', 'Lungs', 'breathe it out']],
+    flows: [['co2', ['legToHeart', 'heartToLungL', 'lungLOut']], ['co2', ['legToHeart', 'heartToLungR', 'lungROut']]],
+    script: ['Carbon dioxide is a waste gas, made as the body turns food into energy.',
+      'Most of the carbon dioxide in the body is in the form of bicarbonate.',
+      'The blood carries carbon dioxide to the lungs, which breathe it out.',
+      'Bicarbonate helps keep the body’s acids and bases in balance (pH).'] },
+  { k: 'bun', panel: 'bmp', name: 'BUN', ds: 'urea nitrogen, a waste', g: 'urea', scene: 'kidney', zoomAt: [242, 462],
+    title: 'BUN (blood urea nitrogen)',
+    organs: [['blood', 'Blood', 'carries urea'], ['kidneys', 'Kidneys', 'filter it out'], ['bladder', 'Bladder', 'urea leaves in urine']],
+    flows: [['urea', ['aortaToKidneys', 'kidL']], ['urea', ['aortaToKidneys', 'kidR']]],
+    script: ['Urea nitrogen is a waste made as the body breaks down proteins.',
+      'The blood carries it to the kidneys.',
+      'Each kidney filter lets waste and water out of the blood, while blood cells and protein stay in. The waste leaves in the urine.',
+      'If the kidneys have a problem, urea can build up in the blood.'] },
+  { k: 'crea', panel: 'bmp', name: 'Creatinine', ds: 'a waste from muscle', g: 'crea', scene: 'kidney', zoomAt: [242, 462],
+    title: 'Creatinine',
+    organs: [['muscle', 'Muscles', 'make creatinine'], ['kidneys', 'Kidneys', 'filter it out'], ['bladder', 'Bladder', 'it leaves in urine']],
+    flows: [['crea', ['legToHeart', 'heartToAorta', 'aortaToKidneys', 'kidL']], ['crea', ['legToHeart', 'heartToAorta', 'aortaToKidneys', 'kidR']]],
+    script: ['Creatinine is a waste made when muscles are used and some muscle tissue breaks down.',
+      'The kidneys filter it from the blood and remove it in the urine.',
+      'If there is a problem with the kidneys, creatinine can build up in the blood, and less leaves in the urine.',
+      'People make different amounts, depending partly on how much muscle they have.'] },
+  { k: 'alb', panel: 'cmp', name: 'Albumin', ds: 'main protein in blood', g: 'alb', scene: 'liver', zoomAt: [98, 378],
+    title: 'Albumin',
+    organs: [['liver', 'Liver', 'makes albumin'], ['blood', 'Blood vessels', 'albumin keeps fluid inside']],
+    flows: [['alb', ['liverToHeart', 'heartToAorta', 'aortaToLeg']]],
+    script: ['Albumin is the main protein in the blood, and it is made in the liver.',
+      'It keeps the fluid part of the blood from leaking out of the blood vessels.',
+      'It also helps carry hormones, medicines, vitamins and other substances around the body.',
+      'A damaged liver may not make enough albumin.'] },
+  { k: 'tp', panel: 'cmp', name: 'Total protein', ds: 'albumin + globulins', g: 'glob', scene: 'liver', zoomAt: [98, 378],
+    title: 'Total protein',
+    organs: [['liver', 'Liver', 'makes albumin and some globulins'], ['blood', 'Blood', 'carries both']],
+    flows: [['alb', ['liverToHeart', 'heartToAorta', 'aortaToLeg']], ['glob', ['liverToHeart', 'heartToAorta', 'aortaToLeg'], 80]],
+    script: ['Total protein counts all the protein in the blood.',
+      'Albumin makes up most of it. The rest are globulins, which help fight infection and move nutrients around the body.',
+      'Albumin is made in the liver. Some globulins are made by the liver, and others by the immune system.'] },
+  { k: 'alt', panel: 'cmp', name: 'ALT', ds: 'liver enzyme', g: 'alt', scene: 'liver', zoomAt: [98, 378],
+    title: 'ALT (a liver enzyme)',
+    organs: [['liver', 'Liver', 'ALT is found mainly here']],
+    flows: [['alt', ['liverToHeart', 'heartToAorta', 'aortaToLeg'], 120]],
+    script: ['ALT is an enzyme: a protein that speeds up chemical reactions in the body.',
+      'It is found mainly in the liver. The blood usually holds only a little.',
+      'When liver cells are damaged, they release ALT into the blood.',
+      'A liver test alone usually cannot name a disease.'] },
+  { k: 'ast', panel: 'cmp', name: 'AST', ds: 'enzyme', g: 'ast', scene: 'liver', zoomAt: [98, 378],
+    title: 'AST (an enzyme)',
+    organs: [['liver', 'Liver', 'most AST is here'], ['heart', 'Heart', 'has AST too'], ['muscle', 'Muscles', 'have AST too']],
+    flows: [['ast', ['liverToHeart', 'heartToAorta', 'aortaToLeg'], 110], ['ast', ['legToHeart'], 120]],
+    script: ['AST is an enzyme found mainly in the liver, but also in the heart, the muscles and other tissues.',
+      'The blood usually holds only a little.',
+      'When liver cells, or other cells that contain AST, are damaged, they release AST into the blood.',
+      'ALT is found mostly in the liver, so ALT checks more specifically for liver damage.'] },
+  { k: 'alp', panel: 'cmp', name: 'ALP', ds: 'alkaline phosphatase', g: 'alp', scene: 'liver', zoomAt: [98, 378],
+    title: 'ALP (alkaline phosphatase)',
+    organs: [['liver', 'Liver', 'makes ALP'], ['gall', 'Bile ducts', 'make ALP'], ['bones', 'Bones', 'make their own type']],
+    flows: [['alp', ['liverToHeart', 'heartToAorta', 'aortaToLeg'], 110], ['alp', ['boneToHeart'], 120]],
+    script: ['ALP is an enzyme found in all the body’s tissues, with higher amounts in the liver, the bile ducts and the bones.',
+      'Each part of the body makes a different type of ALP.',
+      'The test counts all the ALP together. On its own, it cannot tell which part of the body the ALP came from.'] },
+  { k: 'bili', panel: 'cmp', name: 'Bilirubin', ds: 'from old red cells', g: 'bili', scene: 'liver', zoomAt: [98, 378],
+    title: 'Bilirubin',
+    organs: [['blood', 'Blood', 'old red cells break down'], ['liver', 'Liver', 'clears it into bile'], ['gall', 'Bile ducts', 'carry bile to the gut'], ['gut', 'Gut', 'bile flows in']],
+    flows: [['bili', ['bloodToLiver']], ['bili', ['liverToGut']]],
+    script: ['Bilirubin is a yellowish substance made as the body breaks down old red blood cells.',
+      'A healthy liver removes most of it through the bile ducts, in bile.',
+      'The bile ducts carry bile to the gallbladder for storage, or to the small intestine.',
+      'If the liver is damaged or the bile ducts are blocked, bilirubin leaks into the blood. Too much turns the skin and eyes yellow (jaundice).'] },
+];
+const OVERVIEW = { k: 'overview', title: 'The metabolic panel', sub: 'One blood sample, fourteen lines', scene: 'blood',
+  organs: [['lungs', 'Lungs'], ['heart', 'Heart'], ['liver', 'Liver'], ['gall', 'Gallbladder, bile duct'], ['pancreas', 'Pancreas'], ['kidneys', 'Kidneys'], ['bones', 'Bones'], ['gut', 'Gut (small intestine)'], ['bladder', 'Bladder'], ['muscle', 'Thigh muscle']],
+  script: ['A metabolic panel is one blood sample, taken from a vein in the arm.',
+    'The basic panel (BMP) measures eight substances in the blood. The comprehensive panel (CMP) measures the same eight and six more.',
+    'Each line of the report counts one substance. Tap a line to see the organs that put it into the blood or take it out.',
+    'Each lab prints its own normal range on the report, because labs use different methods.'] };
+const BYK = Object.fromEntries(LINES.map(l => [l.k, l]));
+
+// ---------------------------------------------------------------------------------------------
+// Building the page.
+// ---------------------------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const DEFS = `
+<clipPath id="c-plate"><rect x="0" y="0" width="600" height="750" rx="14"/></clipPath>
+<clipPath id="c-close"><circle cx="0" cy="0" r="${CR}"/></clipPath>
+<linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d6c3"/><stop offset="1" stop-color="#e1a88e"/></linearGradient>
+<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6433b"/><stop offset="0.5" stop-color="#c5615a"/><stop offset="1" stop-color="#a6433b"/></linearGradient>
+<radialGradient id="g-cavity" cx="0.5" cy="0.45" r="0.7"><stop offset="0" stop-color="#d9a08f"/><stop offset="1" stop-color="#a7645a"/></radialGradient>
+<radialGradient id="g-lung" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#f1bcbd"/><stop offset="0.7" stop-color="#d98d93"/><stop offset="1" stop-color="#b96a72"/></radialGradient>
+<radialGradient id="g-heart" cx="0.38" cy="0.32" r="0.85"><stop offset="0" stop-color="#d9625a"/><stop offset="0.6" stop-color="#b13c35"/><stop offset="1" stop-color="#7e2420"/></radialGradient>
+<radialGradient id="g-liver" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#b6574a"/><stop offset="0.6" stop-color="#8c3428"/><stop offset="1" stop-color="#5c1d16"/></radialGradient>
+<radialGradient id="g-stomach" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#f1beb2"/><stop offset="1" stop-color="#cf8b80"/></radialGradient>
+<radialGradient id="g-gall" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#a6c77b"/><stop offset="1" stop-color="#557f35"/></radialGradient>
+<radialGradient id="g-panc" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#f4d29b"/><stop offset="1" stop-color="#d69d58"/></radialGradient>
+<radialGradient id="g-kidney" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#b65449"/><stop offset="1" stop-color="#6e2621"/></radialGradient>
+<radialGradient id="g-bladder" cx="0.45" cy="0.35" r="0.8"><stop offset="0" stop-color="#f0c1b5"/><stop offset="1" stop-color="#c98478"/></radialGradient>
+<linearGradient id="g-bone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8f0db"/><stop offset="1" stop-color="#dcc89c"/></linearGradient>
+<linearGradient id="g-muscle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c3730"/><stop offset="0.5" stop-color="#bf5048"/><stop offset="1" stop-color="#8e2f29"/></linearGradient>
+<linearGradient id="g-fibre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c85a50"/><stop offset="1" stop-color="#9b3631"/></linearGradient>
+<radialGradient id="g-plasma" cx="0.45" cy="0.4" r="0.75"><stop offset="0" stop-color="#fbeec6"/><stop offset="1" stop-color="#efd08c"/></radialGradient>
+<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e88a7f"/><stop offset="0.45" stop-color="#e2796d"/><stop offset="0.8" stop-color="#c8433a"/><stop offset="1" stop-color="#a52f28"/></radialGradient>
+<linearGradient id="g-rbc-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4584e"/><stop offset="1" stop-color="#9e2c25"/></linearGradient>
+<radialGradient id="g-marrow" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#d98875"/><stop offset="1" stop-color="#bf6655"/></radialGradient>
+<radialGradient id="g-sac" cx="0.42" cy="0.38" r="0.7"><stop offset="0" stop-color="#fff6f3"/><stop offset="0.8" stop-color="#f6d9d6"/><stop offset="1" stop-color="#e5b0b0"/></radialGradient>
+<linearGradient id="g-sinus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3958a"/><stop offset="0.5" stop-color="#efb3a8"/><stop offset="1" stop-color="#e3958a"/></linearGradient>
+<radialGradient id="g-hep" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#e7ab92"/><stop offset="1" stop-color="#c27a61"/></radialGradient>
+<pattern id="p-alv" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3" fill="none" stroke="#a65760" stroke-width="0.7"/></pattern>
+<pattern id="p-grain" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3a0f0b"/><circle cx="5.5" cy="5" r="0.8" fill="#d7877a"/></pattern>
+<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="6" result="blur"/><feFlood flood-color="#4a1d14" flood-opacity="0.55" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>
+<filter id="glowf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#3b2418" flood-opacity="0.3"/></filter>
+<mask id="m-veil"><rect x="0" y="0" width="600" height="750" fill="#fff"/><g id="veilHoles"></g></mask>`;
+
+const PLATE_BG = '<rect x="0" y="0" width="600" height="750" rx="14" fill="#f4ede6"/>';
+let state = 'overview', playing = true, t = 0, last = null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+function txt(x, y, s, o = {}) {
+  const lines = String(s).split('|'), lh = (o.size || 15) * 1.15, body = lines.length === 1 ? s : lines.map((l, i) => '<tspan x="' + f(x) + '" dy="' + (i ? f(lh) : 0) + '">' + l + '</tspan>').join('');
+  return '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + (o.anchor || 'start') + '" font-size="' + (o.size || 15) + '"' + (o.bold ? ' font-weight="650"' : '') +
+    ' font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif" fill="' + (o.fill || '#1f1b19') + '" stroke="#fffdf8" stroke-width="' + (o.halo || 4.5) + '" paint-order="stroke" stroke-linejoin="round">' + body + '</text>';
+}
+function leader(a, b, col = '#1f1b19') { return '<line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '" stroke="#fffdf8" stroke-width="3.2" opacity="0.8"/><line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(b[0]) + '" y2="' + f(b[1]) + '" stroke="' + col + '" stroke-width="1.2"/><circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="3.2" fill="' + col + '" stroke="#fffdf8" stroke-width="1"/>'; }
+
+// The body's names, in a column to the right of the trunk and under the close-up.
+function bodyLabels(L) {
+  const items = L.organs.map(([o, name, role]) => ({ at: ORG[o].at[ORG[o].at.length - 1], name, role })).sort((a, b) => a.at[1] - b.at[1]);
+  const two = items.some(i => i.role), gap = two ? 44 : 32, top = two ? 440 : 412, bot = 742, n = items.length;
+  let ys = items.map(i => Math.min(bot, Math.max(top, i.at[1])));
+  for (let i = 1; i < n; i++) ys[i] = Math.max(ys[i], ys[i - 1] + gap);
+  if (ys[n - 1] > bot) { const sh = ys[n - 1] - bot; ys = ys.map(y => y - sh); for (let i = n - 2; i >= 0; i--) ys[i] = Math.min(ys[i], ys[i + 1] - gap); }
+  let s = '';
+  items.forEach((it, i) => { const y = ys[i], x = 330;
+    s += leader(it.at, [x - 6, y - (it.role ? 10 : 5)]);
+    s += txt(x, y - (it.role ? 4 : 0), it.name, { bold: true, size: 15.5 });
+    if (it.role) s += txt(x, y + 13, it.role, { size: 14, fill: '#3b3632' }); });
+  return s;
+}
+
+function renderStatic() {
+  const L = state === 'overview' ? OVERVIEW : BYK[state];
+  // The dimming veil, with holes for the lit organs, and the blue outline round each lit organ.
+  let holes = '', glow = '';
+  if (state !== 'overview') {
+    L.organs.forEach(([o]) => { const O = ORG[o];
+      O.shapes().forEach(d => { holes += P(d, '#000'); glow += P(d, 'none', '#2a63d6', 7, 'opacity="0.55" filter="url(#glowf)"') + P(d, 'none', '#2a63d6', 2.4); });
+      (O.strokes ? O.strokes() : []).forEach(([d, w]) => { holes += P(d, null, '#000', w + 4); glow += P(d, null, '#2a63d6', w + 8, 'opacity="0.45" filter="url(#glowf)"'); }); });
+  }
+  $('veilHoles').innerHTML = holes;
+  $('veil').innerHTML = state === 'overview' ? '' : '<rect x="0" y="0" width="330" height="750" fill="#f4ede6" opacity="0.62" mask="url(#m-veil)"/>';
+  $('glow').innerHTML = glow;
+  $('bodyLabels').innerHTML = bodyLabels(L);
+  // The close-up and its zoom lines.
+  const S = SCENES[L.scene];
+  let z = '';
+  if (L.zoomAt) { const [x, y] = L.zoomAt, r = 16, dx = CX - x, dy = CY - y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), b = Math.acos((CR - r) / d);
+    const t1 = [x + r * Math.cos(a + b + Math.PI), y + r * Math.sin(a + b + Math.PI)], t2 = [x + r * Math.cos(a - b + Math.PI), y + r * Math.sin(a - b + Math.PI)];
+    const u1 = [CX + CR * Math.cos(a + b + Math.PI), CY + CR * Math.sin(a + b + Math.PI)], u2 = [CX + CR * Math.cos(a - b + Math.PI), CY + CR * Math.sin(a - b + Math.PI)];
+    z += '<path d="M' + f(t1[0]) + ',' + f(t1[1]) + 'L' + f(u1[0]) + ',' + f(u1[1]) + 'M' + f(t2[0]) + ',' + f(t2[1]) + 'L' + f(u2[0]) + ',' + f(u2[1]) + '" stroke="#5a4a40" stroke-width="1.3" stroke-dasharray="5 5" fill="none" opacity="0.75"/>';
+    z += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="#fffdf8" stroke-width="4"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="#3a2e27" stroke-width="1.6" stroke-dasharray="4 3"/>'; }
+  $('zoom').innerHTML = z;
+  const test = L.k;
+  let c = '<g transform="translate(' + CX + ',' + CY + ')"><circle r="' + (CR + 7) + '" fill="#fffdf8" filter="url(#shadow)"/><g clip-path="url(#c-close)">' + S.draw(test) + '<g id="flowClose"></g></g>';
+  c += '<circle r="' + CR + '" fill="none" stroke="#3a2e27" stroke-width="2.2"/><circle r="' + (CR + 6) + '" fill="none" stroke="#e6dccf" stroke-width="2"/>';
+  c += '<g id="closeLabels">' + S.labels(test).map(([s, a, p, anc, noDot]) => (noDot ? '' : leader(a, [p[0], p[1] - 5])) + txt(p[0], p[1], s, { anchor: anc, size: 14 })).join('') + '</g></g>';
+  // The title above the circle, and what the test counts under it.
+  c += txt(CX, 36, S.title, { anchor: 'middle', bold: true, size: 15.5 });
+  if (state !== 'overview') { const cap = 'The test counts this: ' + (L.g === 'glob' ? 'albumin and globulins' : GLYPH[L.g].name), w = cap.length * 7.7, x0 = CX - w / 2 + 12;
+    c += (L.g === 'glob' ? glyph('alb', x0 - 30, CY + CR + 27, 1.4) : '') + glyph(L.g, x0 - 14, CY + CR + 27, 1.5) + txt(x0, CY + CR + 32, cap, { size: 14.5, bold: true }); }
+  $('close').innerHTML = c;
+  // The doctor's script.
+  $('caseTitle').textContent = L.title;
+  $('caseSub').textContent = L.sub || (L.panel === 'bmp' ? 'In the basic panel (BMP) and the comprehensive panel (CMP)' : 'In the comprehensive panel (CMP) only');
+  $('script').innerHTML = L.script.map(s => '<li>' + s + '</li>').join('');
+  // Which line is pressed.
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === state)));
+  buildFlows(L); renderFlow(); drawThreads();
+}
+
+// Particles: in the body along the routes, and in the close-up along its tracks or resting with a small jitter.
+let flows = [], closeTracks = [], closeRest = [];
+function buildFlows(L) {
+  flows = (L.flows || []).map(([k, names, spacing]) => { const tk = route(...names); return { k, tk, n: Math.max(1, Math.round(tk.len / (spacing || 60))), sp: 46 }; });
+  const S = SCENES[L.scene]; closeTracks = S.tracks(L.k); closeRest = S.rest(L.k);
+}
+function renderFlow() {
+  let s = '';
+  flows.forEach((F, fi) => { for (let i = 0; i < F.n; i++) { const u = ((t * F.sp / F.tk.len) + i / F.n + fi * 0.13) % 1, p = at(F.tk, u), op = Math.min(1, u / 0.05, (1 - u) / 0.05);
+    s += glyph(F.k, p[0], p[1], 0.82, op); } });
+  $('flowBody').innerHTML = s;
+  let c = '';
+  closeRest.forEach((r, i) => { const j = r.j || 0; c += glyph(r.k, r.p[0] + j * Math.sin(t * 2.1 + i * 1.7), r.p[1] + j * Math.cos(t * 1.7 + i * 2.3), r.s || 1); });
+  closeTracks.forEach(T => { for (let i = 0; i < T.n; i++) { const u = ((t * T.sp / T.tk.len) + i / T.n + (T.off || 0)) % 1, p = at(T.tk, u);
+    const op = T.fade ? Math.min(1, u / 0.12, (1 - u) / 0.12) : 1;
+    c += T.k === 'rbc' ? rbc(p[0], p[1] + (T.off && T.off < 0 ? T.off : 0), T.r || 11, i * 40, T.edge, op) : glyph(T.k, p[0], p[1], 1.25, op); } });
+  const fc = $('flowClose'); if (fc) fc.innerHTML = c;
+}
+function frame(now) {
+  if (last !== null && playing) t += Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (playing) renderFlow();
+  requestAnimationFrame(frame);
+}
+function setPlaying(p) {
+  playing = p; $('flowBtn').setAttribute('aria-pressed', String(p));
+  $('flowTxt').textContent = p ? 'Stop the flow' : 'Start the flow';
+  $('flowIco').innerHTML = p ? '<rect x="4" y="3" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="11.5" y="3" width="4.5" height="14" rx="1" fill="currentColor"/>' : '<path d="M5,3L17,10L5,17Z" fill="currentColor"/>';
+}
+
+// The thread from the pressed line of the report to each organ it belongs to.
+function drawThreads() {
+  const th = $('threads');
+  if (state === 'overview') { th.innerHTML = ''; return; }
+  const L = BYK[state], main = $('main').getBoundingClientRect(), row = document.querySelector('.line[data-k="' + state + '"]').getBoundingClientRect(), sheet = $('sheet').getBoundingClientRect();
+  const m = $('plate').getScreenCTM(), pt = $('plate').createSVGPoint();
+  const x0 = sheet.right - main.left - 1, y0 = row.top + row.height / 2 - main.top;
+  let s = '';
+  L.organs.forEach(([o]) => ORG[o].at.forEach(a => { pt.x = a[0]; pt.y = a[1]; const q = pt.matrixTransform(m), x1 = q.x - main.left, y1 = q.y - main.top;
+    const d = 'M' + f(x0) + ',' + f(y0) + 'C' + f(x0 + 70) + ',' + f(y0) + ' ' + f(x1 - 90) + ',' + f(y1) + ' ' + f(x1) + ',' + f(y1);
+    s += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.85"/><path d="' + d + '" fill="none" stroke="#2a63d6" stroke-width="2.2"/><circle cx="' + f(x1) + '" cy="' + f(y1) + '" r="5" fill="#2a63d6" stroke="#fff" stroke-width="1.6"/>'; }));
+  s += '<circle cx="' + f(x0) + '" cy="' + f(y0) + '" r="5" fill="#2a63d6" stroke="#fff" stroke-width="1.6"/>';
+  th.innerHTML = s;
+}
+
+function init() {
+  $('defs').innerHTML = DEFS;
+  $('bodyBase').innerHTML = PLATE_BG + drawBody();
+  const mk = l => '<button class="line" data-k="' + l.k + '" aria-pressed="false"><span><span class="nm">' + l.name + '</span><span class="ds">' + l.ds + '</span></span><svg viewBox="-9 -9 18 18" aria-hidden="true">' + glyph(l.g, 0, 0, 1.3) + '</svg></button>';
+  $('lines-bmp').innerHTML = LINES.filter(l => l.panel === 'bmp').map(mk).join('');
+  $('lines-cmp').innerHTML = LINES.filter(l => l.panel === 'cmp').map(mk).join('');
+  document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { state = b.dataset.k; renderStatic(); }));
+  $('flowBtn').addEventListener('click', () => { setPlaying(!playing); if (!playing) renderFlow(); });
+  const sp = $('srcPanel');
+  $('srcBody').innerHTML = '<p>Every sentence and label on this page comes from these pages, each opened and read on 19 or 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p><ol>' +
+    SOURCES.map(([org, title, date, url]) => '<li data-src><b>' + title + '</b>. ' + org + ', ' + date + '. <a href="' + url + '" target="_blank" rel="noopener">' + url + '</a></li>').join('') + '</ol>' +
+    '<p>The drawing is a simplified schematic, not to scale. The kidneys lie just below the rib cage, one on each side of the spine, behind the other organs; they and the blood vessels are drawn in front so they can be seen. The head, arms and large intestine are left out. The close-ups are magnified far beyond the body picture, and their particles stand for each substance; they are not counts, except that the calcium close-up shows bone holding most of it. The movement is sped up. The page shows no results and no normal ranges.</p>';
+  $('srcBtn').addEventListener('click', () => { sp.hidden = false; $('srcBtn').setAttribute('aria-expanded', 'true'); $('srcClose').focus(); });
+  $('srcClose').addEventListener('click', () => { sp.hidden = true; $('srcBtn').setAttribute('aria-expanded', 'false'); $('srcBtn').focus(); });
+  setPlaying(!reduce.matches);
+  renderStatic();
+  addEventListener('resize', drawThreads);
+  requestAnimationFrame(frame);
+}
+window.__mp = { get state() { return state; }, get playing() { return playing; }, get t() { return t; }, select: k => { state = k; renderStatic(); } };
+init();
+</script>
+</body>
+</html>
