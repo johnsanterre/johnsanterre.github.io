@@ -12,469 +12,525 @@
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
   --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
+  --series-1: #2a78d6; --accent: #b3261e; --plate: #f6efe7; --tab: #ebe4da;
   --warning: #fab219;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
-    --warning: #fab219;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #ff8a7a; --plate: #f6efe7; --tab: #2a2826;
   }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-  --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
-  --warning: #fab219;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-html, body { height: 100%; }
-body {
-  margin: 0; background: var(--surface); color: var(--ink);
-  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-h1 { font-size: 23px; font-weight: 650; margin: 0; line-height: 1.2; }
-p { margin: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; }
 svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 
-/* page frame: one screen, nothing scrolls */
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 14px 22px 10px;
-  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 10px;
-}
-.top { display: flex; flex-direction: column; gap: 4px; }
-.banner { padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
+.page { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 12px 18px 12px; max-width: 1180px; margin: 0 auto; }
+header { display: flex; align-items: flex-start; gap: 14px; }
+header .t { flex: 1; min-width: 0; }
+h1 { font-size: 23px; font-weight: 700; margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+h1 span { font-weight: 450; color: var(--ink-2); }
+#notice { margin: 3px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 22px; min-height: 0; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 346px; gap: 18px; min-height: 0; }
+.stage { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+
+/* the three cases are folder tabs on top of the slide */
+.tabs { display: flex; gap: 4px; padding: 0 10px; }
+.tabs button { flex: 0 1 auto; min-height: 48px; display: inline-flex; align-items: center; gap: 9px; padding: 0 18px 0 12px; border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; background: var(--tab); color: var(--ink-2); font-size: 16.5px; font-weight: 600; cursor: pointer; position: relative; top: 1px; }
+.tabs button[aria-pressed="true"] { background: var(--plate); color: #1d1b19; border-color: rgba(11,11,11,0.14); z-index: 2; }
+.tabs svg { width: 34px; height: 22px; flex: none; }
+.slide { background: linear-gradient(#f8f1e8 50%, #ecc7c0 50%) !important; position: relative; min-height: 0; background: var(--plate); border: 1px solid rgba(11,11,11,0.14); border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+#pic { width: 100%; height: 100%; display: block; }
+
+aside { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+aside h2 { margin: 2px 0 0; font-size: 19px; line-height: 1.22; font-weight: 700; }
+aside .hint { margin: 3px 0 8px; font-size: 13px; color: var(--muted); }
+#steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+#steps button { width: 100%; min-height: 46px; font-size: 16.5px !important; text-align: left; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 10px 7px 7px; border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; font-size: 15.5px; line-height: 1.34; color: var(--ink-2); }
+#steps button .n { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--baseline); display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--ink-2); margin-top: -2px; }
+#steps button[aria-current="step"] { background: var(--surface); border-color: var(--border); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); }
+#steps button[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: #fff; }
+#steps sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.ctl { display: flex; gap: 8px; margin-top: 10px; }
+.ctl button { min-height: 46px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 15.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.ctl #next { flex: 1; justify-content: center; }
+.ctl #play svg { width: 14px; height: 14px; }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+.foot .note { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+details.src > summary { cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 12px; list-style: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src .srcbox {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 70px; width: min(1100px, calc(100vw - 32px));
+  max-height: 66vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+}
+.srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
+.srcbox li { margin: 0 0 6px; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox .why { color: var(--ink-2); }
+.srcbox .note2 { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
+
 @media (orientation: portrait) {
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+  aside { display: grid; grid-template-columns: minmax(0, 1fr) 200px; grid-template-rows: auto auto auto; column-gap: 16px; }
+  aside h2 { grid-column: 1 / 3; }
+  aside .hint { grid-column: 1 / 3; margin-bottom: 6px; }
+  #steps { grid-column: 1; grid-row: 3; }
+  .side2 { grid-column: 2; grid-row: 3; display: flex; flex-direction: column; }
+  .ctl { flex-direction: column; margin-top: 0; }
+  .ctl button { width: 100%; justify-content: center; }
+  .foot { flex-direction: column; align-items: stretch; gap: 8px; }
+  #steps button { min-height: 44px; padding: 6px 10px 6px 6px; }
 }
-.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-top: 3px solid var(--ink); padding-top: 6px; }
-.panel h2 { font-size: 18px; font-weight: 650; margin: 0 0 2px; }
-.say { font-size: 16.5px; line-height: 1.38; min-height: 2.8em; color: var(--ink); }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; margin-top: 4px; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.legend { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
-.legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.legend svg { width: 26px; height: 16px; flex: none; }
-.legend .hide { display: none; }
-
-/* drawing classes */
-.bact .body { fill: color-mix(in srgb, var(--series-1) 16%, var(--surface)); stroke: var(--series-1); stroke-width: 3.5; }
-.bact.res .body { fill: color-mix(in srgb, var(--warning) 60%, var(--surface)); stroke: var(--series-1); stroke-width: 4.5; }
-.bact .dna { fill: none; stroke: var(--series-1); stroke-width: 1.4; opacity: 0.8; }
-.bact .rib { fill: var(--series-1); opacity: 0.55; }
-.bact.dead .body { fill: none; stroke: var(--muted); stroke-width: 2; }
-.bact.dead .dna, .bact.dead .rib { stroke: var(--muted); fill: var(--muted); }
-.frag { fill: var(--muted); }
-.abx { fill: var(--series-3); stroke: var(--surface); stroke-width: 0.8; }
-.hcell { fill: color-mix(in srgb, var(--neutral-series) 9%, var(--surface)); stroke: var(--neutral-series); stroke-width: 1.6; }
-.nuc { fill: color-mix(in srgb, var(--neutral-series) 20%, var(--surface)); stroke: none; }
-.vir { fill: color-mix(in srgb, var(--series-2) 28%, var(--surface)); stroke: var(--series-2); stroke-width: 1.8; }
-.vrna { fill: none; stroke: var(--series-2); stroke-width: 1; }
-.lbl { fill: var(--ink-2); font-size: 11px; }
-.lblline { stroke: var(--ink-2); stroke-width: 0.8; }
-.schem { fill: var(--muted); font-size: 10px; }
-
-/* controls */
-.controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: end; padding: 8px 0 2px; border-top: 1px solid var(--grid); }
-@media (orientation: portrait) { .controls { grid-template-columns: minmax(0, 1fr); } }
-.lever-label { font-size: 13px; color: var(--ink-2); display: block; margin-bottom: 2px; }
-.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
-.slider .track { position: absolute; left: 22px; right: 22px; top: 21px; height: 6px; border-radius: 3px; background: var(--grid); }
-.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--series-3); }
-.slider .thumb { position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 1px 5px rgba(0,0,0,0.18); }
-.slider:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 6px; }
-.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); padding: 0 4px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.seg button { font: inherit; font-size: 15px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 0 14px; min-height: 46px; cursor: pointer; }
-.seg button:last-child { border-right: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.seg button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -3px; }
-
-/* footer and fold-away sources */
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font-size: 13px; color: var(--ink-2); }
-details.src > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); font-size: 14px; text-decoration: underline; text-decoration-color: var(--baseline); text-underline-offset: 3px; }
-details.src .srcbody {
-  position: fixed; left: 16px; right: 16px; bottom: 64px; max-height: 58vh; overflow-y: auto; z-index: 10;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
-  box-shadow: 0 4px 22px rgba(0,0,0,0.18); font-size: 13.5px; line-height: 1.4; color: var(--ink);
-}
-.srcbody h3 { font-size: 15px; margin: 0 0 6px; }
-.srcbody ol { margin: 0; padding-left: 20px; }
-.srcbody li { margin: 0 0 7px; }
-.srcbody .why { color: var(--ink-2); }
-.srcbody a { color: inherit; overflow-wrap: anywhere; }
-.srcbody p { margin: 6px 0 0; color: var(--ink-2); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (orientation: landscape) { .side2 { display: contents; } #steps button { font-size: 17px !important; padding: 9px 10px 9px 7px; } }
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <h1>Why antibiotics work on bacteria and not on viruses</h1>
-    <p class="sub">An antibiotic blocks parts of a bacterium that our own cells do not have, such as the cell wall. A virus is not a cell, so the antibiotic has nothing to act on. Move the slider to let time pass after the antibiotic arrives.</p>
+<div class="page">
+  <header>
+    <div class="t">
+      <h1>Antibiotics <span>· why they stop bacteria and not viruses</span></h1>
+      <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    </div>
+    <a class="allpages" href="../index.html">All pages</a>
   </header>
 
-  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <div class="body">
+    <div class="stage">
+      <div class="tabs" id="tabs" role="group" aria-label="The infection shown">
+        <button type="button" data-case="bact" aria-pressed="true"><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="3" y="5" width="28" height="12" rx="6" fill="#bcd2ea" stroke="#2f5d94" stroke-width="2.6"/></svg>Bacteria</button>
+        <button type="button" data-case="virus" aria-pressed="false"><svg viewBox="0 0 34 22" aria-hidden="true"><polygon points="17,2 25,6.5 25,15.5 17,20 9,15.5 9,6.5" fill="#f09a6b" stroke="#a8401b" stroke-width="2"/></svg>A virus</button>
+        <button type="button" data-case="resist" aria-pressed="false"><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="3" y="5" width="28" height="12" rx="6" fill="#f6d896" stroke="#a86a10" stroke-width="2.6"/><rect x="15" y="2.5" width="4" height="5" fill="#1f6f73"/></svg>Resistance</button>
+      </div>
+      <div class="slide"><svg id="pic" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Infected tissue under a microscope, with a magnified view of one edge"><defs id="defs"></defs><g id="tissue"></g><g id="dyn"></g><g id="labels"></g></svg></div>
+    </div>
 
-  <section class="stage" aria-label="The picture">
-    <div class="panel" id="panelB">
-      <h2>A bacterial infection</h2>
-      <p class="say" id="sayB" aria-live="polite"></p>
-      <div class="pic"><svg id="svgB" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic of bacteria and antibiotic"></svg></div>
-      <div class="legend">
-        <span><svg viewBox="0 0 26 16"><rect x="2" y="3" width="22" height="10" rx="5" class="body" style="fill:color-mix(in srgb, var(--series-1) 16%, var(--surface));stroke:var(--series-1);stroke-width:2.5"/></svg>bacterium (the blue outline is its cell wall)</span>
-        <span id="legRes" class="hide"><svg viewBox="0 0 26 16"><rect x="2" y="3" width="22" height="10" rx="5" style="fill:color-mix(in srgb, var(--warning) 60%, var(--surface));stroke:var(--series-1);stroke-width:2.5"/></svg>changed (resistant) bacterium</span>
-        <span><svg viewBox="0 0 26 16"><path d="M13 3 L18 8 L13 13 L8 8 Z" class="abx"/></svg>antibiotic</span>
+    <aside id="script" data-case="bact">
+      <h2 id="title"></h2>
+      <p class="hint">Tap a step, or press Next, and the picture follows.</p>
+      <ol id="steps"></ol>
+      <div class="side2">
+        <div class="ctl">
+          <button type="button" id="next">Next step</button>
+          <button type="button" id="play" aria-pressed="true"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg><span>Pause</span></button>
+        </div>
+        <div class="foot">
+          <details class="src" id="sources">
+            <summary>Sources (10)</summary>
+            <div class="srcbox">
+              <h2>Sources</h2>
+              <p class="note2">Every sentence on this page comes from one of these sources, opened and read on 2026-12-19 or 2026-12-20. The small numbers in the steps point to this list.</p>
+              <ol id="srclist">
+                <li>MedlinePlus (U.S. National Library of Medicine). <i>Bacterial Infections</i>. Updated 2024-09-27. Summary. <a href="https://medlineplus.gov/bacterialinfections.html">https://medlineplus.gov/bacterialinfections.html</a> <span class="why">Bacteria have only one cell.</span></li>
+                <li>National Institute of General Medical Sciences (NIH). Machalek A. Z. <i>Newly Identified Cell Wall Construction Workers: A Novel Antibiotic Target?</i> Biomedical Beat, 2016-10-12. <a href="https://nigms.nih.gov/biobeat/2016/10/newly-identified-cell-wall-construction-workers-a-novel-antibiotic-target">https://nigms.nih.gov/biobeat/2016/10/newly-identified-cell-wall-construction-workers-a-novel-antibiotic-target</a> <span class="why">Humans have cell membranes, not cell walls; bacteria need their walls to survive; the targets of penicillin are proteins that help bacteria build their walls.</span></li>
+                <li>National Institute of General Medical Sciences (NIH). Bigler A. <i>What Is Antibiotic Resistance?</i> Biomedical Beat, 2023-11-22. <a href="https://nigms.nih.gov/biobeat/2023/11/what-is-antibiotic-resistance">https://nigms.nih.gov/biobeat/2023/11/what-is-antibiotic-resistance</a> <span class="why">Antibiotics block bacteria from building their walls; some bacteria mutate and survive; some build pumps in their walls that push antibiotics out.</span></li>
+                <li>U.S. FDA prescribing information, as posted on DailyMed (NLM). <i>Amoxicillin Capsules, USP 500 mg</i>, revised 2/2016. Clinical Pharmacology; Microbiology; Precautions, Information for Patients. <a href="https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2b59175e-42f0-0ebc-e054-00144ff8d46c&amp;type=display">https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2b59175e-42f0-0ebc-e054-00144ff8d46c&amp;type=display</a> <span class="why">Absorbed into the blood and spread into most body tissues; blocks the building of the cell wall; does not treat viral infections such as the common cold.</span></li>
+                <li>MedlinePlus (NLM). <i>Viral Infections</i>. Updated 2023-11-08. Summary. <a href="https://medlineplus.gov/viralinfections.html">https://medlineplus.gov/viralinfections.html</a> <span class="why">A virus is genetic material inside a protein coating; it invades cells and uses them to make copies; antibiotics do not work for viral infections.</span></li>
+                <li>Institute for Quality and Efficiency in Health Care (IQWiG, Germany), InformedHealth.org. <i>What are microbes?</i> Updated 2025-04-16. <a href="https://www.informedhealth.org/what-are-microbes.html">https://www.informedhealth.org/what-are-microbes.html</a> <span class="why">Viruses have no cells of their own and cannot reproduce without host cells; antibiotics are not effective against them.</span></li>
+                <li>MedlinePlus (NLM). <i>Antibiotics</i>. Updated 2023-04-17. Summary. <a href="https://medlineplus.gov/antibiotics.html">https://medlineplus.gov/antibiotics.html</a> <span class="why">Antibiotics do not work on viral infections.</span></li>
+                <li>Centers for Disease Control and Prevention. <i>Healthy Habits: Antibiotic Do's and Don'ts</i>. Reviewed 2026-12-16. <a href="https://www.cdc.gov/antibiotic-use/about/index.html">https://www.cdc.gov/antibiotic-use/about/index.html</a> <span class="why">Antibiotics do not work on viruses.</span></li>
+                <li>MedlinePlus (NLM). <i>Antibiotic Resistance</i>. Updated 2024-09-27. Summary. <a href="https://medlineplus.gov/antibioticresistance.html">https://medlineplus.gov/antibioticresistance.html</a> <span class="why">Resistance comes from genetic changes in the bacteria; resistant bacteria survive, grow and spread; it does not mean the body is resistant.</span></li>
+                <li>Centers for Disease Control and Prevention. <i>About Antimicrobial Resistance</i>. Updated 2026-10-25. How antimicrobial resistance happens. <a href="https://www.cdc.gov/antimicrobial-resistance/about/index.html">https://www.cdc.gov/antimicrobial-resistance/about/index.html</a> <span class="why">Resistant germs survive, multiply and spread.</span></li>
+              </ol>
+              <p class="note2">The picture is a schematic drawing, not to scale, and its timing is not real time. No number on the page comes from a source. Not reviewed by a clinician yet.</p>
+            </div>
+          </details>
+          <p class="note">Schematic drawing, not to scale; timing is not real time. Not reviewed by a clinician yet.</p>
+        </div>
       </div>
-    </div>
-    <div class="panel" id="panelV">
-      <h2>A viral infection</h2>
-      <p class="say" id="sayV" aria-live="polite"></p>
-      <div class="pic"><svg id="svgV" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic of viruses inside body cells and antibiotic"></svg></div>
-      <div class="legend">
-        <span><svg viewBox="0 0 26 16"><ellipse cx="13" cy="8" rx="11" ry="6.5" class="hcell"/></svg>body cell</span>
-        <span><svg viewBox="0 0 26 16"><polygon points="19,8 16,13.2 10,13.2 7,8 10,2.8 16,2.8" class="vir"/></svg>virus (a protein coat around genetic material)</span>
-        <span><svg viewBox="0 0 26 16"><path d="M13 3 L18 8 L13 13 L8 8 Z" class="abx"/></svg>antibiotic</span>
-      </div>
-    </div>
-  </section>
-
-  <div class="controls">
-    <div>
-      <span class="lever-label" id="timeLabel">Time after the antibiotic arrives</span>
-      <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="timeLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Before the antibiotic">
-        <div class="track"><div class="fill" id="fill"></div></div>
-        <div class="thumb" id="thumb"></div>
-      </div>
-      <div class="ends"><span>Before the antibiotic</span><span>Later</span></div>
-    </div>
-    <div>
-      <span class="lever-label">The bacteria</span>
-      <div class="seg" role="group" aria-label="The bacteria">
-        <button type="button" id="mAlike" aria-pressed="true">All alike</button>
-        <button type="button" id="mRes" aria-pressed="false">A few have changed</button>
-      </div>
-    </div>
+    </aside>
   </div>
-
-  <footer class="foot">
-    <span>Schematic, not to scale. The timing and the number of germs in the picture are illustrative, not measured.</span>
-    <details class="src" id="sources">
-      <summary>Sources</summary>
-      <div class="srcbody">
-        <h3>Where each statement comes from</h3>
-        <ol>
-          <li>MedlinePlus (U.S. National Library of Medicine). <i>Bacterial Infections</i>. Updated 2024-09-27. Summary. <a href="https://medlineplus.gov/bacterialinfections.html">https://medlineplus.gov/bacterialinfections.html</a> <span class="why">Bacteria are living things that have only one cell.</span></li>
-          <li>National Institute of General Medical Sciences (NIH). Machalek A. Z. <i>Newly Identified Cell Wall Construction Workers: A Novel Antibiotic Target?</i> Biomedical Beat, 2016-10-12. <a href="https://nigms.nih.gov/biobeat/2016/10/newly-identified-cell-wall-construction-workers-a-novel-antibiotic-target">https://nigms.nih.gov/biobeat/2016/10/newly-identified-cell-wall-construction-workers-a-novel-antibiotic-target</a> <span class="why">Bacteria need their cell walls to survive; humans have cell membranes, not cell walls; blocking the wall kills bacteria; penicillin works this way.</span></li>
-          <li>National Institute of General Medical Sciences (NIH). Bigler A. <i>What Is Antibiotic Resistance?</i> Biomedical Beat, 2023-11-22. <a href="https://nigms.nih.gov/biobeat/2023/11/what-is-antibiotic-resistance">https://nigms.nih.gov/biobeat/2023/11/what-is-antibiotic-resistance</a> <span class="why">Antibiotics block bacteria from building or keeping their cell walls, or from making the proteins they need to grow; some bacteria can change (mutate) so they survive; antibiotics do not kill viruses.</span></li>
-          <li>U.S. FDA prescribing information, as posted on DailyMed (NLM). <i>Amoxicillin Capsules, USP 500 mg</i>, revised 2/2016. Clinical Pharmacology, Microbiology; Precautions. <a href="https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2b59175e-42f0-0ebc-e054-00144ff8d46c&amp;type=display">https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=2b59175e-42f0-0ebc-e054-00144ff8d46c&amp;type=display</a> <span class="why">An example antibiotic acts by blocking the making of the bacterial cell wall; "They do not treat viral infections (e.g., the common cold)."</span></li>
-          <li>MedlinePlus (NLM). <i>Viral Infections</i>. Updated 2023-11-08. Summary. <a href="https://medlineplus.gov/viralinfections.html">https://medlineplus.gov/viralinfections.html</a> <span class="why">A virus is genetic material inside a protein coating; it invades living cells and uses them to make copies of itself; antibiotics do not work for viral infections.</span></li>
-          <li>Institute for Quality and Efficiency in Health Care (IQWiG, Germany), InformedHealth.org. <i>What are microbes?</i> Updated 2025-04-16. <a href="https://www.informedhealth.org/what-are-microbes.html">https://www.informedhealth.org/what-are-microbes.html</a> <span class="why">Viruses have no cells of their own and cannot reproduce without host cells; antibiotics are not effective against viruses.</span></li>
-          <li>MedlinePlus (NLM). <i>Antibiotics</i>. Updated 2023-04-17. Summary. <a href="https://medlineplus.gov/antibiotics.html">https://medlineplus.gov/antibiotics.html</a> <span class="why">Antibiotics kill bacteria or make it hard for them to grow and multiply; they do not work on viral infections.</span></li>
-          <li>Centers for Disease Control and Prevention. <i>Healthy Habits: Antibiotic Do's and Don'ts</i>. Reviewed 2026-12-16. <a href="https://www.cdc.gov/antibiotic-use/about/index.html">https://www.cdc.gov/antibiotic-use/about/index.html</a> <span class="why">"Antibiotics DO NOT work on viruses."</span></li>
-          <li>MedlinePlus (NLM). <i>Antibiotic Resistance</i>. Updated 2024-09-27. Summary. <a href="https://medlineplus.gov/antibioticresistance.html">https://medlineplus.gov/antibioticresistance.html</a> <span class="why">Resistance happens when bacteria change and can resist an antibiotic; "These resistant bacteria survive, grow, and spread."</span></li>
-          <li>Centers for Disease Control and Prevention. <i>About Antimicrobial Resistance</i>. Updated 2026-10-25. Overview; How antimicrobial resistance happens. <a href="https://www.cdc.gov/antimicrobial-resistance/about/index.html">https://www.cdc.gov/antimicrobial-resistance/about/index.html</a> <span class="why">When antibiotics are used, resistant germs survive, multiply and spread; they can pass resistance to other germs.</span></li>
-        </ol>
-        <p>The drawing is a schematic. Shapes, sizes, numbers of germs and timing are not to scale and are not measured values.</p>
-      </div>
-    </details>
-  </footer>
-</main>
+</div>
 
 <script>
-(function () {
-  'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var W = 400, H = 290;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(() => {
+'use strict';
+const W = 1000, H = 800, f = v => (+v).toFixed(1);
+const NS = 'http://www.w3.org/2000/svg';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // seeded random so the picture is the same every time
-  var seed = 20261219;
-  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+// ---------- small drawing helpers (smooth curves through points, as on the feeding page) ----------
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const P = (d, fill, stroke, w = 2, extra = '') => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>';
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-  // ---- bacteria layout: 12 to start, 6 slots for offspring of changed bacteria
-  var bact = [];
-  (function place() {
-    var tries = 0;
-    while (bact.length < 18 && tries < 5000) {
-      tries++;
-      var b = { x: 34 + rnd() * (W - 68), y: 30 + rnd() * (H - 60), a: Math.round(rnd() * 180) };
-      var ok = bact.every(function (o) { return Math.hypot(o.x - b.x, o.y - b.y) > 56; });
-      if (ok) bact.push(b);
-    }
-  })();
-  // the two changed bacteria and their offspring sit apart from the others
-  var RES = [3, 8];
-  bact.forEach(function (b, i) {
-    b.d = 0.28 + rnd() * 0.42;           // when the antibiotic has broken this one's wall
-    b.res = RES.indexOf(i) >= 0;
-    b.att = [[-10, -10], [9, 10], [22, 1], [-20, 4]].slice(0, 2 + Math.floor(rnd() * 3));
+const C = { ink: '#26211f', halo: '#fbf7f1', fluid: '#f5ece2', cell: '#f2c3c5', cellLine: '#b86f7e', nuc: '#7a5a9c', nucDark: '#4f3672', ct: '#f1d3cc', fibre: '#d99aa2',
+  vessel: '#e4a9ad', vesselLine: '#b4616f', plasma: '#f8e6c8', rbc: '#c4323b', rbcLight: '#e46f70', abx: '#1f9d55', abxLine: '#0f5e31', accent: '#b3261e',
+  wallB: '#3f6ea8', wallBDark: '#24497a', cytoB: '#c6daf0', geneB: '#29507f', wallR: '#c98a1c', wallRDark: '#8c5a0c', cytoR: '#f7dfa5', geneR: '#86560c', pump: '#1f6f73',
+  vir: '#e3784a', virDark: '#9c3a17', rna: '#7d2d6b', builder: '#8b5bb0', dead: '#a9a6a0' };
+
+// ---------- the plate's fixed geometry ----------
+const APEX = 336, BASE = 548, VY = 690, VR = 27;           // top of the lining, its base, the vessel's centre and half its bore
+const MX = 822, MY = 180, MR = 168;                         // the magnifier
+const vy = x => VY + 7 * Math.sin(x / 160);                 // the vessel's centre line, gently curved
+const BOUNDS = [-60, 92, 238, 388, 536, 684, 834, 986, 1130];
+const CELLS = BOUNDS.slice(0, -1).map((x0, i) => { const x1 = BOUNDS[i + 1], r = rng(31 + i); return { x0, x1, cx: (x0 + x1) / 2, top: APEX - 6 + 10 * r(), nx: (x0 + x1) / 2 + (r() - 0.5) * 24, ny: 462 + (r() - 0.5) * 30, rx: 30 + 5 * r(), ry: 40 + 6 * r(), rot: (r() - 0.5) * 24, seed: 100 + i }; });
+const INF = CELLS[3];                                       // the cell a virus gets into
+
+// ---------- the tissue: drawn once ----------
+function defs() {
+  return '<clipPath id="plate"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath>' +
+    '<clipPath id="mag"><circle cx="' + MX + '" cy="' + MY + '" r="' + MR + '"/></clipPath>' +
+    '<linearGradient id="g-fluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f1e8"/><stop offset="1" stop-color="#f1e1d6"/></linearGradient>' +
+    '<radialGradient id="g-cell" cx="0.5" cy="0.42" r="0.7"><stop offset="0" stop-color="#f9dcdc"/><stop offset="0.7" stop-color="#f0bfc3"/><stop offset="1" stop-color="#e2a1aa"/></radialGradient>' +
+    '<radialGradient id="g-nuc" cx="0.38" cy="0.35" r="0.75"><stop offset="0" stop-color="#a587c4"/><stop offset="1" stop-color="#5e4186"/></radialGradient>' +
+    '<linearGradient id="g-ct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d8d1"/><stop offset="1" stop-color="#ecc7c0"/></linearGradient>' +
+    '<linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d6b8"/><stop offset="0.5" stop-color="#fbeedb"/><stop offset="1" stop-color="#f0d0b0"/></linearGradient>' +
+    '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="' + C.rbcLight + '"/><stop offset="0.55" stop-color="#d4474c"/><stop offset="1" stop-color="#a8222d"/></radialGradient>' +
+    '<linearGradient id="g-wallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8cc4"/><stop offset="1" stop-color="#2e5a91"/></linearGradient>' +
+    '<radialGradient id="g-cytoB" cx="0.45" cy="0.35" r="0.8"><stop offset="0" stop-color="#e4eef9"/><stop offset="1" stop-color="#a9c3e2"/></radialGradient>' +
+    '<linearGradient id="g-wallR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a73c"/><stop offset="1" stop-color="#a86d12"/></linearGradient>' +
+    '<radialGradient id="g-cytoR" cx="0.45" cy="0.35" r="0.8"><stop offset="0" stop-color="#fcefcc"/><stop offset="1" stop-color="#eec57a"/></radialGradient>' +
+    '<linearGradient id="g-dead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c6bf"/><stop offset="1" stop-color="#9d998f"/></linearGradient>' +
+    '<radialGradient id="g-vir" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#f6b48d"/><stop offset="1" stop-color="#c85a2c"/></radialGradient>' +
+    '<radialGradient id="g-magbg" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#fbf6ef"/><stop offset="1" stop-color="#efe2d4"/></radialGradient>' +
+    '<pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0,4.5H9M4.5,0V9" stroke="#ffffff" stroke-width="1" opacity="0.32"/></pattern>' +
+    '<pattern id="meshR" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0,4.5H9M4.5,0V9" stroke="#fff6df" stroke-width="1" opacity="0.4"/></pattern>' +
+    '<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="7" result="blur"/>' +
+    '<feFlood flood-color="#6b3526" flood-opacity="0.38" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>' +
+    '<filter id="drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#5a3a2a" flood-opacity="0.35"/></filter>';
+}
+
+function cellShape(c) {
+  const t = c.top, l = c.x0 + 3, r = c.x1 - 3, m = c.cx;
+  return blob([[l, t + 16], [l + 18, t + 2], [m, t - 10], [r - 18, t + 2], [r, t + 16], [r + 2, (t + BASE) / 2], [r, BASE - 8], [m, BASE - 2], [l, BASE - 8], [l - 2, (t + BASE) / 2]]);
+}
+function tissue() {
+  let s = '<g clip-path="url(#plate)">';
+  s += '<rect x="0" y="0" width="' + W + '" height="' + (APEX + 40) + '" fill="url(#g-fluid)"/>';
+  // faint specks in the fluid, as on a stained slide
+  const r0 = rng(7); for (let i = 0; i < 140; i++) { const x = r0() * W, y = r0() * (APEX - 10); s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(0.8 + r0() * 1.6) + '" fill="#d7bfb0" opacity="' + f(0.25 + r0() * 0.35) + '"/>'; }
+  // loose tissue under the lining: fibres and a few fibre-making cells
+  s += '<rect x="0" y="' + (BASE - 10) + '" width="' + W + '" height="' + (H - BASE + 10) + '" fill="url(#g-ct)"/>';
+  const r1 = rng(11);
+  for (let i = 0; i < 30; i++) { const y = BASE + 14 + r1() * (H - BASE - 10), x = -40 + r1() * 1000, pts = []; for (let k = 0; k < 6; k++) pts.push([x + k * 50, y + (r1() - 0.5) * 22]);
+    s += P(open(pts), null, C.fibre, 2 + r1() * 3, 'opacity="' + f(0.22 + r1() * 0.25) + '"'); }
+  [[120, 600, 8], [520, 612, -6], [880, 606, 12], [300, 770, -4], [760, 772, 6]].forEach(([x, y, a]) => { s += '<ellipse cx="' + x + '" cy="' + y + '" rx="22" ry="5.5" transform="rotate(' + a + ' ' + x + ' ' + y + ')" fill="#8b6a9e" opacity="0.7"/>'; });
+  // the base of the lining
+  s += P(open([[-10, BASE - 2], [250, BASE + 3], [500, BASE - 1], [750, BASE + 3], [1010, BASE]]), null, '#d8a0a6', 7, 'opacity="0.8"');
+  // the lining cells
+  CELLS.forEach(c => {
+    const r = rng(c.seed);
+    s += P(cellShape(c), 'url(#g-cell)', C.cellLine, 1.8, 'filter="url(#in)"');
+    for (let k = 0; k < 34; k++) { const x = c.x0 + 16 + r() * (c.x1 - c.x0 - 32), y = c.top + 18 + r() * (BASE - c.top - 40); if (Math.hypot((x - c.nx) / (c.rx + 6), (y - c.ny) / (c.ry + 6)) < 1) continue;
+      s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(1.4 + r() * 1.8) + '" fill="#cf8792" opacity="' + f(0.35 + r() * 0.4) + '"/>'; }
+    const nu = []; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, j = 1 + (r() - 0.5) * 0.08; nu.push([c.nx + c.rx * j * Math.cos(a), c.ny + c.ry * j * Math.sin(a)]); }
+    s += '<g transform="rotate(' + f(c.rot) + ' ' + f(c.nx) + ' ' + f(c.ny) + ')">' + P(blob(nu), 'url(#g-nuc)', C.nucDark, 1.4);
+    for (let k = 0; k < 16; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.8; s += '<circle cx="' + f(c.nx + c.rx * d * Math.cos(a)) + '" cy="' + f(c.ny + c.ry * d * Math.sin(a)) + '" r="' + f(1.5 + r() * 2.4) + '" fill="#3f2860" opacity="0.45"/>'; }
+    s += '<circle cx="' + f(c.nx + 6) + '" cy="' + f(c.ny - 8) + '" r="6" fill="#3b2459" opacity="0.7"/></g>';
   });
-  // offspring: indices 12..17 appear one by one late in the run (changed bacteria only)
-  for (var k = 12; k < 18; k++) { bact[k].born = 0.6 + (k - 12) * 0.065; bact[k].res = true; }
+  // the small blood vessel, cut along its length: a wall of flat cells around the bore
+  const xs = []; for (let x = -20; x <= 1020; x += 40) xs.push(x);
+  const top = xs.map(x => [x, vy(x) - VR]), bot = xs.map(x => [x, vy(x) + VR]);
+  s += P(open(xs.map(x => [x, vy(x) - VR - 12])) + 'L' + xs.slice().reverse().map(x => f(x) + ',' + f(vy(x) + VR + 12)).join('L') + 'Z', C.vessel, null);
+  s += P(open(top) + 'L' + bot.slice().reverse().map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'Z', 'url(#g-lumen)', null);
+  s += P(open(xs.map(x => [x, vy(x) - VR - 12])), null, C.vesselLine, 1.6) + P(open(xs.map(x => [x, vy(x) + VR + 12])), null, C.vesselLine, 1.6);
+  s += P(open(top), null, C.vesselLine, 1.2, 'opacity="0.7"') + P(open(bot), null, C.vesselLine, 1.2, 'opacity="0.7"');
+  for (let x = 40; x < 1000; x += 160) { s += '<ellipse cx="' + x + '" cy="' + f(vy(x) - VR - 6) + '" rx="26" ry="4" fill="#7e5a92" opacity="0.75"/><ellipse cx="' + (x + 80) + '" cy="' + f(vy(x + 80) + VR + 6) + '" rx="26" ry="4" fill="#7e5a92" opacity="0.75"/>'; }
+  return s + '</g>';
+}
 
-  // free-floating antibiotic molecules
-  var abx = [];
-  for (var i = 0; i < 22; i++) abx.push({ x: 12 + rnd() * (W - 24), y: 12 + rnd() * (H - 24), p: rnd() * 6.28 });
+// ---------- the germs and the medicine ----------
+// One antibiotic molecule: a four-sided ring joined to a five-sided ring, the shape penicillin-type medicines share; drawn hugely enlarged.
+function abx(x, y, sz = 1, rot = 0, op = 1) {
+  return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(rot) + ') scale(' + f(sz) + ')" opacity="' + f(op) + '"><path d="M-8,-5h8v10h-8z M0,-5l7,-3l5,6l-4,7l-8,0z" fill="' + C.abx + '" stroke="' + C.abxLine + '" stroke-width="1.6" stroke-linejoin="round"/></g>';
+}
+// A rod-shaped bacterium: a thick wall over a thin membrane, its coiled genetic thread and granules inside.
+function bacterium(x, y, rot, o) {
+  const L = 124 * (o.s || 1), Wd = 48 * (o.s || 1), r = Wd / 2, changed = o.changed, dead = o.dead || 0;
+  const wall = changed ? 'url(#g-wallR)' : 'url(#g-wallB)', cyto = changed ? 'url(#g-cytoR)' : 'url(#g-cytoB)', gene = changed ? C.geneR : C.geneB, line = changed ? C.wallRDark : C.wallBDark;
+  let s = '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(rot) + ')">';
+  if (dead < 1) {
+    s += '<g opacity="' + f(1 - dead) + '" filter="url(#drop)">';
+    s += '<rect x="' + f(-L / 2) + '" y="' + f(-r) + '" width="' + f(L) + '" height="' + f(Wd) + '" rx="' + f(r) + '" fill="' + wall + '" stroke="' + line + '" stroke-width="1.6"/>';
+    s += '<rect x="' + f(-L / 2) + '" y="' + f(-r) + '" width="' + f(L) + '" height="' + f(Wd) + '" rx="' + f(r) + '" fill="url(#' + (changed ? 'meshR' : 'mesh') + ')"/>';
+    s += '<rect x="' + f(-L / 2 + 7) + '" y="' + f(-r + 7) + '" width="' + f(L - 14) + '" height="' + f(Wd - 14) + '" rx="' + f(r - 7) + '" fill="' + cyto + '" stroke="' + line + '" stroke-width="1.3"/>';
+    const q = []; for (let k = 0; k <= 10; k++) q.push([-L / 2 + 22 + k * (L - 44) / 10, (k % 2 ? -1 : 1) * (5 + (k % 3)) * (o.s || 1)]);
+    s += P(open(q), null, gene, 2.2, 'opacity="0.85"');
+    s += '<rect x="' + f(-L / 2 + 16) + '" y="' + f(-r + 4) + '" width="' + f(L - 32) + '" height="' + f(r * 0.45) + '" rx="' + f(r * 0.22) + '" fill="#ffffff" opacity="0.28" filter="url(#soft)"/>';
+    [[-36, 9], [-14, -10], [12, 11], [33, -8], [44, 6], [-46, -4]].forEach(([a, b]) => { s += '<circle cx="' + f(a * (o.s || 1)) + '" cy="' + f(b * (o.s || 1)) + '" r="2.4" fill="' + gene + '" opacity="0.5"/>'; });
+    if (changed) [-34, -2, 30].forEach(a => { s += '<rect x="' + f(a - 3) + '" y="' + f(-r - 1) + '" width="6" height="9" rx="1.5" fill="' + C.pump + '"/><rect x="' + f(a + 9) + '" y="' + f(r - 8) + '" width="6" height="9" rx="1.5" fill="' + C.pump + '"/>'; });
+    s += '</g>';
+  }
+  if (dead > 0) {
+    // without its wall the bacterium fails: the outline breaks open and the inside fades
+    const k = 0.92, Ld = L * k, Wdd = Wd * 0.8;
+    s += '<g opacity="' + f(dead * 0.85) + '">';
+    s += '<rect x="' + f(-Ld / 2) + '" y="' + f(-Wdd / 2) + '" width="' + f(Ld) + '" height="' + f(Wdd) + '" rx="' + f(Wdd / 2) + '" fill="#e6e1d8" opacity="0.8"/>';
+    s += '<rect x="' + f(-Ld / 2) + '" y="' + f(-Wdd / 2) + '" width="' + f(Ld) + '" height="' + f(Wdd) + '" rx="' + f(Wdd / 2) + '" fill="none" stroke="' + C.dead + '" stroke-width="5" stroke-dasharray="22 9 14 12 30 8"/>';
+    [[-30, 4], [-8, -6], [16, 5], [34, -3]].forEach(([a, b]) => { s += '<circle cx="' + a + '" cy="' + b + '" r="2.4" fill="#8e8a82" opacity="0.6"/>'; });
+    s += '</g>';
+  }
+  return s + '</g>';
+}
+// A virus: genetic material inside a coat of protein units, many-sided.
+function virus(x, y, r, rot = 0, op = 1) {
+  const pts = []; for (let k = 0; k < 6; k++) { const a = rot * Math.PI / 180 + k * Math.PI / 3; pts.push([x + r * Math.cos(a), y + r * Math.sin(a)]); }
+  let s = '<g opacity="' + f(op) + '"><polygon points="' + pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ') + '" fill="url(#g-vir)" stroke="' + C.virDark + '" stroke-width="' + f(Math.max(1, r / 9)) + '" stroke-linejoin="round"/>';
+  pts.forEach((p, k) => { const q = pts[(k + 1) % 6]; s += '<circle cx="' + f((p[0] + q[0]) / 2) + '" cy="' + f((p[1] + q[1]) / 2) + '" r="' + f(r * 0.16) + '" fill="#f7c3a3" opacity="0.8"/>'; });
+  s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r * 0.32) + '" fill="#f7c3a3" opacity="0.55"/></g>';
+  return s;
+}
 
-  // ---- viral panel layout: three body cells
-  var cells = [
-    { x: 108, y: 92, rx: 88, ry: 62, nx: -24, ny: -8, start: 0 },
-    { x: 292, y: 110, rx: 82, ry: 66, nx: 26, ny: 10, start: 0.3 },
-    { x: 190, y: 228, rx: 96, ry: 52, nx: 30, ny: 0, start: 0.62 }
-  ];
-  cells.forEach(function (c) {
-    c.v = [];
-    var tries = 0;
-    while (c.v.length < 10 && tries < 3000) {
-      tries++;
-      var a = rnd() * 6.283, r = Math.sqrt(rnd()) * 0.8;
-      var px = Math.cos(a) * r * c.rx, py = Math.sin(a) * r * c.ry;
-      if (Math.hypot((px - c.nx) / 30, (py - c.ny) / 22) < 1.25) continue; // keep off the nucleus
-      if (c.v.every(function (o) { return Math.hypot(o.x - px, o.y - py) > 15; })) c.v.push({ x: px, y: py });
-    }
-  });
-  function insideAnyCell(x, y, pad) {
-    return cells.some(function (c) { return Math.pow((x - c.x) / (c.rx + pad), 2) + Math.pow((y - c.y) / (c.ry + pad), 2) < 1; });
-  }
-  var outV = [];
-  (function () {
-    var tries = 0;
-    while (outV.length < 9 && tries < 4000) {
-      tries++;
-      var v = { x: 14 + rnd() * (W - 28), y: 14 + rnd() * (H - 28) };
-      if (insideAnyCell(v.x, v.y, 10)) continue;
-      if (outV.every(function (o) { return Math.hypot(o.x - v.x, o.y - v.y) > 26; })) outV.push(v);
-    }
-  })();
-  // antibiotic in the viral panel is drawn only outside the body cells: the page makes no claim
-  // about whether a given antibiotic enters human cells
-  var abxV = [];
-  (function () {
-    var tries = 0;
-    while (abxV.length < 18 && tries < 4000) {
-      tries++;
-      var a = { x: 12 + rnd() * (W - 24), y: 12 + rnd() * (H - 24), p: rnd() * 6.28 };
-      if (insideAnyCell(a.x, a.y, 10)) continue;
-      if (outV.some(function (o) { return Math.hypot(o.x - a.x, o.y - a.y) < 14; })) continue;
-      abxV.push(a);
-    }
-  })();
+// ---------- where things sit ----------
+const BACT = [[90, 92, 25], [226, 56, -12], [340, 150, 38], [120, 236, -28], [258, 262, 8], [428, 60, -30], [440, 250, -62], [574, 286, -12]];
+const CHANGED = [2, 7];
+const KIDS = [[300, 40, 10], [180, 150, -35], [490, 150, 25], [80, 300, 8], [215, 305, -6], [420, 245, -50]];
+const FREEV = [[200, 150, 14, 10], [410, 92, 14, 25], [292, 238, 14, 40], [582, 292, 14, 5], [96, 250, 14, 18]];
+const COPY = (() => { const r = rng(5), out = []; let tries = 0; while (out.length < 16 && tries++ < 500) { const x = INF.x0 + 26 + r() * (INF.x1 - INF.x0 - 52), y = INF.top + 26 + r() * (BASE - INF.top - 52);
+  if (Math.hypot((x - INF.nx) / (INF.rx + 16), (y - INF.ny) / (INF.ry + 16)) < 1) continue; if (out.some(p => Math.hypot(p[0] - x, p[1] - y) < 26)) continue; out.push([x, y, r() * 60]); } return out; })();
+// antibiotic molecules: in the vessel they flow; out of it they spread up through the tissue, the lowest first
+const MOL = (() => { const r = rng(17), out = []; let n = 0;
+  while (out.length < 34 && n++ < 2000) { const y = 30 + r() * (VY - 70); let x = 20 + r() * 960;
+    if (x > MX - MR - 14 && y < MY + MR + 14) continue;
+    if (y > APEX - 24 && y < BASE + 10) continue;
+    if (y > VY - VR - 24 && y < VY + VR + 22) continue;
+    out.push({ x, y, ph: r() * 6.28, rot: r() * 360, th: 1 - y / VY, gap: y > APEX - 18 && y < BASE + 8 }); } return out; })();
+const RBC = Array.from({ length: 14 }, (_, i) => ({ off: i * 75 + (i % 3) * 14, dy: ((i * 37) % 23) - 11, rot: ((i * 53) % 40) - 20 }));
+const FLOWABX = Array.from({ length: 16 }, (_, i) => ({ off: i * 66 + 30, dy: ((i * 29) % 34) - 17 }));
 
-  // ---- state
-  var t = 0, mode = 'alike', phase = 0;
+// ---------- the three cases and their steps (the doctor's script) ----------
+// state: abx 0 none, 1 in the blood, 2 spread into the tissue; dead 0..1 the bacteria without the change; inside 0..1 the virus in the cell; copies, kids 0..1
+const CASES = {
+  bact: { title: 'Bacteria: the antibiotic blocks the wall', steps: [
+    ['A bacterium is a living thing made of just one cell.<sup>1</sup> It builds a wall around itself, and it needs that wall to survive.<sup>2,3</sup>', { abx: 0, dead: 0, hl: ['bact', 'wall', 'mwall'] }],
+    ['Our own cells have a membrane around them, but no wall.<sup>2</sup>', { abx: 0, dead: 0, hl: ['cells', 'medge'] }],
+    ['An antibiotic such as amoxicillin is carried in the blood and spreads into most body tissues.<sup>4</sup>', { abx: 1.35, dead: 0, hl: ['vessel', 'abxb'] }],
+    ['There it blocks the proteins that build the bacterium’s wall.<sup>2,3,4</sup>', { abx: 2, dead: 0, block: 1, hl: ['builder', 'abxt'] }],
+    ['Without a working wall, the bacteria die.<sup>2</sup> Our cells have no wall, so the medicine finds nothing to block in them.<sup>2</sup>', { abx: 2, dead: 1, block: 1, hl: ['deadb', 'medge'] }],
+  ] },
+  virus: { title: 'A virus: nothing for the antibiotic to block', steps: [
+    ['A virus is not a cell.<sup>6</sup> It is genetic material inside a protein coat.<sup>5,6</sup>', { abx: 0, inside: 0, copies: 0, hl: ['virus', 'coat', 'gene'] }],
+    ['It gets into one of our own cells and uses that cell to make copies of itself.<sup>5,6</sup>', { abx: 0, inside: 1, copies: 6, hl: ['copies', 'entering'] }],
+    ['The antibiotic reaches this tissue in the blood, just as before.<sup>4</sup>', { abx: 2, inside: 1, copies: 8, hl: ['vessel', 'abxt'] }],
+    ['But the virus has no wall to block, and our own cell is making the copies, so the copying goes on.<sup>5,6</sup>', { abx: 2, inside: 1, copies: 13, hl: ['nothing', 'copies'] }],
+    ['Antibiotics do not work on viruses, such as the viruses of the common cold.<sup>4,5,7,8</sup>', { abx: 2, inside: 1, copies: 16, hl: ['virus'] }],
+  ] },
+  resist: { title: 'Resistance: a few changed bacteria survive', steps: [
+    ['Among many bacteria, a few may have changed in their genes.<sup>3,9</sup>', { abx: 0, dead: 0, kids: 0, hl: ['changed'] }],
+    ['The antibiotic arrives, and the bacteria without the change lose their walls and die.<sup>2,3</sup>', { abx: 2, dead: 1, kids: 0, hl: ['deadb', 'abxt'] }],
+    ['One such change is a pump in the wall that pushes the antibiotic back out.<sup>3</sup>', { abx: 2, dead: 1, kids: 0, hl: ['pump', 'out'] }],
+    ['The changed bacteria survive, multiply and spread. This is antibiotic resistance.<sup>9,10</sup>', { abx: 2, dead: 1, kids: 1, hl: ['changed'] }],
+    ['It is the bacteria that have changed, not the body.<sup>9</sup>', { abx: 2, dead: 1, kids: 1, hl: ['cells'] }],
+  ] },
+};
 
-  // ---- drawing helpers
-  function el(name, attrs, parent) {
-    var e = document.createElementNS(NS, name);
-    for (var a in attrs) e.setAttribute(a, attrs[a]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function diamond(x, y, s, parent) {
-    return el('path', { d: 'M' + x + ' ' + (y - s) + ' L' + (x + s) + ' ' + y + ' L' + x + ' ' + (y + s) + ' L' + (x - s) + ' ' + y + ' Z', 'class': 'abx' }, parent);
-  }
-  function hexPts(x, y, r) {
-    var p = [];
-    for (var j = 0; j < 6; j++) { var a = Math.PI / 3 * j; p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); }
-    return p.join(' ');
-  }
-  function virus(x, y, parent) {
-    var g = el('g', {}, parent);
-    el('polygon', { points: hexPts(x, y, 6.5), 'class': 'vir' }, g);
-    el('path', { d: 'M' + (x - 3) + ' ' + y + ' q1.5 -2.5 3 0 t3 0', 'class': 'vrna' }, g);
-    return g;
-  }
-  function abxLevel() { return clamp(t / 0.35, 0, 1); } // how much antibiotic is around
+let kase = 'bact', step = 0, playing = !REDUCE, t = 0;
+const cur = { abx: 0, dead: 0, inside: 0, copies: 0, kids: 0, block: 0 };
+let from = { ...cur }, target = { ...cur }, tw = 1, last = 0, raf = 0;
 
-  // ---- bacterial panel
-  var svgB = document.getElementById('svgB');
-  function drawB() {
-    while (svgB.firstChild) svgB.removeChild(svgB.firstChild);
-    var nFree = Math.round(abxLevel() * 14);
-    var alive = 0, dead = 0, shown = 0;
-    bact.forEach(function (b, i) {
-      if (i >= 12) { if (mode !== 'res' || t < b.born) return; }
-      var isRes = mode === 'res' && b.res;
-      var wob = reduce ? 0 : Math.sin(phase * 1.3 + i) * 1.6;
-      var g = el('g', { transform: 'translate(' + (b.x + wob).toFixed(1) + ' ' + b.y.toFixed(1) + ') rotate(' + b.a + ')', 'class': 'bact' + (isRes ? ' res' : '') }, svgB);
-      // death progress: 0 = intact, 1 = burst
-      var p = isRes ? 0 : clamp((t - b.d) / 0.22, 0, 1);
-      var grow = i >= 12 ? clamp((t - b.born) / 0.05, 0.3, 1) : 1;
-      if (grow < 1) g.setAttribute('transform', g.getAttribute('transform') + ' scale(' + grow.toFixed(2) + ')');
-      var body = el('rect', { x: -22, y: -10, width: 44, height: 20, rx: 10, 'class': 'body' }, g);
-      if (p > 0 && p < 1) {
-        // the wall opens in gaps as it fails
-        body.setAttribute('stroke-dasharray', (10 * (1 - p) + 2).toFixed(1) + ' ' + (8 * p).toFixed(1));
-      }
-      if (p >= 1) {
-        g.setAttribute('class', 'bact dead');
-        g.setAttribute('opacity', '0.45');
-        body.setAttribute('stroke-dasharray', '3 6');
-        // spilled contents
-        el('circle', { cx: 26, cy: -6, r: 1.6, 'class': 'frag' }, g);
-        el('circle', { cx: 29, cy: 4, r: 1.2, 'class': 'frag' }, g);
-        el('circle', { cx: -27, cy: 7, r: 1.4, 'class': 'frag' }, g);
-        dead++;
-      } else { alive++; }
-      el('path', { d: 'M-13 0 q3 -5 6.5 0 t6.5 0 t6.5 0 t6.5 0', 'class': 'dna' }, g);
-      el('circle', { cx: -14, cy: 5, r: 1.3, 'class': 'rib' }, g);
-      el('circle', { cx: 2, cy: -5.5, r: 1.3, 'class': 'rib' }, g);
-      el('circle', { cx: 13, cy: 5, r: 1.3, 'class': 'rib' }, g);
-      // antibiotic sitting on the wall of bacteria it acts on
-      if (!isRes && t > 0.05 && p < 1) {
-        var on = clamp((t - (b.d - 0.22)) / 0.2, 0, 1);
-        var n = Math.round(on * b.att.length);
-        for (var j = 0; j < n; j++) diamond(b.att[j][0], b.att[j][1], 3.6, g);
-      }
-      shown++;
-    });
-    // free antibiotic
-    for (var m = 0; m < nFree; m++) {
-      var a = abx[m];
-      var dx = reduce ? 0 : Math.sin(phase * 0.8 + a.p) * 5, dy = reduce ? 0 : Math.cos(phase * 0.6 + a.p) * 4;
-      diamond(a.x + dx, a.y + dy, 3.8, svgB);
-    }
-    el('text', { x: W - 4, y: H - 3, 'text-anchor': 'end', 'class': 'schem' }, svgB).textContent = 'schematic, not to scale';
-    svgB.setAttribute('data-alive', alive);
-    svgB.setAttribute('data-dead', dead);
-  }
-
-  // ---- viral panel
-  var svgV = document.getElementById('svgV');
-  function drawV() {
-    while (svgV.firstChild) svgV.removeChild(svgV.firstChild);
-    var copies = 0;
-    cells.forEach(function (c, ci) {
-      el('ellipse', { cx: c.x, cy: c.y, rx: c.rx, ry: c.ry, 'class': 'hcell' }, svgV);
-      el('ellipse', { cx: c.x + c.nx, cy: c.y + c.ny, rx: 26, ry: 19, 'class': 'nuc' }, svgV);
-      // copies made inside this cell grow with time, whatever the antibiotic does
-      var n = t < c.start ? 0 : Math.min(c.v.length, (ci === 0 ? 2 : 1) + Math.floor((t - c.start) * 11));
-      for (var j = 0; j < n; j++) {
-        var wob = reduce ? 0 : Math.sin(phase * 1.1 + j + ci) * 1.2;
-        virus(c.x + c.v[j].x + wob, c.y + c.v[j].y, svgV);
-        copies++;
-      }
-    });
-    el('text', { x: cells[0].x + cells[0].nx, y: cells[0].y + cells[0].ny + 4, 'text-anchor': 'middle', 'class': 'lbl' }, svgV).textContent = 'body cell';
-    // viruses outside the cells
-    var nOut = 3 + Math.floor(t * 6);
-    for (var k = 0; k < Math.min(nOut, outV.length); k++) {
-      var v = outV[k];
-      var dx = reduce ? 0 : Math.sin(phase * 0.7 + k * 1.7) * 4, dy = reduce ? 0 : Math.cos(phase * 0.5 + k) * 3;
-      virus(v.x + dx, v.y + dy, svgV);
-      copies++;
-    }
-    // antibiotic drifts past: nothing for it to act on
-    var nFree = Math.round(abxLevel() * abxV.length);
-    for (var m = 0; m < nFree; m++) {
-      var a = abxV[m];
-      var ex = reduce ? 0 : Math.sin(phase * 0.8 + a.p) * 3, ey = reduce ? 0 : Math.cos(phase * 0.6 + a.p) * 2.5;
-      diamond(a.x + ex, a.y + ey, 3.8, svgV);
-    }
-    el('text', { x: W - 4, y: H - 3, 'text-anchor': 'end', 'class': 'schem' }, svgV).textContent = 'schematic, not to scale';
-    svgV.setAttribute('data-viruses', copies);
-  }
-
-  // ---- words
-  var sayB = document.getElementById('sayB'), sayV = document.getElementById('sayV');
-  function words() {
-    var b, v;
-    if (t < 0.06) {
-      b = mode === 'res'
-        ? 'Bacteria are living cells. Each builds its own cell wall, which it needs to survive. A few (yellow) have changed in their genes.'
-        : 'Bacteria are living cells. Each one builds its own cell wall, which it needs to survive.';
-      v = 'A virus is not a cell. It is genetic material in a protein coat, and it makes copies of itself inside the body’s own cells.';
-    } else if (t < 0.45) {
-      b = mode === 'res'
-        ? 'The antibiotic blocks most bacteria from building their walls. The changed bacteria resist it.'
-        : 'The antibiotic arrives. It blocks the bacteria from building their walls.';
-      v = 'The antibiotic is all around. But the virus is not a cell and has no cell wall to block.';
-    } else if (t < 0.85) {
-      b = mode === 'res'
-        ? 'Without working walls, the other bacteria die. The changed bacteria survive and start to multiply.'
-        : 'Without working walls, the bacteria die.';
-      v = 'The virus uses the body’s cells to make its copies, so the antibiotic does not stop it.';
+// ---------- the moving layer ----------
+function magnifier(st) {
+  const tl = st.abx > 1 ? clamp(st.abx - 1) : 0;
+  let s = '<g clip-path="url(#mag)"><circle cx="' + MX + '" cy="' + MY + '" r="' + MR + '" fill="url(#g-magbg)"/>';
+  // a membrane: two rows of heads with their tails meeting in the middle
+  const bilayer = (y0, x0, x1, head, tail) => { let b = ''; for (let x = x0; x <= x1; x += 9) { b += '<line x1="' + x + '" y1="' + (y0 + 5) + '" x2="' + (x + 1) + '" y2="' + (y0 + 12) + '" stroke="' + tail + '" stroke-width="1.5"/><line x1="' + (x + 1) + '" y1="' + (y0 + 14) + '" x2="' + x + '" y2="' + (y0 + 21) + '" stroke="' + tail + '" stroke-width="1.5"/>' +
+      '<circle cx="' + x + '" cy="' + y0 + '" r="4.3" fill="' + head + '"/><circle cx="' + x + '" cy="' + (y0 + 26) + '" r="4.3" fill="' + head + '"/>'; } return b; };
+  const wallRows = (y0, gap, R2) => { let w = ''; for (let row = 0; row < 4; row++) { const y = y0 + 6 + row * 12, r = rng(40 + row);
+      for (let x = MX - MR - 10; x < MX + MR; x += 34) { if (r() < gap * 0.85) continue;
+        w += '<rect x="' + f(x + (row % 2) * 16) + '" y="' + f(y - 4) + '" width="30" height="8" rx="4" fill="' + (R2 ? '#d99a2b' : '#5d89bf') + '" stroke="' + (R2 ? C.wallRDark : C.wallBDark) + '" stroke-width="1"/>'; }
+      if (row < 3) for (let x = MX - MR; x < MX + MR; x += 17) { if (r() < gap * 0.7) continue; w += '<line x1="' + f(x + (row % 2) * 8) + '" y1="' + f(y + 4) + '" x2="' + f(x + (row % 2) * 8 + 3) + '" y2="' + f(y + 8) + '" stroke="' + (R2 ? C.wallRDark : C.wallBDark) + '" stroke-width="2"/>'; } } return w; };
+  const builder = (bx, by) => P(blob([[bx - 14, by + 22], [bx - 16, by], [bx - 10, by - 22], [bx, by - 30], [bx + 10, by - 22], [bx + 16, by], [bx + 14, by + 22], [bx, by + 28]]), C.builder, '#5a3878', 1.4);
+  if (kase === 'virus') {
+    // one virus, cut open: a coat of protein units around a coiled genetic thread
+    const cx = MX, cy = MY + 8, R = 84, pts = [];
+    for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+    s += '<polygon points="' + pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ') + '" fill="#fbe3d3" stroke="' + C.virDark + '" stroke-width="2"/>';
+    pts.forEach((p, k) => { const q = pts[(k + 1) % 6]; for (let j = 0; j < 7; j++) { const u = (j + 0.5) / 7; s += '<circle cx="' + f(p[0] + (q[0] - p[0]) * u) + '" cy="' + f(p[1] + (q[1] - p[1]) * u) + '" r="7.6" fill="url(#g-vir)" stroke="' + C.virDark + '" stroke-width="1"/>'; } });
+    const g = []; for (let k = 0; k < 46; k++) { const a = k * 0.62, rr = 10 + 46 * (k / 46); g.push([cx + rr * Math.cos(a) * (0.9 + 0.1 * Math.sin(k)), cy + rr * Math.sin(a) * 0.85]); }
+    s += P(open(g), null, C.rna, 3.6, 'opacity="0.85"');
+    if (tl > 0) for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + t * 0.15, rr = 128 + 10 * Math.sin(i * 1.7 + t * 0.8); s += abx(MX + rr * Math.cos(a), MY + 8 + rr * Math.sin(a) * 0.9, 1.9, i * 40 + t * 20, tl); }
+  } else {
+    const R2 = kase === 'resist', wy0 = R2 ? MY - 74 : MY - 108, my = wy0 + 54;
+    const gap = R2 ? 0 : clamp(st.block) * 0.5 + clamp(st.dead) * 0.25;
+    s += '<rect x="' + (MX - MR) + '" y="' + (MY - MR) + '" width="' + (2 * MR) + '" height="' + (wy0 - MY + MR) + '" fill="#f7efe4"/>';
+    s += wallRows(wy0, gap, R2);
+    s += '<rect x="' + (MX - MR) + '" y="' + (my + 30) + '" width="' + (2 * MR) + '" height="' + (R2 ? 200 : 26) + '" fill="' + (R2 ? '#fbebc6' : '#dde9f6') + '"/>';
+    s += bilayer(my, MX - MR + 4, MX + MR, R2 ? '#e0a845' : '#7ea6d4', '#b58f6a');
+    if (!R2) {
+      // wall-building proteins: each pushes a new strand into the wall, unless the antibiotic has blocked it
+      [-96, -26, 44].forEach((dx, i) => { const bx = MX + dx, by = my + 13, blocked = clamp(st.block) > 0.5;
+        s += builder(bx, by);
+        if (!blocked) { const ph = ((t * 0.5 + i * 0.33) % 1), yy = by - 36 - 14 * ph; s += '<rect x="' + f(bx - 15) + '" y="' + f(yy - 4) + '" width="30" height="8" rx="4" fill="#9cc0e6" stroke="' + C.wallBDark + '" stroke-width="1" opacity="' + f(1 - ph * 0.6) + '"/>'; }
+        else s += abx(bx, by - 30, 1.9, 10 * i, 1);
+      });
+      s += '<rect x="' + (MX - MR) + '" y="' + (MY) + '" width="' + (2 * MR) + '" height="5" fill="#3a302a" opacity="0.75"/>';
+      // our cell's edge: a membrane and nothing outside it
+      const oy = MY + 70;
+      s += '<rect x="' + (MX - MR) + '" y="' + (oy + 22) + '" width="' + (2 * MR) + '" height="120" fill="#f6cfd1"/>';
+      s += bilayer(oy, MX - MR + 4, MX + MR, '#df9aa4', '#c99a8c');
+      if (tl > 0) [[MX - 118, MY + 50], [MX - 64, MY + 54], [MX + 64, MY + 52], [MX + 118, MY + 48]].forEach(([x, y], i) => { s += abx(x + 6 * Math.sin(t * 0.9 + i), y + 2 * Math.cos(t * 1.1 + i), 1.35, i * 40 + t * 15, tl); });
     } else {
-      b = mode === 'res'
-        ? 'Only the changed bacteria are left. They survive, grow and can spread. This is antibiotic resistance.'
-        : 'The bacteria in this picture have died. Our own cells have no cell wall, so they lack this target.';
-      v = 'The virus keeps making copies. Antibiotics do not work on viruses.';
+      // the pump: a channel through the membrane and the wall that pushes the antibiotic back out
+      const px = MX - 10;
+      s += P(blob([[px - 22, my + 36], [px - 27, my + 4], [px - 20, wy0 - 4], [px - 6, wy0 - 14], [px - 6, my + 42]]), C.pump, '#11474a', 1.4) + P(blob([[px + 22, my + 36], [px + 27, my + 4], [px + 20, wy0 - 4], [px + 6, wy0 - 14], [px + 6, my + 42]]), C.pump, '#11474a', 1.4);
+      s += '<rect x="' + (px - 5) + '" y="' + (wy0 - 12) + '" width="10" height="' + (my + 52 - wy0) + '" fill="#cfe9e6" opacity="0.75"/>';
+      s += builder(MX + 76, my + 13);
+      const r9 = rng(9); for (let k = 0; k < 26; k++) s += '<circle cx="' + f(MX - 150 + r9() * 300) + '" cy="' + f(my + 44 + r9() * 120) + '" r="' + f(2 + r9() * 2) + '" fill="' + C.geneR + '" opacity="0.35"/>';
+      s += P(open([[MX - 150, my + 120], [MX - 100, my + 98], [MX - 50, my + 128], [MX, my + 104], [MX + 50, my + 132], [MX + 100, my + 104], [MX + 150, my + 124]]), null, C.geneR, 3, 'opacity="0.5"');
+      if (tl > 0) {
+        for (let i = 0; i < 3; i++) { const ph = (t * 0.3 + i / 3) % 1, y = my + 96 - ph * 210; s += abx(px + (y < wy0 - 16 ? 22 * Math.sin(ph * 7) : 0), y, 1.7, 30 + ph * 120, tl * Math.min(1, (1 - ph) * 8)); }
+        [[MX - 96, MY + 84], [MX + 70, MY + 100], [MX + 100, MY - 110]].forEach(([x, y], i) => { s += abx(x + 5 * Math.sin(t + i), y, 1.6, i * 50, tl); });
+      }
     }
-    if (sayB.textContent !== b) sayB.textContent = b;
-    if (sayV.textContent !== v) sayV.textContent = v;
   }
+  s += '</g><circle cx="' + MX + '" cy="' + MY + '" r="' + MR + '" fill="none" stroke="#3a302a" stroke-width="5"/><circle cx="' + MX + '" cy="' + MY + '" r="' + (MR - 4) + '" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>';
+  return s;
+}
+// the thin lines from the magnifier to the germ it enlarges
+function tie() {
+  const g = kase === 'virus' ? [FREEV[3][0], FREEV[3][1], 26] : [BACT[7][0], BACT[7][1], 74];
+  const a1 = Math.atan2(g[1] - MY, g[0] - MX), d = Math.hypot(g[0] - MX, g[1] - MY), sp = Math.asin(Math.min(0.95, g[2] / d)), ma = Math.asin(Math.min(0.95, MR / d));
+  let s = '';
+  [-1, 1].forEach(sg => { const am = a1 + sg * (Math.PI / 2 - 0.25); s += '<line x1="' + f(MX + MR * Math.cos(am)) + '" y1="' + f(MY + MR * Math.sin(am)) + '" x2="' + f(g[0] + g[2] * Math.cos(am)) + '" y2="' + f(g[1] + g[2] * Math.sin(am)) + '" stroke="#3a302a" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.6"/>'; });
+  return s + '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '" fill="none" stroke="#3a302a" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.7"/>';
+}
+function dynamic() {
+  const st = cur, tb = clamp(st.abx), tl = clamp(st.abx - 1);
+  let s = '<g clip-path="url(#plate)">';
+  // blood flowing in the vessel, with the antibiotic in it
+  RBC.forEach(c => { const x = ((c.off + t * 46) % 1100) - 50, y = vy(x) + c.dy * 0.9;
+    s += '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + c.rot + ')"><ellipse rx="22" ry="11" fill="url(#g-rbc)" stroke="#8e1b24" stroke-width="1"/><ellipse rx="9" ry="4" fill="#e9898a" opacity="0.6"/></g>'; });
+  if (tb > 0) FLOWABX.forEach((m, i) => { const x = ((m.off + t * 46) % 1100) - 50; s += abx(x, vy(x) + m.dy * 0.8, 1.15, i * 47 + t * 30, tb); });
+  // the antibiotic spreading out of the vessel, lowest first
+  if (tl > 0) MOL.forEach(m => { const show = clamp((tl - m.th * 0.9) * 6); if (show <= 0) return; const dx = 4 * Math.sin(t * 0.8 + m.ph), dy = 3 * Math.cos(t * 0.7 + m.ph * 1.3);
+    s += abx(m.x + dx, m.y + dy + (1 - show) * 60, 0.95, m.rot + t * 12, show); });
+  if (kase === 'bact' || kase === 'resist') {
+    BACT.forEach((b, i) => { const ch = kase === 'resist' && CHANGED.includes(i), wob = Math.sin(t * 0.7 + i) * 2.2;
+      s += bacterium(b[0], b[1] + wob * 0.6, b[2] + wob, { changed: ch, dead: ch ? 0 : clamp(st.dead) }); });
+    if (kase === 'resist' && st.kids > 0) KIDS.forEach((k, i) => { const g = clamp(st.kids * 1.6 - i * 0.12); if (g <= 0) return; const wob = Math.sin(t * 0.7 + i * 2) * 2;
+      s += '<g opacity="' + f(g) + '">' + bacterium(k[0], k[1] + wob * 0.6, k[2] + wob, { changed: true, s: 0.75 + 0.25 * g }) + '</g>'; });
+  } else {
+    FREEV.forEach((v, i) => { if (i === 4) { // the one that gets into the cell
+        const k = clamp(st.inside), x = INF.cx + 6, y = INF.top - 22 + 52 * Math.min(1, k * 1.2);
+        if (k < 1) s += virus(x, y, 14, v[3] + t * 10, 1 - k * 0.6); return; }
+      s += virus(v[0] + 3 * Math.sin(t * 0.6 + i), v[1] + 3 * Math.cos(t * 0.5 + i), v[2], v[3] + t * 8, 1); });
+    // copies being put together inside our cell
+    const n = st.copies, whole = Math.floor(n);
+    COPY.forEach((c, i) => { if (i < whole) s += virus(c[0], c[1], 11, c[2], 1); });
+    if (n > 0 && whole < COPY.length) { const c = COPY[Math.min(whole, COPY.length - 1)], ph = REDUCE && !playing ? 0.6 : (t * 0.6) % 1; s += virus(c[0], c[1], 4 + 7 * ph, c[2], 0.3 + 0.7 * ph); }
+    if (st.inside > 0.5) s += virus(INF.cx + 6, INF.top + 22, 12, 0, clamp((st.inside - 0.5) * 2) * 0.9);
+  }
+  s += '</g>' + tie() + magnifier(st);
+  return s;
+}
 
-  function render() { drawB(); drawV(); words(); }
+// ---------- the names on the picture ----------
+function label(key, text, at, pos, anchor, hl) {
+  const lines = text.split('\n'), col = hl ? C.accent : C.ink, w = hl ? 700 : 500;
+  const tw = Math.max(...lines.map(l => l.length)) * 10.4, left = anchor === 'end' ? pos[0] - tw : anchor === 'middle' ? pos[0] - tw / 2 : pos[0];
+  const top = pos[1] - 16, bottom = pos[1] + (lines.length - 1) * 23 + 5;
+  let ex, ey;
+  if (at[0] < left - 4) { ex = left - 5; ey = clamp(at[1], top + 6, bottom - 6); }
+  else if (at[0] > left + tw + 4) { ex = left + tw + 5; ey = clamp(at[1], top + 6, bottom - 6); }
+  else { ex = at[0]; ey = at[1] < top ? top - 3 : bottom + 3; }
+  let s = '<g data-l="' + key + '"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + col + '" stroke-width="' + (hl ? 2 : 1.4) + '"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="' + (hl ? 4.5 : 3.5) + '" fill="' + col + '"/>';
+  lines.forEach((ln, i) => { s += '<text x="' + f(pos[0]) + '" y="' + f(pos[1] + i * 23) + '" text-anchor="' + anchor + '" font-size="20" font-weight="' + w + '" fill="' + col + '" stroke="' + C.halo + '" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round">' + ln + '</text>'; });
+  return s + '</g>';
+}
+function title(text, x, y, anchor = 'middle', fill = '#3a302a') { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="15" font-weight="700" fill="' + fill + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" letter-spacing="0.04em">' + text + '</text>'; }
+// a name written on the part itself, without a leader line
+function tag(key, text, x, y, hl, anchor = 'middle') { return '<g data-l="' + key + '"><text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="18" font-weight="' + (hl ? 700 : 600) + '" fill="' + (hl ? C.accent : C.ink) + '" stroke="' + C.halo + '" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round">' + text + '</text></g>'; }
+function labels() {
+  const st = target, hl = new Set(CASES[kase].steps[step][1].hl), L = [];
+  const add = (k, ...a) => L.push(label(k, ...a, hl.has(k)));
+  const near = (x, y) => MOL.filter(m => !m.gap).reduce((a, m) => Math.hypot(m.x - x, m.y - y) < Math.hypot(a.x - x, a.y - y) ? m : a);
+  add('cells', 'the body’s own cells', [CELLS[1].cx - 30, 420], [20, 604], 'start');
+  add('vessel', 'a small blood vessel', [210, vy(210) + VR + 8], [20, 786], 'start');
+  if (st.abx >= 1) add('abxb', 'antibiotic in the blood', [600, vy(600)], [560, 786], 'start');
+  if (st.abx >= 2) { const m = near(700, 600); add('abxt', 'antibiotic spread\ninto the tissue', [m.x, m.y], [730, 590], 'start'); }
+  const lx = MX - MR - 8;                                   // names for the magnifier sit to its left
+  if (kase === 'bact') {
+    if (st.dead < 0.5) { add('bact', 'a bacterium: one living cell', [BACT[0][0] - 30, BACT[0][1] - 12], [20, 30], 'start'); add('wall', 'its wall', [BACT[3][0] + 22, BACT[3][1] + 19], [24, 330], 'start'); }
+    else add('deadb', 'without a working wall,\nthe bacteria die', [BACT[4][0], BACT[4][1]], [24, 306], 'start');
+    add('builder', 'wall-building\nprotein', [MX - 96, MY - 50], [lx, MY - 28], 'end');
+    L.push(title('BACTERIUM’S EDGE', MX, MY - MR + 34), title('OUR CELL’S EDGE', MX, MY + 26));
+    L.push(tag('mwall', 'wall', MX + 104, MY - 80, hl.has('mwall')), tag('mmem', 'membrane', MX + 96, MY - 30, false));
+    L.push(tag('medge', 'membrane only, no wall', MX, MY + 130, hl.has('medge')));
+  } else if (kase === 'resist') {
+    add('changed', 'changed bacterium', [BACT[2][0] + 18, BACT[2][1] + 22], [300, 326], 'start');
+    if (st.dead < 0.5) add('plain', 'bacterium without the change', [BACT[0][0] - 30, BACT[0][1] - 12], [20, 30], 'start');
+    else add('deadb', 'without the change:\nno wall, dies', [BACT[3][0], BACT[3][1]], [20, 30], 'start');
+    add('pump', 'pump', [MX - 30, MY - 30], [lx, MY - 22], 'end');
+    if (st.abx >= 2) add('out', 'antibiotic\npushed out', [MX - 10, MY - 104], [lx, MY - 112], 'end');
+    L.push(title('A CHANGED BACTERIUM', MX, MY + MR - 26));
+    L.push(tag('mwall', 'wall', MX + 104, MY - 46, false), tag('mmem', 'membrane', MX + 96, MY + 4, false));
+  } else {
+    add('virus', 'a virus: not a cell', [FREEV[0][0] - 10, FREEV[0][1] - 10], [20, 40], 'start');
+    if (st.inside < 0.5) add('entering', 'a virus getting into our cell', [INF.cx - 8, INF.top - 26], [130, 302], 'start');
+    else add('copies', 'copies being made\ninside our cell', [COPY[0][0], COPY[0][1]], [300, 604], 'start');
+    L.push(title('ONE VIRUS, CUT OPEN', MX, MY - MR + 30));
+    add('coat', 'protein coat', [MX - 70, MY - 30], [lx, MY - 40], 'end');
+    add('gene', 'genetic\nmaterial', [MX - 30, MY + 14], [lx, MY + 30], 'end');
+    if (st.abx >= 2) L.push(tag('nothing', 'no wall to block', MX, MY + MR - 26, hl.has('nothing')));
+  }
+  return L.join('');
+}
 
-  // ---- slider (pointer and touch, with keyboard)
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb'), fill = document.getElementById('fill');
-  var track = slider.querySelector('.track');
-  function setT(v) {
-    t = clamp(v, 0, 1);
-    var pct = (t * 100).toFixed(2) + '%';
-    fill.style.width = pct;
-    thumb.style.left = 'calc(22px + (100% - 44px) * ' + t.toFixed(4) + ')';
-    slider.setAttribute('aria-valuenow', Math.round(t * 100));
-    slider.setAttribute('aria-valuetext', t < 0.06 ? 'Before the antibiotic' : (t < 0.85 ? 'Antibiotic acting' : 'Later'));
-    render();
-  }
-  function fromX(clientX) {
-    var r = track.getBoundingClientRect();
-    return (clientX - r.left) / r.width;
-  }
-  var dragging = false;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = true;
-    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
-    setT(fromX(e.clientX));
-    e.preventDefault();
-  });
-  slider.addEventListener('pointermove', function (e) { if (dragging) setT(fromX(e.clientX)); });
-  function end() { dragging = false; }
-  slider.addEventListener('pointerup', end);
-  slider.addEventListener('pointercancel', end);
-  slider.addEventListener('keydown', function (e) {
-    var step = 0.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setT(t + step);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setT(t - step);
-    else if (e.key === 'Home') setT(0);
-    else if (e.key === 'End') setT(1);
-    else return;
-    e.preventDefault();
-  });
+// ---------- the controls ----------
+const $ = id => document.getElementById(id);
+function renderScript() {
+  const c = CASES[kase];
+  $('title').textContent = c.title;
+  $('script').setAttribute('data-case', kase);
+  $('steps').innerHTML = c.steps.map((s, i) => '<li><button type="button" data-i="' + i + '"' + (i === step ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span><span>' + s[0] + '</span></button></li>').join('');
+  $('next').textContent = step < c.steps.length - 1 ? 'Next step' : 'Start again';
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === kase)));
+}
+function go(newCase, newStep, instant) {
+  const changedCase = newCase !== kase;
+  kase = newCase; step = newStep;
+  const s = CASES[kase].steps[step][1];
+  target = { abx: s.abx || 0, dead: s.dead || 0, inside: s.inside || 0, copies: s.copies || 0, kids: s.kids || 0, block: s.block || 0 };
+  if (instant || REDUCE || changedCase) { Object.assign(cur, target); tw = 1; } else { from = { ...cur }; tw = 0; }
+  renderScript();
+  $('labels').innerHTML = labels();
+  draw(); kick();
+}
+function draw() { $('dyn').innerHTML = dynamic(); }
+function frame(now) {
+  raf = 0;
+  const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+  if (playing) t += dt;
+  if (tw < 1) { tw = Math.min(1, tw + dt / 0.9); const e = ease(tw); for (const k in cur) cur[k] = from[k] + (target[k] - from[k]) * e; }
+  draw();
+  if (playing || tw < 1) raf = requestAnimationFrame(frame); else last = 0;
+}
+function kick() { if (!raf && (playing || tw < 1)) { last = 0; raf = requestAnimationFrame(frame); } }
+function setPlay(p) {
+  playing = p;
+  const b = $('play'); b.setAttribute('aria-pressed', String(p));
+  b.innerHTML = p ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg><span>Pause</span>'
+                  : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Play</span>';
+  kick();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.case, 0, true); });
+$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(kase, +b.dataset.i); });
+$('next').addEventListener('click', () => go(kase, (step + 1) % CASES[kase].steps.length, step + 1 >= CASES[kase].steps.length));
+$('play').addEventListener('click', () => setPlay(!playing));
 
-  // ---- comparison switch
-  var bA = document.getElementById('mAlike'), bR = document.getElementById('mRes'), legRes = document.getElementById('legRes');
-  function setMode(m) {
-    mode = m;
-    bA.setAttribute('aria-pressed', String(m === 'alike'));
-    bR.setAttribute('aria-pressed', String(m === 'res'));
-    legRes.classList.toggle('hide', m !== 'res');
-    render();
-  }
-  bA.addEventListener('click', function () { setMode('alike'); });
-  bR.addEventListener('click', function () { setMode('res'); });
-
-  // ---- gentle idle motion (off with reduced motion)
-  setT(0);
-  if (!reduce) {
-    var last = 0;
-    (function loop(ts) {
-      if (ts - last > 50) { phase = ts / 1000; drawB(); drawV(); last = ts; }
-      requestAnimationFrame(loop);
-    })(0);
-  }
+$('defs').innerHTML = defs();
+$('tissue').innerHTML = tissue();
+setPlay(playing);
+go('bact', 0, true);
+window.__pic = { bare: () => { $('labels').style.display = 'none'; $('dyn').style.display = 'none'; } };
 })();
 </script>
 </body>
