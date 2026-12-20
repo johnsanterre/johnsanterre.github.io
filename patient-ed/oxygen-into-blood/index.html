@@ -1,478 +1,615 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How oxygen gets into the blood</title>
+<meta name="description" content="The wall between an air sac and a tiny blood vessel, at the scale of cells: oxygen crossing into red blood cells and riding on hemoglobin to the heart and body, in a healthy air sac and in pneumonia.">
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/oxygen-into-blood/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
-/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
   --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
-  --halo: rgba(252,252,251,0.88);
+  --series-1: #2a78d6; --warning: #fab219; --o2: #2f7ad8; --pn: #b7892a;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
-    --halo: rgba(26,26,25,0.85);
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --o2: #5b9cf0; --pn: #d8aa45;
   }
 }
-:root {
-  --air-in: color-mix(in srgb, #dcebf7 70%, var(--surface));
-  --air-out: color-mix(in srgb, #f3dcd6 75%, var(--surface));
-  --o2: var(--series-1);
-  --co2: var(--series-3);
-}
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1280px; margin: 0 auto; padding: 10px 16px 10px;
+  display: grid; grid-template-columns: 372px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 18px;
+  grid-template-areas: "head head" "side pic";
 }
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 20px 10px; display: flex; flex-direction: column; gap: 8px;
+header { grid-area: head; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 23px; font-weight: 680; margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 3px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* the picture */
+figure.pic { grid-area: pic; margin: 0; min-height: 0; min-width: 0; display: flex; }
+figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+
+/* the side: the case, the movement, the doctor's steps */
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.case { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; min-height: 58px; padding: 7px 12px 7px 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.case .sw { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,0.25); }
+.case[data-c="healthy"] .sw { background: radial-gradient(circle at 40% 38%, #f4f8fc 0 30%, #9ec3ee 31% 100%); }
+.case[data-c="pneumonia"] .sw { background: radial-gradient(circle at 40% 38%, #f4f8fc 0 22%, #e6c97a 23% 100%); }
+.case b { display: block; font-size: 16px; font-weight: 650; line-height: 1.2; }
+.case small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.case[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.case[aria-pressed="true"] small { color: var(--baseline); }
+.top { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 46px; min-width: 44px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn svg { width: 14px; height: 14px; }
+.flow { font-size: 13px; color: var(--muted); line-height: 1.25; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--o2); padding-top: 8px; flex: 1 1 auto; }
+.script.pneumonia { border-top-color: var(--pn); }
+.script h2 { font-size: 18px; font-weight: 660; margin: 0 0 6px; line-height: 1.25; }
+.script ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.script li { counter-increment: s; position: relative; padding-left: 34px; font-size: 15.5px; line-height: 1.36; margin: 0 0 8px; }
+.script li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--wash); border: 1px solid var(--border); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.foot { display: flex; align-items: flex-end; gap: 10px; }
+.cap { flex: 1 1 auto; font-size: 12px; color: var(--muted); line-height: 1.3; }
+details.src > summary { cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 12px; list-style: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src .srcbox {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 70px; width: min(1100px, calc(100vw - 32px));
+  max-height: 66vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
 }
-.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; margin: -6px -8px 0 0; font-size: 14px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
-.allpages:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 4px; min-height: 0; min-width: 0; position: relative; }
-.panel.pp::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.ptitle { margin: 0; font-size: 20px; font-weight: 650; }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 15px; }
-svg .lbl { fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
-svg .lbl-in { fill: #3a2a26; font-size: 15px; font-weight: 600; paint-order: stroke; stroke: rgba(255,250,240,0.75); stroke-width: 4px; stroke-linejoin: round; }
-svg .glabel { fill: var(--ink-2); font-size: 14px; }
-.lead { stroke: var(--muted); stroke-width: 1.2; fill: none; }
-.gauge-box { fill: var(--surface); stroke: var(--baseline); stroke-width: 1.5; }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 5.5em; }
-.cap b { font-weight: 650; }
-.cap.h { --c: var(--series-1); }
-.cap.p { --c: var(--series-2); }
-.schem { margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center; }
-.key { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 14px; }
-.key svg { width: 14px; height: 14px; }
-.ctl { padding-top: 6px; border-top: 1px solid var(--grid); }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--series-1); }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--series-1); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t1 { left: 50%; transform: translateX(-50%); }
-.ticks .t2 { right: 0; }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 58px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
-}
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-@media (max-width: 900px) { main { padding: 12px 16px 10px; } }
-/* Portrait: the two sides stack, each with its words beside the drawing. */
-@media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2px 18px; align-items: center; }
-  .ptitle { grid-column: 1 / -1; }
-  .pic { height: 100%; }
-  .panel.pp::before { left: 0; right: 0; top: -9px; bottom: auto; width: auto; height: 2px; }
-  .cap { font-size: 18px; min-height: 0; }
+.srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
+.srcbox li { margin: 0 0 6px; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox .note { color: var(--ink-2); font-size: 13px; margin: 6px 0; }
+
+@media (max-aspect-ratio: 1/1) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "head" "pic" "side"; padding: 14px 18px 12px; gap: 8px; }
+  figure.pic { height: 56vh; }
+  h1 { font-size: 26px; }
+  .notice { font-size: 13.5px; }
+  .side { gap: 8px; }
+  .top { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: stretch; }
+  .top .cases { display: contents; }
+  .top .row { gap: 8px; }
+  .top .flow { display: none; }
+  .script h2 { font-size: 20px; }
+  .script li { font-size: 16px; line-height: 1.32; margin-bottom: 4px; }
+  .case { min-height: 52px; padding: 4px 12px; }
+  .script { padding-top: 6px; }
+  .script h2 { margin-bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="head">
-    <div class="top">
+<div class="app">
+  <header>
+    <div>
       <h1>How oxygen gets into the blood</h1>
-      <span class="sub">Your lungs have about 150 million tiny air sacs. Slide to follow blood past one of them.</span>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
-  </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    <a class="allpages" href="../index.html">All pages</a>
+  </header>
 
-  <p class="phase" id="phase" aria-live="polite">Blood arrives at the air sac</p>
+  <figure class="pic">
+    <svg id="plate" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMin meet" role="img" aria-label="A cutaway at the scale of cells: the wall between two air sacs with a tiny blood vessel inside it, red blood cells flowing through it and oxygen crossing into them; a small map of the heart, lungs and body; and a magnified view of hemoglobin inside one red cell"></svg>
+  </figure>
 
-  <div class="panels" id="panels">
-    <section class="panel ph">
-      <h2 class="ptitle">Healthy air sac</h2>
-      <div class="pic">
-        <svg id="svgH" viewBox="0 0 520 390" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleH">
-          <title id="titleH">Schematic drawing of one healthy air sac filled with air, with a tiny blood vessel running along its wall. Red blood cells pick up oxygen as they pass.</title>
-          <g id="panelH"></g>
-        </svg>
+  <section class="side" aria-label="Controls and explanation">
+    <div class="top">
+      <div class="cases" id="cases" role="group" aria-label="Which air sac">
+        <button class="case" data-c="healthy" aria-pressed="true"><span class="sw"></span><span><b>Healthy air sac</b><small>filled with air</small></span></button>
+        <button class="case" data-c="pneumonia" aria-pressed="false"><span class="sw"></span><span><b>Pneumonia</b><small>fluid and pus</small></span></button>
       </div>
-      <p class="cap h" id="capH"></p>
-    </section>
-    <section class="panel pp">
-      <h2 class="ptitle">Air sac with pneumonia</h2>
-      <div class="pic">
-        <svg id="svgP" viewBox="0 0 520 390" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleP">
-          <title id="titleP">Schematic drawing of one air sac with pneumonia, partly filled with fluid and white blood cells, with a tiny blood vessel running along its wall. Red blood cells pick up less oxygen as they pass.</title>
-          <g id="panelP"></g>
-        </svg>
+      <div class="row">
+        <button class="btn" id="play" aria-pressed="true"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg><span>Pause</span></button>
+        <p class="flow">The blood flows from left to right, slowed down.</p>
       </div>
-      <p class="cap p" id="capP"></p>
-    </section>
-  </div>
-  <p class="schem"><span>Schematic drawing, not to scale: one air sac and its blood vessel, shown far larger than life. The bars show more or less oxygen, not a measured amount.</span>
-    <span class="key"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="var(--o2)"/></svg>Oxygen</span>
-    <span class="key"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="var(--co2)"/></svg>Carbon dioxide</span></p>
-
-  <div class="ctl">
-    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Follow the blood past the air sac" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Blood arrives at the air sac">
-      <div class="track"><div class="done" id="done"></div></div>
-      <div class="thumb" id="thumb"></div>
     </div>
-    <div class="ticks" aria-hidden="true"><span class="t0">Blood arrives &rarr;</span><span class="t1">Passing the air sac</span><span class="t2">&rarr; Blood leaves</span></div>
-  </div>
-
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (8) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>How the Lungs Work: The Respiratory System</i>. Last updated 24 March 2022. Airways; alveoli; capillaries; gas exchange. <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system">www.nhlbi.nih.gov/health/lungs/respiratory-system</a></li>
-          <li>NHLBI, NIH. <i>Pneumonia: What Is Pneumonia?</i> Last updated 24 March 2022. <a href="https://www.nhlbi.nih.gov/health/pneumonia">www.nhlbi.nih.gov/health/pneumonia</a></li>
-          <li>NHLBI, NIH. <i>Pneumonia: Diagnosis</i>. Last updated 24 March 2022. Pulse oximetry. <a href="https://www.nhlbi.nih.gov/health/pneumonia/diagnosis">www.nhlbi.nih.gov/health/pneumonia/diagnosis</a></li>
-          <li>NHLBI, NIH. <i>Pneumonia: Symptoms</i>. Last updated 24 March 2022. <a href="https://www.nhlbi.nih.gov/health/pneumonia/symptoms">www.nhlbi.nih.gov/health/pneumonia/symptoms</a></li>
-          <li>MedlinePlus (National Library of Medicine, NIH). <i>Pneumonia</i>. Last updated 8 December 2023. <a href="https://medlineplus.gov/pneumonia.html">medlineplus.gov/pneumonia.html</a></li>
-          <li>Betts JG, Young KA, Wise JA, et al. <i>Anatomy and Physiology</i>, 2nd edition. OpenStax, Rice University, 2022. Section 18.3, Erythrocytes; Section 22.1, Organs and Structures of the Respiratory System ("Alveoli"); Section 22.4, Gas Exchange. <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange">openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange</a></li>
-          <li>Parker N, Schneegurt M, Thi Tu AH, Lister P, Forster BM. <i>Microbiology</i>. OpenStax, Rice University, 2016. Section 22.2, Bacterial Infections of the Respiratory Tract ("Bacterial Pneumonia"). <a href="https://openstax.org/books/microbiology/pages/22-2-bacterial-infections-of-the-respiratory-tract">openstax.org/books/microbiology/pages/22-2-bacterial-infections-of-the-respiratory-tract</a></li>
-          <li>Barbour-Taylor T, Mueller L, Paris D, Weaver D. <i>Pharmacology for Nurses</i>. OpenStax, Rice University, 2024. Section 23.3, Oxygenation and Gas Exchange ("Diffusion"). <a href="https://openstax.org/books/pharmacology/pages/23-3-oxygenation-and-gas-exchange">openstax.org/books/pharmacology/pages/23-3-oxygenation-and-gas-exchange</a></li>
-        </ol>
-        <p>The drawing is a schematic. Sizes, the amount of fluid, the number of dots and the oxygen bars are drawn to show the idea and are not measurements.</p>
-      </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
-</main>
+    <div class="script" id="script" data-case="healthy" aria-live="polite">
+      <h2 id="s-title"></h2>
+      <ol id="steps"></ol>
+    </div>
+    <div class="foot">
+      <p class="cap">Schematic drawing at the scale of cells, not to scale. How many oxygen places are filled is a picture, not a measured amount. Not reviewed by a clinician yet.</p>
+      <details class="src" id="sources">
+        <summary>Sources (9)</summary>
+        <div class="srcbox">
+          <h2>Sources</h2>
+          <p class="note">The small numbers in the steps point to these sources. Each was opened and read on 19 or 20 December 2026.</p>
+          <ol id="srclist">
+            <li data-n="1">National Heart, Lung, and Blood Institute (NIH). <i>How the Lungs Work: The Respiratory System.</i> Last updated 24 March 2022. Airways, alveoli (about 150 million), the capillaries round them, and gas exchange. <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system">https://www.nhlbi.nih.gov/health/lungs/respiratory-system</a></li>
+            <li data-n="2">National Heart, Lung, and Blood Institute (NIH). <i>How the Heart Works: How Blood Flows through the Heart.</i> Last updated 25 June 2025. The pulmonary artery, the pulmonary veins and the aorta. <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">https://www.nhlbi.nih.gov/health/heart/blood-flow</a></li>
+            <li data-n="3">National Cancer Institute (NIH), SEER Training Modules. <i>Bronchi, Bronchial Tree, &amp; Lungs.</i> Undated web module. The alveolar wall of simple squamous epithelium and the rapid diffusion of oxygen and carbon dioxide across it. <a href="https://training.seer.cancer.gov/anatomy/respiratory/passages/bronchi.html">https://training.seer.cancer.gov/anatomy/respiratory/passages/bronchi.html</a></li>
+            <li data-n="4">Stenson B, checked by Quine D. <i>Normal Gas Exchange.</i> NHS Scotland, Right Decisions service (neonatal guidance). 1 May 2024, review due 2034. The diffusion gradient kept by the circulation; oxygen bound to hemoglobin; oxygenation in inflated air sacs. <a href="https://www.rightdecisions.scot.nhs.uk/media/knpjfyrf/normal-gas-exchange-1-5-34.pdf">https://www.rightdecisions.scot.nhs.uk/media/knpjfyrf/normal-gas-exchange-1-5-34.pdf</a></li>
+            <li data-n="5">MedlinePlus, National Library of Medicine (NIH). <i>Hemoglobin Test.</i> Last updated 27 October 2024. What hemoglobin is and what it carries. <a href="https://medlineplus.gov/lab-tests/hemoglobin-test/">https://medlineplus.gov/lab-tests/hemoglobin-test/</a></li>
+            <li data-n="6">MedlinePlus Genetics, National Library of Medicine (NIH). <i>HBA2 gene.</i> Last updated 2 December 2022. Hemoglobin's four subunits, each with a heme, carrying four oxygen molecules; oxygen gives blood its bright red colour. <a href="https://medlineplus.gov/genetics/gene/hba2/">https://medlineplus.gov/genetics/gene/hba2/</a></li>
+            <li data-n="7">National Heart, Lung, and Blood Institute (NIH). <i>Pneumonia: What Is Pneumonia?</i> Last updated 24 March 2022. <a href="https://www.nhlbi.nih.gov/health/pneumonia">https://www.nhlbi.nih.gov/health/pneumonia</a></li>
+            <li data-n="8">MedlinePlus, National Library of Medicine (NIH). <i>Abscess.</i> Last updated 12 October 2024. What pus is made of. <a href="https://medlineplus.gov/abscess.html">https://medlineplus.gov/abscess.html</a></li>
+            <li data-n="9">National Heart, Lung, and Blood Institute (NIH). <i>Pneumonia: Diagnosis.</i> Last updated 24 March 2022. Section "Pulse oximetry". <a href="https://www.nhlbi.nih.gov/health/pneumonia/diagnosis">https://www.nhlbi.nih.gov/health/pneumonia/diagnosis</a></li>
+          </ol>
+          <p class="note">The picture is a schematic. The sizes, the number of cells and molecules, the speed of the flow and how many oxygen places are filled on arrival and on leaving are drawing choices, not measurements; the sources give no such figures for patients. Source 1 calls the arriving blood &ldquo;low in oxygen&rdquo;, not empty of it, so its hemoglobin is drawn partly filled. Left out for want of an opened source on this page: partial pressures and percentages, blood flow turning away from air sacs that hold no air, and any treatment.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
 
 <script>
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var S = { p: 0 };
-  var GUIDE = /[#&]guide(=|$)/.test(location.hash);   // label-free drawing, used only to make the painting guide
+  var svg = document.getElementById('plate');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var f = function (v) { return v.toFixed(1); };
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
-  }
-  function clamp(v) { return Math.max(0, Math.min(1, v)); }
-  function mix(a, b, t) { return a + (b - a) * t; }
-  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
-  function mixColor(c1, c2, t) { var a = hex(c1), b = hex(c2); return 'rgb(' + a.map(function (v, i) { return Math.round(mix(v, b[i], t)); }).join(',') + ')'; }
-
-  // ---------- geometry (viewBox 520 x 390), schematic and not to scale ----------
-  var CX = 200, CY = 168, RX = 118, RY = 96;          // the air sac
-  var OFF = 24;                                        // air sac edge to the middle of the blood vessel
-  var FLUID_Y = 150;                                   // top of the fluid in the pneumonia air sac
-  var LOW = 0.30;                                      // oxygen bar for blood arriving (schematic)
-
-  function sacPoint(th) {
-    var amp = 0.05 * Math.max(0, -Math.sin(th));      // gentle bulges on the top half; smooth where the vessel lies
-    var m = 1 + amp * Math.sin(6 * th + 0.4) + 0.4 * amp * Math.sin(11 * th);
-    return [CX + RX * m * Math.cos(th), CY + RY * m * Math.sin(th)];
-  }
-  var sacD = (function () {
-    var s = '';
-    for (var i = 0; i <= 180; i++) { var q = sacPoint(2 * Math.PI * i / 180); s += (i ? ' L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1); }
-    return s + ' Z';
-  })();
-
-  // The blood vessel: comes down from the top left, wraps under the air sac, and leaves up to the top right.
-  var VPTS = (function () {
-    var R2X = RX + OFF, R2Y = RY + OFF, a0 = 165 * Math.PI / 180, a1 = 15 * Math.PI / 180, pts = [];
-    var p0 = [CX + R2X * Math.cos(a0), CY + R2Y * Math.sin(a0)], p1 = [CX + R2X * Math.cos(a1), CY + R2Y * Math.sin(a1)];
-    var t0 = [Math.sin(a0) * R2X, -Math.cos(a0) * R2Y], n0 = Math.hypot(t0[0], t0[1]); t0 = [t0[0] / n0, t0[1] / n0];
-    var L0 = (p0[1] + 12) / t0[1];
-    for (var i = 0; i < 30; i++) { var f = i / 30; pts.push([p0[0] - t0[0] * L0 * (1 - f), p0[1] - t0[1] * L0 * (1 - f)]); }
-    for (i = 0; i <= 120; i++) { var a = mix(a0, a1, i / 120); pts.push([CX + R2X * Math.cos(a), CY + R2Y * Math.sin(a)]); }
-    var t1 = [-t0[0], t0[1]];
-    for (i = 1; i <= 30; i++) { f = i / 30; pts.push([p1[0] - t1[0] * L0 * f, p1[1] - t1[1] * L0 * f]); }
-    return pts;
-  })();
-  var VLEN = [0];
-  for (var vi = 1; vi < VPTS.length; vi++) VLEN.push(VLEN[vi - 1] + Math.hypot(VPTS[vi][0] - VPTS[vi - 1][0], VPTS[vi][1] - VPTS[vi - 1][1]));
-  var VTOTAL = VLEN[VLEN.length - 1];
-  var S_IN = VLEN[30] / VTOTAL, S_OUT = VLEN[150] / VTOTAL;     // where the vessel touches the air sac wall
-  function vesselAt(s) {
-    var d = clamp(s) * VTOTAL, i = 1;
-    while (i < VLEN.length - 1 && VLEN[i] < d) i++;
-    var f = (d - VLEN[i - 1]) / ((VLEN[i] - VLEN[i - 1]) || 1);
-    return [mix(VPTS[i - 1][0], VPTS[i][0], f), mix(VPTS[i - 1][1], VPTS[i][1], f)];
-  }
-  var vesselD = VPTS.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
-
-  // Oxygen carried by a red blood cell at place s along the vessel (0..1 on the bar). Schematic shapes, no measurements.
-  function oxygenAt(kind, s) {
-    var u = clamp((s - S_IN) / (S_OUT - S_IN));
-    if (kind === 'h') return LOW + (1 - LOW) * (1 - Math.exp(-7 * u)) / (1 - Math.exp(-7));
-    return LOW + 0.26 * (1 - Math.exp(-2 * u)) / (1 - Math.exp(-2));
-  }
-  function cellS(p) { return 0.05 + 0.88 * p; }
-  var DARK = '#6d1a24', BRIGHT = '#d8283a';
-
-  // ---------- the still parts of the drawing ----------
-  function defs(svg, id) {
-    var d = el('defs', {}, svg);
-    var g = el('radialGradient', { id: 'air' + id, cx: '50%', cy: '42%', r: '62%' }, d);
-    el('stop', { offset: '0%', 'stop-color': 'var(--air-in)' }, g);
-    el('stop', { offset: '100%', 'stop-color': 'var(--air-out)' }, g);
-    var f = el('linearGradient', { id: 'fluid' + id, x1: 0, y1: 0, x2: 0, y2: 1 }, d);
-    el('stop', { offset: '0%', 'stop-color': '#efe0a2', 'stop-opacity': 0.92 }, f);
-    el('stop', { offset: '100%', 'stop-color': '#d9bd6c', 'stop-opacity': 0.97 }, f);
-    var c = el('clipPath', { id: 'clip' + id }, d); el('path', { d: sacD }, c);
-    var sh = el('radialGradient', { id: 'shade' + id, cx: '50%', cy: '35%', r: '70%' }, d);
-    el('stop', { offset: '60%', 'stop-color': '#000', 'stop-opacity': 0 }, sh);
-    el('stop', { offset: '100%', 'stop-color': '#5a2a22', 'stop-opacity': 0.16 }, sh);
-    var cell = el('radialGradient', { id: 'cellhi' + id, cx: '50%', cy: '50%', r: '50%' }, d);
-    el('stop', { offset: '0%', 'stop-color': '#fff', 'stop-opacity': 0.30 }, cell);
-    el('stop', { offset: '55%', 'stop-color': '#fff', 'stop-opacity': 0.05 }, cell);
-    el('stop', { offset: '100%', 'stop-color': '#000', 'stop-opacity': 0.18 }, cell);
-  }
-
-  function buildPanel(svg, g, kind) {
-    var id = kind.toUpperCase();
-    defs(svg, id);
-    var P = { kind: kind, g: g };
-    P.paint = el('image', { x: 0, y: 0, width: 520, height: 390, preserveAspectRatio: 'none', display: 'none' }, g);
-    P.anat = el('g', {}, g);
-    var A = P.anat;
-    // blood vessel: a soft shadow for rounded form, the wall, then the plasma inside
-    var blur = el('filter', { id: 'soft' + id, x: '-10%', y: '-10%', width: '120%', height: '120%' }, svg.querySelector('defs'));
-    el('feGaussianBlur', { stdDeviation: 5 }, blur);
-    el('path', { d: vesselD, fill: 'none', stroke: '#7a3a36', 'stroke-width': 42, 'stroke-linejoin': 'round', opacity: 0.16, transform: 'translate(2,5)', filter: 'url(#soft' + id + ')' }, A);
-    el('path', { d: sacD, fill: '#7a3a36', opacity: 0.10, transform: 'translate(2,5)', filter: 'url(#soft' + id + ')' }, A);
-    el('path', { d: vesselD, fill: 'none', stroke: '#b9545a', 'stroke-width': 40, 'stroke-linejoin': 'round' }, A);
-    el('path', { d: vesselD, fill: 'none', stroke: '#d77d7c', 'stroke-width': 36, 'stroke-linejoin': 'round' }, A);
-    el('path', { d: vesselD, fill: 'none', stroke: '#f2cdbd', 'stroke-width': 30, 'stroke-linejoin': 'round' }, A);
-    el('path', { d: vesselD, fill: 'none', stroke: '#fbe4d8', 'stroke-width': 10, 'stroke-linejoin': 'round', opacity: 0.6 }, A);
-    // flat nuclei of the cells that line the vessel wall
-    for (var vn = 0; vn < 9; vn++) {
-      var sv = 0.06 + vn * 0.11, a1 = vesselAt(sv), a2 = vesselAt(sv + 0.004);
-      var va = Math.atan2(a2[1] - a1[1], a2[0] - a1[0]), side = vn % 2 ? 1 : -1;
-      var nx = a1[0] - Math.sin(va) * 16.5 * side, ny = a1[1] + Math.cos(va) * 16.5 * side;
-      el('ellipse', { cx: nx.toFixed(1), cy: ny.toFixed(1), rx: 6.5, ry: 1.8, fill: '#8f4651', opacity: 0.7, transform: 'rotate(' + (va * 180 / Math.PI).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')' }, A);
+  // ---------- the doctor's steps ----------
+  var CASES = {
+    healthy: {
+      title: 'Healthy air sac: oxygen crosses into the blood',
+      steps: [
+        'Air you breathe in travels down the airways into tiny air sacs. Your lungs have about 150 million of them.<sup>1</sup>',
+        'The air sac wall is made of flat cells, with tiny blood vessels (capillaries) inside it. Blood arrives from the heart low in oxygen and carrying carbon dioxide, a waste gas.<sup>1,2,3</sup>',
+        'Oxygen passes quickly through the wall, from the air, where there is more, into the blood, where there is less. Carbon dioxide moves the other way, into the air.<sup>1,3,4</sup>',
+        'Hemoglobin, a protein in each red blood cell, picks up the oxygen: up to four molecules on each one. Oxygen on hemoglobin makes the blood bright red.<sup>5,6</sup>',
+        'The moving blood keeps the difference going: blood low in oxygen keeps arriving as the filled blood moves on.<sup>4</sup>',
+        'The blood goes back to the heart, which pumps it through the aorta to the whole body.<sup>2,5</sup>'
+      ]
+    },
+    pneumonia: {
+      title: 'Pneumonia: fluid and pus in the air sacs',
+      steps: [
+        'Pneumonia is an infection that affects one or both lungs.<sup>7</sup>',
+        'The air sacs fill up with fluid or pus. Pus is a mixture of white blood cells, germs and dead tissue.<sup>7,8</sup>',
+        'Oxygen gets into the blood where an air sac holds air.<sup>4</sup> With fluid in the sacs, pneumonia can keep the lungs from getting enough oxygen into the blood.<sup>9</sup>',
+        'The blood leaves with less oxygen on its hemoglobin, so less oxygen goes on to the rest of the body.<sup>5,9</sup>',
+        'A small sensor on a finger or ear, a pulse oximeter, measures how much oxygen is in the blood.<sup>9</sup>'
+      ]
     }
-    // air sac: air inside, soft shading at the rim, then the wall
-    el('path', { d: sacD, fill: 'url(#air' + id + ')' }, A);
-    el('path', { d: sacD, fill: 'url(#shade' + id + ')' }, A);
-    if (kind === 'p') {
-      var cg = el('g', { 'clip-path': 'url(#clip' + id + ')' }, A);
-      var wave = 'M0,' + FLUID_Y;
-      for (var x = 0; x <= 520; x += 10) wave += ' L' + x + ',' + (FLUID_Y + 3 * Math.sin(x / 23)).toFixed(1);
-      el('path', { d: wave + ' L520,400 L0,400 Z', fill: 'url(#fluid' + id + ')' }, cg);
-      el('path', { d: wave, fill: 'none', stroke: '#fff6d8', 'stroke-width': 2, opacity: 0.8 }, cg);
-      // fine specks in the fluid
-      for (var k = 0; k < 70; k++) {
-        var sx = 80 + ((k * 73) % 240), sy = FLUID_Y + 8 + ((k * 41) % 110);
-        el('circle', { cx: sx, cy: sy, r: 1.1 + (k % 3) * 0.4, fill: '#b89a4e', opacity: 0.35 }, cg);
-      }
-      // white blood cells, each with a lobed nucleus
-      [[122, 176], [272, 172], [152, 238], [246, 241], [200, 252], [110, 214], [292, 210]].forEach(function (c, i) {
-        el('circle', { cx: c[0], cy: c[1], r: 11, fill: '#f6f1e8', stroke: '#b6a888', 'stroke-width': 1.2 }, cg);
-        var rot = (i * 47) % 360;
-        var ng = el('g', { transform: 'translate(' + c[0] + ',' + c[1] + ') rotate(' + rot + ')' }, cg);
-        [[-4, -1.5], [0.5, 2.5], [4.5, -1]].forEach(function (n) { el('ellipse', { cx: n[0], cy: n[1], rx: 3.1, ry: 2.5, fill: '#7a5aa6', opacity: 0.9 }, ng); });
+  };
+
+  // ---------- geometry (a 1000 by 900 plate) ----------
+  var W = 1000, H = 900, HL = 50;                      // HL: half the height of the vessel's channel
+  var cy = function (x) { return 455 + 16 * Math.sin((x + 80) / 170); };
+  var slope = function (x) { return 16 / 170 * Math.cos((x + 80) / 170); };
+  var ang = function (x) { return Math.atan(slope(x)) * 180 / Math.PI; };
+  var lumTop = function (x) { return cy(x) - HL; }, lumBot = function (x) { return cy(x) + HL; };
+  var endoTop = function (x) { return lumTop(x) - 9; }, endoBot = function (x) { return lumBot(x) + 9; };
+  var intTop = function (x) { return endoTop(x) - (4 + 2 * Math.sin(x / 53)); }, intBot = function (x) { return endoBot(x) + (4 + 2 * Math.sin(x / 47 + 1)); };
+  var epiTop = function (x) { return intTop(x) - (11 + 2 * Math.sin(x / 37) + 1.5 * Math.sin(x / 91)); };
+  var epiBot = function (x) { return intBot(x) + (11 + 2 * Math.sin(x / 41 + 2) + 1.5 * Math.sin(x / 83)); };
+  var UP = { cx: 540, cy: 300, rx: 600, ry: 345 }, LO = { cx: 500, cy: 770, rx: 760, ry: 300 };
+  var inEll = function (e, x, y) { var a = (x - e.cx) / e.rx, b = (y - e.cy) / e.ry; return a * a + b * b < 1; };
+  var fluidTop = function (x) { return 138 + 9 * Math.sin(x / 55) + 5 * Math.sin(x / 23); };
+
+  function band(top, bot) {                            // a closed band between two curves across the plate
+    var d = '', x;
+    for (x = -30; x <= 1030; x += 10) d += (x === -30 ? 'M' : 'L') + f(x) + ',' + f(top(x));
+    for (x = 1030; x >= -30; x -= 10) d += 'L' + f(x) + ',' + f(bot(x));
+    return d + 'Z';
+  }
+  function curve(fn, x0, x1) { var d = '', x; for (x = x0; x <= x1; x += 10) d += (x === x0 ? 'M' : 'L') + f(x) + ',' + f(fn(x)); return d; }
+  function ellPath(e) { return 'M' + (e.cx - e.rx) + ',' + e.cy + 'a' + e.rx + ',' + e.ry + ' 0 1,0 ' + 2 * e.rx + ',0a' + e.rx + ',' + e.ry + ' 0 1,0 ' + -2 * e.rx + ',0Z'; }
+  function blob(cx, cy0, r, n, jit, rnd, rot) {         // a soft irregular outline
+    var p = [], i; for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2 + (rot || 0), rr = r * (1 + (rnd() - 0.5) * jit); p.push([cx + Math.cos(a) * rr, cy0 + Math.sin(a) * rr]); }
+    var d = 'M' + f((p[0][0] + p[n - 1][0]) / 2) + ',' + f((p[0][1] + p[n - 1][1]) / 2);
+    for (i = 0; i < n; i++) { var q = p[(i + 1) % n]; d += 'Q' + f(p[i][0]) + ',' + f(p[i][1]) + ' ' + f((p[i][0] + q[0]) / 2) + ',' + f((p[i][1] + q[1]) / 2); }
+    return d + 'Z';
+  }
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function mix(a, b, t) { var i, o = '#'; for (i = 1; i < 7; i += 2) { var v = Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
+
+  var C = { plate: '#f5ece6', tissue: '#e8b8ae', tissueLine: '#c78f86', epi: '#eaaaa3', epiLine: '#b46f69', inter: '#f3d8cc', endo: '#e49b97', endoLine: '#b3605f',
+    plasma: '#f6e3c6', nuc: '#8e5a86', nucLine: '#5f3560', dark: '#6b1622', bright: '#d8303a', ink: '#2a1b18', halo: '#fffaf5', fluid: '#ead08b', fluidLine: '#c9a54b' };
+
+  // ---------- build the still drawing ----------
+  var rnd = mulberry(7);
+  var DEFS = '' +
+    '<radialGradient id="g-air" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#fbfdff"/><stop offset="0.65" stop-color="#e9f1f8"/><stop offset="0.9" stop-color="#e7d9de"/><stop offset="1" stop-color="#e2c3c4"/></radialGradient>' +
+    '<radialGradient id="g-airlo" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#f8fbfe"/><stop offset="0.7" stop-color="#e6eef6"/><stop offset="1" stop-color="#e0c2c3"/></radialGradient>' +
+    '<linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c3a8"/><stop offset="0.18" stop-color="#f6e3c6"/><stop offset="0.82" stop-color="#f6e3c6"/><stop offset="1" stop-color="#e3b89d"/></linearGradient>' +
+    '<linearGradient id="g-fluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3df9f"/><stop offset="1" stop-color="#ddb965"/></linearGradient>' +
+    '<radialGradient id="g-rbc" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="0.84" stop-color="#000" stop-opacity="0.04"/><stop offset="1" stop-color="#2a0005" stop-opacity="0.4"/></radialGradient>' +
+    '<radialGradient id="g-dimple" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2a0005" stop-opacity="0.22"/><stop offset="0.7" stop-color="#2a0005" stop-opacity="0.08"/><stop offset="1" stop-color="#2a0005" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-nuc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#b17aa9"/><stop offset="1" stop-color="#7a4675"/></radialGradient>' +
+    '<radialGradient id="g-wbc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fbf7fb"/><stop offset="0.8" stop-color="#e5d9ea"/><stop offset="1" stop-color="#cdbbd6"/></radialGradient>' +
+    '<radialGradient id="g-glob" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-mag" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></radialGradient>' +
+    '<filter id="far" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.8"/></filter>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>' +
+    '<filter id="drop" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#3a1a14" flood-opacity="0.28"/></filter>' +
+    '<clipPath id="cl-plate"><rect x="0" y="0" width="1000" height="900" rx="16"/></clipPath>' +
+    '<clipPath id="cl-mag"><circle cx="812" cy="722" r="150"/></clipPath>' +
+    '<g id="o2"><circle cx="-3.6" cy="0" r="4.6" fill="#2f7ad8" stroke="#ffffff" stroke-width="1.1"/><circle cx="3.6" cy="0" r="4.6" fill="#2f7ad8" stroke="#ffffff" stroke-width="1.1"/></g>' +
+    '<g id="co2"><circle cx="-6.4" cy="0" r="3.7" fill="#7b8290" stroke="#ffffff" stroke-width="1"/><circle cx="6.4" cy="0" r="3.7" fill="#7b8290" stroke="#ffffff" stroke-width="1"/><circle cx="0" cy="0" r="4.3" fill="#3e434c" stroke="#ffffff" stroke-width="1"/></g>';
+
+  // clip paths for the two air spaces (the dome of each sac, cut by its wall)
+  var upAir = '';
+  (function () { var d = 'M-30,-30L1030,-30', x; for (x = 1030; x >= -30; x -= 10) d += 'L' + f(x) + ',' + f(epiTop(x)); upAir = d + 'Z'; })();
+  var loAir = '';
+  (function () { var d = 'M-30,930L1030,930', x; for (x = 1030; x >= -30; x -= 10) d += 'L' + f(x) + ',' + f(epiBot(x)); loAir = d + 'Z'; })();
+  DEFS += '<clipPath id="cl-up"><path d="' + upAir + '"/></clipPath><clipPath id="cl-lo"><path d="' + loAir + '"/></clipPath>';
+  DEFS += '<clipPath id="cl-updome"><path d="' + ellPath(UP) + '"/></clipPath><clipPath id="cl-lodome"><path d="' + ellPath(LO) + '"/></clipPath>';
+  var fl = ''; (function () { var d = '', x; for (x = -30; x <= 1030; x += 10) d += (x === -30 ? 'M' : 'L') + f(x) + ',' + f(fluidTop(x)); for (x = 1030; x >= -30; x -= 10) d += 'L' + f(x) + ',' + f(epiTop(x)); fl = d + 'Z'; })();
+
+  function nucleus(x, y, a, rx, ry, bump, bumpFill, bumpLine) {
+    return '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + f(a) + ')">' +
+      (bump ? '<ellipse cx="0" cy="0" rx="' + (rx + 12) + '" ry="' + (ry + 5) + '" fill="' + bumpFill + '" stroke="' + bumpLine + '" stroke-width="1.6"/>' : '') +
+      '<ellipse cx="0" cy="0" rx="' + rx + '" ry="' + ry + '" fill="url(#g-nuc)" stroke="' + C.nucLine + '" stroke-width="1"/>' +
+      '<ellipse cx="' + (-rx * 0.3) + '" cy="' + (-ry * 0.3) + '" rx="' + rx * 0.35 + '" ry="' + ry * 0.3 + '" fill="#fff" opacity="0.18"/></g>';
+  }
+
+  function stillDrawing(guide) {
+    var s = '<rect x="0" y="0" width="1000" height="900" rx="16" fill="' + C.plate + '"/><g clip-path="url(#cl-plate)">';
+    // neighbouring tissue: the walls of other air sacs, seen around the two sacs
+    s += '<rect x="-10" y="-10" width="1020" height="920" fill="' + C.tissue + '"/>';
+    var r2 = mulberry(11), i;
+    for (i = 0; i < 26; i++) { var tx = r2() * 1000, ty = r2() * 900; s += '<path d="' + blob(tx, ty, 50 + r2() * 60, 7, 0.5, r2) + '" fill="#f1d2c9" opacity="0.55"/>'; }
+    for (i = 0; i < 60; i++) { var nx = r2() * 1000, ny = r2() * 900; s += '<ellipse cx="' + f(nx) + '" cy="' + f(ny) + '" rx="' + f(7 + r2() * 5) + '" ry="3" transform="rotate(' + f(r2() * 180) + ' ' + f(nx) + ' ' + f(ny) + ')" fill="#a8708f" opacity="0.35"/>'; }
+    // the upper air sac: the dome and the far wall's mesh of small vessels seen through the air
+    s += '<g clip-path="url(#cl-up)"><path d="' + ellPath({ cx: UP.cx, cy: UP.cy, rx: UP.rx + 14, ry: UP.ry + 14 }) + '" fill="' + C.epi + '"/>';
+    s += '<path d="' + ellPath(UP) + '" fill="url(#g-air)"/>';
+    s += '<g clip-path="url(#cl-updome)" opacity="0.5"><g filter="url(#far)">';
+    var r3 = mulberry(5), pts = [], gx, gy;
+    for (gy = 0; gy < 6; gy++) for (gx = 0; gx < 10; gx++) pts.push([gx * 118 - 20 + (gy % 2) * 59 + (r3() - 0.5) * 70, gy * 70 - 20 + (r3() - 0.5) * 46]);
+    var mesh = '';
+    pts.forEach(function (p, k) {
+      [k + 1, k + 10, k + 9 + (Math.floor(k / 10) % 2 ? 1 : 0)].forEach(function (j) {
+        if (j >= pts.length || (j === k + 1 && (k + 1) % 10 === 0)) return; var q = pts[j], mx = (p[0] + q[0]) / 2 + (r3() - 0.5) * 44, my = (p[1] + q[1]) / 2 + (r3() - 0.5) * 40;
+        mesh += 'M' + f(p[0]) + ',' + f(p[1]) + 'Q' + f(mx) + ',' + f(my) + ' ' + f(q[0]) + ',' + f(q[1]);
       });
-    }
-    // the wall of the air sac, with the flat nuclei of its lining cells
-    el('path', { d: sacD, fill: 'none', stroke: '#c9837c', 'stroke-width': 7 }, A);
-    el('path', { d: sacD, fill: 'none', stroke: '#eab1a6', 'stroke-width': 3 }, A);
-    for (var n = 0; n < 12; n++) {
-      var th = 2 * Math.PI * (n + 0.35) / 12, q = sacPoint(th), q2 = sacPoint(th + 0.01);
-      var ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180 / Math.PI;
-      el('ellipse', { cx: q[0], cy: q[1], rx: 6, ry: 2, fill: '#9c5d66', opacity: 0.75, transform: 'rotate(' + ang.toFixed(1) + ' ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ')' }, A);
-    }
-    // the small airway that brings air in from above
-    el('rect', { x: 174, y: -2, width: 52, height: 88, fill: 'var(--air-in)' }, A);
-    el('path', { d: 'M174,-2 L174,80 Q174,86 168,88', fill: 'none', stroke: '#c9837c', 'stroke-width': 7 }, A);
-    el('path', { d: 'M226,-2 L226,80 Q226,86 232,88', fill: 'none', stroke: '#c9837c', 'stroke-width': 7 }, A);
-
-    // ---------- moving parts and labels, drawn over the picture ----------
-    P.air = el('g', {}, g);
-    P.dots = el('g', {}, g);
-    P.cells = el('g', {}, g);
-    P.bar = el('g', {}, g);
-    txt(P.bar, 488, 16, ['Oxygen', 'in the', 'marked cell'], 'glabel', 'middle');
-    el('rect', { 'class': 'gauge-box', x: 474, y: 66, width: 28, height: 264, rx: 4 }, P.bar);
-    P.gfill = el('rect', { x: 475, width: 26, rx: 3 }, P.bar);
-    txt(P.bar, 488, 348, ['less'], 'glabel', 'middle');
-    txt(P.bar, 468, 80, ['more'], 'glabel', 'end');
-    P.labels = el('g', {}, g);
-    // static oxygen in the air
-    var airDots = kind === 'h'
-      ? [[150, 110], [240, 104], [120, 150], [205, 142], [285, 140], [160, 190], [250, 186], [110, 222], [300, 214], [200, 222], [140, 248], [262, 246], [196, 58], [204, 20]]
-      : [[128, 102], [272, 104], [120, 132], [282, 134], [196, 58], [204, 20]];
-    airDots.forEach(function (d) { el('circle', { cx: d[0], cy: d[1], r: 5.5, fill: 'var(--o2)', opacity: 0.85 }, P.air); });
-    // labels
-    function lab(lines, x, y, tx, ty, anchor) {
-      el('path', { 'class': 'lead', d: 'M' + tx + ',' + ty + ' L' + (x + 40) + ',' + (y - 15) }, P.labels);
-      return txt(P.labels, x, y, lines, 'lbl', anchor);
-    }
-    var wallPt = sacPoint(2.2), vesPt = vesselAt(S_OUT - 0.08);
-    if (kind === 'h') {
-      txt(P.labels, CX, 92 + 26, ['Air sac (alveolus)'], 'lbl-in', 'middle');
-      txt(P.labels, CX, 92 + 44, ['full of air'], 'lbl-in', 'middle');
-    } else {
-      txt(P.labels, CX, 112, ['Air sac (alveolus)'], 'lbl-in', 'middle');
-      txt(P.labels, CX, 130, ['less room for air'], 'lbl-in', 'middle');
-      txt(P.labels, CX, 196, ['Fluid and white', 'blood cells (pus)'], 'lbl-in', 'middle');
-    }
-    lab(['Thin walls between', 'air and blood'], 14, 336, wallPt[0].toFixed(1), (wallPt[1] + 3).toFixed(1));
-    lab(['Tiny blood vessel (capillary)'], 236, 372, vesPt[0].toFixed(1), (vesPt[1] + 12).toFixed(1));
-    P.cellLabel = txt(P.labels, 0, 0, ['Marked red', 'blood cell'], 'lbl');
-    P.cellLead = el('path', { 'class': 'lead' }, P.labels);
-    if (GUIDE) { P.air.style.display = P.dots.style.display = P.cells.style.display = P.bar.style.display = P.labels.style.display = 'none'; }
-    return P;
-  }
-  var PH = buildPanel(document.getElementById('svgH'), document.getElementById('panelH'), 'h');
-  var PP = buildPanel(document.getElementById('svgP'), document.getElementById('panelP'), 'p');
-
-  function frac(x) { return x - Math.floor(x); }
-
-  function drawPanel(P, p) {
-    var kind = P.kind, s0 = cellS(p);
-    // red blood cells in the vessel; the middle one is the marked cell
-    P.cells.textContent = '';
-    var marked = null;
-    [-0.34, -0.17, 0, 0.17, 0.34].forEach(function (ds) {
-      var s = s0 + ds; if (s < -0.02 || s > 1.02) return;
-      var q = vesselAt(s), o = oxygenAt(kind, s), col = mixColor(DARK, BRIGHT, clamp((o - LOW) / (1 - LOW)));
-      var cg = el('g', { transform: 'translate(' + q[0].toFixed(1) + ',' + q[1].toFixed(1) + ')' }, P.cells);
-      el('circle', { r: 12, fill: col, stroke: mixColor('#4a0f17', '#8e1522', clamp((o - LOW) / (1 - LOW))), 'stroke-width': 1.5 }, cg);
-      el('circle', { r: 12, fill: 'url(#cellhi' + kind.toUpperCase() + ')' }, cg);
-      el('ellipse', { rx: 5, ry: 4.4, fill: '#000', opacity: 0.13 }, cg);
-      if (ds === 0) { el('circle', { r: 16, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, cg); marked = { q: q, o: o, col: col }; }
     });
-
-    // oxygen and carbon dioxide crossing the wall
-    P.dots.textContent = '';
-    var cross = kind === 'h'
-      ? [0.30, 0.38, 0.46, 0.54, 0.62, 0.70]
-      : [0.36, 0.50, 0.64];
-    cross.forEach(function (sv, k) {
-      var w = vesselAt(sv), cx = CX + (w[0] - CX) * 0.78, cy = CY + (w[1] - CY) * 0.78;   // a point in the air sac above that part of the vessel
-      if (kind === 'p') cy = FLUID_Y + 4;   // oxygen starts at the top of the fluid
-      var t = frac(p * (kind === 'h' ? 3 : 1.6) + k / cross.length);
-      var x = mix(cx, w[0], t), y = mix(cy, w[1], t);
-      var op = kind === 'h' ? (t > 0.9 ? (1 - t) * 10 : 1) : Math.max(0, 1 - 1.35 * t);
-      if (op > 0.02) el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 5.5, fill: 'var(--o2)', opacity: op.toFixed(2) }, P.dots);
-    });
-    [0.34, 0.52, 0.66].forEach(function (sv, k) {
-      var w = vesselAt(sv), cx = CX + (w[0] - CX) * 0.66, cy = CY + (w[1] - CY) * 0.66;
-      var t = frac(p * 2.4 + k / 3 + 0.15);
-      var x = mix(w[0], cx, t), y = mix(w[1], cy, t), op = t > 0.85 ? (1 - t) / 0.15 : 1;
-      el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 4.5, fill: 'var(--co2)', opacity: op.toFixed(2) }, P.dots);
-    });
-
-    // the bar: oxygen in the marked cell
-    var H = 262, yv = 329 - H * marked.o;
-    P.gfill.setAttribute('y', yv.toFixed(1)); P.gfill.setAttribute('height', (329 - yv).toFixed(1)); P.gfill.setAttribute('fill', marked.col);
-
-    // the marked cell's label follows it
-    var q = marked.q, under = q[1] > 200, lx, ly;
-    if (under) { lx = Math.min(Math.max(q[0] - 40, 14), 320); ly = Math.min(q[1] + 42, 300); }
-    else if (q[0] < CX) { lx = q[0] + 24; ly = q[1] - 4; }
-    else { lx = q[0] - 100; ly = q[1] - 4; }
-    if (under && ly - q[1] < 30) ly = q[1] + 30;
-    P.cellLabel.setAttribute('x', lx); P.cellLabel.setAttribute('y', ly);
-    P.cellLabel.querySelectorAll('tspan').forEach(function (ts) { ts.setAttribute('x', lx); });
-    P.cellLead.setAttribute('d', 'M' + (q[0]).toFixed(1) + ',' + (q[1] + (under ? 16 : 0)).toFixed(1) + ' L' + (lx + 30).toFixed(1) + ',' + (ly - 13).toFixed(1));
-    P.cellLead.style.display = under ? '' : 'none';
+    s += '<path d="' + mesh + '" fill="none" stroke="#d58f8f" stroke-width="13" stroke-linecap="round" opacity="0.26"/><path d="' + mesh + '" fill="none" stroke="#e6a7a3" stroke-width="6" stroke-linecap="round" opacity="0.4"/></g>';
+    s += '<path d="' + ellPath({ cx: UP.cx, cy: UP.cy + 30, rx: UP.rx * 0.62, ry: UP.ry * 0.55 }) + '" fill="#fbfdff" opacity="0.75" filter="url(#soft)"/></g></g>';
+    // the lower air sac
+    s += '<g clip-path="url(#cl-lo)"><path d="' + ellPath({ cx: LO.cx, cy: LO.cy, rx: LO.rx + 14, ry: LO.ry + 14 }) + '" fill="' + C.epi + '"/><path d="' + ellPath(LO) + '" fill="url(#g-airlo)"/>' +
+      '<g clip-path="url(#cl-lodome)" opacity="0.3"><g filter="url(#far)" transform="translate(-40,590)"><path d="' + mesh + '" fill="none" stroke="#d58f8f" stroke-width="13" stroke-linecap="round" opacity="0.26"/><path d="' + mesh + '" fill="none" stroke="#e6a7a3" stroke-width="6" stroke-linecap="round" opacity="0.4"/></g></g>' +
+      '<path d="' + ellPath({ cx: LO.cx, cy: LO.cy - 10, rx: LO.rx * 0.5, ry: LO.ry * 0.5 }) + '" fill="#fbfdff" opacity="0.6" filter="url(#soft)"/></g>';
+    // the wall: lining of the upper sac, a thin layer of support, the vessel's own lining, the channel, and the same on the other side
+    s += '<path d="' + band(epiTop, intTop) + '" fill="' + C.epi + '" stroke="' + C.epiLine + '" stroke-width="1.6"/>';
+    s += '<path d="' + band(intTop, endoTop) + '" fill="' + C.inter + '"/>';
+    s += '<path d="' + band(endoTop, lumTop) + '" fill="' + C.endo + '" stroke="' + C.endoLine + '" stroke-width="1.2"/>';
+    s += '<path d="' + band(lumTop, lumBot) + '" fill="url(#g-lumen)"/>';
+    s += '<path d="' + band(lumBot, endoBot) + '" fill="' + C.endo + '" stroke="' + C.endoLine + '" stroke-width="1.2"/>';
+    s += '<path d="' + band(endoBot, intBot) + '" fill="' + C.inter + '"/>';
+    s += '<path d="' + band(intBot, epiBot) + '" fill="' + C.epi + '" stroke="' + C.epiLine + '" stroke-width="1.6"/>';
+    // fine fibres in the thin support layer
+    var fib = ''; for (var x = -20; x < 1020; x += 14) { fib += 'M' + f(x) + ',' + f((intTop(x) + endoTop(x)) / 2) + 'l9,' + f(slope(x) * 9 + 0.6) + 'M' + f(x + 5) + ',' + f((intBot(x) + endoBot(x)) / 2) + 'l9,' + f(slope(x) * 9 - 0.6); }
+    s += '<path d="' + fib + '" stroke="#d9a99a" stroke-width="1" opacity="0.8"/>';
+    // flat nuclei: the air sac lining cells bulge into the air, the vessel lining cells into the channel
+    [90, 340, 600, 870].forEach(function (x) { s += nucleus(x, epiTop(x) + 2, ang(x), 26, 6, true, C.epi, C.epiLine); });
+    [250, 520, 790].forEach(function (x) { s += nucleus(x, epiBot(x) - 2, ang(x), 26, 6, true, C.epi, C.epiLine); });
+    [200, 470, 730, 960].forEach(function (x) { s += nucleus(x, lumTop(x) + 1, ang(x), 24, 5.5, true, C.endo, C.endoLine); });
+    [110, 400, 660, 900].forEach(function (x) { s += nucleus(x, lumBot(x) - 1, ang(x), 24, 5.5, true, C.endo, C.endoLine); });
+    // the roundness of the vessel: a soft shine along its top
+    s += '<path d="' + curve(function (x) { return lumTop(x) + 13; }, -30, 1030) + '" fill="none" stroke="#fff6ea" stroke-width="7" opacity="0.5" stroke-linecap="round"/>';
+    s += '</g>';
+    return s;
   }
 
-  // ---------- words ----------
-  function stage(p) { var s = cellS(p); return s < S_IN + 0.02 ? 'arrive' : s < S_OUT - 0.02 ? 'cross' : 'leave'; }
-  var PHASE = { arrive: 'Blood arrives at the air sac', cross: 'Blood passes along the air sac wall', leave: 'Blood leaves the air sac' };
-  var CAP_H = {
-    arrive: 'Air breathed in fills the air sac. Blood arrives in a tiny blood vessel low in oxygen and carrying carbon dioxide, a waste gas. Its red cells are a darker red.',
-    cross: 'The walls between the air and the blood are very thin. Oxygen moves across on its own, from the air, where there is more, into the red blood cells, where there is less. Carbon dioxide moves the other way, into the air.',
-    leave: 'The blood leaves bright red and rich in oxygen, to carry it to the rest of the body.'
-  };
-  var CAP_P = {
-    arrive: 'Pneumonia is an infection. The air sac fills with fluid and white blood cells (pus), so it holds less air.',
-    cross: 'Oxygen now has to get through the fluid as well as the thin walls. A thicker layer makes it harder for oxygen to cross, so less of it gets into the blood.',
-    leave: 'The blood leaves with less oxygen than in the healthy air sac. This is how pneumonia can keep the lungs from getting enough oxygen into the blood. A clip on the finger (a pulse oximeter) measures that oxygen level.'
-  };
+  // pneumonia: fluid and pus in both sacs (drawn over the air)
+  function fluidDrawing() {
+    var r = mulberry(23), s = '<g id="fluid" opacity="0">', i;
+    s += '<g clip-path="url(#cl-up)"><g clip-path="url(#cl-updome)"><path d="' + fl + '" fill="url(#g-fluid)" opacity="0.92"/>';
+    s += '<path d="' + curve(fluidTop, -30, 1030) + '" fill="none" stroke="#fff7d9" stroke-width="4" opacity="0.9"/><path d="' + curve(function (x) { return fluidTop(x) + 4; }, -30, 1030) + '" fill="none" stroke="' + C.fluidLine + '" stroke-width="1.5" opacity="0.6"/>';
+    var spk = ''; for (i = 0; i < 160; i++) { var sx = r() * 1000, sy = 160 + r() * 240; if (sy < epiTop(sx) - 6 && sy > fluidTop(sx) + 6) spk += 'M' + f(sx) + ',' + f(sy) + 'h1.6'; }
+    s += '<path d="' + spk + '" stroke="#b28a36" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/></g></g>';
+    s += '<g clip-path="url(#cl-lo)"><g clip-path="url(#cl-lodome)"><path d="' + loAir + '" fill="url(#g-fluid)" opacity="0.92"/></g></g>';
+    s += '<g id="pus">';
+    // white blood cells with lobed nuclei; germs (small paired beads); bits of dead tissue
+    var WBC = [[250, 270], [395, 215], [700, 352], [640, 255], [760, 315], [890, 230], [500, 190], [262, 352], [600, 600], [430, 850], [560, 838], [250, 860]];
+    WBC.forEach(function (p, k) {
+      var rr = 21 + r() * 4, rot = r() * 6.28;
+      s += '<g transform="translate(' + p[0] + ',' + p[1] + ')"><path d="' + blob(0, 0, rr, 9, 0.16, r) + '" fill="url(#g-wbc)" stroke="#a892b6" stroke-width="1.3"/>';
+      var lob = ''; for (var j = 0; j < 3; j++) { var a = rot + j * 1.9, lx = Math.cos(a) * rr * 0.42, ly = Math.sin(a) * rr * 0.42; lob += '<ellipse cx="' + f(lx) + '" cy="' + f(ly) + '" rx="' + f(rr * 0.3) + '" ry="' + f(rr * 0.24) + '" transform="rotate(' + f(a * 57.3) + ' ' + f(lx) + ' ' + f(ly) + ')"/>'; }
+      s += '<g fill="#6c3f8a" stroke="#4a2563" stroke-width="0.8">' + lob + '</g></g>';
+    });
+    var GERM = [[300, 190], [430, 290], [520, 250], [690, 210], [820, 275], [205, 230], [600, 330], [370, 340], [940, 300], [480, 640], [330, 870], [640, 880]];
+    GERM.forEach(function (p) { for (var j = 0; j < 3; j++) { var gx = p[0] + (r() - 0.5) * 34, gy = p[1] + (r() - 0.5) * 24, a = r() * 180; s += '<g transform="translate(' + f(gx) + ',' + f(gy) + ') rotate(' + f(a) + ')" fill="#5b2a70" stroke="#3a1450" stroke-width="0.6"><ellipse cx="-4.2" cy="0" rx="4.4" ry="3.3"/><ellipse cx="4.2" cy="0" rx="4.4" ry="3.3"/></g>'; } });
+    var DEB = [[350, 260], [580, 300], [720, 230], [170, 290], [860, 330], [380, 845], [520, 610]];
+    DEB.forEach(function (p) { s += '<path d="' + blob(p[0], p[1], 9 + r() * 6, 6, 0.7, r) + '" fill="#c7a1a0" stroke="#9b7272" stroke-width="0.8" opacity="0.85"/>'; });
+    s += '</g></g>';
+    return { svg: s, wbc: WBC, germ: GERM };
+  }
 
-  var phaseEl = document.getElementById('phase'), capH = document.getElementById('capH'), capP = document.getElementById('capP');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb'), done = document.getElementById('done');
+  // ---------- the moving parts ----------
+  var N = 8, SPAN = 1200, SP = SPAN / N, LIN = 8 / 12;
+  var TARGET = { healthy: 1, pneumonia: 10 / 12 };
+  function load(kase, x) {
+    var d = Math.max(0, x - 50);
+    if (kase === 'healthy') return LIN + (1 - LIN) * (1 - Math.exp(-d / 150));
+    return LIN + (TARGET.pneumonia - LIN) * (1 - Math.exp(-d / 260));
+  }
+  var colourOf = function (L) { return mix(C.dark, C.bright, Math.max(0, Math.min(1, (L - LIN) / (1 - LIN)))); };
+
+  var state = { kase: 'healthy', t: 0, playing: !reduce, air: [], cross: [], co2: [], accO: 0, accC: 0, rnd: mulberry(99) };
+
+  function inAir(kase, x, y, pad) {
+    pad = pad || 12;
+    if (x < 10 || x > 990 || y < 10 || y > 890) return 0;
+    if (inEll(UP, x, y) && y < epiTop(x) - pad) { if (kase === 'pneumonia' && y > fluidTop(x) - 8) return 0; return 1; }
+    if (kase === 'healthy' && inEll(LO, x, y) && y > epiBot(x) + pad) return 2;
+    return 0;
+  }
+  function seedAir() {
+    var r = state.rnd, n = state.kase === 'healthy' ? 64 : 16, k = 0, tries = 0;
+    state.air = []; state.cross = []; state.co2 = [];
+    while (k < n && tries < 20000) { tries++; var x = r() * 1000, y = r() * 900; if (inAir(state.kase, x, y)) { state.air.push({ x: x, y: y, vx: (r() - 0.5) * 20, vy: (r() - 0.5) * 20 }); k++; } }
+  }
+  function cellX(i, t) { var x = ((i * SP + t * 46) % SPAN + SPAN) % SPAN; return x - 100; }
+
+  // ---------- assemble the plate ----------
+  var fluid = fluidDrawing();
+  var L = { // labels: [text lines, text x, text y, anchor, point x, point y, cases]
+    list: [
+      [['air sac (alveolus)', 'filled with air'], 600, 120, 'middle', 600, 190, 'healthy'],
+      [['air sac (alveolus)', 'with only a little air left'], 455, 62, 'middle', 520, 110, 'pneumonia'],
+      [['air sac wall:', 'a layer of flat cells'], 470, 302, 'middle', 600, epiTop(600) + 2, 'both'],
+      [['blood arriving from', 'the heart, low in oxygen'], 22, 298, 'start', 40, cy(40) - 20, 'both'],
+      [['leaving for the heart,', 'then the whole body'], 980, 298, 'end', 965, cy(965) - 20, 'both'],
+      [['red blood cell'], 40, 610, 'start', 300, cy(300) + 20, 'both'],
+      [['plasma: a little oxygen', 'dissolves here'], 40, 668, 'start', 372, cy(372) + 34, 'both'],
+      [['tiny blood vessel', '(capillary)'], 40, 760, 'start', 560, endoBot(560) - 4, 'both'],
+      [['fluid and pus'], 300, 410 - 250, 'middle', 300, 175, 'none'],
+      [['white blood cell'], 760, 385 - 140, 'middle', 760, 290, 'none']
+    ]
+  };
+  // pneumonia labels are placed on the drawn pus
+  L.list[8] = [['fluid and pus'], 700, 160 + 0, 'middle', 700, 182, 'pneumonia'];
+  L.list[9] = [['white blood cell'], 870, 186, 'middle', 890, 208, 'pneumonia'];
+  L.list.push([['germs'], 330, 162, 'middle', 300, 186, 'pneumonia']);
+
+  function labelSvg(l, k) {
+    var lines = l[0], tx = l[1], ty = l[2], an = l[3], px = l[4], py = l[5], c = l[6];
+    var h = lines.length * 23, ly = ty + (py > ty ? h - 14 : -18), lx = tx;
+    if (an === 'start') lx = tx + 6; else if (an === 'end') lx = tx - 6;
+    var s = '<g class="lab" data-case="' + c + '" data-k="' + k + '">';
+    s += '<line x1="' + f(lx) + '" y1="' + f(ly + (py > ty ? 6 : 0)) + '" x2="' + f(px) + '" y2="' + f(py) + '" stroke="' + C.ink + '" stroke-width="1.3" opacity="0.8"/><circle cx="' + f(px) + '" cy="' + f(py) + '" r="3.2" fill="' + C.ink + '" stroke="#fff" stroke-width="1"/>';
+    s += '<text class="plbl" x="' + tx + '" y="' + ty + '" text-anchor="' + an + '">';
+    lines.forEach(function (t, j) { s += '<tspan x="' + tx + '" dy="' + (j ? 23 : 0) + '">' + t + '</tspan>'; });
+    return s + '</text></g>';
+  }
+
+  // the "where this is" map
+  var MAP = { x: 16, y: 16, w: 236, h: 232 };
+  var LOOP = 'M132,130 C116,108 94,96 74,96 C80,112 102,130 122,142 C136,124 146,104 156,106 C166,110 166,130 166,206';
+  function mapSvg() {
+    var s = '<g id="map" transform="translate(' + MAP.x + ',' + MAP.y + ')" filter="url(#drop)">';
+    s += '<rect x="0" y="0" width="' + MAP.w + '" height="' + MAP.h + '" rx="12" fill="#fffaf5" stroke="#d9c2b8"/>';
+    s += '<text class="mtitle" x="12" y="24">Where this is</text>';
+    // torso, lungs and heart (front view)
+    s += '<path d="M60,226 C56,170 54,120 66,92 C76,72 96,64 108,58 L112,40 L140,40 L144,58 C156,64 176,72 186,92 C198,120 196,170 192,226 Z" fill="#f2d6c7" stroke="#c9a08c" stroke-width="1.5"/>';
+    s += '<path d="M108,72 C88,78 74,98 70,126 C67,150 70,170 78,180 C90,184 104,176 112,164 C116,140 116,100 108,72 Z" fill="#e7a8a6" stroke="#b77473" stroke-width="1.4"/>';
+    s += '<path d="M144,72 C164,78 180,98 184,126 C187,150 184,172 176,180 C168,182 156,178 150,172 C148,150 148,104 144,72 Z" fill="#e7a8a6" stroke="#b77473" stroke-width="1.4"/>';
+    s += '<path d="M126,40 L126,70 M126,70 C120,78 114,84 110,90 M126,70 C132,78 138,84 142,90" fill="none" stroke="#c9928d" stroke-width="4" stroke-linecap="round"/>';
+    s += '<path d="M118,142 C114,128 126,118 138,122 C150,118 162,128 158,144 C154,160 140,172 134,178 C126,170 120,156 118,142 Z" fill="#b8323b" stroke="#7d1b22" stroke-width="1.4"/>';
+    s += '<path d="M132,130 C116,108 94,96 76,96" fill="none" stroke="#6b1622" stroke-width="3.2" stroke-linecap="round"/>';
+    s += '<path d="M74,100 C80,114 102,130 120,140" fill="none" stroke="#d8303a" stroke-width="3.2" stroke-linecap="round"/>';
+    s += '<path d="M140,124 C144,112 150,104 156,106 C166,110 166,130 166,200" fill="none" stroke="#d8303a" stroke-width="3.2" stroke-linecap="round"/>';
+    s += '<path id="loop" d="' + LOOP + '" fill="none" stroke="none"/>';
+    s += '<path d="M159,196 L166,208 L173,196" fill="none" stroke="#d8303a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<rect x="58" y="86" width="20" height="18" fill="none" stroke="#1d4f9a" stroke-width="2.2" rx="2"/>';
+    s += '<circle id="mapdot" cx="131" cy="168" r="5.5" fill="' + C.dark + '" stroke="#fff" stroke-width="1.5"/>';
+    s += '<text class="mlbl" x="12" y="78">close-up</text><text class="mlbl" x="12" y="140">lung</text><text class="mlbl" x="186" y="152" text-anchor="start">heart</text><text class="mlbl" x="176" y="214">to the body</text>';
+    s += '<line x1="40" y1="138" x2="76" y2="130" stroke="' + C.ink + '" stroke-width="1"/><line x1="184" y1="148" x2="158" y2="146" stroke="' + C.ink + '" stroke-width="1"/>';
+    return s + '</g>';
+  }
+
+  // the magnifier on the marked cell: three hemoglobin proteins, twelve oxygen places
+  var MAG = { cx: 812, cy: 722, r: 150 };
+  var HB = [[748, 690], [872, 676], [818, 800]];
+  var SITES = [];
+  function magSvg() {
+    var s = '<g id="magnifier"><line id="magline" x1="0" y1="0" x2="0" y2="0" stroke="' + C.ink + '" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>';
+    s += '<circle cx="' + MAG.cx + '" cy="' + MAG.cy + '" r="' + (MAG.r + 6) + '" fill="#fffaf5" filter="url(#drop)"/>';
+    s += '<g clip-path="url(#cl-mag)"><rect id="magbg" x="' + (MAG.cx - MAG.r) + '" y="' + (MAG.cy - MAG.r) + '" width="' + 2 * MAG.r + '" height="' + 2 * MAG.r + '" fill="' + C.dark + '"/><circle cx="' + MAG.cx + '" cy="' + MAG.cy + '" r="' + MAG.r + '" fill="url(#g-mag)"/>';
+    var r = mulberry(31);
+    HB.forEach(function (c, h) {
+      var off = [[-18, -16], [18, -16], [-18, 16], [18, 16]];
+      s += '<g transform="translate(' + c[0] + ',' + c[1] + ')">';
+      off.forEach(function (o, j) {
+        var fill = j === 0 || j === 3 ? '#e58b8f' : '#d2797f';
+        s += '<path d="' + blob(o[0], o[1], 21, 8, 0.18, r, j) + '" fill="' + fill + '" stroke="#8d3a42" stroke-width="1.3"/><path d="' + blob(o[0], o[1], 21, 8, 0.1, r, j) + '" fill="url(#g-glob)"/>';
+        var hx = o[0] * 1.55, hy = o[1] * 1.55, a = Math.atan2(o[1], o[0]) * 57.3 + 90;
+        s += '<g transform="translate(' + f(hx) + ',' + f(hy) + ') rotate(' + f(a) + ')"><rect x="-8" y="-3" width="16" height="6" rx="2" fill="#7a2a2a" stroke="#4d1414" stroke-width="0.8"/><circle cx="0" cy="0" r="2.2" fill="#e0a040"/></g>';
+        SITES.push([c[0] + o[0] * 2.05, c[1] + o[1] * 2.05, a - 90]);
+      });
+      s += '</g>';
+    });
+    s += '<g id="sites">';
+    SITES.forEach(function (p, k) { s += '<use href="#o2" data-site="' + k + '" transform="translate(' + f(p[0]) + ',' + f(p[1]) + ') rotate(' + f(p[2]) + ') scale(1.5)"/>'; });
+    s += '</g></g>';
+    s += '<circle cx="' + MAG.cx + '" cy="' + MAG.cy + '" r="' + MAG.r + '" fill="none" stroke="#3a2a26" stroke-width="3"/>';
+    s += '<text class="ilbl" x="' + MAG.cx + '" y="' + (MAG.cy - 102) + '" text-anchor="middle">inside the marked red cell</text>';
+    s += '<g class="mlab"><line x1="700" y1="770" x2="742" y2="712" stroke="#fff" stroke-width="1.4"/><text class="ilbl" x="694" y="792" text-anchor="start">hemoglobin</text></g>';
+    s += '<g class="mlab"><line x1="908" y1="770" x2="' + f(SITES[7][0]) + '" y2="' + f(SITES[7][1]) + '" stroke="#fff" stroke-width="1.4"/><text class="ilbl" x="922" y="792" text-anchor="middle"><tspan x="912" dy="0">oxygen</tspan><tspan x="912" dy="21">held</tspan></text></g>';
+    return s + '</g>';
+  }
+
+  function legendSvg() {
+    return '<g id="legend" transform="translate(770,30)"><rect x="-12" y="-20" width="222" height="70" rx="10" fill="#fffaf5" opacity="0.88" stroke="#d9c2b8"/>' +
+      '<use href="#o2" transform="translate(8,0) scale(1.3)"/><text class="plbl sm" x="26" y="6">oxygen</text>' +
+      '<use href="#co2" transform="translate(8,30) scale(1.3)"/><text class="plbl sm" x="26" y="36">carbon dioxide</text></g>';
+  }
+
+  var html = '<defs>' + DEFS + '</defs><style>' +
+    '.plbl{font:21px system-ui,-apple-system,"Segoe UI",sans-serif;fill:' + C.ink + ';stroke:' + C.halo + ';stroke-width:5px;paint-order:stroke;stroke-linejoin:round}' +
+    '.plbl.sm{font-size:19px}.mtitle{font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;fill:' + C.ink + '}.mlbl{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:' + C.ink + '}' +
+    '.ilbl{font:18px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#fffaf5;stroke:#2a0508;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}</style>';
+  html += '<g id="still">' + stillDrawing() + '</g>';
+  html += '<g clip-path="url(#cl-plate)">' + fluid.svg;
+  // particles behind the cells (crossing into them) and the cells
+  html += '<g id="p-air"></g><g id="p-plasma"></g><g id="cells"></g><g id="p-cross"></g><g id="p-co2"></g>';
+  html += '<path d="M14,' + f(cy(14)) + 'l20,0m-8,-7l8,7l-8,7" fill="none" stroke="#5a1520" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>';
+  html += '<path d="M958,' + f(cy(958)) + 'l20,0m-8,-7l8,7l-8,7" fill="none" stroke="#a01b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>';
+  html += '</g>';
+  html += '<g id="labels">' + L.list.map(labelSvg).join('') + '</g>';
+  html += legendSvg() + mapSvg() + magSvg();
+  svg.innerHTML = html;
+
+  // pools of moving elements
+  function pool(id, ref, n) { var g = document.getElementById(id), out = [], i; for (i = 0; i < n; i++) { var u = document.createElementNS(NS, 'use'); u.setAttribute('href', ref); u.setAttribute('opacity', '0'); g.appendChild(u); out.push(u); } return out; }
+  var airEls = pool('p-air', '#o2', 70), crossEls = pool('p-cross', '#o2', 60), co2Els = pool('p-co2', '#co2', 40), plasEls = pool('p-plasma', '#o2', 8);
+  var cellEls = [];
+  (function () {
+    var g = document.getElementById('cells'), i;
+    for (i = 0; i < N; i++) {
+      var c = document.createElementNS(NS, 'g');
+      c.innerHTML = '<ellipse class="body" cx="0" cy="0" rx="31" ry="44" stroke-width="1.6"/><ellipse cx="0" cy="0" rx="31" ry="44" fill="url(#g-rbc)"/><ellipse cx="1" cy="0" rx="14" ry="22" fill="url(#g-dimple)"/><ellipse cx="-10" cy="-20" rx="9" ry="6" fill="#fff" opacity="0.22"/>' +
+        (i === 0 ? '<ellipse cx="0" cy="0" rx="38" ry="51" fill="none" stroke="#fffaf5" stroke-width="3" stroke-dasharray="6 5"/><ellipse cx="0" cy="0" rx="38" ry="51" fill="none" stroke="#2a1b18" stroke-width="1.2" stroke-dasharray="6 5"/>' : '');
+      g.appendChild(c); cellEls.push(c);
+    }
+  })();
+  var siteEls = [].slice.call(document.querySelectorAll('#sites use'));
+  var magbg = document.getElementById('magbg'), magline = document.getElementById('magline'), mapdot = document.getElementById('mapdot'), loopPath = document.getElementById('loop'), loopLen = loopPath.getTotalLength();
+  var segLen = (function () { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M132,130 C116,108 94,96 74,96'); svg.appendChild(p); var l = p.getTotalLength(); svg.removeChild(p); return l; })();
+  var fluidEl = document.getElementById('fluid');
+
+  // ---------- the simulation ----------
+  function step(dt) {
+    var s = state, r = s.rnd, k = s.kase, i;
+    s.t += dt;
+    // oxygen drifting in the air
+    s.air.forEach(function (p) {
+      p.vx += (r() - 0.5) * 60 * dt; p.vy += (r() - 0.5) * 60 * dt;
+      var sp = Math.hypot(p.vx, p.vy); if (sp > 26) { p.vx *= 26 / sp; p.vy *= 26 / sp; }
+      var nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
+      if (inAir(k, nx, ny)) { p.x = nx; p.y = ny; } else { p.vx = -p.vx; p.vy = -p.vy; }
+    });
+    // oxygen crossing the wall into a cell that still has room
+    s.accO += (k === 'healthy' ? 9 : 1.6) * dt;
+    while (s.accO >= 1) {
+      s.accO -= 1;
+      var best = -1, w = 0, tot = 0, need = [];
+      for (i = 0; i < N; i++) { var x = cellX(i, s.t), n = (x > 30 && x < 760) ? Math.max(0, TARGET[k] - load(k, x)) : 0; need.push(n); tot += n; }
+      if (tot <= 0.001) continue;
+      var pick = r() * tot; for (i = 0; i < N; i++) { w += need[i]; if (pick <= w) { best = i; break; } }
+      if (best < 0) continue;
+      var cx0 = cellX(best, s.t) + 20 + r() * 60, fromLow = k === 'healthy' && r() < 0.4;
+      var sy = k === 'healthy' ? (fromLow ? epiBot(cx0) + 6 + r() * 40 : epiTop(cx0) - 6 - r() * 50) : fluidTop(cx0) - 4 - r() * 14;
+      s.cross.push({ i: best, sx: cx0 - 20, sy: sy, t: 0, dur: k === 'healthy' ? 1.1 : 3.2 });
+    }
+    s.cross = s.cross.filter(function (c) { c.t += dt; return c.t < c.dur; });
+    if (s.cross.length > crossEls.length) s.cross.splice(0, s.cross.length - crossEls.length);
+    // carbon dioxide leaving the cells for the air
+    s.accC += 3.2 * dt;
+    while (s.accC >= 1) {
+      s.accC -= 1;
+      var cand = []; for (i = 0; i < N; i++) { var xx = cellX(i, s.t); if (xx > 60 && xx < 640) cand.push(i); }
+      if (!cand.length) continue;
+      var ci = cand[Math.floor(r() * cand.length)], x0 = cellX(ci, s.t), up = r() < (k === 'healthy' ? 0.6 : 0.5);
+      s.co2.push({ sx: x0, sy: cy(x0), ex: x0 + 40 + r() * 60, ey: up ? epiTop(x0 + 60) - 40 - r() * 110 : epiBot(x0 + 60) + 40 + r() * 110, t: 0, dur: 2.0 });
+    }
+    s.co2 = s.co2.filter(function (c) { c.t += dt; return c.t < c.dur; });
+    if (s.co2.length > co2Els.length) s.co2.splice(0, s.co2.length - co2Els.length);
+  }
 
   function render() {
-    var st = stage(S.p);
-    drawPanel(PH, S.p); drawPanel(PP, S.p);
-    phaseEl.textContent = PHASE[st];
-    capH.innerHTML = '<b>Healthy:</b> ' + CAP_H[st];
-    capP.innerHTML = '<b>Pneumonia:</b> ' + CAP_P[st];
-    var pct = S.p * 100;
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.p.toFixed(4) + ')';
-    done.style.width = pct.toFixed(2) + '%';
-    slider.setAttribute('aria-valuenow', Math.round(pct));
-    slider.setAttribute('aria-valuetext', PHASE[st]);
+    var s = state, k = s.kase, i;
+    for (i = 0; i < N; i++) {
+      var x = cellX(i, s.t), Lx = load(k, x), el = cellEls[i];
+      el.setAttribute('transform', 'translate(' + f(x) + ',' + f(cy(x)) + ') rotate(' + f(ang(x)) + ')');
+      var col = colourOf(Lx), body = el.firstChild;
+      body.setAttribute('fill', col); body.setAttribute('stroke', mix(col, '#2a0005', 0.45));
+      el.setAttribute('data-load', Lx.toFixed(3));
+    }
+    airEls.forEach(function (e, j) { var p = s.air[j]; if (p) { e.setAttribute('transform', 'translate(' + f(p.x) + ',' + f(p.y) + ') rotate(' + f((j * 47) % 180) + ')'); e.setAttribute('opacity', '1'); } else e.setAttribute('opacity', '0'); });
+    crossEls.forEach(function (e, j) {
+      var c = s.cross[j]; if (!c) { e.setAttribute('opacity', '0'); return; }
+      var tx = cellX(c.i, s.t), ty = cy(tx), u = c.t / c.dur, ease = u * u * (3 - 2 * u);
+      var x = c.sx + (tx - c.sx) * ease, y = c.sy + (ty - c.sy) * ease;
+      e.setAttribute('transform', 'translate(' + f(x) + ',' + f(y) + ') rotate(' + f(j * 31 % 180) + ') scale(' + f(1 - 0.35 * Math.max(0, u - 0.7) / 0.3) + ')');
+      e.setAttribute('opacity', f(u > 0.85 ? (1 - u) / 0.15 : 1));
+    });
+    co2Els.forEach(function (e, j) {
+      var c = s.co2[j]; if (!c) { e.setAttribute('opacity', '0'); return; }
+      var u = c.t / c.dur, ease = 1 - (1 - u) * (1 - u), x = c.sx + (c.ex - c.sx) * ease + s.t * 0, y = c.sy + (c.ey - c.sy) * ease;
+      e.setAttribute('transform', 'translate(' + f(x) + ',' + f(y) + ') rotate(' + f(j * 23 % 180) + ')');
+      e.setAttribute('opacity', f(u < 0.1 ? u / 0.1 : u > 0.7 ? (1 - u) / 0.3 : 1));
+    });
+    // a little oxygen dissolved in the plasma, between the cells
+    plasEls.forEach(function (e, j) {
+      var x = cellX(j, s.t) + SP / 2 + 8 * Math.sin(s.t * 1.3 + j), y = cy(x) + (j % 2 ? 22 : -18) + 5 * Math.sin(s.t * 1.7 + j * 2);
+      var show = x > 140 && x < 1000 && (k === 'healthy' || j % 3 === 0);
+      e.setAttribute('transform', 'translate(' + f(x) + ',' + f(y) + ') rotate(' + f(j * 40) + ') scale(0.85)');
+      e.setAttribute('opacity', show ? '0.9' : '0');
+    });
+    // the magnifier follows the marked cell (cell 0)
+    var mx = cellX(0, s.t), ml = load(k, mx), filled = Math.round(ml * 12);
+    siteEls.forEach(function (e, j) { e.setAttribute('opacity', j < filled ? '1' : '0'); });
+    svg.setAttribute('data-filled', String(filled));
+    magbg.setAttribute('fill', mix(colourOf(ml), '#ffffff', 0.12));
+    if (mx > -20 && mx < 1010) {
+      var my = cy(mx), dx = mx - MAG.cx, dy = my - MAG.cy, d = Math.hypot(dx, dy);
+      magline.setAttribute('x1', f(mx + (-dx / d) * 52)); magline.setAttribute('y1', f(my + (-dy / d) * 52)); magline.setAttribute('x2', f(MAG.cx + dx / d * (MAG.r + 4))); magline.setAttribute('y2', f(MAG.cy + dy / d * (MAG.r + 4)));
+      magline.setAttribute('opacity', '0.85');
+    } else magline.setAttribute('opacity', '0');
+    // the map: a drop of blood going heart, lung, heart, body
+    var ph = reduce && !s.playing ? 0.62 : (s.t * 0.09) % 1, pt = loopPath.getPointAtLength(ph * loopLen);
+    mapdot.setAttribute('cx', f(pt.x)); mapdot.setAttribute('cy', f(pt.y)); mapdot.setAttribute('fill', ph * loopLen < segLen ? C.dark : C.bright);
   }
 
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.p = clamp((clientX - x0) / w);
+  // ---------- controls ----------
+  var title = document.getElementById('s-title'), stepsEl = document.getElementById('steps'), script = document.getElementById('script');
+  function setCase(k) {
+    state.kase = k;
+    [].forEach.call(document.querySelectorAll('#cases .case'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === k)); });
+    title.textContent = CASES[k].title;
+    stepsEl.innerHTML = CASES[k].steps.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    script.setAttribute('data-case', k); script.className = 'script ' + k;
+    fluidEl.setAttribute('opacity', k === 'pneumonia' ? '1' : '0');
+    [].forEach.call(document.querySelectorAll('#labels .lab'), function (g) { var c = g.getAttribute('data-case'); g.setAttribute('opacity', c === 'both' || c === k ? '1' : '0'); });
+    svg.setAttribute('data-case', k);
+    state.rnd = mulberry(k === 'healthy' ? 99 : 77);
+    seedAir();
+    if (!state.playing) { warm(); }
     render();
   }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
-  });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.p = 0; else if (e.key === 'End') S.p = 1; else if (step) S.p = clamp(S.p + step); else return;
-    e.preventDefault(); render();
-  });
+  function warm() {                                     // a still frame that already shows the crossing
+    var t0 = state.t; for (var i = 0; i < 60; i++) step(1 / 30);
+    state.t = t0 + 2;
+  }
+  var playBtn = document.getElementById('play');
+  function setPlaying(p) {
+    state.playing = p; playBtn.setAttribute('aria-pressed', String(p));
+    playBtn.innerHTML = p ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg><span>Pause</span>'
+      : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 L12.5 7 L3 12.5 Z" fill="currentColor"/></svg><span>Play</span>';
+    last = 0;
+  }
+  [].forEach.call(document.querySelectorAll('#cases .case'), function (b) { b.addEventListener('click', function () { setCase(b.getAttribute('data-c')); }); });
+  playBtn.addEventListener('click', function () { setPlaying(!state.playing); });
 
-  window.addEventListener('resize', render);
-  render();
+  var last = 0;
+  function frame(ts) {
+    if (state.playing) {
+      var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+      if (dt > 0) { step(dt); render(); }
+    } else last = 0;
+    requestAnimationFrame(frame);
+  }
+  state.t = 3.1;
+  setPlaying(!reduce);
+  setCase('healthy');
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
