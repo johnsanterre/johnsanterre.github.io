@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulse oximeter: how light through a finger becomes a reading</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/pulse-oximeter/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.14); --wash: rgba(11,11,11,0.045);
+  --series-1: #2a78d6; --accent: #c2502a; --sel-bg: #0b0b0b; --sel-ink: #fcfcfb;
+  --plate: #15171c;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #101010; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.16); --wash: rgba(255,255,255,0.06);
+    --series-1: #3987e5; --accent: #ec8a5e; --sel-bg: #f0efec; --sel-ink: #161615;
+    --plate: #1a1d23; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 8px; }
+a { color: inherit; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
+header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
+.notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+  padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 318px; gap: 18px; min-height: 0; }
+.pic { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+/* the four cases, as folder tabs on the dark plate */
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tab { font: inherit; font-size: 15px; color: var(--ink-2); background: var(--wash); border: 1px solid var(--border); border-bottom: 0;
+  border-radius: 12px 12px 0 0; min-height: 46px; padding: 4px 8px; cursor: pointer; touch-action: manipulation; line-height: 1.15; }
+.tab[aria-pressed="true"] { background: var(--plate); color: #f4efe8; font-weight: 650; border-color: var(--plate); }
+.tab .n { display: inline-block; min-width: 1.3em; color: var(--muted); font-weight: 600; }
+.tab[aria-pressed="true"] .n { color: #ffb08a; }
+figure.plate { flex: 1 1 auto; min-height: 0; margin: 0; background: var(--plate); border-radius: 0 0 14px 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+figure.plate svg { width: 100%; height: 100%; display: block; }
+/* the picture's own controls, under the plate */
+.ctrl { display: flex; align-items: center; gap: 18px; padding-top: 8px; flex-wrap: nowrap; }
+.grp { display: flex; align-items: center; gap: 6px; }
+.gl { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; white-space: nowrap; }
+.btn { font: inherit; font-size: 14.5px; color: var(--ink); background: var(--wash); border: 1px solid var(--border); border-radius: 23px; min-height: 46px;
+  padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.btn[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); font-weight: 600; }
+.btn .blob { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,0.35); }
+#pulse svg { width: 16px; height: 16px; flex: none; }
+.sw { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; touch-action: manipulation; padding: 0; }
+.sw[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tab:focus-visible, .btn:focus-visible, .sw:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+/* the doctor's script */
+.panel { display: flex; flex-direction: column; min-height: 0; gap: 8px; border-left: 1px solid var(--grid); padding-left: 18px; }
+.kicker { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; line-height: 1.35; }
+.case { font-size: 19px; font-weight: 650; margin: 0; line-height: 1.25; }
+ol.script { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.37; }
+ol.script li::marker { font-weight: 700; color: var(--accent); }
+ol.script sup { font-size: 0.62em; color: var(--muted); }
+.foot { margin-top: auto; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; }
+.foot p { margin: 0 0 2px; }
+details.sources > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; }
+details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; right: 16px; bottom: 60px; width: min(620px, calc(100vw - 32px)); max-height: 66vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.3); font-size: 13px; color: var(--ink); }
+.srcbox ol { padding-left: 18px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; }
+.srcbox a { word-break: break-all; }
+/* text on the plate */
+.plate text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lab { font-size: 17px; fill: #f4efe8; paint-order: stroke; stroke: #15171c; stroke-width: 4px; stroke-linejoin: round; }
+.lab.hot { fill: #ffb08a; font-weight: 650; }
+.lab.sm { font-size: 14.5px; fill: #c9c3b8; }
+.ttl { font-size: 17px; font-weight: 700; fill: #f4efe8; letter-spacing: 0.01em; }
+.cap { font-size: 12.5px; fill: #a7a196; letter-spacing: 0.08em; text-transform: uppercase; }
+.lead { stroke: #f4efe8; stroke-width: 1.1; fill: none; opacity: 0.85; }
+.lead.hot { stroke: #ffb08a; opacity: 1; }
+.dot { fill: #f4efe8; } .dot.hot { fill: #ffb08a; }
+@media (orientation: portrait) {
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  figure.plate { flex: none; height: 53vh; }
+  .panel { border-left: 0; padding-left: 0; border-top: 1px solid var(--grid); padding-top: 8px; gap: 6px; }
+  ol.script { font-size: 16.5px; gap: 6px; }
+  .foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  .ctrl { justify-content: center; flex-wrap: wrap; row-gap: 6px; gap: 6px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pulse oximeter <span>&middot; how light through a fingertip becomes a reading</span></h1>
+  <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+
+<main class="stage">
+  <section class="pic" aria-label="The picture">
+    <nav class="tabs" aria-label="What the picture shows">
+      <button class="tab" type="button" data-case="works" aria-pressed="true"><span class="n">1</span>How it works</button>
+      <button class="tab" type="button" data-case="cold" aria-pressed="false"><span class="n">2</span>Cold fingers</button>
+      <button class="tab" type="button" data-case="move" aria-pressed="false"><span class="n">3</span>Movement</button>
+      <button class="tab" type="button" data-case="pigment" aria-pressed="false"><span class="n">4</span>Skin pigment</button>
+    </nav>
+    <figure class="plate">
+      <svg id="plate" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plateTitle">
+        <title id="plateTitle">A fingertip cut straight across, seen end-on, inside the two jaws of a clip. The nail is on top with the bone of the fingertip under it, a soft fatty pad below with small arteries and veins, and skin all round. A red beam and an infrared beam (drawn in violet) shine from the top jaw down through the finger to a sensor in the bottom jaw. At the right, a side view of the clip on the fingertip, two moving traces of the light reaching the sensor, and bars comparing the red and infrared dips.</title>
+        <g id="g-plate"></g>
+      </svg>
+    </figure>
+    <div class="ctrl">
+      <div class="grp"><button class="btn" id="pulse" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="pulseIcon" d="M5 3 H8 V17 H5 Z M12 3 H15 V17 H12 Z" fill="currentColor"/></svg><span id="pulseText">Pause the pulse</span></button></div>
+      <div class="grp" role="group" aria-label="Blood carrying more or less oxygen"><span class="gl">Blood carrying</span>
+        <button class="btn oxy" type="button" data-oxy="more" aria-pressed="true"><span class="blob" style="background:#d8303a"></span>more oxygen</button>
+        <button class="btn oxy" type="button" data-oxy="less" aria-pressed="false"><span class="blob" style="background:#6b1622"></span>less oxygen</button>
+      </div>
+      <div class="grp" role="group" aria-label="Skin tone"><span class="gl">Skin</span>
+        <button class="sw" type="button" data-skin="lighter" aria-pressed="false" aria-label="Lighter skin" style="background:#efc4a8"></button>
+        <button class="sw" type="button" data-skin="medium" aria-pressed="true" aria-label="Medium skin" style="background:#c08559"></button>
+        <button class="sw" type="button" data-skin="darker" aria-pressed="false" aria-label="Darker skin" style="background:#6a432f"></button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <p class="kicker" id="kicker"></p>
+    <h2 class="case" id="case"></h2>
+    <ol class="script" id="script"></ol>
+    <div class="foot">
+      <p>Schematic drawing, not to scale; no reading or number is shown. Not reviewed by a clinician yet.</p>
+      <details class="sources" id="sources">
+        <summary>Sources for every statement (8)</summary>
+        <div class="srcbox">
+          <p>Every statement on this page comes from one of these sources, opened and read on 20 December 2026. The numbers in the steps point to them.</p>
+          <ol id="sourceList">
+            <li>U.S. Food and Drug Administration. <i>FDA Executive Summary: Review of Pulse Oximeters and Factors that can Impact their Accuracy.</i> Anesthesiology Devices Advisory Committee, 1 November 2022. Section III.A (p. 4&ndash;5), the literature reviews (p. 19&ndash;20) and skin pigmentation at the finger (p. 26). <a href="https://www.fda.gov/media/162709/download">https://www.fda.gov/media/162709/download</a></li>
+            <li>U.S. Food and Drug Administration (Lee, Quinn, Patel). <i>Pulse Oximeters: Technology, Accuracy Limitations, and Regulation.</i> Presentation to the Anesthesiology and Respiratory Therapy Devices Panel, 2 February 2024. Slides 3&ndash;4 (principles of operation) and 22 (lab studies). <a href="https://www.fda.gov/media/176236/download">https://www.fda.gov/media/176236/download</a></li>
+            <li>U.S. Food and Drug Administration. <i>Pulse Oximeters.</i> Content current as of 6 January 2025. <a href="https://www.fda.gov/medical-devices/products-and-medical-procedures/pulse-oximeters">https://www.fda.gov/medical-devices/products-and-medical-procedures/pulse-oximeters</a></li>
+            <li>U.S. Food and Drug Administration. <i>Pulse Oximeter Basics</i> (consumer update). Content current as of 26 March 2025. <a href="https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics">https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>Pulse Oximetry</i> (medical test). Last updated 12 September 2024. <a href="https://medlineplus.gov/lab-tests/pulse-oximetry/">https://medlineplus.gov/lab-tests/pulse-oximetry/</a></li>
+            <li>National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIH). <i>Raynaud&rsquo;s Phenomenon</i>, Causes. Last reviewed July 2024. <a href="https://www.niams.nih.gov/health-topics/raynauds-phenomenon">https://www.niams.nih.gov/health-topics/raynauds-phenomenon</a></li>
+            <li>National Heart, Lung, and Blood Institute (NIH). <i>How Blood Flows through the Heart.</i> Last updated 25 June 2025. <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">https://www.nhlbi.nih.gov/health/heart/blood-flow</a></li>
+            <li>MedlinePlus Genetics, National Library of Medicine. <i>HBA2 gene.</i> Last updated 2 December 2022. <a href="https://medlineplus.gov/genetics/gene/hba2/">https://medlineplus.gov/genetics/gene/hba2/</a></li>
+          </ol>
+          <p>The drawing is Claude&rsquo;s schematic from these sources. Infrared light is drawn in violet. The traces and bars have no scale and show no reading.</p>
+        </div>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var f = function (v) { return (+v).toFixed(1); };
+  var svg = document.getElementById('g-plate');
+
+  // ---------- words: the doctor's script for each case ----------
+  var CASES = {
+    works: { title: 'Light through the fingertip', short: 'a warm, still finger',
+      steps: function (oxy) { return [
+        'The clip shines two kinds of light, red and infrared, through the fingertip. A sensor on the other side measures how much light gets through.<sup>2,5</sup>',
+        'On the way, skin, bone, tissue and the blood in the small veins absorb a steady share of the light.<sup>2,7</sup>',
+        oxy === 'more'
+          ? 'Oxygen on hemoglobin makes blood bright red. Blood carrying more oxygen lets more red light through and absorbs more infrared light.<sup>1,8</sup>'
+          : 'Blood carrying less oxygen does the opposite: it absorbs more red light and lets more infrared light through.<sup>1,8</sup>',
+        'Each heartbeat pushes a little more blood into the small arteries. The extra blood takes away more light, so the light at the sensor dips with every beat.<sup>1,2</sup>',
+        'The sensor compares the red dip with the infrared dip and turns that into a reading: an estimate of the oxygen in the blood, made without drawing blood.<sup>1,3,4</sup>'
+      ]; } },
+    cold: { title: 'Cold fingers: less blood, a smaller pulse', short: 'cold fingers',
+      steps: function () { return [
+        'In the cold, the body holds in heat: blood vessels near the surface of the skin narrow, and blood moves deeper.<sup>6</sup>',
+        'Less blood flows through the fingertip, so each heartbeat makes a smaller dip in the light and the sensor has less signal to detect.<sup>1</sup>',
+        'Cold skin and poor circulation can make the reading less accurate.<sup>4,5</sup>'
+      ]; } },
+    move: { title: 'Movement disturbs the signal', short: 'a moving hand',
+      steps: function () { return [
+        'The sensor looks for the small dip that each heartbeat makes in the light.<sup>1,2</sup>',
+        'Movement disturbs the light signal. The FDA lists these &ldquo;motion artifacts&rdquo; among the things that can affect accuracy.<sup>1,2</sup>',
+        'So the reading can be less accurate while the hand is moving.<sup>1,2</sup>'
+      ]; } },
+    pigment: { title: 'Skin pigment absorbs light too', short: 'skin pigment',
+      steps: function () { return [
+        'Skin pigment, called melanin, absorbs light strongly, and it absorbs some colours of light more than others.<sup>1</sup>',
+        'The FDA reports some differences in accuracy between people with lighter and darker skin.<sup>3,4</sup>',
+        'Reviews the FDA examined found that readings may come out higher than the true oxygen level in people with darker skin, especially when oxygen is low.<sup>1</sup>',
+        'The fingertip and nail bed hold less pigment than skin on the arm or body. The FDA continues to study how skin pigment affects these devices.<sup>1,3</sup>'
+      ]; } }
+  };
+  var ORDER = ['works', 'cold', 'move', 'pigment'];
+
+  // ---------- colours ----------
+  var C = { bright: '#d8303a', dark: '#6b1622', ink: '#f4efe8', hot: '#ffb08a', plate: '#15171c', box: '#1d2027', boxLine: '#30343d',
+    dermis: '#e7a596', fat: '#efd39d', fatLine: '#dcb57c', septa: '#f8ecd8', bone: '#f1e6cc', boneLine: '#b89e6d', nail: '#f3e9e2', nailLine: '#c9b3a6',
+    nailBed: '#e68f8a', wall: '#eeb1ad', jaw1: '#3b414c', jaw2: '#23272e', pad: '#5c6571', red: '#ff3b2b', ir: '#8b5cff' };
+  var SKIN = {
+    lighter: { epi: '#efc4a8', line: '#bf8a6c', palm: '#f3d2be', mel: 0.12, dc: 0.80 },
+    medium:  { epi: '#c08559', line: '#8a5634', palm: '#dcb090', mel: 0.45, dc: 0.74 },
+    darker:  { epi: '#6a432f', line: '#43281a', palm: '#b78467', mel: 0.85, dc: 0.65 }
+  };
+  function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+  function mix(a, b, t) { var x = hex(a), y = hex(b); return '#' + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0'); }).join(''); }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // smooth closed and open curves through points (Catmull-Rom as cubic Beziers)
+  function blob(p) {
+    var n = p.length, d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 0; i < n; i++) {
+      var a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]);
+    }
+    return d + 'Z';
+  }
+  function curve(p) {
+    var d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]);
+    }
+    return d;
+  }
+
+  // ---------- the fingertip, cut across: a superellipse, flatter on the nail side, fuller on the pad ----------
+  var CX = 384, CY = 462, A = 228, BT = 160, BB = 180;
+  function ept(th, d) {
+    var c = Math.cos(th), s = Math.sin(th), n = s < 0 ? 2.55 : 2.15;
+    var a = A - d, b = (s < 0 ? BT : BB) - d;
+    return [CX + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), CY + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)];
+  }
+  function ring(d, k) { var p = [], N = k || 56; for (var i = 0; i < N; i++) p.push(ept(i / N * 2 * Math.PI, d)); return p; }
+  function arc(d, keep, N) { var p = []; N = N || 160; for (var i = 0; i < N; i++) { var q = ept(i / N * 2 * Math.PI, d); if (keep(q)) p.push(q); } return p; }
+  var OUT = blob(ring(0));
+
+  // nail range: the top of the slice within 118 units of the middle, left to right
+  function topRange(d, half) { var p = arc(d, function (q) { return q[1] < CY && Math.abs(q[0] - CX) <= half; }, 240); return p.sort(function (u, v) { return u[0] - v[0]; }); }
+  function botRange(d, half) { var p = arc(d, function (q) { return q[1] > CY && Math.abs(q[0] - CX) <= half; }, 240); return p.sort(function (u, v) { return u[0] - v[0]; }); }
+
+  var R = rng(11);
+  var defs = '<defs>' +
+    '<linearGradient id="gEpi" x1="0" y1="0" x2="0" y2="1"><stop id="sEpi0" offset="0"/><stop id="sEpi1" offset="0.55"/><stop id="sEpi2" offset="0.82"/></linearGradient>' +
+    '<radialGradient id="gDerm" cx="0.5" cy="0.45" r="0.6"><stop offset="0.7" stop-color="#eab1a3"/><stop offset="1" stop-color="#d98d80"/></radialGradient>' +
+    '<pattern id="pFat" width="34" height="30" patternUnits="userSpaceOnUse"><rect width="34" height="30" fill="' + C.fat + '"/>' +
+      '<path d="M0,15 C4,4 14,2 17,9 C20,2 31,4 34,15 M0,15 C4,26 14,28 17,22 C20,28 31,26 34,15 M17,9 C14,14 14,18 17,22 M17,9 C20,14 20,18 17,22" fill="none" stroke="' + C.fatLine + '" stroke-width="1.2" opacity="0.75"/>' +
+      '<ellipse cx="8" cy="15" rx="5" ry="6" fill="#f7e2b8" opacity="0.7"/><ellipse cx="26" cy="15" rx="5" ry="6" fill="#f7e2b8" opacity="0.7"/></pattern>' +
+    '<pattern id="pBone" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="#ead9b2"/>' +
+      '<path d="M2,3 C6,1 9,4 8,7 C6,10 2,8 2,3Z M13,2 C18,1 20,5 17,8 C14,9 12,6 13,2Z M5,12 C9,10 12,13 10,16 C7,18 4,16 5,12Z M15,11 C19,10 21,14 18,16 C15,17 13,14 15,11Z" fill="#cdb27e" opacity="0.8"/></pattern>' +
+    '<linearGradient id="gJawU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C.jaw1 + '"/><stop offset="1" stop-color="' + C.jaw2 + '"/></linearGradient>' +
+    '<linearGradient id="gJawL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C.jaw2 + '"/><stop offset="1" stop-color="' + C.jaw1 + '"/></linearGradient>' +
+    '<linearGradient id="gRed" gradientUnits="userSpaceOnUse" x1="0" y1="' + (CY - BT - 7) + '" x2="0" y2="' + (CY + BB + 7) + '"><stop offset="0" stop-color="' + C.red + '" stop-opacity="1"/><stop offset="0.5" stop-color="' + C.red + '" stop-opacity="0.75"/><stop id="sRedEnd" offset="1" stop-color="' + C.red + '" stop-opacity="0.3"/></linearGradient>' +
+    '<linearGradient id="gIr" gradientUnits="userSpaceOnUse" x1="0" y1="' + (CY - BT - 7) + '" x2="0" y2="' + (CY + BB + 7) + '"><stop offset="0" stop-color="' + C.ir + '" stop-opacity="1"/><stop offset="0.5" stop-color="' + C.ir + '" stop-opacity="0.75"/><stop id="sIrEnd" offset="1" stop-color="' + C.ir + '" stop-opacity="0.3"/></linearGradient>' +
+    '<radialGradient id="gGlow" cx="0.5" cy="0.55" r="0.55"><stop offset="0" stop-color="#ff6a4a" stop-opacity="0.55"/><stop offset="1" stop-color="#ff6a4a" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="gVes" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
+    '<filter id="fBlur" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>' +
+    '<filter id="fSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>' +
+    '<filter id="fCold" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>' +
+    '<clipPath id="cFinger"><path d="' + OUT + '"/></clipPath><clipPath id="cPulp"><path d="' + blob(ring(20)) + '"/></clipPath>' +
+    '<clipPath id="cMag"><circle cx="88" cy="642" r="64"/></clipPath><clipPath id="cTraceR"><rect x="742" y="326" width="236" height="88"/></clipPath>' +
+    '<clipPath id="cTraceI"><rect x="742" y="450" width="236" height="88"/></clipPath>' +
+    '<clipPath id="cBox"><rect x="728" y="24" width="256" height="232" rx="12"/></clipPath>' +
+    '</defs>';
+
+  // ---------- still layers of the slice ----------
+  var s = '';
+  s += '<path d="' + OUT + '" fill="url(#gEpi)" id="epi" stroke-width="1.6"/>';
+  s += '<path d="' + blob(ring(7)) + '" fill="url(#gDerm)"/>';
+  // capillaries in the dermis and the nail bed
+  var cap = '';
+  for (var i = 0; i < 120; i++) { var th = R() * 2 * Math.PI, q = ept(th, 9 + R() * 9); cap += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + f(1.3 + R() * 1.2) + '"/>'; }
+  s += '<g id="caps" class="blood-a">' + cap + '</g>';
+  var lob = '';
+  for (var gy = CY - 120; gy < CY + 190; gy += 27) for (var gx = CX - 230; gx < CX + 240; gx += 31) {
+    var lx = gx + (R() - 0.5) * 16 + ((gy / 27) % 2) * 15, ly = gy + (R() - 0.5) * 12, rx = 12 + R() * 6, ry = 10 + R() * 5;
+    lob += '<ellipse cx="' + f(lx) + '" cy="' + f(ly) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" transform="rotate(' + f((R() - 0.5) * 50) + ' ' + f(lx) + ' ' + f(ly) + ')"/>';
+  }
+  s += '<path d="' + blob(ring(20)) + '" fill="' + C.fat + '"/>';
+  s += '<g clip-path="url(#cPulp)" fill="#f6e1b4" stroke="' + C.fatLine + '" stroke-width="1" stroke-opacity="0.55">' + lob + '</g>';
+  s += '<path d="' + blob(ring(20)) + '" fill="none" stroke="#d9927f" stroke-width="2" opacity="0.6"/>';
+  // fibrous strands dividing the pad into fat compartments, from the bone to the skin
+  for (i = 0; i < 9; i++) {
+    var th2 = (0.12 + 0.76 * i / 8) * Math.PI, end = ept(th2, 20), sx = CX + (end[0] - CX) * 0.42, sy = CY - 14;
+    var mx = (sx + end[0]) / 2 + (R() - 0.5) * 26, my = (sy + end[1]) / 2 + (R() - 0.5) * 16;
+    s += '<path d="' + curve([[sx, sy], [mx, my], end]) + '" fill="none" stroke="#f3dcc2" stroke-width="1.8" opacity="0.65"/>';
+  }
+  // veins: two on the back of the finger, small ones in the pad
+  var VEINS = [[ept(1.14 * Math.PI, 25), 15, 8.5, -38], [ept(1.86 * Math.PI, 25), 15, 8.5, 38], [[CX - 58, CY + 62], 6, 4.5, 20], [[CX + 72, CY + 58], 6, 4.5, -15], [[CX + 4, CY + 104], 5.5, 4, 0], [[CX - 118, CY + 96], 5, 4, 30]];
+  var veinSvg = '';
+  VEINS.forEach(function (v) { veinSvg += '<g transform="translate(' + f(v[0][0]) + ',' + f(v[0][1]) + ') rotate(' + v[3] + ')"><ellipse rx="' + v[1] + '" ry="' + v[2] + '" class="vein" stroke="#3a0b12" stroke-width="1.4"/><ellipse rx="' + v[1] + '" ry="' + v[2] + '" fill="url(#gVes)"/></g>'; });
+  s += '<g id="veins">' + veinSvg + '</g>';
+  // small arteries in the pad and the two larger arteries low on each side; each is a group that swells with the beat
+  var ART = [[-120, 22, 6, 1.6, 30], [-70, 40, 5, 1, 0], [-18, 26, 5.5, 1.7, -20], [40, 36, 6, 1, 0], [96, 22, 5, 1.6, 40], [-96, 82, 6.5, 1, 0], [-36, 94, 5, 1.8, 15], [24, 78, 6, 1, 0],
+    [82, 96, 5.5, 1.5, -30], [130, 66, 5, 1, 0], [-142, 58, 4.5, 1, 0], [-8, 120, 5, 1.6, 0], [60, 118, 4.5, 1, 0], [-72, 116, 4.5, 1.4, -25], [110, 104, 4, 1, 0]];
+  var DIG = [ept(0.18 * Math.PI, 40), ept(0.82 * Math.PI, 40)];
+  var artSvg = '';
+  ART.forEach(function (a, k) {
+    artSvg += '<g class="art" data-k="' + k + '" data-x="' + (CX + a[0]) + '" data-y="' + (CY + a[1]) + '" data-r="small"><g transform="rotate(' + a[4] + ')"><ellipse rx="' + f(a[2] * a[3]) + '" ry="' + a[2] + '" fill="' + C.wall + '"/><ellipse rx="' + f(a[2] * a[3] * 0.68) + '" ry="' + f(a[2] * 0.68) + '" class="blood-a"/></g></g>';
+  });
+  DIG.forEach(function (p, k) {
+    artSvg += '<g class="art" data-x="' + f(p[0]) + '" data-y="' + f(p[1]) + '" data-r="big"><circle r="14" fill="' + C.wall + '" stroke="#b9706d" stroke-width="1.2"/><circle r="10" class="blood-a"/><circle r="10" fill="url(#gVes)"/></g>';
+  });
+  s += '<g id="arts">' + artSvg + '</g>';
+  // the bone of the fingertip, under the nail bed
+  var BONE = [[-112, -2], [-100, -26], [-60, -42], [0, -46], [60, -42], [100, -26], [112, -2], [98, 20], [58, 32], [0, 27], [-58, 32], [-98, 20]].map(function (p) { return [CX + p[0], CY - 70 + p[1]]; });
+  var BONE_IN = BONE.map(function (p) { return [CX + (p[0] - CX) * 0.86, CY - 70 + (p[1] - CY + 70) * 0.72]; });
+  s += '<path d="' + blob(BONE) + '" fill="' + C.bone + '" stroke="' + C.boneLine + '" stroke-width="1.6"/>';
+  s += '<path d="' + blob(BONE_IN) + '" fill="url(#pBone)" opacity="0.95"/>';
+  // nail bed, nail plate and the folds of skin at its edges
+  var nb1 = topRange(9, 114), nb2 = topRange(21, 108).reverse();
+  s += '<path d="M' + nb1.map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'L' + nb2.map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z" fill="' + C.nailBed + '"/>';
+  var nbc = '';
+  for (i = 0; i < 40; i++) { var t3 = Math.PI * (1.5 + (R() - 0.5) * 0.5), q3 = ept(t3, 12 + R() * 7); if (Math.abs(q3[0] - CX) < 104) nbc += '<path d="M' + f(q3[0]) + ',' + f(q3[1]) + 'l0,' + f(3 + R() * 3) + '" stroke-width="1.6"/>'; }
+  s += '<g id="bedcaps" class="blood-s">' + nbc + '</g>';
+  var n1 = topRange(-6, 122), n2 = topRange(9, 116).reverse();
+  s += '<path d="M' + n1.map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'L' + n2.map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + 'Z" fill="' + C.nail + '" stroke="' + C.nailLine + '" stroke-width="1.4" opacity="0.96"/>';
+  s += '<path d="M' + topRange(-3, 110).map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L') + '" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55"/>';
+  [n1[0], n1[n1.length - 1]].forEach(function (q, k) {
+    var dx = k ? -1 : 1;
+    s += '<path d="' + blob([[q[0] - 14 * dx, q[1] + 16], [q[0] - 4 * dx, q[1] - 6], [q[0] + 10 * dx, q[1] - 4], [q[0] + 16 * dx, q[1] + 8], [q[0] + 4 * dx, q[1] + 20]]) + '" fill="url(#gEpi)" class="fold"/>';
+  });
+  // melanin granules in the outer layer of the skin; few on the pad, none under the nail
+  var mel = '';
+  for (i = 0; i < 260; i++) { var t4 = R() * 2 * Math.PI, q4 = ept(t4, 1.6 + R() * 4.2); if (q4[1] < CY - 40 && Math.abs(q4[0] - CX) < 128) continue; if (q4[1] > CY + 60 && R() < 0.75) continue; mel += '<circle cx="' + f(q4[0]) + '" cy="' + f(q4[1]) + '" r="' + f(0.9 + R() * 0.9) + '"/>'; }
+  s += '<g id="mel" fill="#2b170c">' + mel + '</g>';
+  // the glow of light scattering through the tissue
+  s += '<g clip-path="url(#cFinger)" style="mix-blend-mode:screen"><ellipse id="glow" cx="' + CX + '" cy="' + (CY + 30) + '" rx="210" ry="190" fill="url(#gGlow)"/></g>';
+  // cold: a cool rim on the skin
+  s += '<path id="coldRim" d="' + OUT + '" fill="none" stroke="#9fd0ff" stroke-width="10" opacity="0" filter="url(#fCold)"/>';
+  var FINGER = '<g id="finger">' + s + '</g>';
+
+  // ---------- the clip's two jaws, the lights and the sensor (they stay still) ----------
+  var up = topRange(-7, 172), lo = botRange(-7, 172);
+  var JU = 'M' + f(CX - 205) + ',' + f(up[0][1] - 12) + ' L' + f(CX - 205) + ',214 Q' + f(CX - 205) + ',196 ' + f(CX - 186) + ',196 L' + f(CX + 186) + ',196 Q' + f(CX + 205) + ',196 ' + f(CX + 205) + ',214 L' + f(CX + 205) + ',' + f(up[up.length - 1][1] - 12) +
+    ' L' + up.slice().reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join(' L') + ' Z';
+  var JL = 'M' + f(CX - 205) + ',' + f(lo[0][1] + 12) + ' L' + f(CX - 205) + ',716 Q' + f(CX - 205) + ',734 ' + f(CX - 186) + ',734 L' + f(CX + 186) + ',734 Q' + f(CX + 205) + ',734 ' + f(CX + 205) + ',716 L' + f(CX + 205) + ',' + f(lo[lo.length - 1][1] + 12) +
+    ' L' + lo.slice().reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join(' L') + ' Z';
+  var padU = 'M' + up.map(function (q) { return f(q[0]) + ',' + f(q[1] - 6); }).join(' L'), padL = 'M' + lo.map(function (q) { return f(q[0]) + ',' + f(q[1] + 6); }).join(' L');
+  var LEDY = CY - BT - 7, SENY = CY + BB + 7;
+  var clip = '<g id="clip">' +
+    '<path d="' + JU + '" fill="url(#gJawU)" stroke="#555d69" stroke-width="1.4"/><path d="M' + f(CX - 186) + ',202 L' + f(CX + 186) + ',202" stroke="#6b7480" stroke-width="2" opacity="0.6"/>' +
+    '<path d="' + padU + '" fill="none" stroke="' + C.pad + '" stroke-width="12" stroke-linecap="round"/>' +
+    '<path d="' + JL + '" fill="url(#gJawL)" stroke="#555d69" stroke-width="1.4"/>' +
+    '<path d="' + padL + '" fill="none" stroke="' + C.pad + '" stroke-width="12" stroke-linecap="round"/>' +
+    '<rect x="' + (CX - 46) + '" y="' + (LEDY - 14) + '" width="30" height="13" rx="4" fill="#3a0d0b" stroke="#ff8a7a" stroke-width="1.2"/><rect x="' + (CX - 42) + '" y="' + (LEDY - 11) + '" width="22" height="7" rx="3" fill="' + C.red + '"/>' +
+    '<rect x="' + (CX + 16) + '" y="' + (LEDY - 14) + '" width="30" height="13" rx="4" fill="#1d1238" stroke="#c4b0ff" stroke-width="1.2"/><rect x="' + (CX + 20) + '" y="' + (LEDY - 11) + '" width="22" height="7" rx="3" fill="' + C.ir + '"/>' +
+    '<rect x="' + (CX - 44) + '" y="' + (SENY + 1) + '" width="88" height="13" rx="4" fill="#0c1020" stroke="#7d8aa6" stroke-width="1.2"/><path d="M' + (CX - 38) + ',' + (SENY + 4) + ' h76" stroke="#5e6c8e" stroke-width="2"/>' +
+    '</g>';
+  // the two beams, from the lights to the sensor, glowing through the finger
+  var RR = rng(5), rays = { R: '', I: '' };
+  ['R', 'I'].forEach(function (w) {
+    var x0 = w === 'R' ? CX - 31 : CX + 31, spread = w === 'R' ? [-92, 30] : [-30, 92];
+    for (var k = 0; k < 5; k++) {
+      var xe = CX + spread[0] + (spread[1] - spread[0]) * k / 4, pts = [[x0, LEDY]];
+      for (var j = 1; j < 6; j++) { var tt = j / 6; pts.push([x0 + (xe - x0) * tt + (RR() - 0.5) * 11 * Math.sin(Math.PI * tt), LEDY + (SENY - LEDY) * tt]); }
+      pts.push([xe, SENY]);
+      rays[w] += '<path d="' + curve(pts) + '"/>';
+    }
+  });
+  var beams = '<g id="beams">' +
+    '<g filter="url(#fBlur)" opacity="0.55"><path d="M' + (CX - 38) + ',' + LEDY + ' L' + (CX - 24) + ',' + LEDY + ' L' + (CX + 36) + ',' + SENY + ' L' + (CX - 104) + ',' + SENY + ' Z" fill="url(#gRed)" id="beamR"/>' +
+    '<path d="M' + (CX + 24) + ',' + LEDY + ' L' + (CX + 38) + ',' + LEDY + ' L' + (CX + 104) + ',' + SENY + ' L' + (CX - 36) + ',' + SENY + ' Z" fill="url(#gIr)" id="beamI"/></g>' +
+    '<g fill="none" stroke="#2a0a08" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round">' + rays.R + '</g>' +
+    '<g fill="none" stroke="url(#gRed)" stroke-width="2.6" stroke-linecap="round" id="raysR">' + rays.R + '</g>' +
+    '<g fill="none" stroke="#120a2a" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round">' + rays.I + '</g>' +
+    '<g fill="none" stroke="url(#gIr)" stroke-width="2.6" stroke-linecap="round" id="raysI">' + rays.I + '</g>' +
+    '</g>' +
+    '<g style="mix-blend-mode:screen"><ellipse id="exitR" cx="' + (CX - 22) + '" cy="' + (SENY - 2) + '" rx="34" ry="11" fill="' + C.red + '" filter="url(#fSoft)"/><ellipse id="exitI" cx="' + (CX + 22) + '" cy="' + (SENY - 2) + '" rx="34" ry="11" fill="' + C.ir + '" filter="url(#fSoft)"/></g>';
+
+  // ---------- right column: outside view, the traces, the comparison ----------
+  var X0 = 728, W0 = 256;
+  function box(y, h) { return '<rect x="' + X0 + '" y="' + y + '" width="' + W0 + '" height="' + h + '" rx="12" fill="' + C.box + '" stroke="' + C.boxLine + '"/>'; }
+  var side = box(24, 232) + '<g clip-path="url(#cBox)">' +
+    // the finger from the side, tip to the left
+    '<path d="' + curve([[1000, 116], [940, 117], [880, 120], [820, 124], [786, 131], [766, 148], [767, 170], [784, 188], [820, 196], [880, 193], [940, 191], [1000, 192]]) + ' L1000,116 Z" fill="url(#gEpi)" stroke-width="1.4" id="sideSkin"/>' +
+    '<path d="' + curve([[950, 132], [946, 150], [949, 172]]) + '" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="1.6"/><path d="' + curve([[938, 136], [935, 152], [938, 168]]) + '" fill="none" stroke="#000" stroke-opacity="0.16" stroke-width="1.4"/>' +
+    '<ellipse cx="822" cy="160" rx="56" ry="34" fill="#ff5a3c" opacity="0.35" filter="url(#fSoft)" id="sideGlow"/>' +
+    // a plain clip: two jaws joined round the tip, drawn a little see-through so the fingertip shows inside
+    '<path d="M906,98 L906,126 L884,122 Q840,118 800,126 Q770,134 766,160 Q766,182 790,190 Q840,198 884,196 L906,192 L906,222 Q906,234 892,234 L776,234 Q748,234 748,206 L748,112 Q748,86 776,86 L892,86 Q906,86 906,98 Z" fill="#2c3139" stroke="#59616d" stroke-width="1.4" opacity="0.93"/>' +
+    '<path d="M760,108 Q760,94 778,94 L890,94" fill="none" stroke="#7b8490" stroke-width="2" opacity="0.6"/>' +
+    '<rect x="906" y="96" width="12" height="30" rx="4" fill="#3d434d"/><rect x="906" y="190" width="12" height="30" rx="4" fill="#3d434d"/>' +
+    '<path d="M806,128 L800,132 M806,190 L800,186" stroke="#ff7a62" stroke-width="2" opacity="0.7"/>' +
+    '<line x1="812" y1="70" x2="812" y2="244" stroke="#ffb08a" stroke-width="2" stroke-dasharray="7 5"/>' +
+    '</g>' +
+    '<text class="cap" x="742" y="46">Outside view</text>' +
+    '<text class="lab sm" x="822" y="66">cut here, seen end-on</text><path class="lead hot" d="M818,61 L813,72"/>' +
+    '<text class="lab sm" x="742" y="250">clip on the fingertip</text>';
+  // dashed zoom line from the cut to the slice
+  var zoom = '<path d="M760,140 C700,140 650,160 600,200" fill="none" stroke="#ffb08a" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.7"/>';
+  var traces = box(270, 330) + '<text class="cap" x="742" y="296">Light reaching the sensor</text>' +
+    '<text class="lab sm" x="742" y="322" style="fill:#ff8f84">Red light</text><rect x="742" y="326" width="236" height="88" rx="4" fill="#121419"/>' +
+    '<g clip-path="url(#cTraceR)"><path id="trR" fill="none" stroke="' + C.red + '" stroke-width="2.6" stroke-linejoin="round"/></g>' +
+    '<text class="lab sm" x="742" y="446" style="fill:#c4b0ff">Infrared light (drawn violet)</text><rect x="742" y="450" width="236" height="88" rx="4" fill="#121419"/>' +
+    '<g clip-path="url(#cTraceI)"><path id="trI" fill="none" stroke="' + C.ir + '" stroke-width="2.6" stroke-linejoin="round"/></g>' +
+    '<text class="lab sm" x="742" y="560">time → &#160; each dip is one heartbeat</text>' +
+    '<text class="lab hot" x="742" y="586" id="trStatus" style="font-size:15px"></text>';
+  var compare = box(614, 184) + '<text class="cap" x="742" y="640">Comparing the two dips</text>' +
+    '<text class="lab sm" x="742" y="671">Red</text><rect x="816" y="658" width="160" height="16" rx="3" fill="#121419"/><rect id="barR" x="816" y="658" width="80" height="16" rx="3" fill="' + C.red + '"/>' +
+    '<text class="lab sm" x="742" y="703">Infrared</text><rect x="816" y="690" width="160" height="16" rx="3" fill="#121419"/><rect id="barI" x="816" y="690" width="80" height="16" rx="3" fill="' + C.ir + '"/>' +
+    '<path d="M760,714 L760,736 M752,728 L760,738 L768,728" fill="none" stroke="#c9c3b8" stroke-width="1.8"/>' +
+    '<text class="lab" x="778" y="740" style="font-size:16px">Reading: an estimate</text><text class="lab" x="778" y="760" style="font-size:16px">of the oxygen in the blood</text>' +
+    '<text class="lab hot" x="742" y="786" id="cmpNote" style="font-size:14.5px"></text>';
+
+  // ---------- labels with thin leader lines ----------
+  var LT = CY - BT; // top of the slice
+  var LABELS = {
+    led:   { lines: ['Light source:', 'red and infrared'], at: [CX - 46, LEDY - 8], tx: [16, 214] },
+    nail:  { lines: ['Nail'], at: [CX - 70, LT + 4], tx: [16, 286] },
+    vein:  { lines: ['Small vein:', 'blood with', 'less oxygen'], at: [VEINS[0][0][0] - 6, VEINS[0][0][1]], tx: [16, 342] },
+    bone:  { lines: ['Bone'], at: [CX - 92, CY - 74], tx: [16, 436] },
+    skin:  { lines: ['Skin'], at: ept(0.92 * Math.PI, 3), tx: [16, 520] },
+    sensor:{ lines: ['Light', 'sensor'], at: [CX + 44, SENY + 7], tx: [622, 676], right: true },
+    red:   { lines: ['Red light'], at: [CX - 22, LEDY + 40], tx: [598, 236], right: true },
+    ir:    { lines: ['Infrared', 'light'], at: [CX + 34, LEDY + 44], tx: [598, 276], right: true },
+    art:   { lines: ['Small', 'arteries:', 'swell with', 'each beat'], at: [DIG[0][0] + 8, DIG[0][1] - 10], tx: [624, 420], right: true },
+    pad:   { lines: ['Soft, fatty', 'pad'], at: [CX + 92, CY + 40], tx: [624, 566], right: true }
+  };
+  function labelSvg(key, L) {
+    var hot = L.hot ? ' hot' : '', lh = L.sm ? 17 : 20, s = '<g class="lbl" data-key="' + key + '">';
+    var tx = L.tx[0], ty = L.tx[1];
+    s += '<text class="lab' + hot + '" x="' + tx + '" y="' + ty + '">' + L.lines.map(function (t, i) { return '<tspan x="' + tx + '" dy="' + (i ? lh : 0) + '">' + t + '</tspan>'; }).join('') + '</text>';
+    var w = Math.max.apply(null, L.lines.map(function (t) { return t.length; })) * 8.6;
+    var sx = L.right ? tx - 6 : tx + w + 6, sy = ty - 5;
+    s += '<path class="lead' + hot + '" d="M' + f(sx) + ',' + f(sy) + ' L' + f(L.at[0]) + ',' + f(L.at[1]) + '"/><circle class="dot' + hot + '" cx="' + f(L.at[0]) + '" cy="' + f(L.at[1]) + '" r="2.8"/>';
+    return s + '</g>';
+  }
+  // a close-up of the skin's outer layer, shown with the skin pigment case
+  var MAG = { x: 88, y: 642, r: 64 };
+  function magSvg() {
+    var sk = SKIN[st.skin], rr = rng(3), n = Math.round(6 + 60 * sk.mel), g = '';
+    for (var i = 0; i < n; i++) g += '<ellipse cx="' + f(MAG.x - 62 + rr() * 124) + '" cy="' + f(MAG.y - 12 + rr() * 22) + '" rx="' + f(1.6 + rr() * 1.6) + '" ry="' + f(1.2 + rr() * 1.1) + '"/>';
+    var top = MAG.y - 16, mid = MAG.y + 12;
+    return '<g id="mag"><path d="M' + MAG.x + ',' + (MAG.y - MAG.r) + ' L' + f(ept(0.9 * Math.PI, 2)[0]) + ',' + f(ept(0.9 * Math.PI, 2)[1]) + '" class="lead hot" stroke-dasharray="4 4"/>' +
+      '<circle cx="' + MAG.x + '" cy="' + MAG.y + '" r="' + (MAG.r + 4) + '" fill="#2a2e36"/>' +
+      '<g clip-path="url(#cMag)"><rect x="' + (MAG.x - MAG.r) + '" y="' + (MAG.y - MAG.r) + '" width="' + 2 * MAG.r + '" height="' + 2 * MAG.r + '" fill="#101217"/>' +
+      '<path d="M' + (MAG.x - MAG.r) + ',' + top + ' C' + (MAG.x - 20) + ',' + (top - 5) + ' ' + (MAG.x + 20) + ',' + (top + 5) + ' ' + (MAG.x + MAG.r) + ',' + top + ' V' + (MAG.y + MAG.r) + ' H' + (MAG.x - MAG.r) + ' Z" fill="' + sk.epi + '"/>' +
+      '<path d="M' + (MAG.x - MAG.r) + ',' + mid + ' C' + (MAG.x - 30) + ',' + (mid + 8) + ' ' + (MAG.x - 10) + ',' + (mid - 6) + ' ' + (MAG.x + 20) + ',' + (mid + 4) + ' S' + (MAG.x + 50) + ',' + (mid - 2) + ' ' + (MAG.x + MAG.r) + ',' + (mid + 3) + ' V' + (MAG.y + MAG.r) + ' H' + (MAG.x - MAG.r) + ' Z" fill="' + C.dermis + '"/>' +
+      '<g fill="#2b170c">' + g + '</g>' +
+      '<path d="M' + (MAG.x - 34) + ',' + (MAG.y - 64) + ' L' + (MAG.x - 14) + ',' + (MAG.y + 60) + '" stroke="' + C.red + '" stroke-width="3" stroke-linecap="round" stroke-opacity="' + (1 - 0.6 * sk.mel).toFixed(2) + '"/>' +
+      '<path d="M' + (MAG.x + 6) + ',' + (MAG.y - 64) + ' L' + (MAG.x + 26) + ',' + (MAG.y + 60) + '" stroke="' + C.ir + '" stroke-width="3" stroke-linecap="round" stroke-opacity="' + (1 - 0.6 * sk.mel).toFixed(2) + '"/>' +
+      '</g><circle cx="' + MAG.x + '" cy="' + MAG.y + '" r="' + MAG.r + '" fill="none" stroke="#ffb08a" stroke-width="2.4"/>' +
+      '<text class="lab sm" x="' + MAG.x + '" y="' + (MAG.y + MAG.r + 22) + '" text-anchor="middle">skin, close up:</text><text class="lab sm" x="' + MAG.x + '" y="' + (MAG.y + MAG.r + 39) + '" text-anchor="middle">pigment grains</text></g>';
+  }
+  var CASELABELS = {
+    works: {},
+    cold: { art: { lines: ['Narrower', 'vessels:', 'less blood,', 'a smaller', 'pulse'], hot: true }, skin: { lines: ['Cold skin:', 'surface', 'vessels', 'narrow'], hot: true, tx: [16, 506] } },
+    move: { extra: { lines: ['The finger', 'shifting in', 'the clip'], at: [CX - 196, CY - 10], tx: [16, 548], hot: true } },
+    pigment: { skin: { lines: ['Skin pigment', '(melanin)', 'absorbs light'], hot: true, tx: [16, 506] }, nail: { lines: ['Nail bed:', 'little pigment'], hot: true, at: [CX - 60, LT + 16], tx: [16, 274] } }
+  };
+
+  svg.innerHTML = defs +
+    '<text class="ttl" x="16" y="34">The fingertip cut across, between the light and the sensor</text>' +
+    '<text class="lab sm" x="16" y="58">Seen end-on, as if looking down the finger from its tip. Schematic, not to scale.</text>' +
+    zoom + FINGER + beams + clip + '<g id="labels"></g>' + '<g transform="translate(8,0)">' + side + traces + compare + '</g>' +
+    '<text class="lab sm" x="16" y="790">Infrared light is drawn in violet.</text>';
+
+  // ---------- state ----------
+  var st = { kase: 'works', oxy: 'more', skin: 'medium', running: !REDUCED, beat: 0, t: 0 };
+  var P = 0.9, WIN = 3.2, N = 120;
+  var $ = function (id) { return document.getElementById(id); };
+  var arts = Array.prototype.slice.call(svg.querySelectorAll('.art')).map(function (g) { return { g: g, x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), big: g.getAttribute('data-r') === 'big' }; });
+
+  function vol(ph) {               // blood volume in the small arteries through one beat: a quick rise, a slower fall, a small notch
+    ph -= Math.floor(ph);
+    var upT = 0.14;
+    if (ph < upT) return 0.5 - 0.5 * Math.cos(Math.PI * ph / upT);
+    var d = (ph - upT) / (1 - upT);
+    return Math.max(0, (1 - d) * Math.exp(-1.8 * d) + 0.12 * Math.exp(-Math.pow((d - 0.3) / 0.07, 2)));
+  }
+  function wobble(t) { return 0.11 * Math.sin(1.7 * t) + 0.07 * Math.sin(4.3 * t + 1.3) + 0.05 * Math.sin(9.1 * t + 0.4) + 0.035 * Math.sin(13.7 * t); }
+  function params() {
+    var perf = st.kase === 'cold' ? 0.3 : 1;
+    var aR = st.oxy === 'more' ? 0.38 : 0.9, aI = st.oxy === 'more' ? 0.78 : 0.55;
+    return { perf: perf, aR: aR, aI: aI, dc: SKIN[st.skin].dc, motion: st.kase === 'move' ? 1 : 0 };
+  }
+  function light(time, which, p, v) {
+    var a = which === 'R' ? p.aR : p.aI, vv = v == null ? vol(time / P) : v;
+    var m = p.motion ? (which === 'R' ? wobble(time) : 0.9 * wobble(time + 0.07)) : 0;
+    return p.dc * (1 - 0.32 * p.perf * a * vv) + m;
+  }
+  function ymap(T, top) { return top + 84 - Math.max(0, Math.min(1, (T - 0.3) / 0.6)) * 80; }
+
+  function render() {
+    var p = params(), t = st.t;
+    var v = st.running ? vol(t / P) : (REDUCED ? st.beat : vol(t / P));
+    // arteries swell with the beat; cold narrows them
+    arts.forEach(function (a) {
+      var base = st.kase === 'cold' ? (a.big ? 0.82 : 0.58) : 1;
+      var sc = base * (1 + 0.17 * p.perf * v);
+      a.g.setAttribute('transform', 'translate(' + f(a.x) + ',' + f(a.y) + ') scale(' + sc.toFixed(3) + ')');
+    });
+    // the finger shifts in the clip when the hand moves
+    var mt = st.running ? t : 1.1;
+    var fx = p.motion ? 15 * Math.sin(1.7 * mt) + 6 * Math.sin(4.3 * mt + 1) : 0, fy = p.motion ? 8 * Math.sin(2.3 * mt + 0.5) : 0, fr = p.motion ? 3.2 * Math.sin(1.3 * mt + 0.3) : 0;
+    $('finger').setAttribute('transform', 'translate(' + f(fx) + ',' + f(fy) + ') rotate(' + f(fr) + ' ' + CX + ' ' + CY + ')');
+    // light at the sensor now
+    var TR = light(t, 'R', p, st.running ? null : v), TI = light(t, 'I', p, st.running ? null : v);
+    var oR = Math.max(0.05, Math.min(1, (TR - 0.3) / 0.6)), oI = Math.max(0.05, Math.min(1, (TI - 0.3) / 0.6));
+    $('exitR').setAttribute('opacity', (0.25 + 0.75 * oR).toFixed(3));
+    $('exitI').setAttribute('opacity', (0.25 + 0.75 * oI).toFixed(3));
+    $('sRedEnd').setAttribute('stop-opacity', (0.12 + 0.6 * oR).toFixed(3));
+    $('sIrEnd').setAttribute('stop-opacity', (0.12 + 0.6 * oI).toFixed(3));
+    $('glow').setAttribute('opacity', (0.55 + 0.25 * p.dc - 0.12 * v * p.perf).toFixed(3));
+    // the traces: the last few seconds of light at the sensor, newest at the right
+    ['R', 'I'].forEach(function (w) {
+      var top = w === 'R' ? 328 : 452, pts = [];
+      for (var i = 0; i <= N; i++) {
+        var time = t - (N - i) * WIN / N;
+        var T = REDUCED && !st.running ? light(time, w, p, vol((time - t) / P + (st.beat ? 0.06 : 0.62))) : light(time, w, p);
+        pts.push(f(744 + i * 232 / N) + ',' + f(ymap(T, top)));
+      }
+      $(w === 'R' ? 'trR' : 'trI').setAttribute('d', 'M' + pts.join('L'));
+    });
+    // the comparison: how much light each beat takes away
+    var jig = p.motion ? (st.running ? wobble(t * 1.3) : 0.09) : 0;
+    var wR = 150 * p.perf * p.aR * (1 + 2.2 * jig), wI = 150 * p.perf * p.aI * (1 - 2.2 * jig);
+    $('barR').setAttribute('width', f(Math.max(3, Math.min(160, wR))));
+    $('barI').setAttribute('width', f(Math.max(3, Math.min(160, wI))));
+    window.__pox = { kase: st.kase, oxy: st.oxy, skin: st.skin, running: st.running, beat: st.beat, t: +t.toFixed(3), v: +v.toFixed(3), fx: +fx.toFixed(2), TR: +TR.toFixed(3), TI: +TI.toFixed(3) };
+  }
+
+  function setState() {
+    var sk = SKIN[st.skin], blood = st.oxy === 'more' ? C.bright : mix(C.dark, C.bright, 0.4);
+    $('sEpi0').setAttribute('stop-color', sk.epi); $('sEpi1').setAttribute('stop-color', sk.epi); $('sEpi2').setAttribute('stop-color', sk.palm);
+    $('epi').setAttribute('stroke', sk.line); $('sideSkin').setAttribute('stroke', sk.line);
+    svg.querySelectorAll('.blood-a').forEach(function (e) { e.setAttribute('fill', blood); });
+    svg.querySelectorAll('#bedcaps').forEach(function (e) { e.setAttribute('stroke', blood); });
+    svg.querySelectorAll('.vein').forEach(function (e) { e.setAttribute('fill', C.dark); });
+    var cold = st.kase === 'cold', pig = st.kase === 'pigment';
+    $('caps').setAttribute('opacity', cold ? 0.22 : 0.9);
+    $('bedcaps').setAttribute('opacity', cold ? 0.25 : 0.95);
+    $('coldRim').setAttribute('opacity', cold ? 0.75 : 0);
+    $('sideGlow').setAttribute('opacity', cold ? 0.18 : 0.35);
+    $('mel').setAttribute('opacity', (pig ? 0.35 + 0.65 * sk.mel : 0.12 + 0.5 * sk.mel).toFixed(2));
+    $('mel').setAttribute('fill', pig ? '#ffb08a' : '#2b170c');
+    $('trStatus').textContent = cold ? 'Smaller dips: less blood' : st.kase === 'move' ? 'Movement disturbs the signal' : pig ? 'Pigment absorbs light too' : '';
+    $('cmpNote').textContent = st.kase === 'move' ? 'Disturbed by movement' : cold ? 'Small dips, harder to compare' : '';
+    // labels for this case
+    var over = CASELABELS[st.kase], html = '';
+    Object.keys(LABELS).forEach(function (k) { var L = Object.assign({}, LABELS[k], over[k] || {}); html += labelSvg(k, L); });
+    if (over.extra) html += labelSvg('extra', over.extra);
+    if (pig) html += magSvg();
+    $('labels').innerHTML = html;
+    // words
+    var c = CASES[st.kase];
+    $('case').textContent = c.title;
+    $('script').innerHTML = c.steps(st.oxy).map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('kicker').textContent = 'Showing ' + c.short + ', blood carrying ' + st.oxy + ' oxygen, ' + st.skin + ' skin';
+    document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-case') === st.kase)); });
+    document.querySelectorAll('.oxy').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-oxy') === st.oxy)); });
+    document.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === st.skin)); });
+    render();
+  }
+
+  // ---------- the pulse: runs as a cycle; with reduced motion it steps between two still pictures ----------
+  var raf = 0, last = 0;
+  function tick(ts) {
+    if (!st.running) { raf = 0; return; }
+    if (last) st.t += Math.min(0.05, (ts - last) / 1000);
+    last = ts; render(); raf = requestAnimationFrame(tick);
+  }
+  function pulseUi() {
+    var b = $('pulse'), txt = $('pulseText'), ic = $('pulseIcon');
+    if (REDUCED) {
+      txt.textContent = st.beat ? 'Show between beats' : 'Show a heartbeat';
+      b.setAttribute('aria-pressed', String(!!st.beat));
+      ic.setAttribute('d', 'M3 10 H7 L9 4 L12 16 L14 10 H17'); ic.setAttribute('fill', 'none'); ic.setAttribute('stroke', 'currentColor'); ic.setAttribute('stroke-width', '2');
+    } else {
+      txt.textContent = st.running ? 'Pause the pulse' : 'Run the pulse';
+      ic.setAttribute('d', st.running ? 'M5 3 H8 V17 H5 Z M12 3 H15 V17 H12 Z' : 'M5 3 L17 10 L5 17 Z');
+    }
+  }
+  $('pulse').addEventListener('click', function () {
+    if (REDUCED) { st.beat = st.beat ? 0 : 1; pulseUi(); render(); return; }
+    st.running = !st.running; pulseUi();
+    if (st.running) { last = 0; if (!raf) raf = requestAnimationFrame(tick); } else render();
+  });
+  document.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { st.kase = b.getAttribute('data-case'); setState(); }); });
+  document.querySelectorAll('.oxy').forEach(function (b) { b.addEventListener('click', function () { st.oxy = b.getAttribute('data-oxy'); setState(); }); });
+  document.querySelectorAll('.sw').forEach(function (b) { b.addEventListener('click', function () { st.skin = b.getAttribute('data-skin'); setState(); }); });
+
+  st.t = REDUCED ? 2.0 : 0.3;
+  pulseUi(); setState();
+  if (st.running) raf = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
