@@ -1,771 +1,593 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Complete blood count (CBC)</title>
+<title>Complete blood count (CBC): the cells in a drop of blood</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/cbc/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
-/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
-  --plate: #f4f1ea;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --accent: #8a3d8f; --accent-ink: #ffffff; --on: #0b0b0b; --on-ink: #f9f9f7;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
-    --plate: #e9e5dc;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --accent: #c58bd0; --on: #f0efec; --on-ink: #0d0d0d;
   }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 20px 8px; display: flex; flex-direction: column; gap: 7px;
-}
-h1 { font-size: 25px; font-weight: 650; margin: 0; }
-.top { display: flex; align-items: flex-start; gap: 14px; }
-.top .titles { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.allpages { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 14px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; margin-top: -4px; }
-.allpages:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.seg button {
-  appearance: none; border: 0; border-right: 1px solid var(--border); background: transparent; color: var(--ink-2);
-  font: inherit; font-size: 16px; min-height: 48px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
-}
-.seg button:last-child { border-right: 0; }
-.seg button[aria-checked="true"] { background: var(--wash); color: var(--ink); font-weight: 650; box-shadow: inset 0 -4px 0 var(--series-1); }
-.seg button:focus-visible { outline: 3px solid var(--series-1); outline-offset: -3px; }
-.seg svg { width: 26px; height: 26px; flex: 0 0 auto; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; position: relative; }
-.panel.pb::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; }
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 12px 16px 12px; }
+header { display: flex; align-items: flex-start; gap: 16px; }
+header .ttl { flex: 1; min-width: 0; }
+h1 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+h1 span { font-weight: 400; color: var(--ink-2); }
+.notice { font-size: 12.5px; line-height: 1.35; color: var(--muted); margin: 4px 0 0; }
+.allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px;
+  border: 1px solid var(--border); border-radius: 22px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
+.stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 18px; }
+.pic { margin: 0; min-height: 0; min-width: 0; position: relative; }
 .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.schem { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.3; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 16px; }
-svg .ptitle { fill: var(--ink); font-size: 20px; font-weight: 650; }
-svg .lab { fill: #2a2723; font-size: 16px; paint-order: stroke; stroke: rgba(250,247,240,0.88); stroke-width: 4px; stroke-linejoin: round; }
-svg .lab-b { fill: #2a2723; font-size: 16px; font-weight: 650; paint-order: stroke; stroke: rgba(250,247,240,0.9); stroke-width: 4px; stroke-linejoin: round; }
-svg .warn { fill: #8f1d1d; font-size: 16px; font-weight: 650; paint-order: stroke; stroke: rgba(250,247,240,0.9); stroke-width: 4px; stroke-linejoin: round; }
-svg .leg { fill: var(--ink-2); font-size: 15px; }
-svg .small { fill: #4a4640; font-size: 14px; }
-.lead { stroke: #3a3631; stroke-width: 1.3; fill: none; }
-.plate { fill: var(--plate); }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 4.1em; }
-.cap b { font-weight: 650; }
-.cap.a { --c: var(--series-1); }
-.cap.b { --c: var(--series-2); }
-.ctl { padding-top: 4px; border-top: 1px solid var(--grid); }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #d9cfc4 0%, #b9b2a8 50%, #d9cfc4 100%); }
-.slider .mid { position: absolute; left: 50%; top: 14px; width: 2px; height: 24px; margin-left: -1px; background: var(--ink-2); opacity: 0.5; }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--series-1); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t1 { left: 50%; transform: translateX(-50%); }
-.ticks .t2 { right: 0; }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 56px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
-}
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-@media (max-width: 900px) { main { padding: 12px 16px 8px; } }
-/* Portrait: the two pictures stack, each with its words beside it. */
+.side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ctl { display: flex; flex-direction: column; gap: 8px; }
+.lbl { font-size: 12.5px; color: var(--muted); margin: 0 0 -3px 2px; }
+.cells, .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cells button, .counts button { min-height: 44px; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; cursor: pointer;
+  padding: 4px 6px; font-size: 15px; line-height: 1.15; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cells button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 66px; font-weight: 600; }
+.cells button svg { width: 30px; height: 30px; }
+.cells button[aria-pressed="true"], .counts button[aria-pressed="true"] { background: var(--on); color: var(--on-ink); border-color: var(--on); }
+.script { min-height: 0; flex: 1; display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 8px; overflow: hidden; }
+#caseTitle { font-size: 17px; margin: 0 0 4px; line-height: 1.25; }
+#steps { margin: 0; padding-left: 24px; font-size: 15.5px; line-height: 1.36; }
+#steps li { margin: 0 0 6px; padding-left: 2px; }
+#steps li::marker { font-weight: 700; color: var(--accent); }
+.note { font-size: 13px; line-height: 1.35; color: var(--muted); margin: 4px 0 0; }
+.foot { display: flex; gap: 8px; align-items: center; }
+#play { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
+#play .ico { display: inline-block; width: 12px; height: 12px; }
+.sources > summary { list-style: none; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; }
+.sources > summary::-webkit-details-marker { display: none; }
+.sources[open] > summary { background: var(--on); color: var(--on-ink); }
+.srcpanel { position: fixed; z-index: 10; left: 16px; right: 16px; bottom: 72px; max-height: 70vh; overflow: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; box-shadow: 0 10px 40px rgba(0,0,0,0.25); font-size: 14px; line-height: 1.4; }
+.srcpanel h2 { font-size: 16px; margin: 0 0 6px; }
+.srcpanel ol { margin: 6px 0; padding-left: 22px; }
+.srcpanel li { margin-bottom: 5px; }
+.srcpanel a { color: var(--accent); word-break: break-all; }
+.srcpanel p { margin: 6px 0; color: var(--ink-2); }
+.foot .meta { font-size: 12px; color: var(--muted); line-height: 1.3; flex: 1; text-align: right; }
+/* The words on the picture outside the coloured views follow the page's colours. */
+.t-out { fill: var(--ink); }
+.t-out-halo { fill: var(--ink); stroke: var(--page); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+.ring-out { fill: none; stroke: var(--ink); }
 @media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
-  .pic { height: 100%; }
-  .panel.pb::before { left: 0; right: 0; top: -8px; bottom: auto; width: auto; height: 2px; }
-  .cap { font-size: 18px; min-height: 0; }
+  .stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+  .side { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 18px; row-gap: 8px; align-items: start; }
+  .ctl { grid-column: 1; grid-row: 1; }
+  .script { grid-column: 2; grid-row: 1 / span 2; border-top: none; border-left: 2px solid var(--ink); padding: 0 0 0 14px; }
+  .foot { grid-column: 1; grid-row: 2; flex-wrap: wrap; }
+  .foot .meta { text-align: left; flex-basis: 100%; }
+  .srcpanel { bottom: 16px; top: auto; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <div class="titles">
-      <h1>Complete blood count (CBC): what the three kinds of blood cells do</h1>
-      <span class="sub">A CBC counts the cells in a small blood sample. All three kinds are made in the bone marrow, the spongy tissue inside bones.</span>
+<div class="app">
+  <header>
+    <div class="ttl">
+      <h1>Complete blood count (CBC) <span>· a drop of blood as the lab sees it under the microscope</span></h1>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
     <a class="allpages" id="allpages" href="../index.html">All pages</a>
-  </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-
-  <div class="pick">
-    <div class="seg" id="seg" role="radiogroup" aria-label="Which part of the blood count">
-      <button type="button" role="radio" data-mode="red" aria-checked="true">
-        <svg viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="11" ry="11" fill="url(#gRbc)"/></svg>Red cells and hemoglobin</button>
-      <button type="button" role="radio" data-mode="white" aria-checked="false">
-        <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="url(#gWbc)" stroke="#a79aa6" stroke-width="1"/><path d="M8,12 C8,9 11,8 12,10 C13,8 16,8 16,11 C18,11 19,14 17,15 C15,17 12,16 11,15 C9,16 7,14 8,12 Z" fill="#8f79a8" opacity="0.6"/></svg>White cells</button>
-      <button type="button" role="radio" data-mode="plt" aria-checked="false">
-        <svg viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="9" cy="11" rx="5" ry="3.5" fill="url(#gPlt)" stroke="#8d6b83" stroke-width="1"/><ellipse cx="17" cy="15" rx="5" ry="3.5" fill="url(#gPlt)" stroke="#8d6b83" stroke-width="1" transform="rotate(30 17 15)"/></svg>Platelets</button>
-    </div>
-    <p class="phase" id="phase" aria-live="polite">Red cells: usual count</p>
-  </div>
-
-  <div class="panels" id="panels">
-    <section class="panel pa">
-      <div class="pic">
-        <svg id="svgA" viewBox="0 0 520 410" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleA">
-          <title id="titleA">Schematic close-up inside a blood vessel, showing red cells, white cells and platelets flowing, and a tube showing the share of the blood made of red cells.</title>
-          <defs>
-            <radialGradient id="gRbc" cx="50%" cy="50%" r="50%">
-              <stop offset="0" stop-color="#d9706a"/><stop offset="0.38" stop-color="#c6443f"/><stop offset="0.7" stop-color="#a8222a"/>
-              <stop offset="0.88" stop-color="#c13a3b"/><stop offset="1" stop-color="#7a1219"/>
-            </radialGradient>
-            <radialGradient id="gWbc" cx="38%" cy="34%" r="70%">
-              <stop offset="0" stop-color="#fbf8f4"/><stop offset="0.65" stop-color="#e9e1e4"/><stop offset="1" stop-color="#c7bac5"/>
-            </radialGradient>
-            <radialGradient id="gPlt" cx="40%" cy="35%" r="70%">
-              <stop offset="0" stop-color="#f1dbe4"/><stop offset="1" stop-color="#c79fb8"/>
-            </radialGradient>
-            <linearGradient id="gLumen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#f1cfae"/><stop offset="0.5" stop-color="#f7e0c2"/><stop offset="1" stop-color="#eac3a1"/>
-            </linearGradient>
-            <linearGradient id="gWallTop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#c98a85"/><stop offset="0.7" stop-color="#dba29b"/><stop offset="1" stop-color="#e9bdb3"/>
-            </linearGradient>
-            <linearGradient id="gWallBot" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stop-color="#c98a85"/><stop offset="0.7" stop-color="#dba29b"/><stop offset="1" stop-color="#e9bdb3"/>
-            </linearGradient>
-            <linearGradient id="gTube" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.14"/>
-            </linearGradient>
-            <filter id="tex" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.26 0 0 0 0" result="grain"/>
-              <feComposite in="grain" in2="SourceGraphic" operator="in" result="g2"/>
-              <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
-            </filter>
-            <filter id="bumpy" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="9" result="n"/>
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.4  0.35 0 0 0 0" result="grain"/>
-              <feComposite in="grain" in2="SourceGraphic" operator="in" result="g2"/>
-              <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
-            </filter>
-            <filter id="shade" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0.6" dy="1.4" stdDeviation="1.2" flood-color="#4a1a14" flood-opacity="0.35"/>
-            </filter>
-            <!-- one red cell: a disc that is thinner in the middle -->
-            <g id="rbc">
-              <ellipse cx="0" cy="0" rx="12" ry="12" fill="url(#gRbc)"/>
-              <ellipse cx="0.8" cy="1.2" rx="5.2" ry="5.2" fill="#8e1a22" opacity="0.18"/>
-              <path d="M-9,-6 A11,11 0 0 1 4,-10.5" fill="none" stroke="#f6b3a8" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
-            </g>
-            <!-- one white cell: larger, pale, with a lobed nucleus seen through it -->
-            <g id="wbc">
-              <circle cx="0" cy="0" r="18" fill="url(#gWbc)" stroke="#a79aa6" stroke-width="1.2" filter="url(#bumpy)"/>
-              <path d="M-9,-2 C-10,-8 -3,-10 -1,-5 C1,-10 8,-9 8,-3 C12,-2 12,5 8,6 C5,10 -1,8 -2,5 C-6,8 -11,4 -9,-2 Z" fill="#8f79a8" opacity="0.5"/>
-              <ellipse cx="-6" cy="-8" rx="6" ry="3.5" fill="#fff" opacity="0.5"/>
-            </g>
-            <!-- one platelet: a small cell piece -->
-            <g id="plt">
-              <path d="M-6,0 C-6,-3.5 -2,-4.5 1,-4 C4.5,-3.5 6.5,-1.5 6,1 C5.5,3.5 2,4.5 -1,4 C-4,3.6 -6,2.5 -6,0 Z" fill="url(#gPlt)" stroke="#8d6b83" stroke-width="1"/>
-              <circle cx="-1" cy="0" r="1" fill="#9b6f90" opacity="0.7"/><circle cx="2" cy="1" r="0.8" fill="#9b6f90" opacity="0.7"/>
-            </g>
-            <clipPath id="lumenClip"><path id="lumenPath" d="M10,124 C110,118 210,130 310,122 C360,118 390,121 420,124 L420,306 C390,309 360,312 310,308 C210,300 110,312 10,306 Z"/></clipPath>
-            <linearGradient id="gDepth" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#6e2a22" stop-opacity="0.32"/><stop offset="0.2" stop-color="#6e2a22" stop-opacity="0"/>
-              <stop offset="0.5" stop-color="#fff8ee" stop-opacity="0.10"/>
-              <stop offset="0.8" stop-color="#6e2a22" stop-opacity="0"/><stop offset="1" stop-color="#6e2a22" stop-opacity="0.32"/>
-            </linearGradient>
-            <clipPath id="plateClipA"><rect x="10" y="40" width="410" height="330" rx="10"/></clipPath>
-          </defs>
-          <text class="ptitle" x="12" y="26">Inside a blood vessel (magnified)</text>
-          <rect class="plate" x="10" y="40" width="410" height="330" rx="10"/>
-          <g id="vesselA" clip-path="url(#plateClipA)">
-            <!-- tissue around the vessel -->
-            <rect x="10" y="40" width="410" height="330" fill="#efd6c9" filter="url(#tex)"/>
-            <!-- vessel wall, top and bottom -->
-            <path d="M10,92 C110,86 210,98 310,90 C360,86 390,89 420,92 L420,124 C390,121 360,118 310,122 C210,130 110,118 10,124 Z" fill="url(#gWallTop)" filter="url(#tex)"/>
-            <path d="M10,338 C110,344 210,332 310,340 C360,344 390,341 420,338 L420,306 C390,309 360,312 310,308 C210,300 110,312 10,306 Z" fill="url(#gWallBot)" filter="url(#tex)"/>
-            <g id="endo" fill="#9a5d74" opacity="0.55"></g>
-            <!-- the open inside of the vessel, filled with the liquid part of blood -->
-            <use href="#lumenPath" fill="url(#gLumen)"/>
-            <path d="M10,124 C110,118 210,130 310,122 C360,118 390,121 420,124" fill="none" stroke="#b9746f" stroke-width="1.6"/>
-            <path d="M10,306 C110,312 210,300 310,308 C360,312 390,309 420,306" fill="none" stroke="#b9746f" stroke-width="1.6"/>
-          </g>
-          <g id="cellsA" clip-path="url(#lumenClip)"></g>
-          <!-- rounded depth: the vessel is a tube, so cells near the walls sit deeper in shadow -->
-          <rect x="10" y="116" width="410" height="198" fill="url(#gDepth)" clip-path="url(#lumenClip)" pointer-events="none"/>
-          <g id="tube">
-            <text class="leg" style="font-size:14px" x="466" y="58" text-anchor="middle">Red cells'</text>
-            <text class="leg" style="font-size:14px" x="466" y="75" text-anchor="middle">share of</text>
-            <text class="leg" style="font-size:14px" x="466" y="92" text-anchor="middle">the blood</text>
-            <rect x="446" y="104" width="40" height="232" rx="18" fill="#f6e7b5" stroke="var(--baseline)" stroke-width="2"/>
-            <rect id="tubeRed" x="449" y="230" width="34" height="103" rx="15" fill="#a3212a"/>
-            <rect x="449" y="107" width="34" height="226" rx="15" fill="url(#gTube)"/>
-            <text class="leg" style="font-size:14px" x="466" y="356" text-anchor="middle">(hematocrit)</text>
-          </g>
-          <g id="labelsA">
-            <text class="lab" x="20" y="66">Vessel wall</text>
-            <path class="lead" d="M70,72 L84,96"/>
-            <text class="lab" x="412" y="66" text-anchor="end">Blood flow &#8594;</text>
-          </g>
-          <g id="legendA" transform="translate(14,396)">
-            <use href="#rbc" transform="translate(10,-5) scale(0.75)"/><text class="leg" x="26" y="0">Red cell</text>
-            <use href="#wbc" transform="translate(118,-5) scale(0.6)"/><text class="leg" x="134" y="0">White cell</text>
-            <use href="#plt" transform="translate(240,-5) scale(1.3)"/><text class="leg" x="252" y="0">Platelet</text>
-          </g>
-        </svg>
+  </header>
+  <main class="stage">
+    <figure class="pic" id="pic" data-cell="red" data-count="usual" data-playing="false">
+      <svg id="svg" viewBox="0 0 1000 940" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="picTitle">
+        <title id="picTitle">A stained drop of blood under the microscope, with the chosen kind of cell named, a close-up of it, and what it does in the body.</title>
+        <defs id="defs"></defs>
+        <g id="field"></g>
+        <g id="fieldNames"></g>
+        <g id="close"></g>
+        <g id="body"><g id="bodyScene"></g><g id="bodyNames"></g></g>
+        <text x="8" y="930" class="t-out" font-size="15" opacity="0.7">Simplified drawing; the circles are magnified further.</text>
+      </svg>
+    </figure>
+    <aside class="side">
+      <div class="ctl">
+        <p class="lbl" id="cellLbl">Show</p>
+        <div class="cells" role="group" aria-labelledby="cellLbl">
+          <button type="button" data-cell="red" aria-pressed="true"><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="14" fill="#d97b70"/><circle r="6.5" fill="#f2cfc6"/></svg>Red cells</button>
+          <button type="button" data-cell="white" aria-pressed="false"><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="14" fill="#ecdfea" stroke="#c9b3c8"/><path d="M-8 -2a4 4 0 1 1 6 -4a4 4 0 1 1 7 2a4 4 0 1 1 -2 8a4 4 0 1 1 -7 -1a4 4 0 1 1 -4 -5z" fill="#5a2c7c"/></svg>White cells</button>
+          <button type="button" data-cell="plt" aria-pressed="false"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M-9 -6l4 -3l4 2l-1 5l-5 1z" fill="#8f68b3"/><path d="M4 -10l5 1l1 4l-4 2l-3 -3z" fill="#8f68b3"/><path d="M0 5l5 -1l3 4l-3 4l-5 -2z" fill="#8f68b3"/></svg>Platelets</button>
+        </div>
+        <p class="lbl" id="countLbl">Count</p>
+        <div class="counts" role="group" aria-labelledby="countLbl">
+          <button type="button" data-count="low" aria-pressed="false">Low</button>
+          <button type="button" data-count="usual" aria-pressed="true">Usual</button>
+          <button type="button" data-count="high" aria-pressed="false">High</button>
+        </div>
       </div>
-      <p class="cap a" id="capA"></p>
-    </section>
-    <section class="panel pb">
-      <div class="pic">
-        <svg id="svgB" viewBox="0 0 500 410" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleB">
-          <title id="titleB">Schematic close-up of what the chosen kind of blood cell does in the body.</title>
-          <defs>
-            <clipPath id="plateClipB"><rect x="10" y="40" width="480" height="330" rx="10"/></clipPath>
-            <radialGradient id="gBruise" cx="50%" cy="40%" r="60%">
-              <stop offset="0" stop-color="#8e1f2a" stop-opacity="0.55"/><stop offset="0.6" stop-color="#7a2a4a" stop-opacity="0.25"/><stop offset="1" stop-color="#7a2a4a" stop-opacity="0"/>
-            </radialGradient>
-            <clipPath id="lumenClipB"><path d="M10,100 C150,94 330,104 490,98 L490,236 C330,240 150,232 10,238 Z"/></clipPath>
-            <radialGradient id="gO2" cx="40%" cy="35%" r="70%">
-              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe27a"/>
-            </radialGradient>
-            <radialGradient id="gGerm" cx="40%" cy="30%" r="80%">
-              <stop offset="0" stop-color="#b7c46a"/><stop offset="1" stop-color="#5f7a2c"/>
-            </radialGradient>
-          </defs>
-          <text class="ptitle" id="titleTextB" x="12" y="26">Red cells carry oxygen to the body</text>
-          <rect class="plate" x="10" y="40" width="480" height="330" rx="10"/>
-          <g clip-path="url(#plateClipB)">
-            <g id="sceneRed"></g>
-            <g id="sceneWhite"></g>
-            <g id="scenePlt"></g>
-          </g>
-          <g id="labelsB"></g>
-          <g id="legendB" transform="translate(14,396)"></g>
-        </svg>
+      <div class="script" aria-live="polite">
+        <h2 id="caseTitle"></h2>
+        <ol id="steps"></ol>
+        <p class="note" id="note">A count outside the usual range does not always mean an illness that needs treatment. The page shows no numbers: each laboratory sets its own range.</p>
       </div>
-      <p class="cap b" id="capB"></p>
-    </section>
-  </div>
-  <p class="schem">Schematic drawing, not to scale; cell numbers are drawn to show the idea. The page shows no lab values and reads no one's results. Each count can rise or fall on its own, and a count outside the usual range does not always mean an illness that needs treatment.</p>
-
-  <div class="ctl">
-    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="How many of the chosen cells are in the blood" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Usual count">
-      <div class="track"></div>
-      <div class="mid"></div>
-      <div class="thumb" id="thumb"></div>
-    </div>
-    <div class="ticks" aria-hidden="true"><span class="t0">&larr; Low count</span><span class="t1">Usual count</span><span class="t2">High count &rarr;</span></div>
-  </div>
-
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (10) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li>MedlinePlus Medical Tests (National Library of Medicine, NIH). <i>Complete Blood Count (CBC)</i>. Last updated 15 October 2024. "What is a Complete Blood Count?", "What do the results mean?" <a href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">medlineplus.gov/lab-tests/complete-blood-count-cbc/</a></li>
-          <li>MedlinePlus Medical Tests (NLM, NIH). <i>Red Blood Cell (RBC) Count</i>. Last updated 7 October 2024. "What is a red blood cell (RBC) count?", "Why do I need a red blood cell count?", "What do the results mean?" <a href="https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/">medlineplus.gov/lab-tests/red-blood-cell-rbc-count/</a></li>
-          <li>MedlinePlus Medical Tests (NLM, NIH). <i>Hemoglobin Test</i>. Last updated 27 October 2024. "What is a Hemoglobin Test?", "What is it used for?" <a href="https://medlineplus.gov/lab-tests/hemoglobin-test/">medlineplus.gov/lab-tests/hemoglobin-test/</a></li>
-          <li>MedlinePlus Medical Tests (NLM, NIH). <i>Hematocrit Test</i>. Last updated 25 November 2024. "What is a hematocrit test?", "What is it used for?", "What do the results mean?" <a href="https://medlineplus.gov/lab-tests/hematocrit-test/">medlineplus.gov/lab-tests/hematocrit-test/</a></li>
-          <li>MedlinePlus Medical Tests (NLM, NIH). <i>White Blood Count (WBC)</i>. Last updated 6 August 2024. "What is a white blood count (WBC)?", "What do the results mean?" <a href="https://medlineplus.gov/lab-tests/white-blood-count-wbc/">medlineplus.gov/lab-tests/white-blood-count-wbc/</a></li>
-          <li>MedlinePlus Medical Tests (NLM, NIH). <i>Platelet Tests</i>. Last updated 15 August 2024. "What are platelet tests?", "Why do I need a platelet test?" <a href="https://medlineplus.gov/lab-tests/platelet-tests/">medlineplus.gov/lab-tests/platelet-tests/</a></li>
-          <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>Blood Tests</i>. Last updated 24 March 2022. "Complete blood count (CBC)". <a href="https://www.nhlbi.nih.gov/health/blood-tests">www.nhlbi.nih.gov/health/blood-tests</a></li>
-          <li>NHLBI, NIH. <i>Anemia: What Is Anemia?</i> Last updated 24 March 2022. <a href="https://www.nhlbi.nih.gov/health/anemia">www.nhlbi.nih.gov/health/anemia</a></li>
-          <li>NHLBI, NIH. <i>Platelet Disorders: Thrombocytopenia</i>. Last updated 18 February 2025. "What is thrombocytopenia?", "What are the symptoms of thrombocytopenia?" <a href="https://www.nhlbi.nih.gov/health/thrombocytopenia">www.nhlbi.nih.gov/health/thrombocytopenia</a></li>
-          <li>NHLBI, NIH. <i>Platelet Disorders: Thrombocythemia and Thrombocytosis</i>. Last updated 24 March 2022. "What are thrombocythemia and thrombocytosis?", "What are the symptoms?" <a href="https://www.nhlbi.nih.gov/health/thrombocythemia-thrombocytosis">www.nhlbi.nih.gov/health/thrombocythemia-thrombocytosis</a></li>
-        </ol>
-        <p>The drawing is a schematic. Sizes, colours and the number of cells, germs and oxygen dots are drawn to show the idea and are not measurements. The page gives no normal ranges: each laboratory sets its own.</p>
+      <div class="foot">
+        <button type="button" id="play" aria-pressed="false"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path id="playIco" d="M2 1l9 5l-9 5z" fill="currentColor"/></svg><span id="playTxt">Play</span></button>
+        <details class="sources" id="sources">
+          <summary>Sources (13)</summary>
+          <div class="srcpanel">
+            <h2>Sources for every statement on this page</h2>
+            <p>Every sentence on the page comes from one of these pages, opened and read on 2026-12-19 or 2026-12-20. The page gives no lab values or normal ranges: each laboratory sets its own. Drawing, not a photograph: cell shapes, colours and numbers are drawn to show the idea. Not yet reviewed by a clinician.</p>
+            <ol id="srcList">
+              <li data-url="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">Complete Blood Count (CBC). MedlinePlus Medical Tests, National Library of Medicine (NIH), last updated 15 Oct 2024. <a href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/">https://medlineplus.gov/lab-tests/complete-blood-count-cbc/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/blood-smear/">Blood Smear. MedlinePlus Medical Tests (NLM, NIH), last updated 16 Dec 2024. <a href="https://medlineplus.gov/lab-tests/blood-smear/">https://medlineplus.gov/lab-tests/blood-smear/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/">Red Blood Cell (RBC) Count. MedlinePlus Medical Tests (NLM, NIH), last updated 7 Oct 2024. <a href="https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/">https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/hemoglobin-test/">Hemoglobin Test. MedlinePlus Medical Tests (NLM, NIH), last updated 27 Oct 2024. <a href="https://medlineplus.gov/lab-tests/hemoglobin-test/">https://medlineplus.gov/lab-tests/hemoglobin-test/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/hematocrit-test/">Hematocrit Test. MedlinePlus Medical Tests (NLM, NIH), last updated 25 Nov 2024. <a href="https://medlineplus.gov/lab-tests/hematocrit-test/">https://medlineplus.gov/lab-tests/hematocrit-test/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/white-blood-count-wbc/">White Blood Count (WBC). MedlinePlus Medical Tests (NLM, NIH), last updated 6 Aug 2024. <a href="https://medlineplus.gov/lab-tests/white-blood-count-wbc/">https://medlineplus.gov/lab-tests/white-blood-count-wbc/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/blood-differential/">Blood Differential. MedlinePlus Medical Tests (NLM, NIH), last updated 9 Oct 2024. <a href="https://medlineplus.gov/lab-tests/blood-differential/">https://medlineplus.gov/lab-tests/blood-differential/</a></li>
+              <li data-url="https://medlineplus.gov/lab-tests/platelet-tests/">Platelet Tests. MedlinePlus Medical Tests (NLM, NIH), last updated 15 Aug 2024. <a href="https://medlineplus.gov/lab-tests/platelet-tests/">https://medlineplus.gov/lab-tests/platelet-tests/</a></li>
+              <li data-url="https://training.seer.cancer.gov/hematopoietic1/intro-to-blood.html">Introduction to Blood. SEER Training Modules, National Cancer Institute (NIH), updated 2 Dec 2025. <a href="https://training.seer.cancer.gov/hematopoietic1/intro-to-blood.html">https://training.seer.cancer.gov/hematopoietic1/intro-to-blood.html</a></li>
+              <li data-url="https://www.nhlbi.nih.gov/health/blood-tests">Blood Tests. National Heart, Lung, and Blood Institute (NIH), last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/blood-tests">https://www.nhlbi.nih.gov/health/blood-tests</a></li>
+              <li data-url="https://www.nhlbi.nih.gov/health/anemia">Anemia: What Is Anemia? NHLBI (NIH), last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/anemia">https://www.nhlbi.nih.gov/health/anemia</a></li>
+              <li data-url="https://www.nhlbi.nih.gov/health/thrombocytopenia">Platelet Disorders: Thrombocytopenia. NHLBI (NIH), last updated 18 Feb 2025. <a href="https://www.nhlbi.nih.gov/health/thrombocytopenia">https://www.nhlbi.nih.gov/health/thrombocytopenia</a></li>
+              <li data-url="https://www.nhlbi.nih.gov/health/thrombocythemia-thrombocytosis">Platelet Disorders: Thrombocythemia and Thrombocytosis. NHLBI (NIH), last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/thrombocythemia-thrombocytosis">https://www.nhlbi.nih.gov/health/thrombocythemia-thrombocytosis</a></li>
+            </ol>
+          </div>
+        </details>
+        <span class="meta">Not yet reviewed by a clinician.</span>
       </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
-</main>
-
+    </aside>
+  </main>
+</div>
 <script>
-(function () {
-  'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var S = { w: 0.5, mode: 'red' };      // w: 0 = low count, 0.5 = usual, 1 = high count
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+'use strict';
+(() => {
+  const NS = 'http://www.w3.org/2000/svg', f = v => (+v).toFixed(1);
+  const $ = id => document.getElementById(id);
+  // ---------- geometry of the picture (viewBox 1000 by 940) ----------
+  const FIELD = { x: 425, y: 480, r: 405 };          // the microscope field
+  const CLOSE = { x: 868, y: 212, r: 118 };          // the close-up of one cell
+  const BODY = { x: 812, y: 758, r: 170 };           // the moving view of the cell's job
+  const GAL = { x: 916, y0: 52, dy: 100, r: 36 };    // the five kinds of white cell
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
+  // A repeatable random source, so the slide looks the same each time.
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  // A smooth closed outline through points (Catmull-Rom as cubic Beziers).
+  function blob(p) {
+    const n = p.length, q = i => p[(i + n) % n]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (let i = 0; i < n; i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2);
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+    return d + 'Z';
   }
-  function use(id, parent, attrs) { var u = el('use', attrs || {}, parent); u.setAttribute('href', '#' + id); return u; }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
+  function open(p) {
+    let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+    return d;
   }
-  function lerp(a, b, t) { return a + (b - a) * t; }
-  function clamp(x) { return Math.max(0, Math.min(1, x)); }
-  function mixHex(a, b, t) {
-    var pa = [1, 3, 5].map(function (i) { return parseInt(a.substr(i, 2), 16); });
-    var pb = [1, 3, 5].map(function (i) { return parseInt(b.substr(i, 2), 16); });
-    return '#' + pa.map(function (v, i) { var c = Math.round(lerp(v, pb[i], t)).toString(16); return c.length < 2 ? '0' + c : c; }).join('');
-  }
-  function mkRnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-  function stage(w) { return w < 0.3 ? 0 : w <= 0.7 ? 1 : 2; }
-  // How many of the chosen cells, relative to the usual count (drawn, not measured).
-  function mult(w) { return w < 0.5 ? lerp(0.22, 1, w / 0.5) : lerp(1, 2.2, (w - 0.5) / 0.5); }
-  function blobPath(cx, cy, R, ry, lumps, n) {
-    var pts = [];
-    for (var k = 0; k < n; k++) {
-      var a = k / n * Math.PI * 2, rr = 0.86 + 0.14 * Math.sin(k * 2.7 + lumps) + 0.06 * Math.cos(k * 5.1 + lumps);
-      pts.push([cx + R * rr * Math.cos(a), cy + ry * rr * Math.sin(a)]);
-    }
-    var d = 'M' + ((pts[0][0] + pts[n - 1][0]) / 2).toFixed(1) + ',' + ((pts[0][1] + pts[n - 1][1]) / 2).toFixed(1);
-    for (var m = 0; m < n; m++) {
-      var p = pts[m], q = pts[(m + 1) % n];
-      d += ' Q' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' ' + ((p[0] + q[0]) / 2).toFixed(1) + ',' + ((p[1] + q[1]) / 2).toFixed(1);
-    }
-    return d + ' Z';
-  }
-  var T = 0;   // animation clock in seconds (stays 0 with reduced motion)
+  // An irregular round outline: radius r, wobble w, k points, turned by a.
+  const wobbly = (x, y, rx, ry, w, k, R, a = 0) => { const p = []; for (let i = 0; i < k; i++) { const t = a + i / k * Math.PI * 2, s = 1 + (R() - 0.5) * 2 * w; p.push([x + Math.cos(t) * rx * s, y + Math.sin(t) * ry * s]); } return p; };
+  const rot = (p, cx, cy, a) => p.map(([x, y]) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
 
-  // ================= panel A: inside a blood vessel =================
-  var rA = mkRnd(11);
-  var gEndo = document.getElementById('endo');
-  for (var e = 0; e < 14; e++) {
-    var ex = 20 + e * 29 + rA() * 10;
-    el('ellipse', { cx: ex.toFixed(1), cy: (113 + rA() * 4).toFixed(1), rx: 9, ry: 2.4 }, gEndo);
-    el('ellipse', { cx: (ex + 12).toFixed(1), cy: (316 + rA() * 4).toFixed(1), rx: 9, ry: 2.4 }, gEndo);
+  const DEFS = `
+    <clipPath id="clipField"><circle cx="${FIELD.x}" cy="${FIELD.y}" r="${FIELD.r}"/></clipPath>
+    <clipPath id="clipClose"><circle cx="${CLOSE.x}" cy="${CLOSE.y}" r="${CLOSE.r}"/></clipPath>
+    <clipPath id="clipBody"><circle cx="0" cy="0" r="${BODY.r}"/></clipPath>
+    <radialGradient id="gSlide" cx="0.45" cy="0.42" r="0.62"><stop offset="0" stop-color="#fbf6f4"/><stop offset="0.7" stop-color="#f3eaee"/><stop offset="1" stop-color="#e2d3df"/></radialGradient>
+    <radialGradient id="gVig" cx="0.5" cy="0.5" r="0.5"><stop offset="0.82" stop-color="#3b2836" stop-opacity="0"/><stop offset="0.97" stop-color="#3b2836" stop-opacity="0.28"/><stop offset="1" stop-color="#1b1219" stop-opacity="0.6"/></radialGradient>
+    <radialGradient id="gRbc" cx="0.5" cy="0.5" r="0.5" fx="0.48" fy="0.47"><stop offset="0" stop-color="#f7e0da"/><stop offset="0.3" stop-color="#f3d2c9"/><stop offset="0.52" stop-color="#e7a194"/><stop offset="0.8" stop-color="#da7d71"/><stop offset="0.95" stop-color="#cd6c61"/><stop offset="1" stop-color="#c46257"/></radialGradient>
+    <linearGradient id="gRbcSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e88d80"/><stop offset="0.5" stop-color="#cf5f55"/><stop offset="1" stop-color="#a9433d"/></linearGradient>
+    <radialGradient id="gRbcBody" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#ec8f80"/><stop offset="1" stop-color="#b8443c"/></radialGradient>
+    <radialGradient id="gNeuC" cx="0.42" cy="0.4" r="0.65"><stop offset="0" stop-color="#f4eaf1"/><stop offset="1" stop-color="#ddc8dc"/></radialGradient>
+    <radialGradient id="gLymC" cx="0.42" cy="0.4" r="0.65"><stop offset="0" stop-color="#bcd3ee"/><stop offset="1" stop-color="#86a9d6"/></radialGradient>
+    <radialGradient id="gMonC" cx="0.42" cy="0.4" r="0.65"><stop offset="0" stop-color="#ddd9e9"/><stop offset="1" stop-color="#b6aecb"/></radialGradient>
+    <radialGradient id="gEosC" cx="0.42" cy="0.4" r="0.65"><stop offset="0" stop-color="#f8d6c5"/><stop offset="1" stop-color="#eab39c"/></radialGradient>
+    <radialGradient id="gBasC" cx="0.42" cy="0.4" r="0.65"><stop offset="0" stop-color="#e3d6ee"/><stop offset="1" stop-color="#c3b0d8"/></radialGradient>
+    <radialGradient id="gNuc" cx="0.38" cy="0.35" r="0.75"><stop offset="0" stop-color="#7d4aa0"/><stop offset="1" stop-color="#43205f"/></radialGradient>
+    <radialGradient id="gNucD" cx="0.38" cy="0.35" r="0.75"><stop offset="0" stop-color="#5f3388"/><stop offset="1" stop-color="#2d1046"/></radialGradient>
+    <radialGradient id="gNucL" cx="0.38" cy="0.35" r="0.75"><stop offset="0" stop-color="#9a78bb"/><stop offset="1" stop-color="#5f3f86"/></radialGradient>
+    <radialGradient id="gPlt" cx="0.4" cy="0.4" r="0.7"><stop offset="0" stop-color="#b89ad4"/><stop offset="1" stop-color="#7c56a3"/></radialGradient>
+    <radialGradient id="gMk" cx="0.45" cy="0.42" r="0.7"><stop offset="0" stop-color="#efdcef"/><stop offset="1" stop-color="#d5b6d8"/></radialGradient>
+    <linearGradient id="gTissue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d2c6"/><stop offset="1" stop-color="#e7bfb1"/></linearGradient>
+    <linearGradient id="gLumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efd2b8"/><stop offset="0.5" stop-color="#f8e8d2"/><stop offset="1" stop-color="#ecccb1"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#000" flood-opacity="0.28"/></filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.6"/></filter>`;
+  $('defs').innerHTML = DEFS;
+
+  // ---------- the cells, as they look on a stained slide ----------
+  const RBC_R = 21.5;
+  function rbc(c) {
+    const R = rng(c.seed), p = wobbly(c.x, c.y, c.r * c.ox, c.r, 0.035, 10, R, c.a);
+    return '<path d="' + blob(p) + '" fill="url(#gRbc)" fill-opacity="' + f(0.88 + (c.seed % 7) * 0.015) + '" stroke="#b9574f" stroke-opacity="0.45" stroke-width="1"/>';
   }
-  var POOL = { red: 118, white: 9, plt: 36 };
-  var BASE = { red: 54, white: 4, plt: 16 };
-  var gCells = document.getElementById('cellsA');
-  var layers = { plt: el('g', {}, gCells), red: el('g', {}, gCells), white: el('g', {}, gCells) };
-  var cellsA = { red: [], white: [], plt: [] };
-  ['plt', 'red', 'white'].forEach(function (kind) {
-    for (var i = 0; i < POOL[kind]; i++) {
-      var tilt = kind === 'red' ? (rA() < 0.25 ? 0.32 + rA() * 0.15 : 0.7 + rA() * 0.3) : 1;
-      var c = {
-        x: 10 + rA() * 410, y: 136 + rA() * 158, rot: rA() * 180, tilt: tilt, sc: 0.86 + rA() * 0.24,
-        sp: 0.75 + rA() * 0.5, ph: rA() * 6.28,
-        el: use(kind === 'red' ? 'rbc' : kind === 'white' ? 'wbc' : 'plt', layers[kind], kind === 'red' ? { filter: 'url(#shade)' } : {})
-      };
-      cellsA[kind].push(c);
+  function dots(x, y, r, n, size, colors, R, op = 0.85) {
+    let s = '';
+    for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * r; s += '<circle cx="' + f(x + Math.cos(a) * d) + '" cy="' + f(y + Math.sin(a) * d) + '" r="' + f(size * (0.7 + R() * 0.6)) + '" fill="' + colors[i % colors.length] + '" opacity="' + op + '"/>'; }
+    return s;
+  }
+  // Each white cell is drawn round about (x, y) at scale s; seed keeps its look fixed.
+  function wbc(kind, x, y, s, seed) {
+    const R = rng(seed); let o = '';
+    if (kind === 'neutrophil') {
+      const r = 29 * s; o += '<path d="' + blob(wobbly(x, y, r, r, 0.03, 12, R)) + '" fill="url(#gNeuC)" stroke="#c6a9c4" stroke-width="1"/>';
+      o += dots(x, y, r * 0.9, 46, 0.9 * s, ['#b58cb8', '#c7a0c4'], R, 0.55);
+      const lobes = [[-12, 4, 0.3], [-4, -9, -0.6], [9, -6, 0.5], [12, 8, 1.2]].map(([dx, dy, a]) => [x + dx * s, y + dy * s, a]);
+      for (let i = 0; i < lobes.length - 1; i++) o += '<path d="M' + f(lobes[i][0]) + ',' + f(lobes[i][1]) + 'L' + f(lobes[i + 1][0]) + ',' + f(lobes[i + 1][1]) + '" stroke="#4f2770" stroke-width="' + f(2.6 * s) + '" stroke-linecap="round"/>';
+      lobes.forEach(([lx, ly, a]) => { o += '<path d="' + blob(rot(wobbly(lx, ly, 7.8 * s, 6 * s, 0.08, 8, R), lx, ly, a)) + '" fill="url(#gNuc)"/>'; });
+      o += dots(x, y, r * 0.5, 10, 1.1 * s, ['#2f1248'], R, 0.35);
+    } else if (kind === 'lymphocyte') {
+      const r = 21 * s; o += '<path d="' + blob(wobbly(x, y, r, r, 0.03, 10, R)) + '" fill="url(#gLymC)" stroke="#6f93c4" stroke-width="1"/>';
+      o += '<path d="' + blob(wobbly(x + 2 * s, y + 1 * s, 16.5 * s, 16 * s, 0.05, 10, R)) + '" fill="url(#gNucD)"/>';
+      o += dots(x + 2 * s, y, 13 * s, 14, 1.6 * s, ['#1e0833', '#6a3f92'], R, 0.4);
+    } else if (kind === 'monocyte') {
+      const r = 36 * s; o += '<path d="' + blob(wobbly(x, y, r, r * 0.94, 0.05, 12, R)) + '" fill="url(#gMonC)" stroke="#9c92b6" stroke-width="1"/>';
+      for (let i = 0; i < 6; i++) { const a = R() * 6.28, d = (0.45 + R() * 0.4) * r; o += '<circle cx="' + f(x + Math.cos(a) * d) + '" cy="' + f(y + Math.sin(a) * d) + '" r="' + f((1.6 + R() * 2) * s) + '" fill="#f4f1f8" opacity="0.8"/>'; }
+      const k = [[-20, -4], [-14, -15], [0, -17], [13, -10], [16, 3], [8, 9], [0, 4], [-8, 12], [-18, 9]].map(([a, b]) => [x + a * s, y + b * s]);
+      o += '<path d="' + blob(k) + '" fill="url(#gNucL)"/>' + dots(x - 3 * s, y - 2 * s, 13 * s, 16, 1.3 * s, ['#4b2a70'], R, 0.35);
+    } else if (kind === 'eosinophil') {
+      const r = 28 * s; o += '<path d="' + blob(wobbly(x, y, r, r, 0.03, 12, R)) + '" fill="url(#gEosC)" stroke="#d99a80" stroke-width="1"/>';
+      o += dots(x, y, r * 0.92, 90, 2.1 * s, ['#e2653d', '#ee8255', '#d9572f'], R, 0.9);
+      [[-9, -2, 0.4], [9, 1, -0.4]].forEach(([dx, dy, a]) => { const lx = x + dx * s, ly = y + dy * s; o += '<path d="' + blob(rot(wobbly(lx, ly, 8.5 * s, 7 * s, 0.07, 8, R), lx, ly, a)) + '" fill="url(#gNuc)"/>'; });
+      o += '<path d="M' + f(x - 3 * s) + ',' + f(y - 1 * s) + 'L' + f(x + 3 * s) + ',' + f(y) + '" stroke="#4f2770" stroke-width="' + f(2.4 * s) + '"/>';
+    } else if (kind === 'basophil') {
+      const r = 24 * s; o += '<path d="' + blob(wobbly(x, y, r, r, 0.04, 11, R)) + '" fill="url(#gBasC)" stroke="#a48cc0" stroke-width="1"/>';
+      o += '<path d="' + blob(wobbly(x, y, 13 * s, 11 * s, 0.1, 9, R)) + '" fill="#7a5a9f" opacity="0.7"/>';
+      o += dots(x, y, r * 0.85, 48, 2.5 * s, ['#2c1150', '#3d1d66', '#22093f'], R, 0.92);
     }
-  });
-  function countFor(kind, w) {
-    var m = S.mode === kind ? mult(w) : 1;
-    return Math.max(1, Math.min(POOL[kind], Math.round(BASE[kind] * m)));
+    return o;
   }
-  function flowSpeed() { return 34; }
-  function placeA(w) {
-    var sp = flowSpeed(w);
-    ['plt', 'red', 'white'].forEach(function (kind) {
-      var n = countFor(kind, w), list = cellsA[kind];
-      var kSp = kind === 'white' ? 0.7 : 1;
-      for (var i = 0; i < list.length; i++) {
-        var c = list[i];
-        if (i >= n) { c.el.style.display = 'none'; continue; }
-        c.el.style.display = '';
-        var x = c.x + T * sp * c.sp * kSp;
-        x = ((x % 450) + 450) % 450 - 15;
-        var y = c.y + 3 * Math.sin(T * 0.9 + c.ph);
-        var r = c.rot + T * 8 * (c.sp - 1);
-        var tr = 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + r.toFixed(0) + ')';
-        if (kind === 'red') tr += ' scale(' + c.sc.toFixed(2) + ',' + (c.sc * c.tilt).toFixed(2) + ')';
-        if (kind === 'plt') tr += ' scale(1.25)';
-        c.el.setAttribute('transform', tr);
+  const WBC_R = { neutrophil: 29, lymphocyte: 21, monocyte: 36, eosinophil: 28, basophil: 24 };
+  function plt(x, y, s, seed) {
+    const R = rng(seed), r = (5.2 + R() * 1.6) * s;
+    return '<path d="' + blob(wobbly(x, y, r * 1.1, r * 0.85, 0.22, 7, R, R() * 3)) + '" fill="url(#gPlt)" stroke="#6b4590" stroke-width="0.6"/>' + dots(x, y, r * 0.45, 3, 0.9 * s, ['#4a2470'], R, 0.8);
+  }
+
+  // ---------- the slide: one fixed layout, from which each count takes its cells ----------
+  const WHITES = {
+    low: [['neutrophil', 300, 360]],
+    usual: [['neutrophil', 300, 360], ['lymphocyte', 585, 640]],
+    high: [['neutrophil', 300, 360], ['lymphocyte', 585, 640], ['neutrophil', 545, 245], ['neutrophil', 205, 640], ['monocyte', 680, 430], ['neutrophil', 410, 790], ['neutrophil', 120, 470]],
+  };
+  const inField = (x, y, m) => Math.hypot(x - FIELD.x, y - FIELD.y) < FIELD.r - m;
+  const layout = (() => {
+    const R = rng(207), base = [], extra = [];
+    const tryPlace = (list, minGap, tries, others) => {
+      for (let t = 0; t < tries; t++) {
+        const x = FIELD.x - FIELD.r + R() * FIELD.r * 2, y = FIELD.y - FIELD.r + R() * FIELD.r * 2, r = RBC_R * (0.92 + R() * 0.16);
+        if (!inField(x, y, -r * 0.4)) continue;
+        if ([...others, ...list].some(c => Math.hypot(c.x - x, c.y - y) < (c.r + r) * minGap)) continue;
+        list.push({ x, y, r, ox: 1 + R() * 0.1, a: R() * 6.28, seed: 1000 + list.length + others.length * 7 });
       }
-      layers[kind].setAttribute('opacity', S.mode === kind ? 1 : (kind === 'red' ? 0.6 : 0.5));
-    });
-  }
-  function hct(w) { return S.mode === 'red' ? (w < 0.5 ? lerp(0.26, 0.45, w / 0.5) : lerp(0.45, 0.64, (w - 0.5) / 0.5)) : 0.45; }
-  function drawA(w) {
-    var h = 226 * hct(w);
-    var r = document.getElementById('tubeRed');
-    r.setAttribute('y', (333 - h).toFixed(1)); r.setAttribute('height', h.toFixed(1));
-    document.getElementById('tube').setAttribute('opacity', S.mode === 'red' ? 1 : 0.7);
-    placeA(w);
+    };
+    tryPlace(base, 1.0, 9000, []);
+    tryPlace(extra, 0.62, 2600, base);
+    const keepLow = base.map(() => R() < 0.52);
+    // Platelets sit in the gaps between red cells.
+    const pl = [], all = [...base];
+    for (let t = 0; t < 4000 && pl.length < 40; t++) {
+      const x = FIELD.x - FIELD.r + R() * FIELD.r * 2, y = FIELD.y - FIELD.r + R() * FIELD.r * 2;
+      if (!inField(x, y, 20)) continue;
+      if (all.some(c => Math.hypot(c.x - x, c.y - y) < c.r + 6) || pl.some(p => Math.hypot(p.x - x, p.y - y) < 26)) continue;
+      if (WHITES.high.some(([k, wx, wy]) => Math.hypot(wx - x, wy - y) < WBC_R[k] + 10)) continue;
+      pl.push({ x, y, seed: 5000 + pl.length });
+    }
+    return { base, extra, keepLow, pl };
+  })();
+  const PLT_N = { low: 3, usual: 13, high: 40 };
+
+  function fieldCells(cell, count) {
+    const rc = cell === 'red' ? count : 'usual', wc = cell === 'white' ? count : 'usual', pc = cell === 'plt' ? count : 'usual';
+    let reds = rc === 'low' ? layout.base.filter((_, i) => layout.keepLow[i]) : rc === 'high' ? [...layout.base, ...layout.extra] : layout.base;
+    const whites = WHITES[wc];
+    reds = reds.filter(c => !whites.some(([k, x, y]) => Math.hypot(c.x - x, c.y - y) < WBC_R[k] + c.r * 0.55));
+    const plts = layout.pl.slice(0, PLT_N[pc]).filter(p => !whites.some(([k, x, y]) => Math.hypot(p.x - x, p.y - y) < WBC_R[k] + 8));
+    return { reds, whites, plts };
   }
 
-  // ================= panel B: what the cells do in the body =================
-  var scenes = { red: document.getElementById('sceneRed'), white: document.getElementById('sceneWhite'), plt: document.getElementById('scenePlt') };
+  function drawField(cell, count) {
+    const { reds, whites, plts } = fieldCells(cell, count);
+    let s = '<circle cx="' + FIELD.x + '" cy="' + FIELD.y + '" r="' + (FIELD.r + 7) + '" fill="#26201f" filter="url(#shadow)"/>';
+    s += '<g clip-path="url(#clipField)"><rect x="0" y="0" width="1000" height="940" fill="url(#gSlide)"/>';
+    s += reds.map(rbc).join('') + plts.map(p => plt(p.x, p.y, 1, p.seed)).join('') + whites.map(([k, x, y], i) => wbc(k, x, y, 1, 300 + i)).join('');
+    s += '<circle cx="' + FIELD.x + '" cy="' + FIELD.y + '" r="' + FIELD.r + '" fill="url(#gVig)"/></g>';
+    $('field').innerHTML = s;
+    return { reds, whites, plts };
+  }
 
-  // ---- red cells: oxygen from a capillary into the tissue around it ----
-  var rR = mkRnd(23), redB = { tissue: [], caps: [], o2: [] };
-  (function buildRed() {
-    var g = scenes.red;
-    el('rect', { x: 10, y: 40, width: 480, height: 330, fill: '#e9c8bd', filter: 'url(#tex)' }, g);
-    // body tissue cells in two rows above and below the capillary
-    [[46, 108], [262, 108]].forEach(function (band, bi) {
-      for (var row = 0; row < 2; row++) {
-        for (var col = 0; col < 8; col++) {
-          var cx = 36 + col * 61 + (row % 2) * 28 + (rR() - 0.5) * 8, cy = band[0] + 26 + row * 54 + (rR() - 0.5) * 6;
-          if (bi === 1) cy = band[0] + 24 + row * 54 + (rR() - 0.5) * 6;
-          var body = el('path', { d: blobPath(cx, cy, 28, 24, rR() * 6, 9), stroke: '#a0675f', 'stroke-width': 1.2, filter: 'url(#tex)' }, g);
-          el('ellipse', { cx: (cx + (rR() - 0.5) * 6).toFixed(1), cy: (cy + (rR() - 0.5) * 5).toFixed(1), rx: 8, ry: 6.5, fill: '#7d4a6a', opacity: 0.6 }, g);
-          redB.tissue.push({ body: body, x: cx, y: cy });
+  // A name on the picture: a thin leader from the thing to a word on a pale band.
+  function name(text, at, pos, opt = {}) {
+    const fs = opt.size || 19, w = text.length * fs * 0.53 + 16, h = fs + 10, anchor = opt.anchor || 'start';
+    const bx = anchor === 'end' ? pos[0] - w : anchor === 'middle' ? pos[0] - w / 2 : pos[0];
+    const ends = [].concat(at.length && Array.isArray(at[0]) ? at : [at]);
+    const ex = Math.max(bx + 6, Math.min(bx + w - 6, ends[0][0])), ey = pos[1] - h / 2 + (ends[0][1] > pos[1] ? h / 2 : -h / 2) * 0.9;
+    let s = '';
+    ends.forEach(e => { const tx = Math.max(bx + 8, Math.min(bx + w - 8, e[0])); s += '<line x1="' + f(e[0]) + '" y1="' + f(e[1]) + '" x2="' + f(tx) + '" y2="' + f(e[1] > pos[1] ? pos[1] + h / 2 - 4 : pos[1] - h / 2 + 4) + '" stroke="#1d1a1a" stroke-width="1.5"/><circle cx="' + f(e[0]) + '" cy="' + f(e[1]) + '" r="3.4" fill="#1d1a1a" stroke="#fff" stroke-width="1"/>'; });
+    s += '<rect x="' + f(bx) + '" y="' + f(pos[1] - h / 2) + '" width="' + f(w) + '" height="' + h + '" rx="' + (h / 2) + '" fill="#fffdfb" fill-opacity="' + (opt.faint ? 0.82 : 0.95) + '" stroke="#1d1a1a" stroke-opacity="' + (opt.faint ? 0.15 : 0.35) + '"/>';
+    s += '<text x="' + f(bx + w / 2) + '" y="' + f(pos[1] + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (opt.bold ? 700 : 500) + '" fill="' + (opt.faint ? '#5a5552' : '#151212') + '">' + text + '</text>';
+    void ex; void ey;
+    return s;
+  }
+  const nearest = (list, x, y, skip = []) => list.filter(c => !skip.includes(c)).reduce((b, c) => (!b || Math.hypot(c.x - x, c.y - y) < Math.hypot(b.x - x, b.y - y)) ? c : b, null);
+  const ring = (x, y, r) => '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="none" stroke="#1d1a1a" stroke-width="2" stroke-dasharray="5 4" opacity="0.8"/>';
+  const KIND = { neutrophil: 'neutrophil', lymphocyte: 'lymphocyte', monocyte: 'monocyte' };
+
+  function nameField(cell, count, F) {
+    let s = '';
+    const rA = nearest(F.reds, 250, 210), rB = nearest(F.reds, 178, 262, [rA]);
+    const rC = nearest(F.reds, 560, 520);
+    if (cell === 'red') {
+      s += ring(rA.x, rA.y, rA.r + 5) + ring(rB.x, rB.y, rB.r + 5);
+      s += name(count === 'low' ? 'fewer red cells, more empty space' : count === 'high' ? 'more red cells, packed close' : 'red cells', [[rA.x, rA.y], [rB.x, rB.y]], [120, 140], { bold: true, size: 21 });
+      if (count === 'usual') s += name('thin middle, thicker rim', [rC.x, rC.y], [470, 445], { bold: true });
+    } else s += name('red cell', [rA.x, rA.y], [150, 150], { faint: true });
+    if (cell === 'white') {
+      const seen = new Set();
+      F.whites.forEach(([k, x, y], i) => { s += ring(x, y, WBC_R[k] + 6); });
+      const [k0, x0, y0] = F.whites[0];
+      s += name(count === 'low' ? 'only one white cell here: ' + KIND[k0] : KIND[k0], [x0, y0 - WBC_R[k0] - 2], [count === 'low' ? 90 : 160, 300], { bold: true, size: 21 });
+      if (count === 'usual') s += name('lymphocyte', [585, 640 - 23], [470, 575], { bold: true, size: 21 });
+      if (count === 'high') s += name('more white cells', F.whites.slice(1).map(([k, x, y]) => [x, y - WBC_R[k] - 4]), [330, 545], { bold: true, size: 21 });
+      void seen;
+    } else { const [k0, x0, y0] = F.whites[0]; s += name('white cell', [x0, y0 - WBC_R[k0]], [210, 292], { faint: true }); }
+    if (cell === 'plt') {
+      const ps = F.plts.filter(p => p.x < 540 && Math.hypot(p.x - BODY.x, p.y - BODY.y) > BODY.r + 20).sort((a, b) => Math.hypot(a.x - 300, a.y - 700) - Math.hypot(b.x - 300, b.y - 700)).slice(0, count === 'low' ? 3 : 4);
+      ps.forEach(p => { s += ring(p.x, p.y, 13); });
+      s += name(count === 'low' ? 'few platelets' : count === 'high' ? 'many platelets' : 'platelets: small pieces of cells', ps.map(p => [p.x, p.y]), [300, 820], { bold: true, size: 21, anchor: 'middle' });
+    } else { const p = nearest(F.plts, 440, 820); if (p) s += name('platelet', [p.x, p.y], [440, 870], { faint: true, anchor: 'middle' }); }
+    $('fieldNames').innerHTML = s;
+  }
+
+  // ---------- the close-up, top right ----------
+  function closeTitle(t) { return '<text x="' + CLOSE.x + '" y="' + (CLOSE.y - CLOSE.r - 14) + '" text-anchor="middle" font-size="19" font-weight="700" class="t-out-halo">' + t + '</text>'; }
+  function lens(inner) {
+    return '<circle cx="' + CLOSE.x + '" cy="' + CLOSE.y + '" r="' + (CLOSE.r + 5) + '" fill="#fffdfb" filter="url(#shadow)"/><g clip-path="url(#clipClose)"><rect x="' + (CLOSE.x - CLOSE.r) + '" y="' + (CLOSE.y - CLOSE.r) + '" width="' + CLOSE.r * 2 + '" height="' + CLOSE.r * 2 + '" fill="url(#gSlide)"/>' + inner + '</g><circle cx="' + CLOSE.x + '" cy="' + CLOSE.y + '" r="' + CLOSE.r + '" fill="none" stroke="#2b2523" stroke-width="3"/>';
+  }
+  const smallName = (text, x, y, anchor = 'middle', size = 16) => '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="600" fill="#151212" stroke="#fffdfb" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
+  function drawClose(cell) {
+    const cx = CLOSE.x, cy = CLOSE.y; let s = '';
+    if (cell === 'red') {
+      // Seen from above, and cut through the middle: thin in the middle, thick at the rim.
+      const top = '<path d="' + blob(wobbly(cx, cy - 54, 34, 34, 0.01, 12, rng(3))) + '" fill="url(#gRbc)" stroke="#b9574f" stroke-opacity="0.5"/>' +
+        '<line x1="' + (cx - 46) + '" y1="' + (cy - 54) + '" x2="' + (cx + 46) + '" y2="' + (cy - 54) + '" stroke="#1d1a1a" stroke-width="1.6" stroke-dasharray="5 4"/>';
+      const W = 88, rim = 23, mid = 8, y0 = cy + 22;
+      const half = [[-W, 0], [-W + 6, -rim * 0.78], [-W + 26, -rim], [-W + 52, -rim * 0.72], [-20, -mid * 1.15], [0, -mid], [20, -mid * 1.15], [W - 52, -rim * 0.72], [W - 26, -rim], [W - 6, -rim * 0.78], [W, 0]];
+      const outline = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [x, -y])].map(([x, y]) => [cx + x, y0 + y]);
+      const side = '<path d="' + blob(outline) + '" fill="url(#gRbcSide)" stroke="#8d342f" stroke-width="1.2"/>';
+      s = lens(top + '<path d="M' + cx + ',' + (cy - 16) + 'L' + cx + ',' + (cy - 6) + '" stroke="#1d1a1a" stroke-width="1.6"/><path d="M' + (cx - 5) + ',' + (cy - 11) + 'L' + cx + ',' + (cy - 4) + 'L' + (cx + 5) + ',' + (cy - 11) + '" fill="none" stroke="#1d1a1a" stroke-width="1.6"/>' + side +
+        '<line x1="' + cx + '" y1="' + (y0 + 3) + '" x2="' + (cx - 30) + '" y2="' + (y0 + 36) + '" stroke="#1d1a1a" stroke-width="1.3"/>' + smallName('thin middle', cx - 36, y0 + 52) +
+        '<line x1="' + (cx + W - 26) + '" y1="' + (y0 + rim - 3) + '" x2="' + (cx + W - 40) + '" y2="' + (y0 + 36) + '" stroke="#1d1a1a" stroke-width="1.3"/>') +
+        '<g>' + smallName('thick rim', cx + 48, y0 + 52) + '</g>';
+      s = closeTitle('One red cell, cut in half') + s;
+    } else if (cell === 'plt') {
+      // A very large marrow cell breaking into platelets at its edge.
+      const R = rng(11), mk = wobbly(cx - 18, cy + 6, 82, 78, 0.06, 16, R);
+      let inner = '<path d="' + blob(mk) + '" fill="url(#gMk)" stroke="#b58db9" stroke-width="1.2"/>' + dots(cx - 18, cy + 6, 74, 140, 1.1, ['#c49ac7', '#b183b6'], R, 0.6);
+      const nuc = [[-60, -10], [-52, -38], [-28, -52], [-6, -40], [10, -50], [26, -28], [18, -6], [30, 14], [12, 34], [-14, 26], [-30, 42], [-52, 30], [-44, 8]].map(([a, b]) => [cx - 18 + a * 0.95, cy + 6 + b * 0.95]);
+      inner += '<path d="' + blob(nuc) + '" fill="url(#gNuc)"/>' + dots(cx - 30, cy, 38, 30, 1.6, ['#2f1248'], R, 0.35);
+      // Pieces pinching off the right edge, and free platelets beside it.
+      [[66, -30], [72, 2], [64, 34], [50, 62]].forEach(([a, b], i) => { inner += plt(cx - 18 + a, cy + 6 + b, 1.5, 70 + i); });
+      [[96, -50], [104, 18], [92, 74], [70, 96]].forEach(([a, b], i) => { inner += plt(cx - 18 + a, cy + 6 + b, 1.5, 80 + i); });
+      s = closeTitle('In the bone marrow') + lens(inner) + smallName('very large marrow cell', cx - 20, cy + CLOSE.r + 26, 'middle', 17) + smallName('platelets break off', cx + 42, cy - 70, 'middle', 16);
+    } else {
+      // The five kinds of white cell, each from a different place on the slide.
+      const kinds = [['neutrophil', 'Neutrophil'], ['lymphocyte', 'Lymphocyte'], ['monocyte', 'Monocyte'], ['eosinophil', 'Eosinophil'], ['basophil', 'Basophil']];
+      s += '<text x="' + GAL.x + '" y="' + 22 + '" text-anchor="middle" font-size="17" font-weight="700" class="t-out-halo">Five kinds</text>';
+      kinds.forEach(([k, label], i) => {
+        const y = GAL.y0 + 14 + i * GAL.dy, sc = (GAL.r - 4) / WBC_R[k] * (k === 'lymphocyte' ? 0.8 : k === 'monocyte' ? 1.0 : 0.92);
+        s += '<clipPath id="gal' + i + '"><circle cx="' + GAL.x + '" cy="' + y + '" r="' + GAL.r + '"/></clipPath>';
+        s += '<circle cx="' + GAL.x + '" cy="' + y + '" r="' + (GAL.r + 3) + '" fill="#fffdfb" filter="url(#shadow)"/><g clip-path="url(#gal' + i + ')"><rect x="' + (GAL.x - GAL.r) + '" y="' + (y - GAL.r) + '" width="' + GAL.r * 2 + '" height="' + GAL.r * 2 + '" fill="url(#gSlide)"/>' + wbc(k, GAL.x, y, sc, 600 + i) + '</g>';
+        s += '<circle cx="' + GAL.x + '" cy="' + y + '" r="' + GAL.r + '" fill="none" stroke="#2b2523" stroke-width="2"/>';
+        s += '<text x="' + GAL.x + '" y="' + (y + GAL.r + 19) + '" text-anchor="middle" font-size="17" font-weight="600" class="t-out-halo">' + label + '</text>';
+      });
+    }
+    $('close').innerHTML = s;
+  }
+
+  // ---------- "In the body": the cell's job, moving ----------
+  const BR = BODY.r;
+  // The tissue is the same in every frame, so each piece is drawn once and kept.
+  const TISSUE = {};
+  function tissueCells(y0, y1, seed) {
+    const key = y0 + ',' + y1 + ',' + seed; if (TISSUE[key]) return TISSUE[key];
+    const R = rng(seed); let s = '';
+    for (let y = y0; y < y1; y += 46) for (let x = -BR - 20 + ((y / 46) % 2) * 26; x < BR + 20; x += 54) {
+      const p = wobbly(x + (R() - 0.5) * 10, y + (R() - 0.5) * 8, 24, 19, 0.12, 7, R, R());
+      s += '<path d="' + blob(p) + '" fill="#f6e1d7" stroke="#d8a796" stroke-width="1.2"/><ellipse cx="' + f(x + (R() - 0.5) * 6) + '" cy="' + f(y + (R() - 0.5) * 4) + '" rx="6.5" ry="5" fill="#b9839b" opacity="0.8"/>';
+    }
+    return (TISSUE[key] = s);
+  }
+  function vessel(y0, y1, gap) {
+    // A small vessel running across: lining cells on each wall, the blood's liquid inside. gap = [x0, x1] leaves a break in the top wall.
+    let s = '<rect x="' + (-BR) + '" y="' + y0 + '" width="' + 2 * BR + '" height="' + (y1 - y0) + '" fill="url(#gLumen)"/>';
+    const wall = (y, up) => {
+      let w = '';
+      const seg = (a, b) => { w += '<path d="M' + a + ',' + (y + (up ? -12 : 0)) + 'L' + b + ',' + (y + (up ? -12 : 0)) + 'L' + b + ',' + (y + (up ? 0 : 12)) + 'L' + a + ',' + (y + (up ? 0 : 12)) + 'Z" fill="#dc9a8f" stroke="#b8675e" stroke-width="1"/>';
+        for (let x = a + 20; x < b - 10; x += 48) w += '<ellipse cx="' + x + '" cy="' + (y + (up ? -6 : 6)) + '" rx="12" ry="3.6" fill="#9b5a78" opacity="0.75"/>'; };
+      if (gap && up) { seg(-BR, gap[0]); seg(gap[1], BR); } else seg(-BR, BR);
+      return w;
+    };
+    return s + wall(y0, true) + wall(y1, false);
+  }
+  const smallRed = (x, y, sx, sy, a = 0) => '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(sx) + '" ry="' + f(sy) + '" transform="rotate(' + f(a) + ' ' + f(x) + ' ' + f(y) + ')" fill="url(#gRbcBody)" stroke="#8d342f" stroke-width="0.8"/>';
+  const smallPlt = (x, y, seed, s = 1.2) => plt(x, y, s, seed);
+  // A red cell bending as it passes through a capillary: a parachute shape, rounded in front.
+  const bentRed = (x, y) => '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="11.5" ry="23" fill="url(#gRbcBody)" stroke="#8d342f" stroke-width="1"/><path d="M' + f(x - 5) + ',' + f(y - 15) + 'Q' + f(x + 3) + ',' + f(y) + ' ' + f(x - 5) + ',' + f(y + 15) + '" fill="none" stroke="#f3b2a6" stroke-width="3" stroke-linecap="round" opacity="0.7"/>';
+  const germ = (x, y, a, op = 1) => '<g opacity="' + f(op) + '"><rect x="' + f(x - 11) + '" y="' + f(y - 4.5) + '" width="22" height="9" rx="4.5" transform="rotate(' + a + ' ' + f(x) + ' ' + f(y) + ')" fill="#7f9b3c" stroke="#4f6620" stroke-width="1.2"/></g>';
+  const bName = (text, at, pos, anchor = 'start') => '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0] + (anchor === 'end' ? 3 : anchor === 'middle' ? 0 : -3)) + '" y2="' + f(pos[1] + (at[1] > pos[1] ? 5 : -16)) + '" stroke="#1d1a1a" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3" fill="#1d1a1a"/>' + smallName(text, pos[0], pos[1], anchor, 17);
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+  const clamp = t => t < 0 ? 0 : t > 1 ? 1 : t;
+
+  const SCENES = {
+    red(count, t) {
+      const n = { low: 2, usual: 4, high: 8 }[count], L = 2 * BR + 60;
+      let s = '<rect x="' + (-BR) + '" y="' + (-BR) + '" width="' + 2 * BR + '" height="' + 2 * BR + '" fill="url(#gTissue)"/>' + tissueCells(-BR + 10, -44, 21) + tissueCells(70, BR + 20, 22) + vessel(-30, 30);
+      let o2 = '', near = null;
+      for (let i = 0; i < n; i++) {
+        const px = -BR - 30 + ((i / n + t) % 1) * L;
+        if (px > -130 && px < 110 && (near === null || Math.abs(px + 20) < Math.abs(near + 20))) near = px;
+        s += bentRed(px, 0);
+        // Each red cell carries oxygen and gives it up to the tissue as it passes.
+        for (let d = 0; d < 4; d++) {
+          const up = d % 2 ? 1 : -1, rel = -90 + d * 42, dx = -4 + (d % 2) * 6;
+          if (px < rel) { o2 += '<circle cx="' + f(px + dx) + '" cy="' + f(up * 11) + '" r="4.2" fill="#3c8fd8" stroke="#fff" stroke-width="1"/>'; }
+          else { const p = clamp((px - rel) / 140), op = 1 - clamp((p - 0.65) / 0.35); o2 += '<circle cx="' + f(rel + dx + p * 16) + '" cy="' + f(up * (11 + ease(p) * 78)) + '" r="4.2" fill="#3c8fd8" stroke="#fff" stroke-width="1" opacity="' + f(op) + '"/>'; }
         }
       }
-    });
-    // the capillary: a tiny blood vessel, one red cell wide
-    el('path', { d: 'M10,184 C120,180 250,188 380,182 C430,180 470,183 490,184 L490,226 C470,227 430,229 380,228 C250,226 120,232 10,228 Z', fill: '#d79a92', filter: 'url(#tex)' }, g);
-    el('path', { d: 'M10,190 C120,186 250,194 380,188 C430,186 470,189 490,190 L490,220 C470,221 430,223 380,222 C250,220 120,226 10,222 Z', fill: '#f4d8bd' }, g);
-    redB.capG = el('g', {}, g);
-    for (var i = 0; i < 18; i++) redB.caps.push(use('rbc', redB.capG, { filter: 'url(#shade)' }));
-    redB.o2G = el('g', {}, g);
-    for (var j = 0; j < 30; j++) {
-      redB.o2.push({ x: 24 + rR() * 452, up: rR() < 0.5, ph: rR(), len: 26 + rR() * 40,
-        el: el('circle', { r: 3.6, fill: 'url(#gO2)', stroke: '#c99a12', 'stroke-width': 0.9 }, redB.o2G) });
-    }
-  })();
-  function redCapCount(w) { return Math.round(9 * mult(w)); }
-  function redOxygen(w) { return Math.min(1, mult(w)); }     // share of the usual oxygen delivered (drawn)
-  function drawRed(w) {
-    var o = redOxygen(w);
-    var fill = mixHex('#c9bcc4', '#eaa699', o);
-    redB.tissue.forEach(function (t) { t.body.setAttribute('fill', fill); });
-    placeRed(w);
-  }
-  function placeRed(w) {
-    var n = Math.min(redB.caps.length, redCapCount(w));
-    var gap = 480 / Math.max(n, 1), sp = 40;
-    for (var i = 0; i < redB.caps.length; i++) {
-      var u = redB.caps[i];
-      if (i >= n) { u.style.display = 'none'; continue; }
-      u.style.display = '';
-      var x = ((i * gap + T * sp) % 500 + 500) % 500 - 10;
-      u.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + (206 + 1.5 * Math.sin(i + T)).toFixed(1) + ') rotate(90) scale(0.62,1.15)');
-    }
-    // oxygen leaves the capillary and moves into the tissue
-    var nO = Math.round(26 * redOxygen(w));
-    for (var k = 0; k < redB.o2.length; k++) {
-      var p = redB.o2[k];
-      if (k >= nO) { p.el.style.display = 'none'; continue; }
-      p.el.style.display = '';
-      var f = (p.ph + T * 0.35) % 1;
-      var y = p.up ? 186 - f * p.len : 226 + f * p.len;
-      p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', y.toFixed(1));
-      p.el.setAttribute('opacity', (f < 0.8 ? 1 : (1 - f) / 0.2).toFixed(2));
-    }
-    redB.capG.setAttribute('data-count', n);
-    redB.o2G.setAttribute('data-count', nO);
-  }
-
-  // ---- white cells: leave the blood and gather at germs in the tissue ----
-  var rW = mkRnd(37), whiteB = { germs: [], cells: [] };
-  var GX = 280, GY = 268;
-  (function buildWhite() {
-    var g = scenes.white;
-    el('rect', { x: 10, y: 40, width: 480, height: 330, fill: '#efd3c6', filter: 'url(#tex)' }, g);
-    // faint tissue fibres
-    for (var f = 0; f < 9; f++) {
-      var y0 = 150 + f * 25 + rW() * 8;
-      el('path', { d: 'M10,' + y0.toFixed(0) + ' C140,' + (y0 - 14).toFixed(0) + ' 300,' + (y0 + 14).toFixed(0) + ' 490,' + (y0 - 4).toFixed(0), fill: 'none', stroke: '#d9aa9b', 'stroke-width': 2, opacity: 0.6 }, g);
-    }
-    // a small blood vessel along the top
-    el('path', { d: 'M10,52 C150,46 330,56 490,50 L490,132 C330,136 150,128 10,134 Z', fill: '#d79a92', filter: 'url(#tex)' }, g);
-    el('path', { d: 'M10,60 C150,54 330,64 490,58 L490,124 C330,128 150,120 10,126 Z', fill: '#f4d8bd' }, g);
-    whiteB.vesselCells = el('g', {}, g);
-    for (var i = 0; i < 11; i++) whiteB.vesselCells.appendChild(use('rbc', null, { filter: 'url(#shade)' }));
-    whiteB.vesselWbc = use('wbc', g, {});
-    // white cells first, so the germs they reach are drawn over them (taken in)
-    whiteB.cellG = el('g', {}, g);
-    // germs (bacteria): small rods
-    whiteB.germG = el('g', {}, g);
-    for (var k = 0; k < 18; k++) {
-      var a = rW() * Math.PI * 2, r = 6 + Math.sqrt(rW()) * 96;
-      var gx = GX + r * Math.cos(a) * 1.25, gy = GY + r * Math.sin(a) * 0.82;
-      var gg = el('g', { transform: 'translate(' + gx.toFixed(1) + ',' + gy.toFixed(1) + ') rotate(' + (rW() * 180).toFixed(0) + ')' }, whiteB.germG);
-      el('rect', { x: -9, y: -3.6, width: 18, height: 7.2, rx: 3.6, fill: 'url(#gGerm)', stroke: '#465a1e', 'stroke-width': 1 }, gg);
-      whiteB.germs.push({ el: gg, x: gx, y: gy, r: r });
-    }
-    // order germs from the middle out, so fewer germs means a tighter cluster
-    whiteB.germs.sort(function (p, q) { return p.r - q.r; });
-    for (var c = 0; c < 9; c++) {
-      var ang = 0.5 + c * 2.39996, rad = 60 + (c % 2) * 14;
-      whiteB.cells.push({ el: use('wbc', whiteB.cellG, { filter: 'url(#shade)' }), x: GX + rad * Math.cos(ang) * 1.2, y: GY + rad * Math.sin(ang) * 0.8, ph: rW() * 6.28 });
-    }
-    // one white cell on its way from the vessel to the germs
-    whiteB.mover = use('wbc', g, { filter: 'url(#shade)' });
-    el('path', { d: 'M150,140 C170,190 200,220 236,240', fill: 'none', stroke: '#2a2723', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, g);
-    el('path', { d: 'M230,231 L240,243 L226,244 Z', fill: '#2a2723' }, g);
-  })();
-  function whiteCount(w) { return Math.max(1, Math.min(9, Math.round(4 * mult(w)))); }
-  function germCount(w) { return Math.round(w < 0.5 ? lerp(18, 7, w / 0.5) : lerp(7, 4, (w - 0.5) / 0.5)); }
-  function placeWhite(w) {
-    var n = whiteCount(w), ng = germCount(w);
-    whiteB.germs.forEach(function (gm, i) { gm.el.style.display = i < ng ? '' : 'none'; });
-    whiteB.cells.forEach(function (c, i) {
-      if (i >= n) { c.el.style.display = 'none'; return; }
-      c.el.style.display = '';
-      var dx = 3 * Math.sin(T * 0.8 + c.ph), dy = 3 * Math.cos(T * 0.7 + c.ph);
-      // gather in toward the germs
-      var pull = lerp(1, 0.88, clamp((w - 0.3) / 0.7));
-      c.el.setAttribute('transform', 'translate(' + (GX + (c.x - GX) * pull + dx).toFixed(1) + ',' + (GY + (c.y - GY) * pull + dy).toFixed(1) + ')');
-    });
-    var f = reduce ? 0.55 : (T * 0.12) % 1;
-    var mx = lerp(150, 236, f), my = lerp(128, 244, f) - 18 * Math.sin(f * Math.PI);
-    whiteB.mover.setAttribute('transform', 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')');
-    var kids = whiteB.vesselCells.childNodes;
-    for (var k = 0; k < kids.length; k++) {
-      var x = ((k * 46 + T * 34) % 500 + 500) % 500 - 10;
-      kids[k].setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + (78 + (k % 3) * 18).toFixed(1) + ') rotate(' + (k * 37) + ') scale(1,' + (0.6 + (k % 4) * 0.12).toFixed(2) + ')');
-    }
-    var vx = ((200 + T * 24) % 500 + 500) % 500 - 10;
-    whiteB.vesselWbc.setAttribute('transform', 'translate(' + vx.toFixed(1) + ',92) scale(0.9)');
-    whiteB.cellG.setAttribute('data-count', n);
-    whiteB.germG.setAttribute('data-count', ng);
-  }
-
-  // ---- platelets: plug a break in a vessel wall; too many can clot inside ----
-  var rP = mkRnd(51), pltB = { flow: [], plug: [], leak: [], clot: [] };
-  (function buildPlt() {
-    var g = scenes.plt;
-    el('rect', { x: 10, y: 40, width: 480, height: 330, fill: '#efd3c6', filter: 'url(#tex)' }, g);
-    // the bruise: blood that has leaked into the tissue
-    pltB.bruise = el('ellipse', { cx: 250, cy: 300, rx: 150, ry: 66, fill: 'url(#gBruise)' }, g);
-    // vessel wall: top in one piece, bottom with a break in the middle
-    el('path', { d: 'M10,70 C150,64 330,74 490,68 L490,100 C330,104 150,96 10,102 Z', fill: '#d79a92', filter: 'url(#tex)' }, g);
-    el('path', { d: 'M10,100 C150,94 330,104 490,98 L490,236 C330,240 150,232 10,238 Z', fill: '#f4d8bd' }, g);
-    el('path', { d: 'M10,238 C100,234 180,236 222,236 L228,244 L220,252 L226,262 C180,262 100,266 10,270 Z', fill: '#d79a92', filter: 'url(#tex)' }, g);
-    el('path', { d: 'M490,236 C400,238 320,236 280,236 L274,245 L282,253 L276,264 C320,264 400,266 490,268 Z', fill: '#d79a92', filter: 'url(#tex)' }, g);
-    pltB.flowG = el('g', { 'clip-path': 'url(#plateClipB)' }, g);
-    for (var i = 0; i < 12; i++) pltB.flow.push({ kind: 'rbc', el: use('rbc', pltB.flowG, { filter: 'url(#shade)' }), x: rP() * 500, y: 122 + rP() * 96, r: rP() * 180, t: 0.55 + rP() * 0.45 });
-    for (var j = 0; j < 30; j++) pltB.flow.push({ kind: 'plt', el: use('plt', pltB.flowG, {}), x: rP() * 500, y: 112 + rP() * 116, r: rP() * 180, t: 1 });
-    // leaked red cells in the tissue below the break
-    pltB.leakG = el('g', {}, g);
-    for (var k = 0; k < 16; k++) {
-      var a = rP() * Math.PI, rr = 14 + Math.sqrt(rP()) * 120;
-      pltB.leak.push({ el: use('rbc', pltB.leakG, { filter: 'url(#shade)' }), x: 250 + rr * Math.cos(a) * 1.1, y: 270 + rr * Math.sin(a) * 0.62, r: rP() * 180, d: rr });
-    }
-    pltB.leak.sort(function (p, q) { return p.d - q.d; });
-    // the plug in the break
-    pltB.plugG = el('g', {}, g);
-    var spots = [[250, 246], [240, 240], [261, 241], [246, 255], [258, 254], [234, 250], [266, 249], [250, 236], [241, 262], [260, 262], [229, 242], [271, 240], [252, 266], [236, 233], [264, 232]];
-    spots.forEach(function (s, i) { pltB.plug.push(use('plt', pltB.plugG, { transform: 'translate(' + s[0] + ',' + s[1] + ') rotate(' + (i * 47 % 180) + ') scale(1.5)' })); });
-    // a clot inside the vessel (only with a high count)
-    pltB.clotG = el('g', { 'clip-path': 'url(#lumenClipB)' }, g);
-    pltB.clotBody = el('path', { d: '', fill: '#b8566a', opacity: 0.55 }, pltB.clotG);
-    for (var c = 0; c < 22; c++) {
-      var ca = rP() * Math.PI, cr = Math.sqrt(rP());
-      pltB.clot.push({ el: use(c % 4 === 0 ? 'rbc' : 'plt', pltB.clotG, {}), a: ca, r: cr, rot: rP() * 180 });
-    }
-  })();
-  function plugCount(w) { return Math.round(w < 0.5 ? lerp(2, 12, w / 0.5) : lerp(12, 15, (w - 0.5) / 0.5)); }
-  function leakCount(w) { return Math.round(w < 0.5 ? lerp(16, 2, w / 0.5) : 2); }
-  function clotSize(w) { return w <= 0.7 ? 0 : (w - 0.7) / 0.3; }
-  function drawPlt(w) {
-    var np = plugCount(w), nl = leakCount(w), cs = clotSize(w);
-    pltB.plug.forEach(function (u, i) { u.style.display = i < np ? '' : 'none'; });
-    pltB.bruise.setAttribute('opacity', (w < 0.5 ? lerp(1, 0.12, w / 0.5) : 0.12).toFixed(2));
-    var R = lerp(12, 50, cs), cx = 390, cy = 100 + R * 0.7;
-    pltB.clotBody.setAttribute('d', cs > 0 ? blobPath(cx, cy, R * 1.1, R, 1.7, 12) : '');
-    pltB.clot.forEach(function (c, i) {
-      var show = cs > 0 && i < Math.round(lerp(5, 22, cs));
-      c.el.style.display = show ? '' : 'none';
-      if (show) c.el.setAttribute('transform', 'translate(' + (cx + Math.cos(c.a) * c.r * R).toFixed(1) + ',' + (cy + Math.sin(c.a) * c.r * R * 0.95).toFixed(1) + ') rotate(' + c.rot.toFixed(0) + ')' + (i % 4 === 0 ? ' scale(0.7)' : ' scale(1.3)'));
-    });
-    pltB.clotG.setAttribute('data-size', cs.toFixed(2));
-    pltB.plugG.setAttribute('data-count', np);
-    pltB.leakG.setAttribute('data-count', nl);
-    placePlt(w);
-  }
-  function placePlt(w) {
-    var np = Math.round(lerp(6, 30, clamp(mult(w) / 2.2)));
-    var cs = clotSize(w), sp = lerp(34, 20, cs);
-    var nShown = 0;
-    pltB.flow.forEach(function (f) {
-      if (f.kind === 'plt') { if (nShown >= np) { f.el.style.display = 'none'; return; } nShown++; }
-      f.el.style.display = '';
-      var x = ((f.x + T * sp) % 520 + 520) % 520 - 10;
-      var tr = 'translate(' + x.toFixed(1) + ',' + f.y.toFixed(1) + ') rotate(' + f.r.toFixed(0) + ')';
-      tr += f.kind === 'rbc' ? ' scale(1,' + f.t.toFixed(2) + ')' : ' scale(1.3)';
-      f.el.setAttribute('transform', tr);
-    });
-    pltB.flowG.setAttribute('data-count', np);
-    var nl = leakCount(w);
-    pltB.leak.forEach(function (l, i) {
-      if (i >= nl) { l.el.style.display = 'none'; return; }
-      l.el.style.display = '';
-      // with a low count, blood keeps seeping out of the break
-      var seep = w < 0.3 && !reduce ? ((T * 0.25 + i * 0.13) % 1) : 1;
-      var x = lerp(250, l.x, seep), y = lerp(250, l.y, seep);
-      l.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + l.r.toFixed(0) + ') scale(0.85)');
-    });
-  }
-
-  // ---- labels and legends for panel B ----
-  function labelsB(w) {
-    var gL = document.getElementById('labelsB'); gL.textContent = '';
-    var lg = document.getElementById('legendB'); lg.textContent = '';
-    var st = stage(w);
-    function lead(d) { el('path', { 'class': 'lead', d: d }, gL); }
-    if (S.mode === 'red') {
-      txt(gL, 22, 64, ['Body tissue cells'], 'lab');
-      lead('M60,70 L70,82');
-      txt(gL, 22, 176, ['From the lungs →'], 'lab-b');
-      txt(gL, 478, 356, ['Oxygen moves into the cells'], 'lab', 'end');
-      if (st === 0) txt(gL, 250, 254, ['Fewer red cells: less oxygen'], 'warn', 'middle');
-      if (st === 2) txt(gL, 250, 254, ['Too many red cells: thick blood'], 'warn', 'middle');
-      use('rbc', lg, { transform: 'translate(10,-5) scale(0.75)' }); txt(lg, 26, 0, ['Red cell'], 'leg');
-      el('circle', { cx: 120, cy: -5, r: 4.5, fill: 'url(#gO2)', stroke: '#c99a12', 'stroke-width': 0.9 }, lg); txt(lg, 132, 0, ['Oxygen'], 'leg');
-      el('path', { d: blobPath(222, -5, 9, 8, 1, 9), fill: '#eaa699', stroke: '#a0675f' }, lg); txt(lg, 238, 0, ['Body tissue cell'], 'leg');
-    } else if (S.mode === 'white') {
-      txt(gL, 22, 158, ['White cells leave', 'the blood'], 'lab');
-      txt(gL, 478, 176, ['Germs (bacteria)'], 'lab', 'end');
-      var g0 = whiteB.germs[1]; lead('M420,182 L' + (g0.x + 8).toFixed(0) + ',' + (g0.y - 4).toFixed(0));
-      if (st === 0) txt(gL, 250, 360, ['Few white cells to fight the germs'], 'warn', 'middle');
-      if (st === 2) txt(gL, 250, 360, ['Many white cells'], 'lab-b', 'middle');
-      use('wbc', lg, { transform: 'translate(12,-5) scale(0.6)' }); txt(lg, 28, 0, ['White cell'], 'leg');
-      el('rect', { x: 124, y: -9, width: 16, height: 7, rx: 3.5, fill: 'url(#gGerm)', stroke: '#465a1e' }, lg); txt(lg, 146, 0, ['Germ'], 'leg');
-      use('rbc', lg, { transform: 'translate(212,-5) scale(0.75)' }); txt(lg, 228, 0, ['Red cell'], 'leg');
-    } else {
-      txt(gL, 22, 62, ['Vessel wall'], 'lab');
-      lead('M58,68 L66,76');
-      txt(gL, 470, 296, ['Break in the wall'], 'lab', 'end');
-      lead('M380,290 L282,252');
-      if (st === 0) txt(gL, 250, 360, ['Blood leaks out into the tissue'], 'warn', 'middle');
-      else txt(gL, 112, 300, ['Platelet plug'], 'lab-b'), lead('M190,294 L234,256');
-      if (st === 2) { txt(gL, 300, 226, ['Clot inside the vessel'], 'warn', 'middle'); lead('M350,214 L372,170'); }
-      use('plt', lg, { transform: 'translate(10,-5) scale(1.3)' }); txt(lg, 22, 0, ['Platelet'], 'leg');
-      use('rbc', lg, { transform: 'translate(112,-5) scale(0.75)' }); txt(lg, 128, 0, ['Red cell'], 'leg');
-    }
-  }
-
-  // ================= words =================
-  var NAME = { red: 'Red cells', white: 'White cells', plt: 'Platelets' };
-  var LEVEL = ['low count', 'usual count', 'high count'];
-  var TITLE_B = { red: 'Red cells carry oxygen to the body', white: 'White cells fight germs', plt: 'Platelets plug a break in a vessel' };
-  var CAP_A = {
-    red: [
-      'Fewer red cells than usual. They fill a smaller share of the blood (the hematocrit).',
-      'The CBC counts the red cells and measures their hemoglobin, and the share of the blood they fill (the hematocrit).',
-      'More red cells than usual. They fill a bigger share of the blood, and the blood is thicker.'
-    ],
-    white: [
-      'Fewer white cells than usual. The CBC counts all the kinds of white cells together.',
-      'A few white cells among many red cells. The CBC counts all five kinds of white cells together; another test (a differential) counts each kind.',
-      'More white cells than usual. When the body is sick, it makes more white cells to fight the illness.'
-    ],
-    plt: [
-      'Fewer platelets than usual. Platelets are tiny pieces of cells (fragments) that help the blood clot.',
-      'Platelets are tiny pieces of cells (fragments). They travel in the blood, ready to help it clot.',
-      'More platelets than usual in the blood.'
-    ]
+      return { s: s + o2, names: bName('capillary', [-120, -26], [-118, -112]) + bName('oxygen into the tissue', [70, 72], [-10, 140], 'middle') +
+        (count === 'low' ? smallName('fewer red cells: less oxygen', 0, -138, 'middle', 17) : count === 'high' ? smallName('more red cells: thicker blood', 0, -138, 'middle', 17) : (near === null ? smallName('flexible red cells', 20, -126, 'middle', 17) : bName('flexible red cell', [near, -18], [20, -126], 'middle'))) };
+    },
+    white(count, t) {
+      let s = '<rect x="' + (-BR) + '" y="' + (-BR) + '" width="' + 2 * BR + '" height="' + 2 * BR + '" fill="url(#gTissue)"/>';
+      // Loose tissue under the vessel: fibres.
+      for (let k = 0; k < 7; k++) s += '<path d="' + open([[-BR, -20 + k * 30], [-60, -30 + k * 30 + 10], [40, -16 + k * 30], [BR, -26 + k * 30]]) + '" fill="none" stroke="#d6a596" stroke-width="2" opacity="0.6"/>';
+      s += vessel(-122, -62);
+      for (let i = 0; i < 4; i++) s += smallRed(-BR - 20 + ((i / 4 + t * 1.5) % 1) * (2 * BR + 40), -92, 13, 18, 0);
+      const germs = [[-40, 104, 20], [-8, 122, -30], [26, 98, 60], [52, 128, 10], [-66, 132, -50], [10, 146, 80]];
+      const cells = { low: 1, usual: 2, high: 4 }[count];
+      const routes = [[-70, 0], [35, 2], [-15, 4], [85, 3]];
+      const eaten = new Array(germs.length).fill(0);
+      let w = '';
+      for (let i = 0; i < cells; i++) {
+        const [xc, g] = routes[i], ph = (t + i * 0.13) % 1, G = germs[g];
+        let x, y, sx = 1, sy = 1, op = 1;
+        if (ph < 0.22) { const p = ease(ph / 0.22); x = -BR - 30 + (xc + BR + 30) * p; y = -92; op = clamp(ph / 0.05); }
+        else if (ph < 0.42) { const p = ease((ph - 0.22) / 0.2); x = xc; y = -92 + p * 62; sx = 1 - 0.38 * Math.sin(p * Math.PI); sy = 1 + 0.45 * Math.sin(p * Math.PI); }
+        else if (ph < 0.78) { const p = ease((ph - 0.42) / 0.36); x = xc + (G[0] - xc) * p; y = -30 + (G[1] - 26 - (-30)) * p; }
+        else { x = G[0]; y = G[1] - 26 + 18 * ease((ph - 0.78) / 0.12); eaten[g] = clamp((ph - 0.8) / 0.12); op = 1 - clamp((ph - 0.94) / 0.06); }
+        w += '<g opacity="' + f(op) + '" transform="translate(' + f(x) + ' ' + f(y) + ') scale(' + f(sx) + ' ' + f(sy) + ')">' + wbc('neutrophil', 0, 0, 0.8, 300) + '</g>';
+      }
+      s += germs.map((G, i) => germ(G[0], G[1], G[2], 1 - eaten[i])).join('') + w;
+      // The wall drawn again over the cell where it squeezes through, so it looks to pass through the wall.
+      return { s, names: bName('capillary', [-130, -92], [-130, -145]) + bName('germs', [52, 128], [96, 160], 'middle') +
+        (count === 'low' ? smallName('few white cells', 40, -140, 'middle', 17) : count === 'high' ? smallName('many white cells', 40, -140, 'middle', 17) : smallName('white cell squeezes out', 50, -140, 'middle', 17)) };
+    },
+    plt(count, t) {
+      const gap = [-26, 26];
+      let s = '<rect x="' + (-BR) + '" y="' + (-BR) + '" width="' + 2 * BR + '" height="' + 2 * BR + '" fill="url(#gTissue)"/>' + tissueCells(-BR + 10, -78, 31) + tissueCells(84, BR + 20, 32) + vessel(-50, 50, gap);
+      const build = clamp(t / 0.62), fade = 1 - clamp((t - 0.94) / 0.06);
+      // The flow: red cells and platelets.
+      const nP = { low: 3, usual: 9, high: 18 }[count];
+      for (let i = 0; i < 5; i++) s += smallRed(-BR - 20 + ((i / 5 + t * 1.3) % 1) * (2 * BR + 40), [-18, 20, -4, 28, -26][i], 15, 9, [10, -8, 0, 12, -14][i]);
+      for (let i = 0; i < nP; i++) s += smallPlt(-BR - 10 + ((i / nP + t * 1.3 + 0.07) % 1) * (2 * BR + 20), [-30, 8, 34, -10, 22, -34, 0, 30, -22][i % 9] + (i > 8 ? 6 : 0), 900 + i);
+      // The plug: platelets that stick at the break, one after another.
+      const slots = [[-18, -58], [0, -60], [18, -58], [-10, -48], [10, -48], [-20, -68], [20, -68], [0, -70], [-8, -40], [8, -40], [0, -50], [-26, -50]];
+      const K = { low: 3, usual: 10, high: 12 }[count];
+      let plug = '';
+      for (let j = 0; j < K; j++) { const p = ease(clamp(build * K - j)); if (p <= 0) continue; const [sx, sy] = slots[j]; plug += smallPlt(sx - 70 * (1 - p), sy + 40 * (1 - p), 950 + j, 1.5); }
+      s += '<g opacity="' + f(fade) + '">' + plug + '</g>';
+      // Too few platelets: red cells leak out through the open break.
+      if (count === 'low') for (let i = 0; i < 4; i++) { const p = (t * 1.2 + i / 4) % 1; s += smallRed(-10 + i * 7 + Math.sin(p * 6 + i) * 8, -40 - p * 110, 12, 8, 20 + i * 30).replace('<ellipse', '<ellipse opacity="' + f(1 - clamp((p - 0.7) / 0.3)) + '"'); }
+      // Too many platelets: a clot grows on the far wall, inside the vessel.
+      if (count === 'high') { const g = ease(clamp(t / 0.7)) * fade; const R = rng(77); let c = '';
+        for (let j = 0; j < 22; j++) { const a = R(), x = 70 + R() * 70, y = 48 - R() * 50 * g; if (a < 0.7) c += smallPlt(x, y, 990 + j, 1.4); else c += smallRed(x, y, 11, 7, R() * 90); }
+        s += '<g opacity="' + f(Math.min(1, g * 3)) + '">' + c + '</g>'; }
+      const nm = count === 'low' ? bName('blood leaks out', [-6, -96], [-60, -138], 'middle') + smallName('too few platelets to close the break', 0, 150, 'middle', 16)
+        : count === 'high' ? bName('clot inside the vessel', [104, 30], [60, 140], 'middle') + bName('break sealed', [0, -64], [-40, -128], 'middle')
+        : bName('platelets stick: a plug seals the break', [0, -64], [0, -128], 'middle');
+      return { s, names: nm };
+    },
   };
-  var CAP_B = {
-    red: [
-      'With too few red cells or too little hemoglobin (anemia), the tissues get less oxygen. This can cause tiredness, weakness, shortness of breath, dizziness and pale skin.',
-      'Red cells carry oxygen from the lungs to every cell in the body. Hemoglobin, an iron-rich protein inside them, carries the oxygen; cells need it to make energy.',
-      'With too many red cells (polycythemia), the blood becomes too thick. This can cause headaches, dizziness and vision problems. Losing water (dehydration) can also raise the count.'
-    ],
-    white: [
-      'With too few white cells (leukopenia), the body has fewer white cells than it needs. White cells help the body fight off infections.',
-      'White cells travel through the blood and tissues to where they are needed. There they help the body fight off infections.',
-      'A high count (leukocytosis) can mean the body is fighting an infection. Inflammation, allergy, some medicines, stress and blood cancers such as leukemia can also raise it.'
-    ],
-    plt: [
-      'With too few platelets (thrombocytopenia), bleeding can last a long time, even from small injuries. Blood can leak under the skin as bruises or tiny red spots.',
-      'When a blood vessel is injured, platelets stick together into a plug (a clot) that seals the break and stops the bleeding.',
-      'With too many platelets (thrombocytosis), clots can form inside blood vessels and block blood flow. Many people with a high count have no symptoms.'
-    ]
+  const TITLES = { red: 'giving up oxygen', white: 'off to fight germs', plt: 'sealing a break' };
+
+  // ---------- the doctor's script ----------
+  const INTRO = 'The CBC counts each kind of cell in a blood sample. Here a drop is spread on a glass slide, stained and seen under the microscope.';
+  const SCRIPT = {
+    red: {
+      title: { low: 'Red cells: a low count', usual: 'Red cells', high: 'Red cells: a high count' },
+      look: 'Red cells are the most numerous. Each is a tiny disc, thin in the middle and thicker at the rim, full of hemoglobin: an iron-rich protein that carries oxygen from the lungs to every cell in the body.',
+      usual: ['The disc bends, so red cells can pass through the tiniest blood vessels and give up their oxygen (circle, bottom right).',
+        'The CBC counts the red cells, measures their hemoglobin, and the share of the blood they fill (the hematocrit).'],
+      low: ['Too few red cells or too little hemoglobin is called anemia.',
+        'The body’s cells then do not get all the oxygen they need. This can cause tiredness, weakness, shortness of breath, dizziness and pale skin.'],
+      high: ['With too many red cells, they fill a bigger share of the blood and the blood becomes too thick. This can cause headaches, dizziness and vision problems.',
+        'Losing water (dehydration) can also raise the share, because the liquid part of the blood falls.'],
+    },
+    white: {
+      title: { low: 'White cells: a low count', usual: 'White cells', high: 'White cells: a high count' },
+      look: 'White cells are larger than red cells and fewer. There are five kinds (right). The CBC counts them all together; a test called a differential counts each kind.',
+      usual: ['White cells travel in the blood, then move through the wall of the smallest vessels into the tissue, where they fight germs (circle, bottom right).',
+        'Neutrophils, the most common kind, are the body’s main defence against germs.'],
+      low: ['With too few white cells (leukopenia), the body has fewer white cells than it needs. White cells help the body fight off infections.',
+        'Bone marrow diseases, cancer treatment (chemotherapy) and some medicines can lower the count.'],
+      high: ['When the body is sick, it makes more white cells to fight the illness, so the count rises (leukocytosis).',
+        'Infection is one cause. Inflammation, allergy, some medicines, stress and leukemia can also raise it.'],
+    },
+    plt: {
+      title: { low: 'Platelets: a low count', usual: 'Platelets', high: 'Platelets: a high count' },
+      look: 'Platelets are the small specks between the cells: not whole cells but small pieces that break off a very large cell in the bone marrow (top right).',
+      job: 'When a blood vessel is injured, platelets become sticky and clump into a plug that seals the break and stops the bleeding (circle, bottom right).',
+      usual: ['The CBC counts how many platelets there are in the blood.'],
+      low: ['With too few platelets (thrombocytopenia), bleeding can last a long time, even from small injuries. Blood can leak under the skin as bruises or tiny red spots.'],
+      high: ['With too many platelets, clots can form inside blood vessels and block blood flow. Many people with a high count have no symptoms.'],
+    },
   };
+  function steps(cell, count) {
+    const S = SCRIPT[cell];
+    return [INTRO, S.look, ...(S.job ? [S.job] : []), ...S[count]];
+  }
 
-  var phaseEl = document.getElementById('phase'), capA = document.getElementById('capA'), capB = document.getElementById('capB');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb');
-  var buttons = [].slice.call(document.querySelectorAll('#seg button'));
-
+  // ---------- state, drawing and the movement ----------
+  const pic = $('pic'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const state = { cell: 'red', count: 'usual', playing: false, t0: 0, t: 0.55 };
+  function drawBody() {
+    const sc = SCENES[state.cell](state.count, state.t);
+    $('bodyScene').innerHTML = sc.s;
+    $('bodyNames').innerHTML = sc.names;
+  }
+  function frame() {
+    // The title sits partly over the slide, so it has its own pale band and reads the same in light and dark.
+    const tt = 'In the body: ' + TITLES[state.cell], tw = tt.length * 19 * 0.54 + 22;
+    const title = '<rect x="' + f(-tw / 2) + '" y="' + (-BR - 44) + '" width="' + f(tw) + '" height="30" rx="15" fill="#fffdfb" stroke="#1d1a1a" stroke-opacity="0.35"/><text x="0" y="' + (-BR - 22) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#151212">' + tt + '</text>';
+    $('body').setAttribute('transform', 'translate(' + BODY.x + ' ' + BODY.y + ')');
+    $('body').innerHTML = '<circle r="' + (BR + 6) + '" fill="#fffdfb" filter="url(#shadow)"/><g clip-path="url(#clipBody)"><g id="bodyScene"></g></g><circle r="' + BR + '" fill="none" stroke="#2b2523" stroke-width="3"/><g id="bodyNames"></g>' + title;
+    drawBody();
+  }
   function render() {
-    var w = S.w, st = stage(w), m = S.mode;
-    for (var k in scenes) scenes[k].style.display = k === m ? '' : 'none';
-    drawA(w);
-    if (m === 'red') drawRed(w); else if (m === 'white') placeWhite(w); else drawPlt(w);
-    labelsB(w);
-    document.getElementById('titleTextB').textContent = TITLE_B[m];
-    phaseEl.textContent = NAME[m] + ': ' + LEVEL[st];
-    capA.innerHTML = '<b>In the blood:</b> ' + CAP_A[m][st];
-    capB.innerHTML = '<b>In the body:</b> ' + CAP_B[m][st];
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + w.toFixed(4) + ')';
-    slider.setAttribute('aria-valuenow', Math.round(w * 100));
-    slider.setAttribute('aria-valuetext', NAME[m] + ', ' + LEVEL[st]);
-    var p = document.getElementById('panels');
-    p.setAttribute('data-stage', st); p.setAttribute('data-mode', m);
-    buttons.forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-mode') === m ? 'true' : 'false'); });
+    pic.dataset.cell = state.cell; pic.dataset.count = state.count;
+    const F = drawField(state.cell, state.count);
+    nameField(state.cell, state.count, F);
+    drawClose(state.cell);
+    frame();
+    $('caseTitle').textContent = SCRIPT[state.cell].title[state.count];
+    $('steps').innerHTML = steps(state.cell, state.count).map(t => '<li>' + t + '</li>').join('');
+    document.querySelectorAll('[data-cell]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.cell === state.cell)); });
+    document.querySelectorAll('.counts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.count === state.count)));
   }
-  function animate() {
-    placeA(S.w);
-    if (S.mode === 'red') placeRed(S.w); else if (S.mode === 'white') placeWhite(S.w); else placePlt(S.w);
+  const PERIOD = 6500;
+  let raf = 0, last = 0;
+  function tick(now) {
+    if (!state.playing) return;
+    if (now - last > 33) { state.t = ((now - state.t0) / PERIOD) % 1; drawBody(); last = now; }
+    raf = requestAnimationFrame(tick);
   }
-
-  // ---------- the choice of cell ----------
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () { S.mode = b.getAttribute('data-mode'); render(); });
-  });
-  document.getElementById('seg').addEventListener('keydown', function (e) {
-    var order = ['red', 'white', 'plt'], i = order.indexOf(S.mode);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (i + 1) % 3; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (i + 2) % 3; else return;
-    e.preventDefault(); S.mode = order[i]; render(); buttons[i].focus();
-  });
-
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.w = clamp((clientX - x0) / w);
-    render();
+  function setPlaying(on) {
+    state.playing = on; pic.dataset.playing = String(on);
+    $('play').setAttribute('aria-pressed', String(on));
+    $('playTxt').textContent = on ? 'Pause' : 'Play';
+    $('playIco').setAttribute('d', on ? 'M2 1h3v10h-3zM7 1h3v10h-3z' : 'M2 1l9 5l-9 5z');
+    cancelAnimationFrame(raf);
+    if (on) { state.t0 = performance.now() - state.t * PERIOD; raf = requestAnimationFrame(tick); }
   }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
-  });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.w = 0; else if (e.key === 'End') S.w = 1; else if (step) S.w = clamp(S.w + step); else return;
-    e.preventDefault(); render();
-  });
-
-  // ---------- gentle motion: cells flow, oxygen moves, white cells crawl (none with reduced motion) ----------
-  if (!reduce) {
-    var t0 = null;
-    var tick = function (now) {
-      if (t0 === null) t0 = now;
-      T = (now - t0) / 1000;
-      animate();
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
+  document.querySelectorAll('.cells button').forEach(b => b.addEventListener('click', () => { state.cell = b.dataset.cell; render(); }));
+  document.querySelectorAll('.counts button').forEach(b => b.addEventListener('click', () => { state.count = b.dataset.count; render(); }));
+  $('play').addEventListener('click', () => setPlaying(!state.playing));
+  // Close the sources with a tap outside them.
+  document.addEventListener('click', e => { const d = $('sources'); if (d.open && !d.contains(e.target)) d.open = false; });
   render();
+  setPlaying(!reduce.matches);
 })();
 </script>
 </body>
