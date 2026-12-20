@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auto-injector: where the medicine goes in the thigh</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/auto-injector/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --border: rgba(11,11,11,0.13); --wash: rgba(11,11,11,0.045);
+  --accent: #0d7480; --accent-soft: rgba(13,116,128,0.12); --focus: #2a78d6;
+  --tab: #ece9e3; --tab-on: #f3ece4; --strip: #e7e4de;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #161615; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --border: rgba(255,255,255,0.15); --wash: rgba(255,255,255,0.06);
+    --accent: #56c3cc; --accent-soft: rgba(86,195,204,0.16); --focus: #3987e5;
+    --tab: #262624; --tab-on: #f3ece4; --strip: #2a2a28; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 8px 16px 8px; gap: 2px; height: 100vh; height: 100dvh; }
+a { color: inherit; }
+.top { display: flex; align-items: center; gap: 14px; min-height: 46px; }
+.top h1 { font-size: 21px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.top .sub { color: var(--ink-2); font-size: 15px; flex: 1; }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+.notice { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 18px; min-height: 0; }
+.pictcol { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.tabs { display: flex; gap: 4px; align-items: flex-end; padding-left: 10px; }
+.tabs button.case { font: inherit; font-size: 15px; color: var(--ink-2); background: var(--tab); border: 1px solid var(--border); border-bottom: 0;
+  border-radius: 12px 12px 0 0; min-height: 48px; padding: 6px 16px; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; gap: 8px; }
+.tabs button.case .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+.tabs button.case[aria-pressed="true"] { background: var(--tab-on); color: #1d1b18; font-weight: 650; min-height: 52px; }
+.tabs button.case[aria-pressed="true"] .dot { background: #0d7480; border-color: #0d7480; }
+.tabs .spacer { flex: 1; }
+#play { font: inherit; font-size: 15px; color: var(--sel-ink, #fff); background: var(--accent); border: 0; border-radius: 24px; min-height: 46px; min-width: 150px;
+  padding: 4px 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px; touch-action: manipulation; margin-bottom: 4px; color: #fff; }
+@media (prefers-color-scheme: dark) { #play { color: #0d1213; } }
+#play svg { width: 14px; height: 14px; flex: none; }
+figure.plate { margin: 0; min-height: 0; flex: 1 1 0; display: flex; background: #f3ece4; border-radius: 0 14px 14px 14px; overflow: hidden; border: 1px solid var(--border); }
+figure.plate svg { width: 100%; height: 100%; display: block; }
+.timebar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 4px 5px 8px; min-height: 38px; }
+.timebar .tl { font-size: 12px; color: var(--muted); }
+.track { position: relative; height: 26px; border-radius: 13px; background: var(--strip); }
+.track .on { position: absolute; top: 0; bottom: 0; border-radius: 13px; background: var(--accent-soft); border: 1.5px solid var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; transition: left .25s, width .25s; }
+.track .head { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--ink); }
+.track .arrow { position: absolute; right: 8px; top: 4px; font-size: 12px; color: var(--muted); }
+.panel { display: flex; flex-direction: column; min-height: 0; gap: 8px; padding-top: 10px; }
+.case-title { font-size: 20px; font-weight: 650; margin: 0; padding-top: 8px; border-top: 3px solid var(--accent); }
+ol.script { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 9px; font-size: 16.5px; line-height: 1.37; }
+ol.script li { padding: 2px 6px; margin-left: -6px; border-radius: 6px; transition: background .2s; }
+ol.script li::marker { font-weight: 700; color: var(--accent); }
+ol.script li.now { background: var(--accent-soft); }
+.foot { margin-top: auto; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; }
+button:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+details.sources > summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; padding-right: 10px; }
+details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; right: 16px; bottom: 60px; width: min(620px, calc(100vw - 32px)); max-height: 66vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.28); font-size: 13px; color: var(--ink); }
+.srcbox ol { padding-left: 18px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; color: var(--ink-2); }
+.srcbox a { word-break: break-all; display: inline-flex; align-items: center; min-height: 44px; }
+#pic text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (orientation: portrait) {
+  .stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .panel { padding-top: 2px; gap: 5px; }
+  .case-title { font-size: 18px; padding-top: 5px; }
+  ol.script { font-size: 15px; gap: 3px; line-height: 1.3; }
+  .tabs button.case { padding: 6px 11px; font-size: 14.5px; }
+  .foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .track .on, ol.script li { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Auto-injector</h1>
+  <span class="sub">Where the medicine goes in the thigh, cut open and enlarged</span>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+<p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+<main class="stage">
+  <section class="pictcol">
+    <div class="tabs" id="cases" role="group" aria-label="Case">
+      <button type="button" class="case" data-case="held" aria-pressed="true"><span class="dot"></span>Held the full time</button>
+      <button type="button" class="case" data-case="early" aria-pressed="false"><span class="dot"></span>Lifted early</button>
+      <button type="button" class="case" data-case="fat" aria-pressed="false"><span class="dot"></span>A thicker layer of fat</button>
+      <span class="spacer"></span>
+      <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playicon" d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg><span id="playlabel">Play the injection</span></button>
+    </div>
+    <figure class="plate" id="plate">
+      <svg id="pic" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cutaway drawing of the outer thigh under an auto-injector: skin, fat, the sheet over the muscle and the thigh muscle">
+        <defs id="defs"></defs><g id="tissue"></g><g id="dyn"></g>
+      </svg>
+    </figure>
+    <div class="timebar" aria-hidden="true">
+      <span class="tl">Time</span>
+      <div class="track" id="track"><div class="on" id="on">device on the thigh</div><span class="arrow">&#8594;</span><div class="head" id="head"></div></div>
+    </div>
+  </section>
+  <aside class="panel">
+    <h2 class="case-title" id="case"></h2>
+    <ol class="script" id="script"></ol>
+    <div class="foot">
+      <span id="schematic">Schematic drawing, enlarged, not to scale. The medicine is coloured so it can be seen. Not reviewed by a clinician yet.</span>
+      <details class="sources" id="sources">
+        <summary>Sources for every statement (5)</summary>
+        <div class="srcbox">
+          <p>Each sentence on this page rests on one of these sources, opened and read on 20 December 2026. The two labels are for unbranded epinephrine auto-injectors; no brand is named on this page.</p>
+          <ol id="srclist">
+            <li>Epinephrine injection, auto-injector: prescribing information, patient information and instructions for use. Amneal Pharmaceuticals of New York, revised 3/2026. DailyMed, U.S. National Library of Medicine (FDA-approved label). Section 5.1; Patient Information; Instructions for Use. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e13f05f1-7d21-49bb-b8d5-24bf9301c3d7">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e13f05f1-7d21-49bb-b8d5-24bf9301c3d7</a></li>
+            <li>Epinephrine injection USP, auto-injector: prescribing information. Teva Pharmaceuticals USA, revised 1/2021. DailyMed, U.S. National Library of Medicine (FDA-approved label). Sections 2, 5 and 12.1. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04f07f15-55e2-411b-abb8-07eab37f5664">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04f07f15-55e2-411b-abb8-07eab37f5664</a></li>
+            <li>Epinephrine Injection. MedlinePlus Drug Information, U.S. National Library of Medicine (AHFS Patient Medication Information, ASHP), revised 15 June 2026. <a href="https://medlineplus.gov/druginfo/meds/a603002.html">https://medlineplus.gov/druginfo/meds/a603002.html</a></li>
+            <li>Adrenaline auto-injectors: referral under Article 31 (better training tools recommended to support patients). European Medicines Agency, EMA/465403/2015, 2015. <a href="https://www.ema.europa.eu/en/medicines/human/referrals/adrenaline-auto-injectors">https://www.ema.europa.eu/en/medicines/human/referrals/adrenaline-auto-injectors</a></li>
+            <li>Public Assessment Report of the Commission on Human Medicines' Adrenaline Auto-injector Expert Working Group: recommendations to support the effective and safe use of adrenaline auto-injectors. Medicines and Healthcare products Regulatory Agency (UK), 11 November 2021, section 3.1, "Relationship between adrenaline bioavailability and dose". Open Government Licence v3.0. <a href="https://www.gov.uk/government/publications/public-assessment-report-recommendations-to-support-the-effective-and-safe-use-of-adrenaline-auto-injectors/public-assessment-report-of-the-commission-on-human-medicines-adrenaline-auto-injector-expert-working-group-recommendations-to-support-the-effectiv">https://www.gov.uk/government/publications/public-assessment-report-recommendations-to-support-the-effective-and-safe-use-of-adrenaline-auto-injectors/public-assessment-report-of-the-commission-on-human-medicines-adrenaline-auto-injector-expert-working-group-recommendations-to-support-the-effectiv</a></li>
+          </ol>
+          <p>The cutaway is a drawing, enlarged and not to scale, from standard anatomy; it has not been checked by a clinician. The needle depth, the size of the spread, the amount of liquid shown in the device and the length of the time strip are drawn to show the idea, not measured. The device is a plain tube with no markings, and its inside is not drawn. No source opened says where the undelivered part of the dose goes when a device is lifted early, so the page shows only the part that did not get in. The labels state no reason why the thigh rather than another muscle is used, so the page gives none.</p>
+        </div>
+      </details>
+    </div>
+  </aside>
+</main>
+<script>
+// The outside view of the leg, painted by an image model over this page's own drawing and checked against it (images/raw/leg-outside-1.png).
+const IMG = { leg: "data:image/jpeg;base64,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" };
+// The drawn outline the painting follows (the guide), in the 177 by 236 inset:
+// M50,12 C40,22 36,40 42,54 C46,62 52,66 54,72 C58,96 62,124 66,148 C68,158 64,166 60,176 C54,192 58,210 68,226 L116,226 C116,210 118,196 120,184 C122,172 126,166 130,160 C134,154 133,146 128,140 C132,116 140,84 138,56 C136,36 132,22 128,12 Z
+</script>
+<script>
+(function () {
+  'use strict';
+  const W = 1000, H = 900, NS = 'http://www.w3.org/2000/svg';
+  const f = v => (Math.round(v * 10) / 10).toString();
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => v * v * (3 - 2 * v);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---------------- the three cases ----------------
+  // t runs from 0 (device above the thigh) to 1 (device lifted away). Each case says when the device is on the thigh,
+  // how much of the dose gets in, and which layer the needle tip ends in. The still picture of each case is at tStill.
+  const CASES = {
+    held: { title: 'Held the full time', fat: 150, on: [0.12, 0.84], cap: 1, uptake: 1, tStill: 0.8,
+      script: [
+        ['The device is pressed on the middle of the outer thigh. The labels name the outer thigh as the one place for this injection.', 0],
+        ['The needle passes through the skin and the fat under it, into the thigh muscle.', 0.12],
+        ['While the device stays in place, the medicine flows out into the muscle. Medicine given into the muscle is the preferred way to get a fast response.', 0.22],
+        ['From the muscle, the medicine is taken up into the blood. It works by relaxing the muscles of the airways and tightening the blood vessels.', 0.58],
+        ['Some liquid stays inside the device even after the full dose. That is normal; it is not part of the dose.', 0.84]] },
+    early: { title: 'Lifted early', fat: 150, on: [0.12, 0.38], cap: 0.32, uptake: 0.45, tStill: 1,
+      script: [
+        ['The needle reaches the muscle as before, and the medicine starts to flow.', 0],
+        ['The device comes off the thigh before the dose has finished.', 0.38],
+        ['A device that is not held in place long enough may not have had time to deliver the full dose.', 0.5],
+        ['Then less than the full dose may reach the muscle. The dashed outline shows the part of the dose that did not get in.', 0.62]] },
+    fat: { title: 'A thicker layer of fat', fat: 330, on: [0.12, 0.84], cap: 1, uptake: 0, tStill: 0.8,
+      script: [
+        ['The thickness of the fat under the skin is one of the things that decide whether the medicine reaches the muscle.', 0],
+        ['Here the needle is the same length, but its tip stops in the fat before it reaches the muscle.', 0.12],
+        ['The medicine then spreads in the fat under the skin instead of in the muscle.', 0.22],
+        ['Medicine that goes under the skin instead of into the muscle may delay the body\'s response to it.', 0.5],
+        ['The length of the needle, the angle of the device on the skin and the force used also affect whether the medicine reaches the muscle.', 0.7]] }
+  };
+  const NEEDLE = 250;                                     // drawn needle length below the device tip (plate units)
+  const skinY = x => 300 + 0.00012 * Math.min(700, Math.abs(x - 500)) ** 2;  // the gentle curve of the thigh's surface
+  const SKIN = 30;                                        // the two layers of skin together
+  const fasciaY = (x, fat) => skinY(x) + SKIN + fat + 5 * Math.sin(x / 70);
+  const vesselY = (x, fat) => { const top = fasciaY(500, fat) + 8; return top + (H - top) * 0.58 + 10 * Math.sin(x / 160); };
+  const CX = 503;
+
+  // The state of the picture at time t in a case.
+  function phase(c, t) {
+    const C = CASES[c];
+    const down = ease(clamp(t / C.on[0]));
+    const ext = clamp((t - C.on[0]) / 0.06);
+    const lift = ease(clamp((t - C.on[1]) / 0.12));
+    const flow = Math.min(C.cap, clamp((t - (C.on[0] + 0.08)) / 0.5)) * (1);
+    const ghost = c === 'early' ? clamp((t - 0.55) / 0.15) : 0;
+    const up = C.uptake * clamp((t - 0.56) / 0.4);
+    let tip = 300 - 230 * (1 - down);                     // device tip: comes down onto the skin
+    tip -= 268 * lift;                                    // and lifts off, the needle clear of the skin
+    return { c, t, down, ext, lift, flow, ghost, up, tip, fat: C.fat };
+  }
+
+  // ---------------- small helpers ----------------
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  // The drawing runs well past the plate's sides so that a wide screen shows more thigh, never an empty margin.
+  const X0 = -420, X1 = 1420;
+  const band = (top, bottom, step = 20) => {
+    let d = 'M' + X0 + ',' + f(top(X0));
+    for (let x = X0 + step; x <= X1; x += step) d += 'L' + x + ',' + f(top(x));
+    for (let x = X1; x >= X0; x -= step) d += 'L' + x + ',' + f(bottom(x));
+    return d + 'Z';
+  };
+  const line = (fn, x0 = X0, x1 = X1, step = 20) => { let d = 'M' + x0 + ',' + f(fn(x0)); for (let x = x0 + step; x <= x1; x += step) d += 'L' + x + ',' + f(fn(x)); return d; };
+
+  const DEFS = `
+    <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f1ea"/><stop offset="1" stop-color="#efe6dc"/></linearGradient>
+    <linearGradient id="dermis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab1a0"/><stop offset="1" stop-color="#f2c9b6"/></linearGradient>
+    <linearGradient id="muscle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b84a3f"/><stop offset="0.6" stop-color="#9c3832"/><stop offset="1" stop-color="#83292a"/></linearGradient>
+    <radialGradient id="fatcell" cx="0.42" cy="0.38" r="0.7"><stop offset="0" stop-color="#fff6cf"/><stop offset="0.7" stop-color="#f9e19a"/><stop offset="1" stop-color="#efc979"/></radialGradient>
+    <linearGradient id="artery" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e06a5e"/><stop offset="0.45" stop-color="#c3302c"/><stop offset="1" stop-color="#8e1f20"/></linearGradient>
+    <linearGradient id="vein" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c7fb5"/><stop offset="0.45" stop-color="#5b4b8c"/><stop offset="1" stop-color="#3d3166"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3ad"/><stop offset="0.22" stop-color="#e9edf0"/><stop offset="0.45" stop-color="#ffffff"/><stop offset="0.8" stop-color="#c4cbd2"/><stop offset="1" stop-color="#8d969f"/></linearGradient>
+    <linearGradient id="collar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c757e"/><stop offset="0.4" stop-color="#aeb6be"/><stop offset="1" stop-color="#5f6870"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c868f"/><stop offset="0.5" stop-color="#f4f7f9"/><stop offset="1" stop-color="#8a949c"/></linearGradient>
+    <radialGradient id="med" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#14a3a6" stop-opacity="0.85"/><stop offset="0.55" stop-color="#1fb4b2" stop-opacity="0.6"/><stop offset="1" stop-color="#3cc6c0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fasc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d46a5b" stop-opacity="0.55"/><stop offset="0.5" stop-color="#a8403a" stop-opacity="0"/><stop offset="1" stop-color="#5e1b1d" stop-opacity="0.45"/></linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3a2418" stop-opacity="0.35"/><stop offset="1" stop-color="#3a2418" stop-opacity="0"/></radialGradient>
+    <radialGradient id="legskin" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#f3cdb7"/><stop offset="1" stop-color="#d9a083"/></radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>`;
+
+  // ---------------- the tissue, drawn once per fat thickness ----------------
+  const tissueCache = {};
+  function tissue(fat) {
+    if (tissueCache[fat]) return tissueCache[fat];
+    seed = 11;
+    const s = [];
+    const fy = x => fasciaY(x, fat);
+    // the air above the thigh
+    s.push('<rect x="' + X0 + '" y="-300" width="' + (X1 - X0) + '" height="1500" fill="url(#air)"/>');
+    // muscle: long bundles of fibres running along the leg, each bundle wrapped in a thin pale sheath
+    s.push('<clipPath id="cm' + fat + '"><path d="' + band(x => fy(x) + 4, () => 1300) + '"/></clipPath>');
+    s.push('<g clip-path="url(#cm' + fat + ')"><rect x="' + X0 + '" y="0" width="' + (X1 - X0) + '" height="1200" fill="url(#muscle)"/>');
+    const top = fy(500);
+    const bundleAt = k => { const y0 = top + 16 + k * 36 + 6 * Math.sin(k * 2.3), ph = k * 1.7, amp = 5 + 3 * Math.sin(k);
+      return x => y0 + amp * Math.sin(x / 150 + ph) + 3 * Math.sin(x / 41 + k) + (fy(x) - fy(500)) * Math.max(0, 1 - k / 3); };
+    // each bundle is rounded: lighter along its upper side, darker below
+    for (let k = -1; k < 14; k++) {
+      const a = bundleAt(k), b = bundleAt(k + 1);
+      s.push('<path d="' + band(a, b, 28) + '" fill="url(#fasc)" opacity="' + (0.5 + 0.25 * Math.sin(k * 1.9)) + '"/>');
+    }
+    for (let k = 0; k < 14; k++) {
+      const bundle = bundleAt(k);
+      // fibres inside the bundle
+      for (let j = 1; j < 6; j++) {
+        const dy = j * 6 + (rnd() - 0.5) * 2;
+        s.push('<path d="' + line(x => bundle(x) + dy + 1.4 * Math.sin(x / 23 + j), X0, X1, 14) + '" fill="none" stroke="' + (j % 2 ? '#7a2422' : '#d26f60') + '" stroke-width="' + (j % 2 ? 1.3 : 0.9) + '" opacity="' + (j % 2 ? 0.38 : 0.32) + '"/>');
+      }
+      s.push('<path d="' + line(bundle, X0, X1, 14) + '" fill="none" stroke="#efc0b2" stroke-width="2" opacity="0.7"/>');
+    }
+    // two small blood vessels running through the muscle, with fine branches
+    const vy = x => vesselY(x, fat);
+    s.push('<path d="' + band(x => vy(x) + 24, x => vy(x) + 50) + '" fill="url(#vein)" stroke="#2e2550" stroke-width="1.2"/>');
+    s.push('<path d="' + band(x => vy(x) - 2, x => vy(x) + 18) + '" fill="url(#artery)" stroke="#6e1616" stroke-width="1.2"/>');
+    s.push('<path d="' + line(x => vy(x) + 3) + '" fill="none" stroke="#f3a69b" stroke-width="2" opacity="0.6"/>');
+    for (const bx of [-260, 140, 330, 620, 820, 1180]) {
+      const y0 = vy(bx);
+      s.push('<path d="M' + bx + ',' + f(y0) + ' C' + (bx + 14) + ',' + f(y0 - 40) + ' ' + (bx + 40) + ',' + f(y0 - 60) + ' ' + (bx + 70) + ',' + f(y0 - 96) + '" fill="none" stroke="#b02a28" stroke-width="3.2" opacity="0.8"/>');
+      s.push('<path d="M' + (bx + 30) + ',' + f(y0 + 50) + ' C' + (bx + 20) + ',' + f(y0 + 80) + ' ' + (bx - 10) + ',' + f(y0 + 100) + ' ' + (bx - 30) + ',' + f(y0 + 130) + '" fill="none" stroke="#4e4180" stroke-width="3.2" opacity="0.75"/>');
+    }
+    s.push('</g>');
+    // fat: packed rounded lobules with thin walls between them
+    s.push('<clipPath id="cf' + fat + '"><path d="' + band(x => skinY(x) + SKIN - 1, x => fy(x) + 2) + '"/></clipPath>');
+    s.push('<g clip-path="url(#cf' + fat + ')"><rect x="' + X0 + '" y="0" width="' + (X1 - X0) + '" height="1200" fill="#e8c07a"/>');
+    const r0 = 17;
+    for (let row = 0; row * r0 * 1.62 < fat + 120; row++) {
+      for (let col = -14; col * r0 * 1.9 < 1440; col++) {
+        const x = col * r0 * 1.9 + (row % 2 ? r0 * 0.95 : 0) + (rnd() - 0.5) * 6;
+        const y = skinY(x) + SKIN + 6 + row * r0 * 1.62 + (rnd() - 0.5) * 6;
+        if (y > fy(x) + 20) continue;
+        const rx = r0 * (0.92 + rnd() * 0.22), ry = r0 * (0.8 + rnd() * 0.2), rot = (rnd() - 0.5) * 50;
+        s.push('<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')" fill="url(#fatcell)" stroke="#d3a457" stroke-width="1.1"/>');
+      }
+    }
+    // a few fine vessels in the walls of the fat
+    for (const bx of [-200, 90, 420, 700, 900, 1250]) {
+      const y0 = skinY(bx) + SKIN + 10;
+      s.push('<path d="M' + bx + ',' + f(fy(bx)) + ' C' + (bx + 20) + ',' + f((fy(bx) + y0) / 2 + 20) + ' ' + (bx - 20) + ',' + f((fy(bx) + y0) / 2 - 20) + ' ' + (bx + 10) + ',' + f(y0) + '" fill="none" stroke="#c0453c" stroke-width="1.6" opacity="0.55"/>');
+    }
+    s.push('</g>');
+    // the thin sheet over the muscle
+    s.push('<path d="' + band(x => fy(x) - 1, x => fy(x) + 7) + '" fill="#f1ede6" stroke="#cfc6ba" stroke-width="0.8"/>');
+    s.push('<path d="' + line(x => fy(x) + 3) + '" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>');
+    // skin: a pink inner layer and a thin outer layer with a wavy boundary
+    s.push('<path d="' + band(x => skinY(x) + 5, x => skinY(x) + SKIN) + '" fill="url(#dermis)"/>');
+    for (let i = 0; i < 130; i++) {
+      const x = X0 + rnd() * (X1 - X0), y = skinY(x) + 12 + rnd() * 14;
+      s.push('<path d="M' + f(x) + ',' + f(y) + ' q8,-3 16,0" fill="none" stroke="#c98a78" stroke-width="0.9" opacity="0.45"/>');
+    }
+    s.push('<path d="' + band(x => skinY(x), x => skinY(x) + 6 + 2.2 * Math.sin(x / 8)) + '" fill="#d7a08a" stroke="#a8735e" stroke-width="1"/>');
+    s.push('<path d="' + line(skinY) + '" fill="none" stroke="#8f5d4b" stroke-width="1.4"/>');
+    // the small outside view: a leg seen from its outer side, with the cut marked
+    s.push(locator());
+    return (tissueCache[fat] = s.join(''));
+  }
+
+  function locator() {
+    const g = [];
+    g.push('<g id="loc" transform="translate(22,20)">');
+    // right leg from the hip to below the knee, seen from the outside, person facing right
+    // The leg: painted by an image model over this page's own drawing of it (images/leg-guide.png, painting images/raw/leg-outside-1.png),
+    // checked against the drawing: same outline, nothing added. The drawn outline it was painted from is kept here as LEG.
+    g.push('<clipPath id="locclip"><rect x="0" y="0" width="177" height="236" rx="12"/></clipPath>');
+    g.push('<image id="legimg" href="' + IMG.leg + '" x="0" y="0" width="177" height="236" preserveAspectRatio="none" clip-path="url(#locclip)"/>');
+    g.push('<rect x="0" y="0" width="177" height="236" rx="12" fill="none" stroke="#cdbfae" stroke-width="1.5"/>');
+    g.push('<rect x="80" y="74" width="34" height="34" rx="3" fill="none" stroke="#0d7480" stroke-width="3"/>');
+    g.push('<line x1="114" y1="91" x2="196" y2="91" stroke="#1d1b18" stroke-width="1.2"/><circle cx="114" cy="91" r="3" fill="#1d1b18"/>');
+    g.push('<text x="202" y="84" font-size="21" fill="#1d1b18" stroke="#fbf8f4" stroke-width="6" stroke-linejoin="round" paint-order="stroke"><tspan x="202">where the cut is:</tspan><tspan x="202" dy="25">middle of the</tspan><tspan x="202" dy="25">outer thigh</tspan></text>');
+    g.push('</g>');
+    return g.join('');
+  }
+
+  // ---------------- the moving parts ----------------
+  function device(tip, flow) {
+    const s = [];
+    const top = tip - 470, cx = CX;
+    s.push('<g id="device">');
+    s.push('<rect x="' + (cx - 58) + '" y="' + f(top) + '" width="116" height="' + f(470 - 36) + '" rx="22" fill="url(#body)" stroke="#6f7881" stroke-width="1.6"/>');
+    s.push('<path d="M' + (cx - 46) + ',' + f(tip - 40) + ' L' + (cx + 46) + ',' + f(tip - 40) + ' L' + (cx + 42) + ',' + f(tip - 6) + ' Q' + (cx + 40) + ',' + f(tip) + ' ' + (cx + 32) + ',' + f(tip) + ' L' + (cx - 32) + ',' + f(tip) + ' Q' + (cx - 40) + ',' + f(tip) + ' ' + (cx - 42) + ',' + f(tip - 6) + ' Z" fill="url(#collar)" stroke="#4f575f" stroke-width="1.4"/>');
+    // a clear window with the liquid inside: most of it stays in the device
+    const wy0 = tip - 300, wh = 170, level = wy0 + 14 + 0.22 * wh * flow;
+    s.push('<rect x="' + (cx - 24) + '" y="' + f(wy0) + '" width="48" height="' + wh + '" rx="8" fill="#eef3f5" stroke="#59636b" stroke-width="1.6"/>');
+    s.push('<rect x="' + (cx - 20) + '" y="' + f(level) + '" width="40" height="' + f(wy0 + wh - 4 - level) + '" rx="5" fill="#7fd0cc" opacity="0.85"/>');
+    s.push('<path d="M' + (cx - 20) + ',' + f(level) + ' h40" stroke="#0d7480" stroke-width="2"/>');
+    s.push('<path d="M' + (cx - 14) + ',' + f(wy0 + 8) + ' v' + (wh - 18) + '" stroke="#ffffff" stroke-width="3" opacity="0.7"/>');
+    s.push('</g>');
+    return s.join('');
+  }
+  // the device's soft shadow on the skin as it comes close
+  function shadow(p) {
+    const o = p.down * (1 - p.lift);
+    if (o <= 0.02) return '';
+    return '<ellipse cx="' + (CX + 6) + '" cy="' + f(skinY(CX) + 4) + '" rx="' + f(70 + 40 * (1 - o)) + '" ry="12" fill="url(#shadow)" opacity="' + f(o) + '"/>';
+  }
+  function needle(tip, ext) {
+    if (ext <= 0) return '';
+    const y1 = tip + NEEDLE * ext;
+    return '<g id="needle"><path d="M' + (CX - 3) + ',' + f(tip) + ' L' + (CX - 3) + ',' + f(y1 - 10) + ' L' + (CX + 3) + ',' + f(y1) + ' L' + (CX + 3) + ',' + f(tip) + ' Z" fill="url(#steel)" stroke="#5e6870" stroke-width="1.1"/></g>';
+  }
+  const tipDepth = p => 300 + NEEDLE;     // where the needle tip sits while the device is pressed
+
+  function cloud(p) {
+    if (p.flow <= 0) return '';
+    const cy = tipDepth(p) - 12, a = p.flow;
+    const rx = 26 + 162 * Math.sqrt(a), ry = 16 + 70 * Math.sqrt(a);
+    const clip = p.fat === 150 ? 'cm150' : 'cf330';
+    let s = '<g clip-path="url(#' + clip + ')" id="cloud">';
+    s += '<ellipse cx="' + CX + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="url(#med)"/>';
+    // the medicine finds its way between the fibre bundles (or between the fat lobules)
+    for (let k = -2; k <= 2; k++) {
+      const yy = cy + k * ry * 0.35;
+      s += '<ellipse cx="' + f(CX + k * 6) + '" cy="' + f(yy) + '" rx="' + f(rx * (1.05 - Math.abs(k) * 0.16)) + '" ry="' + f(5 + 3 * a) + '" fill="#18a9aa" opacity="' + f(0.22 * a) + '" filter="url(#soft)"/>';
+    }
+    return s + '</g>';
+  }
+  function ghost(p) {
+    if (p.ghost <= 0) return '';
+    const cy = tipDepth(p) - 12;
+    return '<ellipse id="ghost" clip-path="url(#cm' + p.fat + ')" cx="' + CX + '" cy="' + f(cy) + '" rx="188" ry="86" fill="none" stroke="#e9fbfa" stroke-width="3" stroke-dasharray="10 8" opacity="' + f(0.95 * p.ghost) + '"/>';
+  }
+  // the medicine taken up into the blood: dots move from the spread into the small vessel and away along it
+  function uptake(p) {
+    if (p.up <= 0) return '';
+    const cy = tipDepth(p) - 12, vy = vesselY(620, p.fat) + 8;
+    let s = '<g id="uptake">';
+    const n = Math.round(14 * p.up);
+    for (let i = 0; i < n; i++) {
+      const u = (i / 14 + p.t * 1.6) % 1;
+      let x, y;
+      if (u < 0.5) { const v = u / 0.5; x = CX + 40 + 70 * v + 18 * Math.sin(i); y = cy + 30 + (vy - cy - 30) * v; }
+      else { const v = (u - 0.5) / 0.5; x = CX + 110 + 18 * Math.sin(i) + 400 * v; y = vesselY(x, p.fat) + 8 + 3 * Math.sin(i * 2); }
+      s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="4.2" fill="#2fd0c8" stroke="#0b5f66" stroke-width="1"/>';
+    }
+    return s + '</g>';
+  }
+
+  // ---------------- labels with thin leader lines ----------------
+  function labels(p) {
+    const fy = x => fasciaY(x, p.fat), L = [];
+    const fatMid = skinY(330) + SKIN + p.fat * 0.5;
+    L.push(['L', 'skin', [250, skinY(250) + 14], 286]);
+    L.push(['L', p.fat === 150 ? 'fat under the skin' : 'a thicker layer of fat', [330, fatMid], fatMid + 8]);
+    const mty = Math.min(fy(250) + 90, vesselY(250, p.fat) - 30);
+    L.push(['L', 'thigh muscle', [250, mty - 30], mty]);
+    L.push(['L', 'small blood vessels', [240, vesselY(240, p.fat) + 22], Math.min(886, vesselY(240, p.fat) + 82)]);
+    if (p.lift > 0.05) L.push(['R', 'device lifted off the thigh', [CX + 40, Math.max(8, p.tip - 20)], 64]);
+    else if (p.tip > 100) L.push(['R', 'device on the outer thigh', [CX + 56, p.tip - 330], Math.max(40, p.tip - 320)]);
+    if (p.tip > 160 && p.lift <= 0.05) L.push(['R', 'liquid that stays in the device', [CX + 22, p.tip - 220], Math.max(96, p.tip - 220)]);
+    if (p.ext > 0.9 && p.lift < 0.05) L.push(['R', p.fat === 150 ? 'needle tip in the muscle' : 'needle tip stops in the fat', [CX + 4, tipDepth(p) - 4], 268]);
+    if (p.flow > 0.08) {
+      const a = p.flow, rx = 26 + 162 * Math.sqrt(a);
+      L.push(['R', p.fat === 150 ? 'medicine spreading in the muscle' : 'medicine spreading in the fat', [CX + rx * 0.62, tipDepth(p) - 4], p.fat === 150 ? (p.c === 'early' ? 616 : 660) : 462]);
+    }
+    if (p.ghost > 0.3) L.push(['R', 'the part that did not get in', [CX + 60, tipDepth(p) + 70], 680]);
+    if (p.up > 0.2) L.push(['R', 'taken up into the blood', [CX + 330, vesselY(CX + 330, p.fat) + 8], Math.min(880, vesselY(CX + 330, p.fat) + 76)]);
+    let s = '<g id="labels" font-size="23">';
+    for (const [side, txt, a, ty] of L) {
+      const tx = side === 'L' ? 22 : 640;
+      s += '<g class="lbl"><line class="leader" data-side="' + side + '" x1="0" y1="' + f(ty - 7) + '" x2="' + f(a[0]) + '" y2="' + f(a[1]) + '" stroke="#1d1b18" stroke-width="1.2"/>' +
+        '<circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="3.2" fill="#1d1b18"/>' +
+        '<text x="' + tx + '" y="' + f(ty) + '" text-anchor="start" fill="#1d1b18" stroke="#fbf8f4" stroke-width="6" stroke-linejoin="round" paint-order="stroke">' + txt + '</text></g>';
+    }
+    return s + '</g>';
+  }
+  // after drawing: start each leader at the near end of its text
+  function fixLeaders() {
+    for (const g of document.querySelectorAll('#labels .lbl')) {
+      const ln = g.querySelector('line'), tx = g.querySelector('text');
+      const x = +tx.getAttribute('x'), w = tx.getComputedTextLength();
+      ln.setAttribute('x1', ln.dataset.side === 'L' ? f(x + w + 6) : f(x - 6));
+    }
+  }
+
+  // ---------------- drawing a frame ----------------
+  const dyn = document.getElementById('dyn'), tis = document.getElementById('tissue');
+  document.getElementById('defs').innerHTML = DEFS;
+  let current = 'held', t = CASES.held.tStill, playing = false, played = false, raf = 0, last = 0, frames = 0, drawnFat = 0;
+  const DURATION = 7500;
+  function draw() {
+    frames++;
+    const p = phase(current, t);
+    if (drawnFat !== p.fat) { tis.innerHTML = tissue(p.fat); drawnFat = p.fat; }
+    dyn.innerHTML = shadow(p) + cloud(p) + ghost(p) + uptake(p) + needle(p.tip, p.ext) + device(p.tip, p.flow) + labels(p);
+    fixLeaders();
+    // time strip
+    const C = CASES[current];
+    const on = document.getElementById('on');
+    on.style.left = (C.on[0] * 100) + '%'; on.style.width = ((C.on[1] - C.on[0]) * 100) + '%';
+    on.textContent = current === 'early' ? 'on the thigh' : 'device on the thigh';
+    document.getElementById('head').style.left = 'calc(' + (t * 100) + '% - ' + (t * 3) + 'px)';
+    // the step that the picture is showing
+    const lis = document.querySelectorAll('#script li');
+    let k = -1; C.script.forEach((s, i) => { if (t >= s[1]) k = i; });
+    lis.forEach((li, i) => li.classList.toggle('now', playing && i === k));
+  }
+  function setScript() {
+    const C = CASES[current];
+    document.getElementById('case').textContent = C.title;
+    document.getElementById('script').innerHTML = C.script.map(s => '<li>' + s[0] + '</li>').join('');
+  }
+  function setPlaying(on) {
+    playing = on;
+    const b = document.getElementById('play');
+    b.setAttribute('aria-pressed', String(on));
+    document.getElementById('playlabel').textContent = on ? 'Pause' : (played && t >= 1 ? 'Play again' : 'Play the injection');
+    document.getElementById('playicon').setAttribute('d', on ? 'M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z' : 'M2,1 L13,7 L2,13 Z');
+    cancelAnimationFrame(raf);
+    if (on) { last = performance.now(); raf = requestAnimationFrame(step); }
+  }
+  function step(now) {
+    t = Math.min(1, t + (now - last) / DURATION); last = now;
+    draw();
+    if (t >= 1) { setPlaying(false); draw(); return; }
+    raf = requestAnimationFrame(step);
+  }
+  document.getElementById('play').addEventListener('click', () => {
+    if (playing) { setPlaying(false); draw(); return; }
+    if (reduce.matches) { t = 1; setPlaying(false); draw(); return; }   // reduced motion: the end of the injection, as one still
+    if (t >= 1 || t === CASES[current].tStill) t = 0;
+    played = true;
+    setPlaying(true);
+  });
+  for (const b of document.querySelectorAll('#cases button.case')) {
+    b.addEventListener('click', () => {
+      setPlaying(false);
+      current = b.dataset.case; t = CASES[current].tStill; played = false;
+      for (const o of document.querySelectorAll('#cases button.case')) o.setAttribute('aria-pressed', String(o === b));
+      setScript(); setPlaying(false); draw();
+    });
+  }
+  setScript(); setPlaying(false); draw();
+  window.injectorState = () => ({ c: current, t, playing, frames });
+})();
+</script>
+</body>
+</html>
