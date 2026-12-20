@@ -39,12 +39,22 @@ button { font: inherit; color: inherit; }
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: "head head" "pic side" "foot side";
 }
-header { grid-area: head; position: relative; padding-right: 130px; }
+header { grid-area: head; position: relative; }
+.topnav { float: right; margin: 0 0 4px 14px; display: flex; gap: 8px; align-items: flex-start; }
+#lang {
+  min-height: 44px; min-width: 44px; padding: 0 30px 0 12px; font: inherit; font-size: 15px; color: var(--ink);
+  border: 1px solid var(--border); border-radius: 8px; background-color: var(--surface); cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236f6d68' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.de-only { display: none; }
+html[lang="de"] .de-only { display: block; }
 h1 { font-size: 23px; font-weight: 700; margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
 #notice { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); border-left: 3px solid var(--warning); padding-left: 8px; line-height: 1.35; }
 #notice strong { color: var(--ink); }
 a.allpages {
-  position: absolute; top: 0; right: 0; min-width: 44px; min-height: 44px; padding: 0 14px;
+  min-width: 44px; min-height: 44px; padding: 0 14px;
   display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--ink);
   text-decoration: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
 }
@@ -111,6 +121,7 @@ details#sources > summary::-webkit-details-marker { display: none; }
   .script { grid-area: side; }
   #steps li { font-size: 18.5px; margin-bottom: 10px; }
   #caseTitle { font-size: 21px; }
+  html[lang="de"] #steps li { font-size: 17px; margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -118,9 +129,12 @@ details#sources > summary::-webkit-details-marker { display: none; }
 <body>
 <div class="app">
   <header>
+    <div class="topnav">
+      <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" href="../index.html">All pages</a>
+    </div>
     <h1>Insulin: the key that lets sugar into cells</h1>
     <p id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-    <a class="allpages" href="../index.html">All pages</a>
   </header>
 
   <figure>
@@ -150,8 +164,9 @@ details#sources > summary::-webkit-details-marker { display: none; }
       <div class="srcbox" role="dialog" aria-label="Sources">
         <button type="button" class="closer" id="srcClose" aria-label="Close sources">&times;</button>
         <h2>Sources</h2>
-        <p>Every statement on this page comes from the sources below, each opened and read in December 2026; the small numbers in the steps point to them. The sentences are written in plain words from what each source says. No clinician has reviewed this page yet.</p>
-        <ol id="srclist">
+        <p class="de-only" lang="de">Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
+        <p lang="en">Every statement on this page comes from the sources below, each opened and read in December 2026; the small numbers in the steps point to them. The sentences are written in plain words from what each source says. No clinician has reviewed this page yet.</p>
+        <ol id="srclist" lang="en">
           <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <em>What Is Diabetes?</em> Last reviewed April 2023. Insulin, a hormone made by the pancreas, helps glucose get into cells to be used for energy. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes</a></li>
           <li>NIDDK (NIH). <em>Type 1 Diabetes</em>. Last reviewed February 2025. The immune system destroys the cells in the pancreas that make insulin, called beta cells; islets are the clusters of cells in the pancreas that make insulin; the body makes little or no insulin; without enough insulin, glucose can&rsquo;t get into the cells, the cells lack energy and blood glucose goes up. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes</a></li>
           <li>NIDDK (NIH). <em>Type 2 Diabetes</em>. Last reviewed May 2017. Too much glucose stays in the blood, and not enough reaches the cells. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes</a></li>
@@ -163,7 +178,7 @@ details#sources > summary::-webkit-details-marker { display: none; }
           <li>NICHD (NIH). <em>NIH Researchers Discover How Insulin Allows Entry of Glucose Into Cells</em>. News release, May 25, 2005. GLUT4 in the vesicles&rsquo; membrane enters the cell membrane, where it ferries glucose into the cell. <a href="https://www.nichd.nih.gov/newsroom/releases/insulin05">https://www.nichd.nih.gov/newsroom/releases/insulin05</a></li>
           <li>U.S. Food and Drug Administration approved label: HUMULIN R (insulin human) injection, Eli Lilly and Company, revised June 2023, on DailyMed. Section 12.1 Mechanism of Action: insulin lowers blood glucose by stimulating glucose uptake, especially by skeletal muscle and fat. Cited only for how insulin works, not for any treatment. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f</a></li>
         </ol>
-        <p><strong>About the drawing.</strong> It is a schematic, greatly enlarged and not to scale. The number of keys, doors and sugar shapes, and the gauge, show the idea and are not measurements; the page shows no numbers. Sugar is drawn as a six-sided ring, insulin as a key and the receptor as a lock. Three choices go beyond what the sources say: in type 2 the keys reach the locks but fewer doors come up (the sources say only that the cells respond poorly); in type 1 the doors stay inside the cell (the sources say insulin brings them up, and that without insulin sugar can&rsquo;t get in); and the islet is drawn with beta cells only, though real islets hold other cells too.</p>
+        <p><strong>About the drawing.</strong> <span lang="en">It is a schematic, greatly enlarged and not to scale. The number of keys, doors and sugar shapes, and the gauge, show the idea and are not measurements; the page shows no numbers. Sugar is drawn as a six-sided ring, insulin as a key and the receptor as a lock. Three choices go beyond what the sources say: in type 2 the keys reach the locks but fewer doors come up (the sources say only that the cells respond poorly); in type 1 the doors stay inside the cell (the sources say insulin brings them up, and that without insulin sugar can&rsquo;t get in); and the islet is drawn with beta cells only, though real islets hold other cells too.</span></p>
       </div>
     </details>
   </div>
@@ -176,6 +191,79 @@ details#sources > summary::-webkit-details-marker { display: none; }
   var W = 1000, H = 820;
   var svg = document.getElementById("pic");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---------- German (Deutsch): every visible English string and its German ----------
+  // Written by Claude without a native speaker; a German-speaking clinician has not checked it.
+  var LANG_KEY = "patient-ed-lang", lang = "en";
+  var DE = {
+    "Insulin: the key that lets sugar into cells": "Insulin: der Schlüssel, der Zucker in die Zellen lässt",
+    "For educational use only.": "Nur zu Bildungszwecken.",
+    "This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.": "Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.",
+    "All pages": "Alle Seiten",
+    "Which case to show": "Welcher Fall gezeigt wird",
+    "Healthy": "Gesund",
+    "Type 1": "Typ 1",
+    "Type 2, early": "Typ 2, früh",
+    "Type 2, later": "Typ 2, später",
+    "Pause": "Anhalten",
+    "Play": "Abspielen",
+    "Drawing, greatly enlarged and not to scale: insulin, sugar and the doors are molecules far too small to see. The key and lock are the picture the NIH and the CDC use for insulin. How a cell “responds poorly” is drawn simply, as fewer doors coming up. The movement is slowed down.":
+      "Zeichnung, stark vergrößert und nicht maßstabsgetreu: Insulin, Zucker und die Türen sind Moleküle, viel zu klein, um sie zu sehen. Schlüssel und Schloss sind das Bild, das die NIH und die CDC für Insulin verwenden. Dass eine Zelle „schlecht anspricht“, ist vereinfacht gezeichnet: Es kommen weniger Türen nach oben. Die Bewegung ist verlangsamt.",
+    "Sources (10)": "Quellen (10)",
+    "Sources": "Quellen",
+    "Close sources": "Quellen schließen",
+    "About the drawing.": "Zur Zeichnung.",
+    "Drawing of ": "Zeichnung: ",
+    // the cases
+    "Healthy: the key brings the doors up": "Gesund: Der Schlüssel holt die Türen nach oben",
+    "Type 1: the key is missing": "Typ 1: Der Schlüssel fehlt",
+    "Type 2, early: the cells respond poorly": "Typ 2, früh: Die Zellen sprechen schlecht an",
+    "Type 2, later: not enough keys": "Typ 2, später: zu wenige Schlüssel",
+    "After a meal, food is broken down into sugar (glucose), which travels in the blood.": "Nach einer Mahlzeit wird die Nahrung zu Zucker (Glukose) abgebaut, der mit dem Blut wandert.",
+    "The rise in blood sugar makes the pancreas release insulin. Insulin is made by beta cells, in clusters called islets.": "Der steigende Blutzucker lässt die Bauchspeicheldrüse Insulin abgeben. Insulin wird von Betazellen gebildet, die in Gruppen liegen, den Inseln.",
+    "Insulin works like a key in a lock. It attaches to receptors on the surface of cells, mainly muscle and fat cells.": "Insulin wirkt wie ein Schlüssel in einem Schloss. Es bindet an Rezeptoren auf der Oberfläche von Zellen, vor allem von Muskel- und Fettzellen.",
+    "The receptor sends a signal inside the cell. Sugar doors (glucose transporters) move up to the surface and carry sugar in.": "Der Rezeptor sendet ein Signal ins Innere der Zelle. Zuckertüren (Glukosetransporter) wandern an die Oberfläche und bringen Zucker hinein.",
+    "The cell uses the sugar for energy, and the blood sugar returns to a normal level.": "Die Zelle nutzt den Zucker als Energiequelle, und der Blutzucker kehrt auf einen normalen Wert zurück.",
+    "In type 1 diabetes, the immune system destroys the beta cells in the pancreas that make insulin.": "Bei Typ-1-Diabetes zerstört das Immunsystem die Betazellen in der Bauchspeicheldrüse, die Insulin bilden.",
+    "The body makes little or no insulin.": "Der Körper bildet wenig oder kein Insulin.",
+    "Without insulin, sugar in the blood can’t get into the cells.": "Ohne Insulin kann der Zucker im Blut nicht in die Zellen gelangen.",
+    "The cells lack energy, and the blood sugar goes up.": "Den Zellen fehlt Energie, und der Blutzucker steigt.",
+    "In type 2 diabetes, cells in muscle, fat and the liver don’t respond well to insulin. This is called insulin resistance.": "Bei Typ-2-Diabetes sprechen Zellen in Muskeln, Fettgewebe und Leber schlecht auf Insulin an. Das nennt man Insulinresistenz.",
+    "Less sugar gets into the cells, so more stays in the blood.": "Weniger Zucker gelangt in die Zellen, daher bleibt mehr im Blut.",
+    "The pancreas pumps out extra insulin to get more sugar into the cells.": "Die Bauchspeicheldrüse schüttet zusätzliches Insulin aus, um mehr Zucker in die Zellen zu bringen.",
+    "While blood sugar stays high, the pancreas keeps releasing more insulin.": "Solange der Blutzucker hoch bleibt, gibt die Bauchspeicheldrüse immer mehr Insulin ab.",
+    "Over time, the pancreas can’t keep up. It can’t make enough insulin for cells that respond poorly.": "Mit der Zeit kommt die Bauchspeicheldrüse nicht mehr nach. Sie kann nicht genug Insulin für Zellen bilden, die schlecht ansprechen.",
+    "Too much sugar stays in the blood, and not enough reaches the cells.": "Zu viel Zucker bleibt im Blut, und zu wenig gelangt in die Zellen.",
+    "The blood sugar keeps rising.": "Der Blutzucker steigt immer weiter.",
+    // labels on the picture
+    "beta cells make insulin": "Betazellen bilden Insulin",
+    "beta cells destroyed": "Betazellen zerstört",
+    "beta cells make extra insulin": "Betazellen bilden mehr Insulin",
+    "beta cells can’t keep up": "Betazellen kommen nicht nach",
+    "sugar used for energy": "Zucker wird zu Energie",
+    "cell short of energy": "der Zelle fehlt Energie",
+    "less sugar for energy": "weniger Zucker für Energie",
+    "little sugar for energy": "wenig Zucker für Energie",
+    "sugar doors stay inside the cell": "Zuckertüren bleiben in der Zelle",
+    "sugar door (glucose transporter)": "Zuckertür (Glukosetransporter)",
+    "an islet in the pancreas": "Insel der Bauchspeicheldrüse",
+    "magnified": "vergrößert",
+    "immune cells attack them": "Immunzellen greifen sie an",
+    "insulin leaves in the blood": "Insulin geht ins Blut",
+    "sugar (glucose)": "Zucker (Glukose)",
+    "insulin, the key": "Insulin, der Schlüssel",
+    "red blood cell": "rotes Blutkörperchen",
+    "small blood vessel": "kleines Blutgefäß",
+    "sugar in the blood": "Zucker im Blut",
+    "higher": "höher",
+    "lower": "niedriger",
+    "normal": "normal",
+    "receptor: the lock": "Rezeptor: das Schloss",
+    "nucleus": "Zellkern",
+    "muscle cell": "Muskelzelle",
+    "spare doors wait in small bubbles": "Ersatztüren warten in kleinen Bläschen"
+  };
+  function tr(s) { return lang === "de" && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
   function f(v) { return (Math.round(v * 10) / 10).toString(); }
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
@@ -515,13 +603,14 @@ details#sources > summary::-webkit-details-marker { display: none; }
   label("insulin leaves in the blood", 296, 206, 262, 164, "", 292, 198);
   // legend for the things that move
   var lgx = 640;
-  var s1 = sugar(LBL); s1.setAttribute("transform", "translate(" + (lgx - 18) + ",48) scale(1.2)");
-  el("text", { x: lgx, y: 55, "class": "lb" }, LBL).textContent = "sugar (glucose)";
-  var k1 = key(LBL, 0.62); k1.setAttribute("transform", "translate(" + (lgx - 24) + ",98) rotate(-90)");
-  el("text", { x: lgx, y: 105, "class": "lb" }, LBL).textContent = "insulin, the key";
-  var rb = el("g", { transform: "translate(" + (lgx - 18) + ",148) scale(0.55)" }, LBL);
+  var LEG = el("g", { id: "legend" }, LBL);   // moved a little right in German, where the islet labels run longer
+  var s1 = sugar(LEG); s1.setAttribute("transform", "translate(" + (lgx - 18) + ",48) scale(1.2)");
+  el("text", { x: lgx, y: 55, "class": "lb" }, LEG).textContent = "sugar (glucose)";
+  var k1 = key(LEG, 0.62); k1.setAttribute("transform", "translate(" + (lgx - 24) + ",98) rotate(-90)");
+  el("text", { x: lgx, y: 105, "class": "lb" }, LEG).textContent = "insulin, the key";
+  var rb = el("g", { transform: "translate(" + (lgx - 18) + ",148) scale(0.55)" }, LEG);
   el("ellipse", { cx: 0, cy: 0, rx: 25, ry: 21, fill: "url(#gRbcFace)", stroke: "#7d1620", "stroke-width": 1.5 }, rb);
-  el("text", { x: lgx, y: 155, "class": "lb" }, LBL).textContent = "red blood cell";
+  el("text", { x: lgx, y: 155, "class": "lb" }, LEG).textContent = "red blood cell";
   label("small blood vessel", 640, 232, 720, 290 + cap(720), "", 700, 240);
   el("text", { x: 982, y: 36, "class": "lb b", "text-anchor": "end" }, LBL).textContent = "sugar in the blood";
   el("text", { x: 936, y: 78, "class": "lb m", "text-anchor": "end" }, LBL).textContent = "higher";
@@ -615,20 +704,20 @@ details#sources > summary::-webkit-details-marker { display: none; }
   function setCase(id) {
     cur = id; target = CASES[id];
     document.querySelectorAll("#cases button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-case") === id)); });
-    document.getElementById("caseTitle").textContent = target.title;
+    document.getElementById("caseTitle").textContent = tr(target.title);
     var ol = document.getElementById("steps"); ol.textContent = "";
-    target.steps.forEach(function (s) { var li = document.createElement("li"); li.textContent = s[0]; var sp = document.createElement("sup"); sp.textContent = s[1]; li.appendChild(sp); ol.appendChild(li); });
+    target.steps.forEach(function (s) { var li = document.createElement("li"); li.textContent = tr(s[0]); var sp = document.createElement("sup"); sp.textContent = s[1]; li.appendChild(sp); ol.appendChild(li); });
     document.getElementById("script").setAttribute("data-case", id);
     BETA.forEach(function (b, i) { b.style.opacity = id === "t1" ? (i === 3 ? 0.45 : 0.14) : 1; });
     IMM.style.opacity = target.immune ? 1 : 0;
     lbImm.g.style.display = target.immune ? "" : "none";
-    lbBeta.t.textContent = target.beta; lbBeta.t.setAttribute("class", "lb" + (target.betaWarn ? " warn" : ""));
+    lbBeta.t.textContent = tr(target.beta); lbBeta.t.setAttribute("class", "lb" + (target.betaWarn ? " warn" : ""));
     var inside = id === "t1";
-    lbDoor.t.textContent = inside ? "sugar doors stay inside the cell" : "sugar door (glucose transporter)";
+    lbDoor.t.textContent = tr(inside ? "sugar doors stay inside the cell" : "sugar door (glucose transporter)");
     lbDoor.g.querySelector("path").setAttribute("d", "M470,746 L550," + f(inside ? HOME_Y + 30 : memb(550) + 26));
     lbDoor.g.querySelector("circle").setAttribute("cy", f(inside ? HOME_Y + 30 : memb(550) + 26));
-    lbEnergy.t.textContent = target.energy; lbEnergy.t.setAttribute("class", "lb" + (id === "ok" ? "" : " warn"));
-    svg.setAttribute("aria-label", "Drawing of " + target.title + ". " + target.steps.map(function (s) { return s[0]; }).join(" "));
+    lbEnergy.t.textContent = tr(target.energy); lbEnergy.t.setAttribute("class", "lb" + (id === "ok" ? "" : " warn"));
+    svg.setAttribute("aria-label", tr("Drawing of ") + tr(target.title) + ". " + target.steps.map(function (s) { return tr(s[0]); }).join(" "));
     document.body.setAttribute("data-case", id);
     if (!playing) { snap(); draw(); }
   }
@@ -646,11 +735,14 @@ details#sources > summary::-webkit-details-marker { display: none; }
     raf = requestAnimationFrame(frame);
   }
   var playBtn = document.getElementById("play");
+  function playLabel() {
+    playBtn.innerHTML = playing ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>' + tr("Pause")
+                                : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>' + tr("Play");
+  }
   function setPlaying(on) {
     playing = on; cancelAnimationFrame(raf); last = 0;
     playBtn.setAttribute("aria-pressed", String(on));
-    playBtn.innerHTML = on ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>Pause'
-                           : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>Play';
+    playLabel();
     if (on) raf = requestAnimationFrame(frame); else { snap(); draw(); }
   }
   playBtn.addEventListener("click", function () { setPlaying(!playing); });
@@ -659,9 +751,47 @@ details#sources > summary::-webkit-details-marker { display: none; }
   document.getElementById("srcClose").addEventListener("click", function () { src.open = false; });
   if (reduce.addEventListener) reduce.addEventListener("change", function () { if (reduce.matches) setPlaying(false); });
 
+  // ---------- the language switch ----------
+  // Collect every fixed text node and label once, in English, before any case writes its own text.
+  var STATIC = [], ATTRS = [], EN_TITLE = document.title;
+  (function collect(n) {
+    if (n.nodeType === 1) {
+      if (/^(SCRIPT|STYLE|SELECT)$/.test(n.nodeName) || n.getAttribute("lang")) return;
+      if (n.hasAttribute("aria-label") && n.id !== "pic") ATTRS.push([n, "aria-label", n.getAttribute("aria-label")]);
+      for (var c = n.firstChild; c; c = c.nextSibling) collect(c);
+    } else if (n.nodeType === 3 && n.nodeValue.trim()) STATIC.push([n, n.nodeValue]);
+  })(document.body);
+  function applyLang(l) {
+    lang = l === "de" ? "de" : "en";
+    document.documentElement.lang = lang;
+    langSel.value = lang;
+    document.title = tr(EN_TITLE);
+    STATIC.forEach(function (s) {
+      var m = s[1].match(/^(\s*)([\s\S]*?)(\s*)$/);
+      s[0].nodeValue = lang === "de" ? m[1] + tr(m[2]) + m[3] : s[1];
+    });
+    ATTRS.forEach(function (a) { a[0].setAttribute(a[1], tr(a[2])); });
+    if (lang === "de") LEG.setAttribute("transform", "translate(24,0)"); else LEG.removeAttribute("transform");
+    setCase(cur);
+    playLabel();
+  }
+  function pickLang() {
+    try { var q = new URLSearchParams(location.search).get("lang"); if (q === "de" || q === "en") return q; } catch (e) {}
+    try { var s = localStorage.getItem(LANG_KEY); if (s === "de" || s === "en") return s; } catch (e) {}
+    return /^de/i.test(navigator.language || "") ? "de" : "en";
+  }
+  var langSel = document.getElementById("lang");
+  langSel.addEventListener("change", function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.set("lang", langSel.value); history.replaceState(null, "", u.href); } } catch (e) {}
+    applyLang(langSel.value);
+  });
+
   t = 1.4;   // a still frame with sugar in the doors
+  lang = pickLang();
   setCase("ok");
   setPlaying(playing);
+  applyLang(lang);
 })();
 </script>
 </body>
