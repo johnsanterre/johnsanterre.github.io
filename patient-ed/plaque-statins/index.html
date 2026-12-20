@@ -37,6 +37,12 @@ h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; disp
 .sub { display: inline; margin-left: 10px; color: var(--ink-2); font-size: 15px; }
 .notice { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
 #allPages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; background: var(--surface); font-size: 15px; }
+/* The language menu: a native select styled like "All pages", just left of it. */
+#lang { flex: none; min-height: 44px; margin: 0; padding: 0 28px 0 10px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+#lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 .stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .tabs { display: flex; gap: 6px; padding-left: 10px; }
@@ -98,6 +104,12 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
   .foot { grid-row: 2; grid-column: 1; flex-direction: column; align-items: flex-start; align-self: end; }
   #steps button { min-height: 46px; padding: 6px 10px; }
 }
+/* German runs longer: slightly smaller step text and padding (within 10 percent of the English sizes), and in landscape a slightly wider steps column. */
+html[lang="de"] .sub { font-size: 14px; }
+html[lang="de"] #steps button { font-size: 14.5px; padding-top: 6px; padding-bottom: 6px; }
+html[lang="de"] #steps { gap: 3px; }
+html[lang="de"] #statinNote { font-size: 14.5px; padding-top: 6px; padding-bottom: 6px; }
+@media (orientation: landscape) { html[lang="de"] .app { grid-template-columns: minmax(0, 1fr) 350px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -108,6 +120,7 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
       <h1>Plaque and statins</h1><p class="sub">An artery wall, where plaque grows, and a liver cell, where a statin acts. Greatly enlarged, not to scale.</p>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
+    <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
     <a id="allPages" href="../index.html">All pages</a>
   </header>
 
@@ -147,8 +160,9 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
 <div id="sources" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
   <div class="head"><h2 id="srcTitle">Sources for every statement</h2><button type="button" id="srcClose">Close</button></div>
   <div class="body">
+    <p class="note" id="srcDe" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
     <p class="note">Each source was opened and read on 19 and 20 December 2026.</p>
-    <ol id="sourceList">
+    <ol id="sourceList" lang="en">
       <li><b>LDL: The "Bad" Cholesterol.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 22 March 2024. <span class="what">LDL is a lipoprotein; the liver makes cholesterol; a high LDL level leads to a buildup of cholesterol in the arteries, which become narrowed, slowing blood flow.</span> <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
       <li><b>Cholesterol (High Cholesterol).</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 18 March 2025. <span class="what">A high LDL level leads to the buildup of plaque in the arteries.</span> <a href="https://medlineplus.gov/cholesterol.html">https://medlineplus.gov/cholesterol.html</a></li>
       <li><b>Statins.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 5 May 2025. <span class="what">Statins lower LDL by slowing how much cholesterol the liver makes; they increase the liver's ability to remove LDL already in the blood; this can slow the formation of plaques in the arteries.</span> <a href="https://medlineplus.gov/statins.html">https://medlineplus.gov/statins.html</a></li>
@@ -183,6 +197,87 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
   function E(cx, cy, rx, ry, fill, extra) { return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + fill + '"' + (extra ? " " + extra : "") + "/>"; }
   function C(cx, cy, r, fill, extra) { return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + fill + '"' + (extra ? " " + extra : "") + "/>"; }
   var NS = "http://www.w3.org/2000/svg";
+
+  /* =================== German: every English string the patient sees, and its German =================== */
+  var LANG_KEY = "patient-ed-lang", lang = "en";
+  var DE_TITLE = "Plaque und Statine";
+  var DE = {
+    // title bar, notice, tabs, controls, foot
+    "Plaque and statins": "Plaque und Statine",
+    "An artery wall, where plaque grows, and a liver cell, where a statin acts. Greatly enlarged, not to scale.": "Arterienwand, wo Plaque wächst, und Leberzelle, wo ein Statin wirkt. Stark vergrößert, nicht maßstabsgetreu.",
+    "For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.": "Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.",
+    "All pages": "Alle Seiten",
+    "Picture": "Bild",
+    "Choose the scene": "Szene wählen",
+    "In the artery wall": "In der Arterienwand",
+    "In the liver cell": "In der Leberzelle",
+    "Off: no statin": "Aus: kein Statin",
+    "On: a statin is acting": "An: ein Statin wirkt",
+    "Pause": "Pause",
+    "Play": "Abspielen",
+    "Sources (7)": "Quellen (7)",
+    "Not reviewed by a clinician yet.": "Noch nicht ärztlich geprüft.",
+    // sources panel: headings and the page's own notes (the source entries stay in English)
+    "Sources for every statement": "Quellen für jede Aussage",
+    "Close": "Schließen",
+    "Each source was opened and read on 19 and 20 December 2026.": "Jede Quelle wurde am 19. und 20. Dezember 2026 geöffnet und gelesen.",
+    "The drawings are schematics. Sizes, counts of particles and receptors, plaque sizes and speeds are chosen to be easy to see and are not measurements: an LDL particle is far smaller than a blood cell. The picture shows cholesterol collecting in the wall but not the route it takes there, which the sources above do not describe. That more LDL receptors appear with a statin is stated in the label from animal studies. The small picture of the heart was painted by an image model from Claude's own drawing and checked against it; the small liver is a drawing.":
+      "Die Zeichnungen sind Schemata. Größen, die Zahl der Teilchen und Rezeptoren, die Größe der Plaque und Geschwindigkeiten sind so gewählt, dass man sie gut sieht, und sind keine Messwerte: Ein LDL-Teilchen ist viel kleiner als eine Blutzelle. Das Bild zeigt, wie sich Cholesterin in der Wand sammelt, aber nicht den Weg dorthin, den die Quellen oben nicht beschreiben. Dass mit einem Statin mehr LDL-Rezeptoren erscheinen, steht in der Fachinformation und stammt aus Tierstudien. Das kleine Bild des Herzens hat ein Bildmodell nach Claudes eigener Zeichnung gemalt und wurde mit ihr abgeglichen; die kleine Leber ist eine Zeichnung.",
+    // labels in the artery
+    "LDL particle: carries cholesterol in the blood": "LDL-Teilchen: trägt Cholesterin im Blut",
+    "blood cells": "Blutzellen",
+    "blood flows this way →": "Blut fließt in diese Richtung →",
+    "artery wall, cut open lengthwise": "Arterienwand, längs aufgeschnitten",
+    "inner layer of the wall": "innere Schicht der Wand",
+    "a damaged spot\nin the wall": "eine geschädigte\nStelle in der Wand",
+    "cholesterol and cell waste\ncollect at the damaged spot": "Cholesterin und Zellabfall\nsammeln sich an der\ngeschädigten Stelle",
+    "cells that come to the damage\nand send signals": "Zellen, die zur Schadstelle\nkommen und Signale senden",
+    "white blood cells that ate\ncholesterol, clumped together": "weiße Blutkörperchen, die\nCholesterin gefressen\nhaben, verklumpt",
+    "plaque, in the\nartery wall": "Plaque, in der\nArterienwand",
+    "plaque: fat, cholesterol,\ncalcium and white blood cells": "Plaque: Fett, Cholesterin,\nKalk und weiße\nBlutkörperchen",
+    "calcium": "Kalk",
+    "narrower, but less than\nwithout a statin": "enger, aber weniger\nals ohne Statin",
+    "narrowed: less blood\ngets through": "verengt: weniger Blut\nkommt durch",
+    // labels in the liver cell
+    "LDL particle: carries cholesterol": "LDL-Teilchen: trägt Cholesterin",
+    "blood next to the liver cell": "Blut neben der Leberzelle",
+    "more LDL receptors:\ncatchers on the liver cell": "mehr LDL-Rezeptoren:\nFänger auf der Leberzelle",
+    "LDL receptors:\ncatchers on the liver cell": "LDL-Rezeptoren:\nFänger auf der Leberzelle",
+    "LDL pulled into\nthe cell": "LDL wird in die\nZelle gezogen",
+    "liver cell": "Leberzelle",
+    "enzyme that makes cholesterol\n(HMG-CoA reductase)": "Enzym, das Cholesterin\nherstellt (HMG-CoA-\nReduktase)",
+    "cholesterol the\nliver makes": "Cholesterin, das\ndie Leber herstellt",
+    "statin, blocking the enzyme": "Statin, blockiert das Enzym",
+    // the doctor's script
+    "Plaque growing, step by step": "Plaque wächst, Schritt für Schritt",
+    ", with a statin": ", mit Statin",
+    "Tap a step to show it.": "Tippen Sie einen Schritt an, um ihn zu zeigen.",
+    "This is an artery, cut open and enlarged. Yellow LDL particles carry cholesterol in the blood. Plaque starts at a spot where the wall is damaged.": "Das ist eine Arterie, aufgeschnitten und vergrößert. Gelbe LDL-Teilchen tragen Cholesterin im Blut. Plaque beginnt an einer geschädigten Stelle der Wand.",
+    "Cells come to the damaged spot and send signals. Cholesterol and cell waste collect there. A high LDL level leads to more cholesterol building up.": "Zellen kommen zur geschädigten Stelle und senden Signale. Dort sammeln sich Cholesterin und Zellabfall. Ein hoher LDL-Wert führt zu mehr Cholesterin-Ablagerung.",
+    "White blood cells eat the cholesterol and clump together. This is plaque, in the wall of the artery.": "Weiße Blutkörperchen fressen das Cholesterin und verklumpen. Das ist Plaque, in der Wand der Arterie.",
+    "Plaque is fat, cholesterol, calcium and other things from the blood. It often starts in childhood and grows with age. As it builds up, the artery narrows and less blood gets through.": "Plaque besteht aus Fett, Cholesterin, Kalk und anderen Stoffen aus dem Blut. Sie beginnt oft in der Kindheit und wächst mit dem Alter. Wächst sie, wird die Arterie enger, und weniger Blut kommt durch.",
+    "With a statin: there is less LDL in the blood, and this can slow the formation of plaque. Compare the plaque at steps 3 and 4 with the statin off and on.": "Mit Statin: Es ist weniger LDL im Blut, und das kann die Plaquebildung verlangsamen. Vergleichen Sie die Plaque bei Schritt 3 und 4 ohne und mit Statin.",
+    "In the liver cell, without a statin": "In der Leberzelle, ohne Statin",
+    "In the liver cell, with a statin": "In der Leberzelle, mit Statin",
+    "Tap a step to point to its part.": "Tippen Sie einen Schritt an, um auf seinen Teil zu zeigen.",
+    "The liver makes cholesterol. An enzyme (HMG-CoA reductase) sets how fast.": "Die Leber stellt Cholesterin her. Ein Enzym (HMG-CoA-Reduktase) bestimmt, wie schnell.",
+    "Liver cells have catchers on their surface, called LDL receptors. They pull LDL out of the blood.": "Leberzellen haben auf ihrer Oberfläche Fänger, die LDL-Rezeptoren. Sie ziehen LDL aus dem Blut.",
+    "The liver is the main place where cholesterol is made and where LDL is cleared from the blood.": "Die Leber ist der wichtigste Ort, an dem Cholesterin hergestellt und LDL aus dem Blut entfernt wird.",
+    "The statin blocks the enzyme, so the liver makes less cholesterol.": "Das Statin blockiert das Enzym, daher stellt die Leber weniger Cholesterin her.",
+    "The liver removes more LDL that is already in the blood. It puts out more LDL receptors to catch it.|Receptors rising: shown in animal studies.": "Die Leber entfernt mehr LDL, das schon im Blut ist. Sie bildet mehr LDL-Rezeptoren, um es einzufangen.|Mehr Rezeptoren: in Tierstudien gezeigt.",
+    "Less LDL is left in the blood.": "Es bleibt weniger LDL im Blut."
+  };
+  // The small "where" captions, one line per entry.
+  var INSET_CAP = {
+    en: { artery: ["Where: the heart’s own", "arteries are one place", "plaque forms. The", "square marks the piece", "cut open here."], liver: ["Where: the liver.", "The square marks", "the spot shown here,", "greatly enlarged."] },
+    de: { artery: ["Wo: Die Herzkranzgefäße", "sind ein Ort, an dem", "Plaque entsteht. Das", "Quadrat zeigt das hier", "aufgeschnittene Stück."], liver: ["Wo: die Leber.", "Das Quadrat zeigt die", "Stelle, die hier stark", "vergrößert ist."] }
+  };
+  function T(s) { return lang === "de" && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
+  function pickLang() {
+    try { var q = new URLSearchParams(location.search).get("lang"); if (q === "de" || q === "en") return q; } catch (e) {}
+    try { var s = localStorage.getItem(LANG_KEY); if (s === "de" || s === "en") return s; } catch (e) {}
+    return /^de/i.test(navigator.language || "") ? "de" : "en";
+  }
   function mk(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
   var INK = "#26211f";
@@ -209,6 +304,7 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
 
   function label(text, at, pos, anchor, opts) {
     opts = opts || {};
+    text = T(text);
     var lines = text.split("\n"), tx = pos[0], ty = pos[1], fs = opts.size || 20, s = "";
     if (at) {
       var ex = tx, ey = ty - fs * 0.35;
@@ -509,7 +605,7 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
       s += '<g transform="translate(6,30) scale(0.42)">' + P(LIVER_D, "#a5473a", "#7a3226", 2.4) + P(LIVER_D, "url(#g-liv)") + P("M166 36 C 160 66 156 96 150 136", null, "#7a3226", 2, 'opacity="0.6"') + "</g>";
       s += '<rect x="40" y="62" width="14" height="14" fill="none" stroke="#111" stroke-width="2"/>'; }
     s += "</g></g>";
-    var cap = kind === "artery" ? ["Where: the heart’s own", "arteries are one place", "plaque forms. The", "square marks the piece", "cut open here."] : ["Where: the liver.", "The square marks", "the spot shown here,", "greatly enlarged."];
+    var cap = INSET_CAP[lang][kind];
     s += '<text x="146" y="30" font-size="16" fill="' + INK + '">' + cap.map(function (c, i) { return '<tspan x="146" dy="' + (i ? 20 : 0) + '">' + c + "</tspan>"; }).join("") + "</text></g>";
     return s;
   }
@@ -546,12 +642,16 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
       state.geom = st.geom; state.marks = st.marks;
       labels.innerHTML = arteryLabels(st) + inset("artery");
       if (state.built !== "artery") { buildArteryMoving(); state.built = "artery"; }
-      art.setAttribute("aria-label", "An artery cut open lengthwise, greatly enlarged, at step " + (state.stage + 1) + " of plaque growing" + (state.statin ? ", with a statin" : "") + ". Schematic, not to scale.");
+      art.setAttribute("aria-label", lang === "de"
+        ? "Eine längs aufgeschnittene Arterie, stark vergrößert, bei Schritt " + (state.stage + 1) + ", wie Plaque wächst" + (state.statin ? ", mit Statin" : "") + ". Schema, nicht maßstabsgetreu."
+        : "An artery cut open lengthwise, greatly enlarged, at step " + (state.stage + 1) + " of plaque growing" + (state.statin ? ", with a statin" : "") + ". Schematic, not to scale.");
     } else {
       scene.innerHTML = drawLiver(st);
       labels.innerHTML = liverLabels(st) + inset("liver");
       if (state.built !== "liver") { buildLiverMoving(); state.built = "liver"; }
-      art.setAttribute("aria-label", "One liver cell beside the blood, greatly enlarged, " + (state.statin ? "with a statin blocking the cholesterol-making enzyme and more LDL receptors" : "without a statin") + ". Schematic, not to scale.");
+      art.setAttribute("aria-label", lang === "de"
+        ? "Eine Leberzelle neben dem Blut, stark vergrößert, " + (state.statin ? "mit einem Statin, das das Enzym für die Cholesterinherstellung blockiert, und mehr LDL-Rezeptoren" : "ohne Statin") + ". Schema, nicht maßstabsgetreu."
+        : "One liver cell beside the blood, greatly enlarged, " + (state.statin ? "with a statin blocking the cholesterol-making enzyme and more LDL receptors" : "without a statin") + ". Schematic, not to scale.");
     }
     renderScript();
     if (reduce.matches || !state.playing) { state.ldlShown = state.statin ? 6 : 14; tick(clock); }
@@ -559,12 +659,12 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
   var stepsEl = document.getElementById("steps"), note = document.getElementById("statinNote");
   function renderScript() {
     var sc = state.tab === "artery" ? SCRIPT.artery : SCRIPT.liver[state.statin ? 1 : 0];
-    document.getElementById("scriptTitle").textContent = sc.title + (state.tab === "artery" && state.statin ? ", with a statin" : "");
-    document.getElementById("scriptHint").textContent = sc.hint;
+    document.getElementById("scriptTitle").textContent = T(sc.title) + (state.tab === "artery" && state.statin ? T(", with a statin") : "");
+    document.getElementById("scriptHint").textContent = T(sc.hint);
     var now = state.tab === "artery" ? state.stage : state.focus;
-    stepsEl.innerHTML = sc.steps.map(function (s, i) { var parts = s.split("|");
+    stepsEl.innerHTML = sc.steps.map(function (s, i) { var parts = T(s).split("|");
       return '<li><button type="button" data-i="' + i + '" class="' + (i === now ? "now" : "") + '" aria-pressed="' + (i === now) + '"><span class="num">' + (i + 1) + "</span><span>" + parts[0] + (parts[1] ? '<span class="flag">' + parts[1] + "</span>" : "") + "</span></button></li>"; }).join("");
-    if (state.tab === "artery" && state.statin) { note.hidden = false; note.textContent = sc.statin; } else { note.hidden = true; note.textContent = ""; }
+    if (state.tab === "artery" && state.statin) { note.hidden = false; note.textContent = T(sc.statin); } else { note.hidden = true; note.textContent = ""; }
   }
   stepsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i;
     if (state.tab === "artery") state.stage = i; else state.focus = state.focus === i ? -1 : i;
@@ -575,10 +675,11 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
     render(); }); });
   var sw = document.getElementById("statin");
   sw.addEventListener("click", function () { state.statin = !state.statin; sw.setAttribute("aria-checked", String(state.statin));
-    document.getElementById("statinState").textContent = state.statin ? "On: a statin is acting" : "Off: no statin"; render(); });
+    setStatinLabel(); render(); });
+  function setStatinLabel() { document.getElementById("statinState").textContent = T(state.statin ? "On: a statin is acting" : "Off: no statin"); }
   var playBtn = document.getElementById("play");
   function setPlayLabel() { playBtn.setAttribute("aria-pressed", String(!state.playing));
-    playBtn.innerHTML = state.playing ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z"/></svg><span>Play</span>'; }
+    playBtn.innerHTML = state.playing ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>' + T("Pause") + '</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z"/></svg><span>' + T("Play") + '</span>'; }
   playBtn.addEventListener("click", function () { state.playing = !state.playing; setPlayLabel(); if (state.playing) start(); });
 
   function tick(t) { if (state.tab === "artery") tickArtery(t); else tickLiver(t); }
@@ -603,7 +704,33 @@ svg text { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-
   // For the page's own test.
   window.__ps = { state: state, set: function (o) { for (var k in o) state[k] = o[k]; render(); } };
 
-  render(); setPlayLabel(); start();
+  // The language switch. The fixed text of the page (title bar, tabs, foot, sources headings) is read once in English and rewritten from DE;
+  // everything the script writes (labels, steps, switch and play text, the picture's description) looks up the language each time it writes.
+  var STATIC = [], STATIC_ATTR = [];
+  (function collect() {
+    var skip = "script, style, select, #steps, #scriptTitle, #scriptHint, #statinNote, #statinState, #play, #art, #sourceList, #srcDe";
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+    document.querySelectorAll("[aria-label]").forEach(function (e) { if (e.id === "art" || e.id === "lang") return; STATIC_ATTR.push({ el: e, en: e.getAttribute("aria-label") }); });
+  })();
+  var EN_TITLE = document.title, langSel = document.getElementById("lang");
+  function applyLang(l) {
+    lang = l === "de" ? "de" : "en";
+    document.documentElement.lang = lang;
+    document.title = lang === "de" ? DE_TITLE : EN_TITLE;
+    STATIC.forEach(function (s) { var core = s.en.trim(); s.node.nodeValue = lang === "de" && DE[core] !== undefined ? s.en.replace(core, DE[core]) : s.en; });
+    STATIC_ATTR.forEach(function (s) { s.el.setAttribute("aria-label", T(s.en)); });
+    document.getElementById("srcDe").hidden = lang !== "de";
+    langSel.value = lang;
+    setStatinLabel(); setPlayLabel(); render();
+  }
+  langSel.addEventListener("change", function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.set("lang", langSel.value); history.replaceState(null, "", u.href); } } catch (e) {}
+    applyLang(langSel.value);
+  });
+
+  applyLang(pickLang()); start();
 })();
 </script>
 </body>
