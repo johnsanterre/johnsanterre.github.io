@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Four scans of one knee: how X-ray, CT, MRI and ultrasound make a picture</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/scans-compared/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f4f0; --surface: #f6f4f0; --ink: #141312; --ink-2: #4f4d49; --muted: #6c6a65;
+  --grid: #dedbd3; --border: rgba(20,19,18,0.16); --wash: rgba(20,19,18,0.05);
+  --accent: #b8541f; --focus: #2a78d6; --paper: #f3ede3; --screen: #050505;
+  --sel-bg: #141312; --sel-ink: #f6f4f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0f0f0e; --surface: #0f0f0e; --ink: #efede8; --ink-2: #c4c1b8; --muted: #a29f97;
+    --grid: #2b2a28; --border: rgba(255,255,255,0.17); --wash: rgba(255,255,255,0.06);
+    --accent: #ef9a62; --focus: #5ea2f0; --paper: #e9e1d4; --sel-bg: #efede8; --sel-ink: #161514; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 8px; }
+a { color: inherit; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header h1 { margin: 0; font-size: 21px; font-weight: 680; line-height: 1.2; letter-spacing: -0.005em; }
+header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
+.notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+  padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+
+/* three columns in landscape: film strip, plate, panel */
+.stage { display: grid; grid-template-columns: 112px minmax(0, 1fr) 364px; grid-template-rows: minmax(0, 1fr); gap: 14px; min-height: 0; }
+.strip { display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 8px; min-height: 0; }
+.view { position: relative; font: inherit; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 5px 5px 6px; min-height: 44px; min-width: 44px;
+  background: var(--wash); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; touch-action: manipulation; color: var(--ink-2); overflow: hidden; }
+.view svg { flex: 1 1 auto; min-height: 0; width: 100%; border-radius: 6px; background: var(--screen); display: block; }
+.view[data-view="anat"] svg { background: var(--paper); }
+.view .nm { font-size: 14px; line-height: 1.1; font-weight: 600; text-align: center; }
+.view[aria-pressed="true"] { border: 2px solid var(--accent); background: transparent; color: var(--ink); padding: 4px 4px 5px; }
+.view[aria-pressed="true"]::after { content: ""; position: absolute; right: -1px; top: 50%; width: 0; height: 0; border: 8px solid transparent; border-right-color: var(--accent); transform: translateY(-50%); }
+.pic { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-height: 0; min-width: 0; }
+figure.plate { margin: 0; min-height: 0; border-radius: 14px; overflow: hidden; background: var(--screen); position: relative;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); transition: background 0.25s; }
+figure.plate.paper { background: var(--paper); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+figure.plate svg { width: 100%; height: 100%; display: block; }
+.bar { display: flex; align-items: center; gap: 12px; }
+.bar .cap { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.sw { font: inherit; font-size: 14px; color: var(--ink); background: var(--wash); border: 1px solid var(--border); border-radius: 23px; min-height: 46px; padding: 0 14px 0 8px;
+  display: inline-flex; align-items: center; gap: 9px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.sw .knob { width: 38px; height: 24px; border-radius: 12px; background: var(--grid); position: relative; flex: none; transition: background 0.2s; }
+.sw .knob::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: left 0.2s; }
+.sw[aria-pressed="true"] .knob { background: #e0a23a; }
+.sw[aria-pressed="true"] .knob::after { left: 17px; }
+.sw:disabled { opacity: 0.4; cursor: default; }
+
+/* the panel: how the picture is made, the facts, the doctor's script */
+.panel { display: flex; flex-direction: column; min-height: 0; gap: 9px; border-left: 1px solid var(--grid); padding-left: 16px; }
+.how { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #111214; color: #ece8e0; flex: none; }
+.how-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 0 12px; }
+.how-h .t { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #b9b4aa; }
+#inset { display: block; width: 100%; height: auto; aspect-ratio: 340 / 178; }
+.play { font: inherit; font-size: 13.5px; color: #ece8e0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 22px; min-height: 44px; min-width: 96px;
+  padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; touch-action: manipulation; }
+.play svg { width: 13px; height: 13px; }
+.play[hidden] { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+.chip { font-size: 13px; line-height: 1.25; padding: 4px 10px; border-radius: 14px; background: var(--wash); border: 1px solid var(--border); color: var(--ink-2); }
+.chip b { color: var(--ink); font-weight: 650; }
+.chip.yes b { color: var(--accent); }
+.case { font-size: 18.5px; font-weight: 680; margin: 1px 0 0; line-height: 1.25; }
+.kicker { font-size: 12.5px; color: var(--muted); margin: -4px 0 0; line-height: 1.3; min-height: 1.3em; }
+ol.script { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 7px; font-size: 15.2px; line-height: 1.36; flex: 0 1 auto; min-height: 0; }
+ol.script li::marker { color: var(--accent); font-weight: 700; }
+sup { font-size: 0.62em; color: var(--muted); line-height: 0; }
+.foot { margin-top: auto; flex: none; }
+details.sources > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; }
+details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; right: 16px; bottom: 60px; width: min(660px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
+  background: var(--page); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 12.5px; line-height: 1.4; box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+.srcbox ol { padding-left: 20px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; }
+.srcbox a { word-break: break-all; }
+.view:focus-visible, .sw:focus-visible, .play:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* portrait: strip and plate side by side, the panel under them in two columns */
+@media (orientation: portrait) {
+  .stage { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .panel { grid-column: 1 / span 2; border-left: 0; border-top: 1px solid var(--grid); padding: 10px 0 0; display: grid;
+    grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; column-gap: 18px; row-gap: 6px; align-content: start; }
+  .how { grid-column: 1; grid-row: 1 / 4; align-self: start; }
+  .chips { grid-column: 1; grid-row: 4 / 6; align-content: start; }
+  .case { grid-column: 2; grid-row: 1; }
+  .kicker { grid-column: 2; grid-row: 2; margin: 0; }
+  ol.script { grid-column: 2; grid-row: 3 / 5; font-size: 15px; }
+  .foot { grid-column: 2; grid-row: 5; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Four scans of one knee <span>&middot; how each machine makes its picture, and what it sees</span></h1>
+  <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+<main class="stage">
+  <nav class="strip" aria-label="Choose the picture">
+    <button class="view" data-view="anat" aria-pressed="true"><svg viewBox="150 150 330 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#v-anat"/></svg><span class="nm">Drawing</span></button>
+    <button class="view" data-view="xray" aria-pressed="false"><svg viewBox="150 150 330 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#v-xray"/></svg><span class="nm">X-ray</span></button>
+    <button class="view" data-view="ct" aria-pressed="false"><svg viewBox="150 150 330 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#v-ct"/></svg><span class="nm">CT</span></button>
+    <button class="view" data-view="mri" aria-pressed="false"><svg viewBox="150 150 330 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#v-mri"/></svg><span class="nm">MRI</span></button>
+    <button class="view" data-view="us" aria-pressed="false"><svg viewBox="250 240 260 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#v-us"/></svg><span class="nm">Ultrasound</span></button>
+  </nav>
+  <section class="pic">
+    <figure class="plate paper" id="plate">
+      <svg id="g-plate" viewBox="-40 0 680 720" role="img" aria-labelledby="plateTitle">
+        <title id="plateTitle">One knee cut from front to back, seen from the side</title>
+        <defs id="defs"></defs>
+        <g id="view"></g>
+        <g id="trace"></g>
+        <g id="labels"></g>
+        <text id="plateHead" x="-28" y="26" font-size="15" font-weight="650"></text>
+      </svg>
+    </figure>
+    <div class="bar">
+      <div class="cap" id="cap">Schematic drawings of one adult knee, made for this page. They are not real scans and are not to scale.</div>
+      <button class="sw" id="trace-sw" aria-pressed="false" disabled><span class="knob"></span><span>Trace the drawing on the scan</span></button>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="how">
+      <div class="how-h"><span class="t" id="howTitle">Where this slice is</span>
+        <button class="play" id="play" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg><span id="playText">Pause</span></button></div>
+      <svg id="inset" viewBox="0 0 340 178" role="img" aria-label="How the picture is made"></svg>
+    </div>
+    <div class="chips" id="chips"></div>
+    <h2 class="case" id="case"></h2>
+    <p class="kicker" id="kicker"></p>
+    <ol class="script" id="script"></ol>
+    <div class="foot">
+      <details class="sources" id="sources">
+        <summary>Sources for every statement (14)</summary>
+        <div class="srcbox">
+          <p>Every statement on this page comes from one of these sources, opened and read on 20 December 2026. The small numbers in the steps point to them.</p>
+          <ol id="sourceList">
+            <li>National Institute of Biomedical Imaging and Bioengineering (NIH). <i>Medical X-rays</i>. Updated September 2025. <a href="https://www.nibib.nih.gov/science-education/science-topics/medical-x-rays">https://www.nibib.nih.gov/science-education/science-topics/medical-x-rays</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>X-Rays</i> (health topic). Last updated 22 January 2026. <a href="https://medlineplus.gov/xrays.html">https://medlineplus.gov/xrays.html</a></li>
+            <li>U.S. Food and Drug Administration. <i>Medical X-ray Imaging</i>. Content current as of 21 February 2023. <a href="https://www.fda.gov/radiation-emitting-products/medical-imaging/medical-x-ray-imaging">https://www.fda.gov/radiation-emitting-products/medical-imaging/medical-x-ray-imaging</a></li>
+            <li>National Institute of Biomedical Imaging and Bioengineering (NIH). <i>Computed Tomography (CT)</i>. Updated July 2025. <a href="https://www.nibib.nih.gov/science-education/science-topics/computed-tomography-ct">https://www.nibib.nih.gov/science-education/science-topics/computed-tomography-ct</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>CT Scans</i> (health topic). Last updated 26 January 2026. <a href="https://medlineplus.gov/ctscans.html">https://medlineplus.gov/ctscans.html</a></li>
+            <li>National Institute of Biomedical Imaging and Bioengineering (NIH). <i>Magnetic Resonance Imaging (MRI)</i>. No date shown. <a href="https://www.nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri">https://www.nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri</a></li>
+            <li>U.S. Food and Drug Administration. <i>MRI (Magnetic Resonance Imaging)</i>. Content current as of 29 August 2018. <a href="https://www.fda.gov/radiation-emitting-products/medical-imaging/mri-magnetic-resonance-imaging">https://www.fda.gov/radiation-emitting-products/medical-imaging/mri-magnetic-resonance-imaging</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>MRI Scans</i> (health topic). Last updated 1 June 2026. <a href="https://medlineplus.gov/mriscans.html">https://medlineplus.gov/mriscans.html</a></li>
+            <li>National Institute of Biomedical Imaging and Bioengineering (NIH). <i>Ultrasound</i>. Updated December 2023. <a href="https://www.nibib.nih.gov/science-education/science-topics/ultrasound">https://www.nibib.nih.gov/science-education/science-topics/ultrasound</a></li>
+            <li>U.S. Food and Drug Administration. <i>Ultrasound Imaging</i>. Content current as of 19 September 2024. <a href="https://www.fda.gov/radiation-emitting-products/medical-imaging/ultrasound-imaging">https://www.fda.gov/radiation-emitting-products/medical-imaging/ultrasound-imaging</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>Ultrasound</i> (medical test). Last updated 17 August 2026. <a href="https://medlineplus.gov/lab-tests/sonogram/">https://medlineplus.gov/lab-tests/sonogram/</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>Knee Injuries and Disorders</i> (health topic). Last updated 23 June 2025. <a href="https://medlineplus.gov/kneeinjuriesanddisorders.html">https://medlineplus.gov/kneeinjuriesanddisorders.html</a></li>
+            <li>MedlinePlus, National Library of Medicine. <i>Cartilage Disorders</i> (health topic). Last updated 16 December 2025. <a href="https://medlineplus.gov/cartilagedisorders.html">https://medlineplus.gov/cartilagedisorders.html</a></li>
+            <li>National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIH). <i>Sports Injuries</i>. Last reviewed September 2024. <a href="https://www.niams.nih.gov/health-topics/sports-injuries">https://www.niams.nih.gov/health-topics/sports-injuries</a></li>
+          </ol>
+          <p>The knee and the four scan pictures are Claude&rsquo;s schematic drawings, made from the outlines of one drawn knee so that every part lines up across the five views. They are not real scans of any person. The grays chosen for each scan follow the sources where they say how a tissue looks (bone white on X-ray; MRI signal mostly from water and fat) and the usual look of each scan elsewhere. No clinician has reviewed this page yet.</p>
+        </div>
+      </details>
+    </div>
+  </aside>
+</main>
+<script>
+(() => {
+  // ---------------- drawing helpers ----------------
+  const f = v => (+v).toFixed(1);
+  const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+  const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+  const shape = (...parts) => parts.map((p, i) => (i ? 'L' : 'M') + f(p[0][0]) + ',' + f(p[0][1]) + (p.length > 1 ? seg(p) : '')).join('') + 'Z';
+  const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+  // shift a run of points sideways by d along its normal (positive d is to the right of the direction of travel, looking down the screen)
+  const offset = (pts, d) => pts.map((q, i) => { const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [q[0] + d * dy / L, q[1] - d * dx / L]; });
+  const band = (pts, d) => shape(pts, offset(pts, d).reverse());
+  const tube = (pts, w) => shape(offset(pts, w / 2), offset(pts, -w / 2).reverse());
+  const ellipse = (cx, cy, rx, ry, n = 14, rot = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; const x = rx * Math.cos(a), y = ry * Math.sin(a); return [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]; });
+  const scale = (pts, k, c) => pts.map(p => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]);
+  const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const P = (d, fill, extra = '') => '<path d="' + d + '" fill="' + fill + '" ' + extra + '/>';
+  const S = (d, stroke, w, extra = '') => '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round" ' + extra + '/>';
+  const g = v => { const c = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0'); return '#' + c + c + c; };
+
+  // ---------------- one knee, cut from front to back down the middle (front of the knee to the right) ----------------
+  // Plate 680 by 720 units (viewBox x from -40), roughly 24 units to the centimetre. Schematic: the midline slice through the notch
+  // between the two rounded ends of the thigh bone, with the joint cartilage of the neighbouring planes kept so the joint reads as a joint.
+  const POST_SKIN = [[150, -12], [152, 60], [158, 150], [168, 240], [178, 312], [184, 360], [178, 410], [162, 462], [144, 522], [139, 585], [146, 650], [158, 732]];
+  const ANT_SKIN = [[412, 732], [414, 640], [419, 560], [428, 505], [446, 474], [444, 444], [440, 410], [447, 372], [461, 333], [464, 292], [457, 252], [446, 205], [437, 140], [432, 60], [430, -12]];
+  const SKIN = shape(POST_SKIN, ANT_SKIN);
+  const SUB = shape(offset(POST_SKIN, 5), offset(ANT_SKIN, 5));
+  const QUAD = shape([[340, -12], [343, 80], [347, 150], [354, 184], [366, 196]], [[398, 196], [408, 162], [417, 100], [420, -12]]);
+  const QTEN = shape([[358, 168], [364, 200], [370, 228], [380, 252]], [[400, 254], [401, 226], [403, 196], [410, 160]]);
+  const PTEN = shape([[386, 352], [394, 392], [400, 432], [402, 474]], [[418, 472], [416, 432], [412, 392], [405, 350]]);
+  const HAM = shape([[178, -12], [181, 80], [189, 170], [200, 240], [214, 290]], [[230, 282], [236, 228], [240, 160], [242, 80], [242, -12]]);
+  const GASTRO = shape([[214, 344], [196, 394], [176, 452], [161, 520], [157, 590], [163, 660], [172, 732]], [[234, 732], [234, 640], [230, 560], [232, 482], [238, 424], [234, 364]]);
+  const SOLEUS = shape([[240, 424], [236, 482], [234, 560], [238, 640], [240, 732]], [[266, 732], [262, 640], [258, 560], [248, 496], [234, 458], [224, 440]]);
+  const POUCH = shape([[346, 160], [350, 200], [355, 232], [360, 252]], [[368, 246], [363, 212], [357, 180], [351, 158]]);
+  const FEM_ANT = [[340, -12], [341, 80], [344, 160], [350, 220], [356, 262], [358, 298], [354, 326], [345, 344], [336, 350]];
+  const FEM_ROOF = [[336, 350], [310, 334], [284, 318], [258, 302]];
+  const FEM_POST = [[258, 302], [250, 288], [250, 262], [256, 220], [262, 160], [266, 80], [266, -12]];
+  const FEMUR = shape(FEM_ANT, FEM_ROOF, FEM_POST);
+  const FEMUR_IN = shape([[324, -12], [325, 80], [330, 150], [340, 214], [347, 260], [349, 296], [345, 321], [336, 336], [330, 339]], [[330, 339], [308, 325], [283, 310], [263, 298]], [[263, 298], [257, 286], [257, 262], [263, 222], [276, 170], [282, 100], [282, -12]]);
+  const FEM_SCAR = [[257, 250], [290, 243], [322, 246], [351, 257]];
+  const PAT_PTS = [[381, 248], [398, 252], [412, 272], [416, 300], [414, 326], [405, 346], [392, 358], [378, 352], [368, 330], [365, 300], [368, 272]];
+  const PATELLA = blob(PAT_PTS), PATELLA_IN = blob(scale(PAT_PTS, 0.86, [391, 302]));
+  const TIB_TOP = [[206, 410], [222, 401], [250, 399], [272, 397], [283, 384], [291, 394], [300, 386], [310, 396], [330, 399], [350, 402], [362, 412], [372, 432], [390, 458], [404, 476], [402, 498], [384, 528], [356, 580], [340, 650], [334, 732]];
+  const TIB_BACK = [[272, 732], [267, 640], [262, 560], [252, 492], [234, 452], [214, 428], [206, 410]];
+  const TIBIA = shape(TIB_TOP, TIB_BACK);
+  const TIBIA_IN = shape([[214, 412], [226, 406], [250, 405], [272, 403], [283, 392], [291, 400], [300, 393], [310, 402], [330, 405], [348, 408], [356, 416], [364, 434], [380, 458], [392, 476], [390, 496], [372, 526], [346, 578], [326, 650], [318, 732]], [[288, 732], [284, 640], [278, 560], [264, 492], [242, 456], [222, 434]]);
+  const TIB_SCAR = [[236, 450], [270, 456], [310, 452], [352, 446], [374, 440]];
+  // joint cartilage: on the front of the thigh bone's end, behind the kneecap, on the shinbone's top, and round the rounded end beside the slice
+  const FEM_CART = band([[351, 232], [357, 265], [359, 298], [355, 326], [346, 344], [336, 350]], 7);
+  const PAT_CART = band([[372, 262], [366, 288], [365, 318], [373, 346]], -7);
+  const TIB_CART_B = band([[214, 403], [234, 399], [256, 398], [272, 397]], 7);
+  const TIB_CART_F = band([[312, 396], [332, 399], [352, 402]], 7);
+  // the thigh bone's rounded ends lie just beside this slice; seen from the side they make the outline a side X-ray shows
+  const LAT_ARC = [[356, 262], [358, 298], [354, 326], [342, 352], [322, 374], [294, 386], [264, 386], [238, 376], [218, 356], [209, 330], [212, 304], [226, 282], [246, 264]];
+  const COND_LIST = [[340, -12], [341, 80], [344, 160], [350, 220], ...LAT_ARC, [254, 230], [262, 160], [266, 80], [266, -12]];
+  const CONDYLE = shape(COND_LIST), COND_IN = shape(offset(COND_LIST, -7));
+  const COND2 = shape([[336, -12], [337, 80], [340, 160], [346, 222], ...LAT_ARC.map(p => [p[0] - 6, p[1] - 7]), [250, 228], [258, 160], [262, 80], [262, -12]]);
+  const COND_CART = band(LAT_ARC.slice(1, 12), 7);
+  // the two ligaments that cross inside the knee
+  const ACL_PTS = [[262, 308], [282, 338], [302, 368], [318, 394]];
+  const PCL_PTS = [[330, 344], [304, 360], [272, 380], [244, 400], [226, 418]];
+  const ACL = tube(ACL_PTS, 14), PCL = tube(PCL_PTS, 16);
+  const ART = [[256, 120], [254, 200], [249, 262], [240, 318], [228, 372], [216, 420], [208, 460]], VEIN = [[248, 120], [246, 200], [240, 262], [230, 318], [218, 372], [206, 420], [198, 460]];
+  // the X-ray adds what lies beside the slice: the smaller lower-leg bone, behind the shinbone
+  const FIB_HEAD = blob(ellipse(232, 462, 19, 25, 14, 0.2));
+  const FIB_SHAFT = tube([[236, 480], [238, 560], [241, 640], [244, 732]], 20);
+
+  const rand = rng(7);
+  const strokes = (n, w, h, len, curve) => { let s = ''; for (let i = 0; i < n; i++) { const x = rand() * w, y = rand() * h, a = rand() * Math.PI, l = len * (0.5 + rand());
+    const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l, cx = (x + x2) / 2 + (rand() - 0.5) * curve, cy = (y + y2) / 2 + (rand() - 0.5) * curve;
+    s += 'M' + f(x) + ',' + f(y) + 'Q' + f(cx) + ',' + f(cy) + ' ' + f(x2) + ',' + f(y2); } return s; };
+  const TRAB = strokes(26, 40, 40, 11, 8), LOBES = (() => { let s = ''; for (let i = 0; i < 9; i++) { const x = rand() * 30, y = rand() * 30, r = 5 + rand() * 4; s += blob(ellipse(x, y, r, r * (0.8 + rand() * 0.3), 7, rand() * 3)); } return s; })();
+  const FIBRES = (() => { let s = ''; for (let i = 0; i < 6; i++) { const x = i * 3 + rand() * 1.5; s += 'M' + f(x) + ',0Q' + f(x + 1.4) + ',20 ' + f(x) + ',40'; } return s; })();
+  const SPECK = (() => { let s = ''; for (let i = 0; i < 40; i++) { const x = rand() * 30, y = rand() * 30; s += 'M' + f(x) + ',' + f(y) + 'h' + f(1 + rand() * 3); } return s; })();
+  const pat = (id, w, h, bg, d, stroke, sw, op = 1, fill = 'none') => '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="' + w + '" height="' + h + '">' + (bg ? '<rect width="' + w + '" height="' + h + '" fill="' + bg + '"/>' : '') +
+    '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-opacity="' + op + '" stroke-linecap="round"/></pattern>';
+
+  const DEFS = [
+    // drawing
+    pat('a-trab', 40, 40, '#e9c99a', TRAB, '#c39a63', 1.3, 0.9), pat('a-fat', 30, 30, '#f5d77e', LOBES, '#d9b04f', 0.9, 0.9), pat('a-mus', 18, 40, '#b4483f', FIBRES, '#8f3029', 0.9, 0.55),
+    pat('a-ten', 18, 40, '#efe9db', FIBRES, '#c9bfa8', 0.8, 0.9), pat('a-lig', 18, 40, '#e3d7bd', FIBRES, '#b9a57f', 0.8, 0.9),
+    '<radialGradient id="a-bone" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#dfc89f"/></radialGradient>',
+    '<linearGradient id="a-skin" x1="0" x2="1"><stop offset="0" stop-color="#d99a7d"/><stop offset="0.5" stop-color="#e7b297"/><stop offset="1" stop-color="#d99a7d"/></linearGradient>',
+    '<linearGradient id="a-shade" x1="0" x2="1"><stop offset="0" stop-color="#3a1c10" stop-opacity="0.22"/><stop offset="0.18" stop-color="#3a1c10" stop-opacity="0"/><stop offset="0.82" stop-color="#3a1c10" stop-opacity="0"/><stop offset="1" stop-color="#3a1c10" stop-opacity="0.2"/></linearGradient>',
+    // X-ray
+    '<linearGradient id="x-soft" gradientUnits="userSpaceOnUse" x1="140" x2="466" y1="0" y2="0"><stop offset="0" stop-color="#262626"/><stop offset="0.16" stop-color="#4b4b4b"/><stop offset="0.5" stop-color="#5b5b5b"/><stop offset="0.84" stop-color="#4b4b4b"/><stop offset="1" stop-color="#292929"/></linearGradient>',
+    pat('x-trab', 40, 40, '#a9a9a9', TRAB, '#e6e6e6', 1.4, 0.55),
+    // CT
+    pat('c-trab', 40, 40, '#cfcfcf', TRAB, '#fbfbfb', 1.5, 0.9), pat('c-mus', 18, 40, '#868686', FIBRES, '#7a7a7a', 0.8, 0.6),
+    // MRI
+    pat('m-trab', 40, 40, '#bdbdbd', TRAB, '#8d8d8d', 1.3, 0.7), pat('m-mus', 18, 40, '#5d5d5d', FIBRES, '#4a4a4a', 0.9, 0.8), pat('m-lig', 18, 40, '#1d1d1d', FIBRES, '#3a3a3a', 0.8, 0.9),
+    // ultrasound
+    pat('u-ten', 10, 40, '#b4b4b4', 'M2,0v40M6,0v40', '#e8e8e8', 1.2, 0.8), pat('u-fat', 30, 30, '#4a4a4a', LOBES, '#a2a2a2', 1.2, 0.8), pat('u-mus', 18, 40, '#4e4e4e', FIBRES, '#8a8a8a', 0.9, 0.6),
+    // grain and speckle filters
+    '<filter id="grain" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="ng"/><feComposite in="b" in2="ng" operator="arithmetic" k1="0" k2="1" k3="0.16" k4="-0.08"/></filter>',
+    '<filter id="xgrain" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="n"/><feColorMatrix in="n" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="ng"/><feComposite in="b" in2="ng" operator="arithmetic" k1="0" k2="1" k3="0.12" k4="-0.06"/></filter>',
+    '<filter id="speckle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.62 0.8" numOctaves="2" seed="12" result="n"/><feColorMatrix in="n" type="matrix" values="3 0 0 0 -1.05  3 0 0 0 -1.05  3 0 0 0 -1.05  0 0 0 0 1" result="ng"/><feComposite in="SourceGraphic" in2="ng" operator="arithmetic" k1="1.55" k2="0.12" k3="0" k4="0"/><feGaussianBlur stdDeviation="0.55"/></filter>',
+  ].join('');
+
+  // ultrasound: a linear probe on the front of the knee, below the kneecap; the beam goes straight in
+  const PR1 = [466, 326], PR2 = [447, 486], DEPTH = 165;
+  const UD = (() => { const dx = PR2[0] - PR1[0], dy = PR2[1] - PR1[1], L = Math.hypot(dx, dy); return [-dy / L, dx / L]; })();   // into the body
+  const UN = [UD[0] * -1, UD[1] * -1];
+  const WIN = [PR1, PR2, [PR2[0] + UD[0] * DEPTH, PR2[1] + UD[1] * DEPTH], [PR1[0] + UD[0] * DEPTH, PR1[1] + UD[1] * DEPTH]];
+  const WIN_D = 'M' + WIN.map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'Z';
+
+  // ---------------- the five renderings ----------------
+  function anatomy() {
+    let s = '';
+    s += P(SKIN, 'url(#a-skin)') + P(SUB, 'url(#a-fat)');
+    s += S(open(VEIN), '#5b3f86', 10, 'opacity="0.95"') + S(open(ART), '#b8262f', 8) + S(open(ART), '#e0525a', 2.5, 'opacity="0.6"');
+    s += P(HAM, 'url(#a-mus)') + P(GASTRO, 'url(#a-mus)') + P(SOLEUS, 'url(#a-mus)', 'opacity="0.92"') + P(QUAD, 'url(#a-mus)');
+    s += P(POUCH, '#a9d4ef', 'opacity="0.95"') + S(blob([[346, 160], [351, 158], [357, 180], [363, 212], [368, 246], [360, 252], [355, 232], [350, 200]]), '#6ea6c8', 0.8);
+    // the rounded end of the thigh bone just beside the slice, faded
+    s += P(CONDYLE, '#ecdcbd', 'opacity="0.62"') + S(CONDYLE, '#b49866', 1.2, 'stroke-dasharray="4 4" opacity="0.8"');
+    s += P(COND_CART, '#cfe6ee', 'opacity="0.45"');
+    s += P(PCL, 'url(#a-lig)') + S(PCL, '#a08c62', 1) + P(ACL, 'url(#a-lig)') + S(ACL, '#a08c62', 1);
+    s += P(FEMUR, 'url(#a-bone)') + P(FEMUR_IN, 'url(#a-trab)') + S(open(FEM_SCAR), '#c7a46c', 1.6, 'opacity="0.8"') + S(FEMUR, '#a98b5a', 1.2);
+    s += P('M290,-12C289,60 291,120 299,160L314,160C320,120 321,60 320,-12Z', '#e7b35c', 'opacity="0.55"');
+    s += P(TIBIA, 'url(#a-bone)') + P(TIBIA_IN, 'url(#a-trab)') + S(open(TIB_SCAR), '#c7a46c', 1.6, 'opacity="0.8"') + S(TIBIA, '#a98b5a', 1.2);
+    s += P(FEM_CART, '#cfe6ee') + S(FEM_CART, '#8fb5c2', 0.9) + P(TIB_CART_B, '#cfe6ee') + P(TIB_CART_F, '#cfe6ee') + S(TIB_CART_B, '#8fb5c2', 0.9) + S(TIB_CART_F, '#8fb5c2', 0.9);
+    s += P(QTEN, 'url(#a-ten)') + S(QTEN, '#bdb29b', 1) + P(PATELLA, 'url(#a-bone)') + P(PATELLA_IN, 'url(#a-trab)') + S(PATELLA, '#a98b5a', 1.2);
+    s += P(PAT_CART, '#cfe6ee') + S(PAT_CART, '#8fb5c2', 0.9) + P(PTEN, 'url(#a-ten)') + S(PTEN, '#bdb29b', 1);
+    s += P(SKIN, 'url(#a-shade)') + S(SKIN, '#a8705a', 1.6) + S(SUB, '#c98f73', 0.8, 'opacity="0.7"');
+    return s;
+  }
+  // a slice scan (CT or MRI): every tissue a gray, drawn from the same outlines
+  function slice(T) {
+    let s = '<rect x="-40" y="0" width="680" height="720" fill="#000"/><g filter="url(#grain)">';
+    s += P(SKIN, T.skin) + P(SUB, T.fat);
+    s += S(open(ART), T.vessel, 8) + S(open(VEIN), T.vessel, 10);
+    s += P(HAM, T.mus) + P(GASTRO, T.mus) + P(SOLEUS, T.mus) + P(QUAD, T.mus);
+    s += P(POUCH, T.fluid);
+    s += P(PCL, T.lig) + P(ACL, T.lig);
+    s += P(FEMUR, T.cortex) + P(FEMUR_IN, T.cancel) + S(open(FEM_SCAR), T.scar, 2);
+    s += P(TIBIA, T.cortex) + P(TIBIA_IN, T.cancel) + S(open(TIB_SCAR), T.scar, 2);
+    s += P(FEM_CART, T.cart) + P(TIB_CART_B, T.cart) + P(TIB_CART_F, T.cart);
+    s += P(QTEN, T.ten) + P(PATELLA, T.cortex) + P(PATELLA_IN, T.cancel) + P(PAT_CART, T.cart) + P(PTEN, T.ten);
+    return s + '</g>';
+  }
+  const CT = { skin: g(0.56), fat: g(0.2), mus: 'url(#c-mus)', vessel: g(0.5), fluid: g(0.44), lig: g(0.56), cortex: g(0.99), cancel: 'url(#c-trab)', scar: '#ffffff', cart: g(0.55), ten: g(0.6) };
+  const MRI = { skin: g(0.5), fat: g(0.9), mus: 'url(#m-mus)', vessel: g(0.06), fluid: g(0.95), lig: 'url(#m-lig)', cortex: g(0.04), cancel: 'url(#m-trab)', scar: g(0.25), cart: g(0.64), ten: g(0.07) };
+  function xray() {
+    let s = '<rect x="-40" y="0" width="680" height="720" fill="#050505"/><g filter="url(#xgrain)">';
+    s += P(SKIN, 'url(#x-soft)');
+    s += P(SUB, '#000', 'opacity="0.05"');                    // fat a shade darker
+    const shadow = 'fill="#fff" ';
+    // bones beside the slice, laid on top of it: both rounded ends of the thigh bone, the small lower-leg bone
+    s += P(COND2, '#fff', 'opacity="0.16"') + S(COND2, '#fff', 2.4, 'opacity="0.32"');
+    s += P(FIB_SHAFT, '#fff', 'opacity="0.2"') + P(FIB_HEAD, '#fff', 'opacity="0.28"') + S(FIB_HEAD, '#fff', 2.5, 'opacity="0.3"');
+    s += P(CONDYLE, '#e6e6e6', 'opacity="0.86"') + P(COND_IN, 'url(#x-trab)', 'opacity="0.95"') + S(open(FEM_SCAR), '#fff', 2, 'opacity="0.45"');
+    s += P('M285,-12C284,60 286,120 294,170L318,170C323,120 324,60 324,-12Z', '#000', 'opacity="0.12"');
+    s += S(open(FEM_ROOF), '#fff', 2.6, 'opacity="0.55"');
+    s += P(TIBIA, '#e9e9e9', 'opacity="0.88"') + P(TIBIA_IN, 'url(#x-trab)', 'opacity="0.95"') + S(open(TIB_SCAR), '#fff', 2, 'opacity="0.45"');
+    s += S(open([[212, 408], [250, 405], [300, 404], [356, 409]]), '#fff', 2.2, 'opacity="0.5"');   // the far side of the shinbone's top
+    s += P(PATELLA, '#ececec', 'opacity="0.9"') + P(PATELLA_IN, 'url(#x-trab)', 'opacity="0.95"');
+    return s + '</g>';
+  }
+  function ultrasound() {
+    let s = '<rect x="-40" y="0" width="680" height="720" fill="#000"/>' + S(SKIN, '#2a2a2a', 1.4);
+    s += '<clipPath id="u-clip"><path d="' + WIN_D + '"/></clipPath>';
+    // what each tissue sends back, before speckle
+    let m = '<rect x="-40" y="0" width="680" height="720" fill="#000"/>';
+    m += P(SKIN, g(0.85)) + P(SUB, 'url(#u-fat)');
+    m += P(QUAD, 'url(#u-mus)') + P(GASTRO, 'url(#u-mus)');
+    m += P(POUCH, g(0.02)) + P(PCL, g(0.45)) + P(ACL, g(0.45));
+    m += P(FEM_CART, g(0.03)) + P(TIB_CART_F, g(0.03)) + P(PAT_CART, g(0.03));
+    m += P(QTEN, 'url(#u-ten)') + P(PTEN, 'url(#u-ten)') + S(PTEN, g(0.95), 2);
+    // bone: the surface sends back an echo; nothing is pictured inside or beyond it
+    const bones = [FEMUR, TIBIA, PATELLA];
+    let smear = '';
+    for (let k = 4; k < DEPTH + 20; k += 3) smear += '<g transform="translate(' + f(UD[0] * k) + ',' + f(UD[1] * k) + ')">' + bones.map(b => P(b, '#000')).join('') + '</g>';
+    m += bones.map(b => P(b, '#000')).join('') + bones.map(b => S(b, g(1), 7)).join('') + smear;
+    s += '<mask id="u-front" maskUnits="userSpaceOnUse" x="-40" y="0" width="680" height="720"><rect x="-40" y="0" width="680" height="720" fill="#fff"/>' + smear.replace(/#000/g, '#000').replace(/translate\(/g, 'translate(') + '</mask>';
+    s += '<g clip-path="url(#u-clip)"><g filter="url(#speckle)">' + m + '</g>';
+    s += '<g mask="url(#u-front)" opacity="0.9">' + bones.map(b => S(b, '#f2f2f2', 3.2)).join('') + '</g>';
+    s += '<path d="' + WIN_D + '" fill="url(#u-depth)"/></g>';
+    s += '<linearGradient id="u-depth" gradientUnits="userSpaceOnUse" x1="' + f((PR1[0] + PR2[0]) / 2) + '" y1="' + f((PR1[1] + PR2[1]) / 2) + '" x2="' + f((PR1[0] + PR2[0]) / 2 + UD[0] * DEPTH) + '" y2="' + f((PR1[1] + PR2[1]) / 2 + UD[1] * DEPTH) + '"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.12" stop-color="#000" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></linearGradient>';
+    s += S(WIN_D, '#6f7a80', 1, 'opacity="0.8"');
+    // the probe, held on the skin with gel
+    const a = [PR1[0] + UN[0] * 2, PR1[1] + UN[1] * 2], b = [PR2[0] + UN[0] * 2, PR2[1] + UN[1] * 2], c = [b[0] + UN[0] * 34, b[1] + UN[1] * 34], d = [a[0] + UN[0] * 34, a[1] + UN[1] * 34];
+    const mid = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+    s += P('M' + [a, b, c, d].map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'Z', '#cfd4d6', 'stroke="#8c9397" stroke-width="1.2"');
+    s += S(open([mid, [mid[0] + 40, mid[1] - 20], [mid[0] + 70, mid[1] - 70], [mid[0] + 86, mid[1] - 140]]), '#8c9397', 6);
+    s += S('M' + f(a[0]) + ',' + f(a[1]) + 'L' + f(b[0]) + ',' + f(b[1]), '#7fb6d6', 4, 'opacity="0.9"');
+    return s;
+  }
+  const RENDER = { anat: anatomy, xray, ct: () => slice(CT), mri: () => slice(MRI), us: ultrasound };
+
+  // ---------------- labels: [text, anchor, text position, side] ----------------
+  const L = (t, a, p, side) => ({ t, a, p, side });
+  const R = 476, LE = 124;
+  const LABELS = {
+    anat: [L('Thigh muscle', [388, 70], [R, 70]), L('Thigh bone (femur)', [303, 140], [R, 140]), L('Joint fluid', [357, 214], [R, 210]), L('Kneecap (patella)', [398, 292], [R, 272]),
+      L('Cartilage', [[369, 322], [356, 300]], [R, 324]), L('Fat', [384, 386], [R, 380]), L('Tendon', [410, 432], [R, 432]), L('Shinbone (tibia)', [318, 600], [R, 600]),
+      L('Fat', [165, 100], [LE, 100], 'L'), L('Hamstring muscles', [212, 196], [LE, 196], 'L'), L('Rounded end of the\nthigh bone, just\nbeside this slice', [226, 352], [LE, 286], 'L'),
+      L('Ligaments inside\nthe knee, including\nthe ACL', [[298, 362], [262, 386]], [LE, 404], 'L'), L('Calf muscle', [184, 560], [LE, 560], 'L'), L('Skin', [148, 648], [LE, 648], 'L')],
+    xray: [L('Soft tissue: gray', [388, 70], [R, 70]), L('Bone: white', [303, 140], [R, 140]), L('Kneecap', [400, 292], [R, 272]),
+      L('Cartilage, ligaments\nand tendons: the\nsame gray', [[300, 392], [410, 432]], [R, 392]), L('Shinbone', [318, 600], [R, 600]),
+      L('Air: black', [120, 40], [LE - 20, 40], 'L'), L('Bones beside this\nslice overlap it', [[220, 356], [232, 470]], [LE, 300], 'L'), L('Fat and muscle:\ngray', [196, 540], [LE, 540], 'L')],
+    ct: [L('Muscle and other\nsoft tissue: close\ngrays', [388, 76], [R, 76]), L('Bone: white, with\nits inner detail', [303, 160], [R, 160]), L('Kneecap', [400, 292], [R, 272]),
+      L('Tendon: faint', [410, 432], [R, 432]), L('Shinbone', [318, 600], [R, 600]),
+      L('Fat', [165, 100], [LE, 100], 'L'), L('Ligaments: faint', [[298, 362], [262, 386]], [LE, 330], 'L'), L('One thin slice:\nnothing overlaps', [232, 470], [LE, 470], 'L')],
+    mri: [L('Thigh muscle', [388, 70], [R, 70]), L('Thigh bone', [303, 140], [R, 140]), L('Joint fluid', [357, 214], [R, 210]), L('Kneecap', [400, 292], [R, 272]),
+      L('Cartilage', [[369, 322], [356, 300]], [R, 324]), L('Tendon: clear', [410, 432], [R, 432]), L('Shinbone', [318, 600], [R, 600]),
+      L('Fat', [165, 100], [LE, 100], 'L'), L('Ligaments inside\nthe knee, including\nthe ACL: clear', [[298, 362], [262, 386]], [LE, 330], 'L'), L('Calf muscle: clear', [184, 560], [LE, 560], 'L')],
+    us: [L('Probe on the skin,\nwith gel', [482, 440], [R + 30, 520]),
+      L('Outside the beam:\nnot seen', [250, 200], [LE, 200], 'L'), L('Kneecap surface:\nsends back an echo', [414, 326], [LE, 290], 'L'), L('Fat', [372, 394], [LE, 376], 'L'),
+      L('Tendon', [410, 420], [LE, 420], 'L'), L('Shinbone surface:\nsends back an echo', [390, 458], [LE, 476], 'L'), L('Bone itself:\nultrasound is not\ngood at imaging it', [336, 440], [LE, 570], 'L')],
+  };
+  function labels(view) {
+    const dark = view !== 'anat';
+    const ink = dark ? '#f1ede5' : '#1d1a17', line = dark ? '#e8e2d6' : '#3b342d', halo = dark ? '#000' : '#f3ede3';
+    let s = '';
+    for (const l of LABELS[view]) {
+      const lines = l.t.split('\n'), left = l.side === 'L', lh = 19;
+      const ty = l.p[1] - (lines.length - 1) * lh / 2;
+      const ax = left ? l.p[0] + 6 : l.p[0] - 6;
+      const anchors = Array.isArray(l.a[0]) ? l.a : [l.a];
+      for (const a of anchors) s += '<line x1="' + f(ax) + '" y1="' + f(l.p[1]) + '" x2="' + f(a[0]) + '" y2="' + f(a[1]) + '" stroke="' + line + '" stroke-width="1.1" opacity="0.85"/><circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="3.2" fill="' + line + '" stroke="' + halo + '" stroke-width="1"/>';
+      s += '<text x="' + f(l.p[0]) + '" y="' + f(ty + 6) + '" font-size="16.5" fill="' + ink + '" text-anchor="' + (left ? 'end' : 'start') + '" stroke="' + halo + '" stroke-width="4" stroke-linejoin="round" paint-order="stroke">' +
+        lines.map((t, i) => '<tspan x="' + f(l.p[0]) + '" dy="' + (i ? lh : 0) + '">' + t + '</tspan>').join('') + '</text>';
+    }
+    return s;
+  }
+  // the drawing's outlines, dashed, laid on a scan
+  function trace() {
+    const st = 'stroke-dasharray="7 5" opacity="0.95"', c = '#ffc65a';
+    return '<g>' + [SKIN, FEMUR, TIBIA, PATELLA, QTEN, PTEN, ACL, PCL, FEM_CART, TIB_CART_B, TIB_CART_F, PAT_CART, POUCH].map(d => S(d, c, 1.6, st)).join('') + '</g>';
+  }
+
+  // ---------------- how each picture is made (small, moving) ----------------
+  const T = (x, y, t, a = 'start', size = 11.5, fill = '#d9d3c7', w = 400) => '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + fill + '" text-anchor="' + a + '" font-weight="' + w + '">' + t + '</text>';
+  // a knee seen from the front: thigh, kneecap, shin, and the bones inside drawn faint
+  const legFront = (cx, bones) => {
+    let s = P(shape([[cx - 38, -2], [cx - 39, 40], [cx - 41, 74], [cx - 37, 100], [cx - 31, 124], [cx - 30, 150], [cx - 28, 182]], [[cx + 28, 182], [cx + 30, 150], [cx + 31, 124], [cx + 37, 100], [cx + 41, 74], [cx + 39, 40], [cx + 38, -2]]), '#b98a74');
+    s += P(shape([[cx - 38, -2], [cx - 39, 40], [cx - 41, 74], [cx - 37, 100], [cx - 31, 124], [cx - 30, 150], [cx - 28, 182]], [[cx - 18, 182], [cx - 20, 120], [cx - 26, 74], [cx - 24, -2]]), '#000', 'opacity="0.14"');
+    if (bones) {
+      s += P(shape([[cx - 11, -2], [cx - 12, 52], [cx - 24, 72], [cx - 27, 86], [cx - 18, 92], [cx - 4, 88]], [[cx + 4, 88], [cx + 18, 92], [cx + 27, 86], [cx + 24, 72], [cx + 12, 52], [cx + 11, -2]]), '#efe6d2', 'opacity="' + bones + '"');
+      s += P(shape([[cx - 25, 98], [cx - 22, 108], [cx - 10, 122], [cx - 9, 182]], [[cx + 9, 182], [cx + 10, 122], [cx + 20, 110], [cx + 25, 98]]), '#efe6d2', 'opacity="' + bones + '"');
+      s += P(tube([[cx + 23, 116], [cx + 22, 182]], 6), '#efe6d2', 'opacity="' + bones + '"');
+    } else s += P(blob(ellipse(cx, 80, 14, 17, 12)), '#d4a58d') + S(blob(ellipse(cx, 80, 14, 17, 12)), '#9c6f5b', 1);
+    return s;
+  };
+  function inset(view, t) {
+    let s = '';
+    const TAU = Math.PI * 2;
+    if (view === 'anat') {
+      s += legFront(62, 0);
+      s += '<rect x="59" y="18" width="6" height="140" fill="#ffc65a" opacity="0.35"/>' + S('M62,14V162', '#ffc65a', 1.8, 'stroke-dasharray="5 4"');
+      s += T(150, 172, 'The knee seen from the front', 'start', 10.5, '#a9a296');
+      s += S('M150,80H112', '#ffc65a', 1.4) + P('M106,80l8,-4.5v9z', '#ffc65a');
+      s += T(156, 46, 'The cut runs down the', 'start', 12) + T(156, 61, 'middle of the knee, from', 'start', 12) + T(156, 76, 'front to back.', 'start', 12);
+      s += T(156, 104, 'The big picture shows the', 'start', 12) + T(156, 119, 'cut face from the side,', 'start', 12) + T(156, 134, 'with the front of the knee', 'start', 12) + T(156, 149, 'to the right.', 'start', 12);
+      return s;
+    }
+    if (view === 'xray') {
+      s += P('M6,66h40v46h-40z', '#9aa1a6') + P('M46,78h8v22h-8z', '#7b8287') + T(26, 128, 'X-ray', 'middle', 10.5) + T(26, 140, 'source', 'middle', 10.5);
+      s += legFront(140, 1);
+      s += P('M222,12h12v152h-12z', '#3d4448') + T(228, 174, 'detector', 'middle', 10.5);
+      const rows = [26, 44, 62, 80, 96, 112, 130, 148, 164];
+      const boneAt = y => y < 90 || y > 100;
+      for (let k = 0; k < rows.length; k++) {
+        const y = rows[k], hit = boneAt(y);
+        s += S('M56,' + y + 'H222', '#ffe9a8', 0.6, 'opacity="0.16"');
+        for (let j = 0; j < 2; j++) {
+          const p = (t + k * 0.137 + j * 0.5) % 1, x = 56 + p * 166;
+          const op = x > 168 && hit ? 0.25 : 0.95;
+          s += S('M' + f(Math.max(56, x - 12)) + ',' + y + 'H' + f(x), '#ffe08a', 2.2, 'opacity="' + op + '"');
+        }
+        s += P('M222,' + (y - 6) + 'h12v' + 12 + 'h-12z', hit ? '#f2f2f2' : '#6a6a6a', 'opacity="0.9"');
+      }
+      s += T(244, 40, 'Bone blocks', 'start', 11.5) + T(244, 54, 'more of the', 'start', 11.5) + T(244, 68, 'rays, so its', 'start', 11.5) + T(244, 82, 'shadow is', 'start', 11.5) + T(244, 96, 'white.', 'start', 11.5);
+      s += T(244, 128, 'Soft tissue lets', 'start', 11.5) + T(244, 142, 'more through:', 'start', 11.5) + T(244, 156, 'gray.', 'start', 11.5);
+      return s;
+    }
+    if (view === 'ct') {
+      const cx = 92, cy = 89, a = t * TAU;
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="70" fill="none" stroke="#3a4146" stroke-width="22"/>';
+      s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="34" ry="29" fill="#b98a74"/><ellipse cx="' + (cx - 1) + '" cy="' + (cy + 2) + '" rx="15" ry="12" fill="#efe6d2"/><ellipse cx="' + (cx + 1) + '" cy="' + (cy - 21) + '" rx="9" ry="5" fill="#efe6d2"/>';
+      const tx = cx + 70 * Math.cos(a), ty = cy + 70 * Math.sin(a);
+      const d1 = a + Math.PI - 0.42, d2 = a + Math.PI + 0.42;
+      const p1 = [cx + 70 * Math.cos(d1), cy + 70 * Math.sin(d1)], p2 = [cx + 70 * Math.cos(d2), cy + 70 * Math.sin(d2)];
+      s += P('M' + f(tx) + ',' + f(ty) + 'L' + f(p1[0]) + ',' + f(p1[1]) + 'A70,70 0 0 1 ' + f(p2[0]) + ',' + f(p2[1]) + 'Z', '#ffe08a', 'opacity="0.22"');
+      s += S('M' + f(p1[0]) + ',' + f(p1[1]) + 'A70,70 0 0 1 ' + f(p2[0]) + ',' + f(p2[1]), '#9fd0e8', 7);
+      s += '<rect x="' + f(tx - 9) + '" y="' + f(ty - 7) + '" width="18" height="14" rx="3" fill="#e9ecee" transform="rotate(' + f(a * 180 / Math.PI + 90) + ' ' + f(tx) + ' ' + f(ty) + ')"/>';
+      s += T(186, 26, 'The X-ray source (white)', 'start', 11.5) + T(186, 40, 'turns round the body;', 'start', 11.5) + T(186, 54, 'detectors (blue) face it.', 'start', 11.5);
+      s += T(186, 84, 'A computer joins the', 'start', 11.5) + T(186, 98, 'views into slices:', 'start', 11.5);
+      const n = Math.min(4, Math.floor(t * 5));
+      for (let i = 0; i <= n; i++) s += P('M' + (196 + i * 6) + ',' + (164 - i * 8) + 'l30,-20h56l-30,20z', i === n ? '#e9e2d4' : '#8b8478', 'opacity="' + (i === n ? 0.95 : 0.6) + '"');
+      return s;
+    }
+    if (view === 'mri') {
+      // the magnet, two tissues' protons, the radio pulse, the signal coming back
+      s += P('M6,14h160v10h-160z', '#3a4146') + P('M6,154h160v10h-160z', '#3a4146') + T(86, 10, 'strong magnet', 'middle', 10.5, '#a9a296');
+      s += S('M14,138V46', '#7fb6d6', 1.6) + P('M14,40l-5,8h10z', '#7fb6d6');
+      const pulse = t >= 0.22 && t < 0.36, after = t >= 0.36 ? t - 0.36 : -1;
+      const tipped = t < 0.22 ? 0 : t < 0.36 ? (t - 0.22) / 0.14 : 1;
+      const angA = after < 0 ? tipped * 90 : 90 * Math.exp(-after / 0.07), angB = after < 0 ? tipped * 90 : 90 * Math.exp(-after / 0.24);
+      const row = (y, ang) => { let r = ''; for (let i = 0; i < 5; i++) { const x = 40 + i * 24, rad = (ang - 90) * Math.PI / 180;
+        r += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="#c98a5a"/>' + S('M' + x + ',' + y + 'L' + f(x + 15 * Math.cos(rad)) + ',' + f(y + 15 * Math.sin(rad)), '#fff', 2) + '<circle cx="' + f(x + 15 * Math.cos(rad)) + '" cy="' + f(y + 15 * Math.sin(rad)) + '" r="2" fill="#fff"/>'; }
+        return r; };
+      s += row(66, angA) + row(124, angB);
+      if (pulse) { const x0 = 20 + (t - 0.22) / 0.14 * 150; let w = 'M' + f(x0 - 30) + ',95'; for (let i = 0; i <= 30; i += 2) w += 'L' + f(x0 - 30 + i) + ',' + f(95 + 6 * Math.sin(i / 2.2)); s += S(w, '#ffd36b', 1.8); }
+      if (after >= 0) { const sig = (ang, y) => { const amp = 5 * Math.sin(ang * Math.PI / 180); if (amp < 0.3) return ''; let w = 'M150,' + y; for (let i = 0; i <= 34; i += 2) w += 'L' + (150 + i) + ',' + f(y + amp * Math.sin(i / 2 + t * 60)); return S(w, '#9fd0e8', 1.6); };
+        s += sig(angA, 66) + sig(angB, 124); }
+      s += T(196, 22, t < 0.22 ? 'The magnet lines' : t < 0.36 ? 'A radio pulse' : 'They swing back,', 'start', 12, '#ece8e0', 650);
+      s += T(196, 37, t < 0.22 ? 'the protons up.' : t < 0.36 ? 'tips them over.' : 'giving off a signal.', 'start', 12, '#ece8e0', 650);
+      const bA = after < 0 ? 0.15 : Math.min(1, 0.15 + after * 3.2), bB = after < 0 ? 0.15 : Math.min(1, 0.15 + after * 1.1);
+      s += '<rect x="196" y="56" width="20" height="20" fill="' + g(bA) + '" stroke="#666"/>' + T(222, 64, 'tissue that swings', 'start', 10.5) + T(222, 77, 'back fast: brighter', 'start', 10.5);
+      s += '<rect x="196" y="114" width="20" height="20" fill="' + g(bB * 0.55) + '" stroke="#666"/>' + T(222, 122, 'tissue that swings', 'start', 10.5) + T(222, 135, 'back slowly: darker', 'start', 10.5);
+      return s;
+    }
+    // ultrasound: a pulse goes in, echoes come back from each boundary
+    const top = 34, layers = [[34, 42, '#c99b86'], [42, 70, '#f1d27a'], [70, 88, '#efe9db'], [88, 124, '#f5dc98'], [124, 172, '#efe6d2']];
+    for (const [a, b, c] of layers) s += '<rect x="30" y="' + a + '" width="170" height="' + (b - a) + '" fill="' + c + '" opacity="0.85"/>';
+    s += '<rect x="30" y="124" width="170" height="48" fill="#000" opacity="0.25"/>';
+    s += P('M91,8h48v22h-48z', '#cfd4d6') + P('M93,30h44v4h-44z', '#7fb6d6') + T(146, 22, 'probe and gel', 'start', 10.5);
+    s += T(34, 66, 'fat', 'start', 10, '#6b5a3a') + T(34, 83, 'tendon', 'start', 10, '#6b6458') + T(34, 112, 'fat', 'start', 10, '#6b5a3a') + T(34, 150, 'bone', 'start', 10, '#5a5446');
+    const bounds = [[42, 0.35], [70, 0.6], [88, 0.6], [124, 1]];
+    const span = 124 - top;
+    const tp = t / 0.42;                       // the pulse reaches the bone at t = 0.42
+    if (tp <= 1) s += S('M95,' + f(top + tp * span) + 'H135', '#ffd36b', 3);
+    for (const [y, st] of bounds) {
+      const tHit = (y - top) / span * 0.42, back = t - tHit;
+      if (back >= 0) { const yy = y - back / 0.42 * span; if (yy >= top) s += S('M99,' + f(yy) + 'H131', '#3b8fc0', 1 + 2.5 * st, 'opacity="' + (0.5 + 0.5 * st) + '"'); }
+      const arrived = t >= tHit * 2;
+      s += '<circle cx="232" cy="' + y + '" r="' + (2 + 3 * st) + '" fill="' + (arrived ? '#9fd0e8' : '#3a4146') + '"/>';
+    }
+    s += S('M232,34V172', '#3a4146', 1.2);
+    s += T(244, 50, 'Each echo', 'start', 11.5) + T(244, 64, 'comes back', 'start', 11.5) + T(244, 78, 'after a time', 'start', 11.5) + T(244, 92, 'that gives its', 'start', 11.5) + T(244, 106, 'depth.', 'start', 11.5);
+    s += T(244, 136, 'Yellow: sound', 'start', 10.5, '#ffd36b') + T(244, 150, 'going in', 'start', 10.5, '#ffd36b') + T(244, 166, 'Blue: echoes', 'start', 10.5, '#9fd0e8');
+    return s;
+  }
+
+  // ---------------- the doctor's script ----------------
+  const sup = s => '<sup>' + s + '</sup>';
+  const VIEWS = {
+    anat: { head: 'The knee, cut down the middle', how: 'Where this slice is', chips: [['A drawing', 'the key to the four scans']],
+      steps: ['This is one knee cut from front to back down the middle, seen from the side: the thigh bone (femur) above, the shinbone (tibia) below and the kneecap (patella) in front.' + sup(14),
+        'The knee joint is made of bone, cartilage, ligaments and fluid. Muscles and tendons move it.' + sup(12),
+        'Cartilage covers the ends of the bones where they meet, so they glide over each other.' + sup(13) + ' Ligaments join bone to bone and hold the joint steady; the ACL is one inside the knee.' + sup(14),
+        'Tendons join muscle to bone.' + sup(14) + ' The four scan buttons show this same slice as each scan would picture it.'] },
+    xray: { head: 'X-ray: one shadow of the whole knee', how: 'How an X-ray works', chips: [['Makes the picture with', 'X-rays'], ['Ionizing radiation', 'yes', 'yes', '1,3']],
+      steps: ['X-rays are like light but carry more energy, so they pass through the body to a detector on the other side.' + sup(1),
+        'Tissues absorb X-rays differently. Bone absorbs the most and looks white; fat and other soft tissues absorb less and look gray; air absorbs the least and looks black.' + sup(2),
+        'The picture is the shadow of everything the rays crossed,' + sup(1) + ' so parts lying side by side in the knee land on top of each other.' + sup(1),
+        'It shows bone well and is often used to check for broken bones.' + sup(2) + ' Cartilage, ligaments and tendons are soft tissue, so they blend into the same gray;' + sup(2) + ' ligaments and tendons show much more clearly on MRI.' + sup(6)] },
+    ct: { head: 'CT: X-rays from many angles, built into slices', how: 'How CT works', chips: [['Makes the picture with', 'X-rays and a computer'], ['Ionizing radiation', 'yes', 'yes', '3,4']],
+      steps: ['A CT scanner is an X-ray machine whose X-ray source turns around the body, with detectors opposite it.' + sup(4),
+        'A computer combines the many views into cross-sections, like slices of the body, and can stack the slices into a 3D view.' + sup('4,5'),
+        'A slice has no overlapping tissue, so CT gives more detail than a plain X-ray.' + sup(1),
+        'Bone shows clearly, which makes CT useful for complex fractures.' + sup(4) + ' Soft tissues can be faint or hard to see, which is why a contrast agent is sometimes used.' + sup(4)] },
+    mri: { head: 'MRI: a magnet and radio waves read the water and fat in tissue', how: 'How MRI works', chips: [['Makes the picture with', 'a strong magnet and radio waves'], ['Ionizing radiation', 'no', 'no', '6,8']],
+      steps: ['An MRI uses a strong magnet, radio waves and a computer. It uses no X-rays.' + sup(8),
+        'The magnet lines up protons in the water of the body’s tissues. A pulse of radio waves knocks them out of line.' + sup(6),
+        'When the pulse stops, the protons swing back and give off energy that the scanner picks up.' + sup(6) + ' Most of the signal comes from water and fat.' + sup(7),
+        'Tissues differ in how fast their protons swing back, so each tissue looks different.' + sup(6) + ' Muscles, ligaments and tendons show much more clearly than on X-ray or CT, which is why MRI is often used for knee injuries.' + sup(6)] },
+    us: { head: 'Ultrasound: echoes of sound', how: 'How ultrasound works', chips: [['Makes the picture with', 'sound waves'], ['Ionizing radiation', 'no', 'no', '9,10']],
+      steps: ['A probe on the skin sends sound waves too high to hear into the body. A gel keeps air out from between the probe and the skin.' + sup('9,11'),
+        'The sound bounces back from the boundaries between tissues, such as between fluid and soft tissue, or between tissue and bone.' + sup(9),
+        'The scanner times each echo to work out how deep its boundary is, and builds the picture live, in real time.' + sup('9,10'),
+        'Sound moves easily through soft tissue, so it shows soft tissues well.' + sup(11) + ' It is not good for imaging bone or anything holding air, and it sees only what lies in the path of its beam.' + sup(9)] },
+  };
+
+  // ---------------- state and wiring ----------------
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { view: 'anat', running: !reduce, t: reduce ? 0.3 : 0, trace: false };
+  window.__scan = state;
+  $('defs').innerHTML = DEFS + Object.keys(RENDER).map(k => '<g id="v-' + k + '">' + RENDER[k]() + '</g>').join('');
+
+  function drawInset() { $('inset').innerHTML = inset(state.view, state.t); }
+  function show() {
+    const v = state.view, V = VIEWS[v], scan = v !== 'anat';
+    $('view').innerHTML = '<use href="#v-' + v + '"/>';
+    $('trace').innerHTML = scan && state.trace ? trace() : '';
+    $('labels').innerHTML = labels(v);
+    $('plate').classList.toggle('paper', !scan);
+    const head = $('plateHead'); head.textContent = { anat: 'Drawing', xray: 'X-ray', ct: 'CT', mri: 'MRI', us: 'Ultrasound' }[v]; head.setAttribute('fill', scan ? '#f1ede5' : '#1d1a17');
+    document.querySelectorAll('.view').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    $('case').textContent = V.head;
+    $('howTitle').textContent = V.how;
+    $('chips').innerHTML = V.chips.map(c => '<span class="chip' + (c[2] ? ' ' + c[2] : '') + '">' + c[0] + ': <b>' + c[1] + '</b>' + (c[3] ? sup(c[3]) : '') + '</span>').join('');
+    $('script').innerHTML = V.steps.map(s => '<li>' + s + '</li>').join('');
+    $('kicker').textContent = !scan ? 'The key: every part named here sits in the same place in the four scans.' : state.trace ? 'Dashed yellow lines: the parts from the drawing, laid on this scan.' : 'Showing ' + { xray: 'an X-ray', ct: 'a CT slice', mri: 'an MRI', us: 'an ultrasound' }[v] + ' of the same knee.';
+    const sw = $('trace-sw'); sw.disabled = !scan; sw.setAttribute('aria-pressed', String(scan && state.trace));
+    $('play').hidden = !scan;
+    playLabel();
+    drawInset();
+  }
+  function playLabel() {
+    if (reduce) { $('playText').textContent = 'Next step'; $('playIcon').setAttribute('d', 'M3 2l8 5-8 5z'); return; }
+    $('playText').textContent = state.running ? 'Pause' : 'Play';
+    $('playIcon').setAttribute('d', state.running ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 2l8 5-8 5z');
+  }
+  document.querySelectorAll('.view').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.view; show(); }));
+  $('trace-sw').addEventListener('click', () => { if (state.view === 'anat') return; state.trace = !state.trace; show(); });
+  $('play').addEventListener('click', () => {
+    if (reduce) { state.t = (Math.round(state.t * 4) / 4 + 0.25) % 1 || 0.05; drawInset(); return; }
+    state.running = !state.running; playLabel();
+  });
+  let last = 0;
+  function frame(now) {
+    if (state.running && !reduce && state.view !== 'anat') { if (last) state.t = (state.t + (now - last) / 3600) % 1; drawInset(); }
+    last = now;
+    requestAnimationFrame(frame);
+  }
+  show();
+  if (!reduce) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
