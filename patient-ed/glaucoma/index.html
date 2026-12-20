@@ -34,6 +34,8 @@ header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16p
 h1 { font-size: 23px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
 .sub { color: var(--ink-2); font-size: 14px; }
 .notice { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.tools { grid-row: 1 / 3; grid-column: 2; display: flex; gap: 8px; align-items: center; }
+.lang { min-height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); background: var(--page); font: inherit; font-size: 15px; cursor: pointer; }
 .home { grid-row: 1 / 3; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--page); }
 
@@ -89,7 +91,10 @@ button { font: inherit; color: var(--ink); background: var(--page); border: 1px 
 <body>
 <header>
   <h1>Glaucoma: the optic nerve and side vision</h1>
-  <a class="home" href="../index.html" aria-label="All pages">All pages</a>
+  <div class="tools">
+    <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <a class="home" href="../index.html" aria-label="All pages">All pages</a>
+  </div>
   <div class="sub">Open-angle glaucoma, the most common type in the United States. The same right eye, seen two ways. Simplified picture, not to scale.</div>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
 </header>
@@ -126,6 +131,7 @@ button { font: inherit; color: var(--ink); background: var(--page); border: 1px 
 <section id="sources" aria-label="Sources">
   <div class="bar"><h2>Sources</h2><button type="button" id="closeSources">Close</button></div>
   <div class="list">
+    <p id="deSourceNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
     <p>Every sentence on this page comes from one of these sources, opened and read on 2026-12-19 or 2026-12-20. The full claim-by-claim list is in SOURCES.md beside this page.</p>
     <ol>
       <li><b>Glaucoma.</b> National Eye Institute (NIH), last updated August 19, 2026. Most common type in the United States; damage to the optic nerve; no symptoms at first; loss usually starts with side vision, especially nearest the nose; so slow that many people cannot tell at first; dilated eye exam with drops and a side-vision test; treatment cannot undo damage but can stop it getting worse; can cause blindness without treatment; some people with high pressure never get it, and some get it with normal pressure.<br><a href="https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma">https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma</a></li>
@@ -158,8 +164,95 @@ const closed = p => open([...p, p[0]]) + 'Z';
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const LABEL_FONT = 19;
 
+// ================= English and German =================
+// Every English string the patient can see, with its German. The English stays as written; German is looked up each time text is written.
+// Claude wrote this German without a native speaker; no clinician has checked it.
+const DE = {
+  'Glaucoma: the optic nerve and side vision': 'Glaukom (Grüner Star): Sehnerv und seitliches Sehen',
+  'Open-angle glaucoma, the most common type in the United States. The same right eye, seen two ways. Simplified picture, not to scale.':
+    'Offenwinkelglaukom, die häufigste Form in den USA. Dasselbe rechte Auge, auf zwei Arten gesehen. Vereinfachtes Bild, nicht maßstabsgetreu.',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'What the doctor sees:': 'Ärztlicher Blick:',
+  'the back of the eye': 'der Augenhintergrund',
+  'What this eye sees:': 'Was dieses Auge sieht:',
+  'a park path, looking at the centre': 'ein Parkweg, Blick zur Mitte',
+  'Stage': 'Stadium',
+  'Healthy': 'Gesund', 'Early': 'Früh', 'Late': 'Spät',
+  'Play the years': 'Jahre abspielen', 'Stop': 'Stopp',
+  'Healthy to late, sped up. The time is not to scale.': 'Gesund bis spät im Zeitraffer. Zeit nicht maßstäblich.',
+  'Sources (8)': 'Quellen (8)',
+  'Patient education draft · not yet reviewed by a clinician': 'Entwurf einer Patienteninformation · noch nicht von klinischem Fachpersonal geprüft',
+  'Sources': 'Quellen', 'Close': 'Schließen',
+  'The back of a right eye as the doctor sees it through the lens: the retina, its blood vessels and the optic nerve head, with a small whole eye below showing where it is.':
+    'Der Hintergrund eines rechten Auges, wie die Ärztin oder der Arzt ihn durch die Lupe sieht: die Netzhaut, ihre Blutgefäße und der Sehnervenkopf, darunter ein kleines ganzes Auge, das zeigt, wo er liegt.',
+  'The same right eye’s view of a park path. Shading marks where sight is missing.':
+    'Der Blick desselben rechten Auges auf einen Parkweg. Die Schattierung zeigt, wo Sehen fehlt.',
+  // Labels on the pictures.
+  'optic nerve head': 'Sehnervenkopf',
+  'pale centre\n(the cup)': 'blasse Mitte\n(Exkavation)',
+  'ring of\nnerve fibres': 'Ring aus\nNervenfasern',
+  'blood vessels': 'Blutgefäße',
+  'nerve fibres on their\nway to the nerve head': 'Nervenfasern auf dem\nWeg zum Sehnervenkopf',
+  'few nerve fibres left': 'nur noch wenige\nNervenfasern',
+  'retina': 'Netzhaut',
+  'cornea': 'Hornhaut',
+  'fluid drains\ntoo slowly': 'Flüssigkeit fließt\nzu langsam ab',
+  'fluid drains\nout here': 'Flüssigkeit\nfließt hier ab',
+  'lens': 'Linse',
+  'pressure on the\noptic nerve head': 'Druck auf den\nSehnervenkopf',
+  'optic nerve': 'Sehnerv',
+  'looking here': 'Blick hierher',
+  'first loss: an arc\non the nose side': 'erster Verlust: ein Bogen\nauf der Nasenseite',
+  'a small central\ntunnel is left': 'ein kleiner Tunnel\nin der Mitte bleibt',
+  'nose side': 'Nasenseite', 'outer side': 'Außenseite',
+  'shaded: where sight is missing. A map, not how it looks.': 'grau: wo Sehen fehlt. Eine Karte, nicht wie es aussieht.',
+  // The doctor's script.
+  'Healthy eye': 'Gesundes Auge',
+  'This is the back of the eye, seen through the doctor’s lens after drops widen the pupil.':
+    'Das ist der Augenhintergrund, durch die ärztliche Lupe gesehen, nachdem Tropfen die Pupille erweitert haben.',
+  'The round spot is the optic nerve head, where the optic nerve begins. The nerve carries signals from the retina to the brain.':
+    'Der runde Fleck ist der Sehnervenkopf, wo der Sehnerv beginnt. Der Nerv leitet Signale von der Netzhaut zum Gehirn.',
+  'Nerve fibres from all over the retina gather here and leave the eye as the optic nerve.':
+    'Nervenfasern aus der ganzen Netzhaut laufen hier zusammen und verlassen das Auge als Sehnerv.',
+  'Fluid at the front of the eye flows out where the iris meets the cornea.':
+    'Flüssigkeit vorn im Auge fließt dort ab, wo die Regenbogenhaut auf die Hornhaut trifft.',
+  'This eye sees the whole scene, out to the sides.': 'Dieses Auge sieht die ganze Umgebung, bis zu den Seiten.',
+  'Early glaucoma': 'Glaukom im Frühstadium',
+  'Fluid passes too slowly through the drain, builds up and raises the pressure inside the eye.':
+    'Die Flüssigkeit fließt zu langsam ab, staut sich und erhöht den Druck im Auge.',
+  'The pressure pushes on the optic nerve where it leaves the eye, and over time it damages the nerve.':
+    'Der Druck lastet auf dem Sehnerv, wo er das Auge verlässt, und schädigt ihn mit der Zeit.',
+  'The layer of nerve fibres thins. In the picture, the ring gets thinner and the pale centre larger.':
+    'Die Nervenfaserschicht wird dünner. Im Bild wird der Ring schmaler und die blasse Mitte größer.',
+  'Side vision starts to go, often in an arc on the nose side. It is painless, and many people do not notice it at first.':
+    'Das seitliche Sehen beginnt nachzulassen, oft bogenförmig auf der Nasenseite. Es schmerzt nicht, und viele Menschen bemerken es anfangs nicht.',
+  'By the time side vision is lost, the optic nerve is already damaged.':
+    'Wenn das seitliche Sehen verloren geht, ist der Sehnerv bereits geschädigt.',
+  'Late glaucoma': 'Glaukom im Spätstadium',
+  'The damage goes on, and only a thin ring of nerve fibres is left.':
+    'Der Schaden schreitet fort, und nur ein dünner Ring aus Nervenfasern bleibt.',
+  'Most of the side vision is gone, leaving a small central tunnel.':
+    'Das seitliche Sehen ist größtenteils verloren; nur ein kleiner Tunnel in der Mitte bleibt.',
+  'Without treatment, that tunnel can also be lost, and glaucoma can cause blindness.':
+    'Ohne Behandlung kann auch dieser Tunnel verloren gehen, und ein Glaukom kann blind machen.',
+  'Vision that is lost does not come back. Treatment that lowers the pressure helps protect the optic nerve and can stop the loss getting worse.':
+    'Verlorenes Sehen kehrt nicht zurück. Eine drucksenkende Behandlung hilft, den Sehnerv zu schützen, und kann eine Verschlechterung aufhalten.',
+  'Some people get this damage with normal eye pressure, and some with high pressure never do.':
+    'Manche Menschen bekommen diesen Schaden bei normalem Augendruck, manche mit hohem Druck nie.',
+};
+// Where a German label needs another place on the picture than the English one, so it stays inside the picture.
+const POS_DE = {};
+const LANG_KEY = 'patient-ed-lang';
+let LANG = 'en';
+const tr = s => LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s;
+
 // A name on the picture with a thin leader line. at = the point named, pos = where the text sits.
 function label(text, at, pos, anchor = 'start', dark = true) {
+  const moved = LANG === 'de' && POS_DE[text];
+  if (moved) { pos = moved.pos || pos; anchor = moved.anchor || anchor; }
+  text = tr(text);
   const ink = dark ? '#ffffff' : '#1d1a17', halo = dark ? 'rgba(10,6,4,0.78)' : 'rgba(255,253,248,0.92)';
   const lines = text.split('\n'), ty = pos[1], lh = LABEL_FONT * 1.12;
   const ex = anchor === 'end' ? pos[0] + 4 : anchor === 'middle' ? pos[0] : pos[0] - 4;
@@ -426,9 +519,9 @@ function viewPlate(t, o = {}) {
   if (t > 0.55 && t < 1.6) s += label('first loss: an arc\non the nose side', [196, 196], [26, 70], 'start', false);
   if (t >= 1.6) s += label('a small central\ntunnel is left', [FIX[0] + 104, FIX[1] - 20], [372, 176], 'start', false);
   // Key under the scene.
-  s += '<path d="M24,' + (SH + 34) + 'h120" stroke="#1d1a17" stroke-width="1.6" marker-start="url(#va-l)"/><text x="24" y="' + (SH + 62) + '" font-size="19" fill="#1d1a17">nose side</text>';
-  s += '<path d="M396,' + (SH + 34) + 'h120" stroke="#1d1a17" stroke-width="1.6" marker-end="url(#va-r)"/><text x="516" y="' + (SH + 62) + '" font-size="19" text-anchor="end" fill="#1d1a17">outer side</text>';
-  s += '<rect x="24" y="' + (SH + 82) + '" width="34" height="22" rx="5" fill="#8e8b84"/><text x="68" y="' + (SH + 99) + '" font-size="19" fill="#1d1a17">shaded: where sight is missing. A map, not how it looks.</text>';
+  s += '<path d="M24,' + (SH + 34) + 'h120" stroke="#1d1a17" stroke-width="1.6" marker-start="url(#va-l)"/><text x="24" y="' + (SH + 62) + '" font-size="19" fill="#1d1a17">' + tr('nose side') + '</text>';
+  s += '<path d="M396,' + (SH + 34) + 'h120" stroke="#1d1a17" stroke-width="1.6" marker-end="url(#va-r)"/><text x="516" y="' + (SH + 62) + '" font-size="19" text-anchor="end" fill="#1d1a17">' + tr('outer side') + '</text>';
+  s += '<rect x="24" y="' + (SH + 82) + '" width="34" height="22" rx="5" fill="#8e8b84"/><text x="68" y="' + (SH + 99) + '" font-size="19" fill="#1d1a17">' + tr('shaded: where sight is missing. A map, not how it looks.') + '</text>';
   return s;
 }
 
@@ -474,8 +567,8 @@ function draw(t, o = {}) {
   const st = Math.round(t);
   if (st !== shown) {
     shown = st;
-    document.getElementById('stateName').textContent = STATES[st].name;
-    document.getElementById('steps').innerHTML = STATES[st].steps.map(x => '<li>' + x + '</li>').join('');
+    document.getElementById('stateName').textContent = tr(STATES[st].name);
+    document.getElementById('steps').innerHTML = STATES[st].steps.map(x => '<li>' + tr(x) + '</li>').join('');
   }
   document.querySelectorAll('.states button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.t === st)));
 }
@@ -483,7 +576,7 @@ function draw(t, o = {}) {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let raf = 0, playing = false;
 const play = document.getElementById('play');
-function stop() { playing = false; cancelAnimationFrame(raf); play.textContent = 'Play the years'; play.setAttribute('aria-pressed', 'false'); }
+function stop() { playing = false; cancelAnimationFrame(raf); play.textContent = tr('Play the years'); play.setAttribute('aria-pressed', 'false'); }
 function tween(to, ms) {
   cancelAnimationFrame(raf);
   if (reduce.matches || ms <= 0) { draw(to); return; }
@@ -495,7 +588,7 @@ document.querySelectorAll('.states button').forEach(b => b.addEventListener('cli
 play.addEventListener('click', () => {
   if (playing) { stop(); return; }
   if (reduce.matches) { draw(2); return; }
-  playing = true; play.textContent = 'Stop'; play.setAttribute('aria-pressed', 'true');
+  playing = true; play.textContent = tr('Stop'); play.setAttribute('aria-pressed', 'true');
   let from = T >= 1.99 ? 0 : T; if (from === 0) draw(0);
   const t0 = performance.now(), ms = (2 - from) * 4500;
   const step = now => { if (!playing) return; const s = clamp((now - t0) / ms, 0, 1); draw(lerp(from, 2, s)); if (s < 1) raf = requestAnimationFrame(step); else stop(); };
@@ -510,7 +603,48 @@ window.GLAUCOMA = { draw, get t() { return T; }, guide: (which, t) => {
   const bare = { bare: true, labels: false };
   return which === 'scene' ? svgOpen(VW, SH, '') + scenePlate(bare) + '</svg>'
     : svgOpen(540, 540, '') + fundusDefs() + ARROWS + fundusPlate(t, Object.assign({ withBase: true }, bare)).replace(/<g class="locator">[\s\S]*$/, '') + '</svg>'; } };
-draw(0);
+
+// The language switch. Fixed text is remembered in English once and rewritten from it on each switch;
+// the pictures, the script and the play button are redrawn through tr().
+const SKIP = '#fundusArt, #viewArt, #steps, #stateName, #play, #sources .list, select, script, style';
+const fixedText = [], fixedAttr = [];
+(function remember() {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.nodeValue.trim() || n.parentElement.closest(SKIP)) continue;
+    fixedText.push([n, n.nodeValue]);
+  }
+  document.querySelectorAll('[aria-label], [alt], [title]').forEach(el => {
+    if (el.matches('select')) return;
+    ['aria-label', 'alt', 'title'].forEach(a => { if (el.hasAttribute(a)) fixedAttr.push([el, a, el.getAttribute(a)]); });
+  });
+})();
+const TITLE_EN = document.title;
+const langSel = document.getElementById('lang');
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  langSel.value = LANG;
+  document.title = tr(TITLE_EN);
+  fixedText.forEach(([n, en]) => { const core = en.trim(), t = tr(core); n.nodeValue = t === core ? en : en.replace(core, t); });
+  fixedAttr.forEach(([el, a, en]) => el.setAttribute(a, tr(en)));
+  document.getElementById('deSourceNote').hidden = LANG !== 'de';
+  play.textContent = tr(playing ? 'Stop' : 'Play the years');
+  shown = -1;
+  draw(T);
+}
+function startLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'de' || q === 'en') return q;
+  try { const s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+langSel.addEventListener('change', () => {
+  try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+  applyLang(langSel.value);
+});
+window.I18N = { DE, applyLang, get lang() { return LANG; } };
+applyLang(startLang());
 })();
 </script>
 </body>

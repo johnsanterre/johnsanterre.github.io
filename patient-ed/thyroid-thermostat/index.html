@@ -30,13 +30,16 @@ body { margin: 0; height: 100%; overflow: hidden; background: var(--surface); co
 main { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 8px 16px 10px;
   display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.ttl { min-width: 0; }
+.ttl { min-width: 0; flex: 1 1 auto; }
 h1 { font-size: 23px; font-weight: 680; margin: 0; display: inline; }
 .sub { color: var(--ink-2); font-size: 16px; margin-left: 10px; }
 .notice { margin: 3px 0 0; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); border-left: 3px solid var(--warning); padding-left: 7px; }
 .notice b { color: var(--ink); font-weight: 650; }
 .allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
+/* The language menu and All pages float at the top right, so the notice can run the full width under them. */
+.tools { float: right; margin: 0 0 4px 12px; display: flex; gap: 8px; align-items: center; }
+.lang { min-height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); background: var(--surface); font: inherit; font-size: 15px; cursor: pointer; }
 .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
 
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; min-height: 0; }
@@ -51,6 +54,7 @@ h1 { font-size: 23px; font-weight: 680; margin: 0; display: inline; }
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 650; }
 .seg.off button { color: var(--muted); cursor: default; }
+html[lang="de"] .seg button { padding: 0 4px; }
 .seg.off button[aria-pressed="true"] { background: var(--wash); color: var(--muted); font-weight: 400; }
 .row2 { display: flex; gap: 8px; align-items: stretch; }
 .row2 .seg { flex: 1 1 auto; }
@@ -97,10 +101,13 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
 <main>
   <header class="top">
     <div class="ttl">
+      <div class="tools">
+        <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+        <a class="allpages" id="allpages" href="../index.html">All pages</a>
+      </div>
       <h1>The thyroid thermostat</h1><span class="sub">how the pituitary and the thyroid keep each other in balance</span>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
   </header>
 
   <section class="stage">
@@ -135,7 +142,8 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
         <details class="sources" id="sources">
           <summary>Sources (14)</summary>
           <div class="srcbox">
-            <p><b>Sources.</b> Every sentence and label on this page comes from one of these, opened and read. The small numbers in the steps point to them. The claim-by-claim list is in SOURCES.md beside this page.</p>
+            <p id="deSourceNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
+            <p><b id="srcHead">Sources.</b> Every sentence and label on this page comes from one of these, opened and read. The small numbers in the steps point to them. The claim-by-claim list is in SOURCES.md beside this page.</p>
             <ol id="sourceList">
               <li>American Thyroid Association. <i>Thyroid Function Tests</i>, patient brochure (page &copy; 2026): "What is the thyroid gland?", "How does the thyroid gland function?" (the heater and the thermostat), "TSH tests", "T4 tests". <a href="https://www.thyroid.org/thyroid-function-tests/">https://www.thyroid.org/thyroid-function-tests/</a></li>
               <li>American Thyroid Association. <i>Adult Hypothyroidism</i>, patient brochure (page &copy; 2026): symptoms; the TSH test. <a href="https://www.thyroid.org/hypothyroidism/">https://www.thyroid.org/hypothyroidism/</a></li>
@@ -189,10 +197,110 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
   // Deterministic scatter, so the texture is the same on every load.
   var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
+  // ---------- English and German ----------
+  // Every English string the patient can see, with its German. Picture labels are keyed by their lines joined with a line break.
+  // Claude wrote this German without a native speaker; no clinician has checked it.
+  var DE = {
+    'The thyroid thermostat': 'Der Schilddrüsen-Thermostat',
+    'how the pituitary and the thyroid keep each other in balance': 'wie Hirnanhangdrüse und Schilddrüse einander im Gleichgewicht halten',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'The thyroid gland': 'Die Schilddrüse', 'Stage': 'Stadium',
+    'Which case to show': 'Welcher Fall gezeigt wird', 'Early or later stage': 'Frühes oder späteres Stadium',
+    'Healthy': 'Gesund', 'Underactive': 'Unterfunktion', 'Overactive': 'Überfunktion', 'Early': 'Früh', 'Later': 'Später',
+    'Pause': 'Pause', 'Play': 'Abspielen',
+    'Sources (14)': 'Quellen (14)', 'Sources.': 'Quellen.',
+    'Schematic, not to scale; the gauges show more or less, not lab values. It shows a problem in the thyroid itself; rarely the problem is in the pituitary, and then the levels move differently.':
+      'Schema, nicht maßstabsgetreu; die Anzeigen zeigen mehr oder weniger, keine Laborwerte. Gezeigt ist ein Problem der Schilddrüse selbst; selten liegt es an der Hirnanhangdrüse, dann ändern sich die Werte anders.',
+    'Not reviewed by a clinician yet.': 'Noch nicht von Fachpersonal geprüft.',
+    'Schematic atlas drawing: a head and neck seen from the front with the pituitary gland and the thyroid gland marked, an enlarged slice through the pituitary gland at the base of the brain, and an enlarged view of the thyroid gland on the windpipe, with TSH and thyroid hormone travelling in the blood between them.':
+      'Schematische Atlaszeichnung: Kopf und Hals von vorn mit markierter Hirnanhangdrüse und Schilddrüse, ein vergrößerter Schnitt durch die Hirnanhangdrüse an der Hirnbasis und eine vergrößerte Ansicht der Schilddrüse auf der Luftröhre, mit TSH und Schilddrüsenhormon, die im Blut zwischen ihnen unterwegs sind.',
+    // labels on the picture
+    'pituitary\ngland': 'Hirnanhang-\ndrüse',
+    'thyroid\ngland': 'Schilddrüse',
+    'blood to and\nfrom the heart': 'Blut zum und\nvom Herzen',
+    'Pituitary gland': 'Hirnanhangdrüse', ' at the base of the brain, enlarged': ' an der Hirnbasis, vergrößert',
+    'brain, cut across': 'Gehirn, quer geschnitten',
+    'pituitary gland:\nthe thermostat': 'Hirnanhangdrüse:\nder Thermostat',
+    'artery': 'Arterie',
+    'bone (sphenoid)': 'Knochen (Keilbein)',
+    'thyroid hormone\narrives; the gland\nsenses it': 'Hormon der\nSchilddrüse\nkommt an; die\nDrüse spürt es',
+    'TSH leaves\nin the blood': 'TSH geht\nins Blut',
+    'Thyroid gland': 'Schilddrüse', ' at the base of the throat, enlarged': ' unten am Hals, vergrößert',
+    'voice box\n(larynx)': 'Kehlkopf\n(Larynx)',
+    'artery from\nthe heart\n(carotid)': 'Arterie vom\nHerzen\n(Karotis)',
+    'vein back\nto the heart': 'Vene zurück\nzum Herzen',
+    'thyroid\ngland:\nthe heater': 'Schild-\ndrüse:\ndie Heizung',
+    'TSH arrives\nin the artery': 'TSH kommt\nüber die\nArterie an',
+    'isthmus\n(the bridge)': 'Isthmus\n(die Brücke)',
+    'hormone\nleaves in\nthe veins': 'Hormon\ngeht in\ndie Venen',
+    'windpipe\n(trachea)': 'Luftröhre\n(Trachea)',
+    'immune cells\nattacking\nthe gland\n(Hashimoto’s)': 'Immunzellen\ngreifen die\nDrüse an\n(Hashimoto)',
+    'antibodies\npushing the\ngland to work\n(Graves’)': 'Antikörper\ntreiben die\nDrüse an\n(Basedow)',
+    'In the blood': 'Im Blut', 'more': 'mehr', 'usual': 'üblich', 'less': 'weniger', 'usual\nzone': 'üblicher\nBereich',
+    'thyroid hormone': 'Hormon der\nSchilddrüse',
+    // the note above the gauges
+    'TSH and hormone both in their usual zone': 'TSH und Hormon im üblichen Bereich',
+    'TSH up; hormone still in its usual zone': 'TSH höher; Hormon noch üblich',
+    'TSH high; hormone low': 'TSH hoch; Hormon niedrig',
+    'TSH down; hormone still in its usual zone': 'TSH tiefer; Hormon noch üblich',
+    'TSH close to zero; hormone high': 'TSH fast null; Hormon hoch',
+    'Hormone dips a little, so TSH goes up': 'Hormon sinkt etwas, also steigt TSH',
+    'Hormone is back up, so TSH goes down': 'Hormon wieder höher, also sinkt TSH',
+    // the doctor's steps
+    'Healthy: a thermostat and a heater': 'Gesund: Thermostat und Heizung',
+    'The pituitary, a pea-sized gland at the base of the brain, makes TSH (thyroid stimulating hormone).':
+      'Die Hirnanhangdrüse, eine erbsengroße Drüse an der Hirnbasis, bildet TSH (schilddrüsenstimulierendes Hormon).',
+    'TSH travels in the blood to the thyroid, a butterfly-shaped gland near the windpipe, and tells it how much hormone to make.':
+      'TSH gelangt im Blut zur Schilddrüse, einer schmetterlingsförmigen Drüse an der Luftröhre, und sagt ihr, wie viel Hormon sie bilden soll.',
+    'The thyroid’s hormone reaches every tissue in the blood. It controls heart rate, body temperature and how quickly food is changed into energy.':
+      'Das Schilddrüsenhormon erreicht im Blut jedes Gewebe. Es steuert Herzschlag, Körpertemperatur und wie schnell Nahrung zu Energie wird.',
+    'The pituitary senses the hormone: when it runs low, the pituitary sends more TSH; when there is enough, less.':
+      'Die Hirnanhangdrüse spürt das Hormon: Wird es knapp, schickt sie mehr TSH; ist genug da, weniger.',
+    'Like a thermostat and a heater, they turn each other on and off, so TSH moves the opposite way to the hormone.':
+      'Wie Thermostat und Heizung schalten sie einander an und aus, daher bewegt sich TSH gegenläufig zum Hormon.',
+    'Underactive thyroid, early: TSH rises first': 'Unterfunktion, früh: TSH steigt zuerst',
+    'Most often the immune system attacks the thyroid (Hashimoto’s disease), and the gland makes less hormone.':
+      'Meist greift das Immunsystem die Schilddrüse an (Hashimoto-Thyreoiditis), und die Drüse bildet weniger Hormon.',
+    'The pituitary senses less hormone and sends more TSH, to tell the thyroid to work harder.':
+      'Die Hirnanhangdrüse spürt weniger Hormon und schickt mehr TSH, damit die Schilddrüse stärker arbeitet.',
+    'TSH often changes first, before the hormone level leaves its usual range.':
+      'TSH verändert sich oft zuerst, bevor der Hormonspiegel seinen üblichen Bereich verlässt.',
+    'Health professionals usually check the amount of TSH in the blood first.':
+      'Fachleute im Gesundheitswesen prüfen meist zuerst die Menge an TSH im Blut.',
+    'Underactive thyroid (hypothyroidism)': 'Schilddrüsenunterfunktion (Hypothyreose)',
+    'The damaged gland cannot make enough hormone, so the pituitary keeps sending TSH into the blood.':
+      'Die geschädigte Drüse kann nicht genug Hormon bilden, daher schickt die Hirnanhangdrüse weiter TSH ins Blut.',
+    'TSH is high, and the hormone is low.': 'TSH ist hoch, und das Hormon ist niedrig.',
+    'Without enough hormone, many of the body’s functions slow down. A person may feel cold and tired.':
+      'Ohne genug Hormon verlangsamen sich viele Körperfunktionen. Man kann frieren und sich müde fühlen.',
+    'The constant push of TSH can make the gland grow (a goiter).':
+      'Der ständige Antrieb durch TSH kann die Drüse wachsen lassen (ein Kropf).',
+    'Overactive thyroid, early: TSH falls first': 'Überfunktion, früh: TSH sinkt zuerst',
+    'Most often, antibodies made by the immune system push the thyroid to make too much hormone (Graves’ disease).':
+      'Meist treiben Antikörper des Immunsystems die Schilddrüse an, zu viel Hormon zu bilden (Morbus Basedow).',
+    'The pituitary senses the extra hormone and turns its TSH down.':
+      'Die Hirnanhangdrüse spürt das zusätzliche Hormon und fährt ihr TSH herunter.',
+    'TSH often changes first: it can be low while the hormone is still in its usual range.':
+      'TSH verändert sich oft zuerst: Es kann niedrig sein, während das Hormon noch im üblichen Bereich ist.',
+    'Overactive thyroid (hyperthyroidism)': 'Schilddrüsenüberfunktion (Hyperthyreose)',
+    'TSH is close to zero: the pituitary is trying to stop the gland.':
+      'TSH ist fast null: Die Hirnanhangdrüse versucht, die Drüse zu bremsen.',
+    'But the gland does not listen to TSH and keeps making too much hormone.':
+      'Doch die Drüse hört nicht auf TSH und bildet weiter zu viel Hormon.',
+    'With too much hormone, many of the body’s functions speed up. A person may feel hot and shaky, with a racing heart.':
+      'Mit zu viel Hormon beschleunigen sich viele Körperfunktionen. Man kann sich heiß und zittrig fühlen, mit Herzrasen.'
+  };
+  var LANG = 'en', LANG_KEY = 'patient-ed-lang';
+  function tr(t) { return LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, t) ? DE[t] : t; }
+  function trLines(lines) { return tr(lines.join('\n')).split('\n'); }
+
   // ---------- label with a thin leader line, white halo text ----------
   var FONT = 'font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"';
   function label(lines, at, pos, o) {
-    o = o || {}; var anchor = o.anchor || 'start', fs = o.size || 19, s = '';
+    o = o || {}; lines = trLines(lines); if (LANG === 'de' && o.de) { pos = o.de.pos || pos; if (o.de.bold !== undefined) o.bold = o.de.bold; }
+    var anchor = o.anchor || 'start', fs = o.size || 19, s = '';
     if (at) { var ex = anchor === 'end' ? pos[0] + 6 : anchor === 'middle' ? pos[0] : pos[0] - 6, ey = pos[1] - fs * 0.35;
       if (o.below) ey = pos[1] + (lines.length - 1) * fs * 1.15 + 6;
       s += '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="#26211f" stroke-width="1.4"/>' + circ(at[0], at[1], 3.4, '#26211f'); }
@@ -341,12 +449,12 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
     s += '</g>';
     s += '<rect x="345" y="10" width="645" height="410" rx="12" fill="none" stroke="#cbbfb1" stroke-width="1.5"/>';
     s += '<rect x="352" y="17" width="470" height="34" rx="8" fill="#fffdf8" opacity="0.9"/>';
-    s += '<text x="362" y="41" font-size="20" ' + FONT + ' fill="#26211f"><tspan font-weight="700">Pituitary gland</tspan><tspan fill="#5b5550"> at the base of the brain, enlarged</tspan></text>';
+    s += '<text x="362" y="41" font-size="20" ' + FONT + ' fill="#26211f"><tspan font-weight="700">' + tr('Pituitary gland') + '</tspan><tspan fill="#5b5550">' + tr(' at the base of the brain, enlarged') + '</tspan></text>';
     s += label(['brain, cut across'], null, [370, 92], { size: 18 });
     s += label(['pituitary gland:', 'the thermostat'], [736, 288], [812, 72], { bold: true });
     s += label(['artery'], [486, 380], [400, 300], { size: 18 });
     s += label(['bone (sphenoid)'], [430, 372], [360, 406], { size: 18 });
-    s += label(['thyroid hormone', 'arrives; the gland', 'senses it'], [730, 222], [842, 238], { size: 18, color: '#0e6f68', bold: 1 });
+    s += label(['thyroid hormone', 'arrives; the gland', 'senses it'], [730, 222], [842, 238], { size: 18, color: '#0e6f68', bold: 1, de: { bold: 2 } });
     s += label(['TSH leaves', 'in the blood'], [820, 400], [862, 376], { size: 18, color: '#9a520c', bold: 1 });
     return s;
   }
@@ -405,7 +513,7 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
     s += '</g>';
     s += '<rect x="345" y="434" width="645" height="456" rx="12" fill="none" stroke="#cbbfb1" stroke-width="1.5"/>';
     s += '<rect x="352" y="441" width="470" height="34" rx="8" fill="#fffdf8" opacity="0.9"/>';
-    s += '<text x="362" y="465" font-size="20" ' + FONT + ' fill="#26211f"><tspan font-weight="700">Thyroid gland</tspan><tspan fill="#5b5550"> at the base of the throat, enlarged</tspan></text>';
+    s += '<text x="362" y="465" font-size="20" ' + FONT + ' fill="#26211f"><tspan font-weight="700">' + tr('Thyroid gland') + '</tspan><tspan fill="#5b5550">' + tr(' at the base of the throat, enlarged') + '</tspan></text>';
     s += label(['voice box', '(larynx)'], [606, 528], [354, 512], { size: 17 });
     s += label(['artery from', 'the heart', '(carotid)'], [540, 620], [354, 606], { size: 17 });
     s += label(['vein back', 'to the heart'], [490, 780], [354, 722], { size: 17 });
@@ -433,7 +541,7 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
   function gy(v) { return G.bot - (G.bot - G.top) * v; }
   function gauges() {
     var s = '<rect x="10" y="646" width="320" height="244" rx="12" fill="#fbf8f4" stroke="#ddd2c4" stroke-width="1.3"/>';
-    s += '<text x="26" y="674" font-size="20" font-weight="700" ' + FONT + ' fill="#26211f">In the blood</text>';
+    s += '<text x="26" y="674" font-size="20" font-weight="700" ' + FONT + ' fill="#26211f">' + tr('In the blood') + '</text>';
     s += '<text id="gNote" x="26" y="698" font-size="15.5" ' + FONT + ' fill="#5b5550"></text>';
     [G.x1, G.x2].forEach(function (cx) {
       s += '<rect x="' + (cx - G.w / 2) + '" y="' + G.top + '" width="' + G.w + '" height="' + (G.bot - G.top) + '" rx="8" fill="#fffdf8" stroke="#b9b1a5" stroke-width="1.5"/>';
@@ -444,11 +552,12 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
     s += '<line id="gTshL" x1="' + (G.x1 - G.w / 2 - 4) + '" x2="' + (G.x1 + G.w / 2 + 4) + '" stroke="#26211f" stroke-width="2.6"/>';
     s += '<line id="gHorL" x1="' + (G.x2 - G.w / 2 - 4) + '" x2="' + (G.x2 + G.w / 2 + 4) + '" stroke="#26211f" stroke-width="2.6"/>';
     s += '<g id="gArrows"></g>';
-    [['more', G.top + 12], ['usual', gy(0.5) + 5], ['less', G.bot - 2]].forEach(function (t) { s += '<text x="' + (G.x1 - G.w / 2 - 8) + '" y="' + t[1] + '" text-anchor="end" font-size="14.5" ' + FONT + ' fill="#5b5550">' + t[0] + '</text>'; });
-    s += '<text x="' + (G.x2 + G.w / 2 + 8) + '" y="' + (gy(0.5) + 5) + '" font-size="13.5" ' + FONT + ' fill="#3d7a55">usual</text>';
-    s += '<text x="' + (G.x2 + G.w / 2 + 8) + '" y="' + (gy(0.5) + 21) + '" font-size="13.5" ' + FONT + ' fill="#3d7a55">zone</text>';
+    [['more', G.top + 12], ['usual', gy(0.5) + 5], ['less', G.bot - 2]].forEach(function (t) { s += '<text x="' + (G.x1 - G.w / 2 - 8) + '" y="' + t[1] + '" text-anchor="end" font-size="14.5" ' + FONT + ' fill="#5b5550">' + tr(t[0]) + '</text>'; });
+    var uz = trLines(['usual', 'zone']);
+    s += '<text x="' + (G.x2 + G.w / 2 + 8) + '" y="' + (gy(0.5) + 5) + '" font-size="' + (LANG === 'de' ? 12.5 : 13.5) + '" ' + FONT + ' fill="#3d7a55">' + uz[0] + '</text>';
+    s += '<text x="' + (G.x2 + G.w / 2 + 8) + '" y="' + (gy(0.5) + 21) + '" font-size="' + (LANG === 'de' ? 12.5 : 13.5) + '" ' + FONT + ' fill="#3d7a55">' + uz[1] + '</text>';
     s += dotShape('tsh', G.x1 - 24, 868, 6.5) + '<text x="' + (G.x1 - 12) + '" y="874" font-size="17" font-weight="700" ' + FONT + ' fill="#9a520c">TSH</text>';
-    s += dotShape('hor', G.x2 - 66, 868, 6.5) + '<text x="' + (G.x2 - 54) + '" y="874" font-size="17" font-weight="700" ' + FONT + ' fill="#0e6f68">thyroid hormone</text>';
+    s += dotShape('hor', G.x2 - 66, 868, 6.5) + '<text x="' + (G.x2 - 54) + '" y="874" font-size="17" font-weight="700" ' + FONT + ' fill="#0e6f68">' + trLines(['thyroid hormone']).map(function (l, i, a) { return '<tspan x="' + (G.x2 - 54) + '" dy="' + (i ? 17 : a.length > 1 ? -8 : 0) + '">' + l + '</tspan>'; }).join('') + '</text>';
     return s;
   }
   function dotShape(kind, x, y, r, a) {
@@ -457,7 +566,12 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
     return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="#2bb8ad" stroke="#0b5550" stroke-width="1.3"' + op + '/>';
   }
 
-  svg.insertAdjacentHTML('beforeend', DEFS + '<g clip-path="url(#c-plate)"><rect x="0" y="0" width="1000" height="900" rx="16" fill="#f4efe9"/>' + locator() + pituitary() + thyroid() + gauges() + '</g>');
+  // The still picture is drawn from scratch on each language switch, so every label in it is written in the current language.
+  function buildPic() {
+    [].slice.call(svg.childNodes).forEach(function (n) { if (n.nodeName !== 'title') svg.removeChild(n); });
+    svg.insertAdjacentHTML('beforeend', DEFS + '<g clip-path="url(#c-plate)"><rect x="0" y="0" width="1000" height="900" rx="16" fill="#f4efe9"/>' + locator() + pituitary() + thyroid() + gauges() + '</g>');
+  }
+  buildPic();
 
   // ---------- the routes the dots travel: sampled once by length ----------
   var probe = document.createElementNS(NS, 'path');
@@ -570,9 +684,9 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
     var off = S.k === 'healthy';
     stageSeg.classList.toggle('off', off);
     [].forEach.call(stageSeg.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(off ? false : (b.dataset.stage === 'later') === S.later)); b.setAttribute('aria-disabled', String(off)); });
-    titleEl.textContent = T.title;
+    titleEl.textContent = tr(T.title);
     boxEl.style.setProperty('--c', T.color);
-    stepsEl.innerHTML = T.steps.map(function (st) { return '<li>' + st[0] + '<sup>' + st[1] + '</sup></li>'; }).join('');
+    stepsEl.innerHTML = T.steps.map(function (st) { return '<li>' + tr(st[0]) + '<sup>' + st[1] + '</sup></li>'; }).join('');
     document.body.setAttribute('data-case', K);
     cause({ k: S.k, later: S.later });
     draw();
@@ -604,14 +718,14 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
       ar += '<path d="M' + x + ',' + f(up ? y - 9 : y + 9) + 'L' + (x + 9) + ',' + f(up ? y + 5 : y - 5) + 'L' + (x - 9) + ',' + f(up ? y + 5 : y - 5) + 'Z" fill="' + a[2] + '"/>';
     });
     el('gArrows').innerHTML = ar;
-    var note = lv.cyc >= 0 ? CYCLE_NOTE[lv.cyc] : NOTE[key()];
+    var note = tr(lv.cyc >= 0 ? CYCLE_NOTE[lv.cyc] : NOTE[key()]);
     if (note !== S.note || el('gNote').textContent === '') { el('gNote').textContent = note; S.note = note; }
     S.lv = lv;
   }
   function setPlaying(p) {
     S.playing = p;
     playBtn.setAttribute('aria-pressed', String(p));
-    document.getElementById('playTx').textContent = p ? 'Pause' : 'Play';
+    document.getElementById('playTx').textContent = tr(p ? 'Pause' : 'Play');
     document.getElementById('playIc').innerHTML = p ? '<svg viewBox="0 0 14 14" width="14" height="14"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>'
       : '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M3,1L13,7L3,13Z" fill="currentColor"/></svg>';
     if (!p) S.cur = { tsh: S.tgt.tsh, hor: S.tgt.hor };
@@ -636,6 +750,45 @@ details.sources[open] > summary { background: var(--ink); color: var(--surface);
   }
   setPlaying(S.playing);
   setCase();
+
+  // ---------- the language switch ----------
+  // Fixed text outside the picture is remembered in English once and rewritten from it on each switch.
+  var SKIP = '#pic, #steps, #caseTitle, #playTx, .srcbox, select, script, style';
+  var fixedText = [], fixedAttr = [];
+  (function remember() {
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = walk.nextNode())) { if (n.nodeValue.trim() && !n.parentElement.closest(SKIP)) fixedText.push([n, n.nodeValue]); }
+    fixedText.push([document.getElementById('srcHead').firstChild, 'Sources.'], [document.getElementById('picTitle').firstChild, document.getElementById('picTitle').textContent]);
+    [].forEach.call(document.querySelectorAll('[aria-label], [alt], [title]'), function (el) {
+      if (el.matches('select')) return;
+      ['aria-label', 'alt', 'title'].forEach(function (a) { if (el.hasAttribute(a)) fixedAttr.push([el, a, el.getAttribute(a)]); });
+    });
+  })();
+  var TITLE_EN = document.title, langSel = document.getElementById('lang');
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    langSel.value = LANG;
+    document.title = tr(TITLE_EN);
+    fixedText.forEach(function (p) { var core = p[1].trim(), t = tr(core); p[0].nodeValue = t === core ? p[1] : p[1].replace(core, t); });
+    fixedAttr.forEach(function (p) { p[0].setAttribute(p[1], tr(p[2])); });
+    document.getElementById('deSourceNote').hidden = LANG !== 'de';
+    buildPic();
+    setPlaying(S.playing);
+    setCase();
+  }
+  function startLang() {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'de' || q === 'en') return q;
+    try { var st = localStorage.getItem(LANG_KEY); if (st === 'de' || st === 'en') return st; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  langSel.addEventListener('change', function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    applyLang(langSel.value);
+  });
+  window.I18N = { DE: DE, applyLang: applyLang, get lang() { return LANG; } };
+  if (startLang() === 'de') applyLang('de'); else { LANG = 'en'; document.documentElement.lang = 'en'; langSel.value = 'en'; }
   requestAnimationFrame(tick);
   // for the page's own test
   window.thyState = function () { return { key: key(), playing: S.playing, t: S.t, tsh: S.lv.tsh, hor: S.lv.hor, tgt: S.tgt, note: S.note }; };
