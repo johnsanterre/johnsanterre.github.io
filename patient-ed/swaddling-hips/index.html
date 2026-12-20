@@ -24,11 +24,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust
 body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 6px; }
 a { color: inherit; }
-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
+.lang { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 22px; background: transparent; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.lang:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
 header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
 .notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+.allpages { grid-row: 1 / span 2; grid-column: 3; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
 
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; min-height: 0; }
@@ -78,6 +80,7 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
   .tile { min-height: 64px; flex-direction: row; justify-content: flex-start; text-align: left; font-size: 15px; padding: 8px 12px; gap: 10px; }
   #case { font-size: 21px; }
   #script { grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 10px; font-size: 16px; }
+  html[lang="de"] #script { font-size: 15px; }   /* German runs longer; 6 percent smaller, within the brief's 10 percent */
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -86,6 +89,7 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
 <header>
   <h1>Swaddling and the baby hip <span>· where the ball sits in its socket</span></h1>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
   <a class="allpages" href="../index.html">All pages</a>
 </header>
 <main class="stage">
@@ -149,6 +153,64 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
       ['The risk is greatest in the first few months of life. Hip dysplasia is less likely to develop after about six months of age.', '3'] ] },
   };
   const ORDER = ['free', 'wrapped', 'out'];
+
+  // ---------- German (TRANSLATE-DE.md). Written by Claude without a native speaker; not checked by a German clinician. ----------
+  let LANG = 'en';
+  const DE_CASES = {
+    free: { title: 'Beine frei, nach oben und außen gebeugt', steps: [
+      'Die Hüfte ist ein Kugelgelenk. Der Hüftkopf oben am Oberschenkelknochen sitzt fest in einer Pfanne im Hüftknochen (Becken).',
+      'Beim Baby ist die Pfanne größtenteils weicher, biegsamer Knorpel, kein harter Knochen. Ihre Ränder biegen sich leicht, wie Ohrknorpel.',
+      'Vor der Geburt liegt ein Baby gefaltet, Hüften und Knie gebeugt. Nach der Geburt dauert es mehrere Monate, bis sich die Gelenke von selbst strecken.',
+      'Nach oben gebeugte und gespreizte Hüften („Froschhaltung“ oder M-Stellung) sind die gesündeste Haltung für Babyhüften. So entwickelt sich das Gelenk natürlich, und die Pfanne wird im ersten Jahr tiefer.'] },
+    wrapped: { title: 'Beine gerade und zusammen gewickelt', steps: [
+      'Hier sind die Beine gerade gewickelt und aneinandergedrückt. Hüften und Knie bleiben gestreckt: das Gegenteil der gefalteten Haltung vor der Geburt.',
+      'Werden die Hüften zu früh gerade gezwungen, kann der Hüftkopf auf den weichen Rand der Pfanne drücken und ihn verformen.',
+      'Ein plötzliches Strecken der Beine kann das Gelenk lockern und den weichen Knorpel der Pfanne schädigen.',
+      'Eng gewickelte Babys mit gerade zusammengebundenen Hüften und Beinen haben ein höheres Risiko für Hüftdysplasie: ein Hüftgelenk, das sich nicht normal bildet oder locker ist.'] },
+    out: { title: 'Hüftkopf aus der Pfanne gedrückt', steps: [
+      'Der Hüftkopf kann ganz aus der Pfanne rutschen. Das ist eine ausgerenkte Hüfte.',
+      'Bei einer Hüftdysplasie ist die Pfanne flach, und der Hüftkopf passt nicht richtig hinein. Er ist locker und lässt sich unter Umständen leicht herausdrücken.',
+      'Die Bänder, die den Hüftkopf an seinem Platz halten helfen, können gedehnt sein.',
+      'Das Risiko ist in den ersten Lebensmonaten am größten. Nach etwa sechs Monaten entwickelt sich eine Hüftdysplasie weniger wahrscheinlich.'] },
+  };
+  const DE = {
+    // the page's fixed words
+    'Swaddling and the baby hip': 'Pucken und die Babyhüfte',
+    '· where the ball sits in its socket': '· wo der Hüftkopf in der Pfanne sitzt',
+    'All pages': 'Alle Seiten',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'A baby lying on its back seen from above, with a magnifier over the left hip showing the inside of the joint cut from the front': 'Ein Baby auf dem Rücken, von oben gesehen, mit einer Lupe über der linken Hüfte, die das Innere des Gelenks von vorn aufgeschnitten zeigt',
+    'Choose what the legs are doing': 'Wählen Sie, was die Beine tun',
+    'Legs free to bend up and out': 'Beine frei, nach oben und außen gebeugt',
+    'Legs wrapped straight and together': 'Beine gerade und zusammen gewickelt',
+    'Ball pushed out of the socket': 'Hüftkopf aus der Pfanne gedrückt',
+    'Schematic drawing, not to scale: the left hip of a newborn, cut from the front and magnified. It shows how the joint works, not any one baby. Not reviewed by a clinician yet.': 'Schematische Zeichnung, nicht maßstabsgetreu: die linke Hüfte eines Neugeborenen, von vorn aufgeschnitten und vergrößert. Sie zeigt, wie das Gelenk funktioniert, nicht ein bestimmtes Baby. Noch nicht ärztlich geprüft.',
+    'Sources for every statement (6)': 'Quellen für jede Aussage (6)',
+    'Sources': 'Quellen', 'Close': 'Schließen',
+    "The small numbers after each step point to this list. The drawing is Claude's schematic from these sources and standard anatomy; the shapes, angles and the size of each movement are not measured. No clinician has checked it yet.": 'Die kleinen Zahlen nach jedem Schritt verweisen auf diese Liste. Die Zeichnung ist Claudes Schema nach diesen Quellen und der üblichen Anatomie; Formen, Winkel und das Ausmaß jeder Bewegung sind nicht gemessen. Noch hat keine Ärztin und kein Arzt sie geprüft.',
+    // the picture
+    'OUTSIDE': 'AUSSEN', 'lying on its back, seen from above': 'auf dem Rücken liegend, von oben gesehen',
+    'INSIDE THE LEFT HIP': 'IN DER LINKEN HÜFTE', 'cut from the front, magnified': 'von vorn aufgeschnitten, vergrößert',
+    '← BABY’S MIDDLE': '← KÖRPERMITTE', 'OUTER SIDE →': 'AUSSENSEITE →',
+    'Left hip': 'Linke Hüfte',
+    'Hips and knees bent,': 'Hüften und Knie gebeugt,', 'thighs spread apart': 'Oberschenkel gespreizt',
+    'Legs held straight': 'Beine gerade und', 'and together': 'zusammengehalten',
+    'Hip bone': 'Hüftknochen', '(pelvis)': '(Becken)',
+    'Socket:': 'Pfanne:', 'soft cartilage': 'weicher Knorpel',
+    'Soft edge': 'Weicher Rand', 'of the socket': 'der Pfanne',
+    'Ligaments': 'Bänder', 'around the joint': 'um das Gelenk',
+    'Thighbone': 'Oberschenkel-|knochen', 'Muscle': 'Muskel',
+    'Ball sits deep': 'Hüftkopf sitzt', 'in the socket': 'tief in der Pfanne',
+    'Ball pressed against': 'Hüftkopf drückt', 'the soft edge': 'gegen den Rand',
+    'Edge bends': 'Rand wird', 'out of shape': 'verformt',
+    'Ball out of': 'Hüftkopf aus', 'the socket': 'der Pfanne',
+    'Empty socket': 'Leere Pfanne',
+    'Stretched': 'Gedehntes', 'ligament': 'Band',
+  };
+  const DE_TITLE = 'Pucken und die Babyhüfte: wo der Hüftkopf in der Pfanne sitzt';
+  const DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+  const tr = s => (LANG === 'de' && s && DE[s] != null) ? DE[s] : s;
+  const de = () => LANG === 'de';
 
   // ---------- the picture's parameters for each case ----------
   // phi: the thighbone's angle from straight down (outward is positive); hx, hy: how far the ball has moved from the
@@ -387,14 +449,14 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
   // ---------- labels: plain text with a halo and a thin leader line to the part ----------
   function label(lines, at, target, anchor, opts) {
     const o = opts || {}, fs = o.fs || 20, col = o.col || COL.ink, w = o.bold ? 650 : 500, lc = o.lineCol || '#2b2622';
-    let s = '';
+    let s = '<g class="lab">';
     if (target) {
       const ty = at[1] - fs * 0.33 + (o.leadLine || 0) * fs * 1.15;
       const tx = o.from ? o.from : anchor === 'end' ? at[0] + 6 : anchor === 'middle' ? at[0] : at[0] - 6;
       s += '<path d="M' + pt([tx, ty]) + 'L' + pt(target) + '" stroke="#fbf8f3" stroke-opacity="0.8" stroke-width="3.5" fill="none"/><path d="M' + pt([tx, ty]) + 'L' + pt(target) + '" stroke="' + lc + '" stroke-width="1.4" fill="none"/><circle cx="' + f1(target[0]) + '" cy="' + f1(target[1]) + '" r="3.6" fill="' + lc + '" stroke="#fbf8f3" stroke-width="1.2"/>';
     }
-    const tsp = lines.map((t, i) => '<tspan x="' + f1(at[0]) + '" dy="' + (i ? fs * 1.15 : 0) + '">' + t + '</tspan>').join('');
-    s += '<text x="' + f1(at[0]) + '" y="' + f1(at[1]) + '" font-size="' + fs + '" font-weight="' + w + '" text-anchor="' + (anchor || 'start') + '" fill="' + col + '" stroke="#fbf8f3" stroke-width="5" stroke-linejoin="round" paint-order="stroke">' + tsp + '</text>';
+    const tsp = lines.flatMap(t => tr(t).split('|')).map((t, i) => '<tspan x="' + f1(at[0]) + '" dy="' + (i ? fs * 1.15 : 0) + '">' + t + '</tspan>').join('');   // a | in the German breaks the line
+    s += '<text x="' + f1(at[0]) + '" y="' + f1(at[1]) + '" font-size="' + fs + '" font-weight="' + w + '" text-anchor="' + (anchor || 'start') + '" fill="' + col + '" stroke="#fbf8f3" stroke-width="5" stroke-linejoin="round" paint-order="stroke">' + tsp + '</text></g>';
     return s;
   }
 
@@ -402,30 +464,30 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
     const cut = cutaway(p), out = outside(p);
     let s = DEFS + '<clipPath id="plateClip"><rect width="1060" height="860"/></clipPath><g clip-path="url(#plateClip)"><rect width="1060" height="860" fill="' + COL.plate + '"/>';
     s += out.svg;
-    s += '<text x="22" y="36" font-size="16" font-weight="700" fill="#5e554c" letter-spacing="0.6">OUTSIDE</text><text x="22" y="58" font-size="16" fill="#6f665d">lying on its back, seen from above</text>';
+    s += '<text x="22" y="36" font-size="16" font-weight="700" fill="#5e554c" letter-spacing="0.6">' + tr('OUTSIDE') + '</text><text x="22" y="58" font-size="16" fill="#6f665d">' + tr('lying on its back, seen from above') + '</text>';
     s += '<circle cx="' + LC[0] + '" cy="' + LC[1] + '" r="' + (LR + 6) + '" fill="#ffffff" filter="url(#fShadow)"/>';
     s += cut.svg;
     s += '<circle cx="' + LC[0] + '" cy="' + LC[1] + '" r="' + (LR + 3) + '" fill="none" stroke="#ffffff" stroke-width="8"/><circle cx="' + LC[0] + '" cy="' + LC[1] + '" r="' + (LR + 7) + '" fill="none" stroke="#6b6158" stroke-width="2"/>';
-    s += '<text x="1040" y="36" font-size="16" font-weight="700" fill="#5e554c" letter-spacing="0.6" text-anchor="end">INSIDE THE LEFT HIP</text><text x="1040" y="58" font-size="16" fill="#6f665d" text-anchor="end">cut from the front, magnified</text>';
-    s += '<text x="600" y="730" font-size="14" font-weight="600" fill="#ffffff" fill-opacity="0.92" letter-spacing="0.6">← BABY’S MIDDLE</text><text x="850" y="730" font-size="14" font-weight="600" fill="#ffffff" fill-opacity="0.92" letter-spacing="0.6" text-anchor="end">OUTER SIDE →</text>';
+    s += '<text x="1040" y="36" font-size="16" font-weight="700" fill="#5e554c" letter-spacing="0.6" text-anchor="end">' + tr('INSIDE THE LEFT HIP') + '</text><text x="1040" y="58" font-size="16" fill="#6f665d" text-anchor="end">' + tr('cut from the front, magnified') + '</text>';
+    s += '<text x="600" y="730" font-size="' + (de() ? 13 : 14) + '" font-weight="600" fill="#ffffff" fill-opacity="0.92" letter-spacing="0.6">' + tr('← BABY’S MIDDLE') + '</text><text x="850" y="730" font-size="' + (de() ? 13 : 14) + '" font-weight="600" fill="#ffffff" fill-opacity="0.92" letter-spacing="0.6" text-anchor="end">' + tr('OUTER SIDE →') + '</text>';
     s += label(['Left hip'], [290, 462], null, 'start', { fs: 17, bold: true });
     const outTxt = state === 'free' ? ['Hips and knees bent,', 'thighs spread apart'] : ['Legs held straight', 'and together'];
-    s += label(outTxt, [292, 812], null, 'start', { fs: 16, bold: true });
+    s += label(outTxt, [de() && state === 'free' ? 262 : 292, 812], null, 'start', { fs: 16, bold: true });   // German: wider, so set left, clear of the muscle leader
     // parts of the joint
     s += label(['Hip bone', '(pelvis)'], [432, 108], cut.ilium, 'start');
     s += label(['Socket:', 'soft cartilage'], [432, 196], cut.roof, 'start', { leadLine: 1 });
     s += label(['Soft edge', 'of the socket'], [872, 112], cut.lipMid, 'start');
     s += label(['Ligaments', 'around the joint'], [1046, 296], cut.capUp, 'end', { fs: 18, from: 1046 - 140 });
-    s += label(['Thighbone'], [1046, 790], cut.shaft, 'end', { fs: 18, from: 1046 - 96 });
+    s += label(['Thighbone'], [1046, de() ? 752 : 790], cut.shaft, 'end', { fs: 18, from: 1046 - (de() ? 124 : 96) });
     s += label(['Muscle'], [476, 848], [560, 700], 'start', { fs: 18 });
-    if (state === 'free') s += label(['Ball sits deep', 'in the socket'], [432, 700], [cut.ball[0] - 14, cut.ball[1] + 14], 'start', { bold: true, from: 560 });
+    if (state === 'free') s += label(['Ball sits deep', 'in the socket'], [432, de() ? 646 : 700], [cut.ball[0] - 14, cut.ball[1] + 14], 'start', { bold: true, from: de() ? 586 : 560 });
     if (state === 'wrapped') {
-      s += label(['Ball pressed against', 'the soft edge'], [432, 700], [cut.ball[0] - 6, cut.ball[1] + 10], 'start', { bold: true, from: 600 });
-      s += label(['Edge bends', 'out of shape'], [872, 226], cut.contact, 'start', { bold: true, col: COL.red, lineCol: COL.red });
+      s += label(['Ball pressed against', 'the soft edge'], [432, de() ? 646 : 700], [cut.ball[0] - 6, cut.ball[1] + 10], 'start', { bold: true, from: 600 });
+      s += label(['Edge bends', 'out of shape'], [de() ? 898 : 872, 226], cut.contact, 'start', { bold: true, col: COL.red, lineCol: COL.red });
     }
     if (state === 'out') {
-      s += label(['Ball out of', 'the socket'], [872, 226], [cut.ball[0] + 16, cut.ball[1] - 18], 'start', { bold: true, col: COL.red, lineCol: COL.red });
-      s += label(['Empty socket'], [432, 700], cut.floor, 'start', { bold: true, from: 566 });
+      s += label(['Ball out of', 'the socket'], [de() ? 898 : 872, 226], [cut.ball[0] + 16, cut.ball[1] - 18], 'start', { bold: true, col: COL.red, lineCol: COL.red });
+      s += label(['Empty socket'], [432, de() ? 680 : 700], cut.floor, 'start', { bold: true, from: 566 });
       s += label(['Stretched', 'ligament'], [432, 620], cut.lig, 'start', { bold: true, col: COL.red, lineCol: COL.red });
     }
     document.getElementById('plate').innerHTML = s + '</g>';
@@ -436,10 +498,10 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
   window.__hip = { state, p, moving: false };
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function setPanel(st) {
-    const c = CASES[st];
-    document.getElementById('case').textContent = c.title;
-    document.getElementById('kicker').textContent = 'Case ' + (ORDER.indexOf(st) + 1) + ' of 3';
-    document.getElementById('script').innerHTML = c.steps.map(x => '<li>' + x[0] + '<sup>' + x[1] + '</sup></li>').join('');
+    const c = CASES[st], d = DE_CASES[st];
+    document.getElementById('case').textContent = de() ? d.title : c.title;
+    document.getElementById('kicker').textContent = (de() ? 'Fall ' : 'Case ') + (ORDER.indexOf(st) + 1) + (de() ? ' von 3' : ' of 3');
+    document.getElementById('script').innerHTML = c.steps.map((x, i) => '<li>' + (de() ? d.steps[i] : x[0]) + '<sup>' + x[1] + '</sup></li>').join('');
     document.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === st)));
   }
   function go(st) {
@@ -469,6 +531,37 @@ figure.plate svg { width: 100%; height: 100%; display: block; }
   const det = document.getElementById('sources');
   det.querySelector('.close').addEventListener('click', () => { det.open = false; });
   setPanel(state); render(p, state);
+
+  // ---------- language: English or German ----------
+  const EN_TITLE = document.title;
+  const fixed = [];   // [text node, English text] for the page's fixed words
+  (function collect(el) {
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) { if (n.nodeValue.trim()) fixed.push([n, n.nodeValue]); }
+      else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT)$/.test(n.tagName) && !['plate', 'case', 'script', 'kicker'].includes(n.id) && !(n.tagName === 'LI' && n.closest('.srcbox'))) collect(n);
+    }
+  })(document.body);
+  const labelled = [...document.querySelectorAll('[aria-label]')].filter(e => e.id !== 'lang').map(e => [e, e.getAttribute('aria-label')]);
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+    fixed.forEach(([n, en]) => { const k = en.trim(); n.nodeValue = LANG === 'de' && DE[k] != null ? en.replace(k, DE[k]) : en; });
+    labelled.forEach(([e, en]) => e.setAttribute('aria-label', tr(en)));
+    const box = document.querySelector('.srcbox'), h2 = box.querySelector('h2'); let note = document.getElementById('de-src-note');
+    if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; h2.after(note); }
+    if (LANG !== 'de' && note) note.remove();
+    document.getElementById('lang').value = LANG;
+    setPanel(state); render(p, state);
+  }
+  function startLang() {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { const s = localStorage.getItem('patient-ed-lang'); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+  window.__hipLang = () => LANG;
+  applyLang(startLang());
 })();
 </script>
 </body>
