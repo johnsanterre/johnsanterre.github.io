@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,438 +7,462 @@
 <title>High blood pressure and the artery wall</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/blood-pressure-artery/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
-/* Tokens and base rules copied from John's clean style (references/clean-style/clean.css). */
+/* Tokens copied from John's clean style (references/clean-style/clean.css). */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --warning: #fab219; --good-text: #006300; --bad-text: #b42323;
-  /* page-specific anatomy colours, kept quiet */
-  --wall: #e8b4ab; --wall-edge: #b9786e; --lining: #f7dcd6; --blood: rgba(192,57,43,0.16);
-  --arrow: #9b2c22; --plaque: #f2c14e; --plaque-edge: #b88a16; --tear: #7a1f1f;
-  --muscle: #d99389; --muscle-edge: #a65b51; --chamber: rgba(192,57,43,0.12);
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --accent: #a8322d; --sel-bg: #0b0b0b; --sel-ink: #fcfcfb;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
+  :root { color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --warning: #fab219; --good-text: #0ca30c; --bad-text: #e66767;
-    --wall: #8e514a; --wall-edge: #c48a80; --lining: #b5776e; --blood: rgba(230,103,103,0.14);
-    --arrow: #f09a90; --plaque: #d9a73a; --plaque-edge: #f2c14e; --tear: #ffc2b8;
-    --muscle: #9a5249; --muscle-edge: #d29a90; --chamber: rgba(230,103,103,0.12);
-  }
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #ee8a7f; --sel-bg: #f0efec; --sel-ink: #1a1a19; }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 14px 24px 10px; display: flex; flex-direction: column; gap: 8px;
-}
-h1 { font-size: 24px; font-weight: 650; margin: 0; }
-p { margin: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.muted { color: var(--muted); }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.banner { padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; }
-.facts { font-size: 14px; color: var(--ink-2); }
-.facts b { color: var(--ink); font-weight: 600; }
-.lede { font-size: 19px; line-height: 1.35; min-height: 2.7em; border-top: 1px solid var(--grid); padding-top: 8px; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 4px; height: 100vh; height: 100dvh;
+  -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+.top { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+.top h1 { font-size: 21px; font-weight: 650; margin: 0; }
+.top .sub { color: var(--ink-2); font-size: 14px; flex: 1; }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+.notice { margin: 0; font-size: 12px; color: var(--muted); padding: 3px 8px; border-left: 3px solid var(--warning); background: var(--wash); }
 
-/* the picture */
-.stage { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.panel { min-height: 0; min-width: 0; border-top: 3px solid var(--good-text); display: flex; flex-direction: column; }
-.panel.high { border-top-color: var(--bad-text); }
-.panel h2 { font-size: 17px; font-weight: 650; margin: 4px 0 0; }
-.panel.healthy h2 { color: var(--good-text); }
-.panel.high h2 { color: var(--bad-text); }
-.panel svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 15px; }
-svg text.cap { font-size: 13px; fill: var(--muted); }
-svg .lead { stroke: var(--ink-2); stroke-width: 1; fill: none; }
-.wallring { fill: var(--wall); stroke: var(--wall-edge); stroke-width: 1.5; fill-rule: evenodd; }
-.lumen { fill: var(--blood); }
-.liningring { fill: none; stroke: var(--lining); stroke-width: 3; }
-.parrow { stroke: var(--arrow); fill: none; stroke-linecap: round; }
-.parrowhead { fill: var(--arrow); }
-.plaque { fill: var(--plaque); stroke: var(--plaque-edge); stroke-width: 1; }
-.tear { stroke: var(--tear); stroke-width: 2.5; stroke-linecap: round; }
-.muscle { fill: var(--muscle); stroke: var(--muscle-edge); stroke-width: 1.5; fill-rule: evenodd; }
-.chamber { fill: var(--chamber); }
-.effort-bg { fill: var(--wash); stroke: var(--border); }
-.effort { fill: var(--ink-2); }
-.panel.high .effort { fill: var(--bad-text); }
-
-/* the one control: a drag slider */
-.control { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 6px 0 2px; border-top: 1px solid var(--grid); }
-.control .label { grid-column: 1 / -1; font-size: 15px; color: var(--ink-2); }
-.control .end { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
-.track { position: relative; height: 56px; margin: 0 28px; touch-action: none; cursor: pointer; }
-.track:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 8px; }
-.rail { position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--grid); }
-.fill { position: absolute; left: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--bad-text); width: 0; }
-.thumb { position: absolute; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 1px 6px rgba(0,0,0,0.2); left: 0; }
-.thumb::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--bad-text); }
-
-/* sources: folded away, scrolls inside itself */
-details.sources { font-size: 14px; }
-details.sources > summary { cursor: pointer; color: var(--ink-2); padding: 6px 0; min-height: 32px; }
-details.sources .srcbody {
-  position: fixed; left: 16px; right: 16px; bottom: 52px; max-height: 60vh; overflow: auto;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.18); padding: 12px 16px; z-index: 5;
-}
-details.sources ol { margin: 6px 0 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; }
-details.sources li .what { display: block; color: var(--ink-2); font-size: 13px; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
+.stage { display: grid; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "controls plate" "panel plate"; column-gap: 18px; row-gap: 12px; min-height: 0; padding-top: 6px; }
+figure.plate { grid-area: plate; margin: 0; min-height: 0; min-width: 0; display: flex; align-items: flex-start; justify-content: center; }
+figure.plate svg { width: 100%; height: 100%; display: block; }
+.panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.controls { grid-area: controls; display: flex; flex-direction: column; gap: 8px; }
+.lab { font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; display: block; }
+.seg { display: grid; grid-template-columns: 1fr 1fr 1.25fr; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.seg button { font: inherit; font-size: 15px; font-weight: 600; line-height: 1.15; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border);
+  min-height: 56px; padding: 4px 6px; cursor: pointer; touch-action: manipulation; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); }
+.beat { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--wash); border: 1px solid var(--border); border-radius: 10px;
+  min-height: 48px; padding: 4px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; touch-action: manipulation; }
+.beat svg { width: 22px; height: 20px; flex: none; }
+.beat .heart { fill: var(--accent); transform-origin: 50% 55%; }
+.seg button:focus-visible, .beat:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+.case { font-size: 18px; font-weight: 650; margin: 2px 0 0; padding-top: 8px; border-top: 2px solid var(--ink); }
+ol.script { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 9px; font-size: 16.5px; line-height: 1.38; }
+ol.script li::marker { font-weight: 650; color: var(--accent); }
+.foot { margin-top: auto; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+details.sources > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; }
+details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; left: 16px; bottom: 60px; width: min(600px, calc(100vw - 32px)); max-height: 64vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); font-size: 13px; }
+.srcbox ol { padding-left: 20px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; }
+.srcbox a { word-break: break-all; }
 
 @media (orientation: portrait) {
-  .stage { gap: 10px; }
-  .lede { font-size: 20px; }
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "controls" "plate" "panel"; gap: 8px; padding-top: 4px; }
+  .controls { grid-area: controls; flex-direction: row; align-items: flex-end; gap: 12px; }
+  .controls .g-case { flex: 1; }
+  .controls .beat { width: 230px; min-height: 56px; }
+  .panel { display: grid; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
+  ol.script { display: block; columns: 2; column-gap: 26px; font-size: 15.5px; }
+  details.sources > summary { white-space: nowrap; }
+  ol.script li { break-inside: avoid; margin-bottom: 6px; }
+  .foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+  .srcbox { left: auto; right: 16px; }
 }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1>High blood pressure and the artery wall</h1>
-    <span class="sub">Drag the slider to see what years of high blood pressure can do to an artery and to the heart.</span>
-  </div>
-
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-
-  <p class="facts"><b>Blood pressure</b> is the push of blood on the walls of the arteries. <b>Normal</b> is below 120/80. <b>High blood pressure</b> starts when the top number is 130 or more, or the bottom number is 80 or more.</p>
-
-  <p class="lede" id="lede" aria-live="polite"></p>
-
-  <div class="stage">
-    <section class="panel healthy" aria-label="Healthy artery and heart">
-      <h2>Healthy blood pressure</h2>
-      <svg id="svg-healthy" viewBox="0 0 440 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Healthy artery with a flexible wall, and a heart with a normal muscle wall"></svg>
-    </section>
-    <section class="panel high" aria-label="Artery and heart under high blood pressure">
-      <h2>Blood pressure that stays high</h2>
-      <svg id="svg-high" viewBox="0 0 440 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Artery and heart under high blood pressure"></svg>
-    </section>
-  </div>
-
-  <div class="control">
-    <span class="label" id="sliderlabel">Time with high blood pressure</span>
-    <span class="end">Start</span>
-    <div class="track" id="track" role="slider" tabindex="0" aria-labelledby="sliderlabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Start">
-      <div class="rail"></div><div class="fill" id="fill"></div><div class="thumb" id="thumb"></div>
+<header class="top">
+  <h1>High blood pressure and the artery wall</h1>
+  <span class="sub">The wall of an artery, magnified, with each heartbeat pushing on it</span>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+<p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+<main class="stage" id="stage">
+  <div class="controls" id="controls">
+    <div class="g-case" role="group" aria-label="Pressure in the artery">
+      <span class="lab">Pressure in the artery</span>
+      <div class="seg">
+        <button type="button" data-state="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-state="high" aria-pressed="false">High</button>
+        <button type="button" data-state="years" aria-pressed="false">High for years</button>
+      </div>
     </div>
-    <span class="end">Many years</span>
+    <button type="button" class="beat" id="beat" aria-pressed="true"><svg viewBox="0 0 22 20" aria-hidden="true"><path class="heart" id="beaticon" d="M11,18.5 C4,13.5 1,10 1,6 C1,3 3.4,1 6,1 C8,1 9.8,2.2 11,4 C12.2,2.2 14,1 16,1 C18.6,1 21,3 21,6 C21,10 18,13.5 11,18.5Z"/></svg><span id="beatlabel">Pause the heartbeat</span></button>
   </div>
-
-  <details class="sources" id="sources">
-    <summary>Sources <span class="muted">(tap to open; the pictures are schematics, not to scale)</span></summary>
-    <div class="srcbody">
-      <p class="muted">Every sentence on this page comes from one of these sources. The drawings are simplified schematics: sizes, thickness and the "how hard the heart pushes" bar are not measured values and are not to scale.</p>
-      <ol>
-        <li data-url="https://www.nhlbi.nih.gov/health/high-blood-pressure">National Heart, Lung, and Blood Institute (NIH). <i>High Blood Pressure: What Is High Blood Pressure?</i> Section "Blood pressure levels".
-          <a href="https://www.nhlbi.nih.gov/health/high-blood-pressure">https://www.nhlbi.nih.gov/health/high-blood-pressure</a>
-          <span class="what">Blood pressure is the force of blood on the artery walls; normal is below 120/80; high blood pressure starts at 130 (top) or 80 (bottom).</span></li>
-        <li data-url="https://www.acc.org/About-ACC/Press-Releases/2025/08/13/20/03/New-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk">American College of Cardiology and American Heart Association. <i>New High Blood Pressure Guideline Emphasizes Prevention, Early Treatment to Reduce CVD Risk</i>, 14 Aug 2025, reporting the 2025 AHA/ACC Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults (Hypertension 2025;82(10):e212-e316, doi 10.1161/HYP.0000000000000249).
-          <a href="https://www.acc.org/About-ACC/Press-Releases/2025/08/13/20/03/New-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk">acc.org press release</a>
-          <span class="what">The blood pressure categories (normal below 120/80; stage 1 starts at 130 or 80), unchanged from the 2017 guideline.</span></li>
-        <li data-url="https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure">American Heart Association. <i>Health Threats from High Blood Pressure</i>, last reviewed 14 Aug 2025.
-          <a href="https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure">https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure</a>
-          <span class="what">Pressure that stays high can make tiny tears in the artery walls; cholesterol and fats can build up there as plaque and narrow the artery.</span></li>
-        <li data-url="https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure/how-high-blood-pressure-can-lead-to-heart-failure">American Heart Association. <i>How High Blood Pressure Can Lead to Heart Failure</i>, last reviewed 9 May 2024.
-          <a href="https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure/how-high-blood-pressure-can-lead-to-heart-failure">https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure/how-high-blood-pressure-can-lead-to-heart-failure</a>
-          <span class="what">Arteries become narrow and less flexible; the heart works harder; the heart muscle thickens and grows larger and becomes less efficient.</span></li>
-        <li data-url="https://medlineplus.gov/ency/article/000163.htm">MedlinePlus (U.S. National Library of Medicine). <i>Hypertensive heart disease</i>, reviewed 27 Jan 2026.
-          <a href="https://medlineplus.gov/ency/article/000163.htm">https://medlineplus.gov/ency/article/000163.htm</a>
-          <span class="what">Pumping against high pressure makes the heart work harder and its muscle thicken; high blood pressure also thickens blood vessel walls.</span></li>
-        <li data-url="https://medlineplus.gov/ency/article/000468.htm">MedlinePlus (U.S. National Library of Medicine). <i>High blood pressure in adults - hypertension</i>, reviewed 13 Feb 2025.
-          <a href="https://medlineplus.gov/ency/article/000468.htm">https://medlineplus.gov/ency/article/000468.htm</a>
-          <span class="what">Most of the time there are no symptoms; high blood pressure increases the chance of stroke, heart attack, heart failure and kidney disease.</span></li>
-        <li data-url="https://www.cdc.gov/high-blood-pressure/about/index.html">Centers for Disease Control and Prevention. <i>About High Blood Pressure</i>, updated 13 Oct 2026.
-          <a href="https://www.cdc.gov/high-blood-pressure/about/index.html">https://www.cdc.gov/high-blood-pressure/about/index.html</a>
-          <span class="what">Blood puts pressure on the artery walls as the heart pumps; high blood pressure usually has no signs or symptoms.</span></li>
-      </ol>
+  <figure class="plate" id="plate" aria-label="Drawing: a magnified piece of an artery wall with blood flowing beside it, a small heart and artery for orientation, and a pressure line"></figure>
+  <aside class="panel" id="panel">
+    <h2 class="case" id="case">Normal pressure</h2>
+    <ol class="script" id="script" aria-live="polite"></ol>
+    <div class="foot">
+      <span>Schematic drawing, magnified, not to scale. The pressure line shows the idea, not a reading. Not reviewed by a clinician yet.</span>
+      <details class="sources" id="sources">
+        <summary>Sources for every statement (8)</summary>
+        <div class="srcbox">
+          <p>Each sentence on this page rests on one of these sources, opened and read in December 2026. The wording and drawings are this page's own.</p>
+          <ol>
+            <li>High Blood Pressure: What Is High Blood Pressure? National Heart, Lung, and Blood Institute (NIH), updated 25 Apr 2024. Blood pressure as the force of blood on the artery walls; the top number when blood is pumped out of the heart, the bottom number between beats as the heart fills; the levels. <a href="https://www.nhlbi.nih.gov/health/high-blood-pressure">https://www.nhlbi.nih.gov/health/high-blood-pressure</a></li>
+            <li>New High Blood Pressure Guideline Emphasizes Prevention, Early Treatment to Reduce CVD Risk. American College of Cardiology with the American Heart Association, 14 Aug 2025, reporting the 2025 AHA/ACC high blood pressure guideline (Hypertension 2025;82(10):e212-e316). Normal below 120/80; stage 1 from 130 or 80. <a href="https://www.acc.org/About-ACC/Press-Releases/2025/08/13/20/03/New-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk">https://www.acc.org/About-ACC/Press-Releases/2025/08/13/20/03/New-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk</a></li>
+            <li>Health Threats from High Blood Pressure. American Heart Association, reviewed 14 Aug 2025. Tiny tears; cholesterol and fats building up as plaque; the heart getting bigger; heart attack, stroke, heart failure, kidney disease. <a href="https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure">https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure</a></li>
+            <li>How High Blood Pressure Can Lead to Heart Failure. American Heart Association, reviewed 9 May 2024. Arteries narrow and less flexible; the heart muscle thickens and becomes larger; it still pumps, but less efficiently. <a href="https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure/how-high-blood-pressure-can-lead-to-heart-failure">https://www.heart.org/en/health-topics/high-blood-pressure/health-threats-from-high-blood-pressure/how-high-blood-pressure-can-lead-to-heart-failure</a></li>
+            <li>What is High Blood Pressure? American Heart Association, reviewed 14 Aug 2025. The bottom number made as the heart rests between beats; tiny tears and plaque. <a href="https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/what-is-high-blood-pressure">https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/what-is-high-blood-pressure</a></li>
+            <li>About High Blood Pressure. Centers for Disease Control and Prevention, updated 13 Oct 2026. Blood puts pressure on the artery walls as the heart pumps; usually no signs or symptoms; the risks. <a href="https://www.cdc.gov/high-blood-pressure/about/index.html">https://www.cdc.gov/high-blood-pressure/about/index.html</a></li>
+            <li>Hypertension. MedlinePlus Genetics, National Library of Medicine (NIH), updated 1 Jan 2019. The heart and arteries work harder; the extra work thickens the muscles of the heart and arteries and hardens or damages artery walls. <a href="https://medlineplus.gov/genetics/condition/hypertension">https://medlineplus.gov/genetics/condition/hypertension</a></li>
+            <li>Classification &amp; Structure of Blood Vessels. SEER Training Modules, National Cancer Institute (NIH), undated. The three layers of an artery wall: a lining of flat cells with elastic fibers beneath, a middle layer that is mostly smooth muscle, an outer layer that attaches the artery to the tissue around it. <a href="https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html">https://training.seer.cancer.gov/anatomy/cardiovascular/blood/classification.html</a></li>
+          </ol>
+          <p>The drawing is a schematic. The thickness of the layers, the size of the cells, how far the wall gives with each beat, and the heights of the pressure line are not measured values. Only the lines at 80, 120 and 130 are numbers, quoted from sources 1 and 2.</p>
+        </div>
+      </details>
     </div>
-  </details>
+  </aside>
 </main>
-
 <script>
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const f = v => (Math.round(v * 10) / 10).toString();
+  const W = 1000, H = 900, SLAB = 650;
+  const INK = '#24201d', HALO = '#fbf7f1', FONT = 'font-family="-apple-system, system-ui, Helvetica Neue, Arial, sans-serif"';
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function text(parent, x, y, str, cls) {
-    var t = el('text', { x: x, y: y }, parent);
-    if (cls) t.setAttribute('class', cls);
-    t.textContent = str;
-    return t;
-  }
-  function circlePath(cx, cy, r) {
-    return 'M' + (cx - r) + ',' + cy + 'a' + r + ',' + r + ' 0 1,0 ' + (2 * r) + ',0a' + r + ',' + r + ' 0 1,0 ' + (-2 * r) + ',0Z';
-  }
-  function ellipsePath(cx, cy, rx, ry) {
-    return 'M' + (cx - rx) + ',' + cy + 'a' + rx + ',' + ry + ' 0 1,0 ' + (2 * rx) + ',0a' + rx + ',' + ry + ' 0 1,0 ' + (-2 * rx) + ',0Z';
-  }
-
-  // Geometry (schematic, not to scale).
-  // Two layouts: landscape is height-bound, so drawings are scale 1; portrait is width-bound
-  // and has spare height, so the drawings are drawn 1.3 times larger in a taller viewBox.
-  var LAYOUTS = {
-    landscape: { SC: 1.0, AY: 140, HY: 365, LX: 262, capA: 18, capH: 262, capE: 474, barY: 480, vbH: 500 },
-    portrait:  { SC: 1.3, AY: 165, HY: 450, LX: 282, capA: 18, capH: 322, capE: 598, barY: 604, vbH: 630 }
+  // ---------- the doctor's script for each case ----------
+  const CASES = {
+    normal: { title: 'Normal pressure', steps: [
+      'This is a close-up of the wall of an artery, cut across. Blood runs along the bottom.',
+      'The wall has three layers: a thin inner lining, a thick middle layer that is mostly muscle, and an outer layer that attaches the artery to the tissue around it.',
+      'Blood pressure is the push of blood on this wall. It rises as the heart pumps blood out (the top number) and falls between beats, as the heart fills (the bottom number).',
+      'Normal is below 120/80.'] },
+    high: { title: 'High pressure', steps: [
+      'The wall has not changed yet, but the blood pushes on it harder than normal with each beat.',
+      'High blood pressure starts when the top number is 130 or more, or the bottom number is 80 or more.',
+      'The heart and the arteries have to work harder than normal to move the blood.',
+      'It usually has no signs or symptoms, so many people do not know they have it.'] },
+    years: { title: 'High pressure for years', steps: [
+      'The extra work thickens the muscle in the artery wall. The wall gets harder and less flexible, and the opening for blood gets narrower.',
+      'Pressure that stays high for too long can make tiny tears in the wall.',
+      'Cholesterol and fats can build up at these damaged spots as plaque, which narrows the artery more.',
+      'The heart muscle thickens too, and the heart gets bigger. It still pumps, but less well.',
+      'Over the years this raises the risk of heart attack, stroke, heart failure and kidney disease.'] }
   };
-  var portraitMQ = window.matchMedia('(orientation: portrait)');
-  var L, SC, AX = 140, AY, HX = 140, HY, LX;
-  function setLayout() {
-    L = LAYOUTS[portraitMQ.matches ? 'portrait' : 'landscape'];
-    SC = L.SC; AY = L.AY; HY = L.HY; LX = L.LX;
+
+  // ---------- the geometry of each case (schematic units on a 1000 by 900 plate) ----------
+  // The wall is a set of bands on one large circle centred far below the plate, so the piece shown curves like part of a tube.
+  const CX = 500, CY = 3170, A0 = -0.205, A1 = 0.205;
+  const STATES = {
+    normal: { rL: 2700, media: 150, tear: 0, plaque: 0, heart: 0, sys: 112, dia: 72, stretch: 8, push: 0 },
+    high:   { rL: 2700, media: 150, tear: 0, plaque: 0, heart: 0, sys: 144, dia: 92, stretch: 8, push: 1 },
+    years:  { rL: 2645, media: 212, tear: 1, plaque: 1, heart: 1, sys: 144, dia: 92, stretch: 2.5, push: 1 }
+  };
+  const LINING = 10, IEL = 6, ADV = 110;
+  const TEARS = [-0.118, 0.128], PLAQUE_A = 0.026;
+  const pol = (r, a) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+  const bump = (G, a) => G.plaque * 66 * Math.exp(-Math.pow((a - PLAQUE_A) / 0.03, 2));
+  const rLin = (G, a) => G.rL - bump(G, a);
+  const lumenY = (G, x) => { const a = Math.asin((x - CX) / G.rL); const r = rLin(G, a); return CY - Math.sqrt(r * r - (x - CX) * (x - CX)); };
+
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // Fixed random layout, made once so the same cells grow when the case changes.
+  const MROWS = 15, CELLS = [];
+  for (let k = 0; k < MROWS; k++) { let a = A0 - 0.03 - rnd() * 0.02; while (a < A1 + 0.03) { const len = 84 + rnd() * 56; CELLS.push({ k, a, len, j: rnd() - 0.5, n: 0.35 + rnd() * 0.3 }); a += (len + 4) / 2780; } }
+  const FIBRES = Array.from({ length: 110 }, () => ({ u: rnd(), a: A0 - 0.02 + rnd() * (A1 - A0 + 0.04), len: 70 + rnd() * 120, ph: rnd() * 6, el: rnd() < 0.18 }));
+  const FIBRO = Array.from({ length: 46 }, () => ({ u: 0.08 + rnd() * 0.84, a: A0 + rnd() * (A1 - A0) }));
+  const LCELLS = []; { let a = A0 - 0.02; while (a < A1 + 0.02) { const len = 44 + rnd() * 22; LCELLS.push({ a, len, n: 0.3 + rnd() * 0.4 }); a += len / 2700; } }
+  const FAT = []; for (let k = 0; k < 9; k++) { const r0 = 22 + k * 36; let a = A0 - 0.03 + (k % 2) * 0.006; while (a < A1 + 0.03) { FAT.push({ r0: r0 + (rnd() - 0.5) * 8, a: a + (rnd() - 0.5) * 0.003, s: 15 + rnd() * 4 }); a += 37 / 3000; } }
+  const DROPS = Array.from({ length: 26 }, () => ({ u: rnd() * 2 - 1, v: 0.2 + rnd() * 0.6, s: 3 + rnd() * 5 }));
+  const XTALS = Array.from({ length: 10 }, () => ({ u: rnd() * 1.6 - 0.8, v: 0.3 + rnd() * 0.4, t: (rnd() - 0.5) * 1.2, l: 12 + rnd() * 12 }));
+  const RBC = Array.from({ length: 64 }, () => ({ x: rnd() * 1100 - 50, v: rnd(), tilt: rnd(), rot: (rnd() - 0.5) * 50, sp: 0.8 + rnd() * 0.4 }));
+
+  // ---------- drawing helpers ----------
+  const P = (d, fill, stroke, w, extra) => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>';
+  const poly = pts => pts.map((p, i) => (i ? 'L' : 'M') + f(p[0]) + ',' + f(p[1])).join('');
+  function smooth(p, closed) {
+    const n = p.length, g = i => closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+    let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (let i = 0; i < (closed ? n : n - 1); i++) { const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2);
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+    return d + (closed ? 'Z' : '');
   }
-  setLayout();
-  function about(cx, cy, k) { return 'translate(' + cx + ',' + cy + ') scale(' + k + ') translate(' + (-cx) + ',' + (-cy) + ')'; }
-  // where a point drawn in the scaled artery or heart group lands on the panel
-  function sA(x, y) { return (AX + SC * (x - AX)).toFixed(1) + ',' + (AY + SC * (y - AY)).toFixed(1); }
-  function sH(x, y) { return (HX + SC * (x - HX)).toFixed(1) + ',' + (HY + SC * (y - HY)).toFixed(1); }
-  var ARROW_ANGLES = [0, 60, 120, 180, 240, 300];
-  var TEAR_ANGLES = [35, 160, 215, 300, 95];
-
-  function buildPanel(svg, high) {
-    var p = { high: high };
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.setAttribute('viewBox', '0 0 440 ' + L.vbH);
-    text(svg, 6, L.capA, 'A slice across an artery (schematic)', 'cap');
-    var aw = el('g', { transform: about(AX, AY, SC) }, svg);
-    p.artery = el('g', { 'class': 'artery-beat' }, aw);
-    p.wall = el('path', { 'class': 'wallring' }, p.artery);
-    p.lumen = el('circle', { 'class': 'lumen', cx: AX, cy: AY }, p.artery);
-    p.lining = el('circle', { 'class': 'liningring', cx: AX, cy: AY }, p.artery);
-    p.tears = TEAR_ANGLES.map(function () { return el('line', { 'class': 'tear', opacity: 0 }, p.artery); });
-    p.plaque = el('path', { 'class': 'plaque', opacity: 0 }, p.artery);
-    p.arrows = ARROW_ANGLES.map(function () {
-      return { line: el('line', { 'class': 'parrow' }, p.artery), head: el('path', { 'class': 'parrowhead' }, p.artery) };
-    });
-    // artery labels
-    p.lblWallLine = el('path', { 'class': 'lead' }, svg);
-    p.lblWall = text(svg, LX, 0, '');
-    p.lblOpenLine = el('path', { 'class': 'lead' }, svg);
-    p.lblOpen = text(svg, LX, 0, '');
-    p.lblPlaqueLine = el('path', { 'class': 'lead', opacity: 0 }, svg);
-    p.lblPlaque = text(svg, LX, 0, 'Plaque');
-    p.lblTearLine = el('path', { 'class': 'lead', opacity: 0 }, svg);
-    p.lblTear = text(svg, LX, 0, 'Tiny tears');
-
-    text(svg, 6, L.capH, 'The heart (schematic)', 'cap');
-    var hw = el('g', { transform: about(HX, HY, SC) }, svg);
-    p.heart = el('g', {}, hw);
-    p.muscle = el('path', { 'class': 'muscle' }, p.heart);
-    p.chamber = el('path', { 'class': 'chamber' }, p.heart);
-    p.lblMuscleLine = el('path', { 'class': 'lead' }, svg);
-    p.lblMuscle = text(svg, LX, 0, '');
-
-    text(svg, 6, L.capE, 'How hard the heart pushes (picture only, not measured)', 'cap');
-    el('rect', { 'class': 'effort-bg', x: 6, y: L.barY, width: 420, height: 16, rx: 4 }, svg);
-    p.effort = el('rect', { 'class': 'effort', x: 6, y: L.barY, height: 16, rx: 4 }, svg);
-    return p;
+  // A band between two radius functions over an angle range.
+  function band(r1, r2, a0, a1, step) {
+    step = step || 0.004; const top = [], bot = [];
+    for (let a = a0; a <= a1 + 1e-9; a += step) { top.push(pol(r2(a), a)); bot.push(pol(r1(a), a)); }
+    return poly(top) + 'L' + poly(bot.reverse()).slice(1) + 'Z';
   }
-
-  // t: 0 (start) .. 1 (many years). Healthy panel ignores t.
-  function shape(p, t) {
-    var s = p.high ? t : 0;
-    return {
-      rOut: 80 + 16 * s,                 // wall grows thicker
-      rIn: 60 - 18 * s,                  // opening narrows
-      tears: p.high ? Math.max(0, Math.min(1, (t - 0.18) / 0.2)) : 0,
-      plaque: p.high ? Math.max(0, Math.min(1, (t - 0.62) / 0.3)) : 0,
-      push: p.high ? 1 : 0,              // high pressure from the start
-      stretch: p.high ? 0.055 * (1 - 0.85 * t) : 0.055,  // flexible vs stiff wall
-      hOut: 60 + 12 * s,                 // heart muscle outer
-      hIn: 34 - 6 * s,                   // chamber
-      effort: p.high ? 0.55 + 0.4 * t : 0.38
-    };
+  // A spindle (a long cell) along the circle at radius r, from angle a over len units, half width hw.
+  function spindle(r, a, len, hw, bulge) {
+    const n = 10, up = [], dn = [];
+    for (let i = 0; i <= n; i++) { const s = i / n, aa = a + s * len / r, w = hw * Math.pow(Math.sin(Math.PI * s), 0.8) * (1 + (bulge || 0) * Math.exp(-Math.pow((s - 0.5) / 0.18, 2)));
+      up.push(pol(r + w, aa)); dn.push(pol(r - w, aa)); }
+    return smooth(up.concat(dn.reverse()), true);
+  }
+  const deg = a => f(a * 180 / Math.PI);
+  const ellipse = (c, rx, ry, a, fill, extra) => '<ellipse cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" transform="rotate(' + deg(a) + ' ' + f(c[0]) + ' ' + f(c[1]) + ')" fill="' + fill + '" ' + (extra || '') + '/>';
+  // A name on the picture: a dot on the part, a thin leader to the nearest edge of the text.
+  function label(txt, at, pos, o) {
+    o = o || {}; const fs = o.fs || 19, w = txt.length * fs * (o.bold ? 0.53 : 0.5);
+    const x0 = o.end ? pos[0] - w : pos[0], x1 = x0 + w, y0 = pos[1] - fs * 0.8, y1 = pos[1] + fs * 0.25;
+    const qx = Math.max(x0 - 3, Math.min(x1 + 3, at[0])), qy = Math.max(y0 - 3, Math.min(y1 + 3, at[1]));
+    return '<g class="lbl"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(qx) + '" y2="' + f(qy) + '" stroke="' + INK + '" stroke-width="1.4"/>' +
+      '<circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="' + INK + '" stroke="' + HALO + '" stroke-width="1.2"/>' +
+      '<text x="' + f(pos[0]) + '" y="' + f(pos[1]) + '"' + (o.end ? ' text-anchor="end"' : '') + ' font-size="' + fs + '"' + (o.bold ? ' font-weight="650"' : '') + ' ' + FONT + ' fill="' + INK + '" stroke="' + HALO + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + txt + '</text></g>';
   }
 
-  function drawStatic(p, t) {
-    var g = shape(p, t);
-    p.g = g;
-    p.wall.setAttribute('d', circlePath(AX, AY, g.rOut) + circlePath(AX, AY, g.rIn));
-    p.lumen.setAttribute('r', g.rIn);
-    p.lining.setAttribute('r', g.rIn - 1.5);
+  const DEFS = '<clipPath id="c-plate"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="14"/></clipPath>' +
+    '<clipPath id="c-slab"><rect x="0" y="0" width="' + W + '" height="' + SLAB + '"/></clipPath>' +
+    '<linearGradient id="g-blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f1d22"/><stop offset="1" stop-color="#5e0f14"/></linearGradient>' +
+    '<linearGradient id="g-media" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a92"/><stop offset="1" stop-color="#c7766f"/></linearGradient>' +
+    '<linearGradient id="g-smc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0bab2"/><stop offset="1" stop-color="#cf7f79"/></linearGradient>' +
+    '<linearGradient id="g-adv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6d6"/><stop offset="1" stop-color="#ebcdb9"/></linearGradient>' +
+    '<radialGradient id="g-fat" cx="0.45" cy="0.42" r="0.65"><stop offset="0" stop-color="#fdf3d6"/><stop offset="0.8" stop-color="#f8e6b8"/><stop offset="1" stop-color="#ecd29a"/></radialGradient>' +
+    '<radialGradient id="g-plaque" cx="0.5" cy="0.6" r="0.7"><stop offset="0" stop-color="#fdeaa6"/><stop offset="1" stop-color="#e1ae4c"/></radialGradient>' +
+    '<radialGradient id="g-rbc"><stop offset="0" stop-color="#b9383a"/><stop offset="0.45" stop-color="#c8463f"/><stop offset="0.78" stop-color="#e06a5c"/><stop offset="1" stop-color="#9c2427"/></radialGradient>' +
+    '<radialGradient id="g-heart" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#df8a80"/><stop offset="1" stop-color="#a9463f"/></radialGradient>' +
+    '<filter id="in" x="-4%" y="-4%" width="108%" height="108%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="7" result="blur"/>' +
+    '<feFlood flood-color="#5e2620" flood-opacity="0.45" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>';
 
-    TEAR_ANGLES.forEach(function (a, i) {
-      var rad = a * Math.PI / 180, r0 = g.rIn - 2, r1 = g.rIn + 9;
-      var ln = p.tears[i];
-      ln.setAttribute('x1', AX + r0 * Math.cos(rad)); ln.setAttribute('y1', AY + r0 * Math.sin(rad));
-      ln.setAttribute('x2', AX + r1 * Math.cos(rad)); ln.setAttribute('y2', AY + r1 * Math.sin(rad));
-      ln.setAttribute('opacity', g.tears > i / TEAR_ANGLES.length ? 1 : 0);
-    });
-
-    // plaque: a crescent on the lower right of the inner wall
-    var pq = g.plaque;
-    if (pq > 0) {
-      var a0 = 10 * Math.PI / 180, a1 = 80 * Math.PI / 180, depth = 3 + 15 * pq, n = 18, d = '';
-      for (var i = 0; i <= n; i++) {
-        var a = a0 + (a1 - a0) * i / n;
-        d += (i ? 'L' : 'M') + (AX + g.rIn * Math.cos(a)).toFixed(1) + ',' + (AY + g.rIn * Math.sin(a)).toFixed(1);
-      }
-      for (var j = n; j >= 0; j--) {
-        var b = a0 + (a1 - a0) * j / n, bump = Math.sin(Math.PI * j / n);
-        var r = g.rIn - depth * bump;
-        d += 'L' + (AX + r * Math.cos(b)).toFixed(1) + ',' + (AY + r * Math.sin(b)).toFixed(1);
-      }
-      p.plaque.setAttribute('d', d + 'Z');
+  // ---------- the wall: everything that moves together with each beat ----------
+  function wallSVG(G) {
+    const rI = G.rL + LINING, rM0 = rI + IEL, rM1 = rM0 + G.media, rO = rM1 + ADV;
+    const C = a => a, a0 = A0 - 0.02, a1 = A1 + 0.02;
+    let s = '';
+    // tissue around the artery: fat cells in a pale web
+    s += P(band(() => rO - 2, () => rO + 520, a0, a1, 0.01), '#efcfb6');
+    FAT.forEach(c => { const r = rO + c.r0; if (r - rO < 10) return; s += '<circle cx="' + f(pol(r, c.a)[0]) + '" cy="' + f(pol(r, c.a)[1]) + '" r="' + f(c.s + 2.5) + '" fill="url(#g-fat)" stroke="#d3b07a" stroke-width="1.3"/>'; });
+    // outer layer: loose connective tissue with wavy fibres and slim cell nuclei
+    s += P(band(() => rM1, () => rO, a0, a1), 'url(#g-adv)', null, 0, 'filter="url(#in)"');
+    FIBRES.forEach(q => { const r = rM1 + 8 + q.u * (ADV - 14), pts = []; const n = 14;
+      for (let i = 0; i <= n; i++) { const aa = q.a + i / n * q.len / r; pts.push(pol(r + 2.6 * Math.sin(q.ph + i * 1.3), aa)); }
+      s += P(smooth(pts), null, q.el ? '#e8c873' : '#d29b8d', q.el ? 1.2 : 1.6, 'opacity="' + (q.el ? 0.9 : 0.7) + '"'); });
+    FIBRO.forEach(q => { const r = rM1 + 6 + q.u * (ADV - 10); s += ellipse(pol(r, q.a), 9, 2.4, q.a, '#7a4a6c', 'opacity="0.8"'); });
+    s += P(smooth(Array.from({ length: 30 }, (_, i) => pol(rM1, a0 + i * (a1 - a0) / 29))), null, '#b56e66', 1.4, 'opacity="0.6"');
+    // middle layer: rows of spindle-shaped smooth muscle cells running around the artery
+    s += P(band(() => rM0, () => rM1, a0, a1), 'url(#g-media)', null, 0, 'filter="url(#in)"');
+    const rowH = G.media / MROWS;
+    CELLS.forEach(c => { const r = rM0 + (c.k + 0.5) * rowH + c.j * rowH * 0.3, hw = rowH * 0.62;
+      s += P(spindle(r, c.a, c.len, hw, 0.25), 'url(#g-smc)', '#a95a56', 0.8);
+      const mid = c.a + (c.len * c.n) / r; s += ellipse(pol(r, mid), c.len * 0.13, hw * 0.3, mid, '#6c3a66', 'opacity="0.85"'); });
+    // plaque: fat and cholesterol under the lining at one damaged spot
+    if (G.plaque > 0.02) {
+      const pa0 = PLAQUE_A - 0.075, pa1 = PLAQUE_A + 0.075;
+      s += P(band(a => rLin(G, a) + LINING - 1, () => rI + 1, pa0, pa1, 0.002), 'url(#g-plaque)', '#c4913a', 1.2, 'filter="url(#in)" opacity="' + f(Math.min(1, G.plaque * 1.5)) + '"');
+      DROPS.forEach(d => { const a = PLAQUE_A + d.u * 0.04, depth = bump(G, a); if (depth < 10) return; const r = rI - depth * d.v;
+        s += '<circle cx="' + f(pol(r, a)[0]) + '" cy="' + f(pol(r, a)[1]) + '" r="' + f(d.s * G.plaque) + '" fill="#fff0b8" stroke="#d3a64a" stroke-width="0.9"/>'; });
+      XTALS.forEach(x => { const a = PLAQUE_A + x.u * 0.036, depth = bump(G, a); if (depth < 14) return; const c = pol(rI - depth * x.v, a);
+        s += '<rect x="' + f(c[0] - x.l * G.plaque / 2) + '" y="' + f(c[1] - 1.6) + '" width="' + f(x.l * G.plaque) + '" height="3.2" fill="#fffcea" stroke="#c9a557" stroke-width="0.7" transform="rotate(' + deg(a + x.t) + ' ' + f(c[0]) + ' ' + f(c[1]) + ')"/>'; });
     }
-    p.plaque.setAttribute('opacity', pq > 0 ? 1 : 0);
-
-    // labels, placed beside the scaled drawing
-    var lead = function (y, pt) { return 'M' + (LX - 4) + ',' + (y - 5) + ' L' + pt; };
-    var yWall = AY - 100 * SC, yOpen = AY - 28 * SC, yTear = AY + 30 * SC, yPlaque = AY + 82 * SC;
-    var mid = (g.rIn + g.rOut) / 2;
-    p.lblWall.textContent = p.high ? (t < 0.3 ? 'Wall, not changed yet' : 'Thick, stiff wall') : 'Flexible wall';
-    p.lblWall.setAttribute('y', yWall);
-    p.lblWallLine.setAttribute('d', lead(yWall, sA(AX + mid * 0.71, AY - mid * 0.71)));
-    p.lblOpen.textContent = p.high ? (t < 0.4 ? 'Opening' : 'Narrower opening') : 'Opening for blood';
-    p.lblOpen.setAttribute('y', yOpen);
-    p.lblOpenLine.setAttribute('d', lead(yOpen, sA(AX + 12, AY - 14)));
-    var ta = TEAR_ANGLES[0] * Math.PI / 180;
-    p.lblTear.setAttribute('y', yTear);
-    p.lblTearLine.setAttribute('d', lead(yTear, sA(AX + (g.rIn + 6) * Math.cos(ta), AY + (g.rIn + 6) * Math.sin(ta))));
-    var showTear = g.tears > 0 ? 1 : 0;
-    p.lblTear.setAttribute('opacity', showTear); p.lblTearLine.setAttribute('opacity', showTear);
-    var pa = 45 * Math.PI / 180;
-    p.lblPlaque.setAttribute('y', yPlaque);
-    p.lblPlaqueLine.setAttribute('d', lead(yPlaque, sA(AX + (g.rIn - 4) * Math.cos(pa), AY + (g.rIn - 4) * Math.sin(pa))));
-    var showPlaque = pq > 0.15 ? 1 : 0;
-    p.lblPlaque.setAttribute('opacity', showPlaque); p.lblPlaqueLine.setAttribute('opacity', showPlaque);
-
-    // heart: a simplified slice of the pumping chamber
-    p.muscle.setAttribute('d', ellipsePath(HX, HY, g.hOut, g.hOut * 1.25) + ellipsePath(HX, HY + 6, g.hIn, g.hIn * 1.45));
-    p.chamber.setAttribute('d', ellipsePath(HX, HY + 6, g.hIn, g.hIn * 1.45));
-    p.lblMuscle.textContent = p.high ? (t < 0.4 ? 'Heart muscle' : 'Thicker heart muscle') : 'Heart muscle';
-    var yMuscle = HY - 30 * SC, hm = (g.hIn + g.hOut) / 2;
-    p.lblMuscle.setAttribute('y', yMuscle);
-    p.lblMuscleLine.setAttribute('d', lead(yMuscle, sH(HX + hm * 0.8, HY - hm * 0.75)));
-
-    p.effort.setAttribute('width', (420 * g.effort).toFixed(1));
-    drawBeat(p, 0);
+    // elastic fibres under the lining (redrawn each beat, see ielPath), broken at the tears
+    s += '<path id="iel" d="" fill="none" stroke="#c89a58" stroke-width="6.5" stroke-linecap="round"/><path id="iel2" d="" fill="none" stroke="#f7e3a3" stroke-width="3.6" stroke-linecap="round"/>';
+    // inner lining: one layer of flat cells, nuclei bulging toward the blood; gaps where it is torn
+    const gap = a => G.tear > 0.01 && TEARS.some(t => Math.abs(a - t) < 0.0075 * G.tear);
+    const segs = []; let cur = null;
+    for (let a = a0; a <= a1; a += 0.0015) { if (gap(a)) { cur = null; continue; } if (!cur) { cur = [a, a]; segs.push(cur); } cur[1] = a; }
+    segs.forEach(sg => { s += P(band(a => rLin(G, a), a => rLin(G, a) + LINING, sg[0], sg[1], 0.0015), '#f1bdb5', '#c78a84', 0.8); });
+    LCELLS.forEach(c => { const mid = c.a + c.n * c.len / 2700; if (gap(c.a) || gap(mid)) return;
+      const b = pol(rLin(G, c.a), c.a), t = pol(rLin(G, c.a) + LINING, c.a);
+      s += '<line x1="' + f(b[0]) + '" y1="' + f(b[1]) + '" x2="' + f(t[0]) + '" y2="' + f(t[1]) + '" stroke="#b9746f" stroke-width="0.9"/>';
+      s += ellipse(pol(rLin(G, mid) + 2.2, mid), 10, 3.6, mid, '#7b4677'); });
+    // tiny tears: dark cracks through the lining into the wall
+    if (G.tear > 0.01) TEARS.forEach((t, i) => { const r0 = rLin(G, t) - 1, dep = 30 * G.tear, w = 0.0042 * G.tear;
+      const pts = [pol(r0, t - w), pol(r0 + dep * 0.3, t - w * 0.35), pol(r0 + dep * 0.5, t - w * 0.55), pol(r0 + dep * 0.75, t - w * 0.1), pol(r0 + dep, t + w * 0.05), pol(r0 + dep * 0.7, t + w * 0.2), pol(r0 + dep * 0.45, t + w * 0.05), pol(r0 + dep * 0.25, t + w * 0.5), pol(r0, t + w)];
+      s += '<ellipse cx="' + f(pol(r0 + 16, t)[0]) + '" cy="' + f(pol(r0 + 16, t)[1]) + '" rx="' + f(20 * G.tear) + '" ry="' + f(16 * G.tear) + '" fill="#a3292c" opacity="0.4" filter="url(#soft)"/>';
+      s += P(smooth(pts, true), '#7a1418', '#4a0a0e', 1);
+      [-1, 1].forEach(sd => { const e = pol(r0 + LINING + 1, t + sd * w * 1.05), e2 = pol(r0 + 2, t + sd * w * 1.9); s += P('M' + f(e[0]) + ',' + f(e[1]) + 'Q' + f(pol(r0 + LINING + 2, t + sd * w * 1.6)[0]) + ',' + f(pol(r0 + LINING + 2, t + sd * w * 1.6)[1]) + ' ' + f(e2[0]) + ',' + f(e2[1]), null, '#c78a84', 1.4); }); });
+    return s;
+  }
+  // The elastic fibres: a wavy band that straightens a little as the wall is pushed out.
+  function ielPath(G, pulse) {
+    const r = G.rL + LINING + IEL / 2, amp = 2.8 * (1 - 0.55 * pulse), out = [];
+    let run = []; const gap = a => G.tear > 0.01 && TEARS.some(t => Math.abs(a - t) < 0.006 * G.tear);
+    for (let a = A0 - 0.02; a <= A1 + 0.02; a += 0.0012) {
+      if (gap(a)) { if (run.length > 1) out.push(run); run = []; continue; }
+      run.push(pol(r + amp * Math.sin(a * 2700 / 7), a));
+    }
+    if (run.length > 1) out.push(run);
+    return out.map(poly).join('');
   }
 
-  // f: 0..1 phase of the heartbeat push
-  function drawBeat(p, f) {
-    var g = p.g;
-    var k = 1 + g.stretch * f;
-    p.artery.setAttribute('transform', 'translate(' + AX + ',' + AY + ') scale(' + k.toFixed(4) + ') translate(' + (-AX) + ',' + (-AY) + ')');
-    var hk = 1 - 0.035 * f;
-    p.heart.setAttribute('transform', 'translate(' + HX + ',' + HY + ') scale(' + hk.toFixed(4) + ') translate(' + (-HX) + ',' + (-HY) + ')');
-    var w = g.push ? 3.5 : 1.6;
-    ARROW_ANGLES.forEach(function (a, i) {
-      var rad = a * Math.PI / 180, r0 = 14, r1 = g.rIn - 9 + (g.push ? 2 * f : f);
-      var x0 = AX + r0 * Math.cos(rad), y0 = AY + r0 * Math.sin(rad);
-      var x1 = AX + r1 * Math.cos(rad), y1 = AY + r1 * Math.sin(rad);
-      var ar = p.arrows[i];
-      ar.line.setAttribute('x1', x0.toFixed(1)); ar.line.setAttribute('y1', y0.toFixed(1));
-      ar.line.setAttribute('x2', x1.toFixed(1)); ar.line.setAttribute('y2', y1.toFixed(1));
-      ar.line.setAttribute('stroke-width', w);
-      var hs = g.push ? 8 : 5, px = -Math.sin(rad), py = Math.cos(rad);
-      var tipx = x1 + hs * Math.cos(rad), tipy = y1 + hs * Math.sin(rad);
-      ar.head.setAttribute('d', 'M' + tipx.toFixed(1) + ',' + tipy.toFixed(1) +
-        'L' + (x1 + px * hs * 0.6).toFixed(1) + ',' + (y1 + py * hs * 0.6).toFixed(1) +
-        'L' + (x1 - px * hs * 0.6).toFixed(1) + ',' + (y1 - py * hs * 0.6).toFixed(1) + 'Z');
-    });
+  // ---------- the locator: the heart, the artery leaving it, and the artery cut across ----------
+  const HC = [92, 138];
+  const H_OUT = [[-30, -50], [0, -57], [30, -50], [52, -30], [60, 0], [54, 30], [38, 54], [20, 72], [6, 62], [-16, 44], [-38, 22], [-52, -6], [-48, -32]];
+  const H_LV = [[12, -22], [30, -8], [37, 16], [31, 40], [20, 54], [10, 38], [4, 12], [5, -10]];
+  const H_RV = [[-32, -26], [-8, -30], [-4, -6], [-8, 18], [-18, 30], [-32, 14], [-40, -8]];
+  const RING = [258, 132];
+  function heartSVG(G) {
+    const k = 1 + 0.08 * G.heart, lv = 1 - 0.22 * G.heart;
+    const out = H_OUT.map(p => [HC[0] + p[0] * k, HC[1] + p[1] * k]);
+    const lc = [21, 18], LV = H_LV.map(p => [HC[0] + (lc[0] + (p[0] - lc[0]) * lv) * k, HC[1] + (lc[1] + (p[1] - lc[1]) * lv) * k]);
+    const RV = H_RV.map(p => [HC[0] + p[0] * k, HC[1] + p[1] * k]);
+    let s = '';
+    // the aorta leaving the heart and running on as an artery, to the cut
+    const tube = [[HC[0] + 4, HC[1] - 50], [HC[0] + 2, HC[1] - 82], [HC[0] + 26, HC[1] - 104], [HC[0] + 66, HC[1] - 104], [HC[0] + 108, HC[1] - 86], [HC[0] + 140, HC[1] - 74]];
+    s += P(smooth(tube), null, '#9a443d', 21) + P(smooth(tube), null, '#d57d73', 17);
+    s += P(smooth(tube.map(p => [p[0], p[1] - 3])), null, '#eaa59b', 4, 'opacity="0.7"');
+    s += '<line x1="' + (HC[0] + 140) + '" y1="' + (HC[1] - 86) + '" x2="' + (HC[0] + 140) + '" y2="' + (HC[1] - 58) + '" stroke="' + INK + '" stroke-width="1.6" stroke-dasharray="4 3"/>';
+    s += '<g id="heartbeat">' + P(smooth(out, true), 'url(#g-heart)', '#7f2f2a', 1.8, 'filter="url(#in)"') + P(smooth(RV, true), '#5f1418', '#6f2522', 1) + P(smooth(LV, true), '#5f1418', '#6f2522', 1) + '</g>';
+    // the ring: the artery cut across, with the square that the close-up magnifies
+    const rO = 34, rM = 30, rI = 30 - 11 - 6 * G.heart, rLum = rI - 1.6;
+    s += '<g id="ringbeat"><circle cx="' + RING[0] + '" cy="' + RING[1] + '" r="' + rO + '" fill="#f1dccb" stroke="#b9826f" stroke-width="1.2"/>' +
+      '<circle cx="' + RING[0] + '" cy="' + RING[1] + '" r="' + rM + '" fill="#cf8079"/>' +
+      '<circle cx="' + RING[0] + '" cy="' + RING[1] + '" r="' + f(rI) + '" fill="#f2c1b9"/>' +
+      '<circle cx="' + RING[0] + '" cy="' + RING[1] + '" r="' + f(rLum) + '" fill="#7d151b"/></g>';
+    s += '<rect x="' + (RING[0] - 9) + '" y="' + (RING[1] - rO - 3) + '" width="18" height="' + f(rO - rLum + 7) + '" fill="none" stroke="#1f5fa8" stroke-width="2.4"/>';
+    return s;
   }
 
-  var MESSAGES = [
-    [0.15, 'On the right, blood pushes on the artery walls harder than normal with each heartbeat. At the start, the wall itself has not changed.'],
-    [0.40, 'When the pressure stays high for a long time, it can make tiny tears in the artery wall. The heart has to work harder to pump against the higher pressure.'],
-    [0.65, 'Over time the artery wall grows thicker and less flexible, and the opening gets narrower. The heart muscle grows thicker to handle the extra work.'],
-    [0.90, 'Cholesterol and fats can build up at the damaged spots, forming plaque that narrows the artery more. A thick heart muscle still pumps, but less well.'],
-    [1.01, 'After many years, this raises the chance of a heart attack, stroke, heart failure and kidney disease. Most people feel no symptoms while it happens.']
-  ];
-  var VALUETEXT = ['Start', 'A short time', 'Some years', 'Many years', 'Many years, late stage'];
-
-  var svgHealthy = document.getElementById('svg-healthy'), svgHigh = document.getElementById('svg-high');
-  var healthy = buildPanel(svgHealthy, false);
-  var high = buildPanel(svgHigh, true);
-  var lede = document.getElementById('lede');
-  var track = document.getElementById('track');
-  var thumb = document.getElementById('thumb');
-  var fill = document.getElementById('fill');
-  var t = 0, band = -1;
-
-  function setT(v) {
-    t = Math.max(0, Math.min(1, v));
-    var b = 0; while (t >= MESSAGES[b][0]) b++;
-    if (b !== band) { band = b; lede.textContent = MESSAGES[b][1]; }
-    thumb.style.left = (t * 100) + '%';
-    fill.style.width = (t * 100) + '%';
-    track.setAttribute('aria-valuenow', Math.round(t * 100));
-    track.setAttribute('aria-valuetext', VALUETEXT[b]);
-    track.dataset.t = t.toFixed(3);
-    drawStatic(healthy, t);
-    drawStatic(high, t);
+  // ---------- the pressure line ----------
+  // One beat's pressure shape from 0 to 1: a sharp rise, a rounded peak, a small notch, a slow fall.
+  function wave(ph) {
+    if (ph < 0.13) return 0.5 - 0.5 * Math.cos(Math.PI * ph / 0.13);
+    if (ph < 0.36) return 1 - 0.38 * Math.pow((ph - 0.13) / 0.23, 1.3);
+    if (ph < 0.40) return 0.62 - 0.05 * ((ph - 0.36) / 0.04);
+    if (ph < 0.46) return 0.57 + 0.05 * Math.sin(Math.PI / 2 * (ph - 0.40) / 0.06);
+    return 0.62 * Math.pow(1 - (ph - 0.46) / 0.54, 1.4);
+  }
+  const TX0 = 78, TX1 = 984, TY = p => 882 - (p - 60) * 1.95, TX = tt => TX0 + tt * (TX1 - TX0) / 3;
+  function tracePath(G) { const pts = []; for (let i = 0; i <= 360; i++) { const tt = i / 120; pts.push([TX(tt), TY(G.dia + (G.sys - G.dia) * wave(tt % 1 || (i ? 0.9999 : 0)))]); } return poly(pts); }
+  function traceSVG(G) {
+    let s = '<rect x="0" y="' + SLAB + '" width="' + W + '" height="' + (H - SLAB) + '" fill="#fbf8f3"/><line x1="0" y1="' + SLAB + '" x2="' + W + '" y2="' + SLAB + '" stroke="#cbbfb3" stroke-width="1.5"/>';
+    s += '<text x="22" y="' + (SLAB + 30) + '" font-size="19" font-weight="650" ' + FONT + ' fill="' + INK + '">The push on the wall, beat by beat</text>';
+    s += '<text x="' + (TX1) + '" y="' + (SLAB + 30) + '" text-anchor="end" font-size="16" ' + FONT + ' fill="#6f6359">a schematic, not a reading</text>';
+    [[130, '130'], [120, '120'], [80, '80']].forEach(([v, t]) => { s += '<line x1="' + TX0 + '" y1="' + f(TY(v)) + '" x2="' + TX1 + '" y2="' + f(TY(v)) + '" stroke="#9c8f83" stroke-width="1.1" stroke-dasharray="5 4"/>' +
+      '<text x="' + (TX0 - 8) + '" y="' + f(TY(v) + 5) + '" text-anchor="end" font-size="15" ' + FONT + ' fill="#5d534b">' + t + '</text>'; });
+    const d = tracePath(G);
+    s += P(d, null, '#e3c2bb', 3.2) + '<g clip-path="url(#c-sweep)">' + P(d, null, '#a8322d', 3.4) + '</g>';
+    s += '<circle id="tdot" r="6.5" fill="#a8322d" stroke="#fff" stroke-width="2"/>';
+    // the two numbers, named on the second beat
+    const pk = [TX(1.13), TY(G.sys)], tr = [TX(2), TY(G.dia)];
+    s += '<text x="' + f(pk[0] + 14) + '" y="' + f(pk[1] - 2) + '" font-size="17" font-weight="650" ' + FONT + ' fill="' + INK + '" stroke="#fbf8f3" stroke-width="5" paint-order="stroke">top number</text>';
+    s += '<circle cx="' + f(pk[0]) + '" cy="' + f(pk[1]) + '" r="4" fill="' + INK + '"/>';
+    s += '<text x="' + f(tr[0] - 12) + '" y="' + f(tr[1] + 22) + '" text-anchor="end" font-size="17" font-weight="650" ' + FONT + ' fill="' + INK + '" stroke="#fbf8f3" stroke-width="5" paint-order="stroke">bottom number</text>';
+    s += '<circle cx="' + f(tr[0]) + '" cy="' + f(tr[1]) + '" r="4" fill="' + INK + '"/>';
+    return s;
   }
 
-  // Drag with a finger, pen or mouse.
-  var dragging = false;
-  function fromEvent(e) {
-    var r = track.getBoundingClientRect();
-    return (e.clientX - r.left) / r.width;
+  // ---------- names on the picture, per case ----------
+  function labelsSVG(G, key) {
+    const rI = G.rL + LINING, rM0 = rI + IEL, rM1 = rM0 + G.media, rO = rM1 + ADV;
+    const at = (r, x) => { const a = Math.asin((x - CX) / r); return pol(r, a); };
+    const yrs = key === 'years';
+    let s = '';
+    s += label('tissue around the artery', at(rO + 70, 395), [432, 48]);
+    s += label('outer layer: attaches the artery to the tissue around it', at(rM1 + ADV * 0.55, 500), [470, 96]);
+    s += label(yrs ? 'middle layer: thicker muscle' : 'middle layer: mostly smooth muscle', at(rM0 + G.media * 0.5, 700), [560, 144], { bold: yrs });
+    s += label('inner lining: one layer of flat cells', at(G.rL + LINING * 0.5, 268), yrs ? [24, SLAB - 58] : [24, SLAB - 100]);
+    if (!yrs) s += label('elastic fibers', at(rI + IEL / 2, 440), [372, SLAB - 52]);
+    s += label(G.push > 0.5 ? 'the push of blood, harder' : 'the push of blood on the wall', [660, lumenY(G, 660) + 34], yrs ? [700, SLAB - 14] : [580, SLAB - 60], { bold: G.push > 0.5 && !yrs });
+    if (!yrs) s += label('blood', [880, SLAB - 52], [860, SLAB - 16]);
+    if (yrs) {
+      s += label('tiny tear', pol(rLin(G, TEARS[1]) + 12, TEARS[1]), [870, SLAB - 76], { bold: true });
+      s += label('plaque: cholesterol and fats', pol(G.rL - 30, PLAQUE_A - 0.012), [300, SLAB - 14], { bold: true });
+    }
+    // the locator
+    s += '<text x="336" y="31" text-anchor="end" font-size="15" font-weight="650" ' + FONT + ' fill="' + INK + '">Where this is</text>';
+    s += '<text x="' + (HC[0]) + '" y="' + (HC[1] + 94) + '" text-anchor="middle" font-size="15" ' + FONT + ' fill="' + INK + '"' + (yrs ? ' font-weight="650"' : '') + '>' + (yrs ? 'thicker heart muscle' : 'heart, cut open') + '</text>';
+    s += '<text x="' + RING[0] + '" y="' + (RING[1] + 54) + '" text-anchor="middle" font-size="15" ' + FONT + ' fill="' + INK + '">artery, cut across</text>';
+    s += '<text x="' + (RING[0] + 2) + '" y="' + (RING[1] + 72) + '" text-anchor="middle" font-size="14" ' + FONT + ' fill="#1f5fa8">square: enlarged here</text>';
+    return s;
   }
-  track.addEventListener('pointerdown', function (e) {
-    dragging = true;
-    try { track.setPointerCapture(e.pointerId); } catch (err) {}
-    setT(fromEvent(e));
-    e.preventDefault();
+
+  // ---------- assemble ----------
+  const plate = document.getElementById('plate');
+  plate.innerHTML = '<svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMin meet" role="img" aria-labelledby="case"><defs>' + DEFS +
+    '<clipPath id="c-sweep"><rect id="sweep" x="0" y="' + SLAB + '" width="0" height="' + (H - SLAB) + '"/></clipPath></defs>' +
+    '<g clip-path="url(#c-plate)"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4ece4"/>' +
+    '<g clip-path="url(#c-slab)"><rect x="0" y="0" width="' + W + '" height="' + SLAB + '" fill="url(#g-blood)"/><g id="cells"></g><g id="wall"></g><g id="arrows"></g></g>' +
+    '<g id="trace"></g>' +
+    '<rect x="14" y="12" width="330" height="232" rx="10" fill="#fbf7f1" fill-opacity="0.94" stroke="#cbbfb3" stroke-width="1.2"/><g id="locator"></g>' +
+    '<g id="labels"></g></g></svg>';
+  const $ = id => document.getElementById(id);
+  const gWall = $('wall'), gCells = $('cells'), gArrows = $('arrows'), gTrace = $('trace'), gLoc = $('locator'), gLabels = $('labels');
+
+  // blood cells, made once and moved each frame
+  gCells.innerHTML = RBC.map((c, i) => { const edge = c.tilt < 0.3; return '<g id="rbc' + i + '"><ellipse rx="13" ry="' + f(edge ? 4.2 : 13 * (0.55 + 0.45 * c.tilt)) + '" transform="rotate(' + f(c.rot) + ')" fill="' + (edge ? '#c8463f' : 'url(#g-rbc)') + '" stroke="#7e1a1e" stroke-width="0.8"/></g>'; }).join('');
+  const rbcEls = RBC.map((c, i) => $('rbc' + i));
+  const AX = [90, 230, 370, 520, 660, 800, 930];
+  gArrows.innerHTML = AX.map((x, i) => '<path id="ar' + i + '" fill="#fff6f0" fill-opacity="0.9" stroke="#5a0c11" stroke-width="1" stroke-opacity="0.5"/>').join('');
+  const arEls = AX.map((x, i) => $('ar' + i));
+
+  let key = 'normal', G = Object.assign({}, STATES.normal), from = null, to = null, morphStart = 0;
+  function renderGeometry() {
+    gWall.innerHTML = wallSVG(G);
+    gTrace.innerHTML = traceSVG(G);
+    gLoc.innerHTML = heartSVG(G);
+    gLabels.innerHTML = labelsSVG(G, key);
+    $('svg').dataset.geom = [G.rL, G.media, G.tear, G.plaque, G.sys].map(v => v.toFixed(1)).join(',');
+  }
+
+  // ---------- one frame of the heartbeat ----------
+  let t = 0, last = null, running = !reduce, staticPh = 0.9, flowX = 0;
+  function frame(ph, tt) {
+    const s = wave(ph), d = G.stretch * s;
+    gWall.setAttribute('transform', 'translate(0,' + f(-d) + ')');
+    const iel = gWall.querySelector('#iel'), iel2 = gWall.querySelector('#iel2'), dp = ielPath(G, s);
+    iel.setAttribute('d', dp); iel2.setAttribute('d', dp);
+    // the push arrows reach up to the lining
+    const hp = G.push, base = 16 + 20 * hp, grow = 14 + 24 * hp, hw = 3.6 + 4.4 * hp;
+    AX.forEach((x, i) => { const top = lumenY(G, x) - d + 6, len = base + grow * s, y0 = top + len + 6;
+      arEls[i].setAttribute('d', 'M' + f(x - hw) + ',' + f(y0) + 'L' + f(x - hw) + ',' + f(top + 2.4 * hw) + 'L' + f(x - 2.3 * hw) + ',' + f(top + 2.4 * hw) + 'L' + f(x) + ',' + f(top) + 'L' + f(x + 2.3 * hw) + ',' + f(top + 2.4 * hw) + 'L' + f(x + hw) + ',' + f(top + 2.4 * hw) + 'L' + f(x + hw) + ',' + f(y0) + 'Z'); });
+    // blood cells ride along, faster with each push
+    RBC.forEach((c, i) => { let x = ((c.x + flowX * c.sp) % 1150 + 1150) % 1150 - 75; const top = lumenY(G, Math.max(0, Math.min(W, x))) - d + 16, y = top + c.v * Math.max(8, SLAB - 14 - top);
+      rbcEls[i].setAttribute('transform', 'translate(' + f(x) + ',' + f(y) + ')'); });
+    // the heart squeezes as it pumps; the cut artery gives a little
+    const sq = ph < 0.36 ? Math.sin(Math.PI * ph / 0.36) : 0, hb = gLoc.querySelector('#heartbeat'), rb = gLoc.querySelector('#ringbeat');
+    if (hb) hb.setAttribute('transform', 'translate(' + HC[0] + ',' + HC[1] + ') scale(' + f(1 - 0.07 * sq) + ') translate(' + (-HC[0]) + ',' + (-HC[1]) + ')');
+    if (rb) rb.setAttribute('transform', 'translate(' + RING[0] + ',' + RING[1] + ') scale(' + (1 + 0.012 * G.stretch * s).toFixed(4) + ') translate(' + (-RING[0]) + ',' + (-RING[1]) + ')');
+    $('beaticon').style.transform = 'scale(' + (1 - 0.12 * sq).toFixed(3) + ')';
+    // the dot on the pressure line
+    const p = G.dia + (G.sys - G.dia) * s, dot = gTrace.querySelector('#tdot');
+    if (dot) { dot.setAttribute('cx', f(TX(tt))); dot.setAttribute('cy', f(TY(p))); }
+    $('sweep').setAttribute('width', f(TX(tt)));
+    $('svg').dataset.phase = ph.toFixed(3);
+  }
+  const PERIOD = 1.05;
+  function tick(now) {
+    if (last === null) last = now;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (from) { const k = Math.min(1, (now - morphStart) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      Object.keys(to).forEach(n => { G[n] = from[n] + (to[n] - from[n]) * e; }); renderGeometry(); if (k >= 1) { from = null; G = Object.assign({}, to); renderGeometry(); } }
+    if (running) { t += dt; flowX += dt * (55 + 150 * wave((t / PERIOD) % 1)); }
+    const ph = reduce ? staticPh : (t / PERIOD) % 1, tt = reduce ? 1 + staticPh : (t / PERIOD) % 3;
+    frame(ph, tt);
+    if (running || from) requestAnimationFrame(tick); else last = null;
+  }
+  const kick = () => { if (last === null) requestAnimationFrame(tick); };
+
+  // ---------- controls ----------
+  const caseEl = $('case'), scriptEl = $('script');
+  function setCase(k) {
+    key = k; document.body.dataset.state = k;
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.state === k ? 'true' : 'false'));
+    caseEl.textContent = CASES[k].title;
+    scriptEl.innerHTML = CASES[k].steps.map(x => '<li>' + x + '</li>').join('');
+    if (reduce) { G = Object.assign({}, STATES[k]); renderGeometry(); frame(staticPh, 1 + staticPh); }
+    else { from = Object.assign({}, G); to = Object.assign({}, STATES[k]); morphStart = performance.now(); gLabels.innerHTML = labelsSVG(G, k); kick(); }
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setCase(b.dataset.state)));
+  const beatBtn = $('beat'), beatLabel = $('beatlabel');
+  function setBeatButton() {
+    if (reduce) { const push = staticPh < 0.5; beatBtn.setAttribute('aria-pressed', push ? 'true' : 'false'); beatLabel.textContent = push ? 'Show between beats' : 'Show the push of a beat'; }
+    else { beatBtn.setAttribute('aria-pressed', running ? 'true' : 'false'); beatLabel.textContent = running ? 'Pause the heartbeat' : 'Run the heartbeat'; }
+    document.body.dataset.running = running ? '1' : '0';
+  }
+  beatBtn.addEventListener('click', () => {
+    if (reduce) { staticPh = staticPh < 0.5 ? 0.9 : 0.13; frame(staticPh, 1 + staticPh); }
+    else { running = !running; if (running) kick(); }
+    setBeatButton();
   });
-  track.addEventListener('pointermove', function (e) { if (dragging) setT(fromEvent(e)); });
-  function end() { dragging = false; }
-  track.addEventListener('pointerup', end);
-  track.addEventListener('pointercancel', end);
-  track.addEventListener('keydown', function (e) {
-    var step = 0.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setT(t + step);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setT(t - step);
-    else if (e.key === 'Home') setT(0);
-    else if (e.key === 'End') setT(1);
-    else return;
-    e.preventDefault();
-  });
 
-  setT(0);
-
-  // Turning the iPad swaps the layout; the slider position is kept.
-  var onTurn = function () {
-    setLayout();
-    healthy = buildPanel(svgHealthy, false);
-    high = buildPanel(svgHigh, true);
-    band = -1; setT(t);
-  };
-  if (portraitMQ.addEventListener) portraitMQ.addEventListener('change', onTurn); else portraitMQ.addListener(onTurn);
-
-  // Heartbeat: walls stretch with each push. Off when reduced motion is asked for.
-  if (!reduce) {
-    var start = null, PERIOD = 1100;
-    var loop = function (now) {
-      if (start === null) start = now;
-      var ph = ((now - start) % PERIOD) / PERIOD;
-      var f = ph < 0.35 ? Math.sin(Math.PI * ph / 0.35) : 0;
-      drawBeat(healthy, f);
-      drawBeat(high, f);
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  }
+  renderGeometry();
+  setCase('normal');
+  setBeatButton();
+  frame(reduce ? staticPh : 0, reduce ? 1 + staticPh : 0);
+  if (!reduce) kick();
 })();
 </script>
 </body>
