@@ -36,7 +36,9 @@ header { grid-area: head; display: grid; grid-template-columns: minmax(0, 1fr) a
 h1 { font-size: 23px; font-weight: 680; margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 3px; padding-left: 8px; border-left: 3px solid var(--warning); }
 .allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
-.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible, .lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.topnav { display: flex; gap: 8px; align-items: center; }
+.lang { min-height: 44px; height: 44px; padding: 0 10px; font: inherit; font-size: 15px; color: var(--ink); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
 
 /* the picture */
 figure.pic { grid-area: pic; margin: 0; min-height: 0; min-width: 0; display: flex; }
@@ -53,6 +55,9 @@ figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; displ
 .case small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
 .case[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .case[aria-pressed="true"] small { color: var(--baseline); }
+html[lang="de"] .case { padding-left: 10px; padding-right: 10px; gap: 7px; }   /* "Lungenbläschen" needs 127 px of the 124 */
+/* German: the fixed German notice takes one more line than the English one, so the steps sit a little closer (type 6 percent smaller). */
+html[lang="de"] .script li { font-size: 14.5px; margin-bottom: 5px; }
 .top { display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; align-items: center; gap: 10px; }
 .btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 46px; min-width: 44px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
@@ -96,6 +101,7 @@ details.src .srcbox {
   .case { min-height: 52px; padding: 4px 12px; }
   .script { padding-top: 6px; }
   .script h2 { margin-bottom: 4px; }
+  html[lang="de"] .script li { font-size: 15px; margin-bottom: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -107,7 +113,10 @@ details.src .srcbox {
       <h1>How oxygen gets into the blood</h1>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" href="../index.html">All pages</a>
+    <nav class="topnav">
+      <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    </nav>
   </header>
 
   <figure class="pic">
@@ -134,6 +143,7 @@ details.src .srcbox {
       <details class="src" id="sources">
         <summary>Sources (9)</summary>
         <div class="srcbox">
+          <p class="note" id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <h2>Sources</h2>
           <p class="note">The small numbers in the steps point to these sources. Each was opened and read on 19 or 20 December 2026.</p>
           <ol id="srclist">
@@ -161,6 +171,88 @@ details.src .srcbox {
   var svg = document.getElementById('plate');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var f = function (v) { return v.toFixed(1); };
+
+  // ---------- English and German ----------
+  // Every English string the patient can see, with its German. The page is written in English; t() swaps in German.
+  // Picture labels are keyed by their lines joined with a line break; the German may break into a different number of lines.
+  var DE = {
+    'How oxygen gets into the blood': 'Wie Sauerstoff ins Blut gelangt',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'A cutaway at the scale of cells: the wall between two air sacs with a tiny blood vessel inside it, red blood cells flowing through it and oxygen crossing into them; a small map of the heart, lungs and body; and a magnified view of hemoglobin inside one red cell':
+      'Ein Schnittbild im Maßstab von Zellen: die Wand zwischen zwei Lungenbläschen mit einem winzigen Blutgefäß darin, rote Blutkörperchen, die hindurchfließen, und Sauerstoff, der in sie übertritt; eine kleine Karte von Herz, Lunge und Körper; und eine vergrößerte Ansicht des Hämoglobins in einem roten Blutkörperchen',
+    'Controls and explanation': 'Bedienung und Erklärung',
+    'Which air sac': 'Welches Lungenbläschen',
+    'Healthy air sac': 'Gesundes Lungenbläschen',
+    'filled with air': 'mit Luft gefüllt',
+    'Pneumonia': 'Lungen­entzündung',
+    'fluid and pus': 'Flüssigkeit und Eiter',
+    'Pause': 'Anhalten',
+    'Play': 'Abspielen',
+    'The blood flows from left to right, slowed down.': 'Das Blut fließt von links nach rechts, verlangsamt.',
+    'Schematic drawing at the scale of cells, not to scale. How many oxygen places are filled is a picture, not a measured amount. Not reviewed by a clinician yet.':
+      'Schematische Zeichnung im Maßstab von Zellen, nicht maßstabsgetreu. Wie viele Sauerstoffplätze besetzt sind, ist ein Bild, keine gemessene Menge. Noch nicht ärztlich geprüft.',
+    'Sources (9)': 'Quellen (9)',
+    'Sources': 'Quellen',
+    // the doctor's steps
+    'Healthy air sac: oxygen crosses into the blood': 'Gesundes Lungenbläschen: Sauerstoff geht ins Blut über',
+    'Air you breathe in travels down the airways into tiny air sacs. Your lungs have about 150 million of them.<sup>1</sup>':
+      'Eingeatmete Luft gelangt durch die Atemwege in winzige Lungenbläschen. Ihre Lunge hat etwa 150 Millionen davon.<sup>1</sup>',
+    'The air sac wall is made of flat cells, with tiny blood vessels (capillaries) inside it. Blood arrives from the heart low in oxygen and carrying carbon dioxide, a waste gas.<sup>1,2,3</sup>':
+      'Die Wand der Lungenbläschen besteht aus flachen Zellen mit winzigen Blutgefäßen (Kapillaren) darin. Das Blut kommt sauerstoffarm vom Herzen und bringt das Abfallgas Kohlendioxid mit.<sup>1,2,3</sup>',
+    'Oxygen passes quickly through the wall, from the air, where there is more, into the blood, where there is less. Carbon dioxide moves the other way, into the air.<sup>1,3,4</sup>':
+      'Sauerstoff geht schnell durch die Wand, aus der Luft, wo mehr davon ist, ins Blut, wo weniger ist. Kohlendioxid geht den umgekehrten Weg, in die Luft.<sup>1,3,4</sup>',
+    'Hemoglobin, a protein in each red blood cell, picks up the oxygen: up to four molecules on each one. Oxygen on hemoglobin makes the blood bright red.<sup>5,6</sup>':
+      'Hämoglobin, ein Eiweiß in jedem roten Blutkörperchen, nimmt den Sauerstoff auf: bis zu vier Moleküle pro Hämoglobin. Sauerstoff am Hämoglobin färbt das Blut hellrot.<sup>5,6</sup>',
+    'The moving blood keeps the difference going: blood low in oxygen keeps arriving as the filled blood moves on.<sup>4</sup>':
+      'Das fließende Blut hält den Unterschied aufrecht: Sauerstoffarmes Blut kommt ständig nach, während beladenes Blut weiterfließt.<sup>4</sup>',
+    'The blood goes back to the heart, which pumps it through the aorta to the whole body.<sup>2,5</sup>':
+      'Das Blut fließt zurück zum Herzen, das es durch die Aorta in den ganzen Körper pumpt.<sup>2,5</sup>',
+    'Pneumonia: fluid and pus in the air sacs': 'Lungenentzündung: Flüssigkeit und Eiter in den Lungenbläschen',
+    'Pneumonia is an infection that affects one or both lungs.<sup>7</sup>':
+      'Eine Lungenentzündung ist eine Infektion, die einen oder beide Lungenflügel betrifft.<sup>7</sup>',
+    'The air sacs fill up with fluid or pus. Pus is a mixture of white blood cells, germs and dead tissue.<sup>7,8</sup>':
+      'Die Lungenbläschen füllen sich mit Flüssigkeit oder Eiter. Eiter ist eine Mischung aus weißen Blutkörperchen, Keimen und abgestorbenem Gewebe.<sup>7,8</sup>',
+    'Oxygen gets into the blood where an air sac holds air.<sup>4</sup> With fluid in the sacs, pneumonia can keep the lungs from getting enough oxygen into the blood.<sup>9</sup>':
+      'Sauerstoff gelangt dort ins Blut, wo ein Lungenbläschen Luft enthält.<sup>4</sup> Mit Flüssigkeit in den Bläschen kann eine Lungenentzündung verhindern, dass die Lunge genug Sauerstoff ins Blut bringt.<sup>9</sup>',
+    'The blood leaves with less oxygen on its hemoglobin, so less oxygen goes on to the rest of the body.<sup>5,9</sup>':
+      'Das Blut fließt mit weniger Sauerstoff am Hämoglobin weiter, sodass weniger Sauerstoff in den übrigen Körper gelangt.<sup>5,9</sup>',
+    'A small sensor on a finger or ear, a pulse oximeter, measures how much oxygen is in the blood.<sup>9</sup>':
+      'Ein kleiner Sensor am Finger oder Ohr, ein Pulsoximeter, misst, wie viel Sauerstoff im Blut ist.<sup>9</sup>',
+    // labels in the picture
+    'air sac (alveolus)\nfilled with air': 'Lungenbläschen (Alveole)\nmit Luft gefüllt',
+    'air sac (alveolus)\nwith only a little air left': 'Lungenbläschen (Alveole)\nnur noch wenig Luft darin',
+    'air sac wall:\na layer of flat cells': 'Wand des\nLungenbläschens:\neine Schicht\nflacher Zellen',
+    'blood arriving from\nthe heart, low in oxygen': 'Blut kommt vom Herzen,\narm an Sauerstoff',
+    'leaving for the heart,\nthen the whole body': 'fließt zum Herzen,\ndann in den\nganzen Körper',
+    'red blood cell': 'rotes Blutkörperchen',
+    'plasma: a little oxygen\ndissolves here': 'Plasma: Hier löst sich\nein wenig Sauerstoff',
+    'tiny blood vessel\n(capillary)': 'winziges Blutgefäß\n(Kapillare)',
+    'white blood cell': 'weißes\nBlutkörperchen',
+    'germs': 'Keime',
+    'oxygen': 'Sauerstoff',
+    'carbon dioxide': 'Kohlendioxid',
+    'held': 'gebunden',
+    'hemoglobin': 'Hämoglobin',
+    'inside the marked red cell': 'im markierten roten\nBlutkörperchen',
+    'Where this is': 'Lage im Körper',
+    'close-up': 'Detail',
+    'lung': 'Lunge',
+    'heart': 'Herz',
+    'to the body': 'zum Körper'
+  };
+  var LANG = 'en', LANG_KEY = 'patient-ed-lang';
+  function t(s) { return LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
+  // German labels that need their own place: pos is [text x, text y] (the point they name stays the same);
+  // from: 'end' starts the leader line at the right end of the first line, so it does not run through the labels stacked above.
+  var LBL_DE = {
+    'white blood cell': { pos: [905, 140] },
+    'air sac wall:\na layer of flat cells': { pos: [470, 289] },     // four narrow lines, lifted off the wall, clear of the pus drawn beside them
+    'red blood cell': { from: 'end' },
+    'plasma: a little oxygen\ndissolves here': { from: 'end' },
+    'tiny blood vessel\n(capillary)': { from: 'end' }
+  };
 
   // ---------- the doctor's steps ----------
   var CASES = {
@@ -379,10 +471,11 @@ details.src .srcbox {
   L.list.push([['germs'], 330, 162, 'middle', 300, 186, 'pneumonia']);
 
   function labelSvg(l, k) {
-    var lines = l[0], tx = l[1], ty = l[2], an = l[3], px = l[4], py = l[5], c = l[6];
+    var key = l[0].join('\n'), o = LANG === 'de' && LBL_DE[key] || {};
+    var lines = t(key).split('\n'), tx = o.pos ? o.pos[0] : l[1], ty = o.pos ? o.pos[1] : l[2], an = l[3], px = l[4], py = l[5], c = l[6];
     var h = lines.length * 23, ly = ty + (py > ty ? h - 14 : -18), lx = tx;
     if (an === 'start') lx = tx + 6; else if (an === 'end') lx = tx - 6;
-    var s = '<g class="lab" data-case="' + c + '" data-k="' + k + '">';
+    var s = '<g class="lab" data-case="' + c + '" data-k="' + k + '"' + (o.from === 'end' ? ' data-from="end"' : '') + '>';
     s += '<line x1="' + f(lx) + '" y1="' + f(ly + (py > ty ? 6 : 0)) + '" x2="' + f(px) + '" y2="' + f(py) + '" stroke="' + C.ink + '" stroke-width="1.3" opacity="0.8"/><circle cx="' + f(px) + '" cy="' + f(py) + '" r="3.2" fill="' + C.ink + '" stroke="#fff" stroke-width="1"/>';
     s += '<text class="plbl" x="' + tx + '" y="' + ty + '" text-anchor="' + an + '">';
     lines.forEach(function (t, j) { s += '<tspan x="' + tx + '" dy="' + (j ? 23 : 0) + '">' + t + '</tspan>'; });
@@ -409,8 +502,9 @@ details.src .srcbox {
     s += '<path d="M159,196 L166,208 L173,196" fill="none" stroke="#d8303a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
     s += '<rect x="58" y="86" width="20" height="18" fill="none" stroke="#1d4f9a" stroke-width="2.2" rx="2"/>';
     s += '<circle id="mapdot" cx="131" cy="168" r="5.5" fill="' + C.dark + '" stroke="#fff" stroke-width="1.5"/>';
-    s += '<text class="mlbl" x="12" y="78">close-up</text><text class="mlbl" x="12" y="140">lung</text><text class="mlbl" x="186" y="152" text-anchor="start">heart</text><text class="mlbl" x="176" y="214">to the body</text>';
-    s += '<line x1="40" y1="138" x2="76" y2="130" stroke="' + C.ink + '" stroke-width="1"/><line x1="184" y1="148" x2="158" y2="146" stroke="' + C.ink + '" stroke-width="1"/>';
+    s += '<text class="mlbl" x="12" y="78">close-up</text><text class="mlbl" x="176" y="214">to the body</text>';
+    s += '<g class="mlab"><text class="mlbl" x="12" y="140">lung</text><line id="m-lungline" x1="40" y1="138" x2="76" y2="130" stroke="' + C.ink + '" stroke-width="1"/></g>';
+    s += '<g class="mlab"><text class="mlbl" x="186" y="152" text-anchor="start">heart</text><line x1="184" y1="148" x2="158" y2="146" stroke="' + C.ink + '" stroke-width="1"/></g>';
     return s + '</g>';
   }
 
@@ -439,9 +533,9 @@ details.src .srcbox {
     SITES.forEach(function (p, k) { s += '<use href="#o2" data-site="' + k + '" transform="translate(' + f(p[0]) + ',' + f(p[1]) + ') rotate(' + f(p[2]) + ') scale(1.5)"/>'; });
     s += '</g></g>';
     s += '<circle cx="' + MAG.cx + '" cy="' + MAG.cy + '" r="' + MAG.r + '" fill="none" stroke="#3a2a26" stroke-width="3"/>';
-    s += '<text class="ilbl" x="' + MAG.cx + '" y="' + (MAG.cy - 102) + '" text-anchor="middle">inside the marked red cell</text>';
+    s += '<text class="ilbl" id="magtitle" x="' + MAG.cx + '" y="' + (MAG.cy - 102) + '" text-anchor="middle">inside the marked red cell</text>';
     s += '<g class="mlab"><line x1="700" y1="770" x2="742" y2="712" stroke="#fff" stroke-width="1.4"/><text class="ilbl" x="694" y="792" text-anchor="start">hemoglobin</text></g>';
-    s += '<g class="mlab"><line x1="908" y1="770" x2="' + f(SITES[7][0]) + '" y2="' + f(SITES[7][1]) + '" stroke="#fff" stroke-width="1.4"/><text class="ilbl" x="922" y="792" text-anchor="middle"><tspan x="912" dy="0">oxygen</tspan><tspan x="912" dy="21">held</tspan></text></g>';
+    s += '<g class="mlab"><line x1="908" y1="770" x2="' + f(SITES[7][0]) + '" y2="' + f(SITES[7][1]) + '" stroke="#fff" stroke-width="1.4"/><text class="ilbl" x="922" y="792" text-anchor="middle"><tspan class="o2held" x="912" dy="0">oxygen</tspan><tspan class="o2held" x="912" dy="21">held</tspan></text></g>';
     return s + '</g>';
   }
 
@@ -570,14 +664,22 @@ details.src .srcbox {
 
   // ---------- controls ----------
   var title = document.getElementById('s-title'), stepsEl = document.getElementById('steps'), script = document.getElementById('script');
+  function showText() {
+    var k = state.kase;
+    title.textContent = t(CASES[k].title);
+    stepsEl.innerHTML = CASES[k].steps.map(function (s) { return '<li>' + t(s) + '</li>'; }).join('');
+  }
+  function showLabels() {
+    var k = state.kase;
+    [].forEach.call(document.querySelectorAll('#labels .lab'), function (g) { var c = g.getAttribute('data-case'); g.setAttribute('opacity', c === 'both' || c === k ? '1' : '0'); });
+  }
   function setCase(k) {
     state.kase = k;
     [].forEach.call(document.querySelectorAll('#cases .case'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === k)); });
-    title.textContent = CASES[k].title;
-    stepsEl.innerHTML = CASES[k].steps.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    showText();
     script.setAttribute('data-case', k); script.className = 'script ' + k;
     fluidEl.setAttribute('opacity', k === 'pneumonia' ? '1' : '0');
-    [].forEach.call(document.querySelectorAll('#labels .lab'), function (g) { var c = g.getAttribute('data-case'); g.setAttribute('opacity', c === 'both' || c === k ? '1' : '0'); });
+    showLabels();
     svg.setAttribute('data-case', k);
     state.rnd = mulberry(k === 'healthy' ? 99 : 77);
     seedAir();
@@ -591,8 +693,8 @@ details.src .srcbox {
   var playBtn = document.getElementById('play');
   function setPlaying(p) {
     state.playing = p; playBtn.setAttribute('aria-pressed', String(p));
-    playBtn.innerHTML = p ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg><span>Pause</span>'
-      : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 L12.5 7 L3 12.5 Z" fill="currentColor"/></svg><span>Play</span>';
+    playBtn.innerHTML = p ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg><span>' + t('Pause') + '</span>'
+      : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 L12.5 7 L3 12.5 Z" fill="currentColor"/></svg><span>' + t('Play') + '</span>';
     last = 0;
   }
   [].forEach.call(document.querySelectorAll('#cases .case'), function (b) { b.addEventListener('click', function () { setCase(b.getAttribute('data-c')); }); });
@@ -606,9 +708,56 @@ details.src .srcbox {
     } else last = 0;
     requestAnimationFrame(frame);
   }
+  // ---------- the language menu ----------
+  // The page's own text nodes and attributes, recorded in English once. The picture labels and the magnifier's title are rebuilt instead.
+  var has = function (s) { return Object.prototype.hasOwnProperty.call(DE, s); };
+  var STATIC = [];
+  (function () {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest('#labels, #magtitle, #steps, #s-title, #play')) continue;
+      var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+      if (m[2] && has(m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] });
+    }
+    document.querySelectorAll('[aria-label], [alt], [title]').forEach(function (el) {
+      ['aria-label', 'alt', 'title'].forEach(function (a) { var v = el.getAttribute(a); if (v && has(v)) STATIC.push({ el: el, attr: a, en: v }); });
+    });
+  })();
+  // A few German labels in the picture sit a little apart from the English: [element, attribute, English value, German value].
+  var MOVE_DE = [];
+  [].forEach.call(document.querySelectorAll('#plate .o2held'), function (e) { MOVE_DE.push([e, 'x', '912', '900']); });
+  MOVE_DE.push([document.getElementById('m-lungline'), 'x1', '40', '54']);
+  var TITLE_EN = document.title, langSel = document.getElementById('lang'), deSrcNote = document.getElementById('deSrcNote'), magTitle = document.getElementById('magtitle'), labelsEl = document.getElementById('labels');
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = t(TITLE_EN);
+    STATIC.forEach(function (s) { if (s.attr) s.el.setAttribute(s.attr, t(s.en)); else s.node.nodeValue = s.pre + t(s.en) + s.post; });
+    MOVE_DE.forEach(function (m) { m[0].setAttribute(m[1], LANG === 'de' ? m[3] : m[2]); });
+    var mt = t('inside the marked red cell').split('\n');
+    magTitle.innerHTML = mt.length === 1 ? mt[0] : mt.map(function (s, i) { return '<tspan x="' + MAG.cx + '" dy="' + (i ? 21 : -12) + '">' + s + '</tspan>'; }).join('');
+    labelsEl.innerHTML = L.list.map(labelSvg).join('');
+    [].forEach.call(labelsEl.querySelectorAll('[data-from="end"]'), function (g) {
+      var first = g.querySelector('tspan'), line = g.querySelector('line'), x = +first.getAttribute('x');
+      line.setAttribute('x1', f(x + first.getComputedTextLength() + 6)); line.setAttribute('y1', f(+g.querySelector('text').getAttribute('y') - 7));
+    });
+    langSel.value = LANG; deSrcNote.hidden = LANG !== 'de';
+    showText(); showLabels(); setPlaying(state.playing);
+  }
+  function startLang() {
+    var q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); if (q) return q[1];
+    try { var s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'de') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  langSel.addEventListener('change', function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    applyLang(langSel.value);
+  });
+
   state.t = 3.1;
   setPlaying(!reduce);
   setCase('healthy');
+  applyLang(startLang());
   requestAnimationFrame(frame);
 })();
 </script>
