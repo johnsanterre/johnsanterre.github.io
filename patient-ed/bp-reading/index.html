@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What changes a blood pressure reading</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/bp-reading/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md, REBUILD-BRIEF.md). Tokens from John's clean style (references/clean-style/clean.css); plate colours follow blood-pressure-artery. Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --accent: #a8322d; --blue: #1f5fa8; --sel-bg: #0b0b0b; --sel-ink: #fcfcfb;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #ee8a7f; --blue: #7fb0ee; --sel-bg: #f0efec; --sel-ink: #1a1a19; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 318px; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+h1 .sub { font-weight: 400; color: var(--ink-2); }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+a:focus-visible, button:focus-visible, summary:focus-visible, #slider:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* the plate */
+figure.pic { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; min-width: 0; position: relative; }
+figure.pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #2c2722; font-size: 19px; }
+svg .t-b { font-weight: 650; }
+svg .t-s { font-size: 16px; fill: #574f46; }
+svg .t-l { font-size: 15.5px; }
+svg .t-blue { fill: #1f5fa8; font-weight: 650; }
+svg .t-red { fill: #9a2b26; font-weight: 650; }
+svg .t-big { font-size: 25px; font-weight: 700; }
+svg .halo { paint-order: stroke; stroke: rgba(250,246,239,0.94); stroke-width: 5px; stroke-linejoin: round; }
+svg .lead { stroke: #2c2722; stroke-width: 1.3; fill: none; }
+svg .lead-red { stroke: #9a2b26; stroke-width: 1.5; fill: none; }
+#sliderG { cursor: ns-resize; }
+#slider:focus { outline: none; }
+#slider:focus-visible .thumb-ring { stroke: #2a78d6; stroke-width: 4; }
+
+/* the setups, in a bar under the plate */
+.cases { grid-column: 1; grid-row: 3; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.cases button { font: inherit; font-size: 14.5px; line-height: 1.15; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); min-height: 58px; padding: 4px 6px; cursor: pointer; touch-action: manipulation; }
+.cases button:last-child { border-right: 0; }
+.cases button .dir { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.cases button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); font-weight: 600; }
+.cases button[aria-pressed="true"] .dir { color: inherit; opacity: 0.8; }
+
+/* the doctor's script */
+.side { grid-column: 2; grid-row: 2 / 4; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.play { font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: var(--wash); border: 1px solid var(--border); border-radius: 10px; min-height: 52px; padding: 4px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; touch-action: manipulation; }
+.play svg { width: 16px; height: 16px; flex: none; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--accent); padding-top: 8px; }
+.script h2 { font-size: 19px; margin: 0 0 6px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { margin: 0 0 7px; font-size: 15.5px; line-height: 1.36; }
+.script li::marker { font-weight: 650; color: var(--accent); }
+.script sup { font-size: 10.5px; color: var(--muted); margin-left: 1px; }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 12px; }
+.foot .muted { font-size: 12px; color: var(--muted); line-height: 1.3; }
+details.sources > summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface); white-space: nowrap; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources .srcbody {
+  position: fixed; left: 12px; right: 12px; bottom: 66px; max-height: 70vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 16px; z-index: 5; font-size: 14px; line-height: 1.38;
+}
+details.sources ol { margin: 6px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 8px; }
+details.sources a { color: inherit; overflow-wrap: anywhere; }
+details.sources p { margin: 6px 0; }
+
+@media (orientation: portrait) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); }
+  figure.pic { width: 100%; aspect-ratio: 1000 / 820; max-height: 52vh; justify-self: center; }
+  .cases { grid-row: 3; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cases button { border-bottom: 1px solid var(--border); }
+  .cases button:nth-child(4n) { border-right: 0; }
+  .cases button:nth-child(n+5) { border-bottom: 0; }
+  .side { grid-column: 1; grid-row: 4; display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto auto; gap: 8px 18px; }
+  .play { grid-column: 1; grid-row: 1; }
+  .script { grid-column: 1 / -1; grid-row: 2; }
+  .script ol { columns: 2; column-gap: 26px; }
+  .script li { break-inside: avoid; }
+  .foot { grid-column: 2; grid-row: 1; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>What changes a blood pressure reading <span class="sub">&middot; the cuff, the arm and the heart, seen through</span></h1>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    </div>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </header>
+
+  <figure class="pic" id="picwrap">
+    <svg id="pic" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMin meet" role="img" data-case="right" data-phase="idle" data-playing="0"
+         aria-label="Schematic: a person seated in a chair, drawn from the side with the chest and arm see-through, showing the heart, the artery to the arm and a blood pressure cuff on the upper arm. A dashed line marks heart level. A magnifier shows the inside of the arm under the cuff: the cuff's air bag, skin, fat, the artery with blood cells, the arm muscle and the arm bone. A monitor face shows whether the reading comes out higher or lower than the pressure at rest.">
+      <defs>
+        <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f1ea"/><stop offset="1" stop-color="#ebe3d8"/></linearGradient>
+        <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ccb9"/><stop offset="1" stop-color="#e9dfcf"/></linearGradient>
+        <linearGradient id="woodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6b43"/><stop offset="0.5" stop-color="#b88356"/><stop offset="1" stop-color="#8a5d38"/></linearGradient>
+        <linearGradient id="seatG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08d5f"/><stop offset="1" stop-color="#8f6039"/></linearGradient>
+        <linearGradient id="padG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb2a6"/><stop offset="1" stop-color="#6f8578"/></linearGradient>
+        <linearGradient id="cuffG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55657a"/><stop offset="0.35" stop-color="#6f8097"/><stop offset="1" stop-color="#36414f"/></linearGradient>
+        <radialGradient id="heartG" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#e06a5c"/><stop offset="0.55" stop-color="#c8463f"/><stop offset="1" stop-color="#6f2522"/></radialGradient>
+        <radialGradient id="windowG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff8f2" stop-opacity="0.82"/><stop offset="0.7" stop-color="#fff8f2" stop-opacity="0.6"/><stop offset="1" stop-color="#fff8f2" stop-opacity="0"/></radialGradient>
+        <radialGradient id="headG" cx="0.62" cy="0.38" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></radialGradient>
+        <radialGradient id="shadowG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3b2a18" stop-opacity="0.32"/><stop offset="1" stop-color="#3b2a18" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bloodG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1a1d"/><stop offset="0.5" stop-color="#a3282a"/><stop offset="1" stop-color="#6c1518"/></linearGradient>
+        <linearGradient id="bagG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b8cb"/><stop offset="1" stop-color="#d7e0ea"/></linearGradient>
+        <linearGradient id="boneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c4"/><stop offset="0.5" stop-color="#fbf4e2"/><stop offset="1" stop-color="#e2cfa6"/></linearGradient>
+        <pattern id="fatP" width="22" height="16" patternUnits="userSpaceOnUse"><rect width="22" height="16" fill="#f7e2ae"/><ellipse cx="6" cy="5" rx="6.5" ry="5" fill="#fbeec8" stroke="#e3c77f" stroke-width="0.9"/><ellipse cx="17" cy="12" rx="6.5" ry="5" fill="#fbeec8" stroke="#e3c77f" stroke-width="0.9"/></pattern>
+        <pattern id="muscleP" width="40" height="9" patternUnits="userSpaceOnUse"><rect width="40" height="9" fill="#c4746c"/><path d="M0,2.5 C10,1.5 30,3.5 40,2.5 M0,7 C12,6 28,8 40,7" stroke="#a95a53" stroke-width="1.2" fill="none"/><path d="M0,4.6 H40" stroke="#d48c84" stroke-width="0.8"/></pattern>
+        <pattern id="marrowP" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#e7b98f"/><circle cx="4" cy="4" r="2.6" fill="#f3d3a9"/><circle cx="11" cy="9" r="2.2" fill="#d99f72"/></pattern>
+        <clipPath id="lensClip"><circle cx="0" cy="0" r="150"/></clipPath>
+        <clipPath id="plateClip"><rect x="0" y="0" width="1000" height="820" rx="14"/></clipPath>
+      </defs>
+      <g clip-path="url(#plateClip)">
+        <rect id="plate" x="0" y="0" width="1000" height="820" fill="url(#wallG)"/>
+        <rect x="0" y="792" width="1000" height="28" fill="url(#floorG)"/>
+        <path d="M0,792 H1000" stroke="#b9a88f" stroke-width="1.5"/>
+        <g id="room"></g>
+        <g id="body"></g>
+        <g id="level"></g>
+        <g id="lensG" transform="translate(840,190)"></g>
+        <g id="gauge"></g>
+        <g id="labels"></g>
+        <g id="sliderG"></g>
+      </g>
+    </svg>
+  </figure>
+
+  <div class="cases" role="group" aria-label="Choose the setup to show">
+    <button type="button" data-case="right" aria-pressed="true">Set up right</button>
+    <button type="button" data-case="arm" aria-pressed="false">Arm height</button>
+    <button type="button" data-case="small" aria-pressed="false">Cuff too small</button>
+    <button type="button" data-case="large" aria-pressed="false">Cuff too large</button>
+    <button type="button" data-case="sleeve" aria-pressed="false">Over a sleeve</button>
+    <button type="button" data-case="legs" aria-pressed="false">Legs crossed</button>
+    <button type="button" data-case="back" aria-pressed="false">Back not supported</button>
+    <button type="button" data-case="talk" aria-pressed="false">Talking</button>
+  </div>
+
+  <aside class="side">
+    <button type="button" class="play" id="play">
+      <svg id="playIco" viewBox="0 0 14 14" aria-hidden="true"><path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg>
+      <span id="playTxt">Take a reading</span>
+    </button>
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="caseTitle"></h2>
+      <ol id="steps"></ol>
+    </div>
+    <div class="foot">
+      <details class="sources" id="sources">
+        <summary>Sources (6)</summary>
+        <div class="srcbody">
+          <p><b>Sources for every statement on this page.</b> Numbers after a step point to this list. Each source was opened and read in December 2026; the wording and the drawing are this page&rsquo;s own.</p>
+          <ol id="sourceList">
+            <li>Centers for Disease Control and Prevention (CDC). <i>Measuring Your Blood Pressure.</i> Published 15 May 2024, updated 13 October 2026. &ldquo;How health care professionals measure your blood pressure&rdquo;, &ldquo;Things that can affect your blood pressure reading&rdquo;, &ldquo;Tips for an accurate blood pressure reading&rdquo;. <a href="https://www.cdc.gov/high-blood-pressure/measure/index.html">www.cdc.gov/high-blood-pressure/measure/index.html</a></li>
+            <li>National Heart, Lung, and Blood Institute (NIH). <i>Self-Measured Blood Pressure.</i> NIH Publication No. 23-HL-8201, May 2023. Page 1, steps 2 to 5, and the two numbers. <a href="https://www.nhlbi.nih.gov/sites/default/files/publications/self_measured_blood_pressure_0.pdf">www.nhlbi.nih.gov/sites/default/files/publications/self_measured_blood_pressure_0.pdf</a></li>
+            <li>CDC, Million Hearts. <i>Self-Measured Blood Pressure Monitoring: Action Steps for Clinicians.</i> 2014. Appendix A, Table 8 (p. 20) and Table 9, &ldquo;Blood Pressure Variability&rdquo; (p. 21). <a href="https://millionhearts.hhs.gov/files/MH_SMBP_Clinicians.pdf">millionhearts.hhs.gov/files/MH_SMBP_Clinicians.pdf</a></li>
+            <li>CDC, National Center for Health Statistics. <i>NHANES Blood Pressure Procedures Manual.</i> June 2019. Sections 1.2 and 1.2.1; Table 1-1, &ldquo;Factors affecting accurate BP readings&rdquo;; section 1.3.2; chapter 3 (positioning, the quiet period, the talking points). <a href="https://wwwn.cdc.gov/nchs/data/nhanes/public/2019/manuals/2019-Blood-Pressure-Procedures-Manual-508.pdf">wwwn.cdc.gov/nchs/data/nhanes/public/2019/manuals/2019-Blood-Pressure-Procedures-Manual-508.pdf</a></li>
+            <li>American Heart Association. <i>Home Blood Pressure Monitoring.</i> Last reviewed 14 August 2025. &ldquo;Sit correctly&rdquo; and the cuff-size note. <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home">www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home</a></li>
+            <li>CDC, Million Hearts. <i>7 Simple Tips to Get an Accurate Blood Pressure Reading.</i> 2024, adapted with permission of the American Medical Association and Johns Hopkins University. <a href="https://millionhearts.hhs.gov/files/MH_7_Simple_Tips_BP-508.pdf">millionhearts.hhs.gov/files/MH_7_Simple_Tips_BP-508.pdf</a></li>
+          </ol>
+          <p><b>About the picture.</b> A schematic drawing, not to scale. The heart, the artery and the inside of the arm are simplified. The distances between the cuff and heart level are drawn, not measured; the hanging arm puts the cuff about 8 cm below heart level. The only figure on the page is the arm-height estimate, worked out from source 3&rsquo;s 0.8 mmHg per centimetre; the sources give other figures for the other setups, and they do not agree, so the page shows only which way each one moves the reading. The page gives no blood pressure levels and does not read anyone&rsquo;s result.</p>
+          <p>Not yet reviewed by a clinician.</p>
+        </div>
+      </details>
+      <p class="muted">Schematic drawing, not to scale. Not yet reviewed by a clinician.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const f = v => (+v).toFixed(1);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const el = (tag, attrs, parent, html) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+
+  // ---------- smooth curves through point lists (Catmull-Rom as cubic Beziers), after baby/feeding-visual/section.js ----------
+  const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+  const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+  const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+  const sh = (p, dx, dy) => p.map(q => [q[0] + dx, q[1] + dy]);
+  // A limb from A to B with a radius profile; round ends. Returns the outline and the two edge points at A for shading.
+  function limb(A, B, radii) {
+    const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, d = [dx / L, dy / L], n = [-d[1], d[0]], m = radii.length - 1;
+    const P = radii.map((r, i) => [A[0] + dx * i / m, A[1] + dy * i / m]);
+    const left = P.map((p, i) => [p[0] + n[0] * radii[i], p[1] + n[1] * radii[i]]), right = P.map((p, i) => [p[0] - n[0] * radii[i], p[1] - n[1] * radii[i]]).reverse();
+    const rB = radii[m], rA = radii[0];
+    const dd = open(left) + `A${f(rB)},${f(rB)} 0 0 0 ${f(right[0][0])},${f(right[0][1])}` + seg(right) + `A${f(rA)},${f(rA)} 0 0 0 ${f(left[0][0])},${f(left[0][1])}Z`;
+    return { d: dd, n, dir: d, a: left[0], b: right[right.length - 1] };
+  }
+  // Shade a limb across its width: light on the side that faces up.
+  let gid = 0;
+  function shadeGrad(defs) { const id = 'lg' + (gid++); const g = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse' }, defs,
+    '<stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.02"/><stop offset="0.75" stop-color="#000" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.3"/>'); return g; }
+  function setShade(g, lb) { const up = lb.a[1] <= lb.b[1] ? [lb.a, lb.b] : [lb.b, lb.a];
+    g.setAttribute('x1', f(up[0][0])); g.setAttribute('y1', f(up[0][1])); g.setAttribute('x2', f(up[1][0])); g.setAttribute('y2', f(up[1][1])); }
+  // A blob given in a local frame (along, across) at origin O with direction d.
+  const local = (O, d, pts) => pts.map(([a, c]) => [O[0] + d[0] * a - d[1] * c, O[1] + d[1] * a + d[0] * c]);
+
+  const defs = document.querySelector('#pic defs');
+  const room = $('room'), bodyG = $('body'), levelG = $('level'), lensG = $('lensG'), gaugeG = $('gauge'), labels = $('labels'), sliderG = $('sliderG');
+
+  // ---------- fixed geometry (viewBox 1000 x 820, about 4.6 units to the centimetre; a schematic) ----------
+  const U = 4.6, S = [265, 311], HEART = [276, 345], YH = 343, L1 = 138, F1 = 120, HALF = 69;
+  const HMIN = -8, HMAX = 10;                                   // cuff height compared with heart level, in cm
+  const thetaFor = h => Math.acos(clamp(((YH - S[1]) - h * U) / HALF, -1, 1));   // the upper arm's angle from hanging straight down
+  const SKIN = '#efc3a6', SKIN_D = '#c98d6c', SHIRT = '#7d9bb8', SHIRT_D = '#5e7d9b', TROUSER = '#3d4656', TROUSER_D = '#2c333f', HAIR = '#4a3426', SHOE = '#2a2522';
+
+  // ---------- the room: chair and arm support ----------
+  const chair = el('g', { class: 'chair' }, room);
+  el('ellipse', { cx: 268, cy: 792, rx: 120, ry: 7, fill: 'url(#shadowG)' }, chair);
+  el('path', { d: 'M176,598 L188,598 L190,792 L178,792 Z M350,598 L362,598 L366,792 L354,792 Z', fill: 'url(#woodG)' }, chair);
+  el('path', { d: 'M188,302 C196,298 208,298 214,302 L216,560 L190,560 Z', fill: 'url(#woodG)', stroke: '#6e4a2c', 'stroke-width': 1 }, chair);
+  el('rect', { x: 168, y: 576, width: 200, height: 22, rx: 6, fill: 'url(#seatG)', stroke: '#6e4a2c', 'stroke-width': 1 }, chair);
+  const support = el('g', {}, room);
+  const supCol = el('rect', { x: 615, y: 400, width: 16, height: 392, fill: '#8e9a93' }, support);
+  el('ellipse', { cx: 623, cy: 792, rx: 58, ry: 6, fill: 'url(#shadowG)' }, support);
+  el('rect', { x: 572, y: 782, width: 102, height: 10, rx: 4, fill: '#7d8984' }, support);
+  const pad = el('rect', { x: 395, y: 400, width: 258, height: 24, rx: 10, fill: 'url(#padG)', stroke: '#5b6e62', 'stroke-width': 1 }, support);
+
+  // ---------- the body: parts drawn once, reshaped by each setup ----------
+  const B = {};
+  const mk = (name, attrs) => (B[name] = el('path', attrs, bodyG));
+  const shaded = (name, fill, stroke) => { mk(name, { fill, stroke: stroke || 'none', 'stroke-width': 1 }); B[name + 'S'] = el('path', {}, bodyG); B[name + 'G'] = shadeGrad(defs); B[name + 'S'].setAttribute('fill', `url(#${B[name + 'G'].id})`); };
+  shaded('farThigh', TROUSER_D); shaded('farShin', TROUSER_D); mk('farShoe', { fill: '#1d1917' });
+  const TORSO = [[250, 262], [236, 236], [226, 205], [228, 172], [244, 152], [270, 144], [296, 150], [312, 166], [318, 184], [322, 196], [332, 210], [322, 216], [324, 224], [320, 230], [321, 240], [310, 250], [296, 254], [294, 272], [306, 288], [322, 312], [332, 345], [330, 385], [322, 420], [326, 460], [322, 505], [308, 545], [288, 565], [240, 578], [210, 566], [206, 540], [212, 500], [220, 450], [218, 400], [215, 350], [224, 300], [240, 275]];
+  mk('skin', { d: blob(TORSO), fill: SKIN, stroke: SKIN_D, 'stroke-width': 1.2 });
+  el('path', { d: blob(TORSO.slice(0, 18)), fill: 'url(#headG)' }, bodyG);
+  el('path', { d: blob([[296, 270], [306, 288], [322, 312], [332, 345], [330, 385], [322, 420], [326, 460], [322, 505], [316, 530], [262, 538], [214, 522], [212, 500], [220, 450], [218, 400], [215, 350], [224, 300], [240, 276], [262, 280]]), fill: SHIRT, stroke: SHIRT_D, 'stroke-width': 1.2 }, bodyG);
+  el('path', { d: 'M262,282 C270,300 282,306 296,272', fill: 'none', stroke: SHIRT_D, 'stroke-width': 1.4 }, bodyG);
+  el('path', { d: blob([[318, 522], [308, 548], [288, 568], [240, 580], [210, 568], [205, 540], [214, 516], [262, 528]]), fill: TROUSER, stroke: TROUSER_D, 'stroke-width': 1 }, bodyG);
+  // hair, ear, eye
+  el('path', { d: blob([[226, 208], [226, 176], [240, 154], [268, 142], [298, 147], [315, 164], [314, 174], [298, 162], [276, 160], [262, 170], [256, 190], [250, 212], [238, 230]]), fill: HAIR }, bodyG);
+  el('path', { d: blob([[262, 192], [272, 190], [276, 202], [272, 214], [263, 212]]), fill: SKIN, stroke: SKIN_D, 'stroke-width': 1 }, bodyG);
+  el('path', { d: 'M299,182 Q306,178 313,182', stroke: HAIR, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, bodyG);
+  el('ellipse', { cx: 307, cy: 190, rx: 3, ry: 2.2, fill: '#2b211c' }, bodyG);
+  mk('mouth', { fill: '#7b2f2c' });
+  mk('lip', { fill: 'none', stroke: '#a8574c', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+  B.talk = el('g', { opacity: 0 }, bodyG, '<path d="M342,212 Q350,222 342,233 M352,204 Q364,222 352,241 M362,196 Q378,222 362,249" fill="none" stroke="#9a2b26" stroke-width="2.4" stroke-linecap="round"/>');
+  // the see-through chest: a pale window, the descending aorta behind the heart, the heart, the arch
+  el('ellipse', { cx: 280, cy: 360, rx: 66, ry: 98, fill: 'url(#windowG)' }, bodyG);
+  el('ellipse', { cx: 276, cy: 360, rx: 64, ry: 96, fill: 'url(#windowG)' }, bodyG);
+  // near leg, arm support, near arm
+  shaded('thigh', TROUSER, TROUSER_D); shaded('shin', TROUSER, TROUSER_D); mk('shoe', { fill: SHOE });
+  shaded('upper', SKIN, SKIN_D); shaded('fore', SKIN, SKIN_D); mk('hand', { fill: SKIN, stroke: SKIN_D, 'stroke-width': 1 });
+  shaded('sleeve', SHIRT, SHIRT_D); mk('folds', { fill: 'none', stroke: SHIRT_D, 'stroke-width': 1.4, 'stroke-linecap': 'round' });
+  el('path', { d: 'M258,300 C248,310 244,330 245,372 L247,430', fill: 'none', stroke: '#8e2a27', 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0.55 }, bodyG);
+  B.heart = el('g', { transform: `translate(${HEART[0]},${HEART[1]})` }, bodyG);
+  B.heartIn = el('g', {}, B.heart);
+  el('path', { d: blob([[-22, -22], [-4, -30], [14, -26], [26, -12], [30, 6], [26, 24], [16, 38], [6, 44], [-6, 34], [-20, 18], [-27, 0]]), fill: 'none', stroke: '#fff8f2', 'stroke-width': 5, opacity: 0.8 }, B.heartIn);
+  el('path', { d: blob([[-22, -22], [-4, -30], [14, -26], [26, -12], [30, 6], [26, 24], [16, 38], [6, 44], [-6, 34], [-20, 18], [-27, 0]]), fill: 'url(#heartG)', stroke: '#5f1418', 'stroke-width': 1.3, opacity: 0.93 }, B.heartIn);
+  el('path', { d: 'M-2,-28 C2,-6 8,16 6,42', fill: 'none', stroke: '#e8c873', 'stroke-width': 2, opacity: 0.8 }, B.heartIn);
+  el('path', { d: 'M-14,-16 C-4,-12 6,-14 14,-20', fill: 'none', stroke: '#5f1418', 'stroke-width': 1, opacity: 0.5 }, B.heartIn);
+  el('path', { d: 'M0,-26 C0,-44 -10,-54 -22,-48 C-30,-44 -32,-36 -28,-30', fill: 'none', stroke: '#a8322d', 'stroke-width': 9, 'stroke-linecap': 'round' }, B.heart);
+  mk('arteryHalo', { fill: 'none', stroke: '#fff8f2', 'stroke-width': 12, 'stroke-linecap': 'round', opacity: 0.55 });
+  mk('artery', { fill: 'none', stroke: '#a8322d', 'stroke-width': 5, 'stroke-linecap': 'round' });
+  mk('tube', { fill: 'none', stroke: '#6b6f74', 'stroke-width': 4, 'stroke-linecap': 'round' });
+  B.cuff = el('g', {}, bodyG);
+  B.cuffBody = el('rect', { fill: 'url(#cuffG)', stroke: '#27303b', 'stroke-width': 1.2 }, B.cuff);
+  B.cuffSeam = el('path', { fill: 'none', stroke: '#9fb0c4', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, B.cuff);
+  B.ring = el('circle', { r: 44, fill: 'none', stroke: '#2c2722', 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }, bodyG);
+
+  // ---------- the setups ----------
+  const CASES = {
+    right: { title: 'Set up as the guides describe', dir: 'same', verdict: 'Most accurate', detail: ['set up as the', 'guides describe'], steps: [
+      ['The cuff wraps the bare upper arm, its lower edge just above the bend of the elbow.', '2,5'],
+      ['Inside the arm, the artery lies over a large muscle. The cuff fills with air and presses the artery against it until the blood stops for a moment.', '1,4'],
+      ['As the air lets out, blood pushes through again with each heartbeat, and the monitor senses these pulses in the cuff. “Take a reading” shows it.', '1,4'],
+      ['Seated, this artery is at about the height of the heart. The middle of the cuff sits at heart level, about the middle of the breastbone.', '4,5'],
+      ['The back is supported, both feet are flat, the legs are uncrossed, the arm rests on a table, and no one talks.', '1,2,4']] },
+    arm: { title: 'Arm too low or too high', dir: 'arm', steps: [
+      ['The pressure in an artery changes with how high it sits compared with the heart.', '3'],
+      ['For each centimetre the cuff sits below heart level, the reading comes out about 0.8 mmHg higher; for each centimetre above, about 0.8 mmHg lower.', '3,4'],
+      ['An arm hanging at the side puts the cuff below the heart and can raise the reading.', '1'],
+      ['Resting the arm on a table with the cuff at chest height keeps the cuff at heart level.', '1,5'],
+      ['Drag the handle at the left to move the cuff up and down.', '']] },
+    small: { title: 'Cuff too small for the arm', dir: 'up', verdict: 'Reads higher', detail: ['cuff too small', 'for this arm'], steps: [
+      ['Cuffs come in sizes. The size is chosen by measuring around the upper arm.', '4,5'],
+      ['A cuff that is the wrong size gives an inaccurate reading.', '5'],
+      ['A cuff too small for the arm gives a higher reading.', '3,4'],
+      ['In the picture the cuff is too narrow for this arm.', '']] },
+    large: { title: 'Cuff too large for the arm', dir: 'down', verdict: 'Reads lower', detail: ['cuff too large', 'for this arm'], steps: [
+      ['Cuffs come in sizes. The size is chosen by measuring around the upper arm.', '4,5'],
+      ['A cuff too large for the arm gives a lower reading.', '4'],
+      ['So a wrong-sized cuff can push the reading either way: up when it is too small, down when it is too large.', '3,4'],
+      ['In the picture the cuff is too wide for this arm.', '']] },
+    sleeve: { title: 'Cuff over a sleeve', dir: 'both', verdict: 'Higher or lower', detail: ['the sources differ', 'on how much'], steps: [
+      ['The guides put the cuff on the bare upper arm, not over clothing.', '1,2,5'],
+      ['Here a sleeve sits between the cuff and the skin.', ''],
+      ['A CDC table lists a reading taken over clothing as off in either direction, higher or lower.', '3'],
+      ['Studies differ on how large the effect is; the measuring guides still use a bare arm.', '4']] },
+    legs: { title: 'Legs crossed', dir: 'up', verdict: 'Reads higher', detail: ['legs crossed'], steps: [
+      ['Crossing the legs can raise the reading.', '1,3,4'],
+      ['The guides keep both feet flat on the floor and the legs uncrossed.', '1,2,4'],
+      ['People tend to cross their legs or feet without noticing, so the person measuring watches for it.', '4']] },
+    back: { title: 'Back not supported', dir: 'up', verdict: 'Reads higher', detail: ['back not resting', 'on the chair'], steps: [
+      ['Sitting without support for the back, for example perched on the front of the seat, can raise the reading.', '3,6'],
+      ['In one CDC review the clear rise was in the bottom number, the pressure between heartbeats.', '2,4'],
+      ['The guides ask for a chair with the back supported, and a rest of at least 5 minutes before the reading.', '1']] },
+    talk: { title: 'Talking during the reading', dir: 'up', verdict: 'Reads higher', detail: ['the pressure itself', 'rose for a moment'], steps: [
+      ['Talking and moving can change blood pressure.', '4'],
+      ['Talking during the measurement raises the reading, and even listening closely can.', '3,6'],
+      ['Here the cuff measures correctly, but the pressure itself has gone up for the moment, so the reading is higher than the pressure at rest.', '4'],
+      ['The guides ask for no talking during the rest before the reading or during it.', '1,4']] },
+  };
+  const CUFF_W = { right: 62, small: 40, large: 92 };          // the cuff's width along the arm, drawn
+  const LENS_CW = { right: 100, small: 64, large: 200 };       // the cuff's half-width inside the lens, drawn
+
+  // ---------- state ----------
+  const S0 = { c: 'right', h: 0, phase: 'idle', playing: false, tc: 0, flow: 0, beat: 0, stepIdx: 0 };
+  const st = { ...S0 };
+
+  // ---------- drawing the body for the current setup and arm height ----------
+  const P = { };
+  function pose() {
+    const c = st.c, h = st.c === 'arm' ? st.h : 0, th = thetaFor(h), u = [Math.sin(th), Math.cos(th)];
+    const E = [S[0] + L1 * u[0], S[1] + L1 * u[1]], C = [S[0] + HALF * u[0], S[1] + HALF * u[1]];
+    const deg = th * 180 / Math.PI;
+    // the forearm rests flat on the support from 35 degrees up; below 15 degrees it hangs; between, it swings down
+    const alpha = deg >= 35 ? 0 : deg <= 15 ? 78 : 78 * (35 - deg) / 20, a = alpha * Math.PI / 180, fd = [Math.cos(a), Math.sin(a)];
+    const W = [E[0] + F1 * fd[0], E[1] + F1 * fd[1]];
+    const padTop = deg >= 35 ? E[1] + 15 : S[1] + L1 * Math.cos(35 * Math.PI / 180) + 15;
+    return { c, h, th, deg, u, E, C, W, fd, padTop, resting: deg >= 35 };
+  }
+  function drawBody() {
+    const p = pose(), c = p.c; Object.assign(P, p);
+    const chairDX = c === 'back' ? -32 : 0;
+    chair.setAttribute('transform', `translate(${chairDX},0)`);
+    // legs: the far leg always plain; the near leg crosses over the far knee for "Legs crossed"
+    const H = [245, 556], K = [490, 560], A = [500, 770];
+    const put = (name, A1, B1, radii) => { const lb = limb(A1, B1, radii); B[name].setAttribute('d', lb.d); if (B[name + 'S']) { B[name + 'S'].setAttribute('d', lb.d); setShade(B[name + 'G'], lb); } return lb; };
+    put('farThigh', [237, 550], [482, 552], [36, 37, 35, 31, 27]); put('farShin', [482, 552], [492, 764], [25, 27, 24, 19, 15]);
+    B.farShoe.setAttribute('d', blob(local([492, 766], [1, 0], [[-12, -10], [12, -12], [24, 2], [66, 10], [72, 20], [66, 26], [-14, 26]])));
+    if (c === 'legs') {
+      const K2 = [498, 514], A2 = [552, 712];
+      put('thigh', H, K2, [38, 38, 35, 31, 27]); put('shin', K2, A2, [25, 27, 24, 19, 15]);
+      const d = [Math.cos(0.5), Math.sin(0.5)];
+      B.shoe.setAttribute('d', blob(local(A2, d, [[-10, -12], [12, -13], [24, 1], [62, 8], [68, 18], [62, 24], [-14, 22]])));
+    } else {
+      put('thigh', H, K, [38, 38, 35, 31, 27]); put('shin', K, A, [25, 27, 24, 19, 15]);
+      B.shoe.setAttribute('d', blob(local(A, [1, 0], [[-12, -10], [12, -12], [24, 2], [66, 10], [72, 20], [66, 26], [-14, 26]])));
+    }
+    // mouth: closed lips, or open while talking
+    if (c === 'talk') { B.mouth.setAttribute('d', blob([[314, 219], [323, 218], [325, 225], [321, 231], [314, 229]])); B.lip.setAttribute('d', ''); B.talk.setAttribute('opacity', 1); }
+    else { B.mouth.setAttribute('d', ''); B.lip.setAttribute('d', 'M313,224 Q318,226 323,224'); B.talk.setAttribute('opacity', 0); }
+    // the arm support follows the forearm
+    pad.setAttribute('y', f(p.padTop)); supCol.setAttribute('y', f(p.padTop + 20)); supCol.setAttribute('height', f(792 - p.padTop - 20));
+    // the arm
+    const up = put('upper', S, p.E, [24, 24, 23, 22, 21, 19.5, 18, 17]);
+    put('fore', p.E, p.W, [17, 17.5, 17, 15.5, 14, 13]);
+    B.hand.setAttribute('d', blob(local(p.W, p.fd, [[-2, -13], [18, -15], [36, -12], [48, -5], [50, 3], [40, 11], [20, 14], [-2, 12]])));
+    // sleeve: short, or covering the whole arm for "Over a sleeve"
+    if (c === 'sleeve') {
+      const lb = limb(S, p.E, [27, 27, 26, 25, 24, 22.5, 21, 20]), lf = limb(p.E, [p.W[0] - p.fd[0] * 6, p.W[1] - p.fd[1] * 6], [20, 20.5, 20, 18.5, 17, 16]);
+      B.sleeve.setAttribute('d', lb.d + ' ' + lf.d); B.sleeveS.setAttribute('d', lb.d + ' ' + lf.d); setShade(B.sleeveG, lb);
+      const f1 = local(p.C, p.u, [[-44, -22], [-40, -8], [-44, 8], [-40, 22]]), f2 = local(p.C, p.u, [[44, -20], [40, -6], [44, 8], [40, 20]]);
+      B.folds.setAttribute('d', open(f1) + ' ' + open(f2));
+    } else {
+      const sl = limb(S, [S[0] + 0.36 * L1 * p.u[0], S[1] + 0.36 * L1 * p.u[1]], [28, 28, 27, 26.5]);
+      B.sleeve.setAttribute('d', sl.d); B.sleeveS.setAttribute('d', sl.d); setShade(B.sleeveG, sl); B.folds.setAttribute('d', '');
+    }
+    // the artery: from the arch of the aorta, through the shoulder, down the arm to the wrist
+    const at = t => [S[0] + L1 * t * p.u[0] - up.n[0] * 4, S[1] + L1 * t * p.u[1] - up.n[1] * 4];
+    const art = [[274, 300], [266, 308], at(0.12), at(0.35), at(0.6), at(0.85), [p.E[0] - up.n[0] * 3, p.E[1] - up.n[1] * 3], [p.E[0] + p.fd[0] * F1 * 0.5, p.E[1] + p.fd[1] * F1 * 0.5 + 3], [p.W[0], p.W[1] + 3]];
+    const ad = open(art); B.artery.setAttribute('d', ad); B.arteryHalo.setAttribute('d', ad);
+    // the cuff on the middle of the upper arm
+    const w = CUFF_W[c] || CUFF_W.right, thick = c === 'large' ? 30 : c === 'small' ? 24 : 27;
+    B.cuff.setAttribute('transform', `translate(${f(p.C[0])},${f(p.C[1])}) rotate(${f(-p.deg)})`);
+    B.cuffBody.setAttribute('x', -thick); B.cuffBody.setAttribute('width', 2 * thick); B.cuffBody.setAttribute('y', f(-w / 2)); B.cuffBody.setAttribute('height', w); B.cuffBody.setAttribute('rx', 7);
+    B.cuffSeam.setAttribute('d', `M${thick - 8},${f(-w / 2 + 4)} V${f(w / 2 - 4)}`);
+    B.ring.setAttribute('cx', f(p.C[0])); B.ring.setAttribute('cy', f(p.C[1])); B.ring.setAttribute('r', c === 'large' ? 58 : 46);
+    // the tube from the cuff to the monitor
+    const n = up.n, t0 = [p.C[0] - n[0] * thick, p.C[1] - n[1] * thick];
+    B.tube.setAttribute('d', `M${f(t0[0])},${f(t0[1])} C${f(t0[0] - n[0] * 60)},${f(t0[1] - n[1] * 60 + 80)} 640,760 722,705`);
+  }
+
+  // ---------- heart level and the bracket from it to the cuff ----------
+  el('path', { d: `M70,${YH} H704`, stroke: '#1f5fa8', 'stroke-width': 1.8, 'stroke-dasharray': '9 6', fill: 'none' }, levelG);
+  el('text', { x: 72, y: YH + 24, class: 'halo t-blue t-l' }, levelG, 'heart level');
+  const bracket = el('path', { fill: 'none', stroke: '#1f5fa8', 'stroke-width': 2.4 }, levelG);
+  function drawBracket() {
+    const c = P.C, show = st.c === 'arm' && Math.abs(st.h) >= 0.6, x = c[0] + (P.deg < 30 ? -48 : 40);
+    if (!show) { bracket.setAttribute('d', ''); return; }
+    const y1 = YH, y2 = c[1], s = Math.sign(y2 - y1);
+    bracket.setAttribute('d', `M${f(x)},${f(y1)} V${f(y2)} M${f(x - 7)},${f(y1 + s * 8)} L${f(x)},${f(y1)} L${f(x + 7)},${f(y1 + s * 8)} M${f(x - 7)},${f(y2 - s * 8)} L${f(x)},${f(y2)} L${f(x + 7)},${f(y2 - s * 8)} M${f(x - 9)},${f(y2)} H${f(c[0])}`);
+  }
+
+  // ---------- the lens: a cut lengthwise through the upper arm under the cuff (shoulder on the left, elbow on the right) ----------
+  el('circle', { cx: 4, cy: 6, r: 156, fill: '#000', opacity: 0.12 }, lensG);
+  const lens = el('g', { 'clip-path': 'url(#lensClip)' }, lensG);
+  el('rect', { x: -160, y: -160, width: 320, height: 320, fill: '#f4efe8' }, lens);
+  const Lz = {};
+  ['tissue', 'muscle', 'bone', 'marrow', 'fat', 'artWall', 'lumen', 'cells', 'skin', 'sleeve', 'bag', 'shell', 'pulse'].forEach(k => (Lz[k] = el(k === 'cells' || k === 'pulse' ? 'g' : 'path', {}, lens)));
+  Lz.tissue.setAttribute('fill', '#f1d6c8'); Lz.muscle.setAttribute('fill', 'url(#muscleP)'); Lz.bone.setAttribute('fill', 'url(#boneG)'); Lz.bone.setAttribute('stroke', '#c9b07c');
+  Lz.marrow.setAttribute('fill', 'url(#marrowP)'); Lz.fat.setAttribute('fill', 'url(#fatP)'); Lz.artWall.setAttribute('fill', '#d99a92'); Lz.artWall.setAttribute('stroke', '#a8574c');
+  Lz.lumen.setAttribute('fill', 'url(#bloodG)'); Lz.skin.setAttribute('fill', '#e3a98d'); Lz.skin.setAttribute('stroke', '#b9775c');
+  Lz.sleeve.setAttribute('fill', SHIRT); Lz.sleeve.setAttribute('stroke', SHIRT_D); Lz.bag.setAttribute('fill', 'url(#bagG)'); Lz.bag.setAttribute('stroke', '#55657a');
+  Lz.shell.setAttribute('fill', '#3e4a5a'); Lz.shell.setAttribute('stroke', '#27303b');
+  el('circle', { r: 150, fill: 'none', stroke: '#2c2722', 'stroke-width': 3.5 }, lensG);
+  el('circle', { r: 145, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, opacity: 0.6 }, lensG);
+  const NCELL = 14, cells = [];
+  for (let i = 0; i < NCELL; i++) { const g = el('g', {}, Lz.cells); el('ellipse', { rx: 7, ry: 5, fill: '#c8463f', stroke: '#7a1a1d', 'stroke-width': 0.8 }, g); el('ellipse', { rx: 3, ry: 2, fill: '#a32f2a' }, g); cells.push(g); }
+  const pulseArcs = [0, 1, 2].map(i => el('path', { fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round' }, Lz.pulse));
+
+  function lensGeo(cw, Pc, o) {
+    const sl = st.c === 'sleeve' ? 10 : 0;
+    const edge = x => 1 - smooth(cw - 18, cw + 24, Math.abs(x)), inner = x => 1 - smooth(cw - 44, cw - 6, Math.abs(x));
+    const press = x => 26 * Pc * edge(x);
+    const skinTop = x => -100 + press(x), fatBot = x => -66 + 0.8 * press(x), ac = x => -52 + 0.62 * press(x), musTop = x => -37 + 0.45 * press(x);
+    const ar = x => 10 * (1 - (1 - o) * inner(x));
+    return { sl, edge, press, skinTop, fatBot, ac, musTop, ar };
+  }
+  function drawLens(Pc, o, beat, flow) {
+    const cw = LENS_CW[st.c] || LENS_CW.right, g = lensGeo(cw, Pc, o), xs = []; for (let x = -160; x <= 160; x += 5) xs.push(x);
+    const band = (top, bot) => 'M' + xs.map(x => `${x},${f(top(x))}`).join(' L') + ' L' + xs.slice().reverse().map(x => `${x},${f(bot(x))}`).join(' L') + 'Z';
+    Lz.tissue.setAttribute('d', band(g.skinTop, () => 160));
+    Lz.fat.setAttribute('d', band(x => g.skinTop(x) + 6, g.fatBot));
+    Lz.muscle.setAttribute('d', band(g.musTop, () => 160));
+    Lz.bone.setAttribute('d', band(() => 58, () => 120)); Lz.marrow.setAttribute('d', band(() => 74, () => 104));
+    Lz.artWall.setAttribute('d', band(x => g.ac(x) - g.ar(x) - 3.5, x => g.ac(x) + g.ar(x) + 3.5));
+    Lz.lumen.setAttribute('d', band(x => g.ac(x) - g.ar(x), x => g.ac(x) + g.ar(x)));
+    Lz.skin.setAttribute('d', band(g.skinTop, x => g.skinTop(x) + 6));
+    Lz.sleeve.setAttribute('d', g.sl ? band(x => g.skinTop(x) - g.sl, g.skinTop) : '');
+    // the cuff: a fabric shell and the air bag under it, only over the cuff's own width
+    const cx = xs.filter(x => Math.abs(x) <= cw);
+    const cx2 = cw < 160 ? [-cw, ...cx, cw] : cx;
+    const bagBot = x => g.skinTop(x) - g.sl;
+    Lz.shell.setAttribute('d', 'M' + cx2.map(x => `${x},-138`).join(' L') + ' L' + cx2.slice().reverse().map(x => `${x},-121`).join(' L') + 'Z');
+    Lz.bag.setAttribute('d', 'M' + cx2.map(x => `${x},-121`).join(' L') + ' L' + cx2.slice().reverse().map(x => `${x},${f(Math.min(bagBot(x), -104 + 30 * Pc) - (1 - g.edge(x)) * 0)}`).join(' L') + 'Z');
+    // pulses felt in the cuff while the air lets out
+    const pulsing = st.phase === 'deflate' && o > 0.02 && o < 0.98;
+    pulseArcs.forEach((pa, i) => { const r = 10 + i * 9; pa.setAttribute('d', pulsing ? `M${-r},${f(-112 + 6)} Q0,${f(-112 - r * 0.5)} ${r},${f(-112 + 6)}` : ''); pa.setAttribute('opacity', f(pulsing ? beat * (1 - i * 0.25) : 0)); });
+    // red cells carried along the artery, left to right; they stop when the artery is shut
+    cells.forEach((cg, i) => {
+      const x = ((i * 26 + flow) % 364 + 364) % 364 - 182, r = g.ar(x), y = g.ac(x) + ((i % 3) - 1) * Math.min(3, r * 0.3);
+      if (r < 2.4 || Math.abs(x) > 158) { cg.setAttribute('opacity', 0); return; }
+      cg.setAttribute('opacity', 1); cg.setAttribute('transform', `translate(${f(x)},${f(y)}) scale(1,${f(Math.min(1, r / 6))}) rotate(${i % 2 ? 8 : -6})`);
+    });
+    return g;
+  }
+
+  // ---------- names on the picture ----------
+  const T = (x, y, cls, txt, anchor) => el('text', { x, y, class: 'halo ' + (cls || ''), 'text-anchor': anchor || 'start' }, labels, txt);
+  const Ld = (cls) => el('path', { class: cls || 'lead', d: '' }, labels);
+  const lines = (t, arr, x) => { t.innerHTML = arr.map((s, i) => `<tspan x="${f(x)}" dy="${i ? '1.15em' : 0}">${s}</tspan>`).join(''); };
+  const nHeart = T(92, 296, 't-l', 'heart'), lHeart = Ld();
+  const nArt = T(440, 150, 't-l', ''), lArt = Ld(); lines(nArt, ['artery', 'to the arm'], 440);
+  const nCuff = T(0, 0, 't-l t-b', ''), lCuff = Ld();
+  const nSup = T(642, 486, 't-l', ''), lSup = Ld(); lines(nSup, ['arm', 'support'], 642);
+  const nCase = T(0, 0, 't-l t-red', ''), lCase = Ld('lead-red');
+  const lensLead = Ld();
+  // inside-the-lens names, to the left of the lens with short leaders
+  const LX = 684, lensNames = {};
+  [['cuff', 'cuff', 50], ['bag', 'air bag', 74], ['sleeve', 'sleeve', 98], ['skin', 'skin', 122], ['artery', 'artery', 154], ['muscle', 'arm muscle', 208], ['bone', 'arm bone', 268]]
+    .forEach(([k, txt, y]) => { lensNames[k] = { t: T(LX, y, 't-l', txt, 'end'), l: Ld(), y }; });
+  const capA = T(840, 368, 't-l t-b', '', 'middle'), capB = T(840, 390, 't-l', '', 'middle');
+
+  function drawLabels(g) {
+    const p = P;
+    lHeart.setAttribute('d', `M136,291 L${HEART[0] - 16},${HEART[1] - 6}`);
+    const ap = [S[0] + L1 * 0.16 * p.u[0] - 4, S[1] + L1 * 0.16 * p.u[1] - 6];
+    lArt.setAttribute('d', `M436,${158} L${f(ap[0])},${f(ap[1])}`);
+    // the cuff's name follows the cuff
+    const cuffName = { small: 'cuff too small', large: 'cuff too large', sleeve: 'cuff over a sleeve' }[st.c] || 'cuff';
+    const ly = p.resting ? Math.max(p.C[1] + 70, p.padTop + 56) : p.C[1] + 40, lx = p.resting ? p.C[0] + 64 : p.C[0] + 62;
+    nCuff.textContent = cuffName; nCuff.setAttribute('x', f(lx)); nCuff.setAttribute('y', f(ly));
+    lCuff.setAttribute('d', `M${f(lx - 4)},${f(ly - 16)} L${f(p.C[0] + 14)},${f(p.C[1] + 18)}`);
+    // the support's name
+    lSup.setAttribute('d', `M${640},${480} L${634},${f(p.padTop + 12)}`);
+    const supTxt = p.resting ? ['arm', 'support'] : ['arm not', 'resting'];
+    lines(nSup, supTxt, 642);
+    // the setup's own name on the body
+    let ct = null;
+    if (st.c === 'legs') ct = { t: ['legs crossed'], x: 300, y: 690, to: [478, 540] };
+    if (st.c === 'back') ct = { t: ['back not', 'resting on', 'the chair'], x: 70, y: 600, to: [196, 470] };
+    if (st.c === 'talk') ct = { t: ['talking'], x: 372, y: 104, to: [352, 204] };
+    if (st.c === 'arm' && !p.resting) ct = { t: ['arm hanging', 'at the side'], x: 330, y: 650, to: [p.W[0] + 8, p.W[1] - 10] };
+    if (ct) { lines(nCase, ct.t, ct.x); nCase.setAttribute('x', ct.x); nCase.setAttribute('y', ct.y); lCase.setAttribute('d', `M${ct.x + (st.c === 'talk' ? 4 : st.c === 'back' ? 90 : 4)},${ct.y + (st.c === 'back' ? -20 : st.c === 'talk' ? 6 : -6)} L${f(ct.to[0])},${f(ct.to[1])}`); nCase.style.display = ''; lCase.style.display = ''; }
+    else { nCase.style.display = 'none'; lCase.style.display = 'none'; }
+    // lens names and their leaders (lens centre 840,190)
+    const cw = LENS_CW[st.c] || LENS_CW.right, inX = x => 840 + x, rim = y => -Math.sqrt(150 * 150 - y * y) + 14;
+    const tgt = {
+      cuff: [inX(Math.max(-cw + 14, rim(-130))), 190 - 130], bag: [inX(Math.max(-cw + 14, rim(-112))), 190 - 112],
+      sleeve: [inX(-128), 190 + g.skinTop(-128) - 5], skin: [inX(-120), 190 + g.skinTop(-120) + 3],
+      artery: [inX(-118), 190 + g.ac(-118)], muscle: [inX(-118), 190 + 15], bone: [inX(-110), 190 + 89] };
+    for (const k in lensNames) {
+      const L = lensNames[k], show = k !== 'sleeve' || st.c === 'sleeve';
+      L.t.style.display = show ? '' : 'none'; L.l.style.display = show ? '' : 'none';
+      L.l.setAttribute('d', `M${LX + 4},${L.y - 6} L${f(tgt[k][0])},${f(tgt[k][1])}`);
+    }
+    // the lens' tie to the cuff
+    const R = st.c === 'large' ? 58 : 46, dx = 840 - 106 - p.C[0], dy = 190 + 106 - p.C[1], dl = Math.hypot(dx, dy);
+    lensLead.setAttribute('d', `M${f(p.C[0] + dx / dl * R)},${f(p.C[1] + dy / dl * R)} L${f(840 - 106)},${f(190 + 106)}`);
+  }
+
+  // ---------- the monitor face ----------
+  el('rect', { x: 722, y: 432, width: 262, height: 350, rx: 18, fill: '#e7e2da', stroke: '#a89c8c', 'stroke-width': 1.5 }, gaugeG);
+  el('rect', { x: 724, y: 434, width: 258, height: 346, rx: 16, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, opacity: 0.7 }, gaugeG);
+  el('text', { x: 742, y: 466, class: 't-b' }, gaugeG, 'The reading');
+  const gSub = el('text', { x: 742, y: 490, class: 't-s' }, gaugeG); lines(gSub, ['compared with the pressure', 'at rest, at heart level'], 742);
+  el('rect', { x: 740, y: 528, width: 226, height: 236, rx: 8, fill: '#eef2ea', stroke: '#9aa596', 'stroke-width': 1.5 }, gaugeG);
+  el('path', { d: 'M778,548 V744', stroke: '#b9c2b4', 'stroke-width': 8, 'stroke-linecap': 'round' }, gaugeG);
+  el('path', { d: 'M760,646 H796', stroke: '#2c2722', 'stroke-width': 3 }, gaugeG);
+  const gMid = el('text', { x: 802, y: 652, class: 't-s', 'font-size': 15 }, gaugeG, 'pressure at rest');
+  const gArrow = el('path', { fill: '#a8322d', stroke: '#a8322d', 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, gaugeG);
+  const gVer = el('text', { x: 802, y: 566, class: 't-b', 'font-size': 21 }, gaugeG);
+  const gDet = el('text', { x: 802, y: 684, class: 't-s', 'font-size': 14.5 }, gaugeG);
+  const gNote = el('text', { x: 802, y: 760, class: 't-s', 'font-size': 14 }, gaugeG);
+  function arrowPath(len, dir) { const y0 = 646, y1 = y0 - dir * len, hd = dir * 13; return `M778,${y0} V${f(y1 + hd)} M768,${f(y1 + hd)} L778,${f(y1)} L788,${f(y1 + hd)} Z`; }
+  function mmFor(h) { return -0.8 * h; }
+  function drawGauge() {
+    const k = CASES[st.c]; let dir = k.dir, ver = [], det = [], note = [];
+    if (dir === 'arm') {
+      const mm = mmFor(st.h), r = Math.round(Math.abs(mm)), cm = Math.round(Math.abs(st.h));
+      if (r === 0) { dir = 'same'; ver = ['About the same']; det = ['cuff at heart level', '0.8 mmHg per cm', '(CDC estimate)']; }
+      else { dir = mm > 0 ? 'up' : 'down'; ver = [mm > 0 ? 'Reads higher' : 'Reads lower']; det = [`about ${r} mmHg ${mm > 0 ? 'higher' : 'lower'}`, `cuff ${cm} cm ${st.h < 0 ? 'below' : 'above'}`, 'heart level', 'at 0.8 mmHg per cm', '(CDC estimate)']; }
+      gArrow.setAttribute('d', dir === 'same' ? '' : arrowPath(clamp(Math.abs(mm) * 11, 20, 92), dir === 'up' ? 1 : -1));
+    } else {
+      ver = k.verdict2 ? [k.verdict, k.verdict2] : [k.verdict]; det = k.detail;
+      gArrow.setAttribute('d', dir === 'up' ? arrowPath(80, 1) : dir === 'down' ? arrowPath(80, -1) : dir === 'both' ? arrowPath(70, 1) + ' ' + arrowPath(70, -1) : '');
+    }
+    lines(gVer, ver, 802); gVer.setAttribute('y', 566);
+    lines(gDet, det, 802); gDet.setAttribute('y', 684);
+    lines(gNote, note, 802);
+    gaugeG.dataset.dir = dir;
+    return dir;
+  }
+
+  // ---------- the cuff-height slider, inside the plate at the left ----------
+  const SX = 40, yFor = h => YH - 16 * h, hFor = y => clamp((YH - y) / 16, HMIN, HMAX);
+  const sl = el('g', { id: 'slider', tabindex: 0, role: 'slider', 'aria-label': 'Cuff height compared with heart level', 'aria-valuemin': HMIN, 'aria-valuemax': HMAX, 'aria-orientation': 'vertical' }, sliderG);
+  el('text', { x: 14, y: 118, class: 'halo t-l t-b' }, sl, 'cuff');
+  el('text', { x: 14, y: 138, class: 'halo t-l t-b' }, sl, 'height');
+  el('rect', { x: SX - 6, y: yFor(HMAX) - 8, width: 12, height: 16 * (HMAX - HMIN) + 16, rx: 6, fill: '#d8d1c6', stroke: '#a89c8c', 'stroke-width': 1 }, sl);
+  for (let h = HMIN; h <= HMAX; h += 2) el('path', { d: `M${SX + 9},${yFor(h)} h${h === 0 ? 0 : 6}`, stroke: '#8d806b', 'stroke-width': 1.5 }, sl);
+  el('path', { d: `M${SX - 12},${YH} H${SX + 30}`, stroke: '#1f5fa8', 'stroke-width': 3 }, sl);
+  el('text', { x: 74, y: yFor(HMAX) + 6, class: 'halo t-s' }, sl, 'above');
+  el('text', { x: 74, y: yFor(HMIN) + 6, class: 'halo t-s' }, sl, 'below');
+  const thumb = el('g', {}, sl);
+  el('circle', { r: 42, fill: '#fff', opacity: 0.001 }, thumb);                      // the touch area
+  el('circle', { r: 25, fill: '#fcfcfb', stroke: '#1f5fa8', 'stroke-width': 3, class: 'thumb-ring' }, thumb);
+  el('path', { d: 'M-7,-5 L0,-13 L7,-5 M-7,5 L0,13 L7,5', stroke: '#1f5fa8', 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, thumb);
+  const hitTrack = el('rect', { x: 0, y: yFor(HMAX) - 30, width: 82, height: 16 * (HMAX - HMIN) + 60, fill: '#fff', opacity: 0.001 }, sl);
+  sl.insertBefore(hitTrack, thumb);
+  const pic = $('pic');
+  const toSvgY = ev => { const pt = pic.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(pic.getScreenCTM().inverse()).y; };
+  let dragging = false;
+  const setH = (h) => { st.h = Math.round(h * 2) / 2; if (st.c !== 'arm') st.c = 'arm'; render(); };
+  sl.addEventListener('pointerdown', ev => { dragging = true; sl.setPointerCapture(ev.pointerId); setH(hFor(toSvgY(ev))); ev.preventDefault(); });
+  sl.addEventListener('pointermove', ev => { if (dragging) setH(hFor(toSvgY(ev))); });
+  const end = () => { dragging = false; };
+  sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end);
+  sl.addEventListener('keydown', ev => { const k = ev.key; if (k === 'ArrowUp' || k === 'ArrowRight') { setH(clamp((st.c === 'arm' ? st.h : 0) + 1, HMIN, HMAX)); ev.preventDefault(); } if (k === 'ArrowDown' || k === 'ArrowLeft') { setH(clamp((st.c === 'arm' ? st.h : 0) - 1, HMIN, HMAX)); ev.preventDefault(); } });
+  function drawSlider() {
+    const h = st.c === 'arm' ? st.h : 0;
+    thumb.setAttribute('transform', `translate(${SX},${f(yFor(h))})`);
+    sl.setAttribute('aria-valuenow', h);
+    sl.setAttribute('aria-valuetext', h === 0 ? 'cuff at heart level' : `cuff ${Math.abs(h)} centimetres ${h < 0 ? 'below' : 'above'} heart level`);
+  }
+
+  // ---------- the reading cycle: inflate, let the air out with the heartbeat, done ----------
+  const T_IN = 1.8, T_OUT = 7.2, T_END = 8.0, BEAT = 0.9;
+  const beatShape = t => { const x = (t % BEAT) / BEAT; return Math.exp(-Math.pow((x - 0.16) / 0.09, 2)) + 0.25 * Math.exp(-Math.pow((x - 0.42) / 0.06, 2)); };
+  function cycle(tc) {
+    const b = beatShape(tc), p = 0.42 + 0.4 * b;
+    let Pc = 0, phase = 'idle';
+    if (tc < 0.4) { Pc = 0; phase = 'inflate'; }
+    else if (tc < T_IN) { Pc = smooth(0.4, T_IN, tc) * 1.0; phase = 'inflate'; }
+    else if (tc < T_OUT) { Pc = 1.0 - 0.9 * (tc - T_IN) / (T_OUT - T_IN); phase = 'deflate'; }
+    else { Pc = Math.max(0, 0.1 - (tc - T_OUT) * 0.3); phase = 'done'; }
+    const o = clamp((p - Pc) / 0.1, 0, 1);
+    return { Pc, o, b, phase };
+  }
+  const STILL = { idle: { Pc: 0, o: 1, b: 0 }, inflate: { Pc: 1, o: 0, b: 0 }, deflate: { Pc: 0.55, o: 0.6, b: 1 }, done: { Pc: 0, o: 1, b: 0 } };
+  const CAPTIONS = {
+    idle: ['Inside the cuff, magnified', 'shoulder on the left, elbow on the right'],
+    inflate: ['1 · The cuff fills and presses', 'the artery shut: blood stops'],
+    deflate: ['2 · Air lets out: each heartbeat', 'pushes blood through the artery'],
+    done: ['3 · The cuff is loose again;', 'the monitor has its reading'] };
+
+  // ---------- render ----------
+  let lastG = null;
+  function renderLens() {
+    let v;
+    if (st.playing || (!reduce && st.tc > 0 && st.phase !== 'idle' && st.phase !== 'done')) v = cycle(st.tc);
+    else v = STILL[st.phase];
+    const g = drawLens(v.Pc, v.o, v.b, st.flow);
+    B.heartIn.setAttribute('transform', `scale(${f(1 + 0.05 * (st.playing ? v.b : 0))})`);
+    capA.textContent = CAPTIONS[st.phase][0]; capB.textContent = CAPTIONS[st.phase][1];
+    pic.dataset.phase = st.phase; pic.dataset.playing = st.playing ? '1' : '0';
+    lastG = g; return g;
+  }
+  function renderScript() {
+    const k = CASES[st.c];
+    $('caseTitle').textContent = k.title;
+    $('steps').innerHTML = k.steps.map(s => `<li>${s[0]}${s[1] ? `<sup>${s[1]}</sup>` : ''}</li>`).join('');
+    document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === st.c)));
+  }
+  function renderPlay() {
+    let label;
+    if (reduce) label = { idle: 'Take a reading', inflate: 'Next: let the air out', deflate: 'Next: reading done', done: 'Take a reading again' }[st.phase];
+    else label = st.playing ? 'Pause' : (st.phase === 'idle' ? 'Take a reading' : st.phase === 'done' ? 'Take a reading again' : 'Go on');
+    $('playTxt').textContent = label; $('play').setAttribute('aria-label', label);
+    $('playIco').innerHTML = st.playing ? '<path d="M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z" fill="currentColor"/>' : '<path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/>';
+  }
+  function render() {
+    pic.dataset.case = st.c;
+    drawBody(); drawBracket(); const g = renderLens(); drawLabels(g); drawGauge(); drawSlider(); renderScript(); renderPlay();
+  }
+
+  // ---------- the animation loop (never started under reduced motion) ----------
+  let raf = 0, last = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    st.tc += dt;
+    const v = cycle(st.tc); st.phase = v.phase;
+    st.flow += dt * 70 * v.o * (0.35 + 0.65 * Math.min(1, v.b * 2 + (v.Pc < 0.05 ? 1 : 0)));
+    if (st.tc >= T_END) { st.playing = false; st.phase = 'done'; st.tc = 0; renderLens(); renderPlay(); raf = 0; return; }
+    const g = renderLens(); drawLabels(g);
+    raf = requestAnimationFrame(frame);
+  }
+  function play() { st.playing = true; renderPlay(); last = performance.now(); raf = requestAnimationFrame(frame); }
+  function pause() { st.playing = false; cancelAnimationFrame(raf); raf = 0; renderLens(); renderPlay(); }
+  $('play').addEventListener('click', () => {
+    if (reduce) { const order = ['idle', 'inflate', 'deflate', 'done']; const i = order.indexOf(st.phase); st.phase = order[(i + 1) % 4] === 'idle' ? 'inflate' : order[(i + 1) % 4]; render(); return; }
+    if (st.playing) { pause(); return; }
+    if (st.phase === 'idle' || st.phase === 'done') { st.tc = 0; st.phase = 'inflate'; }
+    play();
+  });
+  document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => {
+    st.c = b.dataset.case; st.h = st.c === 'arm' ? HMIN : 0; render();
+  }));
+
+  window.__state = () => ({ c: st.c, h: st.h, mm: st.c === 'arm' ? Math.round(mmFor(st.h) * 10) / 10 : null, dir: gaugeG.dataset.dir, phase: st.phase, playing: st.playing, tc: st.tc });
+  render();
+})();
+</script>
+</body>
+</html>
