@@ -44,7 +44,19 @@ h1 { font-size: 21px; font-weight: 680; margin: 6px 0 0; line-height: 1.2; flex:
 h1 .sub { display: block; font-size: 15.5px; font-weight: 400; color: var(--ink-2); margin-top: 3px; }
 .allpages { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
 .notice { grid-area: notice; font-size: 12.5px; line-height: 1.32; color: var(--ink-2); margin-top: 8px; padding-left: 8px; border-left: 3px solid var(--warning); }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The language menu: a native select styled like "All pages", just left of it. In landscape the title column is narrow,
+   so the menu and "All pages" take the first row of the column and the title moves under them. */
+#lang { flex: none; min-height: 44px; margin: 0; padding: 0 28px 0 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+@media (orientation: landscape) {
+  .top { flex-wrap: wrap; row-gap: 0; }
+  .top #lang { order: 1; margin-left: auto; }
+  .top .allpages { order: 2; }
+  .top h1 { order: 3; flex: 1 1 100%; }
+}
 
 /* the three cases: a stack of tactile tabs */
 .cases { grid-area: cases; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
@@ -118,6 +130,8 @@ details.sources p { margin: 6px 0; }
   .script ol { columns: 2; column-gap: 28px; }
   .script li { break-inside: avoid; }
 }
+/* German runs longer: the steps one pixel smaller (6 percent) with a little less space between them. */
+html[lang="de"] .script li { font-size: 15px; margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -159,6 +173,7 @@ details.sources p { margin: 6px 0; }
 
   <div class="top">
     <h1>Measuring liquid medicine <span class="sub">why the measuring tool matters</span></h1>
+    <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
     <a class="allpages" id="allpages" href="../index.html">All pages</a>
   </div>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
@@ -178,8 +193,9 @@ details.sources p { margin: 6px 0; }
     <details class="sources" id="sources">
       <summary>Sources (6)</summary>
       <div class="srcbody">
+        <p id="srcDe" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
         <p><strong>Sources.</strong> Every sentence on this page comes from one of these, opened and read on 2026-12-20. The numbers in the steps point here.</p>
-        <ol id="sourceList">
+        <ol id="sourceList" lang="en">
           <li>U.S. Food and Drug Administration. <em>Medicines in My Home</em> (adult booklet), "How to measure liquid medicine", page 3, 2010. <a href="https://www.fda.gov/media/78537/download">https://www.fda.gov/media/78537/download</a></li>
           <li>U.S. Food and Drug Administration, CDER. <em>Guidance for Industry: Dosage Delivery Devices for Orally Ingested OTC Liquid Drug Products</em>, May 2011, sections II (Background) and III.B (Recommendations). <a href="https://www.fda.gov/files/drugs/published/Dosage-Delivery-Devices-for-Orally-Ingested-OTC-Liquid-Drug-Products.pdf">https://www.fda.gov/files/drugs/published/Dosage-Delivery-Devices-for-Orally-Ingested-OTC-Liquid-Drug-Products.pdf</a></li>
           <li>Centers for Disease Control and Prevention, Division of Healthcare Quality Promotion. "Spoons are for soup / Milliliters (mL) are for medicine" (flyer), 2018. CDC Stacks. <a href="https://stacks.cdc.gov/view/cdc/56558">https://stacks.cdc.gov/view/cdc/56558</a></li>
@@ -218,6 +234,76 @@ const SCRIPT = {
     'A pharmacy can supply a measuring tool if a medicine comes without one.<sup>1,3</sup>' ] },
 };
 
+// ---------- German (brief ../TRANSLATE-DE.md): the same script and every English string the patient sees, with its German ----------
+const SCRIPT_DE = {
+  A: { title: 'Küchenlöffel sind nicht gleich groß', steps: [
+    'Löffel gibt es in allen Formen und Größen.<sup>3</sup>',
+    'Auf diesem Bild enthalten die Spritze und jeder Löffel dieselbe Menge. Sie läuft über den kleinen Löffel und steht niedrig im Suppenlöffel.',
+    'Küchenlöffel sind sehr verschieden in Größe und Form. Damit ist eine Dosis Medikament schwer genau abzumessen.<sup>5</sup>',
+    'Löffel zum Essen und Kochen können die falsche Menge Medikament fassen.<sup>1</sup>',
+    'Die FDA (US-Arzneimittelbehörde) zählt Haushaltslöffel zu den ungenaueren Messmitteln, die zu zu wenig oder zu viel Medikament führen können.<sup>2</sup>' ] },
+  B: { title: 'Teelöffel, Esslöffel und mL', steps: [
+    'Die meisten flüssigen Medikamente werden in Teelöffeln (TL) und Millilitern (mL) abgemessen.<sup>1</sup>',
+    '5 mL sind 1 Teelöffel. 15 mL sind 3 Teelöffel, also 1 Esslöffel (EL).<sup>1</sup>',
+    'Ein Esslöffel statt eines Teelöffels kann also 3-mal zu viel Medikament bedeuten.<sup>3</sup>',
+    'Wer Milliliter und Teelöffel verwechselt, kann fünfmal zu viel oder zu wenig messen.<sup>5</sup>',
+    'mL auf Etiketten und auf Dosierhilfen wie Dosierspritzen und Messbechern hilft, Fehler zu verringern.<sup>4</sup>' ] },
+  C: { title: 'Eine Messhilfe für Medikamente', steps: [
+    'Der Messlöffel, Messbecher oder die Spritze, die dem Medikament beiliegt, gibt die genaueste Dosis.<sup>1</sup>',
+    'Eine Dosierspritze gilt als genaueste Messhilfe; mit Spritzen und Tropfern sind Fehler viel seltener.<sup>5</sup>',
+    'Die FDA möchte, dass die Skala die Einheiten des Etiketts nutzt und mit Flüssigkeit darin gut sichtbar bleibt.<sup>2</sup>',
+    'In einem Messgefäß biegt sich die Oberfläche am Rand nach oben. Genau abgelesen wird ihr tiefster Punkt, auf Augenhöhe.<sup>6</sup>',
+    'Fehlt einem Medikament die Messhilfe, kann eine Apotheke eine geben.<sup>1,3</sup>' ] },
+};
+const LANG_KEY = 'patient-ed-lang';
+let lang = 'en';
+const DE_TITLE = 'Flüssige Medikamente abmessen';
+const DE = {
+  // title, notice, buttons, foot, sources panel (the source entries stay in English)
+  'Measuring liquid medicine': 'Flüssige Medikamente abmessen',
+  'why the measuring tool matters': 'warum die Messhilfe zählt',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'What the picture shows': 'Was das Bild zeigt',
+  'Drawing of an oral syringe, kitchen spoons and marked dosing cups on a counter': 'Zeichnung einer Dosierspritze, von Küchenlöffeln und Messbechern mit Skala auf einer Arbeitsfläche',
+  'Kitchen spoons': 'Küchenlöffel', 'one amount, three spoons': 'eine Menge, drei Löffel',
+  'Teaspoons and mL': 'Teelöffel und mL', 'tsp, TBSP and mL': 'TL, EL und mL',
+  'Made for medicine': 'Für Medikamente', 'marked syringe and cup': 'Spritze und Becher mit Skala',
+  'Sources (6)': 'Quellen (6)', 'Sources.': 'Quellen.',
+  'Every sentence on this page comes from one of these, opened and read on 2026-12-20. The numbers in the steps point here.': 'Jeder Satz dieser Seite stammt aus einer dieser Quellen, geöffnet und gelesen am 20.12.2026. Die Zahlen in den Schritten verweisen hierher.',
+  'The drawing is a schematic, not to scale. The amounts drawn are examples, not a dose of any medicine; the kitchen spoons were not measured. Not yet reviewed by a clinician.': 'Die Zeichnung ist ein Schema, nicht maßstabsgetreu. Die gezeichneten Mengen sind Beispiele, keine Dosis eines Medikaments; die Küchenlöffel wurden nicht gemessen. Noch nicht ärztlich geprüft.',
+  'Schematic. No amount here is a dose. Not yet reviewed by a clinician.': 'Schema. Keine Menge hier ist eine Dosis. Noch nicht ärztlich geprüft.',
+  // on the picture
+  'One amount in three kitchen spoons': 'Eine Menge in drei Küchenlöffeln',
+  'The syringe and each spoon hold the same amount': 'Die Spritze und jeder Löffel enthalten dieselbe Menge',
+  'one amount: an example, not a dose': 'eine Menge: ein Beispiel, keine Dosis',
+  'oral syringe, marked in mL': 'Dosierspritze, Skala in mL',
+  'small teaspoon:': 'kleiner Teelöffel:', 'it spills over': 'läuft über',
+  'larger teaspoon:': 'größerer Teelöffel:', 'nearly full': 'fast voll',
+  'soup spoon:': 'Suppenlöffel:', 'it sits low in the bowl': 'steht niedrig in der Mulde',
+  'A teaspoon and a tablespoon, in the same marked cup': 'Ein Teelöffel und ein Esslöffel im selben Messbecher',
+  'Unit conversions only, not a dose of any medicine': 'Nur Umrechnung der Einheiten, keine Dosis eines Medikaments',
+  '3 times': '3-mal', 'as much': 'so viel',
+  '1 teaspoon (tsp)': '1 Teelöffel (TL)', '1 tablespoon (TBSP)': '1 Esslöffel (EL)', '= 3 teaspoons = 15 mL': '= 3 Teelöffel = 15 mL',
+  'three teaspoons’': 'so viel wie drei', 'worth': 'Teelöffel',
+  '1 tsp': '1 TL', '1 TBSP': '1 EL',
+  'Made for measuring medicine': 'Zum Abmessen von Medikamenten gemacht',
+  'An oral syringe and a dosing cup; the cup’s wall magnified': 'Eine Dosierspritze und ein Messbecher; die Becherwand vergrößert',
+  'marks visible over the liquid': 'Skala über der Flüssigkeit sichtbar',
+  'oral syringe: marks in mL': 'Dosierspritze: Skala in mL',
+  'dosing cup, marked in mL': 'Messbecher, Skala in mL',
+  'the surface curves up at the wall': 'die Oberfläche biegt sich am Rand nach oben',
+  'bottom of the curve:': 'tiefster Punkt der Wölbung:', 'the accurate reading': 'hier genau ablesen',
+  'eye level': 'Auge auf', 'with it': 'gleicher Höhe',
+  'Schematic, not to scale. Example amounts only, not a dose of any medicine.': 'Schema, nicht maßstabsgetreu. Nur Beispielmengen, keine Dosis eines Medikaments.',
+};
+const T = s => lang === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s;
+function pickLang() {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { const s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+
 // ---------- drawing helpers ----------
 const f = v => (+v).toFixed(1);
 const pts = a => a.map(p => f(p[0]) + ',' + f(p[1])).join(' ');
@@ -230,11 +316,11 @@ const solve = (fn, target, lo, hi) => { for (let i = 0; i < 60; i++) { const m =
 function label(lines, x, y, anchor, from, to, cls) {
   let s = '<g class="lab">';
   if (from) s += '<line class="lead" x1="' + f(from[0]) + '" y1="' + f(from[1]) + '" x2="' + f(to[0]) + '" y2="' + f(to[1]) + '"/><circle class="dot" cx="' + f(from[0]) + '" cy="' + f(from[1]) + '" r="3.6"/>';
-  lines.forEach((t, i) => { s += '<text class="lab halo ' + (cls || '') + (i === 0 && lines.length > 1 && !cls ? ' t-bold' : '') + '" x="' + f(x) + '" y="' + f(y + i * 25) + '" text-anchor="' + anchor + '">' + t + '</text>'; });
+  lines.forEach((t, i) => { s += '<text class="lab halo ' + (cls || '') + (i === 0 && lines.length > 1 && !cls ? ' t-bold' : '') + '" x="' + f(x) + '" y="' + f(y + i * 25) + '" text-anchor="' + anchor + '">' + T(t) + '</text>'; });
   return s + '</g>';
 }
-const heading = (t, sub) => '<text class="t-title halo" x="38" y="54">' + t + '</text><text class="t-sub halo" x="38" y="84">' + sub + '</text>';
-const footnote = H => '<text class="t-small halo" x="38" y="' + f(H - 20) + '">Schematic, not to scale. Example amounts only, not a dose of any medicine.</text>';
+const heading = (t, sub) => '<text class="t-title halo" x="38" y="54">' + T(t) + '</text><text class="t-sub halo" x="38" y="84">' + T(sub) + '</text>';
+const footnote = H => '<text class="t-small halo" x="38" y="' + f(H - 20) + '">' + T('Schematic, not to scale. Example amounts only, not a dose of any medicine.') + '</text>';
 
 // ---------- the oral syringe, lying on the counter ----------
 // x0: tip of the nozzle; y: axis; len: barrel length; r: barrel radius; fill: fraction of the barrel holding liquid.
@@ -369,7 +455,7 @@ function cup(cx, topY, H0, rT, rB, ml, opt) {
     const z = zOf(m), big = m === 5 || m === 15;
     g += pline(arc(z, 0.1, big ? 0.4 : 0.3, 10), 'stroke="#1f3348" stroke-opacity="0.85" stroke-width="' + (big ? 2.3 : 1.6) + '"');
     if (opt.numbers && big) { const r = rOf(z), t = 0.44; g += '<text class="ink" x="' + f(cx + r * Math.sin(t) + 5) + '" y="' + f(yOf(z) + r * e * Math.cos(t) + 5) + '">' + m + ' mL</text>'; }
-    if (opt.words && big) { g += pline(arc(z, -0.1, -0.32, 10), 'stroke="#1f3348" stroke-opacity="0.85" stroke-width="2.3"'); const r = rOf(z), t = -0.36; g += '<text class="ink" x="' + f(cx + r * Math.sin(t) - 5) + '" y="' + f(yOf(z) + r * e * Math.cos(t) + 5) + '" text-anchor="end">' + (m === 5 ? '1 tsp' : '1 TBSP') + '</text>'; }
+    if (opt.words && big) { g += pline(arc(z, -0.1, -0.32, 10), 'stroke="#1f3348" stroke-opacity="0.85" stroke-width="2.3"'); const r = rOf(z), t = -0.36; g += '<text class="ink" x="' + f(cx + r * Math.sin(t) - 5) + '" y="' + f(yOf(z) + r * e * Math.cos(t) + 5) + '" text-anchor="end">' + T(m === 5 ? '1 tsp' : '1 TBSP') + '</text>'; }
   }
   if (!opt.numbers) { const z = zOf(30), r = rOf(z), q = 0.4; g += '<text class="ink" x="' + f(cx + r * Math.sin(q) + 6) + '" y="' + f(yOf(z) + r * e * Math.cos(q) + 5) + '">mL</text>'; }
   s += g;
@@ -453,7 +539,7 @@ function build(H) {
     let s = heading('A teaspoon and a tablespoon, in the same marked cup', 'Unit conversions only, not a dose of any medicine') + c1.svg + c2.svg;
     // "3 times as much" between the cups
     const my = (c1.level.y + c2.level.y) / 2 + 20;
-    s += '<text class="t-acc halo" x="500" y="' + f(my - 16) + '" text-anchor="middle" font-size="24">3 times</text><text class="t-acc halo" x="500" y="' + f(my + 12) + '" text-anchor="middle" font-size="24">as much</text>';
+    s += '<text class="t-acc halo" x="500" y="' + f(my - 16) + '" text-anchor="middle" font-size="24">' + T('3 times') + '</text><text class="t-acc halo" x="500" y="' + f(my + 12) + '" text-anchor="middle" font-size="24">' + T('as much') + '</text>';
     s += '<path d="M450,' + f(my + 32) + ' L545,' + f(my + 32) + ' M533,' + f(my + 24) + ' L547,' + f(my + 32) + ' L533,' + f(my + 40) + '" stroke="var(--accent)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     const capY = c1.bottom + 46;
     s += label(['1 teaspoon (tsp)', '= 5 mL'], 290, capY, 'middle', [290, c1.level.y + c1.level.r * c1.e], [290, capY - 22]);
@@ -506,7 +592,7 @@ function show(c) {
   document.getElementById('pic').setAttribute('data-case', c);
   document.querySelectorAll('.case').forEach(g => g.classList.toggle('on', g.dataset.case === c));
   document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === c)));
-  const sc = SCRIPT[c];
+  const sc = (lang === 'de' ? SCRIPT_DE : SCRIPT)[c];
   document.getElementById('caseTitle').textContent = sc.title;
   document.getElementById('steps').innerHTML = sc.steps.map(x => '<li>' + x + '</li>').join('');
 }
@@ -514,6 +600,34 @@ document.querySelectorAll('.cases button').forEach(b => b.addEventListener('clic
 show('A');
 fit();
 if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('pic')); else window.addEventListener('resize', fit);
+
+// The language switch. The fixed text of the page is read once in English and rewritten from DE;
+// everything the script writes (the picture's text, the steps) looks up the language each time it writes.
+const STATIC = [], STATIC_ATTR = [];
+{
+  const skip = 'script, style, select, #steps, #caseTitle, #scene, #sourceList, #srcDe';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+  document.querySelectorAll('[aria-label]').forEach(e => { if (e.id !== 'lang') STATIC_ATTR.push({ el: e, en: e.getAttribute('aria-label') }); });
+}
+const EN_TITLE = document.title, langSel = document.getElementById('lang');
+function applyLang(l) {
+  lang = l === 'de' ? 'de' : 'en';
+  document.documentElement.lang = lang;
+  document.title = lang === 'de' ? DE_TITLE : EN_TITLE;
+  STATIC.forEach(s => { const core = s.en.trim(); s.node.nodeValue = lang === 'de' && DE[core] !== undefined ? s.en.replace(core, DE[core]) : s.en; });
+  STATIC_ATTR.forEach(s => s.el.setAttribute('aria-label', T(s.en)));
+  document.getElementById('srcDe').hidden = lang !== 'de';
+  langSel.value = lang;
+  show(current);
+  lastH = 0; fit();
+}
+langSel.addEventListener('change', () => {
+  try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+  try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+  applyLang(langSel.value);
+});
+applyLang(pickLang());
 // For the test: what the picture holds now.
 window.__state = () => {
   const g = document.getElementById('case' + current);

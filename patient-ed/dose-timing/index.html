@@ -40,7 +40,13 @@ h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
 h1 .sub { font-weight: 400; color: var(--ink-2); }
 .notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
 .allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--med); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--med); outline-offset: 2px; }
+/* The language menu: a native select styled like "All pages", just left of it. */
+.topright { display: flex; align-items: flex-start; gap: 8px; }
+#lang { flex: none; min-height: 44px; margin: 0; padding: 0 28px 0 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
 
 /* the light box and the controls under it */
 .stage { grid-column: 1; grid-row: 2; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -98,6 +104,11 @@ details.sources p { margin: 6px 0; }
   .side { grid-column: 1; grid-row: 3; }
   .script ol { columns: 2; column-gap: 22px; }
   .script li { break-inside: avoid; }
+  /* German runs longer: the notice takes the full width under the title and the menu, so it needs two lines, not three. */
+  html[lang="de"] header > div:first-child { display: contents; }
+  html[lang="de"] header h1 { grid-column: 1; grid-row: 1; }
+  html[lang="de"] header .topright { grid-column: 2; grid-row: 1; }
+  html[lang="de"] header .notice { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -109,7 +120,10 @@ details.sources p { margin: 6px 0; }
       <h1>The medicine level over a day <span class="sub">&middot; what a late or missed dose does</span></h1>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    <div class="topright">
+      <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    </div>
   </header>
 
   <main class="stage">
@@ -140,8 +154,9 @@ details.sources p { margin: 6px 0; }
       <details class="sources" id="sources">
         <summary>Sources (6)</summary>
         <div class="srcbody">
+          <p id="srcDe" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p><strong>Sources.</strong> Each sentence on this page and its source are listed in SOURCES.md beside this page. All were opened and read on 20 December 2026.</p>
-          <ol id="sourceList">
+          <ol id="sourceList" lang="en">
             <li>National Institute of General Medical Sciences (NIH). <em>Medicines By Design</em>, chapter 1 "ABCs of Pharmacology" ("A Drug's Life", "Perfect Timing"). NIH Publication No. 06-474, 2006; archived copy of the NIH file. <a href="https://webarchive.library.unt.edu/web/20130216042626/http://publications.nigms.nih.gov/medbydesign/medbydesign.pdf">https://webarchive.library.unt.edu/web/20130216042626/http://publications.nigms.nih.gov/medbydesign/medbydesign.pdf</a></li>
             <li>MedlinePlus, U.S. National Library of Medicine (NIH). "Therapeutic Drug Monitoring", medical test page. <a href="https://medlineplus.gov/lab-tests/therapeutic-drug-monitoring/">https://medlineplus.gov/lab-tests/therapeutic-drug-monitoring/</a></li>
             <li>Lab Tests Online UK, Association for Laboratory Medicine. "Therapeutic Drug Monitoring", reviewed 25 October 2024. <a href="https://labtestsonline.org.uk/tests/therapeutic-drug-monitoring">https://labtestsonline.org.uk/tests/therapeutic-drug-monitoring</a></li>
@@ -163,6 +178,46 @@ details.sources p { margin: 6px 0; }
   const NS = 'http://www.w3.org/2000/svg';
   const f = v => (Math.round(v * 10) / 10).toString();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- German (brief ../TRANSLATE-DE.md): every English string the patient sees, and its German ----------
+  const LANG_KEY = 'patient-ed-lang';
+  let lang = 'en';
+  const DE_TITLE = 'Der Medikamentenspiegel über einen Tag';
+  const DE = {
+    // title bar, notice, controls, foot, sources panel (the source entries stay in English)
+    'The medicine level over a day': 'Der Medikamentenspiegel über einen Tag',
+    '· what a late or missed dose does': '· was eine späte oder ausgelassene Dosis bewirkt',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'Choose a case': 'Fall wählen',
+    'A see-through body with the medicine shown as teal particles, a magnified view inside a blood vessel, a level gauge with three zones, and the day from morning to the next morning with each dose.': 'Ein durchsichtiger Körper, in dem das Medikament als türkisfarbene Teilchen gezeigt wird, ein vergrößerter Blick in ein Blutgefäß, eine Spiegel-Anzeige mit drei Zonen und der Tag vom Morgen bis zum nächsten Morgen mit jeder Dosis.',
+    'On time': 'Pünktlich',
+    'One dose late': 'Eine Dosis spät',
+    'One dose missed': 'Eine Dosis ausgelassen',
+    'Two doses together': 'Zwei Dosen zusammen',
+    'Run the day': 'Tag abspielen',
+    'Pause': 'Pause',
+    'Sources (6)': 'Quellen (6)',
+    'Sources.': 'Quellen.',
+    'Each sentence on this page and its source are listed in SOURCES.md beside this page. All were opened and read on 20 December 2026.': 'Jeder Satz dieser Seite und seine Quelle stehen in SOURCES.md neben dieser Seite. Alle Quellen wurden am 20. Dezember 2026 geöffnet und gelesen.',
+    'The medicine is made-up. The picture is a schematic, not to scale, and shows no real level, range or timing for any medicine.': 'Das Medikament ist erfunden. Das Bild ist ein Schema, nicht maßstabsgetreu, und zeigt für kein Medikament einen echten Spiegel, Bereich oder Zeitplan.',
+    'Schematic: a made-up medicine taken twice a day. Advice on a late or missed dose differs from one medicine to another.': 'Schema: ein erfundenes Medikament, zweimal täglich eingenommen. Der Rat bei einer späten oder ausgelassenen Dosis ist von Medikament zu Medikament verschieden.',
+    'Not yet reviewed by a clinician.': 'Noch nicht ärztlich geprüft.',
+    // names on the picture
+    'mouth': 'Mund', 'blood vessels': 'Blutgefäße', 'liver': 'Leber', 'kidney': 'Niere', 'gut': 'Darm', 'bladder': 'Blase', 'heart': 'Herz', 'stomach': 'Magen',
+    'inside a blood vessel, magnified': 'in einem Blutgefäß, vergrößert',
+    'vessel wall': 'Gefäßwand', 'red blood cell': 'rotes Blutkörperchen', 'medicine': 'Medikament',
+    'medicine level': 'Medikamentenspiegel', 'in the blood': 'im Blut',
+    'too high': 'zu hoch', 'working': 'Wirk-', 'range': 'bereich', 'too low': 'zu niedrig', 'working range': 'Wirkbereich',
+    'morning': 'Morgen', 'midday': 'Mittag', 'evening': 'Abend', 'night': 'Nacht', 'next morning': 'nächster Morgen',
+    'dose': 'Dosis', 'due': 'fällig', 'late dose': 'späte Dosis', 'missed dose': 'ausgelassene Dosis', 'two doses together': 'zwei Dosen zusammen',
+  };
+  const T = s => lang === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s;
+  function pickLang() {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
 
   // ---------- the model: one compartment, first-order absorption and clearance (model units, never shown) ----------
   const KA = 1.0, KE = Math.LN2 / 6, T0 = 6, T1 = 36, LO = 0.33, HI = 1.32, MAX = 1.65;
@@ -198,6 +253,27 @@ details.sources p { margin: 6px 0; }
     double: { title: 'Two doses together', steps: [
       'Here the evening dose is missed, so the level falls through the night. Then two doses are taken together, and the level climbs above the range.<sup>2,5</sup>',
       'Above the range, side effects are more likely.<sup>2,4,5</sup>' ] },
+  };
+  // The same scripts in German, sentence for sentence, with the same source marks.
+  const COMMON_DE = [
+    'Ein Medikament, das als Tablette geschluckt wird, gelangt aus dem Darm ins Blut. Das nennt man Aufnahme (Resorption).<sup>1</sup>',
+    'Das Blut trägt es durch den Körper. Nach jeder Dosis steigt der Spiegel im Blut, erreicht einen Gipfel und fällt dann.<sup>1,3</sup>',
+    'Der Körper entfernt es laufend: Die Leber baut es ab, und es verlässt den Körper mit Urin oder Stuhl. Die Zeit, bis es die Hälfte seiner Wirkung verliert, heißt Halbwertszeit.<sup>1,2,6</sup>',
+    'Viele Medikamente wirken am besten in einem Wirkbereich (therapeutischer Bereich). Zu wenig wirkt vielleicht nicht; zu viel ist vielleicht nicht sicher.<sup>2,3,4</sup>',
+  ];
+  const SCRIPT_DE = {
+    on: { title: 'Jede Dosis pünktlich', steps: [
+      'Hier kommt jede Dosis, während der Spiegel fällt. So bleibt der Tiefpunkt im Bereich und der Gipfel unter der Obergrenze.<sup>3</sup>',
+      'Bei den meisten Medikamenten ist der Wirkbereich breit. Bei einigen ist er schmal, und kleine Änderungen des Spiegels zählen mehr.<sup>3,4</sup>' ] },
+    late: { title: 'Eine Dosis spät', steps: [
+      'Hier kommt die Abenddosis spät. Der Körper entfernt das Medikament weiter, daher sinkt der Spiegel unter den Bereich, bis die späte Dosis aufgenommen ist.<sup>2,3,5</sup>',
+      'Unter dem Bereich wirkt das Medikament vielleicht nicht so gut. Die nächste Dosis folgt früher, daher ist ihr Gipfel höher als sonst.<sup>2,4,5</sup>' ] },
+    missed: { title: 'Eine Dosis ausgelassen', steps: [
+      'Hier wird die Abenddosis ausgelassen. Es kommt nichts Neues hinzu, daher fällt der Spiegel über Nacht weit unter den Bereich.<sup>2,3</sup>',
+      'Unter dem Bereich wirkt das Medikament vielleicht nicht. Die nächste Dosis hebt den Spiegel wieder an, von einem Tiefpunkt aus.<sup>2,4</sup>' ] },
+    double: { title: 'Zwei Dosen zusammen', steps: [
+      'Hier wird die Abenddosis ausgelassen, daher fällt der Spiegel über Nacht. Dann werden zwei Dosen zusammen genommen, und der Spiegel steigt über den Bereich.<sup>2,5</sup>',
+      'Über dem Bereich sind Nebenwirkungen wahrscheinlicher.<sup>2,4,5</sup>' ] },
   };
   // Which step matches the moment shown (0-based): the case step while its event is on screen, otherwise the dose going in, the peak or the fall.
   const WINDOWS = { on: [], late: [[21.4, 25.9]], missed: [[21.6, 32.3]], double: [[21.6, 36.1]] };
@@ -357,7 +433,7 @@ details.sources p { margin: 6px 0; }
   // ---------- names on the picture ----------
   const WORDS = [['morning', 8, 6, 10], ['midday', 12, 10, 14.5], ['evening', 20, 17.5, 22], ['night', 26, 22, 30.5], ['next morning', 32, 30.5, 36.1]];
   function labelsSVG() {
-    const lab = (txt, x, y, to, cls = '', anchor = 'start') => (to ? `<path class="lead" d="M${to[0][0]},${to[0][1]} L${to[1][0]},${to[1][1]}"/>` : '') + `<text class="halo ${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${txt}</text>`;
+    const lab = (txt, x, y, to, cls = '', anchor = 'start') => (to ? `<path class="lead" d="M${to[0][0]},${to[0][1]} L${to[1][0]},${to[1][1]}"/>` : '') + `<text class="halo ${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${T(txt)}</text>`;
     let s = '';
     s += lab('mouth', 14, 100, [[74, 95], [246, 100]]);
     s += lab('blood vessels', 14, 168, [[132, 172], [168, 196]]);
@@ -372,13 +448,13 @@ details.sources p { margin: 6px 0; }
     s += `<use href="#cell" transform="translate(655,478) scale(0.5)"/>` + lab('red blood cell', 674, 484, null, 't-small');
     s += `<use href="#mpL" transform="translate(655,512) scale(0.85)"/>` + lab('medicine', 674, 518, null, 't-small');
     s += lab('medicine level', G.x + G.w / 2, 50, null, 't-title', 'middle') + lab('in the blood', G.x + G.w / 2, 76, null, 't-title', 'middle');
-    s += `<text id="zHigh" class="halo t-zone" x="${G.x + G.w + 12}" y="${(G.top + gy(HI)) / 2 + 6}">too high</text>`;
-    s += `<text id="zIn" class="halo t-zone" x="${G.x + G.w + 12}" y="${(gy(HI) + gy(LO)) / 2 - 4}">working</text><text id="zIn2" class="halo t-zone" x="${G.x + G.w + 12}" y="${(gy(HI) + gy(LO)) / 2 + 18}">range</text>`;
-    s += `<text id="zLow" class="halo t-zone" x="${G.x + G.w + 12}" y="${(gy(LO) + G.bot) / 2 + 6}">too low</text>`;
-    s += `<text class="halo t-small" x="${STRIP.x0 + 8}" y="${(ty(HI) + ty(LO)) / 2 + 6}">working range</text>`;
-    s += `<text class="halo t-small" x="${STRIP.x0 + 8}" y="${(STRIP.top + ty(HI)) / 2 + 6}">too high</text>`;
-    s += `<text class="halo t-small" x="${STRIP.x0 + 8}" y="${(ty(LO) + STRIP.bot) / 2 + 6}">too low</text>`;
-    WORDS.forEach(([w, t], i) => s += `<text class="t-word" data-w="${i}" x="${f(tx(t))}" y="828" text-anchor="middle">${w}</text>`);
+    s += `<text id="zHigh" class="halo t-zone" x="${G.x + G.w + 12}" y="${(G.top + gy(HI)) / 2 + 6}">${T('too high')}</text>`;
+    s += `<text id="zIn" class="halo t-zone" x="${G.x + G.w + 12}" y="${(gy(HI) + gy(LO)) / 2 - 4}">${T('working')}</text><text id="zIn2" class="halo t-zone" x="${G.x + G.w + 12}" y="${(gy(HI) + gy(LO)) / 2 + 18}">${T('range')}</text>`;
+    s += `<text id="zLow" class="halo t-zone" x="${G.x + G.w + 12}" y="${(gy(LO) + G.bot) / 2 + 6}">${T('too low')}</text>`;
+    s += `<text class="halo t-small" x="${STRIP.x0 + 8}" y="${(ty(HI) + ty(LO)) / 2 + 6}">${T('working range')}</text>`;
+    s += `<text class="halo t-small" x="${STRIP.x0 + 8}" y="${(STRIP.top + ty(HI)) / 2 + 6}">${T('too high')}</text>`;
+    s += `<text class="halo t-small" x="${STRIP.x0 + 8}" y="${(ty(LO) + STRIP.bot) / 2 + 6}">${T('too low')}</text>`;
+    WORDS.forEach(([w, t], i) => s += `<text class="t-word" data-w="${i}" x="${f(tx(t))}" y="828" text-anchor="middle">${T(w)}</text>`);
     s += `<g id="doseLabels"></g>`;
     return s;
   }
@@ -419,7 +495,7 @@ details.sources p { margin: 6px 0; }
     const sx = tx(t);
     let full = '', past = '';
     for (let k = 0; k <= 240; k++) { const tt = T0 + (T1 - T0) * k / 240, p = `${f(tx(tt))},${f(ty(level(c, tt)))}`; full += (k ? 'L' : 'M') + p; if (tt <= t) past += (past ? 'L' : 'M') + p; }
-    past += `L${f(tx(t))},${f(ty(C))}`;
+    past += (past ? 'L' : 'M') + `${f(tx(t))},${f(ty(C))}`;
     d += `<g clip-path="url(#traceClip)"><path d="${full}" fill="none" stroke="#7fe9de" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="3 5"/><path id="trail" d="${past}" fill="none" stroke="#43e0d0" stroke-width="3.6" stroke-linejoin="round"/></g>`;
     d += `<path d="M${f(sx)},${STRIP.skyY} V${STRIP.bot + 4}" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.6"/><path d="M${f(sx - 7)},${STRIP.bot + 12} L${f(sx + 7)},${STRIP.bot + 12} L${f(sx)},${STRIP.bot + 3} Z" fill="#ffffff"/><circle cx="${f(sx)}" cy="${f(ty(C))}" r="7" fill="#43e0d0" stroke="#fff" stroke-width="2"/>`;
     $('dyn').innerHTML = d;
@@ -436,10 +512,10 @@ details.sources p { margin: 6px 0; }
     ['zHigh', 'zIn', 'zIn2', 'zLow'].forEach(id => $(id).classList.toggle('on', (id === 'zHigh' && zone === 'high') || (id.startsWith('zIn') && zone === 'in') || (id === 'zLow' && zone === 'low')));
     document.querySelectorAll('[data-w]').forEach(w => { const [, , a, b] = WORDS[+w.dataset.w]; w.classList.toggle('on', t >= a && t < b); });
     // names for the special doses
-    let dl = '<text class="halo t-dose" x="' + f(tx(8)) + '" y="614" text-anchor="middle">dose</text>';
-    if (c === 'late') dl += `<text class="halo t-miss" x="${f(tx(20))}" y="614" text-anchor="middle">due</text><text class="halo t-dose" x="${f(tx(25))}" y="614" text-anchor="middle">late dose</text>`;
-    if (c === 'missed' || c === 'double') dl += `<text class="halo t-miss" x="${f(tx(20))}" y="614" text-anchor="middle">missed dose</text>`;
-    if (c === 'double') dl += `<text class="halo t-dose" x="${f(tx(32))}" y="614" text-anchor="middle">two doses together</text>`;
+    let dl = '<text class="halo t-dose" x="' + f(tx(8)) + '" y="614" text-anchor="middle">' + T('dose') + '</text>';
+    if (c === 'late') dl += `<text class="halo t-miss" x="${f(tx(20))}" y="614" text-anchor="middle">${T('due')}</text><text class="halo t-dose" x="${f(tx(25))}" y="614" text-anchor="middle">${T('late dose')}</text>`;
+    if (c === 'missed' || c === 'double') dl += `<text class="halo t-miss" x="${f(tx(20))}" y="614" text-anchor="middle">${T('missed dose')}</text>`;
+    if (c === 'double') dl += `<text class="halo t-dose" x="${f(tx(32))}" y="614" text-anchor="middle">${T('two doses together')}</text>`;
     $('doseLabels').innerHTML = dl;
     // the script's step for this moment
     const k = stepAt(c, t);
@@ -448,9 +524,9 @@ details.sources p { margin: 6px 0; }
     pic.dataset.case = c; pic.dataset.t = t.toFixed(2); pic.dataset.playing = playing ? '1' : '0'; pic.dataset.zone = zone;
   }
   function setScript() {
-    const S = SCRIPT[cur];
+    const de = lang === 'de', S = (de ? SCRIPT_DE : SCRIPT)[cur];
     $('caseTitle').textContent = S.title;
-    $('steps').innerHTML = COMMON.map(x => `<li>${x}</li>`).join('') + S.steps.map(x => `<li class="case-step">${x}</li>`).join('');
+    $('steps').innerHTML = (de ? COMMON_DE : COMMON).map(x => `<li>${x}</li>`).join('') + S.steps.map(x => `<li class="case-step">${x}</li>`).join('');
   }
 
   // ---------- controls ----------
@@ -458,7 +534,7 @@ details.sources p { margin: 6px 0; }
     playing = p;
     const b = $('play');
     b.setAttribute('aria-pressed', p ? 'true' : 'false');
-    b.querySelector('span').textContent = p ? 'Pause' : 'Run the day';
+    b.querySelector('span').textContent = T(p ? 'Pause' : 'Run the day');
     b.querySelector('svg').innerHTML = p ? '<rect x="2" y="1" width="3.6" height="12" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" fill="currentColor"/>' : '<path d="M2 1 L13 7 L2 13 Z" fill="currentColor"/>';
     cancelAnimationFrame(raf);
     if (p) { last = performance.now(); raf = requestAnimationFrame(tick); }
@@ -501,6 +577,36 @@ details.sources p { margin: 6px 0; }
   $('labels').innerHTML = labelsSVG();
   setScript();
   render();
+
+  // The language switch. The fixed text of the page is read once in English and rewritten from DE;
+  // everything the script writes (the names on the picture, the steps, the Run/Pause text) looks up the language each time it writes.
+  const STATIC = [], STATIC_ATTR = [];
+  {
+    const skip = 'script, style, select, #steps, #caseTitle, #play, #static, #dyn, #labels, #sourceList, #srcDe';
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+    document.querySelectorAll('[aria-label]').forEach(e => { if (e.id !== 'lang') STATIC_ATTR.push({ el: e, en: e.getAttribute('aria-label') }); });
+  }
+  const EN_TITLE = document.title, langSel = $('lang');
+  function applyLang(l) {
+    lang = l === 'de' ? 'de' : 'en';
+    document.documentElement.lang = lang;
+    document.title = lang === 'de' ? DE_TITLE : EN_TITLE;
+    STATIC.forEach(s => { const core = s.en.trim(); s.node.nodeValue = lang === 'de' && DE[core] !== undefined ? s.en.replace(core, DE[core]) : s.en; });
+    STATIC_ATTR.forEach(s => s.el.setAttribute('aria-label', T(s.en)));
+    $('srcDe').hidden = lang !== 'de';
+    langSel.value = lang;
+    $('play').querySelector('span').textContent = T(playing ? 'Pause' : 'Run the day');
+    $('labels').innerHTML = labelsSVG();
+    setScript();
+    render();
+  }
+  langSel.addEventListener('change', () => {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+    applyLang(langSel.value);
+  });
+  applyLang(pickLang());
 
   // For the test only: read the model without touching the page.
   window.__state = () => { const C = level(cur, t); return { case: cur, t: +t.toFixed(2), playing, zone: zoneOf(C), lens: Math.min(Math.round(C * 18), MEDL.length), blood: Math.min(Math.round(C * 30), BLOOD.length), step: stepAt(cur, t) }; };

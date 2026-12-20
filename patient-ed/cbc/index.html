@@ -33,6 +33,10 @@ h1 span { font-weight: 400; color: var(--ink-2); }
 .notice { font-size: 12.5px; line-height: 1.35; color: var(--muted); margin: 4px 0 0; }
 .allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px;
   border: 1px solid var(--border); border-radius: 22px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
+.topnav { flex: none; display: flex; gap: 8px; align-items: center; }
+.lang { flex: none; min-height: 44px; height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 22px; color: var(--ink);
+  font: inherit; font-size: 15px; background: var(--surface); cursor: pointer; }
+.lang:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 18px; }
 .pic { margin: 0; min-height: 0; min-width: 0; position: relative; }
 .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -71,6 +75,14 @@ h1 span { font-weight: 400; color: var(--ink-2); }
 .t-out-halo { fill: var(--ink); stroke: var(--page); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 .ring-out { fill: none; stroke: var(--ink); }
 @media (orientation: portrait) {
+  /* German, upright: the notice runs the full width under the title and the menus, so the longer German notice takes no extra line. */
+  html[lang="de"] header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; align-items: start; }
+  html[lang="de"] header .ttl { display: contents; }
+  html[lang="de"] header .notice { grid-column: 1 / -1; grid-row: 2; }
+  html[lang="de"] header .topnav { grid-column: 2; grid-row: 1; }
+  /* German steps run longer: one point smaller upright (about 6 percent), so the picture keeps its size. */
+  html[lang="de"] #steps { font-size: 14.5px; line-height: 1.33; }
+  html[lang="de"] #steps li { margin-bottom: 4px; }
   .stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
   .side { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 18px; row-gap: 8px; align-items: start; }
   .ctl { grid-column: 1; grid-row: 1; }
@@ -89,7 +101,10 @@ h1 span { font-weight: 400; color: var(--ink-2); }
       <h1>Complete blood count (CBC) <span>· a drop of blood as the lab sees it under the microscope</span></h1>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    <div class="topnav">
+      <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    </div>
   </header>
   <main class="stage">
     <figure class="pic" id="pic" data-cell="red" data-count="usual" data-playing="false">
@@ -128,6 +143,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
         <details class="sources" id="sources">
           <summary>Sources (13)</summary>
           <div class="srcpanel">
+            <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
             <h2>Sources for every statement on this page</h2>
             <p>Every sentence on the page comes from one of these pages, opened and read on 2026-12-19 or 2026-12-20. The page gives no lab values or normal ranges: each laboratory sets its own. Drawing, not a photograph: cell shapes, colours and numbers are drawn to show the idea. Not yet reviewed by a clinician.</p>
             <ol id="srcList">
@@ -157,6 +173,116 @@ h1 span { font-weight: 400; color: var(--ink-2); }
 (() => {
   const NS = 'http://www.w3.org/2000/svg', f = v => (+v).toFixed(1);
   const $ = id => document.getElementById(id);
+
+  // ---------- German (patient-ed/TRANSLATE-DE.md): every English string the patient sees, and its German ----------
+  // "\n" breaks a name on the picture into two lines; "­" is a soft hyphen for the narrow buttons.
+  const DE = {
+    'Complete blood count (CBC): the cells in a drop of blood': 'Blutbild: die Zellen in einem Tropfen Blut',
+    'Complete blood count (CBC)': 'Blutbild',
+    '· a drop of blood as the lab sees it under the microscope': '· ein Tropfen Blut, wie ihn das Labor unter dem Mikroskop sieht',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'A stained drop of blood under the microscope, with the chosen kind of cell named, a close-up of it, and what it does in the body.':
+      'Ein gefärbter Tropfen Blut unter dem Mikroskop, mit der gewählten Zellart benannt, einer Nahaufnahme davon und ihrer Aufgabe im Körper.',
+    'Simplified drawing; the circles are magnified further.': 'Vereinfachte Zeichnung; die Kreise sind stärker vergrößert.',
+    'Show': 'Zeigen', 'Count': 'Anzahl',
+    'Red cells': 'Rote Blut­körperchen', 'White cells': 'Weiße Blut­körperchen', 'Platelets': 'Blut­plättchen',
+    'Low': 'Niedrig', 'Usual': 'Üblich', 'High': 'Hoch',
+    'A count outside the usual range does not always mean an illness that needs treatment. The page shows no numbers: each laboratory sets its own range.':
+      'Ein Wert außerhalb des üblichen Bereichs bedeutet nicht immer eine behandlungsbedürftige Krankheit. Die Seite zeigt keine Zahlen: Jedes Labor legt seinen eigenen Bereich fest.',
+    'Play': 'Abspielen', 'Pause': 'Anhalten',
+    'Sources (13)': 'Quellen (13)',
+    'Sources for every statement on this page': 'Quellen für jede Aussage auf dieser Seite',
+    'Not yet reviewed by a clinician.': 'Noch nicht ärztlich geprüft.',
+    // the names on the slide
+    'fewer red cells, more empty space': 'weniger rote Blutkörperchen, mehr leerer Raum',
+    'more red cells, packed close': 'mehr rote Blutkörperchen, dicht gedrängt',
+    'red cells': 'rote Blutkörperchen',
+    'thin middle, thicker rim': 'dünne Mitte, dickerer Rand',
+    'red cell': 'rotes Blutkörperchen',
+    'only one white cell here: ': 'hier nur ein weißes Blutkörperchen: ',
+    'neutrophil': 'Neutrophiler', 'lymphocyte': 'Lymphozyt', 'monocyte': 'Monozyt',
+    'more white cells': 'mehr weiße Blutkörperchen',
+    'white cell': 'weißes Blutkörperchen',
+    'few platelets': 'wenige Blutplättchen', 'many platelets': 'viele Blutplättchen',
+    'platelets: small pieces of cells': 'Blutplättchen: kleine Zellstücke',
+    'platelet': 'Blutplättchen',
+    // the close-up
+    'One red cell, cut in half': 'Ein rotes Blutkörperchen, halbiert',
+    'thin middle': 'dünne\nMitte', 'thick rim': 'dicker\nRand',
+    'In the bone marrow': 'Im Knochenmark',
+    'very large marrow cell': 'sehr große\nKnochenmarkzelle',
+    'platelets break off': 'Blutplättchen\nlösen sich ab',
+    'Five kinds': 'Fünf Arten',
+    'Neutrophil': 'Neutrophiler', 'Lymphocyte': 'Lymphozyt', 'Monocyte': 'Monozyt', 'Eosinophil': 'Eosinophiler', 'Basophil': 'Basophiler',
+    // "In the body"
+    'In the body: ': 'Im Körper: ',
+    'giving up oxygen': 'Sauerstoff abgeben', 'off to fight germs': 'Keime bekämpfen', 'sealing a break': 'Riss abdichten',
+    'capillary': 'Haargefäß',
+    'oxygen into the tissue': 'Sauerstoff ins Gewebe',
+    'fewer red cells: less oxygen': 'weniger rote Blutkörperchen:\nweniger Sauerstoff',
+    'more red cells: thicker blood': 'mehr rote Blutkörperchen:\ndickeres Blut',
+    'flexible red cells': 'biegsame rote\nBlutkörperchen',
+    'flexible red cell': 'biegsames rotes\nBlutkörperchen',
+    'germs': 'Keime',
+    'few white cells': 'wenige weiße\nBlutkörperchen', 'many white cells': 'viele weiße\nBlutkörperchen',
+    'white cell squeezes out': 'weißes Blutkörperchen\ndrückt sich hinaus',
+    'blood leaks out': 'Blut tritt aus',
+    'too few platelets to close the break': 'zu wenige Blutplättchen,\num den Riss zu schließen',
+    'clot inside the vessel': 'Gerinnsel im Gefäß',
+    'break sealed': 'Riss verschlossen',
+    'platelets stick: a plug seals the break': 'Blutplättchen haften:\nein Pfropf verschließt den Riss',
+    // the doctor's script
+    'The CBC counts each kind of cell in a blood sample. Here a drop is spread on a glass slide, stained and seen under the microscope.':
+      'Das Blutbild zählt jede Zellart in einer Blutprobe. Hier ist ein Tropfen auf ein Glasplättchen gestrichen, gefärbt und unter dem Mikroskop zu sehen.',
+    'Red cells: a low count': 'Rote Blutkörperchen: niedrige Anzahl', 'Red cells: a high count': 'Rote Blutkörperchen: hohe Anzahl',
+    'Red cells are the most numerous. Each is a tiny disc, thin in the middle and thicker at the rim, full of hemoglobin: an iron-rich protein that carries oxygen from the lungs to every cell in the body.':
+      'Rote Blutkörperchen sind die häufigsten Zellen. Jedes ist eine winzige Scheibe, in der Mitte dünn, am Rand dicker, voller Hämoglobin: einem eisenreichen Eiweiß, das Sauerstoff von der Lunge zu jeder Körperzelle bringt.',
+    'The disc bends, so red cells can pass through the tiniest blood vessels and give up their oxygen (circle, bottom right).':
+      'Die Scheibe ist biegsam. So passen rote Blutkörperchen durch die feinsten Blutgefäße und geben dort ihren Sauerstoff ab (Kreis unten rechts).',
+    'The CBC counts the red cells, measures their hemoglobin, and the share of the blood they fill (the hematocrit).':
+      'Das Blutbild zählt die roten Blutkörperchen, misst ihr Hämoglobin und den Anteil des Blutes, den sie ausfüllen (den Hämatokrit).',
+    'Too few red cells or too little hemoglobin is called anemia.':
+      'Zu wenige rote Blutkörperchen oder zu wenig Hämoglobin nennt man Blutarmut (Anämie).',
+    'The body’s cells then do not get all the oxygen they need. This can cause tiredness, weakness, shortness of breath, dizziness and pale skin.':
+      'Die Zellen des Körpers bekommen dann nicht den ganzen Sauerstoff, den sie brauchen. Das kann Müdigkeit, Schwäche, Kurzatmigkeit, Schwindel und blasse Haut verursachen.',
+    'With too many red cells, they fill a bigger share of the blood and the blood becomes too thick. This can cause headaches, dizziness and vision problems.':
+      'Bei zu vielen roten Blutkörperchen füllen sie einen größeren Anteil des Blutes, und das Blut wird zu dick. Das kann Kopfschmerzen, Schwindel und Sehstörungen verursachen.',
+    'Losing water (dehydration) can also raise the share, because the liquid part of the blood falls.':
+      'Auch Wasserverlust (Dehydratation) kann den Anteil erhöhen, weil der flüssige Teil des Blutes abnimmt.',
+    'White cells: a low count': 'Weiße Blutkörperchen: niedrige Anzahl', 'White cells: a high count': 'Weiße Blutkörperchen: hohe Anzahl',
+    'White cells are larger than red cells and fewer. There are five kinds (right). The CBC counts them all together; a test called a differential counts each kind.':
+      'Weiße Blutkörperchen sind größer als rote und seltener. Es gibt fünf Arten (rechts). Das Blutbild zählt sie alle zusammen; ein Test namens Differentialblutbild zählt jede Art einzeln.',
+    'White cells travel in the blood, then move through the wall of the smallest vessels into the tissue, where they fight germs (circle, bottom right).':
+      'Weiße Blutkörperchen reisen im Blut und wandern dann durch die Wand der kleinsten Gefäße ins Gewebe, wo sie Keime bekämpfen (Kreis unten rechts).',
+    'Neutrophils, the most common kind, are the body’s main defence against germs.':
+      'Neutrophile, die häufigste Art, sind die wichtigste Abwehr des Körpers gegen Keime.',
+    'With too few white cells (leukopenia), the body has fewer white cells than it needs. White cells help the body fight off infections.':
+      'Bei zu wenigen weißen Blutkörperchen (Leukopenie) hat der Körper weniger davon, als er braucht. Sie helfen dem Körper, Infektionen abzuwehren.',
+    'Bone marrow diseases, cancer treatment (chemotherapy) and some medicines can lower the count.':
+      'Erkrankungen des Knochenmarks, eine Krebsbehandlung (Chemotherapie) und manche Medikamente können die Anzahl senken.',
+    'When the body is sick, it makes more white cells to fight the illness, so the count rises (leukocytosis).':
+      'Wenn der Körper krank ist, bildet er mehr weiße Blutkörperchen, um die Krankheit zu bekämpfen, und die Anzahl steigt (Leukozytose).',
+    'Infection is one cause. Inflammation, allergy, some medicines, stress and leukemia can also raise it.':
+      'Eine Infektion ist eine Ursache. Auch Entzündungen, Allergien, manche Medikamente, Stress und Leukämie können sie erhöhen.',
+    'Platelets: a low count': 'Blutplättchen: niedrige Anzahl', 'Platelets: a high count': 'Blutplättchen: hohe Anzahl',
+    'Platelets are the small specks between the cells: not whole cells but small pieces that break off a very large cell in the bone marrow (top right).':
+      'Blutplättchen sind die kleinen Punkte zwischen den Zellen: keine ganzen Zellen, sondern Stückchen, die sich von einer sehr großen Knochenmarkzelle lösen (oben rechts).',
+    'When a blood vessel is injured, platelets become sticky and clump into a plug that seals the break and stops the bleeding (circle, bottom right).':
+      'Wird ein Blutgefäß verletzt, werden Blutplättchen klebrig und ballen sich zu einem Pfropf, der den Riss verschließt und die Blutung stoppt (Kreis unten rechts).',
+    'The CBC counts how many platelets there are in the blood.': 'Das Blutbild zählt, wie viele Blutplättchen im Blut sind.',
+    'With too few platelets (thrombocytopenia), bleeding can last a long time, even from small injuries. Blood can leak under the skin as bruises or tiny red spots.':
+      'Bei zu wenigen Blutplättchen (Thrombozytopenie) können Blutungen lange dauern, auch bei kleinen Verletzungen. Blut kann unter die Haut austreten: blaue Flecken oder winzige rote Punkte.',
+    'With too many platelets, clots can form inside blood vessels and block blood flow. Many people with a high count have no symptoms.':
+      'Bei zu vielen Blutplättchen können sich Gerinnsel in Blutgefäßen bilden und den Blutfluss blockieren. Viele Menschen mit einer hohen Anzahl haben keine Beschwerden.',
+  };
+  let LANG = 'en';
+  const LANG_KEY = 'patient-ed-lang';
+  const tr = s => (LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s)) ? DE[s] : s;
+  // A name of one or more lines ("\n"): one line is drawn exactly as before; more lines stack upward from y (up) or downward.
+  const lines = (text, x, y, size, up) => { const L = String(text).split('\n'); if (L.length === 1) return text; const lh = size * 1.12, y0 = up ? y - (L.length - 1) * lh : y;
+    return L.map((l, i) => '<tspan x="' + f(x) + '" y="' + f(y0 + i * lh) + '">' + l + '</tspan>').join(''); };
   // ---------- geometry of the picture (viewBox 1000 by 940) ----------
   const FIELD = { x: 425, y: 480, r: 405 };          // the microscope field
   const CLOSE = { x: 868, y: 212, r: 118 };          // the close-up of one cell
@@ -309,6 +435,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
 
   // A name on the picture: a thin leader from the thing to a word on a pale band.
   function name(text, at, pos, opt = {}) {
+    text = tr(text);
     const fs = opt.size || 19, w = text.length * fs * 0.53 + 16, h = fs + 10, anchor = opt.anchor || 'start';
     const bx = anchor === 'end' ? pos[0] - w : anchor === 'middle' ? pos[0] - w / 2 : pos[0];
     const ends = [].concat(at.length && Array.isArray(at[0]) ? at : [at]);
@@ -337,7 +464,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
       const seen = new Set();
       F.whites.forEach(([k, x, y], i) => { s += ring(x, y, WBC_R[k] + 6); });
       const [k0, x0, y0] = F.whites[0];
-      s += name(count === 'low' ? 'only one white cell here: ' + KIND[k0] : KIND[k0], [x0, y0 - WBC_R[k0] - 2], [count === 'low' ? 90 : 160, 300], { bold: true, size: 21 });
+      s += name(count === 'low' ? tr('only one white cell here: ') + tr(KIND[k0]) : KIND[k0], [x0, y0 - WBC_R[k0] - 2], [count === 'low' ? 90 : 160, 300], { bold: true, size: 21 });
       if (count === 'usual') s += name('lymphocyte', [585, 640 - 23], [470, 575], { bold: true, size: 21 });
       if (count === 'high') s += name('more white cells', F.whites.slice(1).map(([k, x, y]) => [x, y - WBC_R[k] - 4]), [330, 545], { bold: true, size: 21 });
       void seen;
@@ -351,11 +478,11 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   }
 
   // ---------- the close-up, top right ----------
-  function closeTitle(t) { return '<text x="' + CLOSE.x + '" y="' + (CLOSE.y - CLOSE.r - 14) + '" text-anchor="middle" font-size="19" font-weight="700" class="t-out-halo">' + t + '</text>'; }
+  function closeTitle(t) { return '<text x="' + CLOSE.x + '" y="' + (CLOSE.y - CLOSE.r - 14) + '" text-anchor="middle" font-size="19" font-weight="700" class="t-out-halo">' + tr(t) + '</text>'; }
   function lens(inner) {
     return '<circle cx="' + CLOSE.x + '" cy="' + CLOSE.y + '" r="' + (CLOSE.r + 5) + '" fill="#fffdfb" filter="url(#shadow)"/><g clip-path="url(#clipClose)"><rect x="' + (CLOSE.x - CLOSE.r) + '" y="' + (CLOSE.y - CLOSE.r) + '" width="' + CLOSE.r * 2 + '" height="' + CLOSE.r * 2 + '" fill="url(#gSlide)"/>' + inner + '</g><circle cx="' + CLOSE.x + '" cy="' + CLOSE.y + '" r="' + CLOSE.r + '" fill="none" stroke="#2b2523" stroke-width="3"/>';
   }
-  const smallName = (text, x, y, anchor = 'middle', size = 16) => '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="600" fill="#151212" stroke="#fffdfb" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
+  const smallName = (text, x, y, anchor = 'middle', size = 16, up = true) => '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="600" fill="#151212" stroke="#fffdfb" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">' + lines(tr(text), x, y, size, up) + '</text>';
   function drawClose(cell) {
     const cx = CLOSE.x, cy = CLOSE.y; let s = '';
     if (cell === 'red') {
@@ -367,9 +494,9 @@ h1 span { font-weight: 400; color: var(--ink-2); }
       const outline = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [x, -y])].map(([x, y]) => [cx + x, y0 + y]);
       const side = '<path d="' + blob(outline) + '" fill="url(#gRbcSide)" stroke="#8d342f" stroke-width="1.2"/>';
       s = lens(top + '<path d="M' + cx + ',' + (cy - 16) + 'L' + cx + ',' + (cy - 6) + '" stroke="#1d1a1a" stroke-width="1.6"/><path d="M' + (cx - 5) + ',' + (cy - 11) + 'L' + cx + ',' + (cy - 4) + 'L' + (cx + 5) + ',' + (cy - 11) + '" fill="none" stroke="#1d1a1a" stroke-width="1.6"/>' + side +
-        '<line x1="' + cx + '" y1="' + (y0 + 3) + '" x2="' + (cx - 30) + '" y2="' + (y0 + 36) + '" stroke="#1d1a1a" stroke-width="1.3"/>' + smallName('thin middle', cx - 36, y0 + 52) +
+        '<line x1="' + cx + '" y1="' + (y0 + 3) + '" x2="' + (cx - 30) + '" y2="' + (y0 + 36) + '" stroke="#1d1a1a" stroke-width="1.3"/>' + smallName('thin middle', cx - 36, y0 + 52, 'middle', 16, false) +
         '<line x1="' + (cx + W - 26) + '" y1="' + (y0 + rim - 3) + '" x2="' + (cx + W - 40) + '" y2="' + (y0 + 36) + '" stroke="#1d1a1a" stroke-width="1.3"/>') +
-        '<g>' + smallName('thick rim', cx + 48, y0 + 52) + '</g>';
+        '<g>' + smallName('thick rim', cx + 48, y0 + 52, 'middle', 16, false) + '</g>';
       s = closeTitle('One red cell, cut in half') + s;
     } else if (cell === 'plt') {
       // A very large marrow cell breaking into platelets at its edge.
@@ -380,20 +507,22 @@ h1 span { font-weight: 400; color: var(--ink-2); }
       // Pieces pinching off the right edge, and free platelets beside it.
       [[66, -30], [72, 2], [64, 34], [50, 62]].forEach(([a, b], i) => { inner += plt(cx - 18 + a, cy + 6 + b, 1.5, 70 + i); });
       [[96, -50], [104, 18], [92, 74], [70, 96]].forEach(([a, b], i) => { inner += plt(cx - 18 + a, cy + 6 + b, 1.5, 80 + i); });
-      s = closeTitle('In the bone marrow') + lens(inner) + smallName('very large marrow cell', cx - 20, cy + CLOSE.r + 26, 'middle', 17) + smallName('platelets break off', cx + 42, cy - 70, 'middle', 16);
+      s = closeTitle('In the bone marrow') + lens(inner) + smallName('very large marrow cell', LANG === 'de' ? cx + 20 : cx - 20, cy + CLOSE.r + 26, 'middle', 17, false) + smallName('platelets break off', LANG === 'de' ? cx + 32 : cx + 42, cy - 70, 'middle', 16);
     } else {
       // The five kinds of white cell, each from a different place on the slide.
       const kinds = [['neutrophil', 'Neutrophil'], ['lymphocyte', 'Lymphocyte'], ['monocyte', 'Monocyte'], ['eosinophil', 'Eosinophil'], ['basophil', 'Basophil']];
-      s += '<text x="' + GAL.x + '" y="' + 22 + '" text-anchor="middle" font-size="17" font-weight="700" class="t-out-halo">Five kinds</text>';
+      s += '<text x="' + GAL.x + '" y="' + 22 + '" text-anchor="middle" font-size="17" font-weight="700" class="t-out-halo">' + tr('Five kinds') + '</text>';
       kinds.forEach(([k, label], i) => {
         const y = GAL.y0 + 14 + i * GAL.dy, sc = (GAL.r - 4) / WBC_R[k] * (k === 'lymphocyte' ? 0.8 : k === 'monocyte' ? 1.0 : 0.92);
         s += '<clipPath id="gal' + i + '"><circle cx="' + GAL.x + '" cy="' + y + '" r="' + GAL.r + '"/></clipPath>';
         s += '<circle cx="' + GAL.x + '" cy="' + y + '" r="' + (GAL.r + 3) + '" fill="#fffdfb" filter="url(#shadow)"/><g clip-path="url(#gal' + i + ')"><rect x="' + (GAL.x - GAL.r) + '" y="' + (y - GAL.r) + '" width="' + GAL.r * 2 + '" height="' + GAL.r * 2 + '" fill="url(#gSlide)"/>' + wbc(k, GAL.x, y, sc, 600 + i) + '</g>';
         s += '<circle cx="' + GAL.x + '" cy="' + y + '" r="' + GAL.r + '" fill="none" stroke="#2b2523" stroke-width="2"/>';
-        s += '<text x="' + GAL.x + '" y="' + (y + GAL.r + 19) + '" text-anchor="middle" font-size="17" font-weight="600" class="t-out-halo">' + label + '</text>';
+        s += '<text x="' + GAL.x + '" y="' + (y + GAL.r + 19) + '" text-anchor="middle" font-size="17" font-weight="600" class="t-out-halo">' + tr(label) + '</text>';
       });
     }
     $('close').innerHTML = s;
+    // German titles run longer: keep every word inside the picture's right edge.
+    if (LANG === 'de') $('close').querySelectorAll('text').forEach(el => { const b = el.getBBox(), over = b.x + b.width - 994; if (over > 0) el.setAttribute('x', f(+el.getAttribute('x') - over)); });
   }
 
   // ---------- "In the body": the cell's job, moving ----------
@@ -426,7 +555,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   // A red cell bending as it passes through a capillary: a parachute shape, rounded in front.
   const bentRed = (x, y) => '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="11.5" ry="23" fill="url(#gRbcBody)" stroke="#8d342f" stroke-width="1"/><path d="M' + f(x - 5) + ',' + f(y - 15) + 'Q' + f(x + 3) + ',' + f(y) + ' ' + f(x - 5) + ',' + f(y + 15) + '" fill="none" stroke="#f3b2a6" stroke-width="3" stroke-linecap="round" opacity="0.7"/>';
   const germ = (x, y, a, op = 1) => '<g opacity="' + f(op) + '"><rect x="' + f(x - 11) + '" y="' + f(y - 4.5) + '" width="22" height="9" rx="4.5" transform="rotate(' + a + ' ' + f(x) + ' ' + f(y) + ')" fill="#7f9b3c" stroke="#4f6620" stroke-width="1.2"/></g>';
-  const bName = (text, at, pos, anchor = 'start') => '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0] + (anchor === 'end' ? 3 : anchor === 'middle' ? 0 : -3)) + '" y2="' + f(pos[1] + (at[1] > pos[1] ? 5 : -16)) + '" stroke="#1d1a1a" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3" fill="#1d1a1a"/>' + smallName(text, pos[0], pos[1], anchor, 17);
+  const bName = (text, at, pos, anchor = 'start') => '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(pos[0] + (anchor === 'end' ? 3 : anchor === 'middle' ? 0 : -3)) + '" y2="' + f(pos[1] + (at[1] > pos[1] ? 5 : -16)) + '" stroke="#1d1a1a" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3" fill="#1d1a1a"/>' + smallName(text, pos[0], pos[1], anchor, 17, at[1] > pos[1]);
   const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   const clamp = t => t < 0 ? 0 : t > 1 ? 1 : t;
 
@@ -447,7 +576,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
         }
       }
       return { s: s + o2, names: bName('capillary', [-120, -26], [-118, -112]) + bName('oxygen into the tissue', [70, 72], [-10, 140], 'middle') +
-        (count === 'low' ? smallName('fewer red cells: less oxygen', 0, -138, 'middle', 17) : count === 'high' ? smallName('more red cells: thicker blood', 0, -138, 'middle', 17) : (near === null ? smallName('flexible red cells', 20, -126, 'middle', 17) : bName('flexible red cell', [near, -18], [20, -126], 'middle'))) };
+        (count === 'low' ? smallName('fewer red cells: less oxygen', 0, -138, 'middle', 17) : count === 'high' ? smallName('more red cells: thicker blood', 0, -138, 'middle', 17) : (near === null ? smallName('flexible red cells', 20, LANG === 'de' ? -134 : -126, 'middle', 17) : bName('flexible red cell', [near, -18], [20, LANG === 'de' ? -134 : -126], 'middle'))) };
     },
     white(count, t) {
       let s = '<rect x="' + (-BR) + '" y="' + (-BR) + '" width="' + 2 * BR + '" height="' + 2 * BR + '" fill="url(#gTissue)"/>';
@@ -549,7 +678,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   }
   function frame() {
     // The title sits partly over the slide, so it has its own pale band and reads the same in light and dark.
-    const tt = 'In the body: ' + TITLES[state.cell], tw = tt.length * 19 * 0.54 + 22;
+    const tt = tr('In the body: ') + tr(TITLES[state.cell]), tw = tt.length * 19 * 0.54 + 22;
     const title = '<rect x="' + f(-tw / 2) + '" y="' + (-BR - 44) + '" width="' + f(tw) + '" height="30" rx="15" fill="#fffdfb" stroke="#1d1a1a" stroke-opacity="0.35"/><text x="0" y="' + (-BR - 22) + '" text-anchor="middle" font-size="19" font-weight="700" fill="#151212">' + tt + '</text>';
     $('body').setAttribute('transform', 'translate(' + BODY.x + ' ' + BODY.y + ')');
     $('body').innerHTML = '<circle r="' + (BR + 6) + '" fill="#fffdfb" filter="url(#shadow)"/><g clip-path="url(#clipBody)"><g id="bodyScene"></g></g><circle r="' + BR + '" fill="none" stroke="#2b2523" stroke-width="3"/><g id="bodyNames"></g>' + title;
@@ -561,8 +690,8 @@ h1 span { font-weight: 400; color: var(--ink-2); }
     nameField(state.cell, state.count, F);
     drawClose(state.cell);
     frame();
-    $('caseTitle').textContent = SCRIPT[state.cell].title[state.count];
-    $('steps').innerHTML = steps(state.cell, state.count).map(t => '<li>' + t + '</li>').join('');
+    $('caseTitle').textContent = tr(SCRIPT[state.cell].title[state.count]);
+    $('steps').innerHTML = steps(state.cell, state.count).map(t => '<li>' + tr(t) + '</li>').join('');
     document.querySelectorAll('[data-cell]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.cell === state.cell)); });
     document.querySelectorAll('.counts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.count === state.count)));
   }
@@ -576,7 +705,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   function setPlaying(on) {
     state.playing = on; pic.dataset.playing = String(on);
     $('play').setAttribute('aria-pressed', String(on));
-    $('playTxt').textContent = on ? 'Pause' : 'Play';
+    $('playTxt').textContent = tr(on ? 'Pause' : 'Play');
     $('playIco').setAttribute('d', on ? 'M2 1h3v10h-3zM7 1h3v10h-3z' : 'M2 1l9 5l-9 5z');
     cancelAnimationFrame(raf);
     if (on) { state.t0 = performance.now() - state.t * PERIOD; raf = requestAnimationFrame(tick); }
@@ -586,6 +715,38 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   $('play').addEventListener('click', () => setPlaying(!state.playing));
   // Close the sources with a tap outside them.
   document.addEventListener('click', e => { const d = $('sources'); if (d.open && !d.contains(e.target)) d.open = false; });
+  // ---------- the language menu ----------
+  // The page's fixed text nodes and attributes, recorded in English once.
+  const STATIC = [];
+  (() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest('#field, #fieldNames, #close, #body, #srcList, #caseTitle, #steps, #playTxt')) continue;
+      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+      if (m[2] && Object.prototype.hasOwnProperty.call(DE, m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] });
+    }
+  })();
+  const TITLE_EN = document.title, langSel = $('lang');
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    document.documentElement.lang = LANG;
+    document.title = tr(TITLE_EN);
+    STATIC.forEach(s => { s.node.nodeValue = s.pre + tr(s.en) + s.post; });
+    langSel.value = LANG; $('deSrcNote').hidden = LANG !== 'de';
+    $('playTxt').textContent = tr(state.playing ? 'Pause' : 'Play');
+    render();
+  }
+  function startLang() {
+    const q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); if (q) return q[1];
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'de') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  langSel.addEventListener('change', () => {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    applyLang(langSel.value);
+  });
+  LANG = startLang();
+  if (LANG === 'de') applyLang('de'); else langSel.value = 'en';
   render();
   setPlaying(!reduce.matches);
 })();

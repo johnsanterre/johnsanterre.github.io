@@ -29,6 +29,10 @@ header.top { display: flex; align-items: flex-start; gap: 14px; flex: none; }
 h1 { font-size: 23px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 h1 span { font-weight: 400; color: var(--ink-2); }
 .notice { font-size: 12.5px; line-height: 1.35; color: var(--muted); margin: 4px 0 0; }
+.tools { flex: none; display: flex; gap: 8px; align-items: flex-start; }
+#lang { flex: none; height: 44px; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 22px;
+  color: var(--ink); font: inherit; font-size: 15px; background: var(--surface); cursor: pointer; }
+#lang:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .allpages { flex: none; min-height: 44px; min-width: 44px; padding: 0 18px; display: inline-flex; align-items: center;
   border: 1px solid var(--border); border-radius: 22px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface); }
 main.stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 16px; }
@@ -78,6 +82,10 @@ figure.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; displa
 .lead { stroke: #2a211c; stroke-width: 1.3; fill: none; }
 .region { font-size: 23px; font-weight: 700; paint-order: stroke; stroke-linejoin: round; stroke-width: 5px; }
 .legend { font-size: 16px; fill: #3a2f27; }
+/* German runs longer: the steps go down from 15.5 to 14.2 px (8 percent). */
+html[lang="de"] #steps { font-size: 14.2px; line-height: 1.3; }
+/* The language menu takes about 110 px of the header. At 23 px the English title would wrap to a second line in landscape and push the LDL steps out of the panel. */
+@media (orientation: landscape) { h1 { font-size: 22px; } }
 @media (orientation: portrait) {
   body { padding: 14px 16px; }
   main.stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
@@ -96,7 +104,10 @@ figure.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; displa
     <h1>What a cholesterol test counts <span>· the particles that carry cholesterol and fat in the blood, cut open</span></h1>
     <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
   </div>
-  <a class="allpages" href="../index.html">All pages</a>
+  <div class="tools">
+    <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <a class="allpages" href="../index.html">All pages</a>
+  </div>
 </header>
 <main class="stage">
   <figure class="pic" id="pic">
@@ -145,6 +156,7 @@ figure.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; displa
       <details class="sources" id="sources">
         <summary>Sources (19)</summary>
         <div class="srcpanel">
+          <p id="src-de" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p>Every sentence and label on this page comes from these sources, all opened and read in December 2026. The page shows no test values, units or ranges, and reads no one's results.</p>
           <ol id="srclist">
             <li><b>Cholesterol Levels</b> (lab test page), MedlinePlus, U.S. National Library of Medicine, updated 15 October 2024. <span class="what">What a cholesterol test measures; total cholesterol includes LDL and HDL; LDL often "calculated"; VLDL mainly carries triglycerides, LDL mainly cholesterol; VLDL not usually on a routine test.</span> <a href="https://medlineplus.gov/lab-tests/cholesterol-levels/">https://medlineplus.gov/lab-tests/cholesterol-levels/</a></li>
@@ -179,6 +191,177 @@ figure.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; displa
 'use strict';
 const $ = id => document.getElementById(id);
 const art = $('art');
+// ---------- German: every English string the patient can see, with its German ----------
+// The English stays the key, so the English page reads exactly as before. A German label line may carry \n to wrap.
+// The sources panel stays in English apart from its button and one German line at its top.
+const DE = {
+  // page frame
+  'What a cholesterol test counts: LDL, HDL and triglycerides': 'Was ein Cholesterintest misst: LDL, HDL und Triglyceride',
+  'What a cholesterol test counts': 'Was ein Cholesterintest misst',
+  '· the particles that carry cholesterol and fat in the blood, cut open': '· die Fett- und Cholesterinträger im Blut, aufgeschnitten',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'Lines of a cholesterol test': 'Werte eines Cholesterintests',
+  'Lines of a cholesterol test (lipid panel). Tap one.': 'Werte des Cholesterintests (Lipidprofil). Antippen.',
+  'Total cholesterol': 'Gesamt\u00ADcholesterin',
+  'every particle': 'alle Teilchen',
+  'LDL cholesterol': 'LDL-Cholesterin',
+  'LDL particles': 'LDL-Teilchen',
+  'HDL cholesterol': 'HDL-Cholesterin',
+  'HDL particles': 'HDL-Teilchen',
+  'Triglycerides': 'Triglyceride',
+  'fat, mostly in VLDL': 'Fett, meist in VLDL',
+  'Lp(a)': 'Lp(a)',
+  'a separate test': 'ein eigener Test',
+  'Play': 'Start',
+  'Pause': 'Pause',
+  'Sources (19)': 'Quellen (19)',
+  'Simplified drawing, about a million times life size. Not yet reviewed by a clinician.': 'Vereinfachte Zeichnung, etwa millionenfach vergrößert. Noch nicht ärztlich geprüft.',
+  // the legend and the regions of the picture
+  'cholesterol': 'Cholesterin',
+  'triglyceride (fat)': 'Triglycerid (Fett)',
+  'LDL receptor': 'LDL-Rezeptor',
+  'protein': 'Eiweiß',
+  'Liver cell': 'Leberzelle',
+  'Muscle cell': 'Muskelzelle',
+  'Fat cell': 'Fettzelle',
+  'Blood': 'Blut',
+  // labels: total
+  'VLDL: the largest, mainly fat': 'VLDL: am größten, vor allem Fett',
+  'LDL: mainly cholesterol': 'LDL: vor allem Cholesterin',
+  'HDL: the smallest': 'HDL: am kleinsten',
+  'outer shell: fat-like': 'äußere Hülle: fettähnliche',
+  'molecules and protein': 'Moleküle und Eiweiß',
+  'glowing: the cholesterol': 'leuchtend: das Cholesterin,',
+  'the total counts': 'das der Gesamtwert zählt',
+  // labels: Lp(a)
+  'an ordinary LDL particle': 'ein gewöhnliches LDL-Teilchen',
+  'Lp(a): a type of LDL particle,': 'Lp(a): eine Art LDL-Teilchen,',
+  'measured by its own test': 'mit eigenem Test gemessen',
+  'extra protein:': 'zusätzliches Eiweiß:',
+  'apolipoprotein(a)': 'Apolipoprotein(a)',
+  "its link to the LDL's own protein": 'seine Bindung an das LDL-Eiweiß',
+  '(apolipoprotein B-100)': '(Apolipoprotein B-100)',
+  // labels: LDL
+  'LDL particle, cut open': 'LDL-Teilchen,\naufgeschnitten',
+  'glowing: its cholesterol,': 'leuchtend: sein Cholesterin,',
+  'what the LDL line counts': 'das der LDL-Wert zählt',
+  'protein the receptor holds': 'Eiweiß, das der Rezeptor festhält',
+  '(a catcher)': '(ein Fänger)',
+  'pulled into the liver cell,': 'in die Leberzelle gezogen,',
+  'held by its receptor': 'von seinem Rezeptor gehalten',
+  'broken down:': 'abgebaut:',
+  'its cholesterol released': 'sein Cholesterin wird frei',
+  'the receptor goes back': 'der Rezeptor kehrt zurück',
+  'to the surface': 'an die Oberfläche',
+  // labels: HDL
+  'HDL particle, cut open': 'HDL-Teilchen, aufgeschnitten',
+  'made in the liver,': 'in der Leber gebildet,',
+  'empty at first': 'zuerst leer',
+  'picks up cholesterol': 'nimmt Cholesterin',
+  'from a body cell': 'aus einer Körperzelle auf',
+  'carries it back': 'bringt es zurück',
+  'to the liver': 'zur Leber',
+  // labels: triglycerides
+  'VLDL particle, cut open': 'VLDL-Teilchen, aufgeschnitten',
+  'VLDL, giving up its fat': 'VLDL gibt sein Fett ab',
+  'smaller now: an LDL particle': 'jetzt kleiner: LDL-Teilchen',
+  'full of fat': 'voller Fett',
+  'glowing: triglycerides (fat),': 'leuchtend: Triglyceride (Fett),',
+  'what this line counts': 'die dieser Wert zählt',
+  'fuel for': 'Brennstoff',
+  'the muscle': 'für den Muskel',
+  'stored in': 'gespeichert',
+  'the fat cell': 'in der Fettzelle',
+  // the doctor's script: total
+  'Total cholesterol: all the cholesterol in the blood': 'Gesamtcholesterin: das gesamte Cholesterin im Blut',
+  'Three particles cut open in the blood between a liver cell and a muscle cell and a fat cell: a large VLDL full of fat, an LDL full of cholesterol and a small HDL, with the cholesterol in all three glowing. Simplified drawing, magnified roughly a million times.':
+    'Drei aufgeschnittene Teilchen im Blut zwischen einer Leberzelle, einer Muskelzelle und einer Fettzelle: ein großes VLDL voller Fett, ein LDL voller Cholesterin und ein kleines HDL; das Cholesterin in allen dreien leuchtet. Vereinfachte Zeichnung, etwa millionenfach vergrößert.',
+  'Cholesterol is a waxy, fat-like substance. To travel in the blood it rides inside tiny round particles made of fat and protein.':
+    'Cholesterin ist ein wachsartiger, fettähnlicher Stoff. Im Blut wird es in winzigen runden Teilchen aus Fett und Eiweiß befördert.',
+  'Each particle has a thin shell of fat-like molecules and protein around a core of cholesterol and fat.':
+    'Jedes Teilchen hat eine dünne Hülle aus fettähnlichen Molekülen und Eiweiß um einen Kern aus Cholesterin und Fett.',
+  'The particles differ. VLDL is the largest and mainly carries fat; LDL mainly carries cholesterol; HDL is the smallest.':
+    'Die Teilchen unterscheiden sich. VLDL ist am größten und trägt vor allem Fett; LDL trägt vor allem Cholesterin; HDL ist am kleinsten.',
+  'Total cholesterol counts the cholesterol in all of them together, LDL and HDL included.':
+    'Das Gesamtcholesterin zählt das Cholesterin in allen zusammen, LDL und HDL eingeschlossen.',
+  "This page shows no numbers and reads no one's results.": 'Diese Seite zeigt keine Zahlen und wertet keine persönlichen Ergebnisse aus.',
+  // LDL
+  'LDL cholesterol: the cholesterol inside LDL particles': 'LDL-Cholesterin: das Cholesterin in den LDL-Teilchen',
+  'An LDL particle, cut open to show the cholesterol inside, caught by a blue LDL receptor on a liver cell, then pulled into the cell and broken down while the receptor returns to the surface. Simplified drawing.':
+    'Ein LDL-Teilchen, aufgeschnitten, damit das Cholesterin darin zu sehen ist, wird von einem blauen LDL-Rezeptor auf einer Leberzelle gefangen, dann in die Zelle gezogen und abgebaut, während der Rezeptor an die Oberfläche zurückkehrt. Vereinfachte Zeichnung.',
+  'LDL particles are the main carriers of cholesterol in the blood.': 'LDL-Teilchen sind die Hauptträger des Cholesterins im Blut.',
+  'Each LDL carries one copy of a protein, apolipoprotein B-100, that lets it attach to receptors on cells, most of all in the liver.':
+    'Jedes LDL trägt genau ein Eiweiß, Apolipoprotein B-100, mit dem es an Zellrezeptoren andocken kann, vor allem in der Leber.',
+  'The receptor carries the LDL into the cell, where it is broken down to release its cholesterol. The receptor then returns to the surface to catch more.':
+    'Der Rezeptor bringt das LDL in die Zelle, wo es abgebaut wird und sein Cholesterin freigibt. Dann kehrt er zur Oberfläche zurück, um weitere zu fangen.',
+  'The number of receptors on liver cells sets how quickly cholesterol leaves the blood. When the LDL level is high, cholesterol builds up in the artery walls as plaque.':
+    'Die Zahl der Rezeptoren auf den Leberzellen bestimmt, wie schnell Cholesterin das Blut verlässt. Ist der LDL-Wert hoch, lagert sich Cholesterin als Plaque in Arterienwänden ab.',
+  'The LDL line is often worked out from the total, HDL and triglycerides, and marked "calculated"; it can also be measured directly.':
+    'Der LDL-Wert wird oft aus Gesamtcholesterin, HDL und Triglyceriden errechnet und als „berechnet“ markiert; er kann auch direkt gemessen werden.',
+  // HDL
+  'HDL cholesterol: the cholesterol inside HDL particles': 'HDL-Cholesterin: das Cholesterin in den HDL-Teilchen',
+  'A small HDL particle leaves the liver nearly empty, collects cholesterol from a muscle cell, grows fuller and carries it back to the liver. Simplified drawing.':
+    'Ein kleines HDL-Teilchen verlässt die Leber fast leer, sammelt Cholesterin aus einer Muskelzelle, wird voller und bringt es zurück zur Leber. Vereinfachte Zeichnung.',
+  'The liver makes HDL particles that start out with no core of fat or cholesterol inside.': 'Die Leber bildet HDL-Teilchen, die zunächst keinen Kern aus Fett oder Cholesterin haben.',
+  'HDL picks up cholesterol from other parts of the body.': 'HDL nimmt Cholesterin aus anderen Teilen des Körpers auf.',
+  'It carries the cholesterol back to the liver, and the liver removes it from the body.': 'Es bringt das Cholesterin zurück zur Leber, und die Leber entfernt es aus dem Körper.',
+  'HDL carries only a fraction of the cholesterol in the blood.': 'HDL trägt nur einen Teil des Cholesterins im Blut.',
+  // triglycerides
+  'Triglycerides: the fat carried in the blood': 'Triglyceride: das Fett, das im Blut befördert wird',
+  'A large VLDL particle made by the liver, cut open to show glowing triglyceride molecules, gives fat to a muscle cell and a fat cell, shrinks and becomes an LDL particle. Simplified drawing.':
+    'Ein großes VLDL-Teilchen aus der Leber, aufgeschnitten, damit leuchtende Triglycerid-Moleküle zu sehen sind, gibt Fett an eine Muskelzelle und eine Fettzelle ab, schrumpft und wird zu einem LDL-Teilchen. Vereinfachte Zeichnung.',
+  'Triglycerides are the most common type of fat in the body. Each one is built from glycerol and three fatty acids.':
+    'Triglyceride sind die häufigste Fettart im Körper. Jedes ist aus Glycerin und drei Fettsäuren aufgebaut.',
+  'The liver makes VLDL particles, filled mostly with triglycerides, and releases them into the blood.':
+    'Die Leber bildet VLDL-Teilchen, die vor allem mit Triglyceriden gefüllt sind, und gibt sie ins Blut ab.',
+  'VLDL carries the triglycerides to the tissues. Muscles use them as fuel, and fat cells store them.':
+    'VLDL bringt die Triglyceride zu den Geweben. Muskeln nutzen sie als Brennstoff, Fettzellen speichern sie.',
+  'As the triglycerides are removed, the VLDL becomes smaller and turns into an LDL particle.':
+    'Während die Triglyceride entnommen werden, wird das VLDL kleiner und wird zu einem LDL-Teilchen.',
+  'VLDL itself is not usually a line on a routine test, because it is hard to measure.':
+    'VLDL selbst steht meist nicht als Wert auf einem Routinetest, weil es schwer zu messen ist.',
+  // Lp(a)
+  'Lp(a): one kind of LDL, measured by a separate test': 'Lp(a): eine Art LDL, mit einem eigenen Test gemessen',
+  'An ordinary LDL particle beside an Lp(a) particle, which is the same kind of particle with an extra beaded protein, apolipoprotein(a), linked to it. Simplified drawing.':
+    'Ein gewöhnliches LDL-Teilchen neben einem Lp(a)-Teilchen, also derselben Art Teilchen mit einem zusätzlichen perlschnurartigen Eiweiß, Apolipoprotein(a), das daran gebunden ist. Vereinfachte Zeichnung.',
+  'Lp(a) is a type of LDL particle with one extra protein, apolipoprotein(a), linked to its own protein.':
+    'Lp(a) ist eine Art LDL-Teilchen mit einem zusätzlichen Eiweiß, Apolipoprotein(a), das an sein eigenes Eiweiß gebunden ist.',
+  'Lp(a) particles are stickier than other LDL particles, so they may be more likely to cause blockages and blood clots in arteries.':
+    'Lp(a)-Teilchen sind klebriger als andere LDL-Teilchen und verursachen deshalb möglicherweise eher Verschlüsse und Blutgerinnsel in Arterien.',
+  'Genes control how much Lp(a) the body makes. The adult level is usually reached by age 5 and stays about the same.':
+    'Die Gene bestimmen, wie viel Lp(a) der Körper bildet. Der Wert eines Erwachsenen ist meist mit 5 Jahren erreicht und bleibt etwa gleich.',
+  'It is measured by a separate test, not usually part of a routine cholesterol test.':
+    'Es wird mit einem eigenen Test gemessen, der meist nicht zum üblichen Cholesterintest gehört.',
+};
+let LANG = 'en';
+const T = s => (LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s)) ? DE[s] : s;
+const LANG_KEY = 'patient-ed-lang';
+function pickLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'de' || q === 'en') return q;
+  try { const v = localStorage.getItem(LANG_KEY); if (v === 'de' || v === 'en') return v; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+// The page's fixed words, read once in English; the parts the script writes look T() up each time.
+const I18N_SKIP = '#art, #sTitle, #steps, #sNote, #playText, #lang, .srcpanel, script, style';
+const I18N = { texts: [], attrs: [], title: '' };
+function captureEnglish() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (n.nodeValue.trim() && !n.parentElement.closest(I18N_SKIP)) I18N.texts.push({ n, en: n.nodeValue });
+  document.querySelectorAll('[aria-label]').forEach(el => { if (el.id !== 'lang' && el.id !== 'art') I18N.attrs.push({ el, en: el.getAttribute('aria-label') }); });
+  I18N.title = document.title;
+}
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  $('lang').value = LANG;
+  I18N.texts.forEach(t => { const k = t.en.trim(); t.n.nodeValue = t.en.replace(k, T(k)); });
+  I18N.attrs.forEach(a => a.el.setAttribute('aria-label', T(a.en)));
+  document.title = T(I18N.title);
+  $('src-de').hidden = LANG !== 'de';
+}
 const f = v => (+v).toFixed(1);
 const D = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -404,7 +587,7 @@ function label(lines, at, anchor, o = {}) {
   let s = '';
   if (anchor) { const from = o.from || [al === 'end' ? at[0] + 6 : at[0] - 6, at[1] - 6];
     s += '<path class="lead" d="M' + f(from[0]) + ',' + f(from[1]) + 'L' + f(anchor[0]) + ',' + f(anchor[1]) + '"/><circle cx="' + f(anchor[0]) + '" cy="' + f(anchor[1]) + '" r="3.2" fill="#2a211c" stroke="#fff6e6" stroke-width="1.2"/>'; }
-  s += '<text class="' + cls + '" x="' + f(at[0]) + '" y="' + f(at[1]) + '" text-anchor="' + al + '">' + [].concat(lines).map((l, i) => '<tspan x="' + f(at[0]) + '" dy="' + (i ? '1.18em' : '0') + '">' + l + '</tspan>').join('') + '</text>';
+  s += '<text class="' + cls + '" x="' + f(at[0]) + '" y="' + f(at[1]) + '" text-anchor="' + al + '">' + [].concat(lines).flatMap(l => T(l).split('\n')).map((l, i) => '<tspan x="' + f(at[0]) + '" dy="' + (i ? '1.18em' : '0') + '">' + l + '</tspan>').join('') + '</text>';
   return o.alpha != null ? '<g opacity="' + f(o.alpha) + '">' + s + '</g>' : s;
 }
 function route(pts, col, arrow = true) {
@@ -423,7 +606,8 @@ function sceneTotal() {
   let s = particle({ x: 482, y: 222, r: 165, kind: 'vldl', rot: -6, glow: 'c' });
   s += particle({ x: 640, y: 504, r: 112, kind: 'ldl', rot: 8, glow: 'c' });
   s += particle({ x: 420, y: 598, r: 54, kind: 'hdl', rot: 0, glow: 'c' });
-  let l = label('VLDL: the largest, mainly fat', [530, 34], [560, 76], { from: [600, 42] });
+  const de = LANG === 'de';
+  let l = label('VLDL: the largest, mainly fat', [530, de ? 40 : 34], [560, 76], { from: [600, de ? 48 : 42] });
   l += label('LDL: mainly cholesterol', [540, 690], [620, 614], { from: [620, 672] });
   l += label('HDL: the smallest', [318, 702], [404, 650], { from: [380, 684] });
   l += label(['outer shell: fat-like', 'molecules and protein'], [318, 432], [356, 330], { from: [336, 414] });
@@ -465,7 +649,9 @@ function sceneLdl(t) {
   const la = t < 0.5 ? 1 - win(t, 0.44, 0.5) : win(t, 0.93, 1);
   const P = t > 0.86 ? lerpP(prev, start, ease(win(t, 0.86, 1))) : [cx, cy], pr = t > 0.86 ? 34 : rot;
   if (la > 0) {
-    l += label('LDL particle, cut open', [470, 200], [P[0] + R_LDL * Math.cos(-112 * D), P[1] + R_LDL * Math.sin(-112 * D)], { alpha: la, from: [492, 206] });
+    // In German this label sits up and to the left of the arriving particle, clear of the two leader lines that follow it.
+    l += LANG === 'de' ? label('LDL particle, cut open', [480, 96], [P[0] + R_LDL * Math.cos(-112 * D), P[1] + R_LDL * Math.sin(-112 * D)], { alpha: la, from: [486, 108], align: 'end' })
+      : label('LDL particle, cut open', [470, 200], [P[0] + R_LDL * Math.cos(-112 * D), P[1] + R_LDL * Math.sin(-112 * D)], { alpha: la, from: [492, 206] });
     const th = (WEDGE[0] + pr + 40) * D; l += label(['glowing: its cholesterol,', 'what the LDL line counts'], [520, 560], [P[0] + 0.55 * R_LDL * Math.cos(th), P[1] + 0.55 * R_LDL * Math.sin(th)], { alpha: la, from: [580, 540] });
     const bp = beltPoint(P[0], P[1], R_LDL, pr, 0.36, 0.64 * Math.PI); l += label(['protein the receptor holds', '(apolipoprotein B-100)'], [330, 640], bp, { alpha: la, from: [360, 620] });
   }
@@ -498,9 +684,11 @@ function sceneHdl(t) {
   }
   s += particle({ x: p[0], y: p[1], r, kind: 'hdl', glow: 'c', nC, alpha }) + fly;
   l += label('HDL particle, cut open', [450, 400], [p[0] - r * 0.6, p[1] + r * 0.82], { from: [530, 382], alpha: alpha });
-  l += label(['made in the liver,', 'empty at first'], [330, 300], [366, 186], { from: [350, 278] });
+  // In German the two labels the HDL's leader line swept across move: one onto the liver cell, one lower down.
+  const de = LANG === 'de';
+  l += de ? label(['made in the liver,', 'empty at first'], [20, 140], [366, 186], { from: [236, 150], cls: 'on-cell' }) : label(['made in the liver,', 'empty at first'], [330, 300], [366, 186], { from: [350, 278] });
   l += label(['picks up cholesterol', 'from a body cell'], [560, 72], [812, 150], { from: [700, 80] });
-  l += label(['carries it back', 'to the liver'], [372, 612], atLen(HDL_BACK, 0.78).p, { from: [420, 592] });
+  l += label(['carries it back', 'to the liver'], [372, de ? 648 : 612], atLen(HDL_BACK, 0.78).p, { from: [420, de ? 628 : 592] });
   return { s, l };
 }
 const TG_START = [baseX(300) + 8 + R_VLDL, 300], TG_AT = [600, 398], TG_END = [470, 215];
@@ -527,7 +715,8 @@ function sceneTg(t) {
   s += fly;
   const name = fr < 0.15 ? 'VLDL particle, cut open' : fr < 1 || t < 0.72 ? 'VLDL, giving up its fat' : 'smaller now: an LDL particle';
   l += label(name, [t > 0.72 ? 560 : 470, t > 0.72 ? 64 : 60], [p[0] + r * Math.cos(-100 * D), p[1] + r * Math.sin(-100 * D)], { alpha, from: t > 0.72 ? [572, 70] : [520, 66] });
-  if (t < 0.7) l += label(['made in the liver,', 'full of fat'], [318, 140], [360, 296], { from: [340, 158], alpha: 1 - win(t, 0.62, 0.7) });
+  if (t < 0.7) l += LANG === 'de' ? label(['made in the liver,', 'full of fat'], [20, 200], [360, 296], { from: [236, 210], cls: 'on-cell', alpha: 1 - win(t, 0.62, 0.7) })
+    : label(['made in the liver,', 'full of fat'], [318, 140], [360, 296], { from: [340, 158], alpha: 1 - win(t, 0.62, 0.7) });
   if (t > 0.28 || t < 0.02) {
     const th = (WEDGE[0] + 30) * D;
     l += label(['glowing: triglycerides (fat),', 'what this line counts'], [520, 664], [p[0] + 0.62 * r * Math.cos(th), p[1] + 0.62 * r * Math.sin(th)], { from: [600, 646], alpha: t > 0.72 ? 1 - win(t, 0.72, 0.78) : 1 });
@@ -584,15 +773,15 @@ let raf = 0, last = 0;
 function legend() {
   const y = VB.y + VB.h - 30, x0 = 312;
   let s = '<rect x="' + (x0 - 12) + '" y="' + f(y - 21) + '" width="554" height="38" rx="19" fill="#fffaf0" opacity="0.86" stroke="#d9c49c"/>';
-  s += chol(x0 + 10, y - 2, 0, 1, false) + '<text class="legend" x="' + (x0 + 30) + '" y="' + f(y + 4) + '">cholesterol</text>';
-  s += tg(x0 + 140, y - 2, 0, 1, false) + '<text class="legend" x="' + (x0 + 158) + '" y="' + f(y + 4) + '">triglyceride (fat)</text>';
-  s += receptor(x0 + 305, y - 2, -90, 0.7) + '<text class="legend" x="' + (x0 + 322) + '" y="' + f(y + 4) + '">LDL receptor</text>';
-  s += '<path d="M' + (x0 + 438) + ',' + f(y - 2) + ' q5,-6 10,0 t10,0 t10,0" fill="none" stroke="#9c4a26" stroke-width="6" stroke-linecap="round"/><text class="legend" x="' + (x0 + 476) + '" y="' + f(y + 4) + '">protein</text>';
+  s += chol(x0 + 10, y - 2, 0, 1, false) + '<text class="legend" x="' + (x0 + 30) + '" y="' + f(y + 4) + '">' + T('cholesterol') + '</text>';
+  s += tg(x0 + 140, y - 2, 0, 1, false) + '<text class="legend" x="' + (x0 + 158) + '" y="' + f(y + 4) + '">' + T('triglyceride (fat)') + '</text>';
+  s += receptor(x0 + 305, y - 2, -90, 0.7) + '<text class="legend" x="' + (x0 + 322) + '" y="' + f(y + 4) + '">' + T('LDL receptor') + '</text>';
+  s += '<path d="M' + (x0 + 438) + ',' + f(y - 2) + ' q5,-6 10,0 t10,0 t10,0" fill="none" stroke="#9c4a26" stroke-width="6" stroke-linecap="round"/><text class="legend" x="' + (x0 + 476) + '" y="' + f(y + 4) + '">' + T('protein') + '</text>';
   const top = VB.y + 34;
-  s += '<text class="region" x="' + f(Math.max(VB.x + 18, -60)) + '" y="' + f(top) + '" fill="#6e2a25" stroke="#f8d9d2">Liver cell</text>';
-  s += '<text class="region" x="' + f(Math.min(VB.x + VB.w - 18, 1060)) + '" y="' + f(top) + '" text-anchor="end" fill="#fff4ef" stroke="#86302c">Muscle cell</text>';
-  s += '<text class="region" x="' + f(Math.min(VB.x + VB.w - 18, 1060)) + '" y="' + f(Math.min(VB.y + VB.h - 70, 800)) + '" text-anchor="end" fill="#6a4a16" stroke="#fdf0c8">Fat cell</text>';
-  s += '<text class="region" x="545" y="' + f(top) + '" text-anchor="middle" fill="#8a6a2a" stroke="#fbf0d8" style="font-weight:600;font-style:italic">Blood</text>';
+  s += '<text class="region" x="' + f(Math.max(VB.x + 18, -60)) + '" y="' + f(top) + '" fill="#6e2a25" stroke="#f8d9d2">' + T('Liver cell') + '</text>';
+  s += '<text class="region" x="' + f(Math.min(VB.x + VB.w - 18, 1060)) + '" y="' + f(top) + '" text-anchor="end" fill="#fff4ef" stroke="#86302c">' + T('Muscle cell') + '</text>';
+  s += '<text class="region" x="' + f(Math.min(VB.x + VB.w - 18, 1060)) + '" y="' + f(Math.min(VB.y + VB.h - 70, 800)) + '" text-anchor="end" fill="#6a4a16" stroke="#fdf0c8">' + T('Fat cell') + '</text>';
+  s += '<text class="region" x="545" y="' + f(top) + '" text-anchor="middle" fill="#8a6a2a" stroke="#fbf0d8" style="font-weight:600;font-style:italic">' + T('Blood') + '</text>';
   $('legend').innerHTML = s;
 }
 function render() {
@@ -604,13 +793,17 @@ function render() {
   const k = C.now ? C.now(state.t) : -1;
   [...$('steps').children].forEach((li, i) => li.classList.toggle('now', i === k));
 }
+function writeText() { // the words the script writes, in the current language
+  const C = CASES[state.kind];
+  $('sTitle').textContent = T(C.title);
+  $('steps').innerHTML = C.steps.map(s => '<li>' + T(s) + '</li>').join('');
+  $('sNote').textContent = T(C.note); $('sNote').hidden = !C.note;
+  art.setAttribute('aria-label', T(C.aria));
+}
 function setCase(kind) {
   state.kind = kind; const C = CASES[kind];
   document.querySelectorAll('.lines button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === kind)));
-  $('sTitle').textContent = C.title;
-  $('steps').innerHTML = C.steps.map(s => '<li>' + s + '</li>').join('');
-  $('sNote').textContent = C.note; $('sNote').hidden = !C.note;
-  art.setAttribute('aria-label', C.aria);
+  writeText();
   $('play').hidden = !C.period;
   if (!C.period) setPlaying(false);
   else { state.t = state.playing ? 0 : C.rest; }
@@ -619,7 +812,7 @@ function setCase(kind) {
 function setPlaying(on) {
   state.playing = !!on && !!CASES[state.kind].period;
   $('play').setAttribute('aria-pressed', String(state.playing));
-  $('playText').textContent = state.playing ? 'Pause' : 'Play';
+  $('playText').textContent = T(state.playing ? 'Pause' : 'Play');
   $('playIcon').setAttribute('d', state.playing ? 'M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z' : 'M2,1 L13,7 L2,13 Z');
   cancelAnimationFrame(raf);
   if (state.playing) { last = performance.now(); raf = requestAnimationFrame(tick); }
@@ -651,11 +844,18 @@ function icons() {
 
 function layout() { fitView(); legend(); render(); }
 background(); liverTexture(); cellsLayer(); icons();
+captureEnglish(); applyLang(pickLang());
+$('lang').addEventListener('change', e => {
+  try { localStorage.setItem(LANG_KEY, e.target.value); } catch (err) {}
+  applyLang(e.target.value); writeText();
+  $('playText').textContent = T(state.playing ? 'Pause' : 'Play');
+  layout(); // the header's height changes with the language, so the view box is fitted again
+});
 setCase('total');
 layout();
 addEventListener('resize', layout);
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.playing) { cancelAnimationFrame(raf); } else if (state.playing) { last = performance.now(); raf = requestAnimationFrame(tick); } });
-window.LIPIDS = { state, setCase, setPlaying, render, cases: Object.keys(CASES), reducedMotion: () => reduce.matches };
+window.LIPIDS = { state, setCase, setPlaying, render, cases: Object.keys(CASES), reducedMotion: () => reduce.matches, DE };
 })();
 </script>
 </body>

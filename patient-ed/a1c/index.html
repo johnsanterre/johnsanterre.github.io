@@ -35,6 +35,9 @@ header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1f
 h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
 h1 .sub { font-weight: 400; color: var(--ink-2); }
 .notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.topnav { display: flex; gap: 8px; align-items: center; }
+.lang { min-height: 44px; height: 44px; padding: 0 8px; font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 .allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
 .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
@@ -95,6 +98,18 @@ details.sources p { margin: 6px 0; }
 @media (orientation: landscape) {
   .side .controls { display: flex; flex-direction: column; gap: 8px; }
 }
+/* German: the steps at 15 px (about 6 percent smaller) so the longer sentences fit; in portrait the notice runs the
+   full width under the title and the menus, so the header keeps the English height. */
+html[lang="de"] .script li { font-size: 15px; }
+/* German: "Abspielen", "1 Monat später" and "Neu starten" are wider than the English words; slimmer padding keeps the row inside the panel. */
+html[lang="de"] .row { gap: 6px; }
+html[lang="de"] .row .btn { padding: 0 6px; }
+@media (orientation: portrait) {
+  html[lang="de"] header > div { display: contents; }
+  html[lang="de"] header h1 { grid-column: 1; grid-row: 1; }
+  html[lang="de"] header .topnav { grid-column: 2; grid-row: 1; }
+  html[lang="de"] .notice { grid-column: 1 / -1; grid-row: 2; }
+}
 /* Guide mode (index.html?guide): only the label-free backdrop, written as the guide for the painting tool. */
 body.guide .app > *:not(.pic) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -107,7 +122,10 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
       <h1>The A1C test <span class="sub">&middot; why it shows the average blood sugar of the past 2 to 3 months</span></h1>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    <nav class="topnav">
+      <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    </nav>
   </header>
 
   <figure class="pic" id="picwrap">
@@ -210,6 +228,7 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
       <details class="sources" id="sources">
         <summary>Sources (6)</summary>
         <div class="srcbody">
+          <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p><b>Sources.</b> Each statement on this page comes from one of these, opened and read on 19 December 2026; the claim-by-claim list is in SOURCES.md beside this page.</p>
           <ol id="sourceList">
             <li>MedlinePlus (U.S. National Library of Medicine, NIH). <i>Hemoglobin A1C (HbA1c) Test</i>. Last updated 20 May 2025. Sections &ldquo;What is a hemoglobin A1C test?&rdquo;, &ldquo;What is it used for?&rdquo; and &ldquo;Is there anything else I need to know?&rdquo;. <a href="https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/">https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/</a></li>
@@ -232,6 +251,70 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var f1 = function (v) { return (Math.round(v * 10) / 10).toString(); };
+  // ---------------- German (patient-ed/TRANSLATE-DE.md): every English string the patient sees, and its German ----------------
+  var DE = {
+    "The A1C test: the average of the past 2 to 3 months": "Der HbA1c-Test: der Durchschnitt der letzten 2 bis 3 Monate",
+    "The A1C test": "Der HbA1c-Test (Langzeitblutzucker)",
+    "· why it shows the average blood sugar of the past 2 to 3 months": "· warum er den Durchschnitt von 2 bis 3 Monaten zeigt",
+    "For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.":
+      "Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.",
+    "All pages": "Alle Seiten",
+    "Schematic: red blood cells lined up by age in a blood vessel, from the bone marrow where they are made to the spleen where old cells are broken down, with sugar stuck to their hemoglobin; a strip of the blood sugar over the past three months above them; a magnified view inside one cell; and two gauges, the sugar in the blood now and the hemoglobin with sugar in all the cells.":
+      "Schema: rote Blutkörperchen, in einem Blutgefäß nach Alter aufgereiht, vom Knochenmark, wo sie entstehen, bis zur Milz, wo alte Zellen abgebaut werden, mit Zucker an ihrem Hämoglobin; darüber ein Streifen mit dem Blutzucker der letzten drei Monate; eine vergrößerte Ansicht in eine Zelle hinein; und zwei Anzeigen, der Zucker im Blut jetzt und das Hämoglobin mit Zucker in allen Zellen.",
+    "Blood sugar from now on": "Blutzucker ab jetzt",
+    "Lower": "Niedriger", "Higher": "Höher", "Short spike": "Kurze Spitze",
+    "Play": "Abspielen", "Pause": "Anhalten", "1 month later": "1 Monat später", "Start again": "Neu starten",
+    "Sources (6)": "Quellen (6)", "Sources.": "Quellen.", "About the picture.": "Zum Bild.",
+    "Schematic, not to scale. Not reviewed by a clinician yet.": "Schema, nicht maßstabsgetreu. Noch nicht ärztlich geprüft.",
+    // the names on the picture
+    "spleen:": "Milz:", "old red cells": "alte rote Blutkörperchen", "broken down": "werden abgebaut",
+    "bone marrow:": "Knochenmark:", "new red cells made": "neue rote Blutkörperchen",
+    "blood vessel": "Blutgefäß",
+    "new": "neu", "1 month old": "1 Monat alt", "2 months old": "2 Monate alt", "3 months old": "3 Monate alt", "120 days": "120 Tage",
+    "A blood sample holds red cells of all these ages": "Eine Blutprobe enthält rote Blutkörperchen all dieser Alter",
+    "(lined up by age here; in the body they are mixed)": "(hier nach Alter geordnet; im Körper sind sie gemischt)",
+    "Sugar in the blood over the past 3 months": "Zucker im Blut in den letzten 3 Monaten",
+    "last 30 days: count most": "letzte 30 Tage: zählen am meisten",
+    "more": "mehr", "less": "weniger",
+    "now": "jetzt", "1 month ago": "vor 1 Monat", "2 months ago": "vor 2 Monaten", "3 months ago": "vor 3 Monaten",
+    "Steady for months": "Seit Monaten gleich",
+    "sugar (glucose) in the blood": "Zucker (Glukose) im Blut",
+    "hemoglobin,": "Hämoglobin,", "carries oxygen": "trägt Sauerstoff",
+    "sugar stuck to": "Zucker haftet", "hemoglobin": "am Hämoglobin",
+    "Sugar in the": "Zucker im", "blood now": "Blut jetzt", "a home check": "Messung zu Hause",
+    "Hemoglobin with": "Hämoglobin mit", "sugar, all ages": "Zucker, alle Alter", "the A1C test": "der HbA1c-Test",
+    "the level at that moment": "der Wert in dem Moment", "the average of the past": "Durchschnitt der letzten", "2 to 3 months": "2 bis 3 Monate",
+    // the doctor's script
+    "Lower blood sugar": "Niedrigerer Blutzucker",
+    "Red blood cells are made in the bone marrow. Each carries hemoglobin, a protein that takes oxygen from the lungs to the body.":
+      "Rote Blutkörperchen entstehen im Knochenmark. Jedes trägt Hämoglobin, ein Eiweiß, das Sauerstoff von der Lunge in den Körper bringt.",
+    "Sugar (glucose) from food travels in the blood and sticks to hemoglobin. Everybody has some sugar stuck to it.":
+      "Zucker (Glukose) aus der Nahrung reist im Blut und haftet am Hämoglobin. Bei jedem Menschen haftet etwas Zucker daran.",
+    "The sugar stays stuck for as long as the red cell lives: about 3 months, up to 120 days.":
+      "Der Zucker bleibt haften, solange das rote Blutkörperchen lebt: etwa 3 Monate, bis zu 120 Tage.",
+    "Old cells are broken down, most often in the spleen, and the marrow keeps making new ones. So the blood holds red cells of many ages.":
+      "Alte Zellen werden abgebaut, meist in der Milz, und das Knochenmark bildet laufend neue. So enthält das Blut rote Blutkörperchen unterschiedlichen Alters.",
+    "The A1C test measures how much of the hemoglobin has sugar stuck to it. So it shows the average blood sugar of the past 2 to 3 months.":
+      "Der HbA1c-Test misst, an wie viel Hämoglobin Zucker haftet. So zeigt er den durchschnittlichen Blutzucker der letzten 2 bis 3 Monate.",
+    "Things that change how long red cells live, such as recent blood loss or sickle cell disease, can change the A1C.":
+      "Was die Lebensdauer roter Blutkörperchen ändert, etwa ein kürzlicher Blutverlust oder eine Sichelzellkrankheit, kann den HbA1c verändern.",
+    "Blood sugar rises and stays higher": "Der Blutzucker steigt und bleibt höher",
+    "When there is more sugar in the blood, more of the hemoglobin gets coated with sugar.":
+      "Ist mehr Zucker im Blut, wird mehr Hämoglobin mit Zucker überzogen.",
+    "The sugar stays stuck for the rest of each red cell’s life.": "Der Zucker bleibt für den Rest des Lebens jedes roten Blutkörperchens haften.",
+    "The A1C shows the average of the past 2 to 3 months, so the higher level is mixed with the months before it.":
+      "Der HbA1c zeigt den Durchschnitt der letzten 2 bis 3 Monate, also mischt sich der höhere Wert mit den Monaten davor.",
+    "Blood sugar in the past 30 days has a greater effect on the A1C than blood sugar in the months before.":
+      "Der Blutzucker der letzten 30 Tage wirkt stärker auf den HbA1c als der Blutzucker der Monate davor.",
+    "A home blood sugar check shows the level at that moment.": "Eine Blutzuckermessung zu Hause zeigt den Wert in dem Moment.",
+    "A short, sudden rise": "Ein kurzer, plötzlicher Anstieg",
+    "Blood sugar can rise suddenly for a short time.": "Der Blutzucker kann für kurze Zeit plötzlich steigen.",
+    "The A1C test does not show sudden, short ups and downs.": "Der HbA1c-Test zeigt kein plötzliches, kurzes Auf und Ab.",
+    "The A1C test is less likely to be changed by short-term ups and downs than a fasting blood sugar test.":
+      "Der HbA1c-Test wird durch kurzes Auf und Ab weniger leicht verändert als ein Nüchternblutzucker-Test."
+  };
+  var LANG = "en", LANG_KEY = "patient-ed-lang";
+  function say(s) { return LANG === "de" && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function hash(n, k) { var s = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }
   // A smooth closed shape through points (Catmull-Rom as cubic Beziers), after baby/feeding-visual/section.js.
@@ -252,7 +335,7 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
     return d;
   }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-  function text(x, y, s, cls, anchor) { return '<text x="' + f1(x) + '" y="' + f1(y) + '"' + (cls ? ' class="' + cls + '"' : "") + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + esc(s) + "</text>"; }
+  function text(x, y, s, cls, anchor) { return '<text x="' + f1(x) + '" y="' + f1(y) + '"' + (cls ? ' class="' + cls + '"' : "") + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + esc(say(s)) + "</text>"; }
   function leader(x1, y1, x2, y2) { return '<path class="lead" d="M' + f1(x1) + "," + f1(y1) + " L" + f1(x2) + "," + f1(y2) + '"/><circle class="dot" cx="' + f1(x2) + '" cy="' + f1(y2) + '" r="3"/>'; }
 
   // ---------------- the time line ----------------
@@ -390,6 +473,13 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
     return h;
   }
   function span(days) {
+    if (LANG === "de") {
+      if (days < 1) return "Heute";
+      if (days < 13.5) return Math.round(days) + (Math.round(days) === 1 ? " Tag" : " Tage");
+      if (days < 28) return Math.round(days / 7) + " Wochen";
+      var md = Math.round(days / 15) / 2, wd = Math.floor(md);
+      return wd + (md > wd ? "½" : "") + (md === 1 ? " Monat" : " Monate");
+    }
     if (days < 1) return "Today";
     if (days < 13.5) return Math.round(days) + (Math.round(days) === 1 ? " day" : " days");
     if (days < 28) return Math.round(days / 7) + " weeks";
@@ -397,7 +487,12 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
     return whole + (m > whole ? "½" : "") + (m === 1 ? " month" : " months");
   }
   function readout() {
-    if (!LAST) return "Steady for months";
+    if (!LAST) return say("Steady for months");
+    if (LANG === "de") {
+      var wde = span(T - LAST.t);
+      var wh = { rose: ["seit dem Blutzuckeranstieg", "Blutzuckeranstieg"], fell: ["seit dem Blutzuckerabfall", "Blutzuckerabfall"], higher: ["höherer Blutzucker", "höherer Blutzucker"], lower: ["niedrigerer Blutzucker", "niedrigerer Blutzucker"], spike: ["seit der kurzen Spitze", "die kurze Spitze"] }[LAST.kind];
+      return wde === "Heute" ? "Heute: " + wh[1] : wde + " " + wh[0];
+    }
     var d = T - LAST.t, w = span(d);
     var what = { rose: "since blood sugar rose", fell: "since blood sugar fell", higher: "of higher blood sugar", lower: "of lower blood sugar", spike: "since the short spike" }[LAST.kind];
     return (w === "Today" ? "Today: " + what.replace(/^since /, "").replace(/^of /, "") : w + " " + what);
@@ -490,7 +585,8 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
     h += '<circle cx="' + L.cx + '" cy="' + L.cy + '" r="' + L.r + '" fill="none" stroke="#1d1916" stroke-width="1.6"/>';
     // its names
     var ageTxt = P.age < 2 ? "just made" : span(P.age).replace("Today", "just made") + " old";
-    h += text(L.cx, L.cy - L.r - 14, "Inside the red cell in the dashed ring, magnified: " + ageTxt, "t-bold halo", "middle");
+    if (LANG === "de") ageTxt = P.age < 2 ? "gerade entstanden" : span(P.age).replace("Heute", "gerade entstanden") + " alt";
+    h += text(L.cx, L.cy - L.r - 14, (LANG === "de" ? "Im Blutkörperchen im gestrichelten Ring, vergrößert: " : "Inside the red cell in the dashed ring, magnified: ") + ageTxt, "t-bold halo", "middle");
     var hb = HB[4];
     h += text(L.cx + L.r + 16, L.cy - 46, "hemoglobin,", "t-bold halo") + text(L.cx + L.r + 16, L.cy - 26, "carries oxygen", "halo");
     h += '<path class="lead" d="M' + (L.cx + L.r + 12) + "," + (L.cy - 40) + " L" + f1(L.cx + HB[3][0] + 14) + "," + f1(L.cy + HB[3][1] + 4) + '"/><circle class="dot" cx="' + f1(L.cx + HB[3][0] + 14) + '" cy="' + f1(L.cy + HB[3][1] + 4) + '" r="3"/>';
@@ -555,8 +651,8 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
   };
   function script() {
     var s = SCRIPT[CASE];
-    $("caseTitle").textContent = s.title;
-    $("steps").innerHTML = s.steps.map(function (st) { return "<li>" + esc(st[0]) + "<sup>" + st[1] + "</sup></li>"; }).join("");
+    $("caseTitle").textContent = say(s.title);
+    $("steps").innerHTML = s.steps.map(function (st) { return "<li>" + esc(say(st[0])) + "<sup>" + st[1] + "</sup></li>"; }).join("");
     document.querySelectorAll(".cases button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.case === CASE ? "true" : "false"); });
   }
 
@@ -593,8 +689,8 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
     $("pic").setAttribute("data-playing", on ? "1" : "0");
     var b = $("play");
     b.setAttribute("aria-pressed", on ? "true" : "false");
-    b.innerHTML = on ? '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" fill="currentColor"/></svg><span>Pause</span>'
-                     : '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg><span>Play</span>';
+    b.innerHTML = on ? '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" fill="currentColor"/></svg><span>' + say("Pause") + '</span>'
+                     : '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg><span>' + say("Play") + '</span>';
     if (on) raf = requestAnimationFrame(frame);
   }
   document.querySelectorAll(".cases button").forEach(function (b) {
@@ -604,10 +700,42 @@ body.guide .app > *:not(.pic) { visibility: hidden; }
   $("month").addEventListener("click", function () { T += 30; draw(performance.now()); });
   $("reset").addEventListener("click", function () { reset(); FOLLOW = null; script(); draw(0); if (!reduce.matches) setPlaying(true); });
 
+  // ---------------- the language menu ----------------
+  // The page's fixed text nodes and labels, recorded in English once.
+  var STATIC = [], TITLE_EN = document.title, langSel = $("lang");
+  (function () {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest("#pic, #caseTitle, #steps, #play, #sourceList")) continue;
+      var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+      if (m[2] && Object.prototype.hasOwnProperty.call(DE, m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] });
+    }
+    document.querySelectorAll("[aria-label]").forEach(function (el) { var v = el.getAttribute("aria-label"); if (Object.prototype.hasOwnProperty.call(DE, v)) STATIC.push({ el: el, attr: "aria-label", en: v }); });
+  })();
+  function applyLang(lang) {
+    LANG = lang === "de" ? "de" : "en";
+    document.documentElement.lang = LANG;
+    document.title = say(TITLE_EN);
+    STATIC.forEach(function (s) { if (s.attr) s.el.setAttribute(s.attr, say(s.en)); else s.node.nodeValue = s.pre + say(s.en) + s.post; });
+    langSel.value = LANG; $("deSrcNote").hidden = LANG !== "de";
+    $("names").innerHTML = names();
+    var sp = $("play").querySelector("span"); if (sp) sp.textContent = say(playing ? "Pause" : "Play");
+    script(); draw(performance.now());
+  }
+  function startLang() {
+    var q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); if (q) return q[1];
+    try { var v = localStorage.getItem(LANG_KEY); if (v === "en" || v === "de") return v; } catch (e) {}
+    return /^de/i.test(navigator.language || "") ? "de" : "en";
+  }
+  langSel.addEventListener("change", function () { try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {} applyLang(langSel.value); });
+
   // ---------------- start ----------------
   reset();
   $("backdrop").innerHTML = backdrop();
+  LANG = startLang(); langSel.value = LANG;
+  if (LANG === "de") { document.documentElement.lang = "de"; document.title = say(TITLE_EN); STATIC.forEach(function (s) { if (s.attr) s.el.setAttribute(s.attr, say(s.en)); else s.node.nodeValue = s.pre + say(s.en) + s.post; }); $("deSrcNote").hidden = false; }
   $("names").innerHTML = names();
+  if (LANG === "de") $("play").querySelector("span").textContent = say("Play");
   script();
   draw(0);
   if (/[?&]guide\b/.test(location.search)) {

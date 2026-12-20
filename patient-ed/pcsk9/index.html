@@ -36,6 +36,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--series-1); outl
 h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; display: inline; }
 .sub { display: inline; margin-left: 10px; color: var(--ink-2); font-size: 15px; }
 .notice { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+.tools { flex: none; display: flex; gap: 8px; align-items: flex-start; }
+#lang { flex: none; height: 44px; min-height: 44px; min-width: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); font: inherit; font-size: 15px; background: var(--surface); cursor: pointer; }
+#lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 #allPages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; background: var(--surface); font-size: 15px; }
 
 .side { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
@@ -101,7 +104,8 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
       <h1>PCSK9 and the LDL receptor's round trip</h1><p class="sub">The edge of one liver cell, greatly enlarged. Not to scale.</p>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a id="allPages" href="../index.html">All pages</a>
+    <div class="tools"><select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <a id="allPages" href="../index.html">All pages</a></div>
   </header>
 
   <aside class="side">
@@ -143,6 +147,7 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
 <div id="sources" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
   <div class="head"><h2 id="srcTitle">Sources for every statement</h2><button type="button" id="srcClose">Close</button></div>
   <div class="body">
+    <p id="src-de" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
     <p class="note">Each source was opened and read on 19 or 20 December 2026. The numbers after each step on the page point to this list. The claim-by-claim record is in SOURCES.md beside this page.</p>
     <ol id="sourceList">
       <li><b>LDLR gene.</b> MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Last updated 1 January 2020. "Normal Function". <span class="what">LDL receptors sit on the outer surface of cells, pick up LDL from the blood and carry it into the cell; inside, the LDL is broken down to release cholesterol, which the cell uses, stores or removes; after dropping off their cargo the receptors are recycled back to the surface to pick up more LDL; the number of receptors on liver cells sets how quickly cholesterol is removed from the blood.</span> <a href="https://medlineplus.gov/genetics/gene/ldlr/">https://medlineplus.gov/genetics/gene/ldlr/</a></li>
@@ -197,6 +202,99 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
     '<radialGradient id="g-liv" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></radialGradient>' +
     '<clipPath id="plate"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="14"/></clipPath>' +
     '<clipPath id="inset-clip"><rect x="0" y="0" width="118" height="92" rx="7"/></clipPath>';
+
+  /* =================== German =================== */
+  // Every English string the patient can see, with its German. The English stays the key, so the English page reads
+  // exactly as before. The sources panel stays in English apart from its heading, its button and one German line.
+  var DE = {
+    "PCSK9 and the LDL receptor's round trip": "PCSK9 und der Kreislauf des LDL-Rezeptors",
+    "The edge of one liver cell, greatly enlarged. Not to scale.": "Der Rand einer Leberzelle, stark vergrößert. Nicht maßstabsgetreu.",
+    "For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.":
+      "Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.",
+    "All pages": "Alle Seiten",
+    "Choose what the picture shows": "Wählen Sie, was das Bild zeigt",
+    "No PCSK9 medicine": "Kein PCSK9-Medikament",
+    "PCSK9 is free to attach": "PCSK9 kann frei andocken",
+    "Antibody medicine": "Antikörper-Medikament",
+    "evolocumab, alirocumab": "Evolocumab, Alirocumab",
+    "Inclisiran": "Inclisiran",
+    "acts inside the liver cell": "wirkt in der Leberzelle",
+    "Tap a step to point to its part of the picture.": "Tippen Sie auf einen Schritt, um ihn im Bild zu zeigen.",
+    "Sources (7)": "Quellen (7)",
+    "Not reviewed by a clinician yet.": "Noch nicht ärztlich geprüft.",
+    "Sources for every statement": "Quellen für jede Aussage",
+    "Close": "Schließen",
+    "Play": "Start",
+    "Pause": "Pause",
+    // the doctor's script
+    "LDL receptors on the liver cell catch LDL from the blood.": "LDL-Rezeptoren auf der Leberzelle fangen LDL aus dem Blut.",
+    "Each receptor carries its LDL into the cell, where the LDL is broken down to release cholesterol.": "Jeder Rezeptor bringt sein LDL in die Zelle, wo es abgebaut wird und Cholesterin freigibt.",
+    "The receptor then goes back to the surface to catch more.": "Dann kehrt der Rezeptor zur Oberfläche zurück, um mehr zu fangen.",
+    "The liver also makes a protein called PCSK9. PCSK9 attaches to receptors on the surface, and the cell breaks those receptors down instead.":
+      "Die Leber bildet auch ein Eiweiß namens PCSK9. Es heftet sich an Rezeptoren an der Oberfläche; diese baut die Zelle stattdessen ab.",
+    "Fewer receptors come back, so more LDL stays in the blood.": "Weniger Rezeptoren kehren zurück, daher bleibt mehr LDL im Blut.",
+    "With the antibody medicine": "Mit dem Antikörper-Medikament",
+    "The antibody medicine (evolocumab, alirocumab) is a protein that latches onto PCSK9 in the blood.": "Das Antikörper-Medikament (Evolocumab, Alirocumab) ist ein Eiweiß, das sich im Blut an PCSK9 heftet.",
+    "PCSK9 held this way cannot attach to the receptors.": "So festgehaltenes PCSK9 kann sich nicht an die Rezeptoren heften.",
+    "Fewer receptors are broken down, so more of them come back to the surface.": "Weniger Rezeptoren werden abgebaut, daher kehren mehr von ihnen an die Oberfläche zurück.",
+    "More receptors clear more LDL from the blood, so less LDL is left in the blood.": "Mehr Rezeptoren holen mehr LDL aus dem Blut, daher bleibt weniger LDL im Blut.",
+    "With inclisiran": "Mit Inclisiran",
+    "Inclisiran works inside the liver cell. It breaks down the cell's instructions for making PCSK9 (the mRNA).": "Inclisiran wirkt in der Leberzelle. Es baut die Bauanleitung der Zelle für PCSK9 (die mRNA) ab.",
+    "With the instructions broken down, less PCSK9 reaches the blood.": "Ist die Bauanleitung abgebaut, gelangt weniger PCSK9 ins Blut.",
+    "More receptors are recycled back to the cell's surface.": "Mehr Rezeptoren werden wiederverwertet und kehren an die Zelloberfläche zurück.",
+    "More receptors take up more LDL, so less LDL is left in the blood.": "Mehr Rezeptoren nehmen mehr LDL auf, daher bleibt weniger LDL im Blut.",
+    // the labels on the picture
+    "LDL: carries cholesterol": "LDL: trägt Cholesterin",
+    "LDL receptor: the catcher": "LDL-Rezeptor: der Fänger",
+    "PCSK9": "PCSK9",
+    "antibody medicine holding PCSK9": "Antikörper-Medikament hält PCSK9",
+    "inclisiran": "Inclisiran",
+    "blood in the liver, flowing →": "Blut in der Leber, es fließt →",
+    "receptors catch LDL\nat the cell's surface": "Rezeptoren fangen LDL\nan der Zelloberfläche",
+    "pulled into\nthe cell": "in die Zelle\ngezogen",
+    "the receptor lets\ngo of its LDL": "der Rezeptor lässt\nsein LDL los",
+    "back to the surface\nto catch more LDL": "zurück an die Oberfläche,\num mehr LDL zu fangen",
+    "broken down: the LDL,\nand any receptor\ncarrying PCSK9": "abgebaut: das LDL\nund jeder Rezeptor,\nder PCSK9 trägt",
+    "cholesterol for\nthe cell to use": "Cholesterin, das\ndie Zelle nutzt",
+    "PCSK9 made in\nthe liver cell": "PCSK9, gebildet\nin der Leberzelle",
+    "inclisiran breaks\ndown the instructions": "Inclisiran baut die\nBauanleitung ab",
+    "instructions for\nPCSK9 (mRNA)": "Bauanleitung für\nPCSK9 (mRNA)",
+    "liver cell": "Leberzelle",
+    "where: the liver": "wo: die Leber",
+    // the picture's description for screen readers
+    "The edge of one liver cell beside the blood, greatly enlarged. LDL receptors catch LDL at the surface, are pulled into the cell, let go of the LDL, and go back to the surface. ":
+      "Der Rand einer Leberzelle neben dem Blut, stark vergrößert. LDL-Rezeptoren fangen LDL an der Oberfläche, werden in die Zelle gezogen, lassen das LDL los und kehren an die Oberfläche zurück. ",
+    "PCSK9 from the cell attaches to many receptors, and those are broken down instead of coming back.": "PCSK9 aus der Zelle heftet sich an viele Rezeptoren, und diese werden abgebaut, statt zurückzukehren.",
+    "An antibody medicine holds PCSK9 in the blood, so the receptors come back.": "Ein Antikörper-Medikament hält PCSK9 im Blut fest, daher kehren die Rezeptoren zurück.",
+    "Inclisiran breaks down the cell's instructions for PCSK9, so less PCSK9 is made and the receptors come back.": "Inclisiran baut die Bauanleitung der Zelle für PCSK9 ab, daher wird weniger PCSK9 gebildet und die Rezeptoren kehren zurück.",
+    " Schematic, not to scale.": " Schema, nicht maßstabsgetreu."
+  };
+  var LANG = "en", LANG_KEY = "patient-ed-lang";
+  function TR(s) { return LANG === "de" && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
+  function pickLang() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q === "de" || q === "en") return q;
+    try { var v = localStorage.getItem(LANG_KEY); if (v === "de" || v === "en") return v; } catch (e) {}
+    return /^de/i.test(navigator.language || "") ? "de" : "en";
+  }
+  // The page's fixed words, read once in English; the parts the script writes look TR() up each time.
+  var I18N_SKIP = "#art, #scriptTitle, #steps, #play, #lang, #sourceList, #sources .note, #src-de, script, style";
+  var I18N = { texts: [], attrs: [], title: "" };
+  function captureEnglish() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) if (n.nodeValue.trim() && !n.parentElement.closest(I18N_SKIP)) I18N.texts.push({ n: n, en: n.nodeValue });
+    document.querySelectorAll("[aria-label]").forEach(function (el) { if (el.id !== "lang" && el.id !== "art") I18N.attrs.push({ el: el, en: el.getAttribute("aria-label") }); });
+    I18N.title = document.title;
+  }
+  function applyLang(lang) {
+    LANG = lang === "de" ? "de" : "en";
+    document.documentElement.lang = LANG;
+    document.getElementById("lang").value = LANG;
+    I18N.texts.forEach(function (t) { var k = t.en.trim(); t.n.nodeValue = t.en.replace(k, TR(k)); });
+    I18N.attrs.forEach(function (a) { a.el.setAttribute("aria-label", TR(a.en)); });
+    document.title = TR(I18N.title);
+    document.getElementById("src-de").hidden = LANG !== "de";
+  }
 
   /* =================== Geometry =================== */
   // The cell's surface facing the blood, and the receptor's round trip below it.
@@ -326,7 +424,7 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
   /* =================== Labels =================== */
   function label(text, atPt, pos, anchor, opts) {
     opts = opts || {};
-    var lines = text.split("\n"), tx = pos[0], ty = pos[1], fs = opts.size || 19, s = "";
+    var lines = TR(text).split("\n"), tx = pos[0], ty = pos[1], fs = opts.size || 19, s = "";
     if (atPt) {
       var ex = tx, ey = ty - fs * 0.35;
       if (opts.from === "top") ey = ty - fs * 0.95; else if (opts.from === "bottom") ey = ty + (lines.length - 1) * fs * 1.15 + fs * 0.3;
@@ -369,7 +467,7 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
       '<g transform="translate(2,10) scale(0.39)">' + P("M24 84 C 30 46 92 26 160 34 C 212 40 262 50 282 66 C 290 74 282 82 266 86 C 232 96 200 112 166 134 C 136 152 104 172 72 172 C 42 170 20 146 16 118 C 14 102 18 92 24 84 Z", "#a5473a", "#7a3226", 2.4) +
       P("M24 84 C 30 46 92 26 160 34 C 212 40 262 50 282 66 C 290 74 282 82 266 86 C 232 96 200 112 166 134 C 136 152 104 172 72 172 C 42 170 20 146 16 118 C 14 102 18 92 24 84 Z", "url(#g-liv)") + P("M166 36 C 160 66 156 96 150 136", null, "#7a3226", 2, 'opacity="0.6"') + "</g>" +
       '<rect x="36" y="38" width="12" height="12" fill="none" stroke="#111" stroke-width="2"/></g></g>' +
-      '<text x="64" y="112" text-anchor="middle" font-size="14.5" fill="' + INK + '">where: the liver</text></g>';
+      '<text x="64" y="112" text-anchor="middle" font-size="14.5" fill="' + INK + '">' + TR("where: the liver") + '</text></g>';
     return s;
   }
 
@@ -463,21 +561,21 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
     labelsEl.innerHTML = GUIDE ? "" : drawLabels();
     var fparts = state.focus >= 0 ? sc.steps[state.focus][2] : [];
     focusEl.innerHTML = fparts.length ? '<g id="focusRing" fill="none" stroke="#2a78d6" stroke-width="3.2" stroke-dasharray="9 7">' + fparts.map(function (k) { return FOCUS[k]; }).join("") + "</g>" : "";
-    document.getElementById("scriptTitle").textContent = sc.title;
-    stepsEl.innerHTML = sc.steps.map(function (s, i) { return '<li><button type="button" data-i="' + i + '" class="' + (i === state.focus ? "now" : "") + '" aria-pressed="' + (i === state.focus) + '"><span class="num">' + (i + 1) + "</span><span>" + s[0] + "<sup>" + s[1] + "</sup></span></button></li>"; }).join("");
+    document.getElementById("scriptTitle").textContent = TR(sc.title);
+    stepsEl.innerHTML = sc.steps.map(function (s, i) { return '<li><button type="button" data-i="' + i + '" class="' + (i === state.focus ? "now" : "") + '" aria-pressed="' + (i === state.focus) + '"><span class="num">' + (i + 1) + "</span><span>" + TR(s[0]) + "<sup>" + s[1] + "</sup></span></button></li>"; }).join("");
     document.querySelectorAll(".cases button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.case === state.kase)); });
     var art = document.getElementById("art");
     art.setAttribute("data-case", state.kase); art.setAttribute("data-ldl-target", c.ldl); art.setAttribute("data-free-pcsk9", c.freePc); art.setAttribute("data-held-pcsk9", c.heldPc);
     art.setAttribute("data-made", c.made); art.setAttribute("data-mrna-cut", String(c.cut)); art.setAttribute("data-tagged", c.tagged.length);
-    art.setAttribute("aria-label", "The edge of one liver cell beside the blood, greatly enlarged. LDL receptors catch LDL at the surface, are pulled into the cell, let go of the LDL, and go back to the surface. " +
-      (state.kase === "none" ? "PCSK9 from the cell attaches to many receptors, and those are broken down instead of coming back." : state.kase === "ab" ? "An antibody medicine holds PCSK9 in the blood, so the receptors come back." : "Inclisiran breaks down the cell's instructions for PCSK9, so less PCSK9 is made and the receptors come back.") + " Schematic, not to scale.");
+    art.setAttribute("aria-label", TR("The edge of one liver cell beside the blood, greatly enlarged. LDL receptors catch LDL at the surface, are pulled into the cell, let go of the LDL, and go back to the surface. ") +
+      TR(state.kase === "none" ? "PCSK9 from the cell attaches to many receptors, and those are broken down instead of coming back." : state.kase === "ab" ? "An antibody medicine holds PCSK9 in the blood, so the receptors come back." : "Inclisiran breaks down the cell's instructions for PCSK9, so less PCSK9 is made and the receptors come back.") + TR(" Schematic, not to scale."));
     if (reduce.matches || !state.playing) { state.ldlShown = c.ldl; tick(state.t); }
   }
   stepsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i; state.focus = state.focus === i ? -1 : i; render(); });
   document.querySelectorAll(".cases button").forEach(function (b) { b.addEventListener("click", function () { state.kase = b.dataset.case; state.focus = -1; render(); }); });
   var playBtn = document.getElementById("play");
   function setPlayLabel() { playBtn.setAttribute("aria-pressed", String(!state.playing));
-    playBtn.innerHTML = state.playing ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z"/></svg><span>Play</span>'; }
+    playBtn.innerHTML = state.playing ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>' + TR("Pause") + '</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13 Z"/></svg><span>' + TR("Play") + '</span>'; }
   playBtn.addEventListener("click", function () { state.playing = !state.playing; setPlayLabel(); if (state.playing) start(); });
   var last = null, running = false;
   function loop(now) {
@@ -504,7 +602,11 @@ body.guide .bar, body.guide .side { display: none; } body.guide .pic { position:
   buildMoving();
   if (GUIDE) document.body.classList.add("guide");
   if (GUIDE) { document.getElementById("moving").setAttribute("display", "none"); scene.setAttribute("display", "none"); }
-  window.__pk = { state: state, CASES: CASES, tick: tick, travAt: travAt, N: N, T: T };
+  window.__pk = { state: state, CASES: CASES, tick: tick, travAt: travAt, N: N, T: T, DE: DE, render: render };
+  captureEnglish(); applyLang(pickLang());
+  document.getElementById("lang").addEventListener("change", function (e) {
+    try { localStorage.setItem(LANG_KEY, e.target.value); } catch (x) {}
+    applyLang(e.target.value); render(); setPlayLabel(); });
   if (reduce.matches) state.t = STILL;
   render(); setPlayLabel(); start();
 })();

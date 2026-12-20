@@ -35,11 +35,17 @@ main {
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "head head head" "report plate side";
 }
-header { grid-area: head; padding-right: 130px; min-height: 44px; }
+header { grid-area: head; padding-right: 206px; min-height: 44px; }
 h1 { font-size: 21px; font-weight: 650; margin: 0 0 1px; line-height: 1.2; }
 .notice { margin: 0; font-size: 12px; line-height: 1.3; color: var(--ink-2); }
+.topnav { position: absolute; top: 8px; right: 14px; z-index: 5; display: flex; gap: 8px; align-items: center; }
+.lang {
+  min-height: 44px; height: 44px; padding: 0 8px; font: inherit; font-size: 15px; color: var(--ink-2); cursor: pointer;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+.lang:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .allpages {
-  position: absolute; top: 8px; right: 14px; min-height: 44px; min-width: 44px; padding: 0 14px; z-index: 5;
+  min-height: 44px; min-width: 44px; padding: 0 14px;
   display: inline-flex; align-items: center; font-size: 15px; color: var(--ink-2); text-decoration: none;
   border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
 }
@@ -87,7 +93,7 @@ h1 { font-size: 21px; font-weight: 650; margin: 0 0 1px; line-height: 1.2; }
 .spacer { flex: 1 1 auto; }
 .foot { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .foot .note { font-size: 11.5px; color: var(--muted); line-height: 1.3; margin: 0; }
-.srcbtn { min-height: 44px; font-size: 14.5px; }
+.srcbtn { min-height: 44px; font-size: 14.5px; white-space: nowrap; }
 
 .srcpanel {
   position: absolute; z-index: 10; right: 14px; top: 60px; bottom: 10px; width: min(560px, calc(100% - 28px));
@@ -110,7 +116,9 @@ h1 { font-size: 21px; font-weight: 650; margin: 0 0 1px; line-height: 1.2; }
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas: "head head" "report plate" "side side";
   }
-  header { padding-right: 120px; }
+  header { padding-right: 206px; }
+  /* German: the longer notice at 11 px (about 8 percent smaller) keeps to two lines, as in English. */
+  html[lang="de"] .notice { font-size: 11px; }
   .plate { aspect-ratio: 600 / 750; align-self: start; }
   .sheet { flex: 0 0 auto; }
   .line { flex: 0 0 auto; min-height: 48px; padding: 0 8px 0 10px; }
@@ -132,7 +140,10 @@ h1 { font-size: 21px; font-weight: 650; margin: 0 0 1px; line-height: 1.2; }
     <h1>The metabolic panel: what each line of the report measures</h1>
     <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
   </header>
-  <a class="allpages" href="../index.html">All pages</a>
+  <nav class="topnav">
+    <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </nav>
 
   <section class="report" aria-label="The lab report. Tap a line.">
     <div class="sheet" id="sheet">
@@ -721,6 +732,204 @@ const OVERVIEW = { k: 'overview', title: 'The metabolic panel', sub: 'One blood 
 const BYK = Object.fromEntries(LINES.map(l => [l.k, l]));
 
 // ---------------------------------------------------------------------------------------------
+// German (patient-ed/TRANSLATE-DE.md): every English string the patient sees, and its German. "|" breaks a name on the picture into lines.
+// ---------------------------------------------------------------------------------------------
+const DE = {
+  // the page
+  'The metabolic panel: what each line of the report measures': 'Stoffwechselprofil: was jede Zeile des Befunds misst',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'The lab report. Tap a line.': 'Der Laborbefund. Tippen Sie auf eine Zeile.',
+  'Metabolic panel': 'Stoffwechselprofil',
+  'One blood sample. Tap a line.': 'Eine Blutprobe. Tippen Sie auf eine Zeile.',
+  'Basic panel (BMP): 8 tests': 'Basisprofil (BMP): 8 Tests',
+  'Comprehensive (CMP) adds 6': 'Erweitert (CMP): 6 weitere',
+  'The trunk of the body with its organs, and a round close-up of the place where the chosen test\'s substance is made or removed.':
+    'Der Rumpf mit seinen Organen und eine runde Nahaufnahme der Stelle, an der der Stoff des gewählten Tests gebildet oder entfernt wird.',
+  'Stop the flow': 'Fluss anhalten', 'Start the flow': 'Fluss starten',
+  'Sources (23)': 'Quellen (23)',
+  'Schematic, not to scale. Not reviewed by a clinician yet.': 'Schema, nicht maßstabsgetreu. Noch nicht ärztlich geprüft.',
+  'Sources': 'Quellen',
+  'Sources for every statement': 'Quellen für jede Aussage',
+  'Close': 'Schließen',
+  // the report's lines: name and small description
+  'Glucose': 'Glukose', 'blood sugar': 'Blutzucker',
+  'Calcium': 'Kalzium', 'mostly stored in bone': 'meist im Knochen gespeichert',
+  'Sodium': 'Natrium', 'electrolyte': 'Elektrolyt',
+  'Potassium': 'Kalium',
+  'Chloride': 'Chlorid',
+  'Carbon dioxide': 'Kohlendioxid', 'mostly as bicarbonate': 'meist als Bikarbonat',
+  'urea nitrogen, a waste': 'Harnstoff-Stickstoff, Abfallstoff',
+  'Creatinine': 'Kreatinin', 'a waste from muscle': 'Abfallstoff der Muskeln',
+  'main protein in blood': 'Haupteiweiß im Blut',
+  'Total protein': 'Gesamteiweiß', 'albumin + globulins': 'Albumin + Globuline',
+  'liver enzyme': 'Leberenzym', 'enzyme': 'Enzym',
+  'alkaline phosphatase': 'alkalische Phosphatase',
+  'from old red cells': 'aus alten roten Blutkörperchen',
+  // the titles beside the picture
+  'Glucose (blood sugar)': 'Blutzucker (Glukose)',
+  'Carbon dioxide (bicarbonate)': 'Kohlendioxid (Bikarbonat)',
+  'BUN (blood urea nitrogen)': 'BUN (Harnstoff-Stickstoff im Blut)',
+  'ALT (a liver enzyme)': 'ALT (ein Leberenzym)',
+  'AST (an enzyme)': 'AST (ein Enzym)',
+  'ALP (alkaline phosphatase)': 'ALP (alkalische Phosphatase)',
+  'The metabolic panel': 'Das Stoffwechselprofil',
+  'One blood sample, fourteen lines': 'Eine Blutprobe, vierzehn Zeilen',
+  'Fourteen lines from one blood sample': 'Vierzehn Zeilen aus einer Blutprobe',
+  'In the basic panel (BMP) and the comprehensive panel (CMP)': 'Im Basisprofil (BMP) und im erweiterten Profil (CMP)',
+  'In the comprehensive panel (CMP) only': 'Nur im erweiterten Profil (CMP)',
+  // the organs named on the body, and their roles
+  'Gut': 'Darm', 'takes in glucose from food': 'nimmt Glukose aus der Nahrung auf',
+  'Liver': 'Leber', 'stores it and delivers it': 'speichert sie und gibt sie ab',
+  'Pancreas': 'Bauchspeicheldrüse', 'makes insulin': 'bildet Insulin',
+  'Muscle cells': 'Muskelzellen', 'use glucose for energy': 'nutzen Glukose für Energie',
+  'Bones and teeth': 'Knochen und Zähne', 'store most of the calcium': 'speichern das meiste Kalzium',
+  'Heart': 'Herz', 'needs calcium to work': 'braucht Kalzium zum Arbeiten',
+  'Muscles': 'Muskeln', 'need calcium to work': 'brauchen Kalzium zum Arbeiten',
+  'most sodium comes from food': 'das meiste Natrium: aus der Nahrung',
+  'Kidneys': 'Nieren', 'send the extra out': 'scheiden den Überschuss aus',
+  'Bladder': 'Blase', 'the extra leaves in urine': 'der Überschuss geht mit dem Urin',
+  'Body cells, such as muscle': 'Körperzellen, z. B. Muskeln', 'hold almost all of it': 'enthalten fast alles davon',
+  'needs potassium to work': 'braucht Kalium zum Arbeiten',
+  'remove the extra': 'entfernen den Überschuss',
+  'it leaves in urine': 'es geht mit dem Urin',
+  'chloride from food, mostly salt': 'Chlorid aus der Nahrung, meist Salz',
+  'Body tissue, such as muscle': 'Körpergewebe, z. B. Muskeln', 'makes it while making energy': 'bildet es bei der Energiegewinnung',
+  'Blood': 'Blut', 'carries it, mostly as bicarbonate': 'trägt es, meist als Bikarbonat',
+  'Lungs': 'Lunge', 'breathe it out': 'atmet es aus',
+  'carries urea': 'trägt Harnstoff', 'filter it out': 'filtern ihn heraus', 'urea leaves in urine': 'Harnstoff geht mit dem Urin',
+  'make creatinine': 'bilden Kreatinin', 'crea:filter it out': 'filtern es heraus',
+  'makes albumin': 'bildet Albumin',
+  'Blood vessels': 'Blutgefäße', 'albumin keeps fluid inside': 'Albumin hält Flüssigkeit darin',
+  'makes albumin and some globulins': 'bildet Albumin und manche Globuline', 'carries both': 'trägt beides',
+  'ALT is found mainly here': 'ALT findet sich vor allem hier',
+  'most AST is here': 'das meiste AST ist hier', 'has AST too': 'hat auch AST', 'have AST too': 'haben auch AST',
+  'makes ALP': 'bildet ALP', 'Bile ducts': 'Gallengänge', 'make ALP': 'bilden ALP', 'Bones': 'Knochen', 'make their own type': 'bilden eine eigene Art',
+  'old red cells break down': 'alte rote Blutkörperchen zerfallen', 'clears it into bile': 'gibt es in die Galle ab',
+  'carry bile to the gut': 'leiten Galle zum Darm', 'bile flows in': 'Galle fließt hinein',
+  'Gallbladder, bile duct': 'Gallenblase, Gallengang', 'Gut (small intestine)': 'Darm (Dünndarm)', 'Thigh muscle': 'Oberschenkelmuskel',
+  // the close-ups
+  'Close-up: a drop of the blood sample': 'Nahaufnahme: ein Tropfen der Blutprobe',
+  'red blood cells': 'rote Blutkörperchen', 'substances the|panel counts': 'Stoffe, die das|Profil zählt',
+  'Close-up: a muscle cell': 'Nahaufnahme: eine Muskelzelle',
+  'small blood vessel': 'kleines Blutgefäß', 'insulin, the key': 'Insulin, der Schlüssel', 'glucose enters|the cell': 'Glukose gelangt|in die Zelle',
+  'muscle cell': 'Muskelzelle', 'inside the cell:|almost all of it': 'in der Zelle:|fast alles davon',
+  'Close-up: spongy bone': 'Nahaufnahme: schwammiger Knochen',
+  'blood: about 1%|of the calcium': 'Blut: etwa 1\u00a0%|des Kalziums', 'bone: stores most of it': 'Knochen: speichert|das meiste',
+  'Close-up: one filter in the kidney': 'Nahaufnahme: ein Filter in der Niere',
+  'filter: a cluster|of tiny blood vessels': 'Filter: ein Knäuel|winziger Blutgefäße', 'blood cells and|protein stay in': 'Blutzellen und|Eiweiß bleiben', 'to urine': 'zum Urin',
+  'most goes back|into the blood': 'das meiste geht|zurück ins Blut',
+  'Close-up: an air sac in the lung': 'Nahaufnahme: ein Lungenbläschen',
+  'breathed out': 'ausgeatmet', 'air sac': 'Lungenbläschen', 'small blood|vessel': 'kleines|Blutgefäß',
+  'Close-up: liver cells': 'Nahaufnahme: Leberzellen',
+  'blood channel': 'Blutkanal', 'liver cells': 'Leberzellen', 'old red cell|breaks down': 'altes rotes Blut-|körperchen zerfällt', 'bile duct': 'Gallengang',
+  'damaged cell|lets ALT out': 'geschädigte Zelle|lässt ALT frei', 'damaged cell|lets AST out': 'geschädigte Zelle|lässt AST frei',
+  'The test counts this: ': 'Der Test zählt: ',
+  'albumin and globulins': 'Albumin und Globuline',
+  'glucose': 'Glukose', 'calcium': 'Kalzium', 'sodium': 'Natrium', 'potassium': 'Kalium', 'chloride': 'Chlorid', 'carbon dioxide': 'Kohlendioxid',
+  'urea nitrogen': 'Harnstoff-Stickstoff', 'creatinine': 'Kreatinin', 'albumin': 'Albumin', 'bilirubin': 'Bilirubin',
+  // the doctor's script
+  'A metabolic panel is one blood sample, taken from a vein in the arm.': 'Ein Stoffwechselprofil ist eine einzige Blutprobe, aus einer Vene im Arm entnommen.',
+  'The basic panel (BMP) measures eight substances in the blood. The comprehensive panel (CMP) measures the same eight and six more.':
+    'Das Basisprofil (BMP) misst acht Stoffe im Blut. Das erweiterte Profil (CMP) misst dieselben acht und sechs weitere.',
+  'Each line of the report counts one substance. Tap a line to see the organs that put it into the blood or take it out.':
+    'Jede Zeile des Befunds zählt einen Stoff. Tippen Sie auf eine Zeile, um die Organe zu sehen, die ihn ins Blut geben oder herausholen.',
+  'Each lab prints its own normal range on the report, because labs use different methods.':
+    'Jedes Labor druckt seinen eigenen Normalbereich auf den Befund, weil Labore unterschiedliche Methoden verwenden.',
+  'Glucose is a sugar and the body’s main source of energy. It comes from the food we eat.':
+    'Glukose ist ein Zucker und die wichtigste Energiequelle des Körpers. Sie stammt aus der Nahrung.',
+  'The gut takes it in, and the blood carries it to the liver, which stores it and delivers it when needed.':
+    'Der Darm nimmt sie auf, und das Blut bringt sie zur Leber, die sie speichert und bei Bedarf abgibt.',
+  'Insulin, a hormone made by the pancreas, works like a key: it lets glucose from the blood into the cells, which use it for energy.':
+    'Insulin, ein Hormon aus der Bauchspeicheldrüse, wirkt wie ein Schlüssel: Es lässt Glukose aus dem Blut in die Zellen, die sie für Energie nutzen.',
+  'If the body makes too little insulin, or does not use it well, glucose stays in the blood.':
+    'Bildet der Körper zu wenig Insulin oder nutzt er es nicht gut, bleibt Glukose im Blut.',
+  'About 1% of the body’s calcium is in the blood. The rest is stored in the bones and teeth.':
+    'Etwa 1\u00a0% des Kalziums im Körper ist im Blut. Der Rest ist in Knochen und Zähnen gespeichert.',
+  'The calcium in the blood helps the nerves, muscles and heart work properly, and helps the blood clot.':
+    'Das Kalzium im Blut hilft Nerven, Muskeln und Herz, richtig zu arbeiten, und hilft bei der Blutgerinnung.',
+  'The test measures the calcium in the blood. It does not tell how much calcium is in the bones.':
+    'Der Test misst das Kalzium im Blut. Er sagt nicht, wie viel Kalzium in den Knochen ist.',
+  'Sodium is an electrolyte: a mineral with an electric charge in the body’s fluids.':
+    'Natrium ist ein Elektrolyt: ein Mineralstoff mit elektrischer Ladung in den Körperflüssigkeiten.',
+  'It helps control the amount of fluid in the body, and helps the nerves and muscles work.':
+    'Es hilft, die Flüssigkeitsmenge im Körper zu steuern, und hilft Nerven und Muskeln bei der Arbeit.',
+  'Most sodium comes from food. The kidneys keep the minerals the body needs and send the extra out in the urine.':
+    'Das meiste Natrium stammt aus der Nahrung. Die Nieren behalten die Mineralstoffe, die der Körper braucht, und scheiden den Überschuss mit dem Urin aus.',
+  'The body keeps blood sodium in a very narrow range.': 'Der Körper hält das Natrium im Blut in einem sehr engen Bereich.',
+  'Potassium is an electrolyte that the cells, nerves, heart and muscles need to work properly.':
+    'Kalium ist ein Elektrolyt, das Zellen, Nerven, Herz und Muskeln brauchen, um richtig zu arbeiten.',
+  'Almost all of the body’s potassium is inside the cells. Only a small amount is in the blood.':
+    'Fast das ganze Kalium des Körpers ist in den Zellen. Nur eine kleine Menge ist im Blut.',
+  'The test measures that small amount in the blood.': 'Der Test misst diese kleine Menge im Blut.',
+  'The kidneys remove potassium in the urine, to keep the right amount in the blood.':
+    'Die Nieren scheiden Kalium mit dem Urin aus, damit die richtige Menge im Blut bleibt.',
+  'Chloride is an electrolyte. It comes from the food we eat, mainly from salt.':
+    'Chlorid ist ein Elektrolyt. Es stammt aus der Nahrung, vor allem aus Salz.',
+  'It helps control the amount of fluid in the body, and helps keep blood volume and blood pressure healthy.':
+    'Es hilft, die Flüssigkeitsmenge im Körper zu steuern, und hilft, Blutmenge und Blutdruck gesund zu halten.',
+  'With the other electrolytes, it helps keep acids and bases in balance (pH).':
+    'Mit den anderen Elektrolyten hilft es, Säuren und Basen im Gleichgewicht zu halten (pH-Wert).',
+  'The body gets rid of extra chloride in the urine.': 'Der Körper scheidet überschüssiges Chlorid mit dem Urin aus.',
+  'Carbon dioxide is a waste gas, made as the body turns food into energy.':
+    'Kohlendioxid ist ein Abgas, das entsteht, wenn der Körper Nahrung in Energie umwandelt.',
+  'Most of the carbon dioxide in the body is in the form of bicarbonate.': 'Das meiste Kohlendioxid im Körper liegt als Bikarbonat vor.',
+  'The blood carries carbon dioxide to the lungs, which breathe it out.': 'Das Blut bringt Kohlendioxid zur Lunge, die es ausatmet.',
+  'Bicarbonate helps keep the body’s acids and bases in balance (pH).': 'Bikarbonat hilft, Säuren und Basen im Körper im Gleichgewicht zu halten (pH-Wert).',
+  'Urea nitrogen is a waste made as the body breaks down proteins.': 'Harnstoff-Stickstoff ist ein Abfallstoff, der entsteht, wenn der Körper Eiweiße abbaut.',
+  'The blood carries it to the kidneys.': 'Das Blut bringt ihn zu den Nieren.',
+  'Each kidney filter lets waste and water out of the blood, while blood cells and protein stay in. The waste leaves in the urine.':
+    'Jeder Nierenfilter lässt Abfallstoffe und Wasser aus dem Blut, während Blutzellen und Eiweiß darin bleiben. Die Abfallstoffe gehen mit dem Urin.',
+  'If the kidneys have a problem, urea can build up in the blood.': 'Haben die Nieren ein Problem, kann sich Harnstoff im Blut anstauen.',
+  'Creatinine is a waste made when muscles are used and some muscle tissue breaks down.':
+    'Kreatinin ist ein Abfallstoff, der entsteht, wenn Muskeln arbeiten und etwas Muskelgewebe abgebaut wird.',
+  'The kidneys filter it from the blood and remove it in the urine.': 'Die Nieren filtern es aus dem Blut und scheiden es mit dem Urin aus.',
+  'If there is a problem with the kidneys, creatinine can build up in the blood, and less leaves in the urine.':
+    'Gibt es ein Problem mit den Nieren, kann sich Kreatinin im Blut anstauen, und weniger geht mit dem Urin.',
+  'People make different amounts, depending partly on how much muscle they have.':
+    'Menschen bilden unterschiedliche Mengen, zum Teil je nachdem, wie viel Muskeln sie haben.',
+  'Albumin is the main protein in the blood, and it is made in the liver.': 'Albumin ist das wichtigste Eiweiß im Blut und wird in der Leber gebildet.',
+  'It keeps the fluid part of the blood from leaking out of the blood vessels.': 'Es verhindert, dass der flüssige Teil des Blutes aus den Blutgefäßen austritt.',
+  'It also helps carry hormones, medicines, vitamins and other substances around the body.':
+    'Es hilft auch, Hormone, Medikamente, Vitamine und andere Stoffe durch den Körper zu tragen.',
+  'A damaged liver may not make enough albumin.': 'Eine geschädigte Leber bildet vielleicht nicht genug Albumin.',
+  'Total protein counts all the protein in the blood.': 'Das Gesamteiweiß zählt alles Eiweiß im Blut.',
+  'Albumin makes up most of it. The rest are globulins, which help fight infection and move nutrients around the body.':
+    'Albumin macht den größten Teil aus. Der Rest sind Globuline, die helfen, Infektionen abzuwehren und Nährstoffe durch den Körper zu bringen.',
+  'Albumin is made in the liver. Some globulins are made by the liver, and others by the immune system.':
+    'Albumin wird in der Leber gebildet. Manche Globuline bildet die Leber, andere das Immunsystem.',
+  'ALT is an enzyme: a protein that speeds up chemical reactions in the body.': 'ALT ist ein Enzym: ein Eiweiß, das chemische Vorgänge im Körper beschleunigt.',
+  'It is found mainly in the liver. The blood usually holds only a little.': 'Es findet sich vor allem in der Leber. Im Blut ist meist nur wenig davon.',
+  'When liver cells are damaged, they release ALT into the blood.': 'Werden Leberzellen geschädigt, geben sie ALT ins Blut ab.',
+  'A liver test alone usually cannot name a disease.': 'Ein Lebertest allein kann meist keine Krankheit benennen.',
+  'AST is an enzyme found mainly in the liver, but also in the heart, the muscles and other tissues.':
+    'AST ist ein Enzym, das vor allem in der Leber vorkommt, aber auch im Herzen, in den Muskeln und in anderen Geweben.',
+  'The blood usually holds only a little.': 'Im Blut ist meist nur wenig davon.',
+  'When liver cells, or other cells that contain AST, are damaged, they release AST into the blood.':
+    'Werden Leberzellen oder andere Zellen mit AST geschädigt, geben sie AST ins Blut ab.',
+  'ALT is found mostly in the liver, so ALT checks more specifically for liver damage.':
+    'ALT findet sich vor allem in der Leber. Darum prüft ALT gezielter auf Leberschäden.',
+  'ALP is an enzyme found in all the body’s tissues, with higher amounts in the liver, the bile ducts and the bones.':
+    'ALP ist ein Enzym in allen Geweben des Körpers, mit größeren Mengen in der Leber, den Gallengängen und den Knochen.',
+  'Each part of the body makes a different type of ALP.': 'Jeder Teil des Körpers bildet eine andere Art von ALP.',
+  'The test counts all the ALP together. On its own, it cannot tell which part of the body the ALP came from.':
+    'Der Test zählt alle ALP zusammen. Allein kann er nicht sagen, aus welchem Teil des Körpers die ALP stammt.',
+  'Bilirubin is a yellowish substance made as the body breaks down old red blood cells.':
+    'Bilirubin ist ein gelblicher Stoff, der entsteht, wenn der Körper alte rote Blutkörperchen abbaut.',
+  'A healthy liver removes most of it through the bile ducts, in bile.': 'Eine gesunde Leber entfernt das meiste davon über die Gallengänge, mit der Galle.',
+  'The bile ducts carry bile to the gallbladder for storage, or to the small intestine.':
+    'Die Gallengänge leiten die Galle zur Gallenblase, wo sie gespeichert wird, oder in den Dünndarm.',
+  'If the liver is damaged or the bile ducts are blocked, bilirubin leaks into the blood. Too much turns the skin and eyes yellow (jaundice).':
+    'Ist die Leber geschädigt oder sind die Gallengänge verstopft, tritt Bilirubin ins Blut über. Zu viel davon färbt Haut und Augen gelb (Gelbsucht).',
+};
+let LANG = 'en';
+const LANG_KEY = 'patient-ed-lang';
+const say = s => (LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s)) ? DE[s] : s;
+// An organ's role can need a different German pronoun on one line of the report: a key "line:role" wins.
+const sayK = (k, s) => (LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, k + ':' + s)) ? DE[k + ':' + s] : say(s);
+
+// ---------------------------------------------------------------------------------------------
 // Building the page.
 // ---------------------------------------------------------------------------------------------
 const $ = id => document.getElementById(id);
@@ -768,7 +977,7 @@ function leader(a, b, col = '#1f1b19') { return '<line x1="' + f(a[0]) + '" y1="
 
 // The body's names, in a column to the right of the trunk and under the close-up.
 function bodyLabels(L) {
-  const items = L.organs.map(([o, name, role]) => ({ at: ORG[o].at[ORG[o].at.length - 1], name, role })).sort((a, b) => a.at[1] - b.at[1]);
+  const items = L.organs.map(([o, name, role]) => ({ at: ORG[o].at[ORG[o].at.length - 1], name: say(name), role: role && sayK(L.k, role) })).sort((a, b) => a.at[1] - b.at[1]);
   const two = items.some(i => i.role), gap = two ? 44 : 32, top = two ? 440 : 412, bot = 742, n = items.length;
   let ys = items.map(i => Math.min(bot, Math.max(top, i.at[1])));
   for (let i = 1; i < n; i++) ys[i] = Math.max(ys[i], ys[i - 1] + gap);
@@ -806,16 +1015,16 @@ function renderStatic() {
   const test = L.k;
   let c = '<g transform="translate(' + CX + ',' + CY + ')"><circle r="' + (CR + 7) + '" fill="#fffdf8" filter="url(#shadow)"/><g clip-path="url(#c-close)">' + S.draw(test) + '<g id="flowClose"></g></g>';
   c += '<circle r="' + CR + '" fill="none" stroke="#3a2e27" stroke-width="2.2"/><circle r="' + (CR + 6) + '" fill="none" stroke="#e6dccf" stroke-width="2"/>';
-  c += '<g id="closeLabels">' + S.labels(test).map(([s, a, p, anc, noDot]) => (noDot ? '' : leader(a, [p[0], p[1] - 5])) + txt(p[0], p[1], s, { anchor: anc, size: 14 })).join('') + '</g></g>';
+  c += '<g id="closeLabels">' + S.labels(test).map(([s, a, p, anc, noDot]) => (noDot ? '' : leader(a, [p[0], p[1] - 5])) + txt(p[0], p[1], say(s), { anchor: anc, size: 14 })).join('') + '</g></g>';
   // The title above the circle, and what the test counts under it.
-  c += txt(CX, 36, S.title, { anchor: 'middle', bold: true, size: 15.5 });
-  if (state !== 'overview') { const cap = 'The test counts this: ' + (L.g === 'glob' ? 'albumin and globulins' : GLYPH[L.g].name), w = cap.length * 7.7, x0 = CX - w / 2 + 12;
+  c += txt(CX, 36, say(S.title), { anchor: 'middle', bold: true, size: 15.5 });
+  if (state !== 'overview') { const cap = say('The test counts this: ') + say(L.g === 'glob' ? 'albumin and globulins' : GLYPH[L.g].name), w = cap.length * 7.7, x0 = CX - w / 2 + 12;
     c += (L.g === 'glob' ? glyph('alb', x0 - 30, CY + CR + 27, 1.4) : '') + glyph(L.g, x0 - 14, CY + CR + 27, 1.5) + txt(x0, CY + CR + 32, cap, { size: 14.5, bold: true }); }
   $('close').innerHTML = c;
   // The doctor's script.
-  $('caseTitle').textContent = L.title;
-  $('caseSub').textContent = L.sub || (L.panel === 'bmp' ? 'In the basic panel (BMP) and the comprehensive panel (CMP)' : 'In the comprehensive panel (CMP) only');
-  $('script').innerHTML = L.script.map(s => '<li>' + s + '</li>').join('');
+  $('caseTitle').textContent = say(L.title);
+  $('caseSub').textContent = say(L.sub || (L.panel === 'bmp' ? 'In the basic panel (BMP) and the comprehensive panel (CMP)' : 'In the comprehensive panel (CMP) only'));
+  $('script').innerHTML = L.script.map(s => '<li>' + say(s) + '</li>').join('');
   // Which line is pressed.
   document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === state)));
   buildFlows(L); renderFlow(); drawThreads();
@@ -847,7 +1056,7 @@ function frame(now) {
 }
 function setPlaying(p) {
   playing = p; $('flowBtn').setAttribute('aria-pressed', String(p));
-  $('flowTxt').textContent = p ? 'Stop the flow' : 'Start the flow';
+  $('flowTxt').textContent = say(p ? 'Stop the flow' : 'Start the flow');
   $('flowIco').innerHTML = p ? '<rect x="4" y="3" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="11.5" y="3" width="4.5" height="14" rx="1" fill="currentColor"/>' : '<path d="M5,3L17,10L5,17Z" fill="currentColor"/>';
 }
 
@@ -875,15 +1084,43 @@ function init() {
   document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { state = b.dataset.k; renderStatic(); }));
   $('flowBtn').addEventListener('click', () => { setPlaying(!playing); if (!playing) renderFlow(); });
   const sp = $('srcPanel');
-  $('srcBody').innerHTML = '<p>Every sentence and label on this page comes from these pages, each opened and read on 19 or 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p><ol>' +
+  $('srcBody').innerHTML = '<p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p><p>Every sentence and label on this page comes from these pages, each opened and read on 19 or 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p><ol>' +
     SOURCES.map(([org, title, date, url]) => '<li data-src><b>' + title + '</b>. ' + org + ', ' + date + '. <a href="' + url + '" target="_blank" rel="noopener">' + url + '</a></li>').join('') + '</ol>' +
     '<p>The drawing is a simplified schematic, not to scale. The kidneys lie just below the rib cage, one on each side of the spine, behind the other organs; they and the blood vessels are drawn in front so they can be seen. The head, arms and large intestine are left out. The close-ups are magnified far beyond the body picture, and their particles stand for each substance; they are not counts, except that the calcium close-up shows bone holding most of it. The movement is sped up. The page shows no results and no normal ranges.</p>';
   $('srcBtn').addEventListener('click', () => { sp.hidden = false; $('srcBtn').setAttribute('aria-expanded', 'true'); $('srcClose').focus(); });
   $('srcClose').addEventListener('click', () => { sp.hidden = true; $('srcBtn').setAttribute('aria-expanded', 'false'); $('srcBtn').focus(); });
   setPlaying(!reduce.matches);
+  initLang();
   renderStatic();
   addEventListener('resize', drawThreads);
   requestAnimationFrame(frame);
+}
+// The language menu. The page's fixed text nodes and labels are recorded in English once, after the report is built.
+const STATIC = [];
+let TITLE_EN = '';
+function applyLang(lang, quiet) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = say(TITLE_EN);
+  STATIC.forEach(s => { if (s.attr) s.el.setAttribute(s.attr, say(s.en)); else s.node.nodeValue = s.pre + say(s.en) + s.post; });
+  $('lang').value = LANG; $('deSrcNote').hidden = LANG !== 'de';
+  $('flowTxt').textContent = say(playing ? 'Stop the flow' : 'Start the flow');
+  if (!quiet) renderStatic();
+}
+function initLang() {
+  TITLE_EN = document.title;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) {
+    const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest('#bodyLabels, #close, #caseTitle, #caseSub, #script, #flowTxt, #srcBody, #threads')) continue;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+    if (m[2] && Object.prototype.hasOwnProperty.call(DE, m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] });
+  }
+  document.querySelectorAll('[aria-label]').forEach(el => { const v = el.getAttribute('aria-label'); if (Object.prototype.hasOwnProperty.call(DE, v)) STATIC.push({ el, attr: 'aria-label', en: v }); });
+  const q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); let start = q && q[1];
+  if (!start) { try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'de') start = v; } catch (e) {} }
+  if (!start) start = /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  $('lang').addEventListener('change', () => { try { localStorage.setItem(LANG_KEY, $('lang').value); } catch (e) {} applyLang($('lang').value); });
+  if (start === 'de') applyLang('de', true); else $('lang').value = 'en';
 }
 window.__mp = { get state() { return state; }, get playing() { return playing; }, get t() { return t; }, select: k => { state = k; renderStatic(); } };
 init();

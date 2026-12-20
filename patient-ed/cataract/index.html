@@ -31,6 +31,11 @@ h1 { font-size: 21px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
 #notice { margin: 3px 0 0; font-size: 12px; color: var(--ink-2); }
 #allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 44px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; background: var(--page); }
+.lang { flex: none; min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+.lang:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* German: the fixed notice cannot be shortened, so it is set 6% smaller with a narrower header gap to stay on two lines */
+html[lang="de"] header { gap: 10px; }
+html[lang="de"] #notice { font-size: 11.25px; }
 nav#states { grid-area: nav; display: flex; align-items: stretch; gap: 0; }
 nav#states button { flex: 1 1 0; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font: inherit; font-size: 15px; font-weight: 600;
   color: var(--ink); background: var(--page); border: 1px solid var(--border); cursor: pointer; text-align: left; line-height: 1.15; -webkit-tap-highlight-color: transparent; }
@@ -81,6 +86,7 @@ nav#states button .n { display: block; font-size: 11px; font-weight: 500; opacit
       <h1>Cataract: how a cloudy lens blurs what you see</h1>
       <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
+    <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
     <a id="allpages" href="../index.html">All pages</a>
   </header>
   <nav id="states" aria-label="Which lens to show"></nav>
@@ -148,6 +154,68 @@ const CASES = {
     note: 'The cataract cannot grow back. Months or years later the capsule can turn cloudy (a secondary cataract), and a laser can open it.' },
 };
 const ORDER = ['clear', 'early', 'advanced', 'newlens'];
+
+// ---------------------------------------------------------------------------------------------
+// German: every English string the patient can see, with its German (TRANSLATE-DE.md).
+// ---------------------------------------------------------------------------------------------
+const DE = {
+  'Cataract: how a cloudy lens blurs what you see': 'Grauer Star: wie eine trübe Linse das Sehen verschleiert',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten', 'Which lens to show': 'Welche Linse gezeigt wird',
+  'A cut-through eye beside what that eye sees': 'Ein aufgeschnittenes Auge neben dem, was dieses Auge sieht',
+  'Sources (11)': 'Quellen (11)', 'Simplified picture, not to scale': 'Vereinfacht, nicht maßstäblich',
+  'Every sentence and label on this page comes from these pages, opened and read in December 2026. The picture is a schematic, not to scale; the view of the room is an impression of the symptoms the sources list, not what any one person sees.': 'Jeder Satz und jede Beschriftung auf dieser Seite stammt von diesen Seiten, geöffnet und gelesen im Dezember 2026. Das Bild ist ein Schema, nicht maßstabsgetreu; der Blick in den Raum gibt einen Eindruck der Beschwerden, die die Quellen nennen, nicht das, was ein bestimmter Mensch sieht.',
+  'Age-related cataract, the most common type. Patient education draft, not yet reviewed by a clinician.': 'Altersbedingter Grauer Star, die häufigste Form. Entwurf einer Patienteninformation, noch nicht ärztlich geprüft.',
+  // the buttons and case titles
+  'Clear lens': 'Klare Linse', 'Early cataract': 'Grauer Star, früh', 'Advanced cataract': 'Grauer Star, fortgeschritten', 'New lens after surgery': 'Neue Linse nach der OP',
+  'A clear lens': 'Eine klare Linse', 'An early cataract': 'Ein früher Grauer Star', 'An advanced cataract': 'Ein fortgeschrittener Grauer Star', 'A new, clear lens': 'Eine neue, klare Linse', 'The operation': 'Die Operation',
+  // the doctor's steps and notes
+  'Light comes in through the <b>cornea</b>, the clear front window of the eye, and through the <b>pupil</b>.': 'Licht fällt durch die <b>Hornhaut</b>, das klare Fenster vorn am Auge, und durch die <b>Pupille</b>.',
+  'Just behind the pupil sits the <b>lens</b>. It is clear, and with the cornea it focuses the light on the <b>retina</b>.': 'Direkt hinter der Pupille sitzt die <b>Linse</b>. Sie ist klar und bündelt mit der Hornhaut das Licht auf der <b>Netzhaut</b>.',
+  'The retina turns the light into signals. The <b>optic nerve</b> carries them to the brain, which turns them into the picture you see.': 'Die Netzhaut wandelt das Licht in Signale um. Der <b>Sehnerv</b> leitet sie zum Gehirn, das daraus das Bild macht, das Sie sehen.',
+  'From about age 40, proteins in the lens start to break down and clump together.': 'Etwa ab 40 Jahren beginnen Eiweiße in der Linse zu zerfallen und zu verklumpen.',
+  'A clump makes a cloudy area in the lens. That cloudy area is a <b>cataract</b>.': 'Ein Klumpen macht eine trübe Stelle in der Linse. Diese trübe Stelle ist ein <b>Grauer Star (Katarakt)</b>.',
+  'It usually grows slowly. At first, you may not notice any change.': 'Er wächst meist langsam. Anfangs bemerken Sie vielleicht keine Veränderung.',
+  'A cataract can form in one eye or both, but it does not spread from one eye to the other.': 'Ein Grauer Star kann in einem oder in beiden Augen entstehen, geht aber nicht von einem Auge auf das andere über.',
+  'Over time the clumps grow bigger and thicker, and more of the lens turns cloudy.': 'Mit der Zeit werden die Klumpen größer und dichter, und mehr von der Linse wird trüb.',
+  'Light cannot easily pass through the clumps, so less light reaches the retina, and it is harder to focus.': 'Licht kommt schlecht durch die Klumpen, deshalb erreicht weniger Licht die Netzhaut, und das Scharfstellen fällt schwerer.',
+  'The lens may turn yellow or brown. Colors look faded, especially blue.': 'Die Linse kann gelb oder braun werden. Farben wirken blass, vor allem Blau.',
+  'Vision gets blurry and hazy. Lamps and sunlight can seem too bright, with a halo around lights.': 'Das Sehen wird unscharf und trüb. Lampen und Sonnenlicht können zu hell wirken, mit einem Lichthof um Lichter.',
+  'Without treatment, a cataract can lead to vision loss.': 'Ohne Behandlung kann ein Grauer Star zum Verlust der Sehkraft führen.',
+  'Surgery is the only way to remove a cataract.': 'Nur eine Operation kann einen Grauen Star entfernen.',
+  'The eye is numbed. Through a tiny opening, the cloudy lens is broken up and removed.': 'Das Auge wird betäubt. Durch eine winzige Öffnung wird die trübe Linse zerkleinert und entfernt.',
+  'The <b>capsule</b>, the thin pocket that held the lens, stays. A clear artificial lens goes inside it, and the capsule holds it in place.': 'Die <b>Kapsel</b>, die dünne Hülle, in der die Linse lag, bleibt. Eine klare Kunstlinse kommt hinein, und die Kapsel hält sie fest.',
+  'During the operation you may see light and movement, but no detail.': 'Während der Operation sehen Sie vielleicht Licht und Bewegung, aber keine Einzelheiten.',
+  'Most people see better afterward, though vision can be blurry at first while the eye heals. Colors can seem brighter. Glasses may still be needed.': 'Die meisten sehen danach besser, anfangs kann das Sehen aber unscharf sein, solange das Auge heilt. Farben können heller wirken. Eine Brille kann weiter nötig sein.',
+  'The cataract cannot grow back. Months or years later the capsule can turn cloudy (a secondary cataract), and a laser can open it.': 'Der Graue Star kann nicht nachwachsen. Monate oder Jahre später kann sich die Kapsel trüben (Nachstar), und ein Laser kann sie öffnen.',
+  // the names on the picture
+  'Cornea: the clear front window': 'Hornhaut: das klare Fenster vorn', 'Iris: the colored part': 'Iris: der farbige Teil',
+  'Pupil: the opening in the iris': 'Pupille: die Öffnung in der Iris', 'Retina: turns light into signals': 'Netzhaut: wandelt Licht in Signale um',
+  'Optic nerve: carries the signals to the brain': 'Sehnerv: leitet die Signale zum Gehirn', 'Retina: less light reaches it, spread out': 'Netzhaut: weniger Licht kommt an, verstreut',
+  'Lens: clear, it focuses the light': 'Linse: klar, sie bündelt das Licht', 'Lens: a small cloudy area, a cataract': 'Linse: eine kleine trübe Stelle, ein Grauer Star',
+  'Lens: cloudy and yellow-brown': 'Linse: trüb und gelbbraun', 'Artificial lens: clear, in the capsule': 'Kunstlinse: klar, in der Kapsel',
+  'The cloudy lens': 'Die trübe Linse', 'Artificial lens: unfolding in the capsule': 'Kunstlinse: entfaltet sich in der Kapsel', 'The empty capsule': 'Die leere Kapsel',
+  'Clumps of protein: a cloudy area': 'Eiweißklumpen: eine trübe Stelle', 'Clumps of protein block the light': 'Eiweißklumpen halten das Licht auf',
+  'Capsule: the pocket that held the lens': 'Kapsel: die Hülle, in der die Linse lag',
+  'Seen clearly': 'Klar gesehen', 'Little or no change at first': 'Anfangs kaum Veränderung', 'Blurry and hazy, harder to read': 'Unscharf, trüb, schwerer lesbar',
+  'Colors faded, blue most of all': 'Farben blass, Blau am meisten', 'Glare and a halo around the light': 'Blendung und ein Lichthof um die Lampe',
+  'Clear again once the eye heals': 'Nach der Heilung wieder klar', 'Colors can seem brighter': 'Farben können heller wirken',
+  'Light and movement, but no detail': 'Licht und Bewegung, keine Details',
+  'What you see: clear lens': 'Was Sie sehen: klare Linse', 'What you see: early cataract': 'Was Sie sehen: früher Grauer Star',
+  'What you see: advanced cataract': 'Was Sie sehen: fortgeschrittener Grauer Star', 'What you see: new lens, after healing': 'Was Sie sehen: neue Linse, nach der Heilung',
+  'What you see during the operation': 'Was Sie während der Operation sehen',
+  // the operation
+  'The eye is numbed, and drops widen the pupil': 'Das Auge wird betäubt, Tropfen weiten die Pupille',
+  'A tiny opening in the cornea and the front of the capsule': 'Eine winzige Öffnung in der Hornhaut und vorn in der Kapsel',
+  'The cloudy lens is broken up': 'Die trübe Linse wird zerkleinert', 'The pieces are removed by suction': 'Die Stücke werden abgesaugt',
+  'The new lens unfolds inside the capsule': 'Die neue Linse entfaltet sich in der Kapsel', 'The new lens in place': 'Die neue Linse sitzt an ihrem Platz',
+  'Play the operation': 'Operation abspielen', 'Stop': 'Anhalten', 'Next stage of the operation': 'Nächster Schritt der Operation',
+  'Show the operation, stage by stage': 'Operation Schritt für Schritt zeigen',
+};
+const DE_TITLE = 'Grauer Star: wie eine trübe Linse das Sehen verschleiert';
+const DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+let LANG = 'en';
+const tr = s => (LANG === 'de' && s && DE[s] != null) ? DE[s] : s;
 
 // ---------------------------------------------------------------------------------------------
 // Drawing helpers (smooth curves through points, as on the feeding page)
@@ -497,10 +565,12 @@ function textWidth(text, size, weight) {
     if (!m) { pic.insertAdjacentHTML('beforeend', '<text id="measure" x="-999" y="-999" visibility="hidden"></text>'); m = document.getElementById('measure'); }
     m.setAttribute('font-size', size); m.setAttribute('font-weight', weight); m.textContent = text;
     widthCache[key] = m.getComputedTextLength() || text.length * size * 0.52;
+    m.textContent = '';   // the hidden measuring line keeps no words, so no text of the other language stays in the page
   }
   return widthCache[key];
 }
 function label(text, pt, pos, mode = 'v', size = 18, weight = 400, anchor = 'start') {
+  text = tr(text);
   const w = textWidth(text, size, weight), tx = pos[0], ty = pos[1], left = anchor === 'end' ? tx - w : tx, right = left + w;
   let lx, ly;
   if (mode === 'end' || mode === 'endfar') { lx = mode === 'endfar' ? Math.max(right + 5, 320) : right + 5; ly = ty - size * 0.35; }
@@ -613,16 +683,16 @@ function render() {
   l += E(lensText, which === 'newlens' && !(op && !op.lensGone) ? [LENS_C[0] - 3, 316] : [178, 298], [10, 52], 'endfar', 19, 650);
   (op ? [] : EXTRA_LABELS[which]).forEach(([t, pt, pos, mode]) => l += E(t, pt || [CLUMPS[1].x, CLUMPS[1].y], pos, mode));
   const sceneKey = op ? 'surgery' : which;
-  l += txt(SCENE_BOX[0] - 2, SCENE_BOX[1] - 20, VIEW_TITLE[sceneKey], 19, 650);
+  l += txt(SCENE_BOX[0] - 2, SCENE_BOX[1] - 20, tr(VIEW_TITLE[sceneKey]), 19, 650);
   SCENE_LABELS[sceneKey].forEach(([t, spot], i) => { const pt = toPic(...SCENE_SPOTS[spot]); l += label(t, pt, [pt[0] + 12, SCENE_BOX[1] + SCENE_BOX[3] + 46 + i * 34], 'v', 18, 400, 'end'); });
   // During the operation, the stage under way, in the space above the room.
-  if (op) { l += txt(SCENE_BOX[0] - 2, 58, 'The operation, stage ' + (OP_STAGES.indexOf(op.stage) + 1) + ' of ' + OP_STAGES.length, 15, 600, '#6f6d68');
-    wrap(op.stage.text, 19, 650, SCENE_BOX[2] + 6).forEach((line, i) => l += txt(SCENE_BOX[0] - 2, 88 + i * 25, line, 19, 650, '#b03a2e')); }
+  if (op) { l += txt(SCENE_BOX[0] - 2, 58, (LANG === 'de' ? 'Die Operation, Schritt ' : 'The operation, stage ') + (OP_STAGES.indexOf(op.stage) + 1) + (LANG === 'de' ? ' von ' : ' of ') + OP_STAGES.length, 15, 600, '#6f6d68');
+    wrap(tr(op.stage.text), 19, 650, SCENE_BOX[2] + 6).forEach((line, i) => l += txt(SCENE_BOX[0] - 2, 88 + i * 25, line, 19, 650, '#b03a2e')); }
   document.getElementById('labels').innerHTML = l;
 
   // The doctor's script.
   const c = CASES[which];
-  document.getElementById('caseTitle').textContent = op ? 'The operation' : c.title;
+  document.getElementById('caseTitle').textContent = tr(op ? 'The operation' : c.title);
   const items = document.querySelectorAll('#script li');
   items.forEach((li, i) => li.classList.toggle('now', !!op && (op.stage.step === 1 ? i === 1 || i === 3 : i === 2 || i === 3)));
   pic.dataset.state = which + (op ? ':' + state.T.toFixed(3) : '');
@@ -633,8 +703,8 @@ function setCase(which) {
   state.which = which; state.T = null; state.stillIdx = -1;
   document.querySelectorAll('#states button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === which)));
   const c = CASES[which];
-  document.getElementById('script').innerHTML = c.steps.map(t => '<li>' + t + '</li>').join('');
-  document.getElementById('note').textContent = c.note;
+  document.getElementById('script').innerHTML = c.steps.map(t => '<li>' + tr(t) + '</li>').join('');
+  document.getElementById('note').textContent = tr(c.note);
   const play = document.getElementById('play');
   play.hidden = which !== 'newlens';
   setPlayLabel();
@@ -643,13 +713,13 @@ function setCase(which) {
 function setPlayLabel() {
   const play = document.getElementById('play');
   play.classList.toggle('running', state.playing);
-  play.querySelector('.tx').textContent = reduceMotion.matches ? (state.stillIdx >= 0 && state.stillIdx < STILLS.length - 1 ? 'Next stage of the operation' : 'Show the operation, stage by stage') : state.playing ? 'Stop' : 'Play the operation';
+  play.querySelector('.tx').textContent = tr(reduceMotion.matches ? (state.stillIdx >= 0 && state.stillIdx < STILLS.length - 1 ? 'Next stage of the operation' : 'Show the operation, stage by stage') : state.playing ? 'Stop' : 'Play the operation');
   play.setAttribute('aria-pressed', String(state.playing));
 }
 const DURATION = 12000;
 function frame(now) {
   if (!state.playing) return;
-  state.T = Math.min(1, (now - state.start) / DURATION);
+  state.T = Math.min(1, Math.max(0, (now - state.start) / DURATION));   // a frame stamped just before the tap must not give a stage before the first
   render();
   if (state.T >= 1) { state.playing = false; state.T = null; setPlayLabel(); render(); return; }
   state.raf = requestAnimationFrame(frame);
@@ -678,16 +748,58 @@ function glyph(k) {
     newlens: lens + ' fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/><ellipse cx="14.5" cy="15" rx="2.4" ry="6.5" fill="#eef5fb" stroke="currentColor" stroke-width="1.2"/><path d="M15,8.5 C19,6 17,4 14,4 M15,21.5 C19,24 17,26 14,26" fill="none" stroke="#4f8fcf" stroke-width="1.5"/>' };
   return '<svg viewBox="0 0 30 30" aria-hidden="true">' + g[k] + '</svg>';
 }
-document.getElementById('states').innerHTML = ORDER.map((k, i) => '<button type="button" data-case="' + k + '" aria-pressed="false">' + glyph(k) + '<span><span class="n">' + (i + 1) + ' of 4</span>' + CASES[k].button + '</span></button>').join('');
+function drawButtons() {
+  document.getElementById('states').innerHTML = ORDER.map((k, i) => '<button type="button" data-case="' + k + '" aria-pressed="' + (k === state.which) + '">' + glyph(k) + '<span><span class="n">' + (i + 1) + (LANG === 'de' ? ' von 4' : ' of 4') + '</span>' + tr(CASES[k].button) + '</span></button>').join('');
+}
+drawButtons();
 document.getElementById('states').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCase(b.dataset.case); });
 reduceMotion.addEventListener('change', () => { stop(); state.T = null; state.stillIdx = -1; setPlayLabel(); render(); });
+
+// The language: English or German. The page's fixed words are kept with their English, so English comes back exactly.
+function startLang() {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { const v = localStorage.getItem('patient-ed-lang'); if (v === 'de' || v === 'en') return v; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+let FIXED = null, LABELLED = null;
+const EN_TITLE = document.title;
+function applyLang(lang) {
+  if (!FIXED) {
+    FIXED = [];
+    (function collect(el) {
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3) { if (n.nodeValue.trim()) FIXED.push([n, n.nodeValue]); }
+        else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT)$/.test(n.tagName) && !['states', 'pic', 'caseTitle', 'script', 'note', 'sourceList'].includes(n.id) && !n.classList.contains('tx')) collect(n);
+      }
+    })(document.body);
+    FIXED.push([document.getElementById('picTitle').firstChild, document.getElementById('picTitle').firstChild.nodeValue]);
+    LABELLED = [...document.querySelectorAll('[aria-label]')].filter(e => e.id !== 'lang').map(e => [e, e.getAttribute('aria-label')]);
+  }
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+  FIXED.forEach(([n, en]) => { const k = en.trim(); n.nodeValue = LANG === 'de' && DE[k] != null ? en.replace(k, DE[k]) : en; });
+  LABELLED.forEach(([e, en]) => e.setAttribute('aria-label', tr(en)));
+  const box = document.querySelector('#sources .srcbody'); let note = document.getElementById('de-src-note');
+  if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; box.insertBefore(note, box.firstChild); }
+  if (LANG !== 'de' && note) note.remove();
+  document.getElementById('lang').value = LANG;
+  drawButtons();
+  const c = CASES[state.which];
+  document.getElementById('script').innerHTML = c.steps.map(t => '<li>' + tr(t) + '</li>').join('');
+  document.getElementById('note').textContent = tr(c.note);
+  setPlayLabel(); render();
+}
 
 // A guide for the painter: the room alone, with no labels and no effects (open the page with #guide-scene).
 if (location.hash === '#guide-scene') {
   document.body.innerHTML = '<svg viewBox="0 0 800 600" style="position:fixed;inset:0;width:100vw;height:100vh">' + sceneDrawing() + '</svg>';
 } else {
+  LANG = startLang();
   build();
   setCase('clear');
+  applyLang(LANG);
+  document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
 }
 // For the test: the page's state.
 window.__state = () => ({ which: state.which, T: state.T, playing: state.playing, sig: pic.dataset.state });

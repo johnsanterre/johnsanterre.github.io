@@ -61,7 +61,12 @@ ol.script li { padding: 2px 6px; margin-left: -6px; border-radius: 6px; transiti
 ol.script li::marker { font-weight: 700; color: var(--accent); }
 ol.script li.now { background: var(--accent-soft); }
 .foot { margin-top: auto; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; }
-button:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+button:focus-visible, .allpages:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* The language menu: a native select styled like "All pages", just left of it. */
+#lang { flex: none; min-height: 44px; margin: 0 -6px 0 0; padding: 0 28px 0 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: transparent;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
 details.sources > summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; padding-right: 10px; }
 details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
 details.sources[open] > summary::before { content: "\25BE"; }
@@ -79,6 +84,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
   .tabs button.case { padding: 6px 11px; font-size: 14.5px; }
   .foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
 }
+/* German: the case names are longer, so the tabs take the narrower padding of the portrait layout and keep to one line. */
+html[lang="de"] .tabs button.case { padding: 6px 11px; font-size: 14.5px; }
 @media (prefers-reduced-motion: reduce) { .track .on, ol.script li { transition: none; } }
 </style>
 </head>
@@ -86,7 +93,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header class="top">
   <h1>Auto-injector</h1>
   <span class="sub">Where the medicine goes in the thigh, cut open and enlarged</span>
-  <a class="allpages" href="../index.html">All pages</a>
+  <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+  <a class="allpages" id="allpages" href="../index.html">All pages</a>
 </header>
 <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
 <main class="stage">
@@ -116,8 +124,9 @@ details.sources > summary::-webkit-details-marker { display: none; }
       <details class="sources" id="sources">
         <summary>Sources for every statement (5)</summary>
         <div class="srcbox">
+          <p id="srcDe" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p>Each sentence on this page rests on one of these sources, opened and read on 20 December 2026. The two labels are for unbranded epinephrine auto-injectors; no brand is named on this page.</p>
-          <ol id="srclist">
+          <ol id="srclist" lang="en">
             <li>Epinephrine injection, auto-injector: prescribing information, patient information and instructions for use. Amneal Pharmaceuticals of New York, revised 3/2026. DailyMed, U.S. National Library of Medicine (FDA-approved label). Section 5.1; Patient Information; Instructions for Use. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e13f05f1-7d21-49bb-b8d5-24bf9301c3d7">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e13f05f1-7d21-49bb-b8d5-24bf9301c3d7</a></li>
             <li>Epinephrine injection USP, auto-injector: prescribing information. Teva Pharmaceuticals USA, revised 1/2021. DailyMed, U.S. National Library of Medicine (FDA-approved label). Sections 2, 5 and 12.1. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04f07f15-55e2-411b-abb8-07eab37f5664">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04f07f15-55e2-411b-abb8-07eab37f5664</a></li>
             <li>Epinephrine Injection. MedlinePlus Drug Information, U.S. National Library of Medicine (AHFS Patient Medication Information, ASHP), revised 15 June 2026. <a href="https://medlineplus.gov/druginfo/meds/a603002.html">https://medlineplus.gov/druginfo/meds/a603002.html</a></li>
@@ -170,6 +179,61 @@ const IMG = { leg: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZ
         ['Medicine that goes under the skin instead of into the muscle may delay the body\'s response to it.', 0.5],
         ['The length of the needle, the angle of the device on the skin and the force used also affect whether the medicine reaches the muscle.', 0.7]] }
   };
+  // ---------------- German (brief ../TRANSLATE-DE.md) ----------------
+  const LANG_KEY = 'patient-ed-lang';
+  let lang = 'en';
+  const DE_TITLE = 'Autoinjektor: wohin das Medikament im Oberschenkel geht';
+  // The same cases in German, sentence for sentence; the times at which each step is shown stay those of the English.
+  const CASES_DE = {
+    held: { title: 'Die ganze Zeit gehalten', script: [
+      'Das Gerät wird mittig auf die Außenseite des Oberschenkels gedrückt. Die Packungsbeilagen nennen die Außenseite des Oberschenkels als einzige Stelle für diese Injektion.',
+      'Die Nadel geht durch die Haut und das Fett darunter in den Oberschenkelmuskel.',
+      'Solange das Gerät an seinem Platz bleibt, fließt das Medikament in den Muskel. Die Gabe in den Muskel ist der bevorzugte Weg zu einer schnellen Wirkung.',
+      'Aus dem Muskel wird das Medikament ins Blut aufgenommen. Es wirkt, indem es die Muskeln der Atemwege entspannt und die Blutgefäße enger stellt.',
+      'Auch nach der vollen Dosis bleibt etwas Flüssigkeit im Gerät. Das ist normal; sie gehört nicht zur Dosis.'] },
+    early: { title: 'Zu früh abgehoben', script: [
+      'Die Nadel erreicht den Muskel wie zuvor, und das Medikament beginnt zu fließen.',
+      'Das Gerät kommt vom Oberschenkel weg, bevor die Dosis zu Ende gegeben ist.',
+      'Ein Gerät, das nicht lange genug an seinem Platz gehalten wird, hatte vielleicht nicht genug Zeit, die volle Dosis abzugeben.',
+      'Dann erreicht vielleicht weniger als die volle Dosis den Muskel. Die gestrichelte Linie zeigt den Teil der Dosis, der nicht hineinkam.'] },
+    fat: { title: 'Eine dickere Fettschicht', script: [
+      'Wie dick das Fett unter der Haut ist, gehört zu den Dingen, die entscheiden, ob das Medikament den Muskel erreicht.',
+      'Hier ist die Nadel gleich lang, aber ihre Spitze endet im Fett, bevor sie den Muskel erreicht.',
+      'Das Medikament verteilt sich dann im Fett unter der Haut statt im Muskel.',
+      'Ein Medikament, das unter die Haut statt in den Muskel geht, kann die Reaktion des Körpers darauf verzögern.',
+      'Auch die Länge der Nadel, der Winkel des Geräts auf der Haut und die eingesetzte Kraft beeinflussen, ob das Medikament den Muskel erreicht.'] }
+  };
+  const DE = {
+    // title bar, notice, tabs, time strip, foot, sources panel (the source entries stay in English)
+    'Auto-injector': 'Autoinjektor',
+    'Where the medicine goes in the thigh, cut open and enlarged': 'Wohin das Medikament im Oberschenkel geht, aufgeschnitten und vergrößert',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'Case': 'Fall',
+    'Held the full time': 'Die ganze Zeit gehalten', 'Lifted early': 'Zu früh abgehoben', 'A thicker layer of fat': 'Dickere Fettschicht',
+    'Play the injection': 'Injektion abspielen', 'Play again': 'Noch einmal', 'Pause': 'Pause',
+    'Cutaway drawing of the outer thigh under an auto-injector: skin, fat, the sheet over the muscle and the thigh muscle': 'Schnittbild der Außenseite des Oberschenkels unter einem Autoinjektor: Haut, Fett, die Hülle über dem Muskel und der Oberschenkelmuskel',
+    'Time': 'Zeit', 'device on the thigh': 'Gerät auf dem Oberschenkel', 'on the thigh': 'auf dem Oberschenkel',
+    'Schematic drawing, enlarged, not to scale. The medicine is coloured so it can be seen. Not reviewed by a clinician yet.': 'Schematische Zeichnung, vergrößert, nicht maßstabsgetreu. Das Medikament ist eingefärbt, damit man es sieht. Noch nicht ärztlich geprüft.',
+    'Sources for every statement (5)': 'Quellen für jede Aussage (5)',
+    'Each sentence on this page rests on one of these sources, opened and read on 20 December 2026. The two labels are for unbranded epinephrine auto-injectors; no brand is named on this page.': 'Jeder Satz dieser Seite stützt sich auf eine dieser Quellen, geöffnet und gelesen am 20. Dezember 2026. Die beiden Fachinformationen gelten für Adrenalin-Autoinjektoren (Epinephrin) ohne Markennamen; auf dieser Seite wird keine Marke genannt.',
+    'The cutaway is a drawing, enlarged and not to scale, from standard anatomy; it has not been checked by a clinician. The needle depth, the size of the spread, the amount of liquid shown in the device and the length of the time strip are drawn to show the idea, not measured. The device is a plain tube with no markings, and its inside is not drawn. No source opened says where the undelivered part of the dose goes when a device is lifted early, so the page shows only the part that did not get in. The labels state no reason why the thigh rather than another muscle is used, so the page gives none.': 'Das Schnittbild ist eine Zeichnung nach der üblichen Anatomie, vergrößert und nicht maßstabsgetreu; eine Ärztin oder ein Arzt hat es nicht geprüft. Die Tiefe der Nadel, die Größe der Verteilung, die Menge der Flüssigkeit im Gerät und die Länge des Zeitstreifens sind gezeichnet, um die Idee zu zeigen, nicht gemessen. Das Gerät ist ein schlichtes Rohr ohne Beschriftung; sein Inneres ist nicht gezeichnet. Keine geöffnete Quelle sagt, wohin der nicht abgegebene Teil der Dosis geht, wenn ein Gerät zu früh abgehoben wird; daher zeigt die Seite nur den Teil, der nicht hineinkam. Die Fachinformationen nennen keinen Grund, warum der Oberschenkel und nicht ein anderer Muskel benutzt wird; daher nennt die Seite keinen.',
+    // names on the picture
+    'skin': 'Haut', 'fat under the skin': 'Fett unter der Haut', 'a thicker layer of fat': 'eine dickere Fettschicht', 'thigh muscle': 'Oberschenkelmuskel', 'small blood vessels': 'kleine Blutgefäße',
+    'device lifted off the thigh': 'Gerät vom Oberschenkel weg', 'device on the outer thigh': 'Gerät außen am Oberschenkel', 'liquid that stays in the device': 'Flüssigkeit bleibt im Gerät',
+    'needle tip in the muscle': 'Nadelspitze im Muskel', 'needle tip stops in the fat': 'Nadelspitze endet im Fett',
+    'medicine spreading in the muscle': 'Medikament im Muskel verteilt', 'medicine spreading in the fat': 'Medikament im Fett verteilt',
+    'the part that did not get in': 'der Teil, der nicht hineinkam', 'taken up into the blood': 'ins Blut aufgenommen',
+  };
+  // The small "where" caption beside the leg, one entry per line.
+  const LOC_CAP = { en: ['where the cut is:', 'middle of the', 'outer thigh'], de: ['Ort des Schnitts:', 'Mitte der Außenseite', 'des Oberschenkels'] };
+  const T = s => lang === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s;
+  function pickLang() {
+    try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+
   const NEEDLE = 250;                                     // drawn needle length below the device tip (plate units)
   const skinY = x => 300 + 0.00012 * Math.min(700, Math.abs(x - 500)) ** 2;  // the gentle curve of the thigh's surface
   const SKIN = 30;                                        // the two layers of skin together
@@ -306,7 +370,7 @@ const IMG = { leg: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZ
     g.push('<rect x="0" y="0" width="177" height="236" rx="12" fill="none" stroke="#cdbfae" stroke-width="1.5"/>');
     g.push('<rect x="80" y="74" width="34" height="34" rx="3" fill="none" stroke="#0d7480" stroke-width="3"/>');
     g.push('<line x1="114" y1="91" x2="196" y2="91" stroke="#1d1b18" stroke-width="1.2"/><circle cx="114" cy="91" r="3" fill="#1d1b18"/>');
-    g.push('<text x="202" y="84" font-size="21" fill="#1d1b18" stroke="#fbf8f4" stroke-width="6" stroke-linejoin="round" paint-order="stroke"><tspan x="202">where the cut is:</tspan><tspan x="202" dy="25">middle of the</tspan><tspan x="202" dy="25">outer thigh</tspan></text>');
+    g.push('<text x="202" y="84" font-size="21" fill="#1d1b18" stroke="#fbf8f4" stroke-width="6" stroke-linejoin="round" paint-order="stroke">' + LOC_CAP[lang].map((c, i) => '<tspan x="202"' + (i ? ' dy="25"' : '') + '>' + c + '</tspan>').join('') + '</text>');
     g.push('</g>');
     return g.join('');
   }
@@ -399,7 +463,7 @@ const IMG = { leg: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZ
       const tx = side === 'L' ? 22 : 640;
       s += '<g class="lbl"><line class="leader" data-side="' + side + '" x1="0" y1="' + f(ty - 7) + '" x2="' + f(a[0]) + '" y2="' + f(a[1]) + '" stroke="#1d1b18" stroke-width="1.2"/>' +
         '<circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="3.2" fill="#1d1b18"/>' +
-        '<text x="' + tx + '" y="' + f(ty) + '" text-anchor="start" fill="#1d1b18" stroke="#fbf8f4" stroke-width="6" stroke-linejoin="round" paint-order="stroke">' + txt + '</text></g>';
+        '<text x="' + tx + '" y="' + f(ty) + '" text-anchor="start" fill="#1d1b18" stroke="#fbf8f4" stroke-width="6" stroke-linejoin="round" paint-order="stroke">' + T(txt) + '</text></g>';
     }
     return s + '</g>';
   }
@@ -427,7 +491,7 @@ const IMG = { leg: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZ
     const C = CASES[current];
     const on = document.getElementById('on');
     on.style.left = (C.on[0] * 100) + '%'; on.style.width = ((C.on[1] - C.on[0]) * 100) + '%';
-    on.textContent = current === 'early' ? 'on the thigh' : 'device on the thigh';
+    on.textContent = T(current === 'early' ? 'on the thigh' : 'device on the thigh');
     document.getElementById('head').style.left = 'calc(' + (t * 100) + '% - ' + (t * 3) + 'px)';
     // the step that the picture is showing
     const lis = document.querySelectorAll('#script li');
@@ -435,15 +499,15 @@ const IMG = { leg: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZ
     lis.forEach((li, i) => li.classList.toggle('now', playing && i === k));
   }
   function setScript() {
-    const C = CASES[current];
-    document.getElementById('case').textContent = C.title;
-    document.getElementById('script').innerHTML = C.script.map(s => '<li>' + s[0] + '</li>').join('');
+    const C = CASES[current], D = CASES_DE[current];
+    document.getElementById('case').textContent = lang === 'de' ? D.title : C.title;
+    document.getElementById('script').innerHTML = C.script.map((s, i) => '<li>' + (lang === 'de' ? D.script[i] : s[0]) + '</li>').join('');
   }
   function setPlaying(on) {
     playing = on;
     const b = document.getElementById('play');
     b.setAttribute('aria-pressed', String(on));
-    document.getElementById('playlabel').textContent = on ? 'Pause' : (played && t >= 1 ? 'Play again' : 'Play the injection');
+    document.getElementById('playlabel').textContent = T(on ? 'Pause' : (played && t >= 1 ? 'Play again' : 'Play the injection'));
     document.getElementById('playicon').setAttribute('d', on ? 'M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z' : 'M2,1 L13,7 L2,13 Z');
     cancelAnimationFrame(raf);
     if (on) { last = performance.now(); raf = requestAnimationFrame(step); }
@@ -470,6 +534,36 @@ const IMG = { leg: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZ
     });
   }
   setScript(); setPlaying(false); draw();
+
+  // The language switch. The fixed text of the page is read once in English and rewritten from DE;
+  // everything the script writes (the names on the picture, the steps, the play and time-strip text) looks up the language each time it writes.
+  const STATIC = [], STATIC_ATTR = [];
+  {
+    const skip = 'script, style, select, #case, #script, #playlabel, #on, #pic, #srclist, #srcDe';
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+    document.querySelectorAll('[aria-label]').forEach(e => { if (e.id !== 'lang') STATIC_ATTR.push({ el: e, en: e.getAttribute('aria-label') }); });
+  }
+  const EN_TITLE = document.title, langSel = document.getElementById('lang');
+  function applyLang(l) {
+    lang = l === 'de' ? 'de' : 'en';
+    document.documentElement.lang = lang;
+    document.title = lang === 'de' ? DE_TITLE : EN_TITLE;
+    STATIC.forEach(s => { const core = s.en.trim(); s.node.nodeValue = lang === 'de' && DE[core] !== undefined ? s.en.replace(core, DE[core]) : s.en; });
+    STATIC_ATTR.forEach(s => s.el.setAttribute('aria-label', T(s.en)));
+    document.getElementById('srcDe').hidden = lang !== 'de';
+    langSel.value = lang;
+    for (const k in tissueCache) delete tissueCache[k];   // the leg's caption is part of the cached tissue drawing
+    drawnFat = 0;
+    document.getElementById('playlabel').textContent = T(playing ? 'Pause' : (played && t >= 1 ? 'Play again' : 'Play the injection'));
+    setScript(); draw();
+  }
+  langSel.addEventListener('change', () => {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+    applyLang(langSel.value);
+  });
+  applyLang(pickLang());
   window.injectorState = () => ({ c: current, t, playing, frames });
 })();
 </script>

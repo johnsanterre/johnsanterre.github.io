@@ -28,7 +28,13 @@ header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 
 header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
 header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
 .notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+.hdr-r { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: center; gap: 8px; }
+.langsel { font: inherit; font-size: 14px; color: var(--ink-2); background: transparent; border: 1px solid var(--border); border-radius: 22px; min-height: 44px; padding: 0 30px 0 14px;
+  -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f6d68' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; }
+.langsel:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr) auto; gap: 8px 18px; min-height: 0;
   grid-template-areas: "plate panel" "steps panel"; }
@@ -81,6 +87,12 @@ details.sources > summary::-webkit-details-marker { display: none; }
   ol.script { font-size: 17.5px; gap: 10px; }
   .case { font-size: 21px; }
 }
+/* German runs longer: in portrait its notice takes the full width under the title, and its numbered steps are set about 9 percent smaller (TRANSLATE-DE.md allows up to about 10 percent). */
+@media (orientation: portrait) {
+  html[lang="de"] .notice { grid-column: 1 / span 2; }
+  html[lang="de"] .hdr-r { grid-row: 1; }
+  html[lang="de"] ol.script { font-size: 16px; gap: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -88,7 +100,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header>
   <h1>Slipped disc and sciatica <span>&middot; how a disc in the back is felt in the leg</span></h1>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-  <a class="allpages" href="../index.html">All pages</a>
+  <div class="hdr-r"><select class="langsel" id="langSel" aria-label="Language / Sprache"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select><a class="allpages" href="../index.html">All pages</a></div>
 </header>
 
 <main class="stage">
@@ -117,6 +129,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
       <details class="sources" id="sources">
         <summary>Sources for every statement (6)</summary>
         <div class="srcbox">
+          <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p><b>Sources.</b> Every sentence and label on this page comes from one of these, each opened and read. The claim-by-claim list is in SOURCES.md beside this page.</p>
           <ol id="sourceList">
             <li>American Academy of Orthopaedic Surgeons (AAOS). <i>Herniated Disk in the Lower Back</i>, OrthoInfo. Page dated 14 April 2026; read 20 December 2026. Opening, "Anatomy of the Spine", "What Is a Herniated Disk?", "Causes", "Symptoms", "Treatment". <a href="https://www.orthoinfo.org/bodypart/back/herniated-disk-in-the-lower-back/">https://www.orthoinfo.org/bodypart/back/herniated-disk-in-the-lower-back/</a></li>
@@ -141,6 +154,98 @@ var svg = document.getElementById('plate');
 var defs = document.getElementById('defs');
 var G = document.getElementById('g-plate');
 var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- English and German (TRANSLATE-DE.md). The English stays in the markup and the code; DE maps each English string to its German. ----------
+// Picture names are keyed by their English lines joined with a line break, and give the German lines the same way.
+// (The helpers are called tr and trL here because this page already uses T for the side view's bone transform.)
+var DE = {
+  'Slipped disc and sciatica: a disc presses on a nerve root': 'Bandscheibenvorfall und Ischias: eine Bandscheibe drückt auf eine Nervenwurzel',
+  'Slipped disc and sciatica': 'Bandscheibenvorfall und Ischias',
+  '· how a disc in the back is felt in the leg': '· wie man eine Bandscheibe im Bein spürt',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'Three linked pictures. Left: the lower spine seen from the side, cut down the middle, with one disc marked for a cut. Centre: that disc cut across and seen from above, with its tough outer ring, its jelly-like center, the nerves in the canal behind it and a nerve root on each side. Right: the back of the body from the waist down with the sciatic nerve drawn on each leg.':
+    'Drei verbundene Bilder. Links: die untere Wirbelsäule von der Seite, in der Mitte längs aufgeschnitten, mit einer Bandscheibe, an der ein Schnitt markiert ist. Mitte: diese Bandscheibe quer geschnitten und von oben gesehen, mit ihrem festen Außenring, ihrem gelartigen Kern, den Nerven im Kanal dahinter und einer Nervenwurzel auf jeder Seite. Rechts: der Körper von hinten, ab der Taille abwärts, mit dem Ischiasnerv in jedem Bein.',
+  'Stages of a slipped disc': 'Stadien eines Bandscheibenvorfalls',
+  'Play the change from a healthy disc to a disc pressing on a nerve root': 'Den Ablauf abspielen: von der gesunden Bandscheibe bis zur Bandscheibe, die auf eine Nervenwurzel drückt',
+  'Stop the change': 'Den Ablauf anhalten',
+  'Play the change': 'Ablauf abspielen', 'Stop': 'Anhalten',
+  'Healthy disc': 'Gesunde Bandscheibe', 'Disc bulging': 'Bandscheibe wölbt sich', 'Pressing a nerve root': 'Druck auf eine Nervenwurzel', 'Over time': 'Mit der Zeit',
+  'Schematic drawing, not to scale. The back view is a painted picture with the nerve drawn on top. Not reviewed by a clinician yet.':
+    'Schemazeichnung, nicht maßstabsgetreu. Die Rückenansicht ist ein gemaltes Bild, der Nerv ist darübergezeichnet. Noch nicht ärztlich geprüft.',
+  'Sources for every statement (6)': 'Quellen zu jeder Aussage (6)',
+  'Sources.': 'Quellen.',
+  'Every sentence and label on this page comes from one of these, each opened and read. The claim-by-claim list is in SOURCES.md beside this page.':
+    'Jeder Satz und jede Beschriftung auf dieser Seite stammt aus einer dieser Quellen; jede wurde geöffnet und gelesen. Die Liste Aussage für Aussage steht in SOURCES.md neben dieser Seite.',
+  'The pictures are schematic. Sizes, shapes, the path of the nerve and the glow show the idea and are not measurements; the page shows no numbers. The slice is drawn as seen from above, so that the body\'s right is on the right in every picture. The back view was painted from Claude\'s own drawing; the spine pictures are drawings.':
+    'Die Bilder sind schematisch. Größen, Formen, der Verlauf des Nervs und das Leuchten zeigen das Prinzip und sind keine Messungen; die Seite zeigt keine Zahlen. Der Querschnitt ist von oben gesehen gezeichnet, damit die rechte Körperseite in jedem Bild rechts liegt. Die Rückenansicht wurde nach Claudes eigener Zeichnung gemalt; die Bilder der Wirbelsäule sind Zeichnungen.',
+  // The doctor's script.
+  'A healthy disc': 'Eine gesunde Bandscheibe', 'The disc bulges': 'Die Bandscheibe wölbt sich vor', 'The disc presses on a nerve root': 'Die Bandscheibe drückt auf eine Nervenwurzel',
+  'These are bones of the lower spine (vertebrae): from the side in picture 1, and cut across at one disc in picture 2.':
+    'Das sind Knochen der unteren Wirbelsäule (Wirbel): in Bild 1 von der Seite, in Bild 2 quer durch eine Bandscheibe geschnitten.',
+  'Between each pair of bones sits a disc, a soft cushion that acts like a shock absorber.': 'Zwischen je zwei Knochen liegt eine Bandscheibe, ein weiches Polster, das wie ein Stoßdämpfer wirkt.',
+  'Each disc has a tough outer ring and a soft, jelly-like center.': 'Jede Bandscheibe hat einen festen Außenring und einen weichen, gelartigen Kern.',
+  'Behind the discs, a canal holds the nerves. Nerve roots branch out through openings between the bones.': 'Hinter den Bandscheiben liegen die Nerven in einem Kanal. Nervenwurzeln zweigen durch Öffnungen zwischen den Knochen ab.',
+  'The sciatic nerve runs from the lower back down the back of each leg to the foot (picture 3).': 'Der Ischiasnerv zieht vom unteren Rücken an der Rückseite jedes Beins bis zum Fuß (Bild 3).',
+  'With age, discs lose water and become less flexible.': 'Mit dem Alter verlieren Bandscheiben Wasser und werden weniger elastisch.',
+  'The jelly-like center presses on the tough outer ring and can make it bulge. This pressure may cause lower back pain.':
+    'Der gelartige Kern drückt auf den festen Außenring und kann ihn vorwölben. Dieser Druck kann Schmerzen im unteren Rücken auslösen.',
+  'Here the bulge does not reach a nerve root. Not every slipped disc causes symptoms.': 'Hier erreicht die Vorwölbung keine Nervenwurzel. Nicht jeder Bandscheibenvorfall macht Beschwerden.',
+  'The jelly-like center pushes all the way through a tear in the outer ring. This is a herniated, or slipped, disc. It can happen slowly with wear, or suddenly after an injury.':
+    'Der gelartige Kern drückt durch einen Riss im Außenring ganz hindurch. Das ist ein Bandscheibenvorfall. Er kann langsam durch Verschleiß entstehen oder plötzlich nach einer Verletzung.',
+  'It squeezes a nearby nerve root, and the disc material releases chemicals that irritate the nerve.': 'Er drückt auf eine nahe Nervenwurzel, und das Bandscheibengewebe setzt chemische Stoffe frei, die den Nerv reizen.',
+  'This can cause pain, numbness or weakness in the leg, called sciatica: often a sharp, shooting pain from the buttock down the back of one leg, sometimes to the foot.':
+    'Das kann Schmerzen, Taubheit oder Schwäche im Bein auslösen, genannt Ischias: oft ein scharfer, einschießender Schmerz vom Gesäß hinten an einem Bein hinab, manchmal bis zum Fuß.',
+  'The back may hurt too, but usually not as much as the leg.': 'Der Rücken kann auch schmerzen, meist aber weniger als das Bein.',
+  'Over time, the pushed-out part of a disc often shrinks, and the body can absorb it.': 'Mit der Zeit schrumpft der ausgetretene Teil oft, und der Körper kann ihn abbauen.',
+  'In this picture it has shrunk and no longer touches the nerve root.': 'In diesem Bild ist er geschrumpft und berührt die Nervenwurzel nicht mehr.',
+  // On the picture.
+  'Side view, cut down the middle': 'Seitlich, längs geschnitten',
+  'The same disc, cut across, seen from above': 'Dieselbe Bandscheibe, quer geschnitten, von oben',
+  'Seen from behind': 'Von hinten',
+  '← front': '← vorne', 'back →': 'hinten →', 'front of the body': 'Bauchseite', 'back': 'Rückenseite',
+  'body’s left': 'linke Seite', 'body’s right': 'rechte Seite', 'left': 'links', 'right': 'rechts',
+  'Bone of the spine\n(vertebra)': 'Knochen der\nWirbelsäule (Wirbel)', 'Disc': 'Bandscheibe', 'Nerves inside\nthe spine': 'Nerven in der\nWirbelsäule',
+  // The same name in the narrow side view, where the long word is broken so it stays off the bony arch.
+  'side:Nerves inside\nthe spine': 'Nerven in der\nWirbel-\nsäule',
+  'Pushed-out\ncenter': 'Kern tritt\naus', 'Shrunk': 'Kleiner', 'Bulge': 'Wulst', 'Cut here': 'Schnitt hier',
+  'Tough outer ring': 'Fester Außenring', 'Soft, jelly-like\ncenter': 'Weicher, gelartiger\nKern', 'Muscle': 'Muskel', 'Nerve root': 'Nerven-\nwurzel',
+  'Bone at the back\nof the spine': 'Knochen hinten\nam Wirbel',
+  'Squeezed\nnerve root': 'Wurzel\ngedrückt', 'Chemicals irritate\nthe nerve': 'Chemische Stoffe\nreizen\nden Nerv',
+  'Tear in the\nouter ring': 'Riss im\nAußenring', 'Pushed-out part,\nsmaller': 'Ausgetretener\nTeil, kleiner', 'Ring bulging\nbackward': 'Ring wölbt sich\nnach hinten',
+  'Sciatic nerve': 'Ischiasnerv', 'Pressure on the root\nis felt in the leg': 'Wurzeldruck:\nim Bein spürbar',
+  'Pain down the\nback of one leg': 'Schmerz hinten an\neinem Bein hinab', 'Tingling, numbness\nor weakness': 'Kribbeln, Taubheit\noder Schwäche',
+  'The disc is here,\nin the lower back': 'Die Bandscheibe:\nhier, im unteren\nRücken'
+};
+var LANG = 'en';
+var LANG_KEY = 'patient-ed-lang', EN_TITLE = document.title;
+function has(k) { return Object.prototype.hasOwnProperty.call(DE, k); }
+function tr(s) { return LANG === 'de' && has(s) ? DE[s] : s; }
+function trL(lines) { var k = lines.join('\n'); return LANG === 'de' && has(k) ? DE[k].split('\n') : lines; }
+function trSide(lines) { var k = 'side:' + lines.join('\n'); return LANG === 'de' && has(k) ? DE[k].split('\n') : lines; }
+// The fixed text of the page: every text node and label outside the parts the script rewrites, with its English kept.
+var DYNAMIC = 'script, style, #langSel, #deSrcNote, #sourceList, #g-plate, #play, #kicker, #case, #script';
+var FIXED = [], ATTRS = [];
+(function () { var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+  while ((n = w.nextNode())) if (n.nodeValue.trim() && !n.parentElement.closest(DYNAMIC)) FIXED.push([n, n.nodeValue]);
+  document.querySelectorAll('[aria-label], [alt], [title]').forEach(function (e) { if (e.closest(DYNAMIC)) return;
+    ['aria-label', 'alt', 'title'].forEach(function (a) { if (e.hasAttribute(a)) ATTRS.push([e, a, e.getAttribute(a)]); }); }); })();
+function applyFixed() {
+  FIXED.forEach(function (x) { var en = x[1], k = en.replace(/\s+/g, ' ').trim();
+    x[0].nodeValue = LANG === 'de' && has(k) ? en.match(/^\s*/)[0] + DE[k] + en.match(/\s*$/)[0] : en; });
+  ATTRS.forEach(function (x) { x[0].setAttribute(x[1], tr(x[2])); });
+  document.title = tr(EN_TITLE);
+  document.documentElement.lang = LANG;
+  document.getElementById('deSrcNote').hidden = LANG !== 'de';
+}
+function initialLang() {
+  var q = new URLSearchParams(location.search).get('lang');
+  if (q === 'de' || q === 'en') return q;
+  try { var st = localStorage.getItem(LANG_KEY); if (st === 'de' || st === 'en') return st; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+LANG = initialLang();
 
 // ---------- small helpers ----------
 function f(v) { return (Math.round(v * 10) / 10).toString(); }
@@ -493,6 +598,7 @@ LINK.leg = el('path', { d: 'M' + P(rootEnd) + ' C ' + P([rootEnd[0] + 40, rootEn
 // labels
 // =====================================================================
 function label(lines, x, y, anchor, cls, to, hot) {
+  lines = trL(lines);
   var g = el('g', {}, gLabels);
   if (to) {
     var lx = anchor === 'end' ? x + 4 : anchor === 'start' ? x - 4 : x;
@@ -505,22 +611,28 @@ function label(lines, x, y, anchor, cls, to, hot) {
   return g;
 }
 // headings for the three pictures
-function heading(n, s, x, y) { var t = el('text', { x: x, y: y, 'class': 'ttl halo' }, G); el('tspan', { fill: '#2a78d6' }, t, n + '  '); el('tspan', {}, t, s); }
+// The fixed words on the picture keep their English, so a change of language rewrites them in place.
+var STATIC = [], oriRight = null;
+// In German the back view's "rechts" sits a little further left, clear of the leader line to "Kribbeln, Taubheit oder Schwäche" (the English "right" keeps its place).
+function placeOri() { if (oriRight) oriRight.setAttribute('x', LANG === 'de' ? 950 : 980); }
+function stat(e, en) { STATIC.push([e, en]); e.textContent = tr(en); return e; }
+function heading(n, s, x, y) { var t = el('text', { x: x, y: y, 'class': 'ttl halo' }, G); el('tspan', { fill: '#2a78d6' }, t, n + '  '); stat(el('tspan', {}, t), s); }
 
 function staticLabels() {
   heading('1', 'Side view, cut down the middle', 14, 28);
   heading('2', 'The same disc, cut across, seen from above', 336, 28);
   heading('3', 'Seen from behind', 816, 28);
   // side view orientation
-  el('text', { x: 14, y: 662, 'class': 'ori halo' }, G, '← front');
-  el('text', { x: 296, y: 662, 'class': 'ori halo', 'text-anchor': 'end' }, G, 'back →');
+  stat(el('text', { x: 14, y: 662, 'class': 'ori halo' }, G), '← front');
+  stat(el('text', { x: 296, y: 662, 'class': 'ori halo', 'text-anchor': 'end' }, G), 'back →');
   // slice orientation
-  el('text', { x: AX.cx, y: 186, 'class': 'ori halo', 'text-anchor': 'middle' }, G, 'front of the body');
-  el('text', { x: AX.cx, y: 702, 'class': 'ori halo', 'text-anchor': 'middle' }, G, 'back');
-  el('text', { x: 318, y: 702, 'class': 'ori halo', 'text-anchor': 'start' }, G, 'body\u2019s left');
-  el('text', { x: 762, y: 702, 'class': 'ori halo', 'text-anchor': 'end' }, G, 'body\u2019s right');
-  el('text', { x: 800, y: 700, 'class': 'ori halo' }, G, 'left');
-  el('text', { x: 980, y: 700, 'class': 'ori halo', 'text-anchor': 'end' }, G, 'right');
+  stat(el('text', { x: AX.cx, y: 186, 'class': 'ori halo', 'text-anchor': 'middle' }, G), 'front of the body');
+  stat(el('text', { x: AX.cx, y: 702, 'class': 'ori halo', 'text-anchor': 'middle' }, G), 'back');
+  stat(el('text', { x: 318, y: 702, 'class': 'ori halo', 'text-anchor': 'start' }, G), 'body\u2019s left');
+  stat(el('text', { x: 762, y: 702, 'class': 'ori halo', 'text-anchor': 'end' }, G), 'body\u2019s right');
+  stat(el('text', { x: 800, y: 700, 'class': 'ori halo' }, G), 'left');
+  oriRight = stat(el('text', { x: 980, y: 700, 'class': 'ori halo', 'text-anchor': 'end' }, G), 'right');
+  placeOri();
 }
 staticLabels();
 var DYN = el('g', {}, gLabels);
@@ -647,7 +759,7 @@ function draw(p) {
   // side view
   label(['Bone of the spine', '(vertebra)'], 14, 118, 'start', '', T(1, [-8, -2]));
   label(['Disc'], 14, 238, 'start', '', T(1, [-14, 18.6]));
-  label(['Nerves inside', 'the spine'], 300, 100, 'end', '', T(0, [28.5, 8]));
+  label(trSide(['Nerves inside', 'the spine']), 300, 100, 'end', '', T(0, [28.5, 8]));
   if (p.herni > 0.5 || p.bulge > 0.5) {
     var sb = T(DISC_K, [24 + 5 * p.herni, 18.6]);
     label(p.herni > 0.5 ? (p.press > 0.5 ? ['Pushed-out', 'center'] : ['Shrunk']) : ['Bulge'], 300, 452, 'end', p.press > 0.5 ? 'hot' : '', sb, p.press > 0.5);
@@ -685,8 +797,8 @@ function draw(p) {
 // ---------- the panel ----------
 var scriptEl = document.getElementById('script'), caseEl = document.getElementById('case'), kicker = document.getElementById('kicker');
 function setText(name) {
-  var t = TEXT[name]; caseEl.textContent = t.title; kicker.textContent = 'Stage ' + (ORDER.indexOf(name) + 1) + ' of 4';
-  scriptEl.innerHTML = ''; t.steps.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; scriptEl.appendChild(li); });
+  var t = TEXT[name], n = ORDER.indexOf(name) + 1; caseEl.textContent = tr(t.title); kicker.textContent = LANG === 'de' ? 'Stadium ' + n + ' von 4' : 'Stage ' + n + ' of 4';
+  scriptEl.innerHTML = ''; t.steps.forEach(function (s) { var li = document.createElement('li'); li.textContent = tr(s); scriptEl.appendChild(li); });
   document.querySelectorAll('.stepbtn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.state === name ? 'true' : 'false'); });
 }
 
@@ -710,9 +822,9 @@ function go(name, ms, done) {
 var playBtn = document.getElementById('play'), playText = document.getElementById('playText'), playIcon = document.getElementById('playIcon');
 function setPlaying(on) {
   playing = on; window.__playing = on;
-  playText.textContent = on ? 'Stop' : 'Play the change';
+  playText.textContent = tr(on ? 'Stop' : 'Play the change');
   playIcon.setAttribute('d', on ? 'M4 4 H16 V16 H4 Z' : 'M5 3 L17 10 L5 17 Z');
-  playBtn.setAttribute('aria-label', on ? 'Stop the change' : 'Play the change from a healthy disc to a disc pressing on a nerve root');
+  playBtn.setAttribute('aria-label', tr(on ? 'Stop the change' : 'Play the change from a healthy disc to a disc pressing on a nerve root'));
 }
 function stopPlay() { if (playTimer) clearTimeout(playTimer); playTimer = null; if (anim) { cancelAnimationFrame(anim); anim = null; } setPlaying(false); }
 playBtn.addEventListener('click', function () {
@@ -731,6 +843,18 @@ document.querySelectorAll('.stepbtn').forEach(function (b) {
 });
 // keep the sources box inside the screen; close it on Escape
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.getElementById('sources').open = false; });
+
+// ---------- the language menu ----------
+var langSel = document.getElementById('langSel');
+function applyLang(lang) {
+  LANG = lang; langSel.value = lang;
+  applyFixed();
+  STATIC.forEach(function (x) { x[0].textContent = tr(x[1]); }); placeOri();
+  setText(stateName); setPlaying(playing); draw(cur);
+}
+langSel.addEventListener('change', function () { try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {} applyLang(langSel.value); });
+langSel.value = LANG; applyFixed();
+if (LANG === 'de') setPlaying(false);
 
 setText('healthy');
 draw(cur);

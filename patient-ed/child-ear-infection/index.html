@@ -26,13 +26,16 @@ body { margin: 0; height: 100%; background: var(--page); color: var(--ink);
 button { font: inherit; color: inherit; }
 #app { height: 100vh; height: 100dvh; display: grid; gap: 0 18px; padding: 14px 18px 12px;
   grid-template-columns: minmax(0, 1fr) 344px; grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: "stage head" "stage panel"; }
+  grid-template-areas: "head head" "stage panel"; }
 #head { grid-area: head; display: flex; align-items: flex-start; gap: 10px; }
 #head .t { flex: 1; min-width: 0; }
 h1 { font-size: 21px; font-weight: 650; margin: 2px 0 0; line-height: 1.2; }
 .lede { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
 #allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
   padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--ink-2); text-decoration: none; background: var(--surface); }
+.tools { flex: none; display: flex; gap: 8px; align-items: flex-start; }
+#lang { flex: none; height: 44px; min-height: 44px; min-width: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px;
+  font: inherit; font-size: 13px; color: var(--ink-2); background: var(--surface); cursor: pointer; }
 #stage { grid-area: stage; min-height: 0; display: flex; align-items: center; justify-content: center; }
 #plate { width: 100%; height: 100%; display: block; border-radius: 16px; }
 #panel { grid-area: panel; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
@@ -45,7 +48,7 @@ h1 { font-size: 21px; font-weight: 650; margin: 2px 0 0; line-height: 1.2; }
   cursor: pointer; font-size: 14.5px; line-height: 1.15; touch-action: manipulation; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 #puff[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #controls { display: contents; }
 #script-wrap { order: 1; border-top: 1px solid var(--grid); padding-top: 8px; min-height: 0; }
 #case-title { font-size: 16.5px; font-weight: 650; margin: 0 0 4px; }
@@ -90,7 +93,10 @@ dialog::backdrop { background: rgba(0,0,0,0.35); }
       <h1>Why young children get ear infections</h1>
       <p class="lede">The ear's air and drain tube, and the eardrum the doctor sees.</p>
     </div>
-    <a id="allpages" href="../index.html">All pages</a>
+    <div class="tools">
+      <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a id="allpages" href="../index.html">All pages</a>
+    </div>
   </div>
   <div id="stage"><svg id="plate" viewBox="0 0 1000 880" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-desc"><desc id="plate-desc">A cutaway of the ear seen from the front, with a round window showing the eardrum as the doctor sees it through the otoscope.</desc><g id="static"></g><g id="dyn"></g></svg></div>
   <div id="panel">
@@ -127,7 +133,8 @@ dialog::backdrop { background: rgba(0,0,0,0.35); }
 <dialog id="sources" aria-labelledby="src-title">
   <div class="dlg-head"><h2 id="src-title">Sources</h2><button type="button" id="src-close" aria-label="Close sources">Close</button></div>
   <div class="dlg-body">
-    <p>Every sentence on this page comes from one of these sources, each opened and read in December 2026. The picture is a schematic: it is not to scale, and the tube's length and slope are drawn to show the comparison the sources make, not measured.</p>
+    <p id="src-de" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
+    <p id="src-intro">Every sentence on this page comes from one of these sources, each opened and read in December 2026. The picture is a schematic: it is not to scale, and the tube's length and slope are drawn to show the comparison the sources make, not measured.</p>
     <ol id="src-list"></ol>
   </div>
 </dialog>
@@ -390,10 +397,14 @@ function oto(P, d) {
 // The names on the picture, each with a thin leader line.
 function label(text, at, pos, anchor = 'start', bold = false) {
   const ex = anchor === 'end' ? pos[0] + 4 : pos[0] - 4;
+  const lines = T(text).split('\n');
+  // German only: a two-line label. Its line nearest the leader's anchor sits at pos, the other stacks away from it.
+  const body = lines.length === 1 ? lines[0] : lines.map((l, i) => '<tspan x="' + f(pos[0]) + '" y="' + f(pos[1] + 23 * (at[1] > pos[1] ? i - lines.length + 1 : i)) + '">' + l + '</tspan>').join('');
   return '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(pos[1] - 6) + '" stroke="' + C.ink + '" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.4" fill="' + C.ink + '"/>' +
-    '<text x="' + f(pos[0]) + '" y="' + f(pos[1]) + '" text-anchor="' + anchor + '" font-size="19"' + (bold ? ' font-weight="650"' : '') + ' fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + text + '</text>';
+    '<text x="' + f(pos[0]) + '" y="' + f(pos[1]) + '" text-anchor="' + anchor + '" font-size="19"' + (bold ? ' font-weight="650"' : '') + ' fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + body + '</text>';
 }
-const title = (text, x, y, size = 21, anchor = 'start', w = 650, fill = C.ink) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="' + w + '" fill="' + fill + '" stroke="' + C.plate + '" stroke-width="5" paint-order="stroke">' + text + '</text>';
+const title = (text, x, y, size = 21, anchor = 'start', w = 650, fill = C.ink) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="' + w + '" fill="' + fill + '" stroke="' + C.plate + '" stroke-width="5" paint-order="stroke">' +
+  T(text).split('\n').map((l, i, a) => a.length === 1 ? l : '<tspan x="' + x + '" y="' + f(y + i * size * 1.2) + '">' + l + '</tspan>').join('') + '</text>';
 function tangent(Pt) {
   const [cx, cy] = OTO.c, r = OTO.r + 2, dx = Pt[0] - cx, dy = Pt[1] - cy, dd = Math.hypot(dx, dy), a = Math.atan2(dy, dx), b = Math.acos(r / dd);
   return [a - b, a + b].map(t => [cx + r * Math.cos(t), cy + r * Math.sin(t)]);
@@ -405,7 +416,9 @@ function labels(P, who, drum, E, tube) {
   const [t1] = tangent(drum[0]), [, t2] = tangent(drum[4]);
   s += '<path d="M' + f(t1[0]) + ',' + f(t1[1]) + 'L' + f(drum[0][0]) + ',' + f(drum[0][1]) + 'M' + f(t2[0]) + ',' + f(t2[1]) + 'L' + f(drum[4][0]) + ',' + f(drum[4][1]) + '" stroke="' + C.ink + '" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.55" fill="none"/>';
   s += title('Through the otoscope', 356, 44) + title('the eardrum as the doctor sees it', 356, 68, 16, 'start', 400, '#5b5450');
-  s += title('Inside the ear, cut open', 986, 352, 21, 'end') + title('seen from the front; simplified, not to scale', 986, 376, 16, 'end', 400, '#5b5450');
+  // In German the block sits higher and wraps, so it stays clear of the inner ear's leader line.
+  const de = LANG === 'de';
+  s += title('Inside the ear, cut open', 986, de ? 326 : 352, 21, 'end') + title('seen from the front; simplified, not to scale', 986, de ? 350 : 376, 16, 'end', 400, '#5b5450');
   // otoscope labels
   const O = OTO.c;
   const otoLabels = {
@@ -424,7 +437,7 @@ function labels(P, who, drum, E, tube) {
   s += label('Ear canal', [330, 566], [236, 470]);
   s += label(st === 'infection' ? 'Eardrum, red and bulging' : 'Eardrum', drum[1], [446, 418], 'end');
   s += label('Three tiny ear bones', [503, 462], [470, 270]);
-  s += label(mid, [536, 626], [236, 752]);
+  s += label(mid, [536, 626], [236, de ? 706 : 752]);
   s += label('Inner ear: hearing and balance', [700, 452], [700, 196]);
   s += label('Nerve to the brain', [900, 568], [836, 470]);
   s += label('Otoscope tip', [150, 566], [16, 620]);
@@ -432,6 +445,140 @@ function labels(P, who, drum, E, tube) {
   s += label('Back of the nose and throat', [E[0] + 64, E[1] + 30], [990, Math.min(868, E[1] + 112)], 'end');
   return s;
 }
+
+// ---------------------------------------------------------------------------------------------
+// German. Every English string the patient can see, with its German. The English stays the key, so the
+// English page reads exactly as before. Sources stay in English (their titles are not translated).
+const DE = {
+  // page frame
+  'Why young children get ear infections': 'Warum kleine Kinder Mittelohrentzündungen bekommen',
+  "The ear's air and drain tube, and the eardrum the doctor sees.": 'Die Luft- und Abflussröhre des Ohrs und das Trommelfell, wie es die Ärztin oder der Arzt sieht.',
+  'All pages': 'Alle Seiten',
+  'Which case': 'Welcher Fall',
+  'Show': 'Zeigen',
+  'Healthy': 'Gesund',
+  'A cold': 'Erkältung',
+  'Ear infection': 'Mittelohrentzündung',
+  'After: fluid stays': 'Danach: Flüssigkeit bleibt',
+  "Whose ear and the doctor's test": 'Wessen Ohr und die ärztliche Untersuchung',
+  "Whose ear, and the doctor's test": 'Wessen Ohr, und die ärztliche Untersuchung',
+  'Child': 'Kind',
+  'Adult': 'Erwachsene',
+  'Puff of air': 'Luftstoß',
+  'Stop the puff': 'Luftstoß stoppen',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'Sources': 'Quellen',
+  'Close': 'Schließen',
+  'Close sources': 'Quellen schließen',
+  'A cutaway of the ear seen from the front, with a round window showing the eardrum as the doctor sees it through the otoscope.':
+    'Ein Schnittbild des Ohrs von vorn, mit einem runden Fenster, das das Trommelfell so zeigt, wie es die Ärztin oder der Arzt durch den Ohrenspiegel sieht.',
+  // the doctor's script
+  'With fluid behind it, the eardrum moves less with a puff of air from the otoscope.': 'Mit Flüssigkeit dahinter bewegt sich das Trommelfell beim Luftstoß aus dem Ohrenspiegel weniger.',
+  'A puff of air from the otoscope checks for fluid: a normal eardrum moves back and forth more easily than one with fluid behind it.':
+    'Ein Luftstoß aus dem Ohrenspiegel prüft, ob Flüssigkeit da ist: Ein normales Trommelfell bewegt sich leichter hin und her als eines mit Flüssigkeit dahinter.',
+  'The eardrum is a membrane between the ear canal and the middle ear. Through the otoscope a normal one looks light grey, shiny and see-through.':
+    'Das Trommelfell ist eine Membran zwischen Gehörgang und Mittelohr. Im Ohrenspiegel sieht ein normales hellgrau, glänzend und durchscheinend aus.',
+  'Behind it, the middle ear holds air around three tiny bones that carry sound to the inner ear.':
+    'Dahinter enthält das Mittelohr Luft um drei winzige Gehörknöchelchen, die den Schall zum Innenohr leiten.',
+  'The Eustachian tube joins the middle ear to the back of the nose. It lets fresh air in, lets fluid drain out and keeps the air pressure even.':
+    'Die Ohrtrompete (Eustachische Röhre) verbindet das Mittelohr mit dem hinteren Nasenraum. Sie lässt frische Luft hinein, Flüssigkeit abfließen und gleicht den Luftdruck aus.',
+  'A cold can make the tube swell or block it with mucus.': 'Eine Erkältung kann die Ohrtrompete anschwellen lassen oder mit Schleim verstopfen.',
+  'Germs, usually bacteria, move into the middle ear and infect it, and fluid builds up behind the eardrum.':
+    'Keime, meist Bakterien, gelangen ins Mittelohr und infizieren es, und hinter dem Trommelfell sammelt sich Flüssigkeit.',
+  'Parts of the middle ear become infected and swollen.': 'Teile des Mittelohrs werden infiziert und schwellen an.',
+  'Through the otoscope the doctor sees a red, bulging eardrum, a sign of infection.':
+    'Im Ohrenspiegel sieht die Ärztin oder der Arzt ein rotes, vorgewölbtes Trommelfell, ein Zeichen einer Infektion.',
+  'The doctor can see the fluid behind the eardrum.': 'Die Ärztin oder der Arzt kann die Flüssigkeit hinter dem Trommelfell sehen.',
+  'Sound does not pass well through the fluid, so hearing can be affected.': 'Schall dringt schlecht durch die Flüssigkeit, daher kann das Hören beeinträchtigt sein.',
+  "A young child's ear, healthy": 'Das Ohr eines kleinen Kindes, gesund',
+  "A young child's tube is smaller and more level than an adult's. Even in a healthy ear, this makes it harder for fluid to drain.":
+    'Bei kleinen Kindern ist die Ohrtrompete kleiner und flacher als bei Erwachsenen. Das erschwert auch im gesunden Ohr den Abfluss von Flüssigkeit.',
+  'With a puff of air from the otoscope, a healthy eardrum moves back and forth easily.': 'Beim Luftstoß des Ohrenspiegels schwingt ein gesundes Trommelfell leicht hin und her.',
+  "An adult's ear, healthy": 'Das Ohr eines Erwachsenen, gesund',
+  "An adult's tube is bigger and steeper than a young child's, so fluid drains out more easily.":
+    'Bei Erwachsenen ist die Ohrtrompete größer und steiler als bei kleinen Kindern, daher fließt Flüssigkeit leichter ab.',
+  "A young child's ear during a cold": 'Das Ohr eines kleinen Kindes bei einer Erkältung',
+  'An ear infection often begins after a cold or a sore throat.': 'Eine Mittelohrentzündung beginnt oft nach einer Erkältung oder Halsschmerzen.',
+  "In a child's smaller, more level tube, fluid then may not be able to drain from the middle ear.":
+    'In der kleineren, flacheren Ohrtrompete eines Kindes kann Flüssigkeit dann möglicherweise nicht aus dem Mittelohr abfließen.',
+  "An adult's ear during a cold": 'Das Ohr eines Erwachsenen bei einer Erkältung',
+  'Fluid drains more easily down a bigger, steeper tube, so it is less likely to be trapped.':
+    'Durch eine größere, steilere Ohrtrompete fließt Flüssigkeit leichter ab, daher staut sie sich seltener.',
+  'Adults can get ear infections too, but less often than children.': 'Auch Erwachsene können Mittelohrentzündungen bekommen, aber seltener als Kinder.',
+  "A young child's ear infection": 'Mittelohrentzündung bei einem kleinen Kind',
+  'This causes the earache, and sometimes a fever.': 'Das verursacht die Ohrenschmerzen und manchmal Fieber.',
+  "An adult's ear infection": 'Mittelohrentzündung bei Erwachsenen',
+  'Adults can get ear infections too, but they are less common than in children.': 'Auch Erwachsene können Mittelohrentzündungen bekommen, aber seltener als Kinder.',
+  "A young child's ear after the infection": 'Das Ohr eines kleinen Kindes nach der Infektion',
+  'After the infection clears, fluid can stay behind the eardrum, often with no symptoms.':
+    'Nachdem die Infektion abgeklungen ist, kann Flüssigkeit hinter dem Trommelfell bleiben, oft ohne Beschwerden.',
+  'The fluid usually goes away within three to six weeks.': 'Die Flüssigkeit verschwindet meist innerhalb von drei bis sechs Wochen.',
+  "An adult's ear with fluid left behind": 'Das Ohr eines Erwachsenen mit zurückgebliebener Flüssigkeit',
+  'Adults can also get fluid that stays behind the eardrum (glue ear), but it is much more common in children.':
+    'Auch bei Erwachsenen kann Flüssigkeit hinter dem Trommelfell bleiben (Paukenerguss), aber bei Kindern ist das viel häufiger.',
+  // the labels on the picture
+  'Through the otoscope': 'Durch den Ohrenspiegel',
+  'the eardrum as the doctor sees it': 'das Trommelfell, wie es die Ärztin oder der Arzt sieht',
+  'Inside the ear, cut open': 'Das Ohr, aufgeschnitten',
+  'seen from the front; simplified, not to scale': 'von vorn gesehen; vereinfacht,\nnicht maßstabsgetreu',
+  'Eardrum: light grey, shiny, see-through': 'Trommelfell: hellgrau, glänzend, durchscheinend',
+  'First ear bone, seen through the drum': 'Erstes Gehörknöchelchen, durch das Trommelfell sichtbar',
+  'Eardrum': 'Trommelfell',
+  'Fluid that cannot drain, behind it': 'Flüssigkeit dahinter, die nicht abfließen kann',
+  'Eardrum red and bulging': 'Trommelfell rot und vorgewölbt',
+  'Infected fluid behind it': 'Infizierte Flüssigkeit dahinter',
+  'Fluid seen behind the eardrum': 'Flüssigkeit hinter dem Trommelfell sichtbar',
+  'Middle ear, filled with air': 'Mittelohr,\nmit Luft gefüllt',
+  'Middle ear: fluid cannot drain': 'Mittelohr: Flüssigkeit\nkann nicht abfließen',
+  'Middle ear: infected, swollen, fluid trapped': 'Mittelohr: infiziert,\ngeschwollen,\nFlüssigkeit gestaut',
+  'Middle ear: fluid left behind': 'Mittelohr: Flüssigkeit\nzurückgeblieben',
+  'Eustachian tube: lets air in, fluid out': 'Ohrtrompete: Luft hinein, Flüssigkeit hinaus',
+  'Eustachian tube, swollen, blocked by mucus': 'Ohrtrompete, geschwollen, mit Schleim verstopft',
+  'Eustachian tube': 'Ohrtrompete',
+  'Outer ear': 'Außenohr',
+  'Ear canal': 'Gehörgang',
+  'Eardrum, red and bulging': 'Trommelfell,\nrot und vorgewölbt',
+  'Three tiny ear bones': 'Drei winzige\nGehörknöchelchen',
+  'Inner ear: hearing and balance': 'Innenohr: Hören und Gleichgewicht',
+  'Nerve to the brain': 'Nerv zum Gehirn',
+  'Otoscope tip': 'Ohrenspiegel',
+  'Back of the nose and throat': 'Nasen-Rachen-Raum',
+};
+let LANG = 'en';
+const T = s => (LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s)) ? DE[s] : s;
+const LANG_KEY = 'patient-ed-lang';
+function pickLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'de' || q === 'en') return q;
+  try { const v = localStorage.getItem(LANG_KEY); if (v === 'de' || v === 'en') return v; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+// The page's fixed words, read once in English; the parts the script writes look T() up each time.
+const I18N_SKIP = '#static, #dyn, #script, #case-title, #puff, #lang, #src-list, #src-intro, #src-de, script, style';
+const I18N = { texts: [], attrs: [], title: '' };
+function captureEnglish() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (n.nodeValue.trim() && !n.parentElement.closest(I18N_SKIP)) I18N.texts.push({ n, en: n.nodeValue });
+  document.querySelectorAll('[aria-label]').forEach(el => { if (el.id !== 'lang') I18N.attrs.push({ el, en: el.getAttribute('aria-label') }); });
+  I18N.title = document.title;
+}
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.getElementById('lang').value = LANG;
+  I18N.texts.forEach(t => { const k = t.en.trim(); t.n.nodeValue = t.en.replace(k, T(k)); });
+  I18N.attrs.forEach(a => a.el.setAttribute('aria-label', T(a.en)));
+  document.title = T(I18N.title);
+  document.getElementById('src-de').hidden = LANG !== 'de';
+  puffBtn.textContent = T(S_puff ? 'Stop the puff' : 'Puff of air');
+  writeScript();
+  kick();
+}
+document.getElementById('lang').addEventListener('change', e => {
+  try { localStorage.setItem(LANG_KEY, e.target.value); } catch (err) {}
+  applyLang(e.target.value);
+});
 
 // ---------------------------------------------------------------------------------------------
 // State, tweening and the puff of air.
@@ -470,9 +617,9 @@ function retarget() {
 }
 function writeScript() {
   const sc = SCRIPT[S_case][S_who];
-  document.getElementById('case-title').textContent = sc.title;
-  const items = sc.lines.map(l => '<li data-src="' + l[1] + '">' + l[0] + '</li>').join('') +
-    '<li class="puffline' + (S_puff ? ' on' : '') + '" data-src="' + sc.puff[1] + '">' + sc.puff[0] + '</li>';
+  document.getElementById('case-title').textContent = T(sc.title);
+  const items = sc.lines.map(l => '<li data-src="' + l[1] + '">' + T(l[0]) + '</li>').join('') +
+    '<li class="puffline' + (S_puff ? ' on' : '') + '" data-src="' + sc.puff[1] + '">' + T(sc.puff[0]) + '</li>';
   document.getElementById('script').innerHTML = items;
 }
 document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => {
@@ -483,7 +630,7 @@ document.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click',
 }));
 const puffBtn = document.getElementById('puff');
 puffBtn.addEventListener('click', () => {
-  S_puff = !S_puff; puffBtn.setAttribute('aria-pressed', String(S_puff)); puffBtn.textContent = S_puff ? 'Stop the puff' : 'Puff of air';
+  S_puff = !S_puff; puffBtn.setAttribute('aria-pressed', String(S_puff)); puffBtn.textContent = T(S_puff ? 'Stop the puff' : 'Puff of air');
   puffT0 = performance.now(); writeScript(); kick();
 });
 RM.addEventListener && RM.addEventListener('change', kick);
@@ -495,6 +642,7 @@ document.getElementById('src-open').addEventListener('click', () => dlg.showModa
 document.getElementById('src-close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
+captureEnglish(); applyLang(pickLang());
 writeScript(); kick();
 </script>
 </body>
