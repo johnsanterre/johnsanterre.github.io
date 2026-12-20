@@ -29,11 +29,15 @@ main {
   height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto; padding: 10px 16px 10px;
   display: grid; grid-template-columns: minmax(0, 1fr) 336px; grid-template-rows: auto minmax(0, 1fr); gap: 8px 18px;
 }
-header { grid-column: 1 / -1; position: relative; padding-right: 130px; }
+header { grid-column: 1 / -1; position: relative; padding-right: 206px; }
+.topright { position: absolute; top: 0; right: 0; display: flex; gap: 8px; }
+.lang { min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: inherit; font-size: 15px; color: var(--ink-2); cursor: pointer; }
+.lang:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 h1 { font-size: 23px; font-weight: 650; margin: 0; line-height: 1.2; }
+html[lang="de"] h1 { font-size: 22px; } /* the German title is longer; one line in portrait */
 .notice { margin: 3px 0 0; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
 .allpages {
-  position: absolute; top: 0; right: 0; min-height: 44px; min-width: 44px; padding: 0 14px;
+  min-height: 44px; min-width: 44px; padding: 0 14px;
   display: inline-flex; align-items: center; font-size: 15px; color: var(--ink-2); text-decoration: none;
   border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
 }
@@ -95,7 +99,7 @@ details.sources p { margin: 4px 0; }
   <header>
     <h1>Allergy and anaphylaxis: one cell, then the whole body</h1>
     <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    <div class="topright"><select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select><a class="allpages" id="allpages" href="../index.html">All pages</a></div>
   </header>
 
   <div class="pic">
@@ -149,6 +153,55 @@ details.sources p { margin: 4px 0; }
 (() => {
 'use strict';
 const W = 1000, H = 880;
+// ---------------------------------------------------------------- German: every English string the patient can see, with its German
+const DE = {
+  'Allergy and anaphylaxis: one cell, then the whole body': 'Allergie, Anaphylaxie: eine Zelle, dann der ganze Körper',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'A close-up of a mast cell in the skin beside a small blood vessel, and the body from the head to the knees with the airways, heart and gut showing.': 'Eine Nahansicht einer Mastzelle in der Haut neben einem kleinen Blutgefäß, und der Körper vom Kopf bis zu den Knien, mit Atemwegen, Herz und Darm.',
+  'Show': 'Zeigen',
+  'Allergen arrives': 'Allergen kommt', 'Local reaction': 'Örtliche Reaktion', 'Anaphylaxis': 'Anaphylaxie', 'Adrenaline': 'Adrenalin',
+  'Movement on': 'Bewegung an', 'Movement off': 'Bewegung aus',
+  'A simplified drawing, not to scale: the mast cell is drawn far larger than life.': 'Eine vereinfachte Zeichnung, nicht maßstabsgetreu: Die Mastzelle ist viel größer gezeichnet, als sie ist.',
+  'Sources': 'Quellen',
+  'Every sentence and label on this page comes from these sources, opened and read in December 2026. Quoted sentences are word for word.': 'Jeder Satz und jede Beschriftung auf dieser Seite stammt aus diesen Quellen, geöffnet und gelesen im Dezember 2026. Zitate sind in der englischen Fassung wörtlich.',
+  'The drawing is a schematic made for this page. No clinician has checked it yet.': 'Die Zeichnung ist ein Schema, das für diese Seite gemacht wurde. Noch keine Ärztin und kein Arzt hat sie geprüft.',
+  // labels on the close-up
+  'Skin surface': 'Hautoberfläche', 'Outer skin': 'Oberhaut',
+  'Allergen linking\ntwo IgE antibodies': 'Allergen verbindet\nzwei IgE-Antikörper',
+  'IgE antibodies\non the cell': 'IgE-Antikörper\nauf der Zelle',
+  'Granules: packets\nof histamine': 'Körnchen: Päckchen\nmit Histamin',
+  'Mast cell, an\nimmune cell': 'Mastzelle, eine\nAbwehrzelle',
+  'Small blood vessel': 'Kleines Blutgefäß', 'Red blood cells': 'Rote Blutkörperchen',
+  'The skin swells into a hive:\nred, itchy and raised': 'Die Haut schwillt zur Quaddel:\nrot, juckend und erhaben',
+  'Emptied granules': 'Leere Körnchen', 'Mast cell': 'Mastzelle',
+  'Small vessels widen:\nthe skin reddens': 'Kleine Gefäße weiten sich:\ndie Haut rötet sich',
+  'Histamine (teal)': 'Histamin (blaugrün)',
+  'Gaps open in the wall:\nfluid leaks out': 'Lücken in der Wand:\nFlüssigkeit tritt aus',
+  'The vessel widens': 'Gefäß weitet sich',
+  // labels on the body
+  'Lips and tongue swell': 'Lippen und Zunge schwellen an',
+  'Throat tightens\nand swells': 'Der Hals wird eng\nund schwillt an',
+  'Airway muscle squeezes,\nthe lining swells': 'Der Atemwegsmuskel zieht\nsich zusammen, die\nSchleimhaut schwillt',
+  'Dizziness or fainting': 'Schwindel oder\nOhnmacht',
+  'Hives spread\nover the skin': 'Quaddeln breiten sich\nauf der Haut aus',
+  'Fast, weak pulse;\nblood pressure\ncan drop': 'Schneller, schwacher\nPuls; der Blutdruck\nkann fallen',
+  'Gut: nausea,\nvomiting, cramps': 'Darm: Übelkeit,\nErbrechen, Krämpfe',
+  'Swelling of the lips\nand throat eases': 'Schwellung von Lippen\nund Hals geht zurück',
+  'Airway muscle relaxes:\nthe airway opens': 'Atemwegsmuskel entspannt:\nder Atemweg öffnet sich',
+  'Adrenaline (green)\nin the blood': 'Adrenalin (grün)\nim Blut',
+  'Hives fade': 'Quaddeln klingen ab',
+  'Vessels tighten;\nblood pressure\ncan rise': 'Gefäße verengen sich;\nder Blutdruck\nkann steigen',
+  'Gut muscle relaxes': 'Darmmuskel entspannt',
+  // the caption over the small inset
+  'Where: the skin of the forearm': 'Wo: die Haut am Unterarm',
+  'Close-up: the cell empties,\nthe vessel leaks': 'Nahansicht: Die Zelle leert sich,\ndas Gefäß wird undicht',
+  'Close-up: the vessel tightens,\nthe cell stops releasing': 'Nahansicht: Das Gefäß wird enger,\ndie Zelle gibt nichts mehr ab',
+};
+const DE_TITLE = 'Allergie und Anaphylaxie: eine Zelle, dann der ganze Körper';
+const DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+let LANG = 'en';
+const tr = s => (LANG === 'de' && s && DE[s] != null) ? DE[s] : s;
 const NS = 'http://www.w3.org/2000/svg';
 const f = v => (Math.round(v * 10) / 10).toString();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -183,7 +236,7 @@ function track(p, step) {
 }
 // A name on the picture: a thin leader line from the part to the words, as on the feeding page.
 function label(text, at, pos, anchor = 'start', cls = '') {
-  const lines = text.split('\n'), tx = pos[0], ty = pos[1], fs = 21, lh = 24;
+  const lines = tr(text).split('\n'), tx = pos[0], ty = pos[1], fs = 21, lh = 24;
   // the leader line meets the words on the side that faces the part it names
   const wide = Math.max(...lines.map(l => l.length)) * fs * 0.5;
   let ex = anchor === 'end' ? tx + 6 : anchor === 'middle' ? tx : tx - 6, ey = ty - 7;
@@ -232,6 +285,27 @@ const SAY = [
    'It relaxes the airway muscle, so the airways open. It eases hives and swelling, and helps stop mast cells releasing more.<sup>3,11</sup>',
    'It acts fast, and its effect is short.<sup>11</sup>',
    'The 2023 guideline: <span class="q">"Epinephrine is the first-line treatment for anaphylaxis."</span><sup>4</sup> MedlinePlus: <span class="q">"Antihistamine pills may help some skin symptoms, but they don\'t treat anaphylaxis. They work too slowly."</span><sup>6</sup>'],
+];
+
+const SAY_DE = [
+  ['Das ist eine <b>Mastzelle</b>, eine Abwehrzelle. Mastzellen sitzen im Gewebe unter der Haut, nahe bei kleinen Blutgefäßen.<sup>1,2</sup>',
+   'Sie ist voller <b>Körnchen</b>: Päckchen mit fertigen Botenstoffen, darunter Histamin.<sup>2,3</sup>',
+   'Bei einer Allergie hält das Abwehrsystem etwas Harmloses für einen Eindringling. Es bildet Antikörper namens <b>IgE</b>, die auf der Mastzelle sitzen.<sup>3,5,7</sup>',
+   'Das <b>Allergen</b>, etwa ein Nahrungsmittel, ein Medikament oder ein Insektenstich, bindet an das IgE und verknüpft die Antikörper. Das löst die Zelle aus.<sup>3,6</sup>'],
+  ['Die Mastzelle leert ihre Körnchen und setzt <b>Histamin</b> und andere Botenstoffe frei.<sup>1,3</sup>',
+   'Histamin weitet die kleinen Blutgefäße in der Nähe, und Flüssigkeit sickert durch ihre Wände.<sup>2,11</sup>',
+   'Die Haut wird rot, juckt und schwillt zu erhabenen Quaddeln an: <b>Nesselsucht</b>.<sup>9,11</sup>',
+   'Nesselsucht kann an einer Stelle bleiben oder sich über den Körper ausbreiten.<sup>9</sup>'],
+  ['Bei der <b>Anaphylaxie</b> setzen Mastzellen ihre Botenstoffe plötzlich im ganzen Körper frei.<sup>4</sup>',
+   'Viele Teile reagieren zugleich: Haut, Mund und Hals, Atemwege, Herz und Blutgefäße, Darm. Die Beschwerden beginnen meist innerhalb von Minuten.<sup>6,8</sup>',
+   'Geweitete, undichte Gefäße verlieren Flüssigkeit aus dem Blut, deshalb <b>kann der Blutdruck fallen</b>.<sup>6,11</sup>',
+   'Der Atemwegsmuskel zieht sich zusammen und der Hals kann anschwellen, deshalb <b>fällt das Atmen schwer</b>.<sup>3,6,11</sup>',
+   'MedlinePlus: <span class="q">„Sie kann lebensbedrohlich sein und braucht sofort notärztliche Hilfe.“</span><sup>6</sup>'],
+  ['<b>Adrenalin</b> (auch Epinephrin) wirkt über eigene Rezeptoren in jedem Organ, das die Anaphylaxie trifft.<sup>3,10,11</sup>',
+   'Es verengt die geweiteten Gefäße, sodass weniger Flüssigkeit austritt, und hilft, niedrigen Blutdruck anzuheben.<sup>3,11,12</sup>',
+   'Es entspannt den Atemwegsmuskel, die Atemwege öffnen sich. Es lindert Quaddeln und Schwellung und hilft, Mastzellen zu bremsen.<sup>3,11</sup>',
+   'Es wirkt schnell, und seine Wirkung hält nur kurz an.<sup>11</sup>',
+   'Leitlinie 2023: <span class="q">„Epinephrin ist das Mittel der ersten Wahl bei Anaphylaxie.“</span><sup>4</sup> MedlinePlus: <span class="q">„Antihistaminika-Tabletten können manche Hautbeschwerden lindern, behandeln aber keine Anaphylaxie. Sie wirken zu langsam.“</span><sup>6</sup>'],
 ];
 
 // ---------------------------------------------------------------- shared paint
@@ -571,7 +645,7 @@ function place() {
   small.g.style.transform = 'translate(' + f(INSET.x) + 'px, ' + f(INSET.y) + 'px) scale(' + INSET.s + ')';
   layers.insertBefore(big.g, layers.firstChild); layers.insertBefore(small.g, cap);
   const text = large === 'close' ? 'Where: the skin of the forearm' : (si === 2 ? 'Close-up: the cell empties,\nthe vessel leaks' : 'Close-up: the vessel tightens,\nthe cell stops releasing');
-  const lines = text.split('\n'), y0 = INSET.y - 14 - (lines.length - 1) * 22;
+  const lines = tr(text).split('\n'), y0 = INSET.y - 14 - (lines.length - 1) * 22;
   let c = '<text x="' + f(W - 14) + '" y="' + f(y0) + '" text-anchor="end" font-size="19" font-weight="600" fill="#211b18" stroke="#fffdf9" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round">';
   lines.forEach((l, i) => { c += '<tspan x="' + f(W - 14) + '" dy="' + (i ? 22 : 0) + '">' + l + '</tspan>'; });
   c += '</text>';
@@ -593,8 +667,8 @@ function setState(n) {
   si = n; from = { c: { ...cur.c }, b: { ...cur.b } }; tweenStart = performance.now(); tween = reduce.matches ? 1 : 0;
   if (tween === 1) { cur = { c: { ...STATES[si].c }, b: { ...STATES[si].b } }; from = null; }
   document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.state === si)));
-  document.getElementById('case-title').textContent = STATES[si].name;
-  document.getElementById('say').innerHTML = SAY[si].map(x => '<li>' + x + '</li>').join('');
+  document.getElementById('case-title').textContent = tr(STATES[si].name);
+  document.getElementById('say').innerHTML = (LANG === 'de' ? SAY_DE : SAY)[si].map(x => '<li>' + x + '</li>').join('');
   svg.setAttribute('data-state', String(si));
   place(); render(playing ? (performance.now() - t0) / 1000 : tStill);
   if (!playing && from) kick();
@@ -611,7 +685,7 @@ let running = false;
 function kick() { if (!running) { running = true; requestAnimationFrame(step); } }
 function setPlaying(on) {
   playing = on; const b = document.getElementById('play'); b.setAttribute('aria-pressed', String(on));
-  document.getElementById('play-text').textContent = on ? 'Movement on' : 'Movement off';
+  document.getElementById('play-text').textContent = tr(on ? 'Movement on' : 'Movement off');
   if (on) { t0 = performance.now() - lastT * 1000; kick(); } else { tStill = lastT; renderMove(tStill); }
 }
 document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => setState(+b.dataset.state)));
@@ -621,7 +695,41 @@ reduce.addEventListener && reduce.addEventListener('change', () => { if (reduce.
 window.__guide = () => { VB.g.style.transform = 'none'; VB.g.classList.remove('inset'); VC.g.style.display = 'none'; cap.style.display = 'none'; VB.move.innerHTML = ''; VB.lbls.innerHTML = '';
   VB.base.innerHTML = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#f4eee8"/>' + bodySkin() + lips({ lips: 0 }); };
 window.__state = () => ({ si, playing, t: lastT, tween });
+// ---------------------------------------------------------------- language: English or German
+const EN_TITLE = document.title, picTitle = document.getElementById('pic-title'), EN_PIC_TITLE = picTitle.textContent;
+const fixed = [];   // [text node, English text] for the page's fixed words
+(function collect(el) {
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) { if (n.nodeValue.trim()) fixed.push([n, n.nodeValue]); }
+    else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT)$/.test(n.tagName) && !['pic', 'say', 'case-title', 'play-text'].includes(n.id) && !(n.tagName === 'LI' && n.closest('#srclist'))) collect(n);
+  }
+})(document.body);
+const labelled = [...document.querySelectorAll('[aria-label]')].filter(e => e.id !== 'lang').map(e => [e, e.getAttribute('aria-label')]);
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+  picTitle.textContent = tr(EN_PIC_TITLE);
+  fixed.forEach(([n, en]) => { const k = en.trim(); n.nodeValue = LANG === 'de' && DE[k] != null ? en.replace(k, DE[k]) : en; });
+  labelled.forEach(([e, en]) => e.setAttribute('aria-label', tr(en)));
+  const box = document.querySelector('#sources .srcbody'); let note = document.getElementById('de-src-note');
+  if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; box.insertBefore(note, box.firstChild); }
+  if (LANG !== 'de' && note) note.remove();
+  document.getElementById('lang').value = LANG;
+  document.getElementById('case-title').textContent = tr(STATES[si].name);
+  document.getElementById('say').innerHTML = (LANG === 'de' ? SAY_DE : SAY)[si].map(x => '<li>' + x + '</li>').join('');
+  document.getElementById('play-text').textContent = tr(playing ? 'Movement on' : 'Movement off');
+  place(); render(playing ? (performance.now() - t0) / 1000 : tStill);
+}
+function startLang() {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { const v = localStorage.getItem('patient-ed-lang'); if (v === 'de' || v === 'en') return v; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+document.getElementById('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+LANG = startLang();
 si = -1; setState(0); setPlaying(playing);
+applyLang(LANG);
 })();
 </script>
 </body>

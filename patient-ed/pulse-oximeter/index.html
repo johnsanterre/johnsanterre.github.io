@@ -26,12 +26,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust
 body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 8px 16px 10px; gap: 8px; }
 a { color: inherit; }
-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
 header h1 { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.2; }
 header h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; }
 .notice { grid-column: 1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.allpages { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
+.allpages { grid-row: 1 / span 2; grid-column: 3; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 100px;
   padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
+/* The language menu: a native select styled like "All pages", just left of it. */
+#lang { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; margin: 0; padding: 0 30px 0 14px; border: 1px solid var(--border); border-radius: 22px; font: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer;
+  -webkit-appearance: none; appearance: none; background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+#lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 318px; gap: 18px; min-height: 0; }
 .pic { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 /* the four cases, as folder tabs on the dark plate */
@@ -90,6 +96,22 @@ details.sources > summary::-webkit-details-marker { display: none; }
   .foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
   .ctrl { justify-content: center; flex-wrap: wrap; row-gap: 6px; gap: 6px 14px; }
 }
+/* German: the notice runs to a second line, so it is set slightly smaller (within 10 percent of the English size). */
+html[lang="de"] .notice { font-size: 11px; }
+/* German: the comparison note under the bars is longer than "Small dips, harder to compare"; at 13.2 px (91 percent of 14.5) it stays inside its box. */
+html[lang="de"] #cmpNote { font-size: 13.2px !important; }
+/* German: the Sources link stays on one line beside the foot note in portrait. */
+html[lang="de"] details.sources > summary { white-space: nowrap; }
+/* German: the five steps of "How it works" run a few pixels longer than the panel; slightly tighter gaps between the steps. */
+html[lang="de"] ol.script { gap: 6px; }
+@media (orientation: portrait) { html[lang="de"] ol.script { gap: 3px; } }
+/* German, landscape: the control row has no room to wrap. "Herzschlag zeigen" and "Zwischen Schlägen zeigen" (the reduced-motion button) are longer than
+   the English, so the groups sit closer, the buttons are a little narrower, and the long button text breaks onto two lines inside its button. */
+@media (orientation: landscape) {
+  html[lang="de"] .ctrl { gap: 10px; }
+  html[lang="de"] .btn { padding: 0 11px; }
+  html[lang="de"] #pulseText { white-space: normal; max-width: 9.5em; line-height: 1.1; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -97,7 +119,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header>
   <h1>Pulse oximeter <span>&middot; how light through a fingertip becomes a reading</span></h1>
   <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
-  <a class="allpages" href="../index.html">All pages</a>
+  <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+  <a class="allpages" id="allPages" href="../index.html">All pages</a>
 </header>
 
 <main class="stage">
@@ -137,8 +160,9 @@ details.sources > summary::-webkit-details-marker { display: none; }
       <details class="sources" id="sources">
         <summary>Sources for every statement (8)</summary>
         <div class="srcbox">
+          <p class="srcde" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p>Every statement on this page comes from one of these sources, opened and read on 20 December 2026. The numbers in the steps point to them.</p>
-          <ol id="sourceList">
+          <ol id="sourceList" lang="en">
             <li>U.S. Food and Drug Administration. <i>FDA Executive Summary: Review of Pulse Oximeters and Factors that can Impact their Accuracy.</i> Anesthesiology Devices Advisory Committee, 1 November 2022. Section III.A (p. 4&ndash;5), the literature reviews (p. 19&ndash;20) and skin pigmentation at the finger (p. 26). <a href="https://www.fda.gov/media/162709/download">https://www.fda.gov/media/162709/download</a></li>
             <li>U.S. Food and Drug Administration (Lee, Quinn, Patel). <i>Pulse Oximeters: Technology, Accuracy Limitations, and Regulation.</i> Presentation to the Anesthesiology and Respiratory Therapy Devices Panel, 2 February 2024. Slides 3&ndash;4 (principles of operation) and 22 (lab studies). <a href="https://www.fda.gov/media/176236/download">https://www.fda.gov/media/176236/download</a></li>
             <li>U.S. Food and Drug Administration. <i>Pulse Oximeters.</i> Content current as of 6 January 2025. <a href="https://www.fda.gov/medical-devices/products-and-medical-procedures/pulse-oximeters">https://www.fda.gov/medical-devices/products-and-medical-procedures/pulse-oximeters</a></li>
@@ -162,6 +186,132 @@ details.sources > summary::-webkit-details-marker { display: none; }
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var f = function (v) { return (+v).toFixed(1); };
   var svg = document.getElementById('g-plate');
+
+
+  // ---------- German: every English string the patient sees, and its German (brief ../TRANSLATE-DE.md) ----------
+  // Labels in the picture are keyed by their lines joined with "\n", because German breaks its lines in other places.
+  var LANG_KEY = 'patient-ed-lang', lang = 'en';
+  var DE_TITLE = 'Pulsoximeter: wie Licht durch einen Finger zu einem Messwert wird';
+  var DE = {
+    // title bar, tabs, controls, foot
+    'Pulse oximeter': 'Pulsoximeter',
+    '\u00b7 how light through a fingertip becomes a reading': '\u00b7 wie Licht durch eine Fingerkuppe zu einem Messwert wird',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'The picture': 'Das Bild',
+    'What the picture shows': 'Was das Bild zeigt',
+    'How it works': 'So funktioniert es',
+    'Cold fingers': 'Kalte Finger',
+    'Movement': 'Bewegung',
+    'Skin pigment': 'Hautpigment',
+    'Pause the pulse': 'Puls anhalten',
+    'Run the pulse': 'Puls starten',  // short, so the control row fits in landscape when the pulse is paused
+    'Show between beats': 'Zwischen Schlägen zeigen',
+    'Show a heartbeat': 'Herzschlag zeigen',
+    'Blood carrying more or less oxygen': 'Blut mit mehr oder weniger Sauerstoff',
+    'Blood carrying': 'Blut mit',
+    'more oxygen': 'mehr Sauerstoff',
+    'less oxygen': 'weniger Sauerstoff',
+    'Skin tone': 'Hautton',
+    'Skin': 'Haut',
+    'Lighter skin': 'Hellerer Hautton',
+    'Medium skin': 'Mittlerer Hautton',
+    'Darker skin': 'Dunklerer Hautton',
+    'Schematic drawing, not to scale; no reading or number is shown. Not reviewed by a clinician yet.':
+      'Schematische Zeichnung, nicht maßstabsgetreu; kein Messwert und keine Zahl wird gezeigt. Noch nicht ärztlich geprüft.',
+    'Sources for every statement (8)': 'Quellen für jede Aussage (8)',
+    // the sources panel: its own notes (the entries stay in English)
+    'Every statement on this page comes from one of these sources, opened and read on 20 December 2026. The numbers in the steps point to them.':
+      'Jede Aussage auf dieser Seite stammt aus einer dieser Quellen, geöffnet und gelesen am 20. Dezember 2026. Die Zahlen in den Schritten verweisen auf sie.',
+    'The drawing is Claude\u2019s schematic from these sources. Infrared light is drawn in violet. The traces and bars have no scale and show no reading.':
+      'Die Zeichnung ist Claudes Schema nach diesen Quellen. Infrarotes Licht ist violett gezeichnet. Die Kurven und Balken haben keine Skala und zeigen keinen Messwert.',
+    'A fingertip cut straight across, seen end-on, inside the two jaws of a clip. The nail is on top with the bone of the fingertip under it, a soft fatty pad below with small arteries and veins, and skin all round. A red beam and an infrared beam (drawn in violet) shine from the top jaw down through the finger to a sensor in the bottom jaw. At the right, a side view of the clip on the fingertip, two moving traces of the light reaching the sensor, and bars comparing the red and infrared dips.':
+      'Eine Fingerkuppe, quer durchgeschnitten und von vorn gesehen, zwischen den beiden Backen einer Klemme. Oben der Nagel mit dem Knochen der Fingerkuppe darunter, unten ein weiches Fettpolster mit kleinen Arterien und Venen, ringsum Haut. Ein roter und ein infraroter Strahl (violett gezeichnet) leuchten von der oberen Backe durch den Finger zu einem Sensor in der unteren Backe. Rechts eine Seitenansicht der Klemme an der Fingerkuppe, zwei laufende Kurven des Lichts, das den Sensor erreicht, und Balken, die die rote und die infrarote Delle vergleichen.',
+    // fixed text in the picture
+    'The fingertip cut across, between the light and the sensor': 'Die Fingerkuppe im Querschnitt, zwischen Lichtquelle und Sensor',
+    'Seen end-on, as if looking down the finger from its tip. Schematic, not to scale.': 'Von vorn gesehen, als blickte man von der Spitze in den Finger. Schema, nicht maßstabsgetreu.',
+    'Outside view': 'Ansicht von außen',
+    'cut here, seen end-on': 'Schnitt hier, von vorn',
+    'clip on the fingertip': 'Klemme an der Fingerkuppe',
+    'Light reaching the sensor': 'Licht am Sensor',
+    'Red light': 'Rotes Licht',
+    'Infrared light (drawn violet)': 'Infrarot (violett gezeichnet)',
+    'time \u2192 \u00a0 each dip is one heartbeat': 'Zeit \u2192 jede Delle ist ein Herzschlag',  // one space less, so it ends where the English line ends
+    'Comparing the two dips': 'Vergleich der Dellen',
+    'Red': 'Rot',
+    'Infrared': 'Infrarot',
+    'Reading: an estimate': 'Messwert: eine Schätzung',
+    'of the oxygen in the blood': 'des Sauerstoffs im Blut',
+    'Infrared light is drawn in violet.': 'Infrarotes Licht ist violett gezeichnet.',
+    'Smaller dips: less blood': 'Kleinere Dellen: weniger Blut',
+    'Movement disturbs the signal': 'Bewegung stört das Signal',
+    'Pigment absorbs light too': 'Pigment nimmt auch Licht auf',
+    'Disturbed by movement': 'Durch Bewegung gestört',
+    'Small dips, harder to compare': 'Kleine Dellen, schwerer vergleichbar',
+    'skin, close up:': 'Haut, vergrößert:',
+    'pigment grains': 'Pigmentkörnchen',
+    // labels in the picture
+    'Light source:\nred and infrared': 'Lichtquelle:\nrot und infrarot',
+    'Nail': 'Nagel',
+    'Small vein:\nblood with\nless oxygen': 'Kleine Vene:\nBlut mit\nweniger\nSauerstoff',
+    'Bone': 'Knochen',
+    'Light\nsensor': 'Licht-\nsensor',
+    'Infrared\nlight': 'Infrarotes\nLicht',
+    'Small\narteries:\nswell with\neach beat': 'Kleine\nArterien:\nschwellen\nmit jedem\nSchlag an',
+    'Soft, fatty\npad': 'Weiches\nFettpolster',
+    'Narrower\nvessels:\nless blood,\na smaller\npulse': 'Engere\nGefäße:\nweniger\nBlut, ein\nkleinerer\nPuls',
+    'Cold skin:\nsurface\nvessels\nnarrow': 'Kalte Haut:\nGefäße an der\nOberfläche\nverengen sich',
+    'The finger\nshifting in\nthe clip': 'Der Finger\nverrutscht\nin der Klemme',
+    'Skin pigment\n(melanin)\nabsorbs light': 'Hautpigment\n(Melanin) nimmt\nLicht auf',  // so the close-up's dashed leader line clears the last line
+    'Nail bed:\nlittle pigment': 'Nagelbett:\nwenig Pigment',
+    // the doctor's script
+    'Light through the fingertip': 'Licht durch die Fingerkuppe',
+    'The clip shines two kinds of light, red and infrared, through the fingertip. A sensor on the other side measures how much light gets through.<sup>2,5</sup>':
+      'Die Klemme schickt zwei Arten von Licht, rotes und infrarotes, durch die Fingerkuppe. Ein Sensor auf der anderen Seite misst, wie viel Licht durchkommt.<sup>2,5</sup>',
+    'On the way, skin, bone, tissue and the blood in the small veins absorb a steady share of the light.<sup>2,7</sup>':
+      'Auf dem Weg nehmen Haut, Knochen, Gewebe und das Blut in den kleinen Venen einen gleichbleibenden Teil des Lichts auf.<sup>2,7</sup>',
+    'Oxygen on hemoglobin makes blood bright red. Blood carrying more oxygen lets more red light through and absorbs more infrared light.<sup>1,8</sup>':
+      'Sauerstoff am Hämoglobin macht das Blut hellrot. Blut mit mehr Sauerstoff lässt mehr rotes Licht durch und nimmt mehr infrarotes Licht auf.<sup>1,8</sup>',
+    'Blood carrying less oxygen does the opposite: it absorbs more red light and lets more infrared light through.<sup>1,8</sup>':
+      'Blut mit weniger Sauerstoff macht es umgekehrt: Es nimmt mehr rotes Licht auf und lässt mehr infrarotes Licht durch.<sup>1,8</sup>',
+    'Each heartbeat pushes a little more blood into the small arteries. The extra blood takes away more light, so the light at the sensor dips with every beat.<sup>1,2</sup>':
+      'Jeder Herzschlag drückt etwas mehr Blut in die kleinen Arterien. Das zusätzliche Blut nimmt mehr Licht weg, daher sinkt das Licht am Sensor bei jedem Schlag kurz ab.<sup>1,2</sup>',
+    'The sensor compares the red dip with the infrared dip and turns that into a reading: an estimate of the oxygen in the blood, made without drawing blood.<sup>1,3,4</sup>':
+      'Der Sensor vergleicht die rote Delle mit der infraroten Delle und macht daraus einen Messwert: eine Schätzung des Sauerstoffs im Blut, ohne Blut abzunehmen.<sup>1,3,4</sup>',
+    'Cold fingers: less blood, a smaller pulse': 'Kalte Finger: weniger Blut, ein kleinerer Puls',
+    'In the cold, the body holds in heat: blood vessels near the surface of the skin narrow, and blood moves deeper.<sup>6</sup>':
+      'In der Kälte hält der Körper Wärme zurück: Blutgefäße nahe der Hautoberfläche werden enger, und das Blut fließt tiefer.<sup>6</sup>',
+    'Less blood flows through the fingertip, so each heartbeat makes a smaller dip in the light and the sensor has less signal to detect.<sup>1</sup>':
+      'Weniger Blut fließt durch die Fingerkuppe, daher macht jeder Herzschlag eine kleinere Delle im Licht, und der Sensor hat weniger Signal zu erfassen.<sup>1</sup>',
+    'Cold skin and poor circulation can make the reading less accurate.<sup>4,5</sup>':
+      'Kalte Haut und schlechte Durchblutung können den Messwert ungenauer machen.<sup>4,5</sup>',
+    'Movement disturbs the signal': 'Bewegung stört das Signal',
+    'The sensor looks for the small dip that each heartbeat makes in the light.<sup>1,2</sup>':
+      'Der Sensor sucht nach der kleinen Delle, die jeder Herzschlag im Licht macht.<sup>1,2</sup>',
+    'Movement disturbs the light signal. The FDA lists these &ldquo;motion artifacts&rdquo; among the things that can affect accuracy.<sup>1,2</sup>':
+      'Bewegung stört das Lichtsignal. Die FDA zählt diese &bdquo;Bewegungsartefakte&ldquo; zu den Dingen, die die Genauigkeit beeinflussen können.<sup>1,2</sup>',
+    'So the reading can be less accurate while the hand is moving.<sup>1,2</sup>':
+      'Deshalb kann der Messwert ungenauer sein, während sich die Hand bewegt.<sup>1,2</sup>',
+    'Skin pigment absorbs light too': 'Hautpigment nimmt auch Licht auf',
+    'Skin pigment, called melanin, absorbs light strongly, and it absorbs some colours of light more than others.<sup>1</sup>':
+      'Hautpigment, Melanin genannt, nimmt Licht stark auf, und manche Lichtfarben nimmt es stärker auf als andere.<sup>1</sup>',
+    'The FDA reports some differences in accuracy between people with lighter and darker skin.<sup>3,4</sup>':
+      'Die FDA berichtet über einige Unterschiede in der Genauigkeit zwischen Menschen mit hellerer und dunklerer Haut.<sup>3,4</sup>',
+    'Reviews the FDA examined found that readings may come out higher than the true oxygen level in people with darker skin, especially when oxygen is low.<sup>1</sup>':
+      'Übersichtsarbeiten, die die FDA geprüft hat, fanden, dass Messwerte bei Menschen mit dunklerer Haut höher ausfallen können als der wahre Sauerstoffwert, besonders wenn der Sauerstoff niedrig ist.<sup>1</sup>',
+    'The fingertip and nail bed hold less pigment than skin on the arm or body. The FDA continues to study how skin pigment affects these devices.<sup>1,3</sup>':
+      'Fingerkuppe und Nagelbett enthalten weniger Pigment als die Haut an Arm oder Körper. Die FDA untersucht weiter, wie Hautpigment diese Geräte beeinflusst.<sup>1,3</sup>'
+  };
+  // The line above the steps, built from the case, the blood and the skin tone.
+  var KICK_DE = { short: { works: 'ein warmer, ruhiger Finger', cold: 'kalte Finger', move: 'eine Hand in Bewegung', pigment: 'Hautpigment' },
+    oxy: { more: 'mehr', less: 'weniger' }, skin: { lighter: 'hellerer', medium: 'mittlerer', darker: 'dunklerer' } };
+  function tr(x) { return lang === 'de' && Object.prototype.hasOwnProperty.call(DE, x) ? DE[x] : x; }
+  function pickLang() {
+    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { var v = localStorage.getItem(LANG_KEY); if (v === 'de' || v === 'en') return v; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
 
   // ---------- words: the doctor's script for each case ----------
   var CASES = {
@@ -423,8 +573,9 @@ details.sources > summary::-webkit-details-marker { display: none; }
   function labelSvg(key, L) {
     var hot = L.hot ? ' hot' : '', lh = L.sm ? 17 : 20, s = '<g class="lbl" data-key="' + key + '">';
     var tx = L.tx[0], ty = L.tx[1];
-    s += '<text class="lab' + hot + '" x="' + tx + '" y="' + ty + '">' + L.lines.map(function (t, i) { return '<tspan x="' + tx + '" dy="' + (i ? lh : 0) + '">' + t + '</tspan>'; }).join('') + '</text>';
-    var w = Math.max.apply(null, L.lines.map(function (t) { return t.length; })) * 8.6;
+    var lines = tr(L.lines.join('\n')).split('\n');
+    s += '<text class="lab' + hot + '" x="' + tx + '" y="' + ty + '">' + lines.map(function (t, i) { return '<tspan x="' + tx + '" dy="' + (i ? lh : 0) + '">' + t + '</tspan>'; }).join('') + '</text>';
+    var w = Math.max.apply(null, lines.map(function (t) { return t.length; })) * 8.6;
     var sx = L.right ? tx - 6 : tx + w + 6, sy = ty - 5;
     s += '<path class="lead' + hot + '" d="M' + f(sx) + ',' + f(sy) + ' L' + f(L.at[0]) + ',' + f(L.at[1]) + '"/><circle class="dot' + hot + '" cx="' + f(L.at[0]) + '" cy="' + f(L.at[1]) + '" r="2.8"/>';
     return s + '</g>';
@@ -444,7 +595,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
       '<path d="M' + (MAG.x - 34) + ',' + (MAG.y - 64) + ' L' + (MAG.x - 14) + ',' + (MAG.y + 60) + '" stroke="' + C.red + '" stroke-width="3" stroke-linecap="round" stroke-opacity="' + (1 - 0.6 * sk.mel).toFixed(2) + '"/>' +
       '<path d="M' + (MAG.x + 6) + ',' + (MAG.y - 64) + ' L' + (MAG.x + 26) + ',' + (MAG.y + 60) + '" stroke="' + C.ir + '" stroke-width="3" stroke-linecap="round" stroke-opacity="' + (1 - 0.6 * sk.mel).toFixed(2) + '"/>' +
       '</g><circle cx="' + MAG.x + '" cy="' + MAG.y + '" r="' + MAG.r + '" fill="none" stroke="#ffb08a" stroke-width="2.4"/>' +
-      '<text class="lab sm" x="' + MAG.x + '" y="' + (MAG.y + MAG.r + 22) + '" text-anchor="middle">skin, close up:</text><text class="lab sm" x="' + MAG.x + '" y="' + (MAG.y + MAG.r + 39) + '" text-anchor="middle">pigment grains</text></g>';
+      '<text class="lab sm" x="' + MAG.x + '" y="' + (MAG.y + MAG.r + 22) + '" text-anchor="middle">' + tr('skin, close up:') + '</text><text class="lab sm" x="' + MAG.x + '" y="' + (MAG.y + MAG.r + 39) + '" text-anchor="middle">' + tr('pigment grains') + '</text></g>';
   }
   var CASELABELS = {
     works: {},
@@ -521,7 +672,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
     var wR = 150 * p.perf * p.aR * (1 + 2.2 * jig), wI = 150 * p.perf * p.aI * (1 - 2.2 * jig);
     $('barR').setAttribute('width', f(Math.max(3, Math.min(160, wR))));
     $('barI').setAttribute('width', f(Math.max(3, Math.min(160, wI))));
-    window.__pox = { kase: st.kase, oxy: st.oxy, skin: st.skin, running: st.running, beat: st.beat, t: +t.toFixed(3), v: +v.toFixed(3), fx: +fx.toFixed(2), TR: +TR.toFixed(3), TI: +TI.toFixed(3) };
+    window.__pox = { kase: st.kase, oxy: st.oxy, skin: st.skin, running: st.running, beat: st.beat, t: +t.toFixed(3), v: +v.toFixed(3), fx: +fx.toFixed(2), TR: +TR.toFixed(3), TI: +TI.toFixed(3), lang: lang };
   }
 
   function setState() {
@@ -538,8 +689,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
     $('sideGlow').setAttribute('opacity', cold ? 0.18 : 0.35);
     $('mel').setAttribute('opacity', (pig ? 0.35 + 0.65 * sk.mel : 0.12 + 0.5 * sk.mel).toFixed(2));
     $('mel').setAttribute('fill', pig ? '#ffb08a' : '#2b170c');
-    $('trStatus').textContent = cold ? 'Smaller dips: less blood' : st.kase === 'move' ? 'Movement disturbs the signal' : pig ? 'Pigment absorbs light too' : '';
-    $('cmpNote').textContent = st.kase === 'move' ? 'Disturbed by movement' : cold ? 'Small dips, harder to compare' : '';
+    $('trStatus').textContent = tr(cold ? 'Smaller dips: less blood' : st.kase === 'move' ? 'Movement disturbs the signal' : pig ? 'Pigment absorbs light too' : '');
+    $('cmpNote').textContent = tr(st.kase === 'move' ? 'Disturbed by movement' : cold ? 'Small dips, harder to compare' : '');
     // labels for this case
     var over = CASELABELS[st.kase], html = '';
     Object.keys(LABELS).forEach(function (k) { var L = Object.assign({}, LABELS[k], over[k] || {}); html += labelSvg(k, L); });
@@ -548,9 +699,11 @@ details.sources > summary::-webkit-details-marker { display: none; }
     $('labels').innerHTML = html;
     // words
     var c = CASES[st.kase];
-    $('case').textContent = c.title;
-    $('script').innerHTML = c.steps(st.oxy).map(function (x) { return '<li>' + x + '</li>'; }).join('');
-    $('kicker').textContent = 'Showing ' + c.short + ', blood carrying ' + st.oxy + ' oxygen, ' + st.skin + ' skin';
+    $('case').textContent = tr(c.title);
+    $('script').innerHTML = c.steps(st.oxy).map(function (x) { return '<li>' + tr(x) + '</li>'; }).join('');
+    $('kicker').textContent = lang === 'de'
+      ? 'Gezeigt: ' + KICK_DE.short[st.kase] + ', Blut mit ' + KICK_DE.oxy[st.oxy] + ' Sauerstoff, ' + KICK_DE.skin[st.skin] + ' Hautton'
+      : 'Showing ' + c.short + ', blood carrying ' + st.oxy + ' oxygen, ' + st.skin + ' skin';
     document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-case') === st.kase)); });
     document.querySelectorAll('.oxy').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-oxy') === st.oxy)); });
     document.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === st.skin)); });
@@ -567,11 +720,11 @@ details.sources > summary::-webkit-details-marker { display: none; }
   function pulseUi() {
     var b = $('pulse'), txt = $('pulseText'), ic = $('pulseIcon');
     if (REDUCED) {
-      txt.textContent = st.beat ? 'Show between beats' : 'Show a heartbeat';
+      txt.textContent = tr(st.beat ? 'Show between beats' : 'Show a heartbeat');
       b.setAttribute('aria-pressed', String(!!st.beat));
       ic.setAttribute('d', 'M3 10 H7 L9 4 L12 16 L14 10 H17'); ic.setAttribute('fill', 'none'); ic.setAttribute('stroke', 'currentColor'); ic.setAttribute('stroke-width', '2');
     } else {
-      txt.textContent = st.running ? 'Pause the pulse' : 'Run the pulse';
+      txt.textContent = tr(st.running ? 'Pause the pulse' : 'Run the pulse');
       ic.setAttribute('d', st.running ? 'M5 3 H8 V17 H5 Z M12 3 H15 V17 H12 Z' : 'M5 3 L17 10 L5 17 Z');
     }
   }
@@ -585,7 +738,34 @@ details.sources > summary::-webkit-details-marker { display: none; }
   document.querySelectorAll('.sw').forEach(function (b) { b.addEventListener('click', function () { st.skin = b.getAttribute('data-skin'); setState(); }); });
 
   st.t = REDUCED ? 2.0 : 0.3;
-  pulseUi(); setState();
+
+  // ---------- the language switch ----------
+  // The fixed text (title bar, tabs, controls, foot, the fixed words in the picture, the sources' own notes) is read once in English
+  // and rewritten from DE; the steps, the labels, the line above the steps, the status lines and the pulse button look up the language each time.
+  var STATIC = [], STATIC_ATTR = [];
+  (function collect() {
+    var skip = 'script, style, select, #kicker, #case, #script, #labels, #trStatus, #cmpNote, #pulseText, #sourceList, .srcde';
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (!n.nodeValue.trim() || n.parentElement.closest(skip)) continue; STATIC.push({ node: n, en: n.nodeValue }); }
+    document.querySelectorAll('[aria-label]').forEach(function (e) { if (e.id === 'lang') return; STATIC_ATTR.push({ el: e, en: e.getAttribute('aria-label') }); });
+  })();
+  var EN_TITLE = document.title, langSel = $('lang');
+  function applyLang(l) {
+    lang = l === 'de' ? 'de' : 'en';
+    document.documentElement.lang = lang;
+    document.title = lang === 'de' ? DE_TITLE : EN_TITLE;
+    STATIC.forEach(function (x) { var core = x.en.trim(); x.node.nodeValue = lang === 'de' && DE[core] !== undefined ? x.en.replace(core, DE[core]) : x.en; });
+    STATIC_ATTR.forEach(function (x) { x.el.setAttribute('aria-label', tr(x.en)); });
+    [].forEach.call(document.querySelectorAll('.srcde'), function (p) { p.hidden = lang !== 'de'; });
+    langSel.value = lang;
+    pulseUi(); setState();
+  }
+  langSel.addEventListener('change', function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+    applyLang(langSel.value);
+  });
+  applyLang(pickLang());
   if (st.running) raf = requestAnimationFrame(tick);
 })();
 </script>

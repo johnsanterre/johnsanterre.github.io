@@ -35,12 +35,16 @@ main { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; positio
   padding: 10px 18px 10px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
 
 /* Title and notice */
-.top { padding-right: 120px; }
+.top { padding-right: 215px; }
 h1 { font-size: 24px; line-height: 1.2; font-weight: 680; margin: 0; letter-spacing: -0.01em; }
 .notice { margin: 3px 0 0; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
-.allpages { position: absolute; top: 8px; right: 16px; min-height: 44px; min-width: 96px; padding: 0 14px;
+.topnav { position: absolute; top: 8px; right: 16px; display: flex; gap: 8px; align-items: center; }
+.allpages { min-height: 44px; min-width: 96px; padding: 0 14px;
   display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: var(--ink-2);
   text-decoration: none; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.lang { min-height: 44px; height: 44px; padding: 0 10px; font: inherit; font-size: 15px; color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.lang:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
 
 /* The disease path: five stages joined by arrows, with the bracket of what can improve under them */
 .path { display: grid; grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr 20px 1fr; align-items: stretch; row-gap: 4px; }
@@ -68,6 +72,8 @@ h1 { font-size: 24px; line-height: 1.2; font-weight: 680; margin: 0; letter-spac
 .wl[aria-pressed="true"] .sw { background: var(--good); }
 .wl[aria-pressed="true"] .sw::after { left: 19px; }
 .wl:disabled { opacity: 0.45; cursor: default; }
+.wl > span:last-child { white-space: nowrap; }
+.bracket .what { line-height: 1.2; }
 
 /* The picture and the doctor's script */
 .body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; min-height: 0; }
@@ -79,6 +85,13 @@ h1 { font-size: 24px; line-height: 1.2; font-weight: 680; margin: 0; letter-spac
 .where img { width: 132px; height: auto; display: block; transition: filter .4s; }
 .where .spot { position: absolute; left: 34%; top: 34%; width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 3px; }
 .where p { margin: 0; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+.views { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.vbtn { min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  font-size: 14.5px; font-weight: 600; line-height: 1.15; text-align: left; display: flex; align-items: center; gap: 8px; }
+.vbtn svg { width: 22px; height: 22px; flex: none; }
+.vbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.hint { margin: 2px 0 0; font-size: 14px; line-height: 1.3; color: var(--ink-2); font-style: italic; }
+.pic svg.hide { display: none; }
 .script { border-top: 3px solid var(--ink); padding-top: 6px; min-height: 0; flex: 1 1 auto; overflow: hidden; }
 .script[data-tone="bad"] { border-top-color: var(--bad); }
 .script[data-tone="fat"] { border-top-color: #d6a72c; }
@@ -113,16 +126,22 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--series-1); outl
 
 /* Portrait: the script goes under the picture */
 @media (orientation: portrait) {
-  .top { padding-right: 116px; }
+  .top { padding-right: 0; }
+  h1 { padding-right: 236px; }
+  .notice { margin-top: 14px; }
+  html[lang="de"] .script li { font-size: 15.5px; margin-bottom: 6px; }
+  html[lang="de"] .script h2 { font-size: 17px; }
   .path { grid-template-columns: 1fr 14px 1fr 14px 1fr 14px 1fr 14px 1fr; }
   .stage { padding: 4px 8px; }
   .stage b { font-size: 15px; }
   .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .side { display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto auto; gap: 6px 16px; }
   .script { grid-column: 1; grid-row: 1 / 3; }
-  .where { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .where { grid-column: 2; grid-row: 1; flex-direction: row; align-items: center; gap: 8px; }
   .foot { grid-column: 2; grid-row: 2; align-self: end; }
-  .where .organ, .where img { width: 150px; }
+  .where .organ, .where img { width: 96px; }
+  .side { grid-template-columns: minmax(0, 1fr) 330px; }
+  .foot .btn { padding: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .wl .sw, .wl .sw::after, .where img { transition: none; } }
 </style>
@@ -133,7 +152,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--series-1); outl
     <h1>Fatty liver disease: inside one lobule of the liver</h1>
     <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
   </header>
-  <a class="allpages" href="../index.html">All pages</a>
+  <div class="topnav">
+    <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </div>
 
   <nav class="path" aria-label="Stages of fatty liver disease">
     <button class="stage" data-s="0" aria-pressed="true"><b>Healthy</b><small>no extra fat</small></button>
@@ -158,17 +180,23 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--series-1); outl
         <defs id="defs"></defs>
         <g id="under"></g><g id="flow"></g><g id="over"></g><g id="labels"></g>
       </svg>
+      <svg id="route" class="hide" viewBox="0 0 1040 800" preserveAspectRatio="xMidYMid meet">
+        <g id="rbody"></g><g id="rflow"></g><g id="rtop"></g><g id="rlabels"></g>
+      </svg>
     </div>
     <aside class="side">
       <div class="where">
         <div class="organ"><img id="organ" alt="The liver, seen from the front" src="data:image/webp;base64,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"><span class="spot" aria-hidden="true"></span></div>
-        <p>Where: the liver. The square marks the spot; the big picture shows one lobule there, greatly enlarged.</p>
+        <div class="views" role="group" aria-label="What the big picture shows">
+          <button class="vbtn" id="vLob" aria-pressed="true"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l7.8 4.5v9L11 20l-7.8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/></svg><span>One lobule, enlarged</span></button>
+          <button class="vbtn" id="vRoute" aria-pressed="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 20V13M11 13C6 13 4 10 5 6M11 13c5 0 7-3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="4" r="2.4" fill="currentColor"/></svg><span>Blood route in the body</span></button>
+        </div>
       </div>
-      <div class="script" id="script" aria-live="polite"><h2 id="sh"></h2><ol id="steps"></ol></div>
+      <div class="script" id="script" aria-live="polite"><h2 id="sh"></h2><ol id="steps"></ol><p class="hint" id="hint" hidden></p></div>
       <div class="foot">
         <button class="btn" id="flowbtn" aria-pressed="true"></button>
-        <button class="btn" id="srcbtn">Sources (10)</button>
-        <p class="small">Drawing, greatly enlarged, not to scale. The blood flow is slowed down. Not reviewed by a clinician yet.</p>
+        <button class="btn" id="srcbtn">Sources (14)</button>
+        <p class="small" id="footnote"></p>
       </div>
     </aside>
   </section>
@@ -177,6 +205,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--series-1); outl
 <div id="sources" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="srch">
     <h2 id="srch">Sources for every statement on this page</h2>
+    <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
     <p>Each numbered step cites the sources below by number. Every source was opened and read on 2026-12-19 or 2026-12-20. The full claim-by-claim list is in SOURCES.md beside this page.</p>
     <ol id="srclist">
       <li>Accessory Organs (liver: lobules, sinusoids, central vein, blood supply, liver cells). SEER Training Modules, National Cancer Institute (NIH), no date shown, read 20 December 2026. <a href="https://training.seer.cancer.gov/anatomy/digestive/regions/accessory.html">https://training.seer.cancer.gov/anatomy/digestive/regions/accessory.html</a></li>
@@ -189,8 +218,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--series-1); outl
       <li>Definition &amp; Facts for Cirrhosis. NIDDK (NIH), reviewed June 2023. <a href="https://www.niddk.nih.gov/health-information/liver-disease/cirrhosis/definition-facts">https://www.niddk.nih.gov/health-information/liver-disease/cirrhosis/definition-facts</a></li>
       <li>Hepatitis (definition of inflammation). MedlinePlus, National Library of Medicine (NIH), updated 20 October 2023. <a href="https://medlineplus.gov/hepatitis.html">https://medlineplus.gov/hepatitis.html</a></li>
       <li>Metabolic dysfunction-associated steatotic liver disease. MedlinePlus Genetics, National Library of Medicine (NIH), updated 1 April 2026. <a href="https://medlineplus.gov/genetics/condition/non-alcoholic-fatty-liver-disease/">https://medlineplus.gov/genetics/condition/non-alcoholic-fatty-liver-disease/</a></li>
+      <li>Embolisation of varices (patient information: "What are varices?"). Leeds Teaching Hospitals NHS Trust, reviewed 4 June 2025, read 20 December 2026. <a href="https://www.leedsth.nhs.uk/?p=55812">https://www.leedsth.nhs.uk/?p=55812</a></li>
+      <li>Esophageal and Gastric Varices, MeSH descriptor D004932 (scope note). National Library of Medicine (NIH), MeSH 2027 edition. <a href="https://meshb.nlm.nih.gov/record/ui?ui=D004932">https://meshb.nlm.nih.gov/record/ui?ui=D004932</a></li>
+      <li>Liver Diseases. MedlinePlus, National Library of Medicine (NIH), updated 27 July 2026. <a href="https://medlineplus.gov/liverdiseases.html">https://medlineplus.gov/liverdiseases.html</a></li>
+      <li>Hepatic Encephalopathy, MeSH descriptor D006501 (scope note). National Library of Medicine (NIH), MeSH 2027 edition. <a href="https://meshb.nlm.nih.gov/record/ui?ui=D006501">https://meshb.nlm.nih.gov/record/ui?ui=D006501</a></li>
     </ol>
-    <p>The picture is a drawing, greatly enlarged and not to scale. The amounts of fat, inflammation and scar, the pattern of the scar, and the speed of the blood show the idea, not measurements. No number appears on the page. The outside view of the liver was repainted by an image model from Claude's own drawing.</p>
+    <p>The pictures are drawings, not to scale: the lobule is greatly enlarged, and the body view is simplified. The amounts of fat, inflammation and scar, the pattern of the scar, the size of the veins and the speed of the blood show the idea, not measurements. No number appears on the page. The outside view of the liver was repainted by an image model from Claude's own drawing.</p>
     <p>Not reviewed by a clinician yet.</p>
     <button class="btn" id="srcclose">Close</button>
   </div>
@@ -243,6 +276,21 @@ const STAGES = [
     steps: [['Cirrhosis is permanent damage. The scar stays, so the picture does not change.', '8'],
             ['The scar still partly blocks the flow of blood through the liver.', '8']] } },
 ];
+// The body view: where the liver's blood comes from and where it goes. Stages 0 to 3 share the working route.
+const ROUTE = {
+  normal: { title: 'The blood’s route through the liver',
+    steps: [['The portal vein carries blood from the stomach and gut to the liver.', '8'],
+            ['The liver removes poisons from the blood.', '13'],
+            ['The blood then goes on to the heart.', '11']] },
+  cirr: { title: 'Cirrhosis: some blood goes around the liver',
+    steps: [['The scar slows the flow of blood through the liver, so the pressure in the portal vein rises.', '8'],
+            ['Some blood goes around the liver instead, through bypass veins in the food pipe and stomach (varices).', '11,12'],
+            ['This blood reaches the heart and the rest of the body without passing through the liver, which removes poisons.', '11,12,13'],
+            ['A buildup of poisons in the brain can cause confusion (hepatic encephalopathy).', '8,14']] },
+};
+const HINT = 'Where the held-up blood goes: tap “Blood route in the body”.';
+const FOOT = { lob: 'Drawing, greatly enlarged, not to scale. The blood flow is slowed down. Not reviewed by a clinician yet.',
+               route: 'Simplified drawing of the body, not to scale. The blood flow is slowed down. Not reviewed by a clinician yet.' };
 
 // ---------------------------------------------------------------------------
 // The drawing: one liver lobule seen face on, on a 1040 by 880 plate.
@@ -361,8 +409,9 @@ const LOOK = {
   mashA:   { fat: 0.45, fs: 0.85 },
   fib:     { fat: 0.56, fs: 0.95, balloon: true, clusters: 2, red: true, fib: 1 },
   fibA:    { fat: 0.3, fs: 0.75, fib: 0.55 },
-  cirr:    { fat: 0.4, fs: 0.9, clusters: 1, cirr: true },
-  cirrA:   { fat: 0.4, fs: 0.9, clusters: 1, cirr: true },
+  // cirrhosis keeps all the scar of stage 3 and spreads it through the whole lobule, under the thick bands
+  cirr:    { fat: 0.4, fs: 0.9, clusters: 1, cirr: true, fib: 1, fibAll: true },
+  cirrA:   { fat: 0.4, fs: 0.9, clusters: 1, cirr: true, fib: 1, fibAll: true },
 };
 const DEFS = `
 <clipPath id="hexclip"><path d="${HEX}"/></clipPath>
@@ -458,12 +507,18 @@ function render(key) {
   if (L.fib) {
     // fine scar fibres wrapping round single cells near the corners and the central vein, and wavy strands along the channels
     const reach = 150 * L.fib, vreach = RV + 40 + 50 * L.fib;
-    o += CELLS.filter(c => !ball.has(c.id) && (VX.some(v => dist(c.c, v) < reach) || dist(c.c, [CX, CY]) < vreach) && c.k < 0.55 + 0.4 * L.fib).map(c => {
+    o += CELLS.filter(c => !ball.has(c.id) && !hidden.has(c.id) && (L.fibAll || ((VX.some(v => dist(c.c, v) < reach) || dist(c.c, [CX, CY]) < vreach) && c.k < 0.55 + 0.4 * L.fib))).map(c => {
       const q = c.pts.map(p => [c.c[0] + (p[0] - c.c[0]) * 1.1, c.c[1] + (p[1] - c.c[1]) * 1.1]), d = blob(q);
       return '<path d="' + d + '" stroke="#d2b4a6" stroke-width="' + f(2.2 + 1.6 * L.fib) + '" fill="none" stroke-dasharray="' + (c.a < 0.5 ? '40 10' : '24 14 60 8') + '"/><path d="' + d + '" stroke="#f6ece4" stroke-width="' + f(1 + L.fib) + '" fill="none" stroke-dasharray="' + (c.a < 0.5 ? '40 10' : '24 14 60 8') + '"/>'; }).join('');
     o += STRANDS.map((sd, i) => { const n = Math.max(2, Math.round(sd.pts.length * (sd.ring ? 1 : L.fib * sd.len))); const r9 = rng(900 + i);
       const pts = sd.pts.slice(0, n).map((p, k) => k === 0 ? p : [p[0] + (r9() - 0.5) * 5, p[1] + (r9() - 0.5) * 5]), w = (sd.w - 1.5) * (L.fib < 1 ? 0.75 : 1), d = open(pts);
       return '<path d="' + d + '" stroke="#c9a999" stroke-width="' + f(w + 2.4) + '" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="url(#fibre)" stroke-width="' + f(w) + '" fill="none" stroke-linecap="round"/>'; }).join('');
+    // in cirrhosis, scar also lines the blood channels themselves, from the edge to where the channel meets a band
+    if (L.fibAll) o += CHANNELS.map((_, j) => { if (j % 2) return ''; const r9 = rng(1500 + j), e = edgeOf(j) + 4, stop = BLOCK[j] ? BLOCK[j] - 4 : RV + 10;
+      if (e - stop < 24) return ''; const side = (j % 4 ? 1 : -1) * 6.5, pts = [];
+      for (let r = e; r >= stop; r -= 9) pts.push(P(r, CHANNELS[j](r) + side / r + (r9() - 0.5) * 3 / r));
+      if (pts.length < 2) return ''; const d = open(pts);
+      return '<path d="' + d + '" stroke="#c9a999" stroke-width="6.4" fill="none" stroke-linecap="round" opacity="0.95"/><path d="' + d + '" stroke="url(#fibre)" stroke-width="4" fill="none" stroke-linecap="round"/>'; }).join('');
   }
   if (L.cirr) o += BANDS4.map(b => { const d = b.smooth ? open(b.pts) : open(b.pts);
     return '<path d="' + d + '" stroke="#bd9b8b" stroke-width="' + (b.w + 5) + '" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#shade)"/><path d="' + d + '" stroke="url(#fibre)" stroke-width="' + b.w + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('') +
@@ -527,6 +582,8 @@ function labelsFor(key, info) {
   } else {
     add('R1', 'thick scar bands', BANDS4[3].dense[8]);
     add('L1', 'liver cells left between the bands', (nearest(CELLS, [420, 190], c => !hidden.has(c.id)) || {}).c);
+    const fc = nearest(CELLS, [300, 330], c => !hidden.has(c.id) && !ball.has(c.id));
+    if (fc) add('L2', 'fine scar all through the tissue', [fc.c[0] + (fc.pts[0][0] - fc.c[0]) * 1.1, fc.c[1] + (fc.pts[0][1] - fc.c[1]) * 1.1]);
     const blocked = BLOCK.map((r, j) => [r, j]).filter(([r]) => r > 0 && r < edgeOf(0) - 30);
     const bj = nearest(blocked.map(([r, j]) => ({ p: chanPt(j, r + 6) })), [820, 560]);
     if (bj) add('R3', 'blood held up at the scar', bj.p);
@@ -534,10 +591,10 @@ function labelsFor(key, info) {
   }
   return out;
 }
-function drawLabels(list) {
+function drawLabels(list, gid = 'labels', slots = SLOT) {
   let s = '';
-  list.forEach(([slot, text, at]) => {
-    const [x, y, anchor] = SLOT[slot];
+  list.forEach(([slot, en, at]) => {
+    const [x, y, anchor] = slots[slot], text = t(en);
     const words = text.split(' '), lines = []; let cur = '';
     const maxc = 18;
     words.forEach(w => { if ((cur + ' ' + w).trim().length > maxc && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); lines.push(cur);
@@ -545,10 +602,19 @@ function drawLabels(list) {
     const y0 = up ? y - (lines.length - 1) * 28 : y;
     const longest = Math.max(...lines.map(l => l.length)) * 11.6;
     const lx = anchor === 'start' ? x + longest + 8 : x - longest - 8, ly = y0 + (lines.length - 1) * 14 - 8;
-    s += '<path class="ld" d="M' + f(lx) + ',' + f(ly) + 'L' + f(at[0]) + ',' + f(at[1]) + '"/><circle class="ldd" cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6"/>';
+    s += '<path class="ld" data-anchor="' + anchor + '" data-ly="' + f(ly) + '" data-at="' + f(at[0]) + ',' + f(at[1]) + '" d="M' + f(lx) + ',' + f(ly) + 'L' + f(at[0]) + ',' + f(at[1]) + '"/><circle class="ldd" cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6"/>';
     s += '<text class="lb" x="' + x + '" y="' + f(y0) + '" text-anchor="' + anchor + '">' + lines.map((l, i) => '<tspan x="' + x + '" dy="' + (i ? 28 : 0) + '">' + l + '</tspan>').join('') + '</text>';
   });
-  document.getElementById('labels').innerHTML = s;
+  document.getElementById(gid).innerHTML = s;
+  fitLeaders(gid);
+}
+// Start each leader line just beyond its label's measured end, so a longer word (German) never runs over its own line.
+function fitLeaders(gid) {
+  const g = document.getElementById(gid); if (!g || g.ownerSVGElement.classList.contains('hide')) return;
+  const lines = g.querySelectorAll('path.ld'), texts = g.querySelectorAll('text');
+  lines.forEach((ln, i) => { const b = texts[i] && texts[i].getBBox(); if (!b || !b.width) return;
+    const lx = ln.dataset.anchor === 'start' ? b.x + b.width + 8 : b.x - 8;
+    ln.setAttribute('d', 'M' + f(lx) + ',' + ln.dataset.ly + 'L' + ln.dataset.at); });
 }
 
 // ---------------------------------------------------------------------------
@@ -578,17 +644,153 @@ function tick(t) {
     else { b.r -= v * dt; if (stop && b.r < stop) b.r = stop; if (!stop && b.r < RV + 2) respawn(b, false); }
     place(b);
   });
+  if (view === 'route') rtick(dt);
   if (running) raf = requestAnimationFrame(tick);
 }
 function setRunning(on) { running = on; cancelAnimationFrame(raf); last = 0; if (on) raf = requestAnimationFrame(tick); flowBtn(); }
 const fb = document.getElementById('flowbtn');
-function flowBtn() { fb.setAttribute('aria-pressed', String(running)); fb.innerHTML = running ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>Pause blood flow' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>Play blood flow'; }
+function flowBtn() { fb.setAttribute('aria-pressed', String(running)); fb.innerHTML = running ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>' + t('Pause blood flow') : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>' + t('Play blood flow'); }
 fb.addEventListener('click', () => setRunning(!running));
 
 // ---------------------------------------------------------------------------
-// State: which stage, and whether the weight-loss version is shown.
+// The body view: the gut, the portal vein, the liver, the vein to the heart, and in cirrhosis the bypass veins (varices).
+// Seen from the front, simplified: the patient's right is on the viewer's left. Not to scale.
 // ---------------------------------------------------------------------------
-let stage = 0, after = false;
+const LIV = { x: 96, y: 180, w: 480, h: 304 };
+const RDEFS = `<defs>
+<radialGradient id="rRbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e2786a"/><stop offset="0.45" stop-color="#d0473a"/><stop offset="1" stop-color="#9e2a22"/></radialGradient>
+<linearGradient id="rHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9675a"/><stop offset="0.55" stop-color="#b23a30"/><stop offset="1" stop-color="#7e211b"/></linearGradient>
+<linearGradient id="rStom" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#f0bdb2"/><stop offset="0.6" stop-color="#e09d90"/><stop offset="1" stop-color="#c47a6e"/></linearGradient>
+<linearGradient id="rEso" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d99a8c"/><stop offset="0.45" stop-color="#f2c9bd"/><stop offset="1" stop-color="#cf8d80"/></linearGradient>
+<filter id="rShade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="2.5"/><feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="rArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b23a30"/></marker>
+</defs>`;
+// Points along a cubic curve, and along a chain of curves.
+function bez(a, b, c, d, n = 14) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u*u*u*a[0] + 3*u*u*t*b[0] + 3*u*t*t*c[0] + t*t*t*d[0], u*u*u*a[1] + 3*u*u*t*b[1] + 3*u*t*t*c[1] + t*t*t*d[1]]); } return out; }
+const chain = pts => open(pts);
+function poly(pts) { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1], pts[i])); return { pts, L, len: L[L.length - 1] }; }
+function along(pl, s) { s = Math.max(0, Math.min(pl.len, s)); let i = 1; while (i < pl.L.length - 1 && pl.L[i] < s) i++; const a = pl.pts[i - 1], b = pl.pts[i], k = (s - pl.L[i - 1]) / ((pl.L[i] - pl.L[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+// The vessels, as point lists (each one also a path the moving blood follows).
+const CONF = [436, 500], HILUM = [352, 384];
+const V = {
+  b1: [[350, 712], [380, 690], [430, 668], [470, 642]],
+  b2: [[600, 704], [560, 690], [510, 668], [470, 642]],
+  b3: [[480, 772], [474, 740], [470, 700], [470, 642]],
+  sp: [[860, 486], [780, 520], [640, 522], [520, 512], CONF],
+  smv: [[470, 642], [462, 600], [452, 560], CONF],
+  pv: [CONF, [410, 472], [378, 436], HILUM, [340, 334], [336, 292]],
+  hv: [[350, 280], [378, 228], [404, 190], [430, 160], [456, 132], [478, 118]],
+  gv: [CONF, [500, 500], [560, 470], [600, 410], [632, 350], [646, 322]],
+  vx: [[646, 322], [636, 280], [626, 240], [618, 200], [606, 160], [584, 126], [560, 110]],
+  out: [[600, 34], [660, 34], [720, 36], [790, 38]],
+};
+const PL = {}; Object.keys(V).forEach(k => { const p = V[k], d = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  bez(b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c, 8).forEach((q, j) => { if (i === 0 || j > 0) d.push(q); }); } PL[k] = poly(d); });
+function vein(pts, w, col, hi) { const d = chain(pts); return '<path d="' + d + '" stroke="#3a2f63" stroke-opacity="0.55" stroke-width="' + (w + 3) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" stroke="' + col + '" stroke-width="' + w + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + (hi ? '<path d="' + d + '" stroke="#fff" stroke-opacity="0.32" stroke-width="' + Math.max(1.5, w * 0.22) + '" fill="none" stroke-linecap="round" transform="translate(-' + f(w * 0.18) + ',-' + f(w * 0.18) + ')"/>' : ''); }
+// Swollen, winding veins along the lower food pipe: the bypass (varices).
+function varices(scale) { const r = rng(4242); let s = '';
+  [-11, 9].forEach((off, k) => { const pts = PL.vx.pts.filter((_, i) => i % 3 === 0).concat([PL.vx.pts[PL.vx.pts.length - 1]]).map((p, i, a) => { const w = i === 0 || i === a.length - 1 ? 0 : (6 + r() * 4) * (i % 2 ? 1 : -1); return [p[0] + off + w, p[1]]; });
+    s += vein(pts, 7 * scale + (k ? 0 : 2 * scale), '#6a4fa6', true); });
+  return s; }
+function routeBody(cirrOn, yel) {
+  let s = '<rect width="1040" height="800" style="fill:var(--plate)"/>';
+  // the food pipe, running down behind the heart into the stomach
+  s += '<path d="M600,-10 C600,90 606,200 648,318" stroke="#b97d70" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M600,-10 C600,90 606,200 648,318" stroke="url(#rEso)" stroke-width="34" fill="none" stroke-linecap="round"/>';
+  // the gut: the large bowel framing the small bowel
+  const colon = 'M236,790 L236,612 C236,580 252,566 284,566 L780,566 C812,566 828,580 828,612 L828,790';
+  s += '<path d="' + colon + '" stroke="#b9876f" stroke-width="50" fill="none" stroke-linejoin="round"/><path d="' + colon + '" stroke="#e6c3ad" stroke-width="44" fill="none" stroke-linejoin="round"/>';
+  s += Array.from({ length: 22 }, (_, i) => { const t = i / 21, L = 236 + 54 + 544 + 224 + 224 + 54, pos = t * (224 * 2 + 544); let x, y, a; if (pos < 224) { x = 236; y = 790 - pos; a = 0; } else if (pos < 224 + 544) { x = 284 + (pos - 224); y = 566; a = 90; } else { x = 828; y = 566 + (pos - 768) + 46; a = 0; } if (y > 782) return ''; return '<path d="M' + f(x - (a ? 0 : 21)) + ',' + f(y - (a ? 21 : 0)) + 'q' + (a ? '6,21 0,42' : '21,6 42,0') + '" stroke="#c99a82" stroke-width="2" fill="none" opacity="0.8"/>'; }).join('');
+  const loops = [[300, 622, 770], [300, 664, 760], [300, 706, 770], [300, 748, 760]];
+  loops.forEach(([x0, y, x1], i) => { let d = 'M' + x0 + ',' + y; for (let x = x0; x < x1; x += 58) d += ' q29,' + (i % 2 ? -26 : 26) + ' 58,0'; s += '<path d="' + d + '" stroke="#b97a6c" stroke-width="34" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="#eaa99b" stroke-width="28" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="#fbd9cf" stroke-width="5" fill="none" stroke-linecap="round" transform="translate(0,-7)" opacity="0.7"/>'; });
+  // the veins of the gut joining into the portal vein
+  s += vein(PL.b1.pts, 9, '#5f4a9c', true) + vein(PL.b2.pts, 9, '#5f4a9c', true) + vein(PL.b3.pts, 9, '#5f4a9c', true) + vein(PL.smv.pts, 15, '#5f4a9c', true);
+  // the stomach (the splenic vein runs behind it)
+  s += vein(PL.sp.pts, 13, '#5f4a9c', false);
+  const stom = 'M640,296 C700,262 806,276 846,334 C884,388 872,462 830,498 C786,534 690,538 628,510 C600,498 580,484 562,474 L566,446 C604,458 650,460 690,452 C734,440 742,396 708,360 C690,342 664,328 642,322 Z';
+  s += '<path d="' + stom + '" fill="url(#rStom)" stroke="#b2685c" stroke-width="2" filter="url(#rShade)"/>';
+  s += [[690, 330, 800, 360], [700, 380, 830, 420], [690, 440, 820, 470], [640, 486, 780, 505]].map(([a, b, c, d]) => '<path d="M' + a + ',' + b + ' Q' + ((a + c) / 2) + ',' + ((b + d) / 2 - 16) + ' ' + c + ',' + d + '" stroke="#c98377" stroke-width="2.2" fill="none" opacity="0.7"/>').join('');
+  // the portal vein, the vein along the stomach, and the small veins of the lower food pipe (swollen into varices in cirrhosis)
+  s += vein(PL.pv.pts.slice(0, -6), 22, '#5a4596', true);
+  s += vein(PL.gv.pts, cirrOn ? 10 : 5, '#6a4fa6', cirrOn);
+  s += cirrOn ? varices(1) : vein(PL.vx.pts.map(p => [p[0] - 9, p[1]]), 3, '#8a72b8', false) + vein(PL.vx.pts.map(p => [p[0] + 9, p[1]]), 3, '#8a72b8', false);
+  // the vein from the liver to the heart
+  s += vein(PL.hv.pts, 24, '#3f5fa8', true);
+  return s;
+}
+function routeTop(cirrOn, yel) {
+  // the liver (the painted outside view) over the veins that enter and leave it, then the heart with the artery leaving it
+  let s = '<image id="rliver" href="' + organ.src + '" x="' + LIV.x + '" y="' + LIV.y + '" width="' + LIV.w + '" height="' + LIV.h + '" style="filter:' + (yel ? 'sepia(' + yel + ') saturate(' + (1 + yel * 0.6) + ') brightness(' + (1 + yel * 0.18) + ')' : 'none') + '" filter="url(#rShade)"/>';
+  // no scar is drawn on the outside of the liver: no source opened describes how its surface looks
+  s += '<path d="M600,34 C650,33 700,35 784,38" stroke="#b23a30" stroke-width="5" fill="none" stroke-dasharray="2 10" stroke-linecap="round" marker-end="url(#rArrow)"/>';
+  const heart = 'M478,52 C452,58 432,86 436,118 C440,150 470,176 512,190 C528,196 540,206 548,214 C560,186 590,160 604,124 C618,88 604,52 572,46 C556,30 512,30 496,44 C490,48 484,50 478,52 Z';
+  s += '<g transform="translate(520,85) scale(0.8) translate(-520,-110)">';
+  s += '<path d="M548,46 C546,20 560,6 586,6 C612,6 622,22 616,46" stroke="#8e2a22" stroke-width="24" fill="none"/><path d="M548,46 C546,20 560,6 586,6 C612,6 622,22 616,46" stroke="#c4473b" stroke-width="18" fill="none"/>';
+  s += '<path d="' + heart + '" fill="url(#rHeart)" stroke="#6e1c16" stroke-width="2" filter="url(#rShade)"/>';
+  s += '<path d="M520,60 C536,100 540,150 548,206" stroke="#7e211b" stroke-width="3" fill="none" opacity="0.6"/><path d="M470,80 C480,70 494,66 508,68" stroke="#fff" stroke-width="5" fill="none" opacity="0.25" stroke-linecap="round"/></g>';
+  return s;
+}
+const RSLOT = {
+  heart: [16, 40, 'start'], ivc: [16, 100, 'start'], liver: [16, 160, 'start'], pv: [16, 506, 'start'], gut: [16, 762, 'start'],
+  body: [1024, 34, 'end'], eso: [1024, 150, 'end'], vx: [1024, 262, 'end'], stom: [1024, 416, 'end'], hv: [1024, 640, 'end'],
+};
+function routeLabels(cirrOn) {
+  const L = [['heart', 'heart', [474, 80]], ['liver', cirrOn ? 'scarred liver' : 'liver', [210, 266]], ['ivc', 'vein to the heart', along(PL.hv, PL.hv.len * 0.45)], ['pv', 'portal vein: blood from the gut', along(PL.pv, PL.pv.len * 0.22)],
+    ['gut', 'gut (intestines)', [330, 706]], ['body', 'on to the rest of the body', [800, 38]], ['eso', 'food pipe', [601, 122]], ['stom', 'stomach', [806, 420]]];
+  if (cirrOn) L.push(['vx', 'bypass veins (varices)', [654, 262]]);
+  return L;
+}
+function legend() {
+  return '<g id="rlegend"><rect x="862" y="684" width="170" height="96" rx="12" style="fill:var(--plate)" opacity="0.92"/>' +
+    '<ellipse cx="884" cy="712" rx="8" ry="7" fill="url(#rRbc)"/><text class="lb" x="902" y="720">' + t('blood') + '</text>' +
+    '<path d="M884,742 l9,9 -9,9 -9,-9z" fill="#9aaa2e" stroke="#4f5a12" stroke-width="1.5"/><text class="lb" x="902" y="760">' + t('poisons') + '</text></g>';
+}
+// The moving blood of the body view. A poison reaches the liver and is removed there; in cirrhosis half the blood from the gut takes the bypass.
+const RF = document.getElementById('rflow'), RP = [];
+const rr = rng(77777);
+for (let i = 0; i < 64; i++) { const poison = i % 4 === 3, el = document.createElementNS(NS, 'path');
+  el.setAttribute('d', poison ? 'M0,-8l8,8 -8,8 -8,-8z' : 'M-8,0a8,7 0 1,0 16,0a8,7 0 1,0 -16,0z');
+  el.setAttribute('fill', poison ? '#9aaa2e' : 'url(#rRbc)'); if (poison) { el.setAttribute('stroke', '#4f5a12'); el.setAttribute('stroke-width', '1.5'); }
+  RF.appendChild(el); RP.push({ el, poison, k: 'b1', s: 0, v: 0.8 + rr() * 0.4 }); }
+const STARTS = ['b1', 'b2', 'b3', 'sp'];
+function rplace(p) { const q = along(PL[p.k], p.s); p.el.setAttribute('transform', 'translate(' + f(q[0]) + ',' + f(q[1]) + ')'); }
+function rnext(p) {
+  if (STARTS.includes(p.k)) { p.k = p.k === 'sp' || p.k === 'smv' ? 'pv' : 'smv'; if (p.k === 'pv' && cirr && rr() < 0.5) p.k = 'gv'; }
+  else if (p.k === 'smv') { p.k = cirr && rr() < 0.5 ? 'gv' : 'pv'; }
+  else if (p.k === 'pv') { if (p.poison) { p.k = STARTS[Math.floor(rr() * 4)]; } else p.k = 'hv'; }
+  else if (p.k === 'gv') p.k = 'vx';
+  else if (p.k === 'hv' || p.k === 'vx') p.k = 'out';
+  else p.k = STARTS[Math.floor(rr() * 4)];
+  p.s = 0;
+}
+function rscatter() {
+  const pool = p => cirr ? (p.poison ? ['b1', 'b2', 'b3', 'sp', 'smv', 'pv', 'gv', 'vx', 'out'] : ['b1', 'b2', 'b3', 'sp', 'smv', 'pv', 'gv', 'vx', 'hv', 'out', 'out'])
+                         : (p.poison ? ['b1', 'b2', 'b3', 'sp', 'smv', 'pv'] : ['b1', 'b2', 'b3', 'sp', 'smv', 'pv', 'hv', 'out']);
+  RP.forEach(p => { const a = pool(p); p.k = a[Math.floor(rr() * a.length)]; p.s = rr() * PL[p.k].len; rplace(p); });
+}
+function rtick(dt) {
+  RP.forEach(p => { const slow = p.k === 'pv' && cirr ? 0.3 : 1; p.s += 70 * p.v * slow * dt; if (p.s >= PL[p.k].len) rnext(p); rplace(p); });
+}
+let rState = '';
+function renderRoute() {
+  const cirrOn = stage === 4, yel = stage === 0 ? 0 : (after && stage < 4 ? 0.25 : 0.55), key = cirrOn + '|' + yel + '|' + LANG;
+  if (key === rState) return; const was = rState.split('|')[0]; rState = key;
+  document.getElementById('rbody').innerHTML = RDEFS + '<clipPath id="rLivClip"><rect x="' + LIV.x + '" y="' + LIV.y + '" width="' + LIV.w + '" height="' + LIV.h + '"/></clipPath>' + routeBody(cirrOn, yel);
+  document.getElementById('rtop').innerHTML = routeTop(cirrOn, yel) + legend();
+  drawLabels(routeLabels(cirrOn), 'rlabels', RSLOT);
+  if (was !== String(cirrOn)) rscatter();
+}
+
+// ---------------------------------------------------------------------------
+// Language: English, or German from the DE table below (patient-ed/TRANSLATE-DE.md).
+// ---------------------------------------------------------------------------
+let LANG = 'en';
+const LANG_KEY = 'patient-ed-lang';
+function t(s) { return LANG === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
+
+// ---------------------------------------------------------------------------
+// State: which stage, whether the weight-loss version is shown, and which picture.
+// ---------------------------------------------------------------------------
+let stage = 0, after = false, view = 'lob';
 const wl = document.getElementById('wl'), organ = document.getElementById('organ');
 function show() {
   const S = STAGES[stage], A = after && S.after ? S.after : null;
@@ -596,21 +798,162 @@ function show() {
   const info = render(key);
   drawLabels(labelsFor(key, info));
   const wasCirr = cirr; cirr = S.key === 'cirr'; if (wasCirr !== cirr || !RBC[0].el.hasAttribute('cx')) scatter();
+  renderRoute();
+  const R = view === 'route' ? ROUTE[stage === 4 ? 'cirr' : 'normal'] : null;
   document.querySelectorAll('.stage').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === stage)));
-  wl.disabled = stage === 0; wl.setAttribute('aria-pressed', String(after && stage > 0));
-  const sc = document.getElementById('script'); sc.dataset.tone = A ? (stage === 4 ? 'bad' : 'good') : S.tone;
-  document.getElementById('sh').textContent = A ? A.title : S.title;
-  document.getElementById('steps').innerHTML = (A ? A.steps : S.steps).map(([t, n]) => '<li>' + t + '<sup>' + n + '</sup></li>').join('');
+  wl.disabled = stage === 0 || view === 'route'; wl.setAttribute('aria-pressed', String(after && stage > 0));
+  document.getElementById('svg').classList.toggle('hide', view !== 'lob');
+  document.getElementById('route').classList.toggle('hide', view !== 'route');
+  document.getElementById('vLob').setAttribute('aria-pressed', String(view === 'lob'));
+  document.getElementById('vRoute').setAttribute('aria-pressed', String(view === 'route'));
+  fitLeaders(view === 'route' ? 'rlabels' : 'labels');
+  const sc = document.getElementById('script'); sc.dataset.tone = R ? (stage === 4 ? 'bad' : '') : A ? (stage === 4 ? 'bad' : 'good') : S.tone;
+  const T = R || A || S;
+  document.getElementById('sh').textContent = t(T.title);
+  document.getElementById('steps').innerHTML = T.steps.map(([s, n]) => '<li>' + t(s) + '<sup>' + n + '</sup></li>').join('');
+  const hint = document.getElementById('hint'); hint.hidden = !(view === 'lob' && stage === 4); hint.textContent = t(HINT);
+  document.getElementById('footnote').textContent = t(FOOT[view]);
   // fat makes the liver look more yellow (MeSH); scar is not shown on the outside view
   const yel = stage === 0 ? 0 : (A && stage < 4 ? 0.25 : 0.55);
   organ.style.filter = yel ? 'sepia(' + yel + ') saturate(' + (1 + yel * 0.6) + ') brightness(' + (1 + yel * 0.18) + ')' : 'none';
-  document.getElementById('pic').setAttribute('aria-label', 'One lobule of the liver, greatly enlarged: ' + (A ? A.title : S.title));
-  document.body.dataset.state = key;
+  document.getElementById('pic').setAttribute('aria-label', (view === 'lob' ? t('One lobule of the liver, greatly enlarged') : t('The liver’s blood route through the body, simplified')) + ': ' + t(T.title));
+  document.body.dataset.state = key; document.body.dataset.view = view;
 }
 document.querySelectorAll('.stage').forEach(b => b.addEventListener('click', () => { stage = +b.dataset.s; if (stage === 0) after = false; show(); }));
-wl.addEventListener('click', () => { if (stage === 0) return; after = !after; show(); });
+wl.addEventListener('click', () => { if (stage === 0 || view === 'route') return; after = !after; show(); });
+document.getElementById('vLob').addEventListener('click', () => { view = 'lob'; show(); });
+document.getElementById('vRoute').addEventListener('click', () => { view = 'route'; show(); });
 document.getElementById('defs').innerHTML = DEFS;
-show(); flowBtn(); if (running) raf = requestAnimationFrame(tick);
+
+// ---------------------------------------------------------------------------
+// German. Keys are the English strings exactly as the page writes them.
+// ---------------------------------------------------------------------------
+const DE = {
+  // page frame
+  'Fatty liver disease: inside one lobule of the liver': 'Fettleber: ein Leberläppchen von innen',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'Stages of fatty liver disease': 'Stadien der Fettleber',
+  'Healthy': 'Gesund', 'no extra fat': 'kein zusätzliches Fett',
+  'Fat': 'Fett', 'fatty liver': 'Fettleber',
+  'Inflammation': 'Entzündung', 'MASH': 'MASH',
+  'Scarring': 'Vernarbung', 'fibrosis': 'Fibrose',
+  'Cirrhosis': 'Zirrhose', 'severe scarring': 'starke Vernarbung',
+  'After weight loss': 'Nach dem Abnehmen',
+  'Stages 1 to 3 can improve': 'Stadien 1 bis 3: Besserung möglich',
+  'Lasting damage': 'Bleibender Schaden',
+  'The liver, seen from the front': 'Die Leber, von vorn gesehen',
+  'What the big picture shows': 'Was das große Bild zeigt',
+  'One lobule, enlarged': 'Ein Leberläppchen, vergrößert',
+  'Blood route in the body': 'Blutweg im Körper',
+  'Pause blood flow': 'Blutfluss anhalten', 'Play blood flow': 'Blutfluss starten',
+  'Sources (14)': 'Quellen (14)',
+  'Drawing, greatly enlarged, not to scale. The blood flow is slowed down. Not reviewed by a clinician yet.': 'Zeichnung, stark vergrößert, nicht maßstabsgetreu. Der Blutfluss ist verlangsamt. Noch nicht ärztlich geprüft.',
+  'Simplified drawing of the body, not to scale. The blood flow is slowed down. Not reviewed by a clinician yet.': 'Vereinfachte Zeichnung des Körpers, nicht maßstabsgetreu. Der Blutfluss ist verlangsamt. Noch nicht ärztlich geprüft.',
+  'One lobule of the liver, greatly enlarged': 'Ein Leberläppchen, stark vergrößert',
+  'The liver’s blood route through the body, simplified': 'Der Blutweg der Leber im Körper, vereinfacht',
+  'Where the held-up blood goes: tap “Blood route in the body”.': 'Wohin das gestaute Blut fließt: Tippen Sie auf „Blutweg im Körper“.',
+  // sources panel
+  'Sources for every statement on this page': 'Quellen für jede Aussage auf dieser Seite',
+  'Each numbered step cites the sources below by number. Every source was opened and read on 2026-12-19 or 2026-12-20. The full claim-by-claim list is in SOURCES.md beside this page.': 'Jeder nummerierte Schritt nennt die Quellen unten mit ihrer Nummer. Jede Quelle wurde am 19. oder 20. Dezember 2026 geöffnet und gelesen. Die vollständige Liste, Aussage für Aussage, steht in SOURCES.md neben dieser Seite.',
+  'The pictures are drawings, not to scale: the lobule is greatly enlarged, and the body view is simplified. The amounts of fat, inflammation and scar, the pattern of the scar, the size of the veins and the speed of the blood show the idea, not measurements. No number appears on the page. The outside view of the liver was repainted by an image model from Claude\'s own drawing.': 'Die Bilder sind Zeichnungen, nicht maßstabsgetreu: Das Leberläppchen ist stark vergrößert, die Ansicht des Körpers ist vereinfacht. Die Menge an Fett, Entzündung und Narbe, das Muster der Narbe, die Größe der Venen und die Geschwindigkeit des Blutes zeigen das Prinzip, keine Messwerte. Auf der Seite steht keine Zahl. Die Außenansicht der Leber hat ein Bildmodell nach Claudes eigener Zeichnung neu gemalt.',
+  'Not reviewed by a clinician yet.': 'Noch nicht ärztlich geprüft.',
+  'Close': 'Schließen',
+  // the script: healthy
+  'A healthy liver, one lobule': 'Eine gesunde Leber, ein Läppchen',
+  'The liver is built of many tiny units called lobules. This is one, greatly enlarged.': 'Die Leber besteht aus vielen winzigen Einheiten, den Leberläppchen. Hier sehen Sie eines, stark vergrößert.',
+  'Liver cells do most of the liver’s work.': 'Die Leberzellen leisten den größten Teil der Arbeit der Leber.',
+  'Blood comes in at the edge: from the portal vein, carrying blood from the gut, and from the hepatic artery, carrying fresh oxygen.': 'Das Blut kommt am Rand herein: aus der Pfortader mit Blut aus dem Darm und aus der Leberarterie mit frischem Sauerstoff.',
+  'It runs between the liver cells in small channels and leaves by the central vein.': 'Es fließt in kleinen Kanälen zwischen den Leberzellen und verlässt das Läppchen über die Zentralvene.',
+  'Some fat in liver cells is normal.': 'Etwas Fett in den Leberzellen ist normal.',
+  // stage 1
+  'Stage 1: fat builds up (fatty liver)': 'Stadium 1: Fett sammelt sich an (Fettleber)',
+  'Too much fat builds up inside the liver cells.': 'In den Leberzellen sammelt sich zu viel Fett an.',
+  'The fat collects as one large droplet or as many small ones.': 'Das Fett sammelt sich als ein großes Tröpfchen oder als viele kleine.',
+  'A liver full of fat looks more yellow.': 'Eine Leber voller Fett sieht gelblicher aus.',
+  'There is no damage yet. Most people only have this stage, and it does not usually cause problems.': 'Noch gibt es keinen Schaden. Die meisten Menschen haben nur dieses Stadium, und es macht meist keine Probleme.',
+  'Stage 1, after weight loss': 'Stadium 1, nach Gewichtsabnahme',
+  'Losing weight can reduce the fat in the liver.': 'Abnehmen kann das Fett in der Leber verringern.',
+  'Reducing fat takes less weight loss than reducing inflammation or scarring.': 'Um Fett zu verringern, braucht es weniger Gewichtsabnahme als bei Entzündung oder Vernarbung.',
+  'The picture shows less fat, not none: some fat in liver cells is normal.': 'Das Bild zeigt weniger Fett, nicht gar keines: Etwas Fett in den Leberzellen ist normal.',
+  // stage 2
+  'Stage 2: inflammation (MASH)': 'Stadium 2: Entzündung (MASH)',
+  'The build-up of fat has caused inflammation: swelling that happens when tissue is injured.': 'Das angesammelte Fett hat eine Entzündung ausgelöst: eine Schwellung, die entsteht, wenn Gewebe verletzt wird.',
+  'One possible cause is the immune system reacting to the fat.': 'Eine mögliche Ursache ist, dass das Immunsystem auf das Fett reagiert.',
+  'Liver cells are being damaged.': 'Leberzellen werden geschädigt.',
+  'This stage is called MASH, short for metabolic dysfunction-associated steatohepatitis.': 'Dieses Stadium heißt MASH, kurz für metabolische Dysfunktion-assoziierte Steatohepatitis.',
+  'Stage 2, after weight loss': 'Stadium 2, nach Gewichtsabnahme',
+  'Losing weight can reduce fat and inflammation in the liver.': 'Abnehmen kann Fett und Entzündung in der Leber verringern.',
+  'The liver can go back to the fat-only stage.': 'Die Leber kann in das Stadium zurückkehren, in dem nur Fett vorliegt.',
+  'Reducing inflammation takes more weight loss than reducing fat.': 'Um die Entzündung zu verringern, braucht es mehr Gewichtsabnahme als beim Fett.',
+  // stage 3
+  'Stage 3: scarring (fibrosis)': 'Stadium 3: Vernarbung (Fibrose)',
+  'The inflammation and damage cause scar tissue, called fibrosis.': 'Entzündung und Schaden führen zu Narbengewebe, der Fibrose.',
+  'Scar tissue begins to replace normal liver tissue.': 'Narbengewebe beginnt, normales Lebergewebe zu ersetzen.',
+  'The liver usually still works well, and there are often no symptoms.': 'Die Leber arbeitet meist noch gut, und oft gibt es keine Beschwerden.',
+  'Stage 3, after weight loss': 'Stadium 3, nach Gewichtsabnahme',
+  'Losing weight can reduce scarring (fibrosis), as well as fat and inflammation.': 'Abnehmen kann die Vernarbung (Fibrose) verringern, ebenso Fett und Entzündung.',
+  'It takes more weight loss to reduce scarring than to reduce fat.': 'Um die Vernarbung zu verringern, braucht es mehr Gewichtsabnahme als beim Fett.',
+  // stage 4
+  'Stage 4: cirrhosis (severe scarring)': 'Stadium 4: Zirrhose (starke Vernarbung)',
+  'Scar tissue replaces healthy liver tissue and stops the liver from working normally.': 'Narbengewebe ersetzt gesundes Lebergewebe und hindert die Leber daran, normal zu arbeiten.',
+  'The scar partly blocks the flow of blood through the liver.': 'Die Narbe behindert teilweise den Blutfluss durch die Leber.',
+  'The liver is permanently damaged.': 'Die Leber ist dauerhaft geschädigt.',
+  'Cirrhosis raises the chance of liver cancer.': 'Eine Zirrhose erhöht das Risiko für Leberkrebs.',
+  'Stage 4, after weight loss': 'Stadium 4, nach Gewichtsabnahme',
+  'Cirrhosis is permanent damage. The scar stays, so the picture does not change.': 'Eine Zirrhose ist ein dauerhafter Schaden. Die Narbe bleibt, deshalb ändert sich das Bild nicht.',
+  'The scar still partly blocks the flow of blood through the liver.': 'Die Narbe behindert weiterhin teilweise den Blutfluss durch die Leber.',
+  // body view
+  'The blood’s route through the liver': 'Der Weg des Blutes durch die Leber',
+  'The portal vein carries blood from the stomach and gut to the liver.': 'Die Pfortader bringt Blut aus Magen und Darm zur Leber.',
+  'The liver removes poisons from the blood.': 'Die Leber entfernt Giftstoffe aus dem Blut.',
+  'The blood then goes on to the heart.': 'Danach fließt das Blut weiter zum Herzen.',
+  'Cirrhosis: some blood goes around the liver': 'Zirrhose: Ein Teil des Blutes fließt an der Leber vorbei',
+  'The scar slows the flow of blood through the liver, so the pressure in the portal vein rises.': 'Die Narbe bremst den Blutfluss durch die Leber, deshalb steigt der Druck in der Pfortader.',
+  'Some blood goes around the liver instead, through bypass veins in the food pipe and stomach (varices).': 'Ein Teil des Blutes fließt stattdessen an der Leber vorbei, durch Umgehungsvenen in Speiseröhre und Magen (Krampfadern, Varizen).',
+  'This blood reaches the heart and the rest of the body without passing through the liver, which removes poisons.': 'Dieses Blut erreicht das Herz und den übrigen Körper, ohne durch die Leber zu fließen, die Giftstoffe entfernt.',
+  'A buildup of poisons in the brain can cause confusion (hepatic encephalopathy).': 'Sammeln sich Giftstoffe im Gehirn an, kann das Verwirrtheit auslösen (hepatische Enzephalopathie).',
+  // labels on the lobule
+  'liver cell': 'Leberzelle', 'blood channel (sinusoid)': 'Blutkanal (Sinusoid)', 'red blood cells': 'rote Blutkörperchen',
+  'central vein: blood leaves': 'Zentralvene: Blut fließt ab', 'portal vein branch: blood from the gut': 'Pfortaderast: Blut aus dem Darm',
+  'artery branch: blood with oxygen': 'Arterienast: Blut mit Sauerstoff', 'one large fat droplet': 'ein großes Fetttröpfchen',
+  'fewer, smaller fat droplets': 'weniger, kleinere Fetttröpfchen', 'many small fat droplets': 'viele kleine Fetttröpfchen',
+  'central vein': 'Zentralvene', 'fat droplet': 'Fetttröpfchen', 'immune cells gather: inflammation': 'Immunzellen sammeln sich: Entzündung',
+  'damaged, swollen liver cell': 'geschädigte, geschwollene Leberzelle', 'immune cells': 'Immunzellen',
+  'scar tissue (fibrosis)': 'Narbengewebe (Fibrose)', 'less scar tissue': 'weniger Narbengewebe',
+  'scar tissue round the central vein': 'Narbengewebe um die Zentralvene', 'thinner scar': 'dünnere Narbe',
+  'thick scar bands': 'dicke Narbenstränge', 'liver cells left between the bands': 'übrige Leberzellen zwischen den Strängen',
+  'fine scar all through the tissue': 'feine Narben im ganzen Gewebe', 'blood held up at the scar': 'Blut staut sich an der Narbe',
+  // labels on the body view
+  'heart': 'Herz', 'liver': 'Leber', 'scarred liver': 'vernarbte Leber', 'portal vein: blood from the gut': 'Pfortader: Blut aus dem Darm',
+  'gut (intestines)': 'Darm', 'vein to the heart': 'Vene zum Herzen', 'on to the rest of the body': 'weiter in den übrigen Körper', 'food pipe': 'Speiseröhre', 'stomach': 'Magen',
+  'bypass veins (varices)': 'Umgehungsvenen (Varizen)', 'blood': 'Blut', 'poisons': 'Giftstoffe',
+};
+// The page's own text nodes and attributes, recorded in English once.
+const STATIC = [];
+(() => {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest('#pic') || p.closest('#steps') || p.closest('#sh') || p.closest('#flowbtn')) continue;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue); if (m[2] && Object.prototype.hasOwnProperty.call(DE, m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] }); }
+  document.querySelectorAll('[aria-label], [alt]').forEach(el => ['aria-label', 'alt'].forEach(a => { const v = el.getAttribute(a); if (v && Object.prototype.hasOwnProperty.call(DE, v)) STATIC.push({ el, attr: a, en: v }); }));
+})();
+const TITLE_EN = document.title, langSel = document.getElementById('lang'), deSrcNote = document.getElementById('deSrcNote');
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG; document.title = t(TITLE_EN);
+  STATIC.forEach(s => { if (s.attr) s.el.setAttribute(s.attr, t(s.en)); else s.node.nodeValue = s.pre + t(s.en) + s.post; });
+  langSel.value = LANG; deSrcNote.hidden = LANG !== 'de';
+  rState = ''; show(); flowBtn();
+}
+function startLang() {
+  const q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); if (q) return q[1];
+  try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'de') return s; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+langSel.addEventListener('change', () => { try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {} applyLang(langSel.value); });
+applyLang(startLang());
+rscatter();
+if (running) raf = requestAnimationFrame(tick);
 const src = document.getElementById('sources');
 document.getElementById('srcbtn').addEventListener('click', () => { src.hidden = false; document.getElementById('srcclose').focus(); });
 document.getElementById('srcclose').addEventListener('click', () => { src.hidden = true; document.getElementById('srcbtn').focus(); });
@@ -618,6 +961,8 @@ src.addEventListener('click', e => { if (e.target === src) src.hidden = true; })
 document.addEventListener('keydown', e => { if (e.key === 'Escape') src.hidden = true; });
 // For the page's own test: the state of the moving blood.
 window.__flow = () => ({ running, first: RBC[0].el.getAttribute('cx') + ',' + RBC[0].el.getAttribute('cy') });
+// The moving blood of the body view: where each red cell and poison is, and how many poisons are on each vessel.
+window.__route = () => ({ view, first: RP[0].el.getAttribute('transform'), all: RP.map(p => p.el.getAttribute('transform')).join(';'), on: RP.reduce((o, p) => { const k = (p.poison ? 'P:' : 'B:') + p.k; o[k] = (o[k] || 0) + 1; return o; }, {}) });
 </script>
 </body>
 </html>

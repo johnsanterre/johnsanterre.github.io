@@ -33,6 +33,12 @@ h1 { margin: 0; font-size: 24px; font-weight: 680; letter-spacing: -0.01em; }
 .notice { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
 .allpages { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px;
   font-size: 15px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+/* The language menu (English / Deutsch), styled to match "All pages". */
+.hdr-r { flex: none; display: flex; align-items: flex-start; gap: 8px; }
+.langsel { -webkit-appearance: none; appearance: none; min-height: 44px; margin: 0; padding: 0 30px 0 12px; font: inherit; font-size: 15px; color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center; }
+.langsel:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; }
 .stage { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 /* The case bar: three stages over the years, joined by arrows, then two medicines. */
@@ -88,6 +94,12 @@ details.sources[open] > summary::before { content: "\25BE"; }
   .foot { grid-column: 1; grid-row: 2; margin-top: 0; }
   .cases { justify-content: space-between; }
   #phase { min-height: 4.2em; }
+  /* The notice runs the full width under the title and the menu, so the longer German notice takes no more lines than the English. */
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
+  header > div:first-child { display: contents; }
+  header h1 { grid-column: 1; grid-row: 1; align-self: center; }
+  header .hdr-r { grid-column: 2; grid-row: 1; }
+  header .notice { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -99,7 +111,10 @@ details.sources[open] > summary::before { content: "\25BE"; }
       <h1>Enlarged prostate: how it squeezes the urine tube</h1>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    <div class="hdr-r">
+      <select class="langsel" id="langSel" aria-label="Language / Sprache"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select>
+      <a class="allpages" id="allpages" href="../index.html">All pages</a>
+    </div>
   </header>
 
   <div class="main">
@@ -148,6 +163,7 @@ details.sources[open] > summary::before { content: "\25BE"; }
         <details class="sources" id="sources">
           <summary>Sources (7)</summary>
           <div class="srcbody">
+            <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
             <p><b>Sources.</b> Every statement on this page comes from one of these, each opened and read. The claim-by-claim list is in SOURCES.md beside this page.</p>
             <ol id="sourceList">
               <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>Enlarged Prostate (Benign Prostatic Hyperplasia)</i>. Last reviewed June 2024. What is BPH; How common; Symptoms; Complications; Treatment. <a href="https://www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/prostate-enlargement-benign-prostatic-hyperplasia">www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/prostate-enlargement-benign-prostatic-hyperplasia</a></li>
@@ -175,6 +191,110 @@ details.sources[open] > summary::before { content: "\25BE"; }
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var smooth = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+  // ---------- English and German (TRANSLATE-DE.md). The English text stays in the markup and the code; DE maps each English string to its German. ----------
+  // Label lines are keyed by the English lines joined with a line break, and give the German lines the same way.
+  var DE = {
+    'Enlarged prostate: how it squeezes the urine tube': 'Vergrößerte Prostata: wie sie die Harnröhre einengt',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'All pages': 'Alle Seiten',
+    'What the picture shows': 'Was das Bild zeigt',
+    'The prostate over the years': 'Die Prostata über die Jahre',
+    'Healthy': 'Gesund', 'tube open': 'Röhre offen',
+    'Enlarged': 'Vergrößert', 'tube squeezed': 'Röhre eingeengt',
+    'Years later': 'Jahre später', 'bladder tires': 'Blase ermüdet',
+    'Medicine, on an enlarged prostate': 'Medikament bei vergrößerter Prostata',
+    'Alpha blocker': 'Alphablocker', 'relaxes the muscle': 'entspannt den Muskel',
+    '5-ARI': '5-ARI', 'shrinks the gland': 'verkleinert die Drüse',
+    'A side view cut through the middle of the lower body: the bladder above, the prostate below it with the urine tube (urethra) running down through its middle, and the rectum behind. Schematic, not to scale.':
+      'Seitenansicht, mitten durch den Unterleib geschnitten: oben die Blase, darunter die Prostata, durch deren Mitte die Harnröhre nach unten verläuft, und dahinter der Enddarm. Schematisch, nicht maßstabsgetreu.',
+    'Play: the bladder empties': 'Abspielen: Entleerung', 'Pause': 'Anhalten',
+    'Full': 'Voll', 'Starting': 'Beginn', 'Emptying': 'Entleeren', 'Done': 'Fertig',
+    'Sources (7)': 'Quellen (7)', 'Sources.': 'Quellen.',
+    'Every statement on this page comes from one of these, each opened and read. The claim-by-claim list is in SOURCES.md beside this page.':
+      'Jede Aussage auf dieser Seite stammt aus einer dieser Quellen; jede wurde geöffnet und gelesen. Die Liste Aussage für Aussage steht in SOURCES.md neben dieser Seite.',
+    'The drawing is a schematic, not to scale. Sizes, the width of the tube, the strength of the stream and the timing of the emptying are drawn to show the idea and are not measurements.':
+      'Die Zeichnung ist schematisch und nicht maßstabsgetreu. Größen, die Weite der Röhre, die Stärke des Strahls und der zeitliche Ablauf der Entleerung sind gezeichnet, um das Prinzip zu zeigen, und sind keine Messwerte.',
+    'Schematic drawing, not to scale; the emptying is not timed. Not reviewed by a clinician yet.':
+      'Schemazeichnung, nicht maß- und nicht zeitgetreu. Noch nicht ärztlich geprüft.',
+    // On the picture.
+    'front of the body': 'vorne', 'back': 'hinten', 'Side view, cut through the middle': 'Seitenansicht, mittig geschnitten',
+    'bladder': 'Blase', 'bladder muscle wall': 'Muskelwand\nder Blase', 'urine': 'Urin',
+    'inner sphincter\nat the bladder neck': 'innerer Schließmuskel\nam Blasenhals', 'prostate': 'Prostata', 'outer sphincter': 'äußerer Schließmuskel',
+    'urethra: the tube that\ncarries urine out': 'Harnröhre: leitet den\nUrin nach außen', 'rectum\n(back passage)': 'Enddarm\n(Rektum)',
+    'muscle in\nthe prostate': 'Muskel in\nder Prostata', 'muscle in the\nprostate: tight': 'Muskel in der\nProstata: angespannt', 'muscle in the\nprostate: relaxed': 'Muskel in der\nProstata: entspannt',
+    'tube squeezed\nnarrow': 'Röhre eingeengt\nschmal', 'tube opens\nwider': 'Röhre öffnet\nsich weiter', 'tube squeezed\nless': 'Röhre weniger\neingeengt',
+    'normal size': 'normale Größe', 'size before\nthe medicine': 'Größe vor dem\nMedikament', 'urine left\nbehind': 'Urin bleibt\nzurück',
+    'weak stream': 'schwacher\nStrahl', 'urine out': 'Urin\nfließt ab',
+    // The doctor's script.
+    'A healthy prostate': 'Eine gesunde Prostata',
+    'The prostate sits just below the bladder and wraps around the urethra, the tube that carries urine out of the body.': 'Die Prostata liegt direkt unter der Blase und umschließt die Harnröhre, die den Urin aus dem Körper leitet.',
+    'It is about the size of a walnut and sits in front of the rectum.': 'Sie ist etwa walnussgroß und liegt vor dem Enddarm.',
+    'The bladder is a muscular, balloon-shaped bag that stretches as it fills. While it fills, its wall stays relaxed and the sphincter muscles stay closed.': 'Die Blase ist ein muskulöser, ballonförmiger Beutel, der sich beim Füllen dehnt. Dabei bleibt ihre Wand entspannt, und die Schließmuskeln bleiben zu.',
+    'To empty, the bladder wall tightens and the sphincters relax, so urine flows out through the urethra.': 'Zum Entleeren spannt sich die Blasenwand an, die Schließmuskeln entspannen sich, und der Urin fließt durch die Harnröhre ab.',
+    'The prostate grows and squeezes the tube': 'Die Prostata wächst und engt die Röhre ein',
+    'With age the prostate often grows larger. This is called BPH (benign prostatic hyperplasia), and it is not caused by cancer.': 'Mit dem Alter wird die Prostata oft größer. Das heißt BPH (benigne Prostatahyperplasie) und ist nicht durch Krebs verursacht.',
+    'As the prostate grows, it squeezes the urethra.': 'Wächst die Prostata, engt sie die Harnröhre ein.',
+    'The bladder muscle has to work harder to push urine through the narrowed tube.': 'Der Blasenmuskel muss stärker arbeiten, um den Urin durch die verengte Röhre zu drücken.',
+    'The stream can be hard to start, weak, or stop and start.': 'Der Strahl kann schwer in Gang kommen, schwach sein oder immer wieder stocken.',
+    'A bigger prostate does not always mean worse symptoms.': 'Eine größere Prostata heißt nicht immer mehr Beschwerden.',
+    'Years later: the bladder tires': 'Jahre später: die Blase ermüdet',
+    'Over time the bladder muscle may weaken.': 'Mit der Zeit kann der Blasenmuskel schwächer werden.',
+    'Then it cannot empty all the way, and some urine stays in the bladder. This is called urinary retention.': 'Dann kann sie sich nicht ganz entleeren, und etwas Urin bleibt in der Blase. Das nennt man Harnverhalt.',
+    'Urine left in the bladder lets bacteria grow more easily, which makes a urinary tract infection more likely.': 'In Urin, der in der Blase bleibt, wachsen Bakterien leichter; dadurch wird eine Harnwegsinfektion wahrscheinlicher.',
+    'An alpha blocker relaxes the muscle': 'Ein Alphablocker entspannt den Muskel',
+    'Two things squeeze the tube: the size of the prostate, and how tight the muscle is in the prostate and at the bladder neck.': 'Zwei Dinge engen die Röhre ein: die Größe der Prostata und wie angespannt der Muskel in der Prostata und am Blasenhals ist.',
+    'An alpha blocker relaxes that muscle, which makes it easier to urinate.': 'Ein Alphablocker entspannt diesen Muskel; das erleichtert das Wasserlassen.',
+    'The tube opens wider and urine flows more easily. The prostate is drawn the same size, because this medicine acts on the muscle.': 'Die Röhre öffnet sich weiter und der Urin fließt leichter. Die Prostata ist gleich groß gezeichnet, weil dieses Medikament auf den Muskel wirkt.',
+    'In the studies of one alpha blocker, symptoms began to ease from the first week.': 'In den Studien zu einem Alphablocker begannen die Beschwerden ab der ersten Woche nachzulassen.',
+    'A 5-ARI shrinks the gland': 'Ein 5-ARI verkleinert die Drüse',
+    'A 5-ARI (5-alpha reductase inhibitor) blocks the step that turns testosterone into DHT, a hormone the prostate needs to grow.': 'Ein 5-ARI (5-Alpha-Reduktase-Hemmer) blockiert den Schritt, der Testosteron in DHT umwandelt, ein Hormon, das die Prostata zum Wachsen braucht.',
+    'Over months the prostate gets smaller and squeezes the tube less, so urine flows more easily. The dashed line shows its size before.': 'Über Monate wird die Prostata kleiner und engt die Röhre weniger ein, sodass der Urin leichter fließt. Die gestrichelte Linie zeigt ihre Größe vorher.',
+    'Research shows that an alpha blocker and a 5-ARI together may work better than one medicine alone.': 'Studien zeigen, dass ein Alphablocker und ein 5-ARI zusammen besser wirken können als ein Medikament allein.',
+    // The emptying cycle.
+    'Filling: the bladder wall is relaxed and the sphincters are closed.': 'Füllen: Die Blasenwand ist entspannt, die Schließmuskeln sind geschlossen.',
+    'Starting: the wall tightens and the sphincters relax, but the stream is slow to start.': 'Beginn: Die Wand spannt sich an, die Schließmuskeln entspannen sich, doch der Strahl kommt nur langsam in Gang.',
+    'Starting: the bladder wall tightens and the sphincters relax.': 'Beginn: Die Blasenwand spannt sich an, die Schließmuskeln entspannen sich.',
+    'The stream stops, then starts again.': 'Der Strahl stockt und setzt dann wieder ein.',
+    'Emptying: the wall pushes hard, and a weak stream gets through the narrowed tube.': 'Entleeren: Die Wand drückt kräftig, und ein schwacher Strahl kommt durch die verengte Röhre.',
+    'Emptying: urine flows more easily than with the untreated gland.': 'Entleeren: Der Urin fließt leichter als bei der unbehandelten Drüse.',
+    'Emptying: urine flows freely through the open tube.': 'Entleeren: Der Urin fließt frei durch die offene Röhre.',
+    'Done, but the bladder could not empty all the way: some urine stays behind.': 'Fertig, aber die Blase konnte sich nicht ganz entleeren: Etwas Urin bleibt zurück.',
+    'Done: the bladder is empty.': 'Fertig: Die Blase ist leer.',
+    'The bladder fills again.': 'Die Blase füllt sich wieder.'
+  };
+  var LANG = 'en', LANG_KEY = 'patient-ed-lang', EN_TITLE = document.title;
+  var has = function (k) { return Object.prototype.hasOwnProperty.call(DE, k); };
+  function T(s) { return LANG === 'de' && has(s) ? DE[s] : s; }
+  function TL(lines) { var k = lines.join('\n'); return LANG === 'de' && has(k) ? DE[k].split('\n') : lines; }
+  // The fixed text of the page: every text node and label attribute outside the parts the script rewrites, with its English kept.
+  var DYNAMIC = 'script, style, #langSel, #deSrcNote, #sourceList, #steps, #caseTitle, #phase, #playTxt, #still, #live, #names';
+  var FIXED = [], ATTRS = [];
+  (function collect() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) if (n.nodeValue.trim() && !n.parentElement.closest(DYNAMIC)) FIXED.push([n, n.nodeValue]);
+    document.querySelectorAll('[aria-label], [alt], [title]').forEach(function (el) {
+      if (el.closest(DYNAMIC)) return;
+      ['aria-label', 'alt', 'title'].forEach(function (a) { if (el.hasAttribute(a)) ATTRS.push([el, a, el.getAttribute(a)]); });
+    });
+  })();
+  function applyFixed() {
+    FIXED.forEach(function (p) {
+      var en = p[1], k = en.replace(/\s+/g, ' ').trim();
+      p[0].nodeValue = LANG === 'de' && has(k) ? en.match(/^\s*/)[0] + DE[k] + en.match(/\s*$/)[0] : en;
+    });
+    ATTRS.forEach(function (p) { p[0].setAttribute(p[1], T(p[2])); });
+    document.title = T(EN_TITLE);
+    document.documentElement.lang = LANG;
+    document.getElementById('deSrcNote').hidden = LANG !== 'de';
+  }
+  function initialLang() {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q === 'de' || q === 'en') return q;
+    try { var s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
 
   // ---------- curves: point lists made smooth (Catmull-Rom), as the breastfeeding cutaway does ----------
   function dense(p, closed, per) {
@@ -273,9 +393,9 @@ details.sources[open] > summary::before { content: "\25BE"; }
     var s = '<rect x="0" y="' + f(-E) + '" width="' + W + '" height="' + f(H + 2 * E) + '" rx="16" fill="' + C.plate + '"/>';
     s += '<g clip-path="url(#clipPlate)"><rect x="0" y="' + f(-E) + '" width="' + W + '" height="' + f(H + 2 * E) + '" fill="url(#pFat)" opacity="0.55"/>';
     s += RECT.svg + '</g>';
-    s += '<text x="20" y="' + f(H + E - 14) + '" font-size="15" fill="#7a6a60" font-family="system-ui, -apple-system, sans-serif">&#9666; front of the body</text>';
-    s += '<text x="' + (W - 20) + '" y="' + f(H + E - 14) + '" text-anchor="end" font-size="15" fill="#7a6a60" font-family="system-ui, -apple-system, sans-serif">back &#9656;</text>';
-    s += '<text x="20" y="' + f(28 - E) + '" font-size="15" fill="#7a6a60" font-family="system-ui, -apple-system, sans-serif">Side view, cut through the middle</text>';
+    s += '<text x="20" y="' + f(H + E - 14) + '" font-size="15" fill="#7a6a60" font-family="system-ui, -apple-system, sans-serif">&#9666; ' + T('front of the body') + '</text>';
+    s += '<text x="' + (W - 20) + '" y="' + f(H + E - 14) + '" text-anchor="end" font-size="15" fill="#7a6a60" font-family="system-ui, -apple-system, sans-serif">' + T('back') + ' &#9656;</text>';
+    s += '<text x="20" y="' + f(28 - E) + '" font-size="15" fill="#7a6a60" font-family="system-ui, -apple-system, sans-serif">' + T('Side view, cut through the middle') + '</text>';
     document.getElementById('still').innerHTML = s;
   }
 
@@ -416,6 +536,7 @@ details.sources[open] > summary::before { content: "\25BE"; }
 
   // ---------- names on the picture, each with a thin leader line ----------
   function label(lines, at, pos, anchor, strong) {
+    lines = TL(lines);
     var fs = 19, tx = pos[0], ty = pos[1];
     var wmax = 0.52 * fs * Math.max.apply(null, lines.map(function (s) { return s.length; }));
     var x0 = anchor === 'end' ? tx - wmax : tx, x1 = x0 + wmax;
@@ -453,7 +574,10 @@ details.sources[open] > summary::before { content: "\25BE"; }
       s += label(c.ghost === 0 ? ['normal size'] : ['size before', 'the medicine'], gp, [R, 560], 'end');
     }
     if (key === 'later') s += label(['urine left', 'behind'], [cc[0] + 40, cc[1] - 24], [R, 222], 'end', true);
-    if (st.flow > 0.02 && st.front > 0.95) s += label([key === 'enlarged' || key === 'later' ? 'weak stream' : 'urine out'], [uX(fr.YE + 10) + 6, fr.YE + 10], [470, fr.YE + 4], 'start');
+    if (st.flow > 0.02 && st.front > 0.95) {
+      var sl = TL([key === 'enlarged' || key === 'later' ? 'weak stream' : 'urine out']);   // German runs to two lines, set higher so it stays clear of the rectum
+      s += label(sl, [uX(fr.YE + 10) + 6, fr.YE + 10], [470, fr.YE + 4 - 22 * (sl.length - 1)], 'start');
+    }
     return s;
   }
 
@@ -508,7 +632,7 @@ details.sources[open] > summary::before { content: "\25BE"; }
     var st = cycle(S.key, S.tau), fr = frame(S.key, st, S.clock);
     live.innerHTML = fr.svg;
     nameG.innerHTML = names(S.key, fr, st);
-    var ph = st.ph === 'refill' ? 'full' : st.ph, txt = phaseText(S.key, st);
+    var ph = st.ph === 'refill' ? 'full' : st.ph, txt = T(phaseText(S.key, st));
     if (txt !== lastPhase) { phaseEl.textContent = txt; lastPhase = txt; }
     strip.forEach(function (sp) { sp.classList.toggle('on', sp.getAttribute('data-ph') === ph); });
     pic.setAttribute('data-phase', st.ph);
@@ -517,16 +641,19 @@ details.sources[open] > summary::before { content: "\25BE"; }
     S.key = key; S.tau = S.playing ? 0 : stillTau(key); S.clock = 0;
     caseBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-case') === key)); });
     pic.setAttribute('data-case', key);
-    var sc = SCRIPT[key];
-    document.getElementById('caseTitle').textContent = sc[0];
-    document.getElementById('steps').innerHTML = sc[1].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    writeScript();
     render();
+  }
+  function writeScript() {
+    var sc = SCRIPT[S.key];
+    document.getElementById('caseTitle').textContent = T(sc[0]);
+    document.getElementById('steps').innerHTML = sc[1].map(function (t) { return '<li>' + T(t) + '</li>'; }).join('');
   }
   function setPlaying(on) {
     S.playing = on;
     pic.setAttribute('data-playing', on ? '1' : '0');
     playBtn.setAttribute('aria-pressed', String(on));
-    playTxt.textContent = on ? 'Pause' : 'Play: the bladder empties';
+    playTxt.textContent = T(on ? 'Pause' : 'Play: the bladder empties');
     playIco.setAttribute('d', on ? 'M3,2 H7 V16 H3 Z M11,2 H15 V16 H11 Z' : 'M4,2 L16,9 L4,16 Z');
     if (on) { S.last = 0; requestAnimationFrame(tick); }
   }
@@ -539,9 +666,27 @@ details.sources[open] > summary::before { content: "\25BE"; }
   caseBtns.forEach(function (b) { b.addEventListener('click', function () { setCase(b.getAttribute('data-case')); }); });
   playBtn.addEventListener('click', function () { if (!S.playing && S.tau >= stillTau(S.key) - 0.01 && !S.started) S.tau = 0; S.started = true; setPlaying(!S.playing); });
 
+  // Switching language rewrites every word and keeps the case and the moment in the cycle.
+  var langSel = document.getElementById('langSel');
+  function applyLang(lang) {
+    LANG = lang === 'de' ? 'de' : 'en';
+    langSel.value = LANG;
+    applyFixed();
+    writeScript();
+    playTxt.textContent = T(S.playing ? 'Pause' : 'Play: the bladder empties');
+    lastPhase = '';
+    drawStill(); render();
+  }
+  langSel.addEventListener('change', function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    applyLang(langSel.value);
+  });
+  LANG = initialLang();
+  applyFixed(); langSel.value = LANG;
   drawStill();
   window.addEventListener('resize', function () { drawStill(); render(); });
   setCase('healthy');
+  playTxt.textContent = T('Play: the bladder empties');
   // The emptying runs on its own only when motion is allowed.
   if (!reduce.matches) { S.started = true; S.tau = 0; setPlaying(true); }
 })();

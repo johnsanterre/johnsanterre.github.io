@@ -31,6 +31,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
 #notice { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.3; }
 #allpages { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 88px; min-height: 44px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; }
+#lang { flex: 0 0 auto; min-height: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
 .stage { position: relative; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 #pic { width: 100%; height: 100%; display: block; }
 .side { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -76,6 +77,8 @@ h1 span { font-weight: 400; color: var(--ink-2); }
   .tests button { min-height: 46px; }
 }
 @media (orientation: landscape) { .left, .right { display: contents; } }
+/* German runs longer: in landscape its steps are set 7 percent smaller and closer (TRANSLATE-DE.md allows up to about 10 percent) */
+@media (orientation: landscape) { html[lang="de"] #steps li { font-size: 14px; margin-bottom: 5px; } }
 </style>
 </head>
 <body>
@@ -85,6 +88,7 @@ h1 span { font-weight: 400; color: var(--ink-2); }
       <h1>Liver blood tests <span>· one row of liver cells, greatly enlarged</span></h1>
       <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
+    <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
     <a id="allpages" href="../index.html">All pages</a>
   </header>
   <div class="stage"><svg id="pic" viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="picTitle"><title id="picTitle">Liver cells between two blood channels</title><clipPath id="frame"><rect x="0" y="0" width="1000" height="860" rx="14"/></clipPath><defs id="defs"></defs><g clip-path="url(#frame)"><g id="base"></g><g id="blood"></g><g id="cellsLayer"></g><g id="over"></g><g id="bile"></g><g id="moving"></g><g id="labels"></g><g id="inset"></g></g></svg></div>
@@ -185,6 +189,99 @@ const TESTS = {
         'A damaged liver may not make enough albumin, so the blood holds less.',
         'Low albumin can also come from kidney disease or from too little protein in the diet.'] } ] },
 };
+
+// ------------------------------------------------------------------------------------------------
+// German (TRANSLATE-DE.md, 2026-12-20): every English string the patient sees, and its German.
+// ------------------------------------------------------------------------------------------------
+const DE_TITLE = 'Leberwerte im Blut: was jeder Wert in den Leberzellen zeigt';
+const DE_SRC_NOTE = 'Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.';
+const DE = {
+  'Liver blood tests': 'Leberwerte im Blut', '· one row of liver cells, greatly enlarged': '· eine Zellreihe, stark vergrößert',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten', 'Liver cells between two blood channels': 'Leberzellen zwischen zwei Blutkanälen',
+  'Which test': 'Welcher Wert', 'Healthy or problem': 'Gesund oder Problem', 'Healthy': 'Gesund', 'Problem': 'Problem',
+  'The liver up close': 'Die Leber aus der Nähe', 'cells, blood and bile': 'Zellen, Blut und Galle',
+  'ALT and AST': 'ALT und AST', 'enzymes inside liver cells': 'Enzyme in den Leberzellen',
+  'ALP': 'AP', 'enzyme of the bile ducts': 'Enzym der Gallengänge',
+  'Bilirubin': 'Bilirubin', 'yellow waste from old red cells': 'gelber Abfallstoff aus alten roten Blutzellen',
+  'Albumin': 'Albumin', 'protein the liver makes': 'Eiweiß, das die Leber bildet',
+  'Healthy cells': 'Gesunde Zellen', 'Damaged cells': 'Geschädigte Zellen', 'Bile flowing': 'Galle fließt', 'Bile duct blocked': 'Gallengang verstopft',
+  'Healthy liver': 'Gesunde Leber', 'Damaged liver': 'Geschädigte Leber',
+  'A liver test alone usually cannot name a disease, and a result can be off for reasons outside the liver.':
+    'Ein Leberwert allein benennt meist keine Krankheit; Gründe außerhalb der Leber können ihn verfälschen.',
+  'Start the flow': 'Fluss starten', 'Stop the flow': 'Fluss anhalten', 'Sources (9)': 'Quellen (9)',
+  'Drawing, greatly enlarged, not to scale. Not reviewed by a clinician yet.': 'Stark vergrößert, nicht maßstabsgetreu. Noch nicht ärztlich geprüft.',
+  'Sources': 'Quellen', 'Sources for every statement': 'Quellen für jede Aussage', 'Close': 'Schließen',
+  'Every sentence on this page comes from one of these sources, each opened and read on 19 or 20 December 2026. The drawing is a simplified picture, greatly enlarged and not to scale; the row is shortened to four cells. Claim by claim: SOURCES.md beside this page.':
+    'Jeder Satz auf dieser Seite stammt aus einer dieser Quellen, jede am 19. oder 20. Dezember 2026 geöffnet und gelesen. Die Zeichnung ist ein vereinfachtes Bild, stark vergrößert und nicht maßstabsgetreu; die Reihe ist auf vier Zellen gekürzt. Aussage für Aussage: SOURCES.md neben dieser Seite.',
+  // the scripts
+  'Inside the liver, greatly enlarged': 'In der Leber, stark vergrößert',
+  'Liver cells sit in rows one cell thick. Blood channels run between the rows, lined by cells with small holes.':
+    'Leberzellen liegen in Reihen, eine Zelle dick, dazwischen Blutkanäle aus Zellen mit kleinen Löchern.',
+  'Blood comes in at the edge, from the portal vein and the hepatic artery. It flows past the liver cells and leaves through the central vein.':
+    'Das Blut kommt am Rand aus Pfortader und Leberarterie, fließt an den Zellen vorbei und durch die Zentralvene hinaus.',
+  'Liver cells make bile. It drains through tiny canals between the cells, the opposite way to the blood, into a bile duct.':
+    'Leberzellen bilden Galle. Sie fließt in winzigen Kanälchen zwischen den Zellen, gegen das Blut, in einen Gallengang.',
+  'A liver blood test measures several substances in one blood sample. Tap a test to see where each one comes from.':
+    'Ein Leberwerte-Test misst mehrere Stoffe in einer Blutprobe. Tippen Sie einen Wert an, um seine Herkunft zu sehen.',
+  'ALT and AST: enzymes inside liver cells': 'ALT und AST: Enzyme in den Leberzellen',
+  'ALT and AST are enzymes: proteins that speed up chemical reactions in the body.': 'ALT und AST sind Enzyme: Eiweiße, die chemische Reaktionen im Körper beschleunigen.',
+  'They are found mainly in the liver. The blood usually holds only a little.': 'Sie kommen vor allem in der Leber vor. Im Blut ist meist nur wenig davon.',
+  'AST is also found in the heart, the muscles and other tissues. ALT is found mostly in the liver, so it checks more specifically for liver damage.':
+    'AST kommt auch im Herzen, in den Muskeln und in anderen Geweben vor. ALT kommt vor allem in der Leber vor und weist deshalb gezielter auf Leberschäden hin.',
+  'Damaged liver cells let ALT and AST out': 'Geschädigte Leberzellen lassen ALT und AST frei',
+  'When liver cells are damaged, they release ALT and AST into the blood.': 'Wenn Leberzellen geschädigt sind, geben sie ALT und AST ins Blut ab.',
+  'The blood carries them out of the liver, so a blood test finds more. High levels of ALT may be a sign of a liver injury or disease.':
+    'Das Blut trägt sie aus der Leber, deshalb findet ein Bluttest mehr davon. Hohe ALT-Werte können ein Zeichen einer Verletzung oder Krankheit der Leber sein.',
+  'Damaged heart or muscle cells, which also contain AST, can release AST too.': 'Geschädigte Herz- oder Muskelzellen, die ebenfalls AST enthalten, können auch AST freisetzen.',
+  'ALP: an enzyme with high amounts in the bile ducts': 'AP: ein Enzym, reichlich in den Gallengängen',
+  'ALP is an enzyme found in all the body’s tissues, with higher amounts in the liver, the bile ducts and the bones.':
+    'AP ist ein Enzym in allen Geweben des Körpers, mit größeren Mengen in der Leber, den Gallengängen und den Knochen.',
+  'Here, bile drains freely from the canals into the bile duct.': 'Hier fließt die Galle ungehindert aus den Kanälchen in den Gallengang.',
+  'The test counts all the ALP together. On its own, it cannot tell which part of the body the ALP came from.':
+    'Der Test zählt die gesamte AP zusammen. Allein kann er nicht sagen, aus welchem Teil des Körpers die AP stammt.',
+  'A blocked bile duct': 'Ein verstopfter Gallengang',
+  'Here the bile duct is blocked (the dark plug at the left).': 'Hier ist der Gallengang verstopft (der dunkle Pfropf links).',
+  'High ALP coming from the liver may be a sign of blockages in the bile ducts.': 'Hohe AP aus der Leber kann ein Zeichen für Verstopfungen in den Gallengängen sein.',
+  'A separate test of the types of ALP can tell which part of the body is making it.': 'Ein eigener Test der AP-Arten kann zeigen, welcher Teil des Körpers sie bildet.',
+  'Bilirubin: a yellow waste the liver clears': 'Bilirubin: ein gelber Abfallstoff, den die Leber entfernt',
+  'Bilirubin is a yellowish substance made as the body breaks down old red blood cells.': 'Bilirubin ist ein gelblicher Stoff, der entsteht, wenn der Körper alte rote Blutkörperchen abbaut.',
+  'A healthy liver removes most of it from the body through the bile ducts, in bile (a fluid the liver makes).':
+    'Eine gesunde Leber entfernt das meiste davon über die Gallengänge aus dem Körper, in der Galle (einer Flüssigkeit, die die Leber bildet).',
+  'Bilirubin goes back into the blood': 'Bilirubin geht zurück ins Blut',
+  'If the liver is damaged or the bile ducts are blocked, bilirubin leaks out of the liver into the blood.':
+    'Ist die Leber geschädigt oder sind die Gallengänge verstopft, tritt Bilirubin aus der Leber ins Blut aus.',
+  'Too much bilirubin in the blood turns the skin and eyes yellow (jaundice).': 'Zu viel Bilirubin im Blut färbt Haut und Augen gelb (Gelbsucht).',
+  'Red blood cells breaking down too fast can also raise it.': 'Auch rote Blutkörperchen, die zu schnell zerfallen, können den Wert erhöhen.',
+  'Albumin: a protein the liver makes': 'Albumin: ein Eiweiß, das die Leber bildet',
+  'Albumin is a protein made by the liver.': 'Albumin ist ein Eiweiß, das die Leber bildet.',
+  'It keeps the fluid part of the blood from leaking out of the blood vessels, and it helps carry other substances around the body.':
+    'Es hält den flüssigen Teil des Blutes in den Blutgefäßen und hilft, andere Stoffe durch den Körper zu tragen.',
+  'Fewer working cells, less albumin': 'Weniger arbeitende Zellen, weniger Albumin',
+  'Scar tissue can replace healthy liver tissue and keep the liver from working normally.': 'Narbengewebe kann gesundes Lebergewebe ersetzen und die Leber an ihrer normalen Arbeit hindern.',
+  'A damaged liver may not make enough albumin, so the blood holds less.': 'Eine geschädigte Leber bildet vielleicht nicht genug Albumin, deshalb ist weniger im Blut.',
+  'Low albumin can also come from kidney disease or from too little protein in the diet.': 'Niedriges Albumin kann auch von einer Nierenkrankheit oder von zu wenig Eiweiß in der Nahrung kommen.',
+  // the labels in the picture ("|" breaks a line)
+  'central vein: blood|leaves the liver': 'Zentralvene: Blut|verlässt die Leber',
+  'carrying more ALT and AST': 'mit mehr ALT und AST', 'carrying a little ALT and AST': 'mit wenig ALT und AST',
+  'carrying more ALP': 'mit mehr AP', 'carrying a little ALP': 'mit wenig AP', 'carrying more bilirubin': 'mit mehr Bilirubin',
+  'carrying a little bilirubin': 'mit wenig Bilirubin', 'carrying less albumin': 'mit weniger Albumin', 'carrying albumin': 'mit Albumin',
+  'portal vein:|blood in': 'Pfortader:|Blut hinein', 'hepatic artery:|blood in': 'Leberarterie:|Blut hinein', 'blood channel': 'Blutkanal',
+  'bile duct:|bile out': 'Gallengang:|Galle hinaus', 'lining with|small holes': 'Auskleidung mit|kleinen Löchern', 'liver cell': 'Leberzelle',
+  'nucleus': 'Zellkern', 'bile canal,|between two cells': 'Gallenkanälchen,|zwischen zwei Zellen', 'bile duct': 'Gallengang',
+  'damaged liver cells|let ALT and AST out': 'geschädigte Leberzellen|lassen ALT und AST frei', 'ALT and AST, inside|the liver cells': 'ALT und AST, in|den Leberzellen',
+  'bile duct|blocked': 'Gallengang|verstopft', 'ALP: high amounts in the|liver and the bile ducts': 'AP: reichlich in der Leber|und den Gallengängen',
+  'old red cell breaking down:|bilirubin into the blood': 'alte rote Blutzelle zerfällt:|Bilirubin ins Blut',
+  'bilirubin: into a liver cell,|then out in the bile': 'Bilirubin: in eine Leberzelle,|dann hinaus mit der Galle',
+  'bilirubin goes back|into the blood': 'Bilirubin geht zurück|ins Blut', 'albumin: made in the cells,|out into the blood': 'Albumin: in den Zellen gebildet,|hinaus ins Blut',
+  'scar tissue in place|of a liver cell': 'Narbengewebe anstelle|einer Leberzelle', 'a weak cell|makes less': 'eine schwache Zelle|bildet weniger',
+  'blood flows this way': 'Blut fließt in diese Richtung', 'bile flows the other way': 'Galle fließt andersherum',
+};
+const INSET_EN = ['Where: one lobule', 'of the liver, from', 'its edge to its', 'centre (black line)'];
+const INSET_DE = ['Wo: ein Läppchen', 'der Leber, vom', 'Rand zur Mitte', '(schwarze Linie)'];
+let LANG = 'en';
+const trans = s => (LANG === 'de' && s && DE[s] != null) ? DE[s] : s;
 
 // ------------------------------------------------------------------------------------------------
 // Drawing helpers.
@@ -417,12 +514,12 @@ function movers(test, cs, S) {
 // Labels: a thin leader line from the part to its name. Text is "line one|line two".
 // ------------------------------------------------------------------------------------------------
 function label(text, atp, pos, anchor, opts = {}) {
-  const lines = text.split('|'), fs = opts.fs || 20, lh = fs * 1.15, col = opts.col || C.ink;
+  const lines = trans(text).split('|'), fs = opts.fs || 20, lh = fs * 1.15, col = opts.col || C.ink;
   const tx = pos[0], ty = pos[1], ex = anchor === 'end' ? tx + 5 : anchor === 'middle' ? tx : tx - 5, ey = opts.below ? ty - fs * 0.9 : ty + (lines.length - 1) * lh * 0.5 - fs * 0.35;
-  let s = atp ? '<line x1="' + f(atp[0]) + '" y1="' + f(atp[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + C.ink + '" stroke-width="1.5"/>' + circ(atp[0], atp[1], 3.6, C.ink) : '';
+  let s = '<g class="lab">' + (atp ? '<line x1="' + f(atp[0]) + '" y1="' + f(atp[1]) + '" x2="' + f(ex) + '" y2="' + f(ey) + '" stroke="' + C.ink + '" stroke-width="1.5"/>' + circ(atp[0], atp[1], 3.6, C.ink) : '');
   s += '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + anchor + '" font-size="' + fs + '" font-weight="' + (opts.bold ? 650 : 500) + '" fill="' + col + '" stroke="#fffaf6" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round" font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif">';
   lines.forEach((l, i) => { s += '<tspan x="' + f(tx) + '" dy="' + (i ? lh : 0) + '">' + l + '</tspan>'; });
-  return s + '</text>';
+  return s + '</text></g>';
 }
 function arrow(pts, col, w = 5) { const n = pts.length, a = pts[n - 2], b = pts[n - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 16;
   const h = [[b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], b, [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)]];
@@ -430,7 +527,7 @@ function arrow(pts, col, w = 5) { const n = pts.length, a = pts[n - 2], b = pts[
 function labelsFor(test, cs, S) {
   // Slots: top band (the cut-off row above), bottom band (the row below), the portal tract on the left.
   const L = [], [c0] = cellCentre(0), [c1] = cellCentre(1), [c2] = cellCentre(2), [c3] = cellCentre(3);
-  const cvL = (line2, col) => label('central vein: blood|leaves the liver' + (line2 ? '|' + line2 : ''), [cvx(250) + 34, 250], [990, 36], 'end', { col, bold: !!line2 });
+  const cvL = (line2, col) => label(trans('central vein: blood|leaves the liver') + (line2 ? '|' + trans(line2) : ''), [cvx(250) + 34, 250], [990, 36], 'end', { col, bold: !!line2 });
   const ttl = (t, col) => ({ col, bold: true });
   L.push(label('portal vein:|blood in', [58, 176], [14, 36], 'start'));
   L.push(label('hepatic artery:|blood in', [HA.x - 10, HA.y + 24], [14, 790], 'start'));
@@ -500,7 +597,7 @@ function inset() {
   s += '<rect x="46" y="36" width="10" height="10" fill="none" stroke="#1d1b19" stroke-width="1.6"/><line x1="56" y1="36" x2="120" y2="18" stroke="#1d1b19" stroke-width="1" stroke-dasharray="3 3"/><line x1="56" y1="46" x2="120" y2="74" stroke="#1d1b19" stroke-width="1" stroke-dasharray="3 3"/>';
   const hx = 150, hy = 46, hr = 30; s += P('M' + [0, 1, 2, 3, 4, 5].map(k => { const a = Math.PI + k * Math.PI / 3; return f(hx + hr * Math.cos(a)) + ',' + f(hy + hr * Math.sin(a)); }).join('L') + 'Z', '#d98c80', '#8e3d36', 1.5);
   s += circ(hx, hy, 5, '#7a1f1a') + circ(hx - hr, hy, 4.5, '#f3e3d8', 'stroke="#8e3d36"') + P('M' + (hx - hr + 4) + ',' + hy + 'L' + (hx - 5) + ',' + hy, null, '#1d1b19', 3);
-  s += '<text x="188" y="24" font-size="15.5" fill="#1d1b19" font-family="system-ui, -apple-system, Arial, sans-serif"><tspan x="188">Where: one lobule</tspan><tspan x="188" dy="18.5">of the liver, from</tspan><tspan x="188" dy="18.5">its edge to its</tspan><tspan x="188" dy="18.5">centre (black line)</tspan></text></g>';
+  s += '<text x="188" y="24" font-size="15.5" fill="#1d1b19" font-family="system-ui, -apple-system, Arial, sans-serif">' + (LANG === 'de' ? INSET_DE : INSET_EN).map((l, i) => '<tspan x="188"' + (i ? ' dy="18.5"' : '') + '>' + l + '</tspan>').join('') + '</text></g>';
   return s;
 }
 
@@ -528,7 +625,9 @@ let test = 'tissue', cs = 0, playing = false, t = 0, last = null, raf = null, LI
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 $('defs').innerHTML = DEFS;
 $('srcList').innerHTML = SOURCES.map(s => '<li>' + s[0] + '. <i>' + s[1] + '</i>. ' + s[2] + '. <a href="' + s[3] + '" target="_blank" rel="noopener">' + s[3] + '</a></li>').join('');
-$('srcBtn').textContent = 'Sources (' + SOURCES.length + ')';
+const SRC_LABEL = 'Sources (' + SOURCES.length + ')';
+$('srcBtn').textContent = SRC_LABEL;
+let caseNames = ['Healthy', 'Problem'];   // the English words on the two case buttons
 
 function symFor(m) {
   if (m.sym === 'rbc') return '<use href="#rbc"/>';
@@ -549,11 +648,12 @@ function render() {
   ELS = LIST.map(m => { const g = document.createElementNS(NS, 'g'); g.innerHTML = symFor(m); groups[m.layer].appendChild(g); return g; });
   $('pic').dataset.test = test; $('pic').dataset.case = String(cs);
   const T = TESTS[test], K = T.cases[test === 'tissue' ? 0 : cs];
-  $('caseTitle').textContent = K.title;
-  $('steps').innerHTML = K.steps.map(s => '<li>' + s + '</li>').join('');
+  $('caseTitle').textContent = trans(K.title);
+  $('steps').innerHTML = K.steps.map(s => '<li>' + trans(s) + '</li>').join('');
   document.querySelectorAll('.tests button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.test === test)));
   const cases = $('cases'); cases.hidden = test === 'tissue';
-  if (T.names) T.names.forEach((n, i) => { const b = $('c-' + i); b.textContent = n; b.setAttribute('aria-pressed', String(i === cs)); });
+  if (T.names) { caseNames = T.names.slice(); T.names.forEach((n, i) => $('c-' + i).setAttribute('aria-pressed', String(i === cs))); }
+  caseNames.forEach((n, i) => { $('c-' + i).textContent = trans(n); });
   place();
 }
 function place() {
@@ -563,7 +663,7 @@ function place() {
     ELS[i].setAttribute('transform', tr); ELS[i].setAttribute('opacity', f(Math.max(0, op))); });
 }
 function frame(now) { if (!playing) return; if (last !== null) t += Math.min(0.1, (now - last) / 1000); last = now; place(); raf = requestAnimationFrame(frame); }
-function setPlaying(on) { playing = on; last = null; $('play').textContent = on ? 'Stop the flow' : 'Start the flow'; $('play').setAttribute('aria-pressed', String(on));
+function setPlaying(on) { playing = on; last = null; $('play').textContent = trans(on ? 'Stop the flow' : 'Start the flow'); $('play').setAttribute('aria-pressed', String(on));
   $('pic').dataset.playing = String(on); if (on) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf); }
 document.querySelectorAll('.tests button').forEach(b => b.addEventListener('click', () => { test = b.dataset.test; cs = 0; render(); }));
 document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => { cs = +b.dataset.case; render(); }));
@@ -574,6 +674,49 @@ render();
 setPlaying(!reduce.matches);
 reduce.addEventListener('change', () => { if (reduce.matches) setPlaying(false); });
 window.LIVER = { get t() { return t; }, get playing() { return playing; } };
+// ------------------------------------------------------------------------------------------------
+// Language: English or German.
+// ------------------------------------------------------------------------------------------------
+const EN_TITLE = document.title, EN_PIC_TITLE = $('picTitle').textContent;
+const fixed = [];   // [text node, English text] for the page's fixed words
+(function collect(node) {
+  for (const n of node.childNodes) {
+    if (n.nodeType === 3) { if (n.nodeValue.trim()) fixed.push([n, n.nodeValue]); }
+    else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SELECT|svg)$/i.test(n.tagName) && !['pic', 'caseTitle', 'steps', 'play', 'srcBtn', 'cases', 'srcList'].includes(n.id)) collect(n);
+  }
+})(document.body);
+const labelled = [...document.querySelectorAll('[aria-label]')].filter(e => e.id !== 'lang').map(e => [e, e.getAttribute('aria-label')]);
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'de' ? DE_TITLE : EN_TITLE;
+  $('picTitle').textContent = trans(EN_PIC_TITLE);
+  fixed.forEach(([n, en]) => { const k = en.trim(); n.nodeValue = LANG === 'de' && DE[k] != null ? en.replace(k, DE[k]) : en; });
+  labelled.forEach(([e, en]) => e.setAttribute('aria-label', trans(en)));
+  $('srcBtn').textContent = trans(SRC_LABEL);
+  $('play').textContent = trans(playing ? 'Stop the flow' : 'Start the flow');
+  const box = document.querySelector('#sourcesPanel .body'); let note = $('de-src-note');
+  if (LANG === 'de' && !note) { note = document.createElement('p'); note.id = 'de-src-note'; note.textContent = DE_SRC_NOTE; box.insertBefore(note, box.firstChild); }
+  if (LANG !== 'de' && note) note.remove();
+  $('lang').value = LANG;
+  render();
+}
+function startLang() {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+  try { const s = localStorage.getItem('patient-ed-lang'); if (s === 'de' || s === 'en') return s; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+$('lang').addEventListener('change', e => { try { localStorage.setItem('patient-ed-lang', e.target.value); } catch (err) {} applyLang(e.target.value); });
+applyLang(startLang());
+window.liverLang = () => LANG;
+// for the test: the drawn structures as points in picture units, so a test can see whether a label covers one
+window.liverPicture = () => {
+  const ell = (cx, cy, rx, ry, n = 72) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 2 * Math.PI), cy + ry * Math.sin(i / n * 2 * Math.PI)]);
+  const rect = (x, y, w, h) => { const o = []; for (let i = 0; i <= 12; i++) o.push([x + w * i / 12, y], [x + w * i / 12, y + h], [x, y + h * i / 12], [x + w, y + h * i / 12]); return o; };
+  return { 'portal vein': ell(PV.x, PV.y, PV.rx, PV.ry), 'bile duct': ell(BD.x, BD.y, BD.r, BD.r), 'hepatic artery': ell(HA.x, HA.y, HA.r, HA.r),
+    'central vein': ell(CV.x, CV.y, CV.r, CV.r, 240), 'bile canals': canals.flatMap(c => ell(c.x, c.y, 12, 12, 16)),
+    nuclei: [0, 1, 2, 3].flatMap(i => ell(cellCentre(i)[0], NUC_Y, 30, 28, 24)), 'orientation inset': rect(668, 756, 322, 96) };
+};
 </script>
 </body>
 </html>

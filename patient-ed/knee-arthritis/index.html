@@ -30,6 +30,11 @@ a { color: inherit; }
 .allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 14px;
   border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ink-2); }
 .notice { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+/* The language menu (English / Deutsch), styled to match "All pages". */
+.langsel { -webkit-appearance: none; appearance: none; flex: none; min-height: 44px; margin: 0; padding: 0 28px 0 12px; font: inherit; font-size: 14px; color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.langsel:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; min-height: 0; }
 figure.plate { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; padding-top: 4px; }
 figure.plate svg { width: 100%; height: 0; display: block; flex: 1 1 0; min-height: 0; }
@@ -67,6 +72,9 @@ details.sources > summary::-webkit-details-marker { display: none; }
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.28); font-size: 13px; color: var(--ink); }
 .srcbox ol { padding-left: 18px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; color: var(--ink-2); }
 .srcbox a { word-break: break-all; }
+/* German runs longer: its numbered steps are set about 9 percent smaller so the panel still fits with the x-ray and walking lines added (TRANSLATE-DE.md allows up to about 10 percent). */
+@media (orientation: landscape) { html[lang="de"] ol.script { font-size: 15px; gap: 6px; } }
+@media (orientation: portrait) { html[lang="de"] ol.script { font-size: 14px; } }
 @media (orientation: portrait) {
   .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
   .stages { grid-template-columns: repeat(4, 1fr); }
@@ -82,7 +90,8 @@ details.sources > summary::-webkit-details-marker { display: none; }
 <header class="top">
   <h1>Knee osteoarthritis</h1>
   <span class="sub">The cartilage, the joint space and the bone, close up</span>
-  <a class="allpages" href="../index.html">All pages</a>
+  <select class="langsel" id="langSel" aria-label="Language / Sprache"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option></select>
+  <a class="allpages" id="allpages" href="../index.html">All pages</a>
 </header>
 <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
 <main class="stage">
@@ -117,6 +126,7 @@ details.sources > summary::-webkit-details-marker { display: none; }
       <details class="sources" id="sources">
         <summary>Sources for every statement (6)</summary>
         <div class="srcbox">
+          <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
           <p>Each sentence on this page rests on one of these sources, opened and read in December 2026.</p>
           <ol id="srclist">
             <li>Osteoarthritis: Overview, Symptoms, and Causes. National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS, NIH), reviewed September 2023. <a href="https://www.niams.nih.gov/health-topics/osteoarthritis">https://www.niams.nih.gov/health-topics/osteoarthritis</a></li>
@@ -154,6 +164,84 @@ const IMG = { legs: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhp
       d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
   const poly = p => 'M' + p.map(q => f(q[0]) + ',' + f(q[1])).join('L') + 'Z';
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  // ---------- English and German (TRANSLATE-DE.md). The English stays in the markup and the code; DE maps each English string to its German. ----------
+  // Picture names are keyed by their English lines joined with a line break, and give the German lines the same way.
+  const DE = {
+    'Knee osteoarthritis: cartilage, joint space and bone': 'Kniearthrose: Knorpel, Gelenkspalt und Knochen',
+    'Knee osteoarthritis': 'Kniearthrose', 'The cartilage, the joint space and the bone, close up': 'Knorpel, Gelenkspalt und Knochen aus der Nähe',
+    'All pages': 'Alle Seiten',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+      'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'Show the knee': 'Das Knie zeigen', 'Stage': 'Stadium', 'View': 'Ansicht',
+    'Healthy knee': 'Gesundes Knie', 'Cartilage turns rough': 'Knorpel wird rau', 'Cartilage wears thin': 'Knorpel wird dünn', 'Bone on bone': 'Knochen auf Knochen',
+    'Cut open': 'Im Schnitt', 'As on an x-ray': 'Wie im Röntgenbild', 'Walk': 'Gehen', 'Stop': 'Anhalten',
+    'Schematic drawing, enlarged, not to scale. Not every knee goes through every step, and the pace differs from person to person. Not reviewed by a clinician yet.':
+      'Schematisch, vergrößert, nicht maßstabsgetreu. Nicht jedes Knie durchläuft jeden Schritt; das Tempo ist bei jedem anders. Noch nicht ärztlich geprüft.',
+    'Sources for every statement (6)': 'Quellen zu jeder Aussage (6)',
+    'Each sentence on this page rests on one of these sources, opened and read in December 2026.': 'Jeder Satz auf dieser Seite stützt sich auf eine dieser Quellen, geöffnet und gelesen im Dezember 2026.',
+    'The close-up and the x-ray view are drawings, enlarged and not to scale; their shapes follow standard anatomy and have not been checked by a clinician. The bones moving together, the cushioning in each step and the walking pace are drawn to show the idea, not measured. The small picture of the legs is a painting made by an image model over this page\'s own drawing and checked against it.':
+      'Die Nahansicht und die Röntgenansicht sind Zeichnungen, vergrößert und nicht maßstabsgetreu; ihre Formen folgen der üblichen Anatomie und wurden nicht ärztlich geprüft. Das Zusammenrücken der Knochen, die Dämpfung bei jedem Schritt und das Gehtempo sind gezeichnet, um das Prinzip zu zeigen, nicht gemessen. Das kleine Bild der Beine hat ein Bildmodell über der eigenen Zeichnung dieser Seite gemalt; es wurde mit ihr verglichen.',
+    // The doctor's script.
+    'The cartilage turns rough': 'Der Knorpel wird rau', 'The cartilage wears thin': 'Der Knorpel wird dünn',
+    'Smooth, slippery cartilage covers the ends of the thighbone and the shinbone. It pads the bones and helps them glide.': 'Glatter, gleitfähiger Knorpel überzieht die Enden von Oberschenkelknochen und Schienbein. Er polstert die Knochen und hilft ihnen zu gleiten.',
+    'The meniscus, a tough, rubbery wedge of cartilage, is a shock absorber between the two bones.': 'Der Meniskus, ein fester, gummiartiger Keil aus Knorpel, dämpft Stöße zwischen den beiden Knochen.',
+    'A thin lining around the joint makes a fluid that lubricates the cartilage.': 'Eine dünne Gelenkinnenhaut bildet eine Flüssigkeit, die den Knorpel schmiert.',
+    'Joints take a little damage in everyday life, and the body usually repairs it.': 'Im Alltag nehmen Gelenke kleine Schäden, und der Körper repariert sie meist.',
+    'In osteoarthritis the cartilage breaks down and becomes rough.': 'Bei Arthrose wird der Knorpel abgebaut und rau.',
+    'This usually happens slowly, over years, though it can go faster in some people.': 'Das geschieht meist langsam, über Jahre, kann bei manchen aber schneller gehen.',
+    'Early damage like this does not usually show on an x-ray.': 'Solche frühen Schäden sieht man im Röntgenbild meist nicht.',
+    'The cartilage frays and wears thin, so the space between the bones gets smaller.': 'Der Knorpel franst aus und wird dünn; der Raum zwischen den Knochen wird kleiner.',
+    'Small bone growths, called bone spurs, can grow on the edges of the joint.': 'An den Gelenkrändern können kleine Knochenauswüchse wachsen: Knochensporne.',
+    'The meniscus and the joint lining can be damaged too, and the knee can become stiff and swollen.': 'Auch Meniskus und Gelenkinnenhaut können Schaden nehmen; das Knie kann steif werden und anschwellen.',
+    'An x-ray shows the joint space narrowing.': 'Im Röntgen wird der Gelenkspalt schmaler.',
+    'In places all the cartilage wears away, and bone rubs on bone.': 'Stellenweise ist der Knorpel ganz weg, und Knochen reibt auf Knochen.',
+    'The ends of the bones can change shape.': 'Die Knochenenden können sich verformen.',
+    'Bits of bone or cartilage can break off and float inside the joint.': 'Stückchen von Knochen oder Knorpel können abbrechen und im Gelenk schwimmen.',
+    'An x-ray shows the joint space lost, changes in the bone, and bone spurs.': 'Röntgen zeigt: kein Gelenkspalt mehr, Knochenveränderungen und Knochensporne.',
+    'An x-ray pictures dense parts, such as bone. The space between the bones shows where the cartilage is.': 'Röntgen zeigt Dichtes wie Knochen; der Spalt dazwischen zeigt, wo Knorpel ist.',
+    'With each step the knee carries the body’s weight, and the cartilage and meniscus cushion it. Extra weight puts more stress on the joint.':
+      'Bei jedem Schritt trägt das Knie das Körpergewicht; Knorpel und Meniskus federn es ab. Mehr Gewicht belastet es stärker.',
+    'With each step the knee carries the body’s weight; where the cartilage is gone, bone presses on bone, and the knee can grind. Extra weight puts more stress on the joint.':
+      'Bei jedem Schritt trägt das Knie das Körpergewicht; ohne Knorpel drückt Knochen auf Knochen, das Knie kann knirschen. Mehr Gewicht belastet es stärker.',
+    'The inner side of a right knee, cut open from the front and enlarged.': 'Die Innenseite eines rechten Knies, von vorne aufgeschnitten und vergrößert.',
+    'The same knee drawn as an x-ray pictures it: dense parts such as bone show light, and the drawing leaves the softer parts dark.': 'Dasselbe Knie, gezeichnet wie im Röntgenbild: Dichte Teile wie Knochen erscheinen hell, die weicheren Teile bleiben dunkel.',
+    // On the picture.
+    'Body weight': 'Körpergewicht', 'Where: right knee': 'Wo: rechtes Knie', 'The knee joint, where the two bones meet': 'Das Kniegelenk:\nhier treffen sich\ndie Knochen',
+    'Thighbone (femur)': 'Oberschenkel-\nknochen (Femur)', 'Shinbone (tibia)': 'Schienbein (Tibia)', 'Thighbone': 'Oberschenkel-\nknochen', 'Shinbone': 'Schienbein',
+    'Smooth cartilage': 'Glatter Knorpel', 'Rough cartilage': 'Rauer Knorpel', 'Thin, frayed\ncartilage': 'Dünner, ausge-\nfranster Knorpel', 'Cartilage worn away': 'Knorpel abgenutzt',
+    'Damaged meniscus': 'Geschädigter Meniskus', 'Meniscus (cushion)': 'Meniskus (Polster)',
+    'Swollen,\ninflamed\njoint lining': 'Gelenk-\ninnenhaut:\ngeschwollen,\nentzündet', 'Joint lining': 'Gelenk-\ninnenhaut', 'Joint fluid': 'Gelenk-\nflüssigkeit',
+    'Bone spurs': 'Knochen-\nsporne', 'Loose bit': 'Loses Stück', 'Bone end\nchanges shape': 'Knochenende\nverformt sich', 'Bone rubs on bone': 'Knochen reibt\nauf Knochen',
+    'Joint space:\nwhere the cartilage is': 'Gelenkspalt:\nhier liegt der Knorpel', 'Joint space looks\nnormal: early damage\ndoes not usually show': 'Gelenkspalt wirkt\nnormal: frühe Schäden\nsieht man meist nicht',
+    'Joint space\nnarrower': 'Gelenkspalt\nschmaler', 'Joint space lost': 'Gelenkspalt\nverschwunden', 'Changes in\nthe bone': 'Veränderungen\nam Knochen'
+  };
+  let LANG = 'en';
+  const LANG_KEY = 'patient-ed-lang', EN_TITLE = document.title;
+  const has = k => Object.prototype.hasOwnProperty.call(DE, k);
+  const T = s => LANG === 'de' && has(s) ? DE[s] : s;
+  const TL = lines => { const k = lines.join('\n'); return LANG === 'de' && has(k) ? DE[k].split('\n') : lines; };
+  // The fixed text of the page: every text node and label outside the parts the script rewrites, with its English kept.
+  const DYNAMIC = 'script, style, #langSel, #deSrcNote, #srclist, #case, #script, #cap, #walklabel, #pic';
+  const FIXED = [], ATTRS = [];
+  { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (n.nodeValue.trim() && !n.parentElement.closest(DYNAMIC)) FIXED.push([n, n.nodeValue]);
+    document.querySelectorAll('[aria-label], [alt], [title]').forEach(el => { if (el.closest(DYNAMIC)) return;
+      ['aria-label', 'alt', 'title'].forEach(a => { if (el.hasAttribute(a)) ATTRS.push([el, a, el.getAttribute(a)]); }); }); }
+  function applyFixed() {
+    FIXED.forEach(([node, en]) => { const k = en.replace(/\s+/g, ' ').trim();
+      node.nodeValue = LANG === 'de' && has(k) ? en.match(/^\s*/)[0] + DE[k] + en.match(/\s*$/)[0] : en; });
+    ATTRS.forEach(([el, a, en]) => el.setAttribute(a, T(en)));
+    document.title = T(EN_TITLE);
+    document.documentElement.lang = LANG;
+    document.getElementById('deSrcNote').hidden = LANG !== 'de';
+  }
+  function initialLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'de' || q === 'en') return q;
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'de' || s === 'en') return s; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
 
   // ---------- the shapes, on a plate 1040 by 780 (y from -40); the leg ends at the skin, x = 900 ----------
   // Thighbone: the inner knuckle (condyle), an arc in its own frame; the whole bone is moved down by D until its cartilage meets the shinbone's.
@@ -331,6 +419,7 @@ const IMG = { legs: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhp
   // ---------- drawing ----------
   const INK = '#26211f', HOT = '#a3361f';
   function label(lines, targets, pos, anchor, o) {
+    lines = TL(lines);
     const ink = o.xray ? (o.hot ? '#ffd166' : '#f2f4f5') : (o.hot ? HOT : INK), halo = o.xray ? '#11161a' : '#fffdf8', fs = 19;
     let s = '';
     const ex = anchor === 'end' ? pos[0] + 6 : pos[0] - 6, ey = pos[1] - 6;
@@ -418,7 +507,7 @@ const IMG = { legs: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhp
     s += '<g transform="translate(' + f(VB[0] + 14) + ',' + f(VB[1] + VB[3] - 220) + ')"><rect width="150" height="206" rx="8" fill="#f3efe9" stroke="' + (xray ? '#58636a' : '#cdbfae') + '" stroke-width="1.5"/>' +
       '<svg x="4" y="4" width="142" height="172" viewBox="70 230 460 556" preserveAspectRatio="xMidYMid slice">' + (IMG.legs ? '<image href="' + IMG.legs + '" x="0" y="0" width="600" height="800" preserveAspectRatio="none"/>' : LEGS_DRAWN) +
       '<rect x="203" y="350" width="80" height="104" fill="none" stroke="#1f6fd1" stroke-width="5" stroke-dasharray="12 7"/></svg>' +
-      '<text x="75" y="194" text-anchor="middle" font-size="14.5" font-family="-apple-system, system-ui, sans-serif" fill="#3d3833">Where: right knee</text></g>';
+      '<text x="75" y="194" text-anchor="middle" font-size="14.5" font-family="-apple-system, system-ui, sans-serif" fill="#3d3833">' + T('Where: right knee') + '</text></g>';
     s += '</g>';
     return s;
   }
@@ -446,7 +535,7 @@ const IMG = { legs: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhp
     const x = 228, yt = Yf(x, G.fl) + D, yb = Yt(x), col = xray ? '#9fd0ff' : '#1f5f8b';
     return '<path d="M' + (x - 8) + ',' + f(yt + 2) + 'h16M' + x + ',' + f(yt + 2) + 'V' + f(yb - 2) + 'M' + (x - 8) + ',' + f(yb - 2) + 'h16" stroke="' + col + '" stroke-width="2.6" fill="none" opacity="0.9"/>' +
       '<line x1="' + x + '" y1="' + f((yt + yb) / 2) + '" x2="' + 126 + '" y2="236" stroke="' + col + '" stroke-width="1.6"/>' +
-      '<text x="132" y="242" font-size="20" font-weight="700" font-family="-apple-system, system-ui, Helvetica Neue, Arial, sans-serif" fill="' + col + '" stroke="' + (xray ? '#11161a' : '#fffdf8') + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">The knee joint, where the two bones meet</text>';
+      '<text x="132" y="' + (242 - 22 * (TL(['The knee joint, where the two bones meet']).length - 1)) + '" font-size="20" font-weight="700" font-family="-apple-system, system-ui, Helvetica Neue, Arial, sans-serif" fill="' + col + '" stroke="' + (xray ? '#11161a' : '#fffdf8') + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + TL(['The knee joint, where the two bones meet']).map((l, i) => '<tspan x="132" dy="' + (i ? 22 : 0) + '">' + l + '</tspan>').join('') + '</text>';
   }
   function labels(G, st, xray, D, men, c0, c1, cap) {
     const stage = Math.round(G.s), L = [], o = { xray }, hot = { xray, hot: true };
@@ -505,13 +594,16 @@ const IMG = { legs: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhp
   window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fit(); render(); }, 60); });
   function words() {
     const S = STAGES[st.stage];
-    document.getElementById('case').textContent = (st.stage + 1) + '. ' + S.name;
+    document.getElementById('case').textContent = (st.stage + 1) + '. ' + T(S.name);
     const extra = [];
     if (st.view === 'xray') extra.push(XRAY_LINE);
     if (st.walking) extra.push(WALK_LINE[st.stage === 3 ? 1 : 0]);
-    document.getElementById('script').innerHTML = S.steps.map(t => '<li>' + t + '</li>').join('') + extra.map(t => '<li class="extra">' + t + '</li>').join('');
-    document.getElementById('cap').textContent = CAP[st.view];
-    svg.setAttribute('aria-label', st.view === 'xray' ? 'Drawing of the inner side of a knee as it shows on an x-ray, stage ' + (st.stage + 1) + ': ' + S.name : 'Close-up drawing of the inner side of a knee, cut open from the front, stage ' + (st.stage + 1) + ': ' + S.name);
+    document.getElementById('script').innerHTML = S.steps.map(t => '<li>' + T(t) + '</li>').join('') + extra.map(t => '<li class="extra">' + T(t) + '</li>').join('');
+    document.getElementById('cap').textContent = T(CAP[st.view]);
+    svg.setAttribute('aria-label', LANG === 'de'
+      ? (st.view === 'xray' ? 'Zeichnung der Innenseite eines Knies, wie sie im Röntgenbild erscheint, Stadium ' : 'Nahzeichnung der Innenseite eines Knies, von vorne aufgeschnitten, Stadium ') + (st.stage + 1) + ': ' + T(S.name)
+      : st.view === 'xray' ? 'Drawing of the inner side of a knee as it shows on an x-ray, stage ' + (st.stage + 1) + ': ' + S.name : 'Close-up drawing of the inner side of a knee, cut open from the front, stage ' + (st.stage + 1) + ': ' + S.name);
+    document.getElementById('walklabel').textContent = T(st.walking ? 'Stop' : 'Walk');
   }
   function tick(now) {
     raf = 0; let more = false;
@@ -540,13 +632,17 @@ const IMG = { legs: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhp
   const walkBtn = document.getElementById('walk');
   walkBtn.addEventListener('click', () => {
     st.walking = !st.walking; walkBtn.setAttribute('aria-pressed', String(st.walking));
-    document.getElementById('walklabel').textContent = st.walking ? 'Stop' : 'Walk';
     document.getElementById('walkicon').setAttribute('d', st.walking ? 'M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z' : 'M2,1 L13,7 L2,13 Z');
     // With reduced motion, the step is shown as one still picture, with the weight on the knee.
     if (!st.walking) { st.u = 0; st.phase = 0; }
     else if (reduce) st.u = 1;
     words(); if (reduce || !st.walking) render(); else kick();
   });
+  // Switching language rewrites every word and keeps the stage, the view and the step.
+  const langSel = document.getElementById('langSel');
+  function applyLang(lang) { LANG = lang === 'de' ? 'de' : 'en'; langSel.value = LANG; applyFixed(); words(); fit(); render(); }
+  langSel.addEventListener('change', () => { try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {} applyLang(langSel.value); });
+  LANG = initialLang(); langSel.value = LANG; applyFixed();
   fit(); words(); render();
   window.kneeState = () => ({ stage: st.stage, s: st.s, view: st.view, walking: st.walking, u: st.u, animating: st.animating || !!raf, frames: st.frames, reduce });
   window.kneeLegs = legsSVG;

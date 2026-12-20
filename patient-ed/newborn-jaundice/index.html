@@ -29,6 +29,9 @@ header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; a
 h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; }
 h1 span { font-weight: 400; color: var(--ink-2); }
 .notice { margin: 4px 0 0; font-size: 12px; color: var(--muted); border-left: 3px solid var(--warning); padding-left: 8px; }
+.topnav { display: flex; gap: 8px; align-items: center; }
+.lang { min-height: 44px; height: 44px; padding: 0 10px; font: inherit; font-weight: 500; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
 .allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 16px;
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 500; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 362px; gap: 14px; min-height: 0; }
@@ -91,7 +94,10 @@ button { font: inherit; color: var(--ink); }
       <h1>Newborn jaundice <span>· where the yellow comes from, and how it clears</span></h1>
       <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
-    <a class="allpages" href="../index.html">All pages</a>
+    <div class="topnav">
+      <select class="lang" id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" href="../index.html">All pages</a>
+    </div>
   </header>
   <main>
     <figure class="pic" id="pic" aria-label="A newborn lying on its back, seen from above, with the belly drawn see-through"></figure>
@@ -131,6 +137,7 @@ button { font: inherit; color: var(--ink); }
   <div class="srcbox">
     <div class="srchead"><h2 id="srcTitle">Sources for every statement</h2><button type="button" class="tool" id="srcClose">Close</button></div>
     <div class="srcbody">
+      <p id="deSrcNote" lang="de" hidden>Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
       <p>Every sentence on this page comes from one of these sources, all opened and read on 20 December 2026. The numbers after each step point here. The drawing is a schematic made for this page.</p>
       <ol id="srcList">
         <li data-src><b>Jaundice in babies.</b> NHS (nhs.uk), page last reviewed 24 March 2026. <a href="https://www.nhs.uk/conditions/jaundice-newborn/">https://www.nhs.uk/conditions/jaundice-newborn/</a></li>
@@ -149,6 +156,93 @@ button { font: inherit; color: var(--ink); }
 <script>
 (() => {
 'use strict';
+// ---------------- German (patient-ed/TRANSLATE-DE.md) ----------------
+// Claude's German, written without a native speaker and not yet checked by one. Each key is the English exactly as the page writes it;
+// the steps are keyed without their source numbers, which are added back unchanged.
+let LANG = 'en';
+const DE = {
+  'Newborn jaundice: where the yellow comes from and how it clears': 'Neugeborenengelbsucht: woher das Gelb kommt und wie es verschwindet',
+  'Newborn jaundice': 'Neugeborenengelbsucht',
+  '· where the yellow comes from, and how it clears': '· woher das Gelb kommt und wie es verschwindet',
+  'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.':
+    'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+  'All pages': 'Alle Seiten',
+  'A newborn lying on its back, seen from above, with the belly drawn see-through': 'Ein Neugeborenes auf dem Rücken, von oben gesehen, der Bauch durchsichtig gezeichnet',
+  'Newborn lying on its back with the liver, bile duct, gut and stomach drawn see-through': 'Neugeborenes auf dem Rücken, Leber, Gallengang, Darm und Magen durchsichtig gezeichnet',
+  'Over the first two weeks': 'In den ersten zwei Wochen',
+  'When': 'Wann', 'First day': 'Erster Tag', 'Days 3 to 4': 'Tag 3 bis 4', 'About 2 weeks': 'ca. 2 Wochen',
+  'What helps clear it': 'Was beim Ausscheiden hilft', 'What helps': 'Was hilft', 'Feeding often': 'Häufiges Trinken', 'Blue light': 'Blaulicht',
+  'Pause flow': 'Fluss anhalten', 'Play flow': 'Fluss abspielen', 'Sources (7)': 'Quellen (7)',
+  'Schematic drawing, not to scale; the curve is a shape, not a measurement. Not reviewed by a clinician yet.':
+    'Schematische Zeichnung, nicht maßstabsgetreu; die Kurve zeigt eine Form, keine Messung. Noch nicht fachlich geprüft.',
+  'Sources for every statement': 'Quellen für jede Aussage', 'Close': 'Schließen',
+  'Every sentence on this page comes from one of these sources, all opened and read on 20 December 2026. The numbers after each step point here. The drawing is a schematic made for this page.':
+    'Jeder Satz auf dieser Seite stammt aus einer dieser Quellen; alle wurden am 20. Dezember 2026 geöffnet und gelesen. Die Zahlen nach jedem Schritt verweisen hierher. Die Zeichnung ist ein Schema, das für diese Seite gemacht wurde.',
+  'Left off for want of an opened source: where in the body old red cells are broken down, the chemical names of the forms of bilirubin, and any bilirubin level or treatment threshold.':
+    'Weggelassen, weil keine geöffnete Quelle es belegt: wo im Körper alte rote Blutkörperchen abgebaut werden, die chemischen Namen der Formen von Bilirubin und jeder Bilirubinwert oder Grenzwert für eine Behandlung.',
+  // case titles and steps
+  'First day: how bilirubin is made and cleared': 'Erster Tag: wie Bilirubin entsteht und ausgeschieden wird',
+  'Red blood cells carry oxygen. When old ones are broken down, they make a yellow substance called bilirubin.':
+    'Rote Blutkörperchen tragen Sauerstoff. Wenn alte abgebaut werden, entsteht ein gelber Stoff namens Bilirubin.',
+  'A newborn has a high number of red blood cells, broken down and replaced often, so a lot of bilirubin is made.':
+    'Ein Neugeborenes hat sehr viele rote Blutkörperchen, die oft abgebaut und ersetzt werden; so entsteht viel Bilirubin.',
+  'The liver removes bilirubin from the blood and passes it out through the bile ducts in bile. It leaves the body in the stool (poo).':
+    'Die Leber holt Bilirubin aus dem Blut und gibt es mit der Galle über die Gallengänge ab. Es verlässt den Körper mit dem Stuhl.',
+  'Before birth, the mother’s liver removed bilirubin for the baby. After birth, the baby’s own liver must do it.':
+    'Vor der Geburt hat die Leber der Mutter das Bilirubin für das Baby entfernt. Nach der Geburt muss die Leber des Babys das selbst tun.',
+  'Days 3 to 4: the yellow builds up': 'Tag 3 bis 4: Das Gelb nimmt zu',
+  'A newborn’s liver is not fully developed, so it is less effective at removing bilirubin from the blood.':
+    'Die Leber eines Neugeborenen ist noch nicht voll entwickelt und entfernt Bilirubin deshalb weniger gut aus dem Blut.',
+  'Bilirubin builds up in the blood, and the skin and the whites of the eyes turn yellow. This is jaundice.':
+    'Bilirubin sammelt sich im Blut, und die Haut und das Weiße der Augen werden gelb. Das ist die Gelbsucht.',
+  'The yellow usually starts on the face, then moves to the chest, belly, arms and legs as the level gets higher.':
+    'Das Gelb beginnt meist im Gesicht und geht dann auf Brust, Bauch, Arme und Beine über, wenn der Wert steigt.',
+  'High bilirubin levels can lead to brain damage, so newborns are often tested as a precaution.':
+    'Hohe Bilirubinwerte können zu Hirnschäden führen, deshalb werden Neugeborene oft vorsorglich getestet.',
+  'Feeding often: more leaves in the stool': 'Häufiges Trinken: mehr geht mit dem Stuhl hinaus',
+  'Bilirubin that the liver has removed leaves the body in the stool (poo).': 'Bilirubin, das die Leber entfernt hat, verlässt den Körper mit dem Stuhl.',
+  'Passing waste, in wet nappies and stools, also removes bilirubin from the baby’s blood.':
+    'Auch die Ausscheidungen, in nassen Windeln und im Stuhl, entfernen Bilirubin aus dem Blut des Babys.',
+  'Frequent, effective feeding helps the baby’s liver remove bilirubin from the blood.':
+    'Häufiges, wirksames Trinken hilft der Leber des Babys, Bilirubin aus dem Blut zu entfernen.',
+  'Jaundice can make a baby less wakeful, and so less ready to feed.': 'Gelbsucht kann ein Baby weniger wach und dadurch weniger trinkbereit machen.',
+  'Blue light (phototherapy)': 'Blaulicht (Fototherapie)',
+  'The baby lies under a special blue light, undressed apart from a nappy so the light reaches as much skin as possible. The eyes are covered.':
+    'Das Baby liegt unter einem speziellen blauen Licht, nur mit einer Windel, damit das Licht möglichst viel Haut erreicht. Die Augen sind abgedeckt.',
+  'The light changes the bilirubin in the blood into a form the liver can break down more easily.':
+    'Das Licht wandelt das Bilirubin im Blut in eine Form um, die die Leber leichter abbauen kann.',
+  'The body then passes it out. Plenty of urine (wee) helps the bilirubin leave the body.':
+    'Der Körper scheidet es dann aus. Viel Urin hilft, dass das Bilirubin den Körper verlässt.',
+  'It is a special light, not sunlight. Sunlight is not a safe way to treat jaundice.':
+    'Es ist ein spezielles Licht, kein Sonnenlicht. Sonnenlicht ist kein sicherer Weg, Gelbsucht zu behandeln.',
+  'About 2 weeks: the liver has caught up': 'Etwa 2 Wochen: Die Leber hat aufgeholt',
+  'By the time a baby is about 2 weeks old, the liver is more effective at processing bilirubin.':
+    'Wenn ein Baby etwa 2 Wochen alt ist, verarbeitet die Leber Bilirubin wirksamer.',
+  'Bilirubin levels usually rise over the first few days, then fall slowly over the next week or two.':
+    'Die Bilirubinwerte steigen meist in den ersten Tagen und sinken dann in den nächsten ein bis zwei Wochen langsam.',
+  'Newborn jaundice is usually harmless, and it usually goes by about 2 weeks without treatment.':
+    'Neugeborenengelbsucht ist meist harmlos und verschwindet meist bis etwa 2 Wochen ohne Behandlung.',
+  'Yellow that starts in the first 24 hours, or lasts past 2 weeks, can be a sign of another condition, so doctors look for its cause.':
+    'Gelb, das in den ersten 24 Stunden beginnt oder länger als 2 Wochen bleibt, kann ein Zeichen einer anderen Erkrankung sein; deshalb suchen Ärztinnen und Ärzte nach der Ursache.',
+  // labels on the picture
+  'Liver': 'Leber', 'takes bilirubin out of the blood': 'holt Bilirubin aus dem Blut', 'still young: slow to clear bilirubin': 'noch unreif: entfernt Bilirubin langsam',
+  'helped by frequent feeding': 'häufiges Trinken hilft ihr', 'breaks it down more easily': 'baut es leichter ab', 'more developed: clears bilirubin well': 'weiter entwickelt: entfernt Bilirubin gut',
+  'Blood brings bilirubin': 'Blut bringt Bilirubin', 'to the liver': 'zur Leber', 'Bile duct': 'Gallengang', 'carries bilirubin out of the liver': 'leitet Bilirubin aus der Leber',
+  'Gut': 'Darm', 'Stool (poo)': 'Stuhl', 'carries bilirubin out': 'führt Bilirubin ab', 'Wee and poo': 'Urin und Stuhl', 'carry bilirubin out': 'führen Bilirubin ab',
+  'Skin': 'Haut', 'a little yellow on the face': 'etwas gelb im Gesicht', 'yellow from the face down': 'gelb vom Gesicht abwärts', 'bare, so the light reaches it': 'frei, damit das Licht sie erreicht',
+  'the yellow has gone': 'das Gelb ist verschwunden', 'Stomach': 'Magen', 'milk from each feed': 'Milch jeder Mahlzeit', 'Special blue light': 'Spezielles Blaulicht', 'Eyes covered': 'Augen abgedeckt',
+  // the magnifier
+  'Blood, magnified': 'Blut, vergrößert', 'An old red cell breaks': 'Ein altes rotes Blutkörperchen', 'down into bilirubin': 'zerfällt zu Bilirubin',
+  'Skin, magnified': 'Haut, vergrößert', 'The light changes': 'Das Licht verändert', 'bilirubin in the blood': 'Bilirubin im Blut',
+  'red cell': 'rotes Blutkörperchen', 'bilirubin': 'Bilirubin', 'milk': 'Milch', 'changed by the light': 'vom Licht verändert',
+  'blue light': 'Blaulicht', 'skin': 'Haut', 'small blood vessel': 'kleines Blutgefäß',
+  // the curve in the panel
+  'birth': 'Geburt', '2 weeks': '2 Wochen', 'most noticeable around day 3': 'am stärksten um Tag 3', 'then falls slowly': 'sinkt dann langsam',
+};
+const has = v => Object.prototype.hasOwnProperty.call(DE, v);
+const tr = v => LANG === 'de' && has(v) ? DE[v] : v;
+// A step: the sentence translated, its source numbers kept as they are.
+const trStep = v => { const i = v.indexOf('<sup>'); return i < 0 ? tr(v) : tr(v.slice(0, i)) + v.slice(i); };
 const NS = 'http://www.w3.org/2000/svg';
 const f = v => (+v).toFixed(1);
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -447,8 +541,8 @@ function drawLabels(key) {
   let h = '';
   for (const [t, sub, a, p, anc, e] of LABELS[key]) {
     h += '<path class="lead" d="M' + f(a[0]) + ',' + f(a[1]) + ' L' + f(e[0]) + ',' + f(e[1]) + '"/><circle class="leaddot" cx="' + a[0] + '" cy="' + a[1] + '" r="3.4"/>';
-    h += '<text class="lbl" x="' + p[0] + '" y="' + p[1] + '" text-anchor="' + anc + '">' + esc(t) + '</text>';
-    if (sub) h += '<text class="lbl2" x="' + p[0] + '" y="' + (p[1] + 24) + '" text-anchor="' + anc + '">' + esc(sub) + '</text>';
+    h += '<text class="lbl" x="' + p[0] + '" y="' + p[1] + '" text-anchor="' + anc + '">' + esc(tr(t)) + '</text>';
+    if (sub) h += '<text class="lbl2" x="' + p[0] + '" y="' + (p[1] + 24) + '" text-anchor="' + anc + '">' + esc(tr(sub)) + '</text>';
   }
   $('#labels').innerHTML = h;
 }
@@ -504,9 +598,9 @@ function drawMagSkin(t, key) {
   const drift = (t * 14) % 240;
   for (let i = 0; i < 5; i++) { let x = -100 + i * 50 + drift; if (x > 125) x -= 240; h += '<g transform="translate(' + f(x) + ' 35) scale(0.55)">' + cellShape(0, 0, 10 + i * 30, i % 2 === 1) + '</g>'; }
   for (let i = 0; i < 12; i++) { let x = -115 + i * 20 + drift * 0.9; x = ((x + 120) % 240) - 120; const y = 26 + ((i * 7) % 20); h += (x > -40 + (i % 3) * 15) ? cdot(x, y, 4) : bdot(x, y, 4); }
-  h += '<text x="0" y="-84" text-anchor="middle" class="ctext" style="fill:#203a78;font-weight:700">blue light</text>';
-  h += '<text x="-74" y="-36" class="ctext" style="fill:#6b3d2e">skin</text>';
-  h += '<text x="0" y="82" text-anchor="middle" class="ctext" style="fill:#6b3d2e">small blood vessel</text>';
+  h += '<text x="0" y="-84" text-anchor="middle" class="ctext" style="fill:#203a78;font-weight:700">' + tr('blue light') + '</text>';
+  h += '<text x="-74" y="-36" class="ctext" style="fill:#6b3d2e">' + tr('skin') + '</text>';
+  h += '<text x="0" y="82" text-anchor="middle" class="ctext" style="fill:#6b3d2e">' + tr('small blood vessel') + '</text>';
   $('#magSkin').innerHTML = h;
 }
 function drawCone(key) {
@@ -517,12 +611,12 @@ function drawCone(key) {
   const lines = key === 'light'
     ? [['Skin, magnified', 'cap'], ['The light changes', 'lbl2'], ['bilirubin in the blood', 'lbl2']]
     : [['Blood, magnified', 'cap'], ['An old red cell breaks', 'lbl2'], ['down into bilirubin', 'lbl2']];
-  let h = lines.map((l, i) => '<text class="' + l[1] + '" x="282" y="' + (40 + i * 25) + '">' + l[0] + '</text>').join('');
+  let h = lines.map((l, i) => '<text class="' + l[1] + '" x="282" y="' + (40 + i * 25) + '">' + tr(l[0]) + '</text>').join('');
   // legend
   const leg = key === 'light' ? [['b', 'bilirubin'], ['c', 'changed by the light']] : key === 'feed' ? [['r', 'red cell'], ['b', 'bilirubin'], ['m', 'milk']] : [['r', 'red cell'], ['b', 'bilirubin']];
   leg.forEach((l, i) => { const y = 128 + i * 28, x = 292;
     h += l[0] === 'b' ? bdot(x, y - 5, 6) : l[0] === 'c' ? cdot(x, y - 5, 6) : l[0] === 'm' ? '<circle cx="' + x + '" cy="' + (y - 5) + '" r="6" fill="#fff" stroke="#9b938a" stroke-width="1.4"/>' : '<ellipse cx="' + x + '" cy="' + (y - 5) + '" rx="8" ry="7.5" fill="url(#gCell)" stroke="#8a2030" stroke-width="0.8"/>';
-    h += '<text class="lbl2" x="' + (x + 16) + '" y="' + y + '">' + l[1] + '</text>'; });
+    h += '<text class="lbl2" x="' + (x + 16) + '" y="' + y + '">' + tr(l[1]) + '</text>'; });
   $('#magCap').innerHTML = h;
 }
 
@@ -602,8 +696,8 @@ function drawCourse(key) {
   let h = '<defs><linearGradient id="gCourse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c419" stop-opacity="0.55"/><stop offset="1" stop-color="#f0c419" stop-opacity="0.08"/></linearGradient></defs>';
   h += '<path d="' + d + ' L334,64 L6,64 Z" fill="url(#gCourse)"/><path id="courseLine" d="' + d + '" fill="none" stroke="#c9a21e" stroke-width="2.4"/>';
   h += '<line x1="6" y1="64" x2="334" y2="64" stroke="var(--muted)" stroke-width="1"/>';
-  h += '<text x="6" y="77" font-size="10.5" fill="var(--muted)">birth</text><text x="334" y="77" font-size="10.5" fill="var(--muted)" text-anchor="end">2 weeks</text>';
-  h += '<text x="98" y="14" font-size="10.5" fill="var(--muted)">most noticeable around day 3</text><text x="244" y="40" font-size="10.5" fill="var(--muted)" text-anchor="middle">then falls slowly</text>';
+  h += '<text x="6" y="77" font-size="10.5" fill="var(--muted)">' + tr('birth') + '</text><text x="334" y="77" font-size="10.5" fill="var(--muted)" text-anchor="end">' + tr('2 weeks') + '</text>';
+  h += '<text x="98" y="14" font-size="10.5" fill="var(--muted)">' + tr('most noticeable around day 3') + '</text><text x="244" y="40" font-size="10.5" fill="var(--muted)" text-anchor="middle">' + tr('then falls slowly') + '</text>';
   c.innerHTML = h;
   const cur = CASES[key].time, centers = { first: 340 / 6, peak: 170, weeks: 340 * 5 / 6 };
   let g = '';
@@ -619,8 +713,8 @@ function drawCourse(key) {
 let current = 'first', playing = !RM, last = 0, clock = 0;
 function setCase(key) {
   current = key; const C = CASES[key];
-  document.getElementById('caseTitle').textContent = C.title;
-  document.getElementById('steps').innerHTML = C.steps.map(s => '<li>' + s + '</li>').join('');
+  document.getElementById('caseTitle').textContent = tr(C.title);
+  document.getElementById('steps').innerHTML = C.steps.map(s => '<li>' + trStep(s) + '</li>').join('');
   document.querySelectorAll('[data-case]').forEach(b => { const k = b.dataset.case; b.setAttribute('aria-pressed', String(k === key || (k === C.time && (key === 'feed' || key === 'light')))); });
   const tt = C.tint;
   svg.querySelectorAll('[data-tint]').forEach(g => { const k = g.dataset.tint.replace(/2$/, ''); g.setAttribute('opacity', String(tt[k] || 0)); });
@@ -643,7 +737,7 @@ function tick(now) {
 }
 function setPlaying(on) {
   playing = on; const b = document.getElementById('play');
-  b.textContent = on ? 'Pause flow' : 'Play flow'; b.setAttribute('aria-pressed', String(!on));
+  b.textContent = tr(on ? 'Pause flow' : 'Play flow'); b.setAttribute('aria-pressed', String(!on));
   if (on) { last = 0; requestAnimationFrame(tick); }
 }
 document.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => setCase(b.dataset.case)));
@@ -654,6 +748,37 @@ document.getElementById('srcClose').addEventListener('click', () => { src.hidden
 src.addEventListener('click', e => { if (e.target === src) src.hidden = true; });
 setCase('first');
 setPlaying(playing);
+
+// ---------------- the language menu ----------------
+// The page's own text nodes and attributes, recorded in English once; what the script draws is redrawn by setCase.
+const STATIC = [];
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION)$/.test(p.nodeName) || p.closest('#plate, #course, #caseTitle, #steps, #play, #srcList')) continue;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+    if (m[2] && has(m[2])) STATIC.push({ node: n, pre: m[1], en: m[2], post: m[3] });
+  }
+  document.querySelectorAll('[aria-label], [alt], [title]').forEach(el => ['aria-label', 'alt', 'title'].forEach(a => { const v = el.getAttribute(a); if (v && has(v)) STATIC.push({ el, attr: a, en: v }); }));
+}
+const TITLE_EN = document.title, langSel = document.getElementById('lang'), LANG_KEY = 'patient-ed-lang';
+function applyLang(lang) {
+  LANG = lang === 'de' ? 'de' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = tr(TITLE_EN);
+  STATIC.forEach(x => { if (x.attr) x.el.setAttribute(x.attr, tr(x.en)); else x.node.nodeValue = x.pre + tr(x.en) + x.post; });
+  langSel.value = LANG; document.getElementById('deSrcNote').hidden = LANG !== 'de';
+  document.getElementById('play').textContent = tr(playing ? 'Pause flow' : 'Play flow');
+  setCase(current);
+  if (current !== 'light' && $('#magSkin').innerHTML) drawMagSkin(clock, current);   // the hidden skin view keeps no words of the other language
+}
+function startLang() {
+  const q = /[?&]lang=(en|de)(?:&|$)/.exec(location.search); if (q) return q[1];
+  try { const v = localStorage.getItem(LANG_KEY); if (v === 'en' || v === 'de') return v; } catch (e) {}
+  return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+}
+langSel.addEventListener('change', () => { try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {} applyLang(langSel.value); });
+applyLang(startLang());
 window.__nj = { state: () => current, playing: () => playing, dots: () => POOL.filter(c => c.style.display !== 'none').map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')).join(' ') };
 })();
 </script>
