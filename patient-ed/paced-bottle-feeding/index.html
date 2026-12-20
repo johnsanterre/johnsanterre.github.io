@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bottle feeding: how the tilt sets the milk flow</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/paced-bottle-feeding/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --accent: #2a78d6; --bad: #b42323; --sel-bg: #2a78d6; --sel-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #6aa8f0; --bad: #e66767; --sel-bg: #3987e5; --sel-ink: #ffffff; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--page); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 4px; padding: 8px 14px 10px; height: 100vh; height: 100dvh; }
+.top { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.top h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -0.01em; }
+.top .sub { flex: 1; color: var(--ink-2); font-size: 14px; }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 96px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ink-2); background: var(--surface); }
+.notice { margin: 0; font-size: 12px; color: var(--muted); }
+.stage { display: grid; grid-template-columns: 326px minmax(0, 1fr); gap: 14px; min-height: 0; }
+.side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.lab { font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 3px; }
+.tilt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tilt button { font: inherit; font-size: 13.5px; line-height: 1.2; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  min-height: 74px; padding: 4px 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; touch-action: manipulation; }
+.tilt button svg { width: 58px; height: 30px; display: block; }
+.tilt button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); }
+.hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.feed { display: flex; align-items: center; gap: 8px; }
+.play { font: inherit; font-size: 14.5px; font-weight: 600; min-height: 46px; min-width: 138px; white-space: nowrap; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; touch-action: manipulation; }
+.play svg { width: 14px; height: 14px; }
+.phases { display: flex; flex-wrap: wrap; gap: 4px; }
+.phases span { font-size: 12px; padding: 3px 7px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+.phases span.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.phases span.held { background: var(--bad); color: #fff; border-color: var(--bad); }
+.case { margin: 4px 0 0; font-size: 18px; font-weight: 650; line-height: 1.25; }
+ol.script { margin: 0; padding-left: 22px;  display: flex; flex-direction: column; gap: 5px; font-size: 15px; line-height: 1.36; }
+ol.script li::marker { font-weight: 700; color: var(--accent); }
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 0; font-size: 12px; color: var(--muted); }
+.foot p { margin: 0; }
+details.sources > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; }
+details.sources > summary::before { content: "\25B8"; margin-right: 6px; }
+details.sources[open] > summary::before { content: "\25BE"; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; left: 14px; bottom: 58px; width: min(600px, calc(100vw - 28px)); max-height: 64vh; overflow: auto;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); font-size: 13px; }
+.srcbox ol { padding-left: 18px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; } .srcbox a { word-break: break-all; color: var(--series-1); }
+figure.plate { margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+figure.plate svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+button:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+@media (orientation: portrait) {
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+  figure.plate { order: 1; }
+  .side { order: 2; display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 18px; row-gap: 8px;
+    grid-template-areas: "t c" "h c" "f c" ". c" "s c"; }
+  ol.script { font-size: 17px; gap: 8px; } .case { font-size: 20px; }
+  .side .tiltg { grid-area: t; } .side .hint { grid-area: h; } .side .feed { grid-area: f; } .side .words { grid-area: c; } .side .foot { grid-area: s; margin-top: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Bottle feeding: how the tilt sets the milk flow</h1>
+  <span class="sub">A cut through the middle of a baby's head, enlarged</span>
+  <a class="allpages" href="../index.html">All pages</a>
+</header>
+<p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+<main class="stage">
+  <section class="side" aria-label="Controls and explanation">
+    <div class="tiltg">
+      <p class="lab">Tilt of the bottle</p>
+      <div class="tilt" id="tilt">
+        <button type="button" data-zone="flat" aria-pressed="false"><svg viewBox="0 0 58 30" aria-hidden="true"><line x1="2" y1="27" x2="56" y2="27" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"/><g transform="rotate(-8 46 16)"><rect x="6" y="10" width="30" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M36 12 L44 14 L52 16.5 L44 19 L36 21Z" fill="currentColor"/></g></svg>Flat or tipped down</button>
+        <button type="button" data-zone="slight" aria-pressed="false"><svg viewBox="0 0 58 30" aria-hidden="true"><line x1="2" y1="27" x2="56" y2="27" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"/><g transform="rotate(14 46 16)"><rect x="6" y="10" width="30" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M36 12 L44 14 L52 16.5 L44 19 L36 21Z" fill="currentColor"/></g></svg>Slightly tipped</button>
+        <button type="button" data-zone="steep" aria-pressed="false"><svg viewBox="0 0 58 30" aria-hidden="true"><line x1="2" y1="27" x2="56" y2="27" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"/><g transform="rotate(42 46 16)"><rect x="6" y="10" width="30" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M36 12 L44 14 L52 16.5 L44 19 L36 21Z" fill="currentColor"/></g></svg>Tipped up steeply</button>
+      </div>
+    </div>
+    <p class="hint">Or drag the bottle in the picture to tip it up or down.</p>
+    <div class="feed">
+      <button type="button" class="play" id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playicon" d="M2 1 L13 7 L2 13Z" fill="currentColor"/></svg><span id="playtext">Play the feed</span></button>
+      <div class="phases" id="phases" aria-hidden="true"><span data-p="suck">Suck</span><span data-p="swallow">Swallow</span><span data-p="breathe">Breathe</span><span data-p="break">Break</span></div>
+    </div>
+    <div class="words">
+      <h2 class="case" id="case"></h2>
+      <ol class="script" id="script"></ol>
+    </div>
+    <div class="foot">
+      <p>Schematic drawing, not to scale; the bottle is drawn at about half size. Where one tilt turns into the next is the drawing's, not a measurement. Not reviewed by a clinician yet.</p>
+      <details class="sources" id="sources">
+        <summary>Sources for every statement (5)</summary>
+        <div class="srcbox">
+          <p>Each numbered step comes from these opened sources; the names on the picture are standard anatomy. The page shows no angle, amount or time, because the sources give none.</p>
+          <ol>
+            <li data-src><b>Bottle feeding advice.</b> NHS (nhs.uk), page last reviewed 2 April 2024. "How to bottle feed your baby" and "Your questions about bottle feeding". Supports: the bottle flat but slightly tipped lets the milk flow steadily and helps keep the baby from taking in air; swallowed air can leave a baby uncomfortable and crying until it comes up; drinking milk too quickly can make a baby sick; a semi-upright hold with the head supported lets the baby breathe and swallow comfortably. <a href="https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/">https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/</a></li>
+            <li data-src><b>Bottle feeding your baby.</b> NHS Best Start in Life (nhs.uk), no date shown, read 20 December 2026. "How to bottle feed", steps 3 to 5. Supports: slightly tipped "to prevent milk from flowing too fast"; bringing the bottle down cuts off the flow of milk; a baby may need short breaks during a feed. <a href="https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/bottle-feeding/bottle-feeding-your-baby/">https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/bottle-feeding/bottle-feeding-your-baby/</a></li>
+            <li data-src><b>About Feeding From a Bottle.</b> Centers for Disease Control and Prevention (CDC), Infant and Toddler Nutrition, 11 March 2026. Supports: a bottle at an angle rather than straight up and down, so the milk comes out only when the baby sucks; babies take breaks from drinking. <a href="https://www.cdc.gov/infant-toddler-nutrition/bottle-feeding/index.html">https://www.cdc.gov/infant-toddler-nutrition/bottle-feeding/index.html</a></li>
+            <li data-src><b>Supporting safe, effective and enjoyable bottle feeding.</b> Cambridge University Hospitals NHS Foundation Trust, patient information for its neonatal unit, approved 15 May 2026 (version 1, document 107413). "Which teat should we use?" and "Let your baby lead the way!". Supports: the bottle horizontal with the hole in the teat covered with milk; sucking, swallowing and breathing one after the other in the right order, then a break for extra breaths; milk that flows only when the baby sucks leaves the baby more in control; too fast a flow can break the rhythm; the signs of too fast a flow; babies born early benefit from a slower flow. <a href="https://www.cuh.nhs.uk/patient-information/supporting-safe-effective-and-enjoyable-bottle-feeding/">https://www.cuh.nhs.uk/patient-information/supporting-safe-effective-and-enjoyable-bottle-feeding/</a></li>
+            <li data-src><b>Dysphagia (fact sheet).</b> National Institute on Deafness and Other Communication Disorders (NIDCD), National Institutes of Health, NIH Pub. No. 13-4307, October 2010, reprinted February 2014. "How do we swallow?". Supports: in a swallow the tongue pushes the milk to the back of the mouth, the voice box closes and breathing stops, which keeps liquid out of the airway; the food pipe carries it to the stomach. <a href="https://www.nidcd.nih.gov/sites/default/files/Documents/health/voice/NIDCD-Dysphagia.pdf">https://www.nidcd.nih.gov/sites/default/files/Documents/health/voice/NIDCD-Dysphagia.pdf</a></li>
+          </ol>
+          <p>The drawing is Claude's, from standard anatomy; the milk level in the bottle is computed so that its surface stays level as the bottle turns.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <figure class="plate" id="plate" aria-label="Cutaway of a baby's mouth and throat while feeding from a bottle"></figure>
+</main>
+<script>
+(() => {
+'use strict';
+const W = 1000, H = 760;
+const f = v => (Math.round(v * 10) / 10).toString();
+// Smooth curves through points (Catmull-Rom as cubic Beziers).
+function seg(p) { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; }
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+function blob(p) { const n = p.length, q = i => p[(i + n) % n]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+  for (let i = 0; i < n; i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2);
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; }
+const shape = (...parts) => parts.map((p, i) => (i ? 'L' : 'M') + f(p[0][0]) + ',' + f(p[0][1]) + (p.length > 1 ? seg(p) : '')).join('') + 'Z';
+const poly = p => 'M' + p.map(q => f(q[0]) + ',' + f(q[1])).join('L') + 'Z';
+const P = (d, fill, stroke, w, extra) => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const bell = t => (t <= 0 || t >= 1) ? 0 : Math.sin(Math.PI * t);
+const C = { plate: '#f5eee7', tissue: '#e7b4a1', skinLine: '#a8705c', cavity: '#4b2126', nasal: '#6a3036', turb: '#c98c86', bone: '#f3e7cf', boneLine: '#b49d72',
+  tongueLine: '#94393e', soft: '#d98a85', gum: '#eaa0a2', lip: '#d4707a', muscle: '#c97a70', cart: '#e7e6dc', cartLine: '#a9a796', cord: '#f2e2b8', disc: '#d9c4a6',
+  brain: '#ecd9d1', milk: '#fffaf0', milkLine: '#e3d6b8', air: '#3d8fd8', ink: '#26211f', halo: '#fffdf8', bad: '#c0322b' };
+
+// ---------- the fixed anatomy, in plate units (the face looks left) ----------
+const PROFILE_TOP = [[610, -40], [566, 14], [528, 58], [504, 92], [496, 112], [484, 130], [466, 150], [448, 168], [436, 184], [430, 196], [436, 205], [450, 209]];
+const UPPER_LIP = [[450, 209], [444, 226], [432, 244], [415, 258], [401, 268]];
+const LOWER_FACE = j => [[401, 300 + j], [410, 312 + j], [421, 324 + j], [428, 338 + j], [425, 356 + j], [421, 378 + j * 0.8], [424, 402 + j * 0.6], [438, 424 + j * 0.4], [466, 440], [506, 452], [544, 468], [562, 502], [568, 580], [572, 800]];
+const BRAIN = [[626, -40], [586, 10], [556, 52], [548, 88], [566, 108], [612, 116], [690, 124], [744, 144], [800, 156], [1100, 148], [1100, -40]];
+const SKULL_BASE = [[546, 92], [570, 110], [612, 120], [690, 128], [742, 148], [790, 164], [812, 172]];
+const NASAL = [[441, 203], [452, 184], [476, 164], [526, 148], [596, 142], [660, 150], [698, 170], [714, 200], [706, 228], [680, 239], [620, 242], [540, 242], [476, 238], [452, 226]];
+const TURB = [[[500, 170], [548, 160], [612, 162], [660, 176], [662, 186], [612, 182], [548, 180]], [[488, 200], [546, 192], [614, 196], [668, 210], [666, 220], [614, 214], [546, 212]], [[500, 228], [560, 225], [630, 228], [640, 236], [600, 238], [540, 237]]];
+const PALATE_BONE = [[[452, 236], [478, 242], [540, 245], [620, 245], [630, 249]], [[626, 257], [560, 257], [500, 257], [462, 257], [446, 250]]];
+const PALATE_MUCOSA = [[[446, 250], [500, 257], [560, 257], [626, 257]], [[626, 266], [560, 270], [500, 270], [452, 270]]];
+const PHARYNX = [[694, 168], [744, 176], [770, 214], [778, 300], [777, 420], [772, 520], [766, 566], [760, 596], [754, 596], [748, 560], [744, 500], [742, 458], [724, 448], [700, 438], [697, 400], [700, 360], [706, 330], [716, 300], [716, 262], [710, 228], [700, 200]];
+const LARYNX_LUMEN = [[698, 440], [738, 452], [740, 472], [730, 506], [724, 542], [718, 582], [716, 800], [672, 800], [672, 582], [676, 542], [680, 500], [686, 462]];
+const ESOPH = [[742, 596], [748, 586], [760, 582], [772, 586], [778, 596], [780, 800], [740, 800]];
+const VERT = [190, 268, 346, 424, 502, 580, 658, 736];
+const HYOID = [[628, 420], [650, 415], [664, 424], [652, 435], [632, 434]];
+const UPPER_GUM = [[434, 256], [436, 266], [448, 271], [462, 268], [460, 256], [448, 251]];
+const UPPER_VERM = [[438, 240], [424, 250], [410, 259], [400, 268], [414, 271], [428, 266], [442, 254]];
+// The way air takes on a breath, and the way milk takes on a swallow.
+const AIR_PATH = [[438, 206], [480, 196], [540, 188], [610, 184], [668, 194], [716, 220], [748, 262], [758, 320], [754, 382], [740, 420], [718, 446], [704, 482], [698, 540], [695, 620], [694, 700], [694, 800]];
+const MILK_PATH = [[596, 296], [640, 300], [690, 318], [726, 360], [748, 410], [758, 462], [760, 520], [761, 580], [761, 660], [761, 740], [761, 820]];
+
+// ---------- the bottle: its inside, as a list of points, turned about the lips ----------
+const PIV = [400, 285], HOLE = [563, 285];
+const rot = (p, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = p[0] - PIV[0], y = p[1] - PIV[1]; return [PIV[0] + x * c - y * s, PIV[1] + x * s + y * c]; };
+const IN_TOP = [[559, 280], [552, 277], [540, 275], [500, 274], [440, 274], [402, 275]];
+const IN_BOT = [[402, 295], [440, 296], [500, 296], [540, 295], [552, 293], [559, 290]];
+const EXT_TOP = [[396, 274], [388, 266], [378, 256], [366, 247], [354, 240], [340, 236], [318, 234], [72, 234], [62, 244]];
+const EXT_BOT = [[62, 326], [72, 336], [318, 336], [340, 334], [354, 330], [366, 323], [378, 314], [388, 304], [396, 296]];
+const inner = th => [HOLE, ...IN_TOP, ...EXT_TOP.map(p => rot(p, th)), ...EXT_BOT.map(p => rot(p, th)), ...IN_BOT];
+function clipBelow(pg, h) { const out = []; for (let i = 0; i < pg.length; i++) { const A = pg[i], B = pg[(i + 1) % pg.length], ia = A[1] >= h, ib = B[1] >= h;
+  if (ia) out.push(A); if (ia !== ib) { const t = (h - A[1]) / (B[1] - A[1]); out.push([A[0] + t * (B[0] - A[0]), h]); } } return out; }
+const area = pg => { let s = 0; for (let i = 0; i < pg.length; i++) { const A = pg[i], B = pg[(i + 1) % pg.length]; s += A[0] * B[1] - B[0] * A[1]; } return Math.abs(s) / 2; };
+const FILL = 0.46, VOL = FILL * area(inner(0));
+// The milk keeps its amount and its surface stays level, so the surface height is found by halving the search.
+function milkAt(th) { const pg = inner(th); let lo = Math.min(...pg.map(p => p[1])), hi = Math.max(...pg.map(p => p[1]));
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (area(clipBelow(pg, m)) > VOL) lo = m; else hi = m; }
+  const h = (lo + hi) / 2; return { h, pg, milk: clipBelow(pg, h), covered: h < HOLE[1] - 1.5, depth: HOLE[1] - h }; }
+// The smallest tilt at which the milk covers the hole: found once, from the drawing's own bottle.
+let TH_COVER = 0; for (let t = -12; t <= 30; t += 0.25) { if (milkAt(t).covered) { TH_COVER = t; break; } }
+const TH_STEEP = 30, TH_MIN = -12, TH_MAX = 50;
+const PRESET = { flat: -6, slight: Math.round(TH_COVER + 9), steep: 42 };
+const zoneOf = th => th < TH_COVER ? 'flat' : th >= TH_STEEP ? 'steep' : 'slight';
+
+// ---------- the words: the doctor's script for each case ----------
+const CASES = {
+  flat: { title: 'Flat or tipped down: the teat runs short of milk', steps: [
+    'With the bottle flat or tipped down, the milk falls back from the hole at the tip of the teat.',
+    'With no milk at the hole, the flow stops. Bringing the bottle down cuts off the flow this way.',
+    'A baby who keeps sucking while the hole is uncovered takes in air through the teat.',
+    'Swallowed air can leave a baby uncomfortable and crying, until it comes back up as a burp.'] },
+  slight: { title: 'Slightly tipped: milk comes only when the baby sucks', steps: [
+    'Tipped just slightly, the bottle keeps the hole at the tip of the teat covered with milk.',
+    'Milk then comes out only when the baby sucks, so the baby is in control of the feed.',
+    'Each suck is followed by a swallow and then a breath, one after the other, in the right order.',
+    'In each swallow the voice box closes and breathing stops for a moment, which keeps milk out of the airway.',
+    'After a run of sucks the baby takes a short break to catch up on breathing.'] },
+  steep: { title: 'Tipped up steeply: the milk comes too fast', steps: [
+    'Tipped up steeply, the bottle puts the teat deep under the milk.',
+    'The milk flows too fast, and keeps coming even when the baby is not sucking.',
+    'If milk flows too quickly, a baby can lose the rhythm of sucking, swallowing and breathing. Babies born early benefit most from a slower flow.',
+    'Signs include holding the breath, noisy gulping, milk spilling from the mouth, and coughing and spluttering.',
+    'Drinking milk too quickly can also make a baby sick.'] } };
+
+// ---------- the feed: suck, swallow, breathe, repeated, then a break ----------
+const SUCK = 0.46, SWAL = 0.32, BRE = 0.42, CYC = SUCK + SWAL + BRE, RUN = 5, BRK = 2.6, PERIOD = RUN * CYC + BRK;
+// Returns what the baby is doing at time t for a case: u = suck depth, s = swallow, b = breath (-1 out, +1 in), and the phase name.
+function phaseAt(t, zone) {
+  const tt = ((t % PERIOD) + PERIOD) % PERIOD, steep = zone === 'steep';
+  if (tt < RUN * CYC) { const k = Math.floor(tt / CYC), x = tt - k * CYC;
+    if (x < SUCK) return { name: 'suck', p: x / SUCK, u: bell(x / SUCK), s: 0, b: 0, k };
+    if (x < SUCK + SWAL) return { name: 'swallow', p: (x - SUCK) / SWAL, u: 0, s: bell((x - SUCK) / SWAL), b: 0, k };
+    const p = (x - SUCK - SWAL) / BRE;
+    if (steep && k % 2 === 1) return { name: 'swallow', extra: true, p, u: 0, s: bell(p), b: 0, k };   // milk still coming: a swallow takes the breath's place
+    return { name: 'breathe', p, u: 0, s: 0, b: p < 0.5 ? 1 : -1, k }; }
+  const x = tt - RUN * CYC, p = x / BRK;
+  if (steep) { const q = (x % 0.65) / 0.65; return { name: 'break', p, u: 0, s: bell(q), b: 0, held: true, sw: true, q }; }
+  const q = (x % (BRK / 3)) / (BRK / 3); return { name: 'break', p, u: 0, s: 0, b: q < 0.5 ? 1 : -1, q };
+}
+
+// ---------- drawing ----------
+const DEFS = '<clipPath id="pclip"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="16"/></clipPath>' +
+  '<radialGradient id="g-tissue" cx="0.55" cy="0.45" r="0.8"><stop offset="0" stop-color="#eebfad"/><stop offset="1" stop-color="#db9d8a"/></radialGradient>' +
+  '<linearGradient id="g-tongue" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#e98f8a"/><stop offset="1" stop-color="#b94f55"/></linearGradient>' +
+  '<linearGradient id="g-bone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3e2"/><stop offset="1" stop-color="#e6d4b0"/></linearGradient>' +
+  '<linearGradient id="g-brain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe1da"/><stop offset="1" stop-color="#e2c9bf"/></linearGradient>' +
+  '<radialGradient id="g-babyskin" cx="0.45" cy="0.45" r="0.7"><stop offset="0" stop-color="#f8d6c2"/><stop offset="1" stop-color="#eab59b"/></radialGradient>' +
+  '<linearGradient id="g-cart" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f1f1ea"/><stop offset="1" stop-color="#d3d6cc"/></linearGradient>' +
+  '<linearGradient id="g-epi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6e6c6"/><stop offset="1" stop-color="#dcc095"/></linearGradient>' +
+  '<linearGradient id="g-turb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfa19b"/><stop offset="1" stop-color="#b8706b"/></linearGradient>' +
+  '<linearGradient id="g-muscle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cf8479"/><stop offset="1" stop-color="#b9675f"/></linearGradient>' +
+  '<linearGradient id="g-cav" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a272c"/><stop offset="1" stop-color="#3c171b"/></linearGradient>' +
+  '<linearGradient id="g-plastic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/><stop offset="0.5" stop-color="#e6eef2" stop-opacity="0.35"/><stop offset="1" stop-color="#c9d6dd" stop-opacity="0.55"/></linearGradient>' +
+  '<linearGradient id="g-milk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f4ead2"/></linearGradient>' +
+  '<linearGradient id="g-collar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3df"/><stop offset="0.5" stop-color="#6d9fc4"/><stop offset="1" stop-color="#4f84ad"/></linearGradient>' +
+  '<linearGradient id="g-teat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d6b4" stop-opacity="0.38"/><stop offset="1" stop-color="#c9a571" stop-opacity="0.32"/></linearGradient>' +
+  '<pattern id="t-fibre" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 6 Q6 3 11 6 T22 6 M0 17 Q6 14 11 17 T22 17" fill="none" stroke="#b9725f" stroke-opacity="0.13" stroke-width="1.2"/></pattern>' +
+  '<pattern id="t-bone" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#c9b384" fill-opacity="0.35"/><circle cx="11" cy="10" r="1.1" fill="#c9b384" fill-opacity="0.3"/></pattern>' +
+  '<pattern id="t-muscle" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-70)"><line x1="0" y1="5" x2="10" y2="5" stroke="#8f3f3c" stroke-opacity="0.18" stroke-width="1.2"/></pattern>' +
+  '<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="7" result="blur"/>' +
+  '<feFlood flood-color="#5e2a20" flood-opacity="0.45" result="col"/><feComposite in="col" in2="blur" operator="in" result="sh"/><feComposite in="sh" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+  '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>' +
+  '<marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="' + C.air + '"/></marker>';
+const SHADE = 'filter="url(#in)"';
+
+function staticBack() {
+  let s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="16" fill="' + C.plate + '"/><g clip-path="url(#pclip)">';
+  const HEAD = shape(PROFILE_TOP, UPPER_LIP, LOWER_FACE(0), [[1100, 800], [1100, -40]]);
+  s += P(HEAD, 'url(#g-tissue)') + P(HEAD, 'url(#t-fibre)') + P(open([...PROFILE_TOP, ...UPPER_LIP]), null, C.skinLine, 2.4) + P(open(LOWER_FACE(0)), null, C.skinLine, 2.4);
+  s += P(shape(BRAIN), 'url(#g-brain)') + [[[560, 30], [600, 60], [650, 54], [700, 80], [760, 72], [820, 100]], [[540, 70], [590, 92], [660, 90], [720, 104], [800, 120]], [[600, 10], [650, 30], [720, 26], [800, 50], [880, 40]]]
+    .map(c => P(open(c), null, '#c9a69a', 1.4, 'opacity="0.5"')).join('');
+  s += P(open(SKULL_BASE), null, C.boneLine, 15, 'opacity="0.55"') + P(open(SKULL_BASE), null, C.bone, 11);
+  // The neck bones, the spinal cord behind them and the muscle in front of them.
+  const PREV = [[780, 176], [800, 178], [800, 800], [782, 800]];
+  s += P(poly(PREV), 'url(#g-muscle)') + P(poly(PREV), 'url(#t-muscle)');
+  s += P(poly([[874, 150], [922, 150], [926, 800], [876, 800]]), '#e9e2d2', '#a9a6b8', 1.6) + P(poly([[884, 150], [912, 150], [914, 800], [886, 800]]), '#f1e6cc', '#cdbf9d', 1);
+  VERT.forEach((y, i) => { const h = i === 0 ? 50 : 62, x0 = i === 0 ? 812 : 802;
+    const r = [[x0 + 6, y], [858, y + 2], [864, y + h / 2], [858, y + h - 2], [x0 + 6, y + h], [x0, y + h / 2]];
+    s += P(blob(r), 'url(#g-bone)', C.boneLine, 1.4) + P(blob(r), 'url(#t-bone)');
+    if (i) s += P(shape([[804, y - 12], [858, y - 10], [858, y - 3], [804, y - 3]]), C.disc, '#bfa784', 0.8); });
+  // The nose and the throat: open spaces, dark.
+  s += P(blob(NASAL), C.nasal, '#b86a66', 4, SHADE) + TURB.map(t => P(blob(t), 'url(#g-turb)', '#9f5a56', 1.1)).join('');
+  // The food pipe: a muscle tube, closed flat except when a swallow passes.
+  s += P(poly(ESOPH), 'url(#g-muscle)', '#9a4e48', 1.2) + P(poly(ESOPH), 'url(#t-muscle)') + P(open([[760, 598], [760, 640], [759, 720], [759, 800]]), null, '#5b2226', 2.4);
+  s += P(blob(PHARYNX), 'url(#g-cav)', '#c06a68', 5);
+  // The voice box and windpipe: thin cartilage in front and behind, the airway inside, lined with pink.
+  s += P(poly(LARYNX_LUMEN), 'url(#g-cav)', '#c06a68', 5);
+  s += P(open([[652, 446], [659, 476], [661, 510], [657, 542]]), null, C.cartLine, 14, 'opacity="0.55"') + P(open([[652, 446], [659, 476], [661, 510], [657, 542]]), null, 'url(#g-cart)', 11);
+  s += P(open([[743, 498], [747, 540], [745, 584]]), null, C.cartLine, 15, 'opacity="0.55"') + P(open([[743, 498], [747, 540], [745, 584]]), null, 'url(#g-cart)', 12);
+  for (let y = 560; y < 800; y += 22) s += '<ellipse cx="666" cy="' + (y + 7) + '" rx="5.5" ry="8" fill="' + C.cart + '" stroke="' + C.cartLine + '" stroke-width="1"/>';
+  s += P(blob([[680, 506], [700, 516], [682, 522]]), '#d98a84', '#9c4a47', 1) + P(blob([[724, 504], [706, 516], [724, 524]]), '#d98a84', '#9c4a47', 1);
+  s += P(blob(HYOID), 'url(#g-bone)', C.boneLine, 1.3);
+  // The roof of the mouth: bone, then its lining.
+  s += P(shape(...PALATE_BONE), 'url(#g-bone)', C.boneLine, 1.3) + P(shape(...PALATE_BONE), 'url(#t-bone)');
+  s += P(shape(...PALATE_MUCOSA), '#de9a94', '#a8565a', 1) + [470, 488, 506].map(x => P(open([[x, 259], [x + 6, 268]]), null, '#a8565a', 1, 'opacity="0.45"')).join('');
+  // The floor of the mouth: muscle from the jaw to the hyoid bone.
+  s += P(open([[448, 392], [520, 416], [590, 428], [630, 428]]), null, '#b46a63', 8, 'opacity="0.35"');
+  return s + '</g>';
+}
+
+// The moving parts, for the suck depth u and the swallow s.
+function tongueAt(u, s) {
+  const jaw = 6 * u;
+  const top = [[404, 301], [440, 301], [490, 301], [530, 300], [556, 299], [578, 296], [600, 289], [626, 282], [652, 285], [676, 300], [692, 326], [697, 358], [690, 390]]
+    .map(([x, y]) => { const drop = x < 540 ? 2.5 * u : u * (2.5 + 22 * bell((x - 530) / 175)), lift = s * 15 * bell((x - 560) / 150), dx = s * 9 * clamp((x - 600) / 90, 0, 1);
+      return [x + dx, y + drop - lift]; });
+  const bot = [[690, 390], [678, 410], [650, 422], [600, 428], [540, 424], [496, 408], [474, 386], [466, 356], [462, 330], [442, 316], [416, 309], [406, 305]].map(([x, y]) => [x, y + (x < 520 ? jaw : jaw * 0.3)]);
+  return { top, bot };
+}
+function softPalateAt(s) { const a = -32 * s * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), o = [622, 257];
+  const pts = [[622, 248], [655, 252], [684, 268], [706, 292], [716, 318], [719, 328], [708, 324], [690, 300], [664, 282], [638, 272], [622, 266]];
+  return pts.map(([x, y]) => { const dx = (x - o[0]) * (1 + 0.22 * s), dy = y - o[1]; return [o[0] + dx * c - dy * sn, o[1] + dx * sn + dy * c]; }); }
+function epiglottisAt(s) { const a = 82 * s * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), o = [690, 433];
+  return [[0, 0], [-4, -22], [0, -44], [10, -62], [22, -70], [28, -64], [22, -44], [14, -20], [10, 4]].map(([x, y]) => [o[0] + x * c - y * sn, o[1] + x * sn + y * c]); }
+const along = (path, t) => { const L = [0]; for (let i = 1; i < path.length; i++) L.push(L[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const want = clamp(t, 0, 1) * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < want) i++; const k = (want - L[i - 1]) / (L[i] - L[i - 1] || 1);
+  return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k]; };
+
+function bottleParts(th) {
+  const R = p => rot(p, th);
+  const teat = shape([[566, 285]], [[557, 274], [540, 271], [500, 270], [440, 270], [400, 271]], [[392, 269], [382, 260], [370, 249], [360, 242], [356, 238]].map(R),
+    [[356, 332], [360, 328], [370, 321], [382, 310], [392, 301]].map(R), [[400, 299], [440, 300], [500, 300], [540, 299], [557, 296], [566, 285]]);
+  const body = poly([[322, 230], [76, 230], [64, 232], [57, 240], [56, 252], [56, 318], [57, 330], [64, 338], [76, 340], [322, 340]].map(R));
+  const collar = poly([[316, 224], [356, 222], [361, 228], [361, 342], [356, 348], [316, 346], [313, 340], [313, 230]].map(R));
+  const ridges = [324, 332, 340, 348].map(x => 'M' + R([x, 226]).map(f).join(',') + 'L' + R([x, 344]).map(f).join(',')).join('');
+  const ticks = [110, 150, 190, 230, 270].map(x => 'M' + R([x, 334]).map(f).join(',') + 'L' + R([x, 322]).map(f).join(',')).join('');
+  const shine = open([[300, 241], [200, 240], [100, 241]].map(R));
+  return { teat, body, collar, ridges, ticks, shine };
+}
+
+let state = { th: 14, t: 0.3, playing: false, dragging: false, touched: false };
+let airAt = null;   // where the swallowed air is, for its label
+function drawDyn() {
+  const zone = zoneOf(state.th), ph = phaseAt(state.t, zone), m = milkAt(state.th), B = bottleParts(state.th);
+  airAt = null;
+  const u = ph.u, s = ph.s, jaw = 6 * u, steep = zone === 'steep', flat = zone === 'flat';
+  let o = '<g clip-path="url(#pclip)">';
+  // The space at the back of the mouth that opens as the tongue drops, and the milk that collects there.
+  const T = tongueAt(u, s), sp = softPalateAt(s);
+  const oral = shape([[560, 271], [600, 268], [626, 262]], sp.slice(6).reverse().concat([[716, 330]]), [[700, 340], [690, 330]], T.top.slice(4, 11).reverse());
+  o += '<clipPath id="oral"><path d="' + oral + '"/></clipPath>' + P(oral, C.cavity);
+  let pool = 0;
+  if (ph.name === 'suck') pool = (flat ? 0.15 : steep ? 1.35 : 1) * Math.min(1, ph.p * 1.4);
+  else if (ph.name === 'swallow' || (ph.name === 'break' && steep)) pool = (steep ? 1.35 : flat ? 0.15 : 1) * (ph.extra || ph.sw ? 0.7 : 1) * Math.max(0, 1 - s * 1.2 - (ph.p > 0.5 ? 1 : 0));
+  if (steep && ph.name !== 'suck') pool = Math.max(pool, 0.55 + 0.25 * Math.sin(state.t * 3));
+  if (flat) pool = 0;   // no milk reaches the hole, so none collects in the mouth
+  if (pool > 0.02) { const ty = T.top.reduce((a, q) => q[0] > 590 && q[0] < 660 && q[1] > a[1] ? q : a, [620, 0]);
+    o += '<g clip-path="url(#oral)"><ellipse cx="' + f(ty[0] - 4) + '" cy="' + f(ty[1] - 2) + '" rx="' + f(18 + 30 * pool) + '" ry="' + f(6 + 12 * pool) + '" fill="url(#g-milk)" stroke="' + C.milkLine + '" stroke-width="1.5"/>' +
+      '<ellipse cx="' + f(ty[0] - 12) + '" cy="' + f(ty[1] - 6 - 6 * pool) + '" rx="' + f(8 + 8 * pool) + '" ry="2.5" fill="#ffffff" opacity="0.8"/></g>'; }
+  o += P(shape(T.top, T.bot), 'url(#g-tongue)', C.tongueLine, 1.8, SHADE);
+  o += [0.25, 0.5, 0.75].map(k => P(open(T.top.slice(1, -2).map((p, i) => { const q = T.bot[T.bot.length - 2 - Math.min(i, T.bot.length - 2)]; return [p[0] + (q[0] - p[0]) * k * 0.25, p[1] + (q[1] - p[1]) * k]; })), null, C.tongueLine, 1, 'opacity="0.22"')).join('');
+  o += P(blob(sp), C.soft, C.tongueLine, 1.4, SHADE);
+  o += P(blob(epiglottisAt(s)), 'url(#g-epi)', '#a88a5a', 1.4, SHADE);
+  const JAWB = [[440, 322], [432, 346], [430, 374], [436, 398], [452, 410], [466, 400], [466, 370], [462, 336]].map(([x, y]) => [x, y + jaw]);
+  o += P(blob(JAWB), 'url(#g-bone)', C.boneLine, 1.3) + P(blob(JAWB), 'url(#t-bone)');
+  // The bottle and the teat, seen through, with the milk inside.
+  o += P(B.body, 'url(#g-plastic)') + P(B.teat, 'url(#g-teat)');
+  o += P(poly(m.milk), 'url(#g-milk)', C.milkLine, 1.2);
+  if (m.milk.length) { const onLine = m.milk.filter(p => Math.abs(p[1] - m.h) < 0.01).map(p => p[0]); if (onLine.length > 1) {
+    o += '<line x1="' + f(Math.min(...onLine)) + '" y1="' + f(m.h) + '" x2="' + f(Math.max(...onLine)) + '" y2="' + f(m.h) + '" stroke="#d9c89f" stroke-width="2"/>'; } }
+  o += P(B.body, null, '#8aa0aa', 2.2) + P(B.ticks, null, '#8aa0aa', 1.4) + P(B.shine, null, '#ffffff', 5, 'opacity="0.55"');
+  o += P(B.teat, null, '#b98d4c', 1.8) + P(B.collar, 'url(#g-collar)', '#3f6f93', 1.5) + P(B.ridges, null, '#3f6f93', 1.2, 'opacity="0.6"');
+  // Gums and lips close on the teat.
+  o += P(blob(UPPER_GUM), C.gum, C.tongueLine, 1.1) + P(blob([[434, 304], [438, 316], [452, 322], [464, 316], [462, 304], [448, 299]].map(([x, y]) => [x, y + jaw * 0.6])), C.gum, C.tongueLine, 1.1);
+  o += P(blob(UPPER_VERM), C.lip, '#a9505b', 1.1) + P(blob([[400, 299], [404, 312], [418, 322], [434, 322], [430, 310], [416, 301]].map(([x, y]) => [x, y + jaw])), C.lip, '#a9505b', 1.1);
+  // Milk and air on the move.
+  const bolusT = ph.name === 'swallow' ? ph.p : (ph.name === 'break' && ph.sw ? ph.q : -1);
+  const big = steep ? 1.3 : flat ? 0.55 : 1;
+  if (bolusT >= 0 && !(flat && ph.name === 'swallow' && false)) { const at = along(MILK_PATH, bolusT * 0.85);
+    if (at[1] > 560) o += '<ellipse cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" rx="' + f(15 * big) + '" ry="' + f(20 * big) + '" fill="' + C.cavity + '"/>';
+    if (!flat) { const tail = []; for (let k = 0; k <= 6; k++) tail.push(along(MILK_PATH, Math.max(0, bolusT * 0.85 - 0.12 + k * 0.02)));
+      o += P(open(tail), null, C.milk, 9 * big, 'opacity="0.55"'); }
+    const ah = along(MILK_PATH, bolusT * 0.85 + 0.01), ang = Math.atan2(ah[1] - at[1], ah[0] - at[0]) * 180 / Math.PI;
+    if (!flat) o += '<ellipse cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" rx="' + f(16 * big) + '" ry="' + f(8 * big) + '" transform="rotate(' + f(ang) + ' ' + f(at[0]) + ' ' + f(at[1]) + ')" fill="url(#g-milk)" stroke="' + C.milkLine + '" stroke-width="1.5"/>'; }
+  if (flat) {   // air drawn in through the uncovered hole, and carried down by the swallow
+    const bub = (x, y, r) => '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="#e6f2fb" fill-opacity="0.8" stroke="' + C.air + '" stroke-width="1.6"/>';
+    if (ph.name === 'suck') [0, 1, 2].forEach(i => { const k = clamp(ph.p * 1.3 - i * 0.2, 0, 1); if (k > 0) o += bub(566 + 30 * k + 6 * i, 286 + 6 * k - 4 * i, 4 + i); });
+    if (bolusT >= 0) [0, 1, 2].forEach(i => { const at = along(MILK_PATH, bolusT * 0.85 - i * 0.035); o += bub(at[0] + (i - 1) * 7, at[1], 9 - 1.5 * i); airAt = along(MILK_PATH, bolusT * 0.85); });
+    else if (ph.name === 'breathe') { const k = 0.85 + 0.15 * ph.p; [0, 1, 2].forEach(i => { const at = along(MILK_PATH, k - i * 0.035); if (at[1] < 790) o += bub(at[0] + (i - 1) * 6, at[1], 8.5 - 1.5 * i); }); airAt = along(MILK_PATH, k); }
+  }
+  if (steep) {   // milk keeps coming from the hole between sucks, and some spills out at the lips
+    const d = (state.t * 1.6) % 1; o += '<ellipse cx="' + f(570 + 22 * d) + '" cy="' + f(287 + 8 * d) + '" rx="4" ry="5" fill="url(#g-milk)" stroke="' + C.milkLine + '"/>';
+    const CHIN = [[402, 302], [409, 314], [419, 326], [426, 340], [423, 358], [419, 380], [422, 400]], k2 = 0.45 + 0.55 * ((state.t * 0.35) % 1), run = CHIN.slice(0, 2 + Math.round(k2 * (CHIN.length - 2)));
+    const end = run[run.length - 1];
+    o += P(open(run.map(([x, y]) => [x - 3, y])), null, C.milkLine, 8) + P(open(run.map(([x, y]) => [x - 3, y])), null, C.milk, 5.5) + '<ellipse cx="' + f(end[0] - 3) + '" cy="' + f(end[1] + 4) + '" rx="5.5" ry="7" fill="' + C.milk + '" stroke="' + C.milkLine + '"/>';
+  }
+  if (ph.b) {   // a breath: air through the nose, behind the soft palate and down the windpipe
+    const k = ph.name === 'break' ? ph.q : ph.p, inhale = ph.b > 0, flow = inhale ? (k / 0.5) : ((k - 0.5) / 0.5), op = bell(inhale ? k / 0.5 : (k - 0.5) / 0.5);
+    o += P(open(AIR_PATH), null, '#ffffff', 9, 'stroke-dasharray="14 14" stroke-dashoffset="' + f((inhale ? -1 : 1) * flow * 56) + '" opacity="' + f(0.35 * (0.5 + 0.5 * op)) + '"') +
+      P(open(AIR_PATH), null, '#7cc0ff', 5.5, 'stroke-dasharray="14 14" stroke-dashoffset="' + f((inhale ? -1 : 1) * flow * 56) + '" opacity="' + f(0.55 + 0.45 * op) + '"');
+  }
+  // The drag handle at the base of the bottle.
+  const hb = rot([30, 285], state.th);
+  o += '<g data-hit="bottle"><path d="' + B.body + '" fill="transparent" stroke="transparent" stroke-width="40"/><circle cx="' + f(hb[0]) + '" cy="' + f(hb[1]) + '" r="31" fill="' + C.halo + '" stroke="' + C.ink + '" stroke-width="2"/>' +
+    '<path d="M' + f(hb[0] - 9) + ',' + f(hb[1] - 4) + 'L' + f(hb[0]) + ',' + f(hb[1] - 15) + 'L' + f(hb[0] + 9) + ',' + f(hb[1] - 4) + 'M' + f(hb[0] - 9) + ',' + f(hb[1] + 4) + 'L' + f(hb[0]) + ',' + f(hb[1] + 15) + 'L' + f(hb[0] + 9) + ',' + f(hb[1] + 4) + '" fill="none" stroke="' + C.ink + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
+  o += '</g>';
+  return { svg: o, zone, ph, m };
+}
+
+// ---------- the outside view: the whole baby held semi-upright, with the same bottle at the same tilt ----------
+const IX = 16, IY = 472, IW = 278, IH = 274, MOUTH = [124, 118], IS = 0.343;
+const IM = p => [MOUTH[0] + (p[0] - PIV[0]) * IS, MOUTH[1] + (p[1] - PIV[1]) * IS];
+function babyDrawing() {
+  let s = '';
+  // a plain cushion behind the back
+  s += P(blob([[138, 274], [146, 220], [176, 168], [222, 128], [262, 108], [290, 104], [290, 274]]), '#e6dfd3', '#cdc2b1', 1.2);
+  // the body in a plain sleepsuit, reclined at about half way between lying and sitting
+  s += P(blob([[160, 146], [196, 136], [230, 150], [262, 186], [282, 226], [290, 274], [232, 274], [204, 238], [176, 200], [158, 170]]), '#f7f4ef', '#c7bdae', 1.4);
+  s += P(open([[214, 150], [232, 186], [244, 222]]), null, '#d9d0c2', 1.2);
+  // the arm folded on the chest, the hand loose
+  s += P(blob([[194, 166], [204, 196], [196, 214], [172, 214], [156, 206], [160, 196], [178, 198], [186, 186], [182, 170]]), '#f7f4ef', '#c7bdae', 1.3);
+  s += P(blob([[158, 194], [146, 198], [140, 208], [148, 216], [160, 212], [164, 202]]), '#f2c7b0', '#b27a63', 1.1);
+  // the head: a large rounded skull, the face in profile looking left
+  const HEAD = [[150, 40], [184, 32], [216, 44], [234, 70], [238, 100], [230, 126], [212, 142], [190, 150], [168, 152], [148, 150], [134, 144], [127, 137], [125, 130],
+    [121, 124], [124, 119], [119, 113], [121, 107], [116, 104], [111, 98], [116, 89], [121, 80], [124, 68], [132, 54]];
+  s += P(blob(HEAD), 'url(#g-babyskin)', '#a8705c', 1.6);
+  s += '<ellipse cx="150" cy="112" rx="17" ry="11" fill="#ec9f8a" opacity="0.35"/>';
+  s += P(blob([[192, 88], [202, 84], [210, 92], [210, 106], [202, 114], [194, 110], [196, 98]]), '#ecb79e', '#a8705c', 1.2) + P(open([[199, 94], [204, 98], [201, 106]]), null, '#a8705c', 1, 'opacity="0.7"');
+  s += P(open([[131, 82], [137, 86], [144, 84]]), null, '#6f4537', 1.6) + [[133, 85], [137, 87], [141, 86]].map(q => P('M' + q[0] + ',' + q[1] + 'l-1,3', null, '#6f4537', 1)).join('');
+  s += P(open([[129, 72], [137, 70], [145, 72]]), null, '#c99a7f', 1.4, 'opacity="0.7"') + P(open([[116, 102], [119, 103]]), null, '#8b5444', 1.6);
+  s += P(open([[150, 40], [176, 34], [204, 40]]), null, '#b99579', 2, 'opacity="0.5"') + P(open([[170, 38], [190, 46], [214, 52]]), null, '#b99579', 1.4, 'opacity="0.4"');
+  s += P(open([[150, 150], [160, 147], [170, 150]]), null, '#c48d74', 1.2, 'opacity="0.6"');
+  return s;
+}
+// The painted outside view: images/raw/baby-outside-1.png, painted by tools/paint.py over babyDrawing() and checked against it (SOURCES.md, Pictures).
+let insetImg = 'data:image/jpeg;base64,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';
+function drawInset(th, m) {
+  let s = '<g transform="translate(' + IX + ' ' + IY + ')"><rect x="0" y="0" width="' + IW + '" height="' + IH + '" rx="12" fill="#fbf7f1" stroke="#d6ccbe" stroke-width="1.5"/>';
+  s += '<clipPath id="iclip"><rect x="0" y="0" width="' + IW + '" height="' + IH + '" rx="12"/></clipPath><g clip-path="url(#iclip)">';
+  const B = bottleParts(th), map = d => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => IM([+x, +y]).map(f).join(','));
+  const milk = poly(m.milk.map(IM));
+  s += insetImg ? '<image href="' + insetImg + '" x="0" y="0" width="' + IW + '" height="' + IH + '" preserveAspectRatio="none"/>' : babyDrawing();
+  s += P(map(B.body), 'url(#g-plastic)') + P(map(B.teat), 'url(#g-teat)') + P(milk, 'url(#g-milk)', C.milkLine, 0.8) + P(map(B.body), null, '#8aa0aa', 1.4) + P(map(B.collar), 'url(#g-collar)', '#3f6f93', 1);
+  s += '<line x1="6" y1="' + MOUTH[1] + '" x2="' + (MOUTH[0] - 4) + '" y2="' + MOUTH[1] + '" stroke="' + C.ink + '" stroke-opacity="0.35" stroke-dasharray="4 4"/>';
+  s += '<rect x="56" y="68" width="168" height="130" rx="6" fill="none" stroke="' + C.ink + '" stroke-width="1.5" stroke-dasharray="6 5"/>';
+  s += '</g>' + '<text x="10" y="' + (IH - 10) + '" font-size="14" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="4" paint-order="stroke" font-family="system-ui, -apple-system, sans-serif">Outside view: baby held semi-upright</text>';
+  s += '<text x="228" y="64" text-anchor="end" font-size="13" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="4" paint-order="stroke" font-family="system-ui, -apple-system, sans-serif">close-up</text>';
+  return s + '</g>';
+}
+
+// ---------- names on the picture ----------
+function label(lines, at, pos, anchor, color) {
+  const tx = pos[0], ty = pos[1], lh = 19, n = lines.length, ex = anchor === 'end' ? tx + 5 : tx - 5;
+  let s = '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ty - 5) + '" stroke="' + C.ink + '" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.3" fill="' + C.ink + '"/>';
+  s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="17" font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif" fill="' + (color || C.ink) + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' +
+    lines.map((l, i) => '<tspan x="' + tx + '" dy="' + (i ? lh : 0) + '"' + (i === 0 && color ? ' font-weight="650"' : '') + '>' + l + '</tspan>').join('') + '</text>';
+  return s;
+}
+function labels(zone, ph, m) {
+  const th = state.th; let s = '';
+  s += label(['nose'], [440, 204], [388, 66], 'end');
+  s += label(['roof of the mouth', '(hard palate)'], [520, 262], [520, 34], 'start');
+  s += label(['soft palate'], softPalateAt(ph.s)[3], [700, 74], 'start');
+  s += label(['throat'], [764, 300], [872, 252], 'start');
+  s += label(['epiglottis:', 'the lid over', 'the airway'], epiglottisAt(ph.s)[4], [872, 352], 'start');
+  s += label(['food pipe:', 'milk to the', 'stomach'], [761, 690], [872, 640], 'start');
+  s += label(['windpipe:', 'air to the lungs'], [694, 700], [548, 718], 'end');
+  s += label(['tongue'], [506, 396], [548, 462], 'end');
+  s += label(['hole at the tip', 'of the teat'], HOLE, [548, 504], 'end');
+  // The airway's state during the feed.
+  const closed = ph.s > 0.2, held = zone === 'steep' && (ph.extra || ph.held);
+  const st = held ? ['breath held:', 'swallowing again'] : closed ? ['airway closed', 'for the swallow'] : ph.b ? ['airway open:', 'breathing'] : ['airway open'];
+  s += label(st, [712, 462], [872, 470], 'start', held ? C.bad : closed ? '#7a3b00' : '#1f5f99');
+  // The milk: its surface, and what sits at the hole.
+  if (m.milk.length) { const xs = m.milk.filter(p => Math.abs(p[1] - m.h) < 0.01).map(p => p[0]); if (xs.length > 1) { const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, m.h];
+    s += label(['milk surface'], [Math.min(mid[0], 230), m.h], [24, 452], 'start'); } }
+  if (zone === 'flat') s += label(['air at the hole'], [557, 281], [548, 580], 'end', C.bad);
+  if (zone === 'flat' && airAt && airAt[1] > 330 && airAt[1] < 760) s += label(['swallowed air'], [airAt[0] + 8, airAt[1]], [872, 572], 'start', C.bad);
+  if (zone === 'steep') s += label(['milk keeps coming'], [582, 292], [548, 580], 'end', C.bad);
+  if (zone === 'steep') s += label(['milk spilling'], [419, 372], [398, 424], 'end', C.bad);
+  if (!state.touched) { const hb = rot([30, 285], th); s += '<text x="' + f(hb[0] + 40) + '" y="' + f(hb[1] + 6) + '" font-size="16" font-weight="600" fill="' + C.ink + '" stroke="' + C.halo + '" stroke-width="5" paint-order="stroke" font-family="system-ui, -apple-system, sans-serif">drag to tilt</text>'; }
+  return s;
+}
+
+// ---------- the page ----------
+const plate = document.getElementById('plate'), caseEl = document.getElementById('case'), scriptEl = document.getElementById('script');
+plate.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cutaway of a baby\'s mouth and throat with a bottle teat"><defs>' + DEFS + '</defs><g id="back">' + staticBack() + '</g><g id="dyn"></g><g id="inset"></g><g id="labs"></g></svg>';
+const svg = plate.querySelector('svg'), gDyn = svg.querySelector('#dyn'), gIn = svg.querySelector('#inset'), gLab = svg.querySelector('#labs');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let shownZone = '', lastPhase = '';
+function render() {
+  const d = drawDyn();
+  gDyn.innerHTML = d.svg; gIn.innerHTML = drawInset(state.th, d.m); gLab.innerHTML = labels(d.zone, d.ph, d.m);
+  if (d.zone !== shownZone) { shownZone = d.zone; caseEl.textContent = CASES[d.zone].title; scriptEl.innerHTML = CASES[d.zone].steps.map(t => '<li>' + t + '</li>').join('');
+    document.querySelectorAll('#tilt button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zone === d.zone))); }
+  const key = d.ph.name + (d.ph.held || d.ph.extra ? 'h' : '') + state.playing;
+  if (key !== lastPhase) { lastPhase = key; document.querySelectorAll('#phases span').forEach(sp => {
+    const on = state.playing && sp.dataset.p === d.ph.name; sp.className = on ? ((d.ph.held || d.ph.extra) && d.zone === 'steep' ? 'held' : 'on') : ''; }); }
+}
+// The animation clock.
+let raf = 0, last = 0, tween = null;
+function frame(now) {
+  raf = 0; const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+  if (state.playing) state.t += dt;
+  if (tween) { const k = clamp((now - tween.start) / tween.dur, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; state.th = tween.from + (tween.to - tween.from) * e; if (k >= 1) tween = null; }
+  render();
+  if (state.playing || tween) raf = requestAnimationFrame(frame); else last = 0;
+}
+const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+function setPlaying(on) { state.playing = on; const b = document.getElementById('play'); b.setAttribute('aria-pressed', String(on));
+  document.getElementById('playtext').textContent = on ? 'Pause' : 'Play the feed'; document.getElementById('playicon').setAttribute('d', on ? 'M2 1 H5.5 V13 H2Z M8.5 1 H12 V13 H8.5Z' : 'M2 1 L13 7 L2 13Z');
+  lastPhase = ''; if (on) kick(); else render(); }
+document.getElementById('play').addEventListener('click', () => setPlaying(!state.playing));
+document.querySelectorAll('#tilt button').forEach(b => b.addEventListener('click', () => {
+  const to = PRESET[b.dataset.zone]; state.touched = true;
+  if (reduce.matches) { tween = null; state.th = to; render(); } else { tween = { from: state.th, to, start: performance.now(), dur: 650 }; kick(); } }));
+// Dragging the bottle: its angle follows the finger around the lips.
+const toPlate = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener('pointerdown', e => { if (!e.target.closest('[data-hit]')) return; state.dragging = true; state.touched = true; tween = null; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+svg.addEventListener('pointermove', e => { if (!state.dragging) return; const p = toPlate(e); if (p.x > PIV[0] - 40) return;
+  state.th = clamp(Math.atan2(PIV[1] - p.y, PIV[0] - p.x) * 180 / Math.PI, TH_MIN, TH_MAX); if (!state.playing) render(); });
+const stop = () => { state.dragging = false; };
+svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
+window.pbf = { state: () => ({ th: state.th, zone: zoneOf(state.th), playing: state.playing, t: state.t, phase: phaseAt(state.t, zoneOf(state.th)).name, cover: TH_COVER, preset: PRESET, tweening: !!tween }),
+  setT: t => { state.t = t; render(); }, handle: () => { const hb = rot([30, 285], state.th), m = svg.getScreenCTM(); return [m.a * hb[0] + m.e, m.d * hb[1] + m.f]; }, pivot: () => { const m = svg.getScreenCTM(); return [m.a * PIV[0] + m.e, m.d * PIV[1] + m.f]; },
+  setInset: src => { insetImg = src; render(); },
+  // The guide for the image model: the outside view's baby alone, with no bottle, box or words.
+  babyGuide: () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + IW + ' ' + IH + '" width="' + IW * 3 + '" height="' + IH * 3 + '"><defs>' + DEFS + '</defs><rect width="' + IW + '" height="' + IH + '" fill="#fbf7f1"/>' + babyDrawing() + '</svg>' };
+state.th = PRESET.slight; render();
+if (!reduce.matches) setPlaying(true);
+})();
+</script>
+</body>
+</html>
