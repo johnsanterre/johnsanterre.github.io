@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glaucoma: fluid, pressure and the optic nerve</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/glaucoma/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Colour tokens and base type copied from John's clean style (references/clean-style/clean.css). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
+  --warning: #fab219; --bad-text: #b42323;
+  /* page-specific picture colours */
+  --sky: #dfeaf5; --hill: #c9d9b8; --ground: #b5cc9b; --house: #d9cbb5; --roof: #9a6e55; --tree: #6f9a5e; --trunk: #8a6a4f;
+  --loss: #6f6d68; --iris: #7d6650; --lens: rgba(42,120,214,0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
+    --warning: #fab219; --bad-text: #e66767;
+    --sky: #26384a; --hill: #34452f; --ground: #3d4f33; --house: #7d6f5c; --roof: #8a5a44; --tree: #4f7a43; --trunk: #6b5240;
+    --loss: #050505; --iris: #a58a6c; --lens: rgba(57,135,229,0.10);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; height: 100vh; height: 100dvh; background: var(--surface); color: var(--ink);
+  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  gap: 8px; padding: 12px 20px 10px;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+h1 { font-size: 24px; font-weight: 650; margin: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.sub { color: var(--ink-2); font-size: 14px; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; }
+
+#say { min-height: 3.1em; font-size: 19px; line-height: 1.35; }
+#say p { margin: 0; }
+#say .l2 { color: var(--ink-2); font-size: 17px; }
+
+.stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px 22px; }
+.eyecol { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
+.meter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; font-size: 14px; color: var(--ink-2); }
+.meter b { color: var(--ink); font-weight: 600; }
+.bar { position: relative; height: 16px; border-radius: 8px; background: var(--wash); border: 1px solid var(--border); overflow: hidden; }
+.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 25%; background: var(--series-2); border-radius: 8px 0 0 8px; transition: width 0.25s; }
+.bar .usual { position: absolute; top: -2px; bottom: -2px; left: 25%; width: 2px; background: var(--ink); }
+.meter .ends { grid-column: 2; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -2px; }
+.fig { min-height: 0; position: relative; }
+.fig svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.views { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
+.view { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.view h3 { font-size: 15px; font-weight: 650; margin: 0 0 2px; }
+.view h3 span { font-weight: 400; color: var(--ink-2); }
+.view .pic { position: relative; min-height: 0; }
+.view svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.note { font-size: 13.5px; line-height: 1.35; color: var(--ink-2); margin: 0; padding: 4px 8px; border-left: 3px solid var(--series-1); background: var(--wash); }
+
+.controls { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 6px 22px; align-items: end; padding-top: 6px; border-top: 1px solid var(--grid); }
+.lever-label { font-size: 14px; color: var(--ink-2); display: block; margin-bottom: 2px; }
+.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; outline: none; }
+.slider .track { position: absolute; left: 24px; right: 24px; top: 21px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--series-1), var(--series-2)); opacity: 0.55; }
+.slider .handle { position: absolute; top: 0; left: 0; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%;
+  background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 1px 6px rgba(0,0,0,0.25); }
+.slider .handle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ink); }
+.slider:focus-visible .handle { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.slider-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { flex: 1 1 0; min-height: 48px; font: inherit; font-size: 14px; line-height: 1.2; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 4px 8px; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+footer { display: flex; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+details#sources > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; color: var(--ink); font-size: 14px; list-style: none; }
+details#sources > summary::-webkit-details-marker { display: none; }
+details#sources[open] > summary { background: var(--ink); color: var(--surface); }
+.srcpanel { position: fixed; left: 20px; right: 20px; bottom: 66px; max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 30px rgba(0,0,0,0.25);
+  padding: 10px 16px 12px; z-index: 10; font-size: 14px; line-height: 1.4; -webkit-user-select: text; user-select: text; }
+.srcpanel h2 { font-size: 16px; margin: 4px 0 6px; }
+.srcpanel ol { margin: 0; padding-left: 22px; }
+.srcpanel li { margin: 0 0 8px; }
+.srcpanel .what { color: var(--ink-2); }
+.srcpanel a { color: var(--series-1); overflow-wrap: anywhere; }
+
+/* Portrait: picture on top, the two views side by side underneath. */
+@media (orientation: portrait) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .views { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .views .note { grid-column: 1 / -1; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* the eye drawing */
+.sclera { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2.5; }
+.inner { fill: var(--wash); }
+.cornea { fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
+.aq { fill: var(--series-1); }
+.iris { stroke: var(--iris); stroke-width: 8; stroke-linecap: round; fill: none; }
+.lensb { fill: var(--lens); stroke: var(--muted); stroke-width: 1.5; }
+.cil { fill: var(--iris); opacity: 0.75; }
+.retina { fill: none; stroke: var(--series-3); stroke-width: 3; opacity: 0.55; }
+.nerve { fill: var(--wash); stroke: var(--ink-2); stroke-width: 2; }
+.fiber { fill: none; stroke: var(--series-3); stroke-width: 2.2; stroke-linecap: round; transition: opacity 0.3s; }
+.fiber.lost { stroke: var(--muted); stroke-dasharray: 3 4; }
+.mesh { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; }
+.meshline { stroke: var(--ink-2); stroke-width: 0.9; }
+.plug { fill: var(--series-2); }
+.ring { fill: none; stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.parr { stroke: var(--series-2); stroke-width: 3; fill: none; stroke-linecap: round; }
+.parrh { fill: var(--series-2); }
+.lbl { fill: var(--ink); font-size: 13px; }
+.lbl2 { fill: var(--ink-2); font-size: 12px; }
+.lead { stroke: var(--muted); stroke-width: 1; fill: none; }
+.dotp { fill: var(--series-1); }
+.flowarr { stroke: var(--series-1); stroke-width: 1.6; fill: none; opacity: 0.55; }
+.schem { fill: var(--muted); font-size: 11px; }
+.vlbl { fill: var(--ink); font-size: 11px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Glaucoma: fluid, pressure and the optic nerve</h1>
+  <span class="sub">Open-angle glaucoma, the most common type in the United States. Simplified picture, not to scale.</span>
+</header>
+
+<p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+<div id="say" aria-live="polite"><p class="l1"></p><p class="l2"></p></div>
+
+<main class="stage">
+  <section class="eyecol" aria-label="Side view of the eye">
+    <div class="meter">
+      <b>Pressure inside the eye</b>
+      <div class="bar" aria-hidden="true"><div class="fill" id="pfill"></div><div class="usual" title="usual"></div></div>
+      <div class="ends"><span>lower</span><span>usual mark</span><span>higher</span></div>
+    </div>
+    <div class="fig">
+      <svg id="eye" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Side view of an eye. Clear fluid is made behind the iris, flows to the front and drains out where the iris meets the cornea. The optic nerve leaves the back of the eye.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="parrh"/></marker>
+          <marker id="fa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--series-1)" opacity="0.7"/></marker>
+          <clipPath id="globeclip"><path d="M256,88 A175,175 0 1,1 256,312 Q170,200 256,88 z"/></clipPath>
+        </defs>
+        <!-- optic nerve, behind the globe -->
+        <path class="nerve" d="M556,178 C590,176 612,172 636,170 L636,230 C612,228 590,224 556,222 z"/>
+        <!-- globe -->
+        <path class="sclera" d="M256,88 A175,175 0 1,1 256,312"/>
+        <path class="inner" d="M256,88 A175,175 0 1,1 256,312 Q170,200 256,88 z"/>
+        <!-- clear fluid in the front chamber (opacity follows pressure) -->
+        <path id="aqFront" class="aq" opacity="0.14" d="M256,88 Q170,200 256,312 L262,308 L276,228 L276,172 L262,92 z"/>
+        <path id="aqBack" class="aq" opacity="0.10" d="M276,172 L262,92 L272,74 L296,96 L300,146 L292,170 z M276,228 L262,308 L272,326 L296,304 L300,254 L292,230 z"/>
+        <path class="cornea" d="M256,88 Q170,200 256,312"/>
+        <!-- retina and nerve fibres (drawn by script) -->
+        <path class="retina" d="M300,54 A172,172 0 1,1 300,346" clip-path="url(#globeclip)"/>
+        <g id="fibers"></g>
+        <!-- optic disc cup -->
+        <path id="cup" d="M560,186 Q552,200 560,214" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.5"/>
+        <!-- lens, ciliary body, iris -->
+        <ellipse class="lensb" cx="314" cy="200" rx="22" ry="54"/>
+        <ellipse class="cil" cx="284" cy="86" rx="9" ry="17" transform="rotate(-35 284 86)"/>
+        <ellipse class="cil" cx="284" cy="314" rx="9" ry="17" transform="rotate(35 284 314)"/>
+        <path class="iris" d="M262,92 L276,172"/>
+        <path class="iris" d="M262,308 L276,228"/>
+        <!-- drains at the angle -->
+        <g id="drains">
+          <g transform="translate(256 89) rotate(-35)">
+            <rect class="mesh" x="-8" y="-5" width="16" height="10" rx="2"/>
+            <path class="meshline" d="M-4,-5 V5 M0,-5 V5 M4,-5 V5 M-8,0 H8"/>
+            <rect class="plug" x="-8" y="-5" width="16" height="10" rx="2" opacity="0"/>
+          </g>
+          <g transform="translate(256 311) rotate(35)">
+            <rect class="mesh" x="-8" y="-5" width="16" height="10" rx="2"/>
+            <path class="meshline" d="M-4,-5 V5 M0,-5 V5 M4,-5 V5 M-8,0 H8"/>
+            <rect class="plug" x="-8" y="-5" width="16" height="10" rx="2" opacity="0"/>
+          </g>
+          <circle class="ring" cx="256" cy="89" r="15"/>
+          <circle class="ring" cx="256" cy="311" r="15"/>
+        </g>
+        <!-- flow path hint (static) -->
+        <g id="flowhint">
+          <path class="flowarr" d="M290,104 C296,140 286,170 274,186 C252,184 236,160 242,124 C244,112 250,102 255,96" marker-end="url(#fa)"/>
+          <path class="flowarr" d="M290,296 C296,260 286,230 274,214 C252,216 236,240 242,276 C244,288 250,298 255,304" marker-end="url(#fa)"/>
+        </g>
+        <!-- moving fluid dots -->
+        <g id="parts"></g>
+        <!-- pressure arrows -->
+        <g id="parrows"></g>
+        <!-- labels -->
+        <text class="lbl" x="8" y="30">Drain: spongy tissue where</text>
+        <text class="lbl" x="8" y="46">the iris meets the cornea</text>
+        <path class="lead" d="M150,50 L241,84"/>
+        <text class="lbl" x="300" y="22">Clear fluid is made here,</text>
+        <text class="lbl" x="300" y="38">behind the iris</text>
+        <path class="lead" d="M296,44 L288,72"/>
+        <text class="lbl" x="8" y="196">Cornea:</text>
+        <text class="lbl2" x="8" y="212">clear front window</text>
+        <path class="lead" d="M118,202 L208,202"/>
+        <text class="lbl" x="8" y="338">Iris: colored part</text>
+        <text class="lbl2" x="8" y="354">of the eye</text>
+        <path class="lead" d="M120,340 L262,296"/>
+        <text class="lbl2" x="314" y="204" text-anchor="middle">lens</text>
+        <text class="lbl" x="452" y="372">Optic nerve: carries what</text>
+        <text class="lbl" x="452" y="388">the eye sees to the brain</text>
+        <path class="lead" d="M560,358 L600,232"/>
+        <text class="lbl2" x="318" y="322" id="plabel" opacity="0">pressure pushes on</text>
+        <text class="lbl2" x="318" y="337" id="plabel2" opacity="0">the optic nerve</text>
+        <text class="schem" x="8" y="396">Schematic, not to scale</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="views" aria-label="What the eye sees">
+    <div class="view">
+      <h3>Healthy eye <span>· right eye's view</span></h3>
+      <div class="pic"><svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A full, clear view of a house, a path and a tree."><use href="#scene"/><text class="vlbl" x="6" y="184">nose side</text></svg></div>
+    </div>
+    <div class="view">
+      <h3>With glaucoma <span id="vcap">· after years at this pressure</span></h3>
+      <div class="pic">
+        <svg id="gview" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The same view. Grey marks the parts of side vision that are lost.">
+          <defs>
+            <g id="scene">
+              <rect x="0" y="0" width="300" height="190" fill="var(--sky)"/>
+              <circle cx="232" cy="40" r="16" fill="var(--warning)" opacity="0.8"/>
+              <path d="M0,118 C60,88 110,104 160,96 C210,88 250,100 300,92 L300,190 L0,190 z" fill="var(--hill)"/>
+              <path d="M0,140 C80,128 220,132 300,136 L300,190 L0,190 z" fill="var(--ground)"/>
+              <path d="M134,190 C140,160 150,142 156,132 L164,132 C168,142 178,160 196,190 z" fill="var(--house)" opacity="0.7"/>
+              <rect x="30" y="104" width="58" height="42" fill="var(--house)"/>
+              <path d="M24,106 L59,78 L94,106 z" fill="var(--roof)"/>
+              <rect x="52" y="122" width="14" height="24" fill="var(--roof)"/>
+              <rect x="36" y="112" width="11" height="10" fill="var(--sky)"/>
+              <rect x="72" y="112" width="11" height="10" fill="var(--sky)"/>
+              <rect x="240" y="104" width="8" height="38" fill="var(--trunk)"/>
+              <circle cx="244" cy="96" r="24" fill="var(--tree)"/>
+              <path d="M110,44 q6,-6 12,0 q6,-6 12,0" stroke="var(--ink-2)" stroke-width="1.6" fill="none"/>
+              <rect x="0.5" y="0.5" width="299" height="189" fill="none" stroke="var(--border)"/>
+            </g>
+            <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+            <mask id="lossMask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="190">
+              <rect x="0" y="0" width="300" height="190" fill="white"/>
+              <ellipse id="seen" cx="150" cy="95" rx="270" ry="200" fill="black" filter="url(#soft)"/>
+            </mask>
+          </defs>
+          <use href="#scene"/>
+          <rect id="lossRect" x="0" y="0" width="300" height="190" fill="var(--loss)" opacity="0.93" mask="url(#lossMask)"/>
+          <text class="vlbl" x="6" y="184" id="noseLbl">nose side</text>
+        </svg>
+      </div>
+    </div>
+    <p class="note"><b>Pressure is not the whole story.</b> Some people get glaucoma with normal eye pressure, and some people with high eye pressure never get it. Lowering pressure still helps in normal-pressure glaucoma.</p>
+  </section>
+</main>
+
+<div class="controls">
+  <div>
+    <span class="lever-label" id="slabel">Drag to slow the drain</span>
+    <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="slabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Drain open">
+      <div class="track"></div><div class="handle" id="handle"></div>
+    </div>
+    <div class="slider-ends"><span>Drain open</span><span>Drain slowed</span></div>
+  </div>
+  <div>
+    <span class="lever-label">Compare: eye drops that lower pressure</span>
+    <div class="seg" role="group" aria-label="Compare eye drops">
+      <button type="button" data-mode="none" aria-pressed="true">No drops</button>
+      <button type="button" data-mode="less" aria-pressed="false">Drops: less fluid made</button>
+      <button type="button" data-mode="drain" aria-pressed="false">Drops: fluid drains better</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <details id="sources">
+    <summary>Sources (7)</summary>
+    <div class="srcpanel">
+      <h2>Where each fact on this page comes from</h2>
+      <ol id="srclist">
+        <li><b>Glaucoma.</b> National Eye Institute (NIH), last updated August 19, 2026. <span class="what">Sections "What is glaucoma?", "What are the symptoms of glaucoma?", "Did you know?" and "What's the treatment for glaucoma?": glaucoma damages the optic nerve; vision loss usually starts with side vision, especially the part closest to the nose; it happens slowly and many people do not notice at first; some people with normal eye pressure get glaucoma, and some with high pressure do not; treatment does not undo damage but can stop it getting worse; eye drops lower eye pressure.</span><br><a href="https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma">https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma</a></li>
+        <li><b>Glaucoma and Eye Pressure.</b> National Eye Institute (NIH), last updated December 5, 2024. <span class="what">Fluid flows through the space between the cornea and the iris and drains out through spongy tissue (the trabecular meshwork) where the iris and cornea meet; in open-angle glaucoma it passes too slowly, fluid builds up and pressure rises; high pressure can damage the optic nerve; the pressure an optic nerve can handle differs for each person.</span><br><a href="https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma/causes">https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma/causes</a></li>
+        <li><b>Glaucoma Medicines.</b> National Eye Institute (NIH), last updated December 5, 2024. <span class="what">"Some types of eye drops work by helping fluid drain from your eye, which lowers eye pressure." "Other types of eye drops work by lowering the amount of fluid your eye makes."</span><br><a href="https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma/glaucoma-medicines">https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma/glaucoma-medicines</a></li>
+        <li><b>Types of Glaucoma.</b> National Eye Institute (NIH), last updated December 5, 2024. <span class="what">Section "Normal-tension glaucoma": a type of open-angle glaucoma in people with normal eye pressure; treatments that lower eye pressure can help slow it. Section on open-angle glaucoma: fluid that cannot drain fast enough creates pressure that pushes on the optic nerve.</span><br><a href="https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma/types-glaucoma">https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma/types-glaucoma</a></li>
+        <li><b>Glaucoma.</b> MedlinePlus Medical Encyclopedia (U.S. National Library of Medicine), reviewed July 9, 2024. <span class="what">Section "Causes": the clear fluid (aqueous humor) is made behind the iris and leaves through channels where the iris and cornea meet; anything that slows its flow builds up pressure; the rise cannot be felt; the pressure pushes on the optic nerve. Section "Symptoms": slow loss of side vision is the main type of vision loss.</span><br><a href="https://medlineplus.gov/ency/article/001620.htm">https://medlineplus.gov/ency/article/001620.htm</a></li>
+        <li><b>Primary Open-Angle Glaucoma Preferred Practice Pattern (2020).</b> American Academy of Ophthalmology; Gedde SJ et al., Ophthalmology 2021;128(1):P71–P150, doi:10.1016/j.ophtha.2020.10.022. <span class="what">Highlighted Findings (p. P79): patients often have pressure in the normal range (normal tension glaucoma), and lowering pressure in them is beneficial; lowering pressure slows the disease. Disease Definition (p. P80): loss of optic nerve fibres and increased cupping of the optic disc. Table 4 (pp. P98–P99): some drop types decrease fluid production; others increase outflow.</span><br><a href="https://aao.org/Assets/918cbaf0-5c99-4ba7-b356-032dfa293655/637454462248530000/primary-open-angle-glaucoma-ppp-pdf">https://aao.org/Assets/918cbaf0-5c99-4ba7-b356-032dfa293655/637454462248530000/primary-open-angle-glaucoma-ppp-pdf</a></li>
+        <li><b>What makes up your eye.</b> Moorfields Eye Hospital NHS Foundation Trust, no date shown (read December 19, 2026). <span class="what">Sections "Optic nerve" and "Aqueous": the optic nerve carries signals from the retina to the brain; the clear fluid is made by the ciliary body just behind the iris.</span><br><a href="https://www.moorfields.nhs.uk/for-patients/your-eye-health/anatomy">https://www.moorfields.nhs.uk/for-patients/your-eye-health/anatomy</a></li>
+      </ol>
+      <p class="what">The picture is a schematic. The pressure bar, the amount of nerve loss and the grey areas are drawn to show the direction of change, not measured values. The grey map shows where side vision is lost; it is not how the loss looks to the person.</p>
+    </div>
+  </details>
+  <span>Patient education draft · not yet reviewed by a clinician</span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var state = { s: 0, mode: 'none' };
+
+  // ---------- simple model (schematic, not measured) ----------
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function smooth(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function model() {
+    var make = state.mode === 'less' ? 0.6 : 1;          // fluid made
+    var open = 1 - 0.75 * state.s;                       // how open the drain is
+    if (state.mode === 'drain') open = open / 0.6;       // drops that help it drain
+    var raw = (make / open - 1) / 3;
+    var p = clamp(raw, 0, 1);
+    return { make: make, open: open, p: p, fill: clamp(0.25 + 0.75 * raw, 0.08, 1), d: smooth(0.12, 0.85, p) };
+  }
+
+  // ---------- words ----------
+  var TEXT = [
+    ['Clear fluid is made behind the iris, the colored part of the eye. It flows to the front and drains out where the iris meets the cornea.',
+     'While the drain works, fluid does not build up, and the pressure inside the eye stays at its usual level.'],
+    ['The drain is getting slower. Fluid builds up, and the pressure inside the eye rises.',
+     'This rise cannot be felt. At first there are usually no symptoms.'],
+    ['The higher pressure pushes on the optic nerve, the cable that carries what the eye sees to the brain. Over time, nerve fibers are lost.',
+     'Side vision starts to go, usually first on the side closest to the nose.'],
+    ['Over years, more of the nerve is damaged and more side vision is lost. It happens so slowly that many people do not notice at first.',
+     'Vision that is lost does not come back.']
+  ];
+  var DROPS = {
+    less: 'Some eye drops lower the amount of fluid the eye makes. Less fluid coming in means lower pressure.',
+    drain: 'Some eye drops help fluid drain out of the eye, which lowers the pressure.'
+  };
+  var DROPS2 = 'Lower pressure helps protect the optic nerve. It does not bring back vision that is already lost.';
+  function stage(s) { return s < 0.15 ? 0 : s < 0.42 ? 1 : s < 0.72 ? 2 : 3; }
+
+  // ---------- nerve fibres ----------
+  var fibers = [];
+  (function buildFibers() {
+    var g = document.getElementById('fibers');
+    var angles = [-58, -44, -30, -17, 17, 30, 44, 58];   // degrees from the back of the globe
+    var order = [0, 7, 1, 6, 2, 5, 3, 4];                 // outer fibres are lost first in this drawing
+    angles.forEach(function (a, i) {
+      var r = 170, rad = a * Math.PI / 180;
+      var x = 390 + r * Math.cos(rad), y = 200 + r * Math.sin(rad);
+      var dy = (i < 4 ? -1 : 1) * (2 + (Math.abs(a) / 58) * 10);
+      var ny = 200 + dy;
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', 'fiber');
+      path.setAttribute('d', 'M' + x.toFixed(1) + ',' + y.toFixed(1) + ' Q' + (x + (558 - x) * 0.6).toFixed(1) + ',' + (y + (ny - y) * 0.25).toFixed(1) + ' 558,' + ny.toFixed(1) + ' L636,' + (200 + dy * 2.2).toFixed(1));
+      g.appendChild(path);
+      fibers.push({ el: path, rank: order.indexOf(i) });
+    });
+  })();
+
+  // ---------- pressure arrows ----------
+  var arrows = [];
+  (function buildArrows() {
+    var g = document.getElementById('parrows');
+    [-50, -25, 0, 25, 50].forEach(function (a) {
+      var l = document.createElementNS(NS, 'line');
+      l.setAttribute('class', 'parr'); l.setAttribute('marker-end', 'url(#ah)');
+      g.appendChild(l); arrows.push({ el: l, a: a * Math.PI / 180 });
+    });
+  })();
+
+  // ---------- fluid path and dots ----------
+  var PTS = [[288,100],[292,130],[284,166],[276,184],[258,180],[238,150],[246,120],[251,102],[256,91],[254,72]];
+  var SLOW_FROM = 6;     // dots slow down from this point on when the drain is slowed
+  var seg = [], total = 0, slowStart = 0;
+  for (var i = 0; i < PTS.length - 1; i++) {
+    var dx = PTS[i + 1][0] - PTS[i][0], dy = PTS[i + 1][1] - PTS[i][1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (i === SLOW_FROM) slowStart = total;
+    seg.push({ a: PTS[i], b: PTS[i + 1], start: total, len: len }); total += len;
+  }
+  var drainAt = seg[7].start + seg[7].len;   // the mesh
+  function pointAt(u) {
+    for (var k = 0; k < seg.length; k++) {
+      var sg = seg[k];
+      if (u <= sg.start + sg.len || k === seg.length - 1) {
+        var t = clamp((u - sg.start) / sg.len, 0, 1);
+        return [sg.a[0] + (sg.b[0] - sg.a[0]) * t, sg.a[1] + (sg.b[1] - sg.a[1]) * t];
+      }
+    }
+  }
+  var POOL = 240, pool = [], parts = [];
+  (function buildPool() {
+    var g = document.getElementById('parts');
+    for (var k = 0; k < POOL; k++) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', '3'); c.setAttribute('class', 'dotp'); c.style.display = 'none';
+      g.appendChild(c); pool.push(c);
+    }
+  })();
+  function drawDots() {
+    for (var k = 0; k < POOL; k++) {
+      var c = pool[k], pt = parts[k];
+      if (!pt) { c.style.display = 'none'; continue; }
+      var xy = pointAt(pt.u);
+      var y = pt.side > 0 ? xy[1] : 400 - xy[1];
+      c.style.display = '';
+      c.setAttribute('cx', xy[0].toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+      c.setAttribute('opacity', pt.u > drainAt ? clamp(1 - (pt.u - drainAt) / (total - drainAt), 0, 1).toFixed(2) : '0.85');
+    }
+  }
+  function speedAt(u, m) { return 48 * (u >= slowStart ? Math.max(m.open, 0.12) : 1); }
+  // Reduced motion: still dots spaced along the path, closer together near a slowed drain.
+  function staticDots(m) {
+    parts = [];
+    var step = 16 / m.make;
+    [1, -1].forEach(function (side) {
+      var u = 2;
+      while (u < total && parts.length < POOL) {
+        parts.push({ u: u, side: side });
+        u += step * (u >= slowStart ? Math.max(m.open, 0.12) : 1);
+      }
+    });
+    drawDots();
+  }
+
+  // ---------- render ----------
+  var els = {
+    l1: document.querySelector('#say .l1'), l2: document.querySelector('#say .l2'),
+    fill: document.getElementById('pfill'), aqF: document.getElementById('aqFront'), aqB: document.getElementById('aqBack'),
+    plugs: document.querySelectorAll('#drains .plug'), cup: document.getElementById('cup'),
+    seen: document.getElementById('seen'), vcap: document.getElementById('vcap'),
+    pl1: document.getElementById('plabel'), pl2: document.getElementById('plabel2'),
+    slider: document.getElementById('slider'), handle: document.getElementById('handle')
+  };
+  function render() {
+    var m = model(), s = state.s;
+    // words
+    if (state.mode === 'none') { var t = TEXT[stage(s)]; els.l1.textContent = t[0]; els.l2.textContent = t[1]; }
+    else { els.l1.textContent = DROPS[state.mode]; els.l2.textContent = DROPS2; }
+    // pressure bar and fluid tint
+    els.fill.style.width = (m.fill * 100).toFixed(1) + '%';
+    els.aqF.setAttribute('opacity', (0.12 + 0.3 * m.p).toFixed(3));
+    els.aqB.setAttribute('opacity', (0.08 + 0.2 * m.p).toFixed(3));
+    // drain clogging
+    for (var k = 0; k < els.plugs.length; k++) els.plugs[k].setAttribute('opacity', (0.85 * clamp(1 - m.open, 0, 1)).toFixed(3));
+    // pressure arrows toward the back of the eye
+    arrows.forEach(function (ar) {
+      var r0 = 70, r1 = r0 + 18 + 62 * m.p;
+      var cx = 410, cy = 200;
+      ar.el.setAttribute('x1', (cx + r0 * Math.cos(ar.a)).toFixed(1)); ar.el.setAttribute('y1', (cy + r0 * Math.sin(ar.a)).toFixed(1));
+      ar.el.setAttribute('x2', (cx + r1 * Math.cos(ar.a)).toFixed(1)); ar.el.setAttribute('y2', (cy + r1 * Math.sin(ar.a)).toFixed(1));
+      ar.el.setAttribute('opacity', (m.p < 0.04 ? 0 : 0.2 + 0.8 * m.p).toFixed(2));
+    });
+    els.pl1.setAttribute('opacity', m.p > 0.3 ? '1' : '0'); els.pl2.setAttribute('opacity', m.p > 0.3 ? '1' : '0');
+    // nerve fibres lost, cup deepens
+    fibers.forEach(function (f) {
+      var lost = m.d > (f.rank + 0.5) / fibers.length;
+      f.el.classList.toggle('lost', lost); f.el.style.opacity = lost ? '0.45' : '0.9';
+    });
+    var depth = 8 + 16 * m.d;
+    els.cup.setAttribute('d', 'M560,' + (188 - 4 * m.d).toFixed(1) + ' Q' + (560 - depth).toFixed(1) + ',200 560,' + (212 + 4 * m.d).toFixed(1));
+    // the patient's view: side vision lost, nose side first
+    els.seen.setAttribute('cx', (150 + 42 * m.d).toFixed(1));
+    els.seen.setAttribute('rx', (270 - 182 * m.d).toFixed(1));
+    els.seen.setAttribute('ry', (200 - 132 * m.d).toFixed(1));
+    els.vcap.textContent = m.d < 0.02 ? '· no loss at this pressure' : '· after years at this pressure';
+    // slider
+    var pct = Math.round(s * 100);
+    els.slider.setAttribute('aria-valuenow', String(pct));
+    els.slider.setAttribute('aria-valuetext', s < 0.15 ? 'Drain open' : s < 0.42 ? 'Drain a little slow' : s < 0.72 ? 'Drain slow' : 'Drain very slow');
+    placeHandle();
+    if (reduce) staticDots(m);
+  }
+  function placeHandle() {
+    var w = els.slider.clientWidth - 48;
+    els.handle.style.left = (24 + w * state.s) + 'px';
+  }
+
+  // ---------- slider (touch, mouse, pen, keys) ----------
+  var dragging = false;
+  function setFromX(clientX) {
+    var r = els.slider.getBoundingClientRect();
+    state.s = clamp((clientX - r.left - 24) / (r.width - 48), 0, 1);
+    render();
+  }
+  els.slider.addEventListener('pointerdown', function (e) {
+    dragging = true; try { els.slider.setPointerCapture(e.pointerId); } catch (err) {}
+    setFromX(e.clientX); e.preventDefault();
+  });
+  els.slider.addEventListener('pointermove', function (e) { if (dragging) setFromX(e.clientX); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { els.slider.addEventListener(ev, function () { dragging = false; }); });
+  els.slider.addEventListener('keydown', function (e) {
+    var step = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05, PageUp: 0.2, PageDown: -0.2 }[e.key];
+    if (e.key === 'Home') { state.s = 0; } else if (e.key === 'End') { state.s = 1; } else if (step) { state.s = clamp(state.s + step, 0, 1); } else { return; }
+    e.preventDefault(); render();
+  });
+  window.addEventListener('resize', placeHandle);
+
+  // ---------- drops comparison ----------
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      state.mode = b.getAttribute('data-mode'); render();
+    });
+  });
+
+  // ---------- animation (off with reduced motion) ----------
+  var last = 0, spawnAcc = 0;
+  function frame(ts) {
+    var dt = last ? Math.min((ts - last) / 1000, 0.05) : 0; last = ts;
+    if (!document.hidden) {
+      var m = model();
+      spawnAcc += dt * 5 * m.make;
+      while (spawnAcc >= 1) {
+        spawnAcc -= 1;
+        if (parts.length < POOL - 1) { parts.push({ u: 0, side: 1 }); parts.push({ u: 0, side: -1 }); }
+      }
+      for (var k = parts.length - 1; k >= 0; k--) {
+        parts[k].u += speedAt(parts[k].u, m) * dt;
+        if (parts[k].u >= total) parts.splice(k, 1);
+      }
+      drawDots();
+    }
+    requestAnimationFrame(frame);
+  }
+  if (reduce) { document.getElementById('flowhint').style.display = ''; }
+  render();
+  if (!reduce) { staticDots(model()); requestAnimationFrame(frame); }
+  window.__glaucoma = { state: state, model: model, render: render, reduce: reduce };
+})();
+</script>
+</body>
+</html>

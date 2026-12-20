@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plaque and statins</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/plaque-statins/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Colour tokens and base type copied from John's clean style (references/clean-style/clean.css). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
+  --warning: #fab219; --good-text: #006300; --bad-text: #b42323;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
+    --warning: #fab219; --good-text: #0ca30c; --bad-text: #e66767;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; height: 100%; background: var(--surface); color: var(--ink);
+  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1 { font-size: 24px; font-weight: 650; margin: 0; }
+h2 { font-size: 17px; font-weight: 650; margin: 0; }
+p { margin: 0; }
+.sub { color: var(--ink-2); font-size: 15px; }
+.muted { color: var(--muted); }
+a { color: inherit; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.banner { padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 15px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 0 18px; min-height: 48px; min-width: 44px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:focus-visible, .slider:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* One-screen layout: header, notice, two panels, footer. */
+.app {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
+  padding: 12px 16px 8px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px;
+}
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; min-height: 0; }
+.panel { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; border-top: 2px solid var(--ink); padding-top: 6px; }
+.panel > * { flex-shrink: 0; }
+.panel > .seg { align-self: flex-start; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink-2); }
+.legend svg { vertical-align: -3px; margin-right: 4px; }
+.panel > .pic { flex: 1 1 auto; min-height: 0; width: 100%; display: block; }
+.say { font-size: 17px; line-height: 1.38; min-height: calc(1.38em * 4); }
+.ctl-label { font-size: 13px; color: var(--ink-2); }
+
+/* The years slider: a 48 px tall touch strip with a 44 px thumb. */
+.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; border-radius: 24px; }
+.slider .track { position: absolute; left: 22px; right: 22px; top: 19px; height: 10px; border-radius: 5px; background: var(--grid); }
+.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: color-mix(in srgb, var(--warning) 75%, var(--ink) 10%); }
+.slider .thumb { position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+.slider .thumb::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--warning); }
+.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); padding: 0 4px; }
+
+/* Footer with the fold-away sources, which open as a panel that scrolls inside itself. */
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 6px; }
+details.sources > summary { cursor: pointer; font-size: 15px; color: var(--ink); min-height: 44px; display: flex; align-items: center; padding: 0 6px; list-style: none; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources > summary::before { content: "+ "; font-weight: 650; margin-right: 4px; }
+details.sources[open] > summary::before { content: "- "; }
+.srcpanel {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1080px, calc(100vw - 32px));
+  max-height: 62vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18); padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--ink); z-index: 10;
+}
+.srcpanel ol { margin: 4px 0 0; padding-left: 20px; }
+.srcpanel li { margin: 0 0 6px; }
+.srcpanel .what { color: var(--ink-2); }
+.srcpanel a { word-break: break-all; }
+
+@media (orientation: portrait) {
+  .panels { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .say { min-height: calc(1.38em * 3); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* SVG drawing colours */
+.wall { fill: color-mix(in srgb, var(--bad-text) 20%, var(--surface)); }
+.wall-edge { fill: none; stroke: color-mix(in srgb, var(--bad-text) 45%, var(--surface)); stroke-width: 1.5; }
+.blood { fill: color-mix(in srgb, var(--bad-text) 7%, var(--surface)); }
+.lining { fill: none; stroke: color-mix(in srgb, var(--bad-text) 70%, var(--surface)); stroke-width: 3; stroke-linejoin: round; }
+.plaque { fill: color-mix(in srgb, var(--warning) 42%, var(--surface)); stroke: color-mix(in srgb, var(--warning) 70%, var(--ink) 30%); stroke-width: 1.5; }
+.ldl { fill: var(--warning); stroke: color-mix(in srgb, var(--warning) 55%, var(--ink) 45%); stroke-width: 1.2; }
+.chol { fill: color-mix(in srgb, var(--warning) 80%, var(--ink) 20%); }
+.wbc { fill: color-mix(in srgb, var(--surface) 85%, var(--series-1) 15%); stroke: var(--ink-2); stroke-width: 1.2; }
+.nuc { fill: color-mix(in srgb, var(--series-1) 45%, var(--ink-2)); }
+.cell { fill: color-mix(in srgb, var(--series-2) 16%, var(--surface)); stroke: color-mix(in srgb, var(--series-2) 60%, var(--surface)); stroke-width: 2; }
+.rec { fill: none; stroke: var(--series-1); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.gear { fill: color-mix(in srgb, var(--series-2) 40%, var(--surface)); stroke: color-mix(in srgb, var(--series-2) 60%, var(--ink) 40%); stroke-width: 1.5; }
+.gear.slow { fill: color-mix(in srgb, var(--neutral-series) 22%, var(--surface)); stroke: var(--muted); }
+.statin { fill: var(--series-1); }
+.lbl { fill: var(--ink-2); font-size: 15px; }
+.lbl-b { fill: var(--ink); font-size: 16px; font-weight: 650; }
+.lbl-s { fill: var(--ink-2); font-size: 14px; }
+.lbl-statin { fill: var(--series-1); font-size: 15px; font-weight: 650; }
+.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.pointer { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <h1>Plaque and statins</h1>
+    <span class="sub">How LDL cholesterol builds up in an artery wall over the years, and what a statin changes in the liver.</span>
+  </div>
+
+  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <div class="panels">
+    <section class="panel" id="artery-panel" aria-labelledby="h-artery">
+      <h2 id="h-artery">1. Inside an artery, over many years</h2>
+      <div class="legend" aria-hidden="true">
+        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="ldl" cx="7" cy="7" r="5"/></svg>LDL particle (carries cholesterol)</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><circle class="wbc" cx="8" cy="8" r="7"/><circle class="nuc" cx="8" cy="8" r="2.6"/></svg>White blood cell</span>
+        <span><svg width="18" height="12" viewBox="0 0 18 12"><path class="plaque" d="M1 11 Q9 -3 17 11 Z"/></svg>Plaque</span>
+      </div>
+      <svg class="pic" id="artery" viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Two arteries side by side, one with lower LDL and one with higher LDL in the blood. Schematic, not to scale."></svg>
+      <div>
+        <div class="slider" id="years" role="slider" tabindex="0" aria-label="Years go by" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Younger">
+          <div class="track"><div class="fill"></div></div>
+          <div class="thumb"></div>
+        </div>
+        <div class="ends"><span>Younger</span><span>Drag to let the years go by</span><span>Older</span></div>
+      </div>
+      <p class="say" id="artery-text" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="liver-panel" aria-labelledby="h-liver">
+      <h2 id="h-liver">2. In the liver, without and with a statin</h2>
+      <div class="legend" aria-hidden="true">
+        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="ldl" cx="7" cy="7" r="5"/></svg>LDL particle</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><path class="rec" d="M8 15 V8 M8 8 L3 2 M8 8 L13 2"/></svg>LDL receptor (a catcher on the cell)</span>
+        <span><svg width="14" height="14" viewBox="0 0 14 14"><circle class="chol" cx="7" cy="7" r="3"/></svg>Cholesterol the liver makes</span>
+      </div>
+      <svg class="pic" id="liver" viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A liver cell next to the blood, with LDL receptors on its surface and the enzyme that makes cholesterol inside. Schematic, not to scale."></svg>
+      <div class="seg" role="group" aria-label="Compare without and with a statin" id="statin-seg">
+        <button type="button" aria-pressed="true" data-statin="0">Without a statin</button>
+        <button type="button" aria-pressed="false" data-statin="1">With a statin</button>
+      </div>
+      <p class="say" id="liver-text" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Schematic drawing, not to scale. The page shows no numbers.</span>
+    <details class="sources" id="sources">
+      <summary>Sources (8)</summary>
+      <div class="srcpanel">
+        <p class="what">The facts on this page come from these sources. Each was opened and read on 19 December 2026.</p>
+        <ol id="source-list">
+          <li><b>LDL: The "Bad" Cholesterol.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 22 March 2024. <span class="what">What LDL is; the liver makes cholesterol; high LDL leads to buildup in arteries that narrows them.</span> <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
+          <li><b>Cholesterol (High Cholesterol).</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 18 March 2025. <span class="what">The body makes all the cholesterol it needs; a high LDL level leads to plaque; plaque sticks to artery walls.</span> <a href="https://medlineplus.gov/cholesterol.html">https://medlineplus.gov/cholesterol.html</a></li>
+          <li><b>Statins.</b> MedlinePlus, U.S. National Library of Medicine (NIH). Last updated 5 May 2025. <span class="what">Statins lower LDL by slowing how much cholesterol the liver makes, and improve the liver's ability to clear LDL from the blood.</span> <a href="https://medlineplus.gov/statins.html">https://medlineplus.gov/statins.html</a></li>
+          <li><b>Atherosclerosis.</b> MedlinePlus Medical Encyclopedia, U.S. National Library of Medicine (NIH). Reviewed 27 January 2026. <span class="what">Fat, cholesterol and other substances build up in the walls of arteries; over time plaques narrow arteries.</span> <a href="https://medlineplus.gov/ency/article/000171.htm">https://medlineplus.gov/ency/article/000171.htm</a></li>
+          <li><b>Atherosclerosis: What Is Atherosclerosis?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 28 October 2024. <span class="what">Plaque is fat, cholesterol, calcium and other substances from the blood; it develops slowly, often starts in childhood and gets worse with age; it narrows arteries and reduces blood flow.</span> <a href="https://www.nhlbi.nih.gov/health/atherosclerosis">https://www.nhlbi.nih.gov/health/atherosclerosis</a></li>
+          <li><b>Atherosclerosis: Causes and Risk Factors.</b> National Heart, Lung, and Blood Institute (NIH). Last updated 28 October 2024. <span class="what">White blood cells eat the cholesterol and clump together, forming plaque.</span> <a href="https://www.nhlbi.nih.gov/health/atherosclerosis/causes">https://www.nhlbi.nih.gov/health/atherosclerosis/causes</a></li>
+          <li><b>Blood Cholesterol: What Is Blood Cholesterol?</b> National Heart, Lung, and Blood Institute (NIH). Last updated 17 April 2024. <span class="what">LDL is a lipoprotein that carries cholesterol in the blood; high LDL may create a buildup of plaque.</span> <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol">https://www.nhlbi.nih.gov/health/blood-cholesterol</a></li>
+          <li><b>LIPITOR (atorvastatin calcium) tablets, prescribing information</b> (FDA-approved labeling), Viatris Specialty LLC, revised April 2024, sections 12.1 Mechanism of Action and 12.2 Pharmacodynamics, on DailyMed (U.S. National Library of Medicine). <span class="what">A statin blocks HMG-CoA reductase, the enzyme step that limits how fast the liver makes cholesterol; the liver is the main site of action; more LDL receptors on liver cells take up more LDL.</span> <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65</a></li>
+        </ol>
+        <p class="what">The drawing is a schematic: sizes, counts of particles and speeds are chosen to be easy to see and are not measurements.</p>
+      </div>
+    </details>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  var state = { years: 0, statin: 0, bloodCount: 14 };
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(x, y, cls, s, parent, anchor) {
+    var t = el("text", { x: x, y: y, "class": cls + " halo" }, parent);
+    if (anchor) t.setAttribute("text-anchor", anchor);
+    t.textContent = s;
+    return t;
+  }
+  // Seeded random numbers, so the drawing is the same every time.
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ---------------- Panel 1: two arteries ---------------- */
+  var artery = document.getElementById("artery");
+  var X0 = 10, X1 = 510, CX = 268, HALF = 150;
+  // Lengthwise view of an artery: wall on top, blood in the middle, wall below.
+  var strips = [
+    { name: "Lower LDL in the blood", top: 0, max: 14, ldl: 6, enter: 1, seed: 11 },
+    { name: "Higher LDL in the blood", top: 172, max: 56, ldl: 18, enter: 3, seed: 29 }
+  ];
+  strips.forEach(function (s) {
+    var g = el("g", { transform: "translate(0," + s.top + ")" }, artery);
+    s.g = g;
+    s.wallTop = 22; s.liningTop = 46; s.liningBot = 136; s.wallBot = 162;
+    el("rect", { x: X0, y: s.wallTop, width: X1 - X0, height: s.liningTop - s.wallTop, "class": "wall" }, g);
+    el("rect", { x: X0, y: s.liningTop, width: X1 - X0, height: s.liningBot - s.liningTop, "class": "blood" }, g);
+    el("rect", { x: X0, y: s.liningBot, width: X1 - X0, height: s.wallBot - s.liningBot, "class": "wall" }, g);
+    el("line", { x1: X0, y1: s.wallTop, x2: X1, y2: s.wallTop, "class": "wall-edge" }, g);
+    el("line", { x1: X0, y1: s.wallBot, x2: X1, y2: s.wallBot, "class": "wall-edge" }, g);
+    el("line", { x1: X0, y1: s.liningTop, x2: X1, y2: s.liningTop, "class": "lining" }, g);
+    s.plaque = el("path", { "class": "plaque" }, g);
+    s.inside = el("g", {}, g);
+    s.lining = el("path", { "class": "lining" }, g);
+    s.parts = el("g", {}, g);
+    txt(X0 + 2, 16, "lbl-b", s.name, g);
+    txt(X1 - 2, 16, "lbl", "Blood flows this way →", g, "end");
+    txt(X0 + 8, s.wallBot - 8, "lbl-s", "Artery wall", g);
+    s.plaqueLabel = txt(CX, s.wallBot - 6, "lbl-s", "Plaque", g, "middle");
+    // Fixed spots inside the plaque for cholesterol and white blood cells.
+    var r = rng(s.seed); s.spots = [];
+    for (var i = 0; i < 90; i++) s.spots.push({ u: r() * 2 - 1, v: r(), kind: r() < 0.3 ? "wbc" : "chol" });
+    // LDL particles flowing in the blood.
+    r = rng(s.seed + 7); s.flow = [];
+    for (i = 0; i < s.ldl; i++) s.flow.push({ x0: r(), lane: 0.1 + 0.8 * r(), speed: 0.035 + 0.02 * r() });
+    s.flowEls = s.flow.map(function () { return el("circle", { r: 5, "class": "ldl" }, s.parts); });
+    // LDL particles that slip into the wall.
+    s.enterEls = []; for (i = 0; i < s.enter; i++) s.enterEls.push(el("circle", { r: 5, "class": "ldl" }, s.parts));
+  });
+
+  function bump(x, h) {
+    var d = Math.abs(x - CX);
+    if (d >= HALF) return 0;
+    return h * (0.5 + 0.5 * Math.cos(Math.PI * d / HALF));
+  }
+  function plaqueHeight(s, t) { return s.max * Math.pow(t, 1.15); }
+
+  function drawPlaque(s, t) {
+    var h = plaqueHeight(s, t), base = s.liningBot, top = [], bot = [], x;
+    for (x = CX - HALF; x <= CX + HALF; x += 6) {
+      var f = bump(x, h);
+      top.push(x.toFixed(1) + " " + (base - f).toFixed(1));
+      bot.push(x.toFixed(1) + " " + (base + 0.3 * f).toFixed(1));
+    }
+    s.plaque.setAttribute("d", h < 0.5 ? "" : "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z");
+    s.lining.setAttribute("d", "M" + X0 + " " + base + " L" + (CX - HALF) + " " + base + " L" + top.join(" L") + " L" + X1 + " " + base);
+    s.plaqueLabel.style.display = h > 10 ? "" : "none";
+    // Fill the plaque with cholesterol and white blood cells as it grows.
+    while (s.inside.firstChild) s.inside.removeChild(s.inside.firstChild);
+    var shown = Math.floor(s.spots.length * Math.min(1, h / 56));
+    for (var i = 0; i < shown; i++) {
+      var sp = s.spots[i];
+      var px = CX + sp.u * HALF * 0.8;
+      var f2 = bump(px, h);
+      var py = base - f2 * 0.92 + sp.v * f2 * 1.15;
+      var rad = sp.kind === "wbc" ? 6 : 2.6;
+      if (f2 < rad * 2.6) continue;
+      if (sp.kind === "wbc") {
+        el("circle", { cx: px, cy: py, r: rad, "class": "wbc" }, s.inside);
+        el("circle", { cx: px, cy: py, r: 2.2, "class": "nuc" }, s.inside);
+      } else {
+        el("circle", { cx: px, cy: py, r: rad, "class": "chol" }, s.inside);
+      }
+    }
+  }
+
+  function drawFlow(s, t, time) {
+    var h = plaqueHeight(s, t);
+    s.flow.forEach(function (p, i) {
+      var u = (p.x0 + p.speed * time) % 1;
+      var x = X0 + 8 + u * (X1 - X0 - 16);
+      var floor = s.liningBot - bump(x, h) - 7, ceil = s.liningTop + 7;
+      var y = ceil + p.lane * Math.max(0, floor - ceil);
+      s.flowEls[i].setAttribute("cx", x.toFixed(1));
+      s.flowEls[i].setAttribute("cy", y.toFixed(1));
+    });
+    // Particles slipping into the wall where the plaque is, each on its own three-second cycle.
+    s.enterEls.forEach(function (c, i) {
+      var period = 3.2, ph = ((time / period) + i / s.enterEls.length) % 1;
+      var x = CX + (i - (s.enterEls.length - 1) / 2) * 60;
+      var surface = s.liningBot - bump(x, h);
+      var y0 = surface - 26, y1 = surface + 10;
+      var y = y0 + (y1 - y0) * Math.min(1, ph / 0.7);
+      var op = ph < 0.7 ? 1 : Math.max(0, 1 - (ph - 0.7) / 0.3);
+      c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1));
+      c.setAttribute("opacity", op.toFixed(2));
+    });
+  }
+
+  /* ---------------- Panel 2: the liver cell ---------------- */
+  var liver = document.getElementById("liver");
+  var MEM = 134; // the liver cell's surface
+  el("rect", { x: 10, y: 34, width: 500, height: MEM - 34, "class": "blood" }, liver);
+  el("rect", { x: 10, y: 22, width: 500, height: 12, "class": "wall" }, liver);
+  el("line", { x1: 10, y1: 34, x2: 510, y2: 34, "class": "lining" }, liver);
+  txt(12, 16, "lbl-b", "Blood next to the liver", liver);
+  txt(508, 16, "lbl", "Blood flows this way →", liver, "end");
+  el("rect", { x: 10, y: MEM, width: 500, height: 200, rx: 18, "class": "cell" }, liver);
+  txt(24, 326, "lbl-b", "Liver cell", liver);
+  var recG = el("g", {}, liver);
+  var gearG = el("g", {}, liver);
+  var cholG = el("g", {}, liver);
+  var ldlG = el("g", {}, liver);
+  var catchG = el("g", {}, liver);
+  var statinG = el("g", {}, liver);
+
+  // The cholesterol maker: an enzyme drawn as a gear.
+  var GX = 360, GY = 236;
+  (function () {
+    var pts = [], n = 10;
+    for (var i = 0; i < n * 2; i++) {
+      var a = Math.PI * i / n, rr = i % 2 ? 30 : 38;
+      pts.push((Math.cos(a) * rr).toFixed(1) + " " + (Math.sin(a) * rr).toFixed(1));
+    }
+    var gear = el("path", { d: "M" + pts.join(" L") + " Z", "class": "gear" }, gearG);
+    el("circle", { cx: 0, cy: 0, r: 10, fill: "var(--surface)", stroke: "var(--ink-2)", "stroke-width": 1.2 }, gearG);
+    liver._gear = gear;
+  })();
+  var gearLabel1 = txt(GX, GY + 60, "lbl", "Cholesterol maker", liver, "middle");
+  var gearLabel2 = txt(GX, GY + 78, "lbl-s", "(an enzyme, HMG-CoA reductase)", liver, "middle");
+  // The statin: small blue pieces that sit on the gear.
+  [[-26, -30], [30, -22], [-8, 36]].forEach(function (p) {
+    el("rect", { x: GX + p[0] - 9, y: GY + p[1] - 6, width: 18, height: 12, rx: 5, "class": "statin" }, statinG);
+  });
+  txt(GX + 46, GY - 34, "lbl-statin", "Statin", statinG);
+
+  var RECX = { 0: [90, 220, 350], 1: [60, 112, 164, 216, 268, 320, 372, 424] };
+  var recEls = [];
+  function drawReceptors() {
+    while (recG.firstChild) recG.removeChild(recG.firstChild);
+    recEls = RECX[state.statin].map(function (x) {
+      return el("path", { d: "M" + x + " " + (MEM + 12) + " V" + (MEM - 6) + " M" + x + " " + (MEM - 6) + " L" + (x - 9) + " " + (MEM - 20) + " M" + x + " " + (MEM - 6) + " L" + (x + 9) + " " + (MEM - 20), "class": "rec" }, recG);
+    });
+    var lab = txt(RECX[state.statin][0] - 6, MEM + 34, "lbl-s", state.statin ? "More LDL receptors" : "LDL receptors", recG);
+    lab.setAttribute("id", "rec-label");
+  }
+
+  // LDL particles in the blood: 14 slots, of which bloodCount are shown.
+  var r2 = rng(101), bloodSlots = [];
+  for (var i = 0; i < 14; i++) bloodSlots.push({ x0: r2(), lane: 0.12 + 0.6 * r2(), speed: 0.03 + 0.02 * r2(), el: el("circle", { r: 5.5, "class": "ldl" }, ldlG) });
+  // One caught particle per receptor, each on its own cycle.
+  var catchEls = [];
+  for (i = 0; i < 8; i++) catchEls.push(el("circle", { r: 5.5, "class": "ldl" }, catchG));
+  // Cholesterol leaving the gear.
+  var cholEls = [];
+  for (i = 0; i < 6; i++) cholEls.push(el("circle", { r: 3.2, "class": "chol" }, cholG));
+
+  function drawLiver(time) {
+    var target = state.statin ? 6 : 14;
+    if (reduce.matches) state.bloodCount = target;
+    var n = state.bloodCount;
+    bloodSlots.forEach(function (p, i) {
+      var u = (p.x0 + p.speed * time) % 1;
+      p.el.setAttribute("cx", (16 + u * 488).toFixed(1));
+      p.el.setAttribute("cy", (44 + p.lane * (MEM - 58 - 44)).toFixed(1));
+      var op = i < Math.floor(n) ? 1 : (i < n ? n - Math.floor(n) : 0);
+      p.el.setAttribute("opacity", op.toFixed(2));
+    });
+    var xs = RECX[state.statin];
+    catchEls.forEach(function (c, i) {
+      if (i >= xs.length) { c.setAttribute("opacity", 0); return; }
+      var x = xs[i], ph = ((time / 2.6) + i * 0.37) % 1, cx, cy, op = 1;
+      if (ph < 0.45) { var a = ph / 0.45; cx = x - 34 * (1 - a); cy = 70 + (MEM - 26 - 70) * a; }
+      else if (ph < 0.6) { cx = x; cy = MEM - 26; }
+      else { var b = (ph - 0.6) / 0.4; cx = x; cy = MEM - 26 + 70 * b; op = 1 - b; }
+      c.setAttribute("cx", cx.toFixed(1)); c.setAttribute("cy", cy.toFixed(1)); c.setAttribute("opacity", op.toFixed(2));
+    });
+    // The gear turns fast without a statin and slowly with one; it makes fewer cholesterol dots with one.
+    var turn = (time * (state.statin ? 8 : 40)) % 360;
+    gearG.setAttribute("transform", "translate(" + GX + "," + GY + ") rotate(" + turn.toFixed(1) + ")");
+    liver._gear.setAttribute("class", state.statin ? "gear slow" : "gear");
+    statinG.style.display = state.statin ? "" : "none";
+    var made = state.statin ? 2 : 6;
+    cholEls.forEach(function (c, i) {
+      if (i >= made) { c.setAttribute("opacity", 0); return; }
+      var ph = ((time / 3) + i / made) % 1;
+      var ang = -2.4 + i * 0.55;
+      var d = 44 + ph * 90;
+      c.setAttribute("cx", (GX + Math.cos(ang) * d).toFixed(1));
+      c.setAttribute("cy", (GY + Math.sin(ang) * d * 0.55 + 10).toFixed(1));
+      c.setAttribute("opacity", (1 - ph).toFixed(2));
+    });
+  }
+
+  /* ---------------- Words ---------------- */
+  var arteryText = document.getElementById("artery-text");
+  var liverText = document.getElementById("liver-text");
+  function stageText(t) {
+    if (t < 0.15) return "Younger. LDL particles carry cholesterol through the blood. Plaque often starts to form in childhood, and it grows slowly.";
+    if (t < 0.5) return "Years go by. When the LDL level is high, more cholesterol builds up in the artery wall. White blood cells eat the cholesterol and clump together. This lump is plaque.";
+    if (t < 0.8) return "More years. Plaque is made of fat, cholesterol, calcium and other things from the blood. It gets worse with age and pushes into the artery.";
+    return "Older. In the artery with higher LDL, the plaque has narrowed the path, so less blood gets through. The artery with lower LDL has less buildup.";
+  }
+  var LIVER = [
+    "The liver makes cholesterol. Liver cells also have catchers on their surface, called LDL receptors, that pull LDL out of the blood.",
+    "A statin slows a helper protein (an enzyme) the liver uses to make cholesterol, so the liver makes less. Liver cells also put out more LDL receptors and pull more LDL out of the blood. Less LDL is left in the blood."
+  ];
+
+  /* ---------------- Controls ---------------- */
+  var slider = document.getElementById("years");
+  var thumb = slider.querySelector(".thumb"), fill = slider.querySelector(".fill"), track = slider.querySelector(".track");
+  function setYears(v) {
+    v = Math.max(0, Math.min(100, Math.round(v)));
+    state.years = v;
+    slider.setAttribute("aria-valuenow", v);
+    slider.setAttribute("aria-valuetext", v < 15 ? "Younger" : v < 80 ? "Years go by" : "Older");
+    var pct = v / 100;
+    thumb.style.left = "calc(22px + (100% - 44px) * " + pct + ")";
+    fill.style.width = (pct * 100) + "%";
+    var t = pct;
+    strips.forEach(function (s) { drawPlaque(s, t); });
+    var say = stageText(t);
+    if (arteryText.textContent !== say) arteryText.textContent = say;
+    if (reduce.matches) frame(0);
+  }
+  function valueFromX(clientX) {
+    var r = track.getBoundingClientRect();
+    return (clientX - r.left) / r.width * 100;
+  }
+  var dragging = null;
+  slider.addEventListener("pointerdown", function (e) {
+    dragging = e.pointerId;
+    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
+    setYears(valueFromX(e.clientX));
+    e.preventDefault();
+  });
+  slider.addEventListener("pointermove", function (e) { if (dragging === e.pointerId) setYears(valueFromX(e.clientX)); });
+  function endDrag(e) { if (dragging === e.pointerId) dragging = null; }
+  slider.addEventListener("pointerup", endDrag);
+  slider.addEventListener("pointercancel", endDrag);
+  slider.addEventListener("keydown", function (e) {
+    var k = e.key, v = state.years;
+    if (k === "ArrowRight" || k === "ArrowUp") v += 5;
+    else if (k === "ArrowLeft" || k === "ArrowDown") v -= 5;
+    else if (k === "Home") v = 0;
+    else if (k === "End") v = 100;
+    else return;
+    e.preventDefault(); setYears(v);
+  });
+
+  var seg = document.getElementById("statin-seg");
+  function setStatin(on) {
+    state.statin = on ? 1 : 0;
+    seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.statin === state.statin)); });
+    liverText.textContent = LIVER[state.statin];
+    drawReceptors();
+    if (reduce.matches) frame(0);
+  }
+  seg.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    setStatin(b.dataset.statin === "1");
+  });
+
+  /* ---------------- Animation ---------------- */
+  var last = null, clock = 0, running = false;
+  function frame(time) {
+    strips.forEach(function (s) { drawFlow(s, state.years / 100, time); });
+    drawLiver(time);
+  }
+  function loop(now) {
+    if (reduce.matches) { running = false; return; }
+    var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+    last = now; clock += dt;
+    var target = state.statin ? 6 : 14;
+    // The count of LDL in the blood eases toward its new level over a few seconds.
+    state.bloodCount += Math.sign(target - state.bloodCount) * Math.min(Math.abs(target - state.bloodCount), dt * 3);
+    frame(clock);
+    requestAnimationFrame(loop);
+  }
+  function start() {
+    if (reduce.matches) { frame(0); return; }
+    if (!running) { running = true; last = null; requestAnimationFrame(loop); }
+  }
+  if (reduce.addEventListener) reduce.addEventListener("change", start);
+
+  setStatin(false);
+  setYears(0);
+  start();
+})();
+</script>
+</body>
+</html>

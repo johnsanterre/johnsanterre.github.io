@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How GLP-1 medicines work</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/glp1/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Colour tokens and base type copied from John's clean style (references/clean-style/clean.css). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --axis-text: #898781; --grid: #e1e0d9; --baseline: #c3c2b7;
+  --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
+  --warning: #fab219; --bad-text: #b42323;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --axis-text: #898781; --grid: #2c2c2a; --baseline: #383835;
+    --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
+    --warning: #fab219; --bad-text: #e66767;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: 12px 18px 10px;
+  -webkit-user-select: none; user-select: none;
+}
+h1 { font-size: 24px; font-weight: 650; margin: 0; }
+p { margin: 0; }
+.sub { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* notice: the clean-style banner */
+.banner { margin: 8px 0 0; padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; }
+
+/* the stage: picture and explanation */
+.stage { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 10px 22px; margin-top: 8px; }
+.art { min-height: 0; min-width: 0; display: flex; }
+.art svg { width: 100%; height: 100%; display: block; }
+.panel { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+#say { font-size: 19px; line-height: 1.38; min-height: 3.9em; padding: 8px 0 8px 12px; border-left: 4px solid var(--c, var(--series-1)); }
+.acts { border-top: 1px solid var(--baseline); }
+.act { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 8px; padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.act .n { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--c, var(--series-1)); display: flex; align-items: center; justify-content: center; font-weight: 650; font-size: 14px; margin-top: 1px; }
+.act h3 { font-size: 15px; font-weight: 650; margin: 0; }
+.act h3 span { font-weight: 400; color: var(--ink-2); }
+.act p { font-size: 15px; line-height: 1.35; color: var(--ink); }
+.chart .cap { font-size: 13px; color: var(--ink-2); margin: 0 0 2px; }
+.chart .legend { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 13px; color: var(--ink-2); }
+.key { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 1px; }
+.chart .plot { position: relative; height: 84px; }
+.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart svg * { vector-effect: non-scaling-stroke; }
+.curdot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--c, var(--ink)); pointer-events: none; }
+.chartticks { margin: 2px 0 0; }
+.tick { fill: var(--axis-text); font-size: 11px; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.base { stroke: var(--baseline); stroke-width: 1; }
+.ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+
+/* controls */
+.controls { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 22px; align-items: end; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--grid); }
+.lever-label { font-size: 14px; color: var(--ink-2); display: block; margin-bottom: 2px; }
+.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; outline: none; }
+.slider .track { position: absolute; left: 22px; right: 22px; top: 21px; height: 6px; border-radius: 3px; background: var(--grid); }
+.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--ink-2); }
+.slider .meal { position: absolute; top: -8px; width: 2px; height: 22px; background: var(--baseline); }
+.slider .thumb { position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
+.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.ticks { position: relative; height: 18px; margin: 0 22px; font-size: 13px; color: var(--ink-2); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 15px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 0 14px; min-height: 48px; cursor: pointer; white-space: nowrap; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+/* sources: folds away; when open it scrolls inside itself */
+.foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+details.sources > summary { cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; padding: 0 4px; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcpanel { position: fixed; left: 12px; right: 12px; bottom: 54px; max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,0.22); padding: 12px 16px; font-size: 14px; line-height: 1.4; color: var(--ink); z-index: 10; -webkit-user-select: text; user-select: text; }
+.srcpanel h2 { font-size: 16px; margin: 0 0 6px; }
+.srcpanel ol { margin: 6px 0; padding-left: 22px; }
+.srcpanel li { margin: 0 0 8px; }
+.srcpanel a { color: inherit; overflow-wrap: anywhere; }
+.srcpanel .muted { color: var(--muted); }
+.srcpanel button.close { float: right; font: inherit; font-size: 14px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+
+/* picture classes */
+.body-outline { fill: var(--wash); stroke: var(--baseline); stroke-width: 2; }
+.organ { stroke: var(--ink-2); stroke-width: 1.5; }
+.lbl { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.lbl2 { fill: var(--ink-2); font-size: 11.5px; }
+.note { fill: var(--muted); font-size: 11px; }
+.ring { fill: none; stroke-width: 3; stroke-dasharray: 5 4; }
+.vessel { fill: none; stroke: color-mix(in srgb, var(--bad-text) 30%, var(--surface)); stroke-width: 9; stroke-linecap: round; }
+.branch { fill: none; stroke: color-mix(in srgb, var(--bad-text) 22%, var(--surface)); stroke-width: 4; stroke-linecap: round; }
+.gut { fill: none; stroke: color-mix(in srgb, var(--series-2) 18%, var(--wash)); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.gut-edge { fill: none; stroke: var(--ink-2); stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
+.food { fill: color-mix(in srgb, var(--warning) 70%, var(--ink-2)); }
+.insulin { fill: var(--series-3); }
+.glucagon { fill: var(--neutral-series); }
+.own { fill: var(--series-1); }
+.med { fill: var(--series-2); }
+.gauge-bg { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.gauge-fill { fill: color-mix(in srgb, var(--bad-text) 55%, var(--surface)); }
+
+@media (max-aspect-ratio: 1/1) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+  #say { min-height: 2.8em; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>How GLP-1 medicines work</h1>
+  <p class="sub">After a meal, the gut releases a hormone called GLP-1. A GLP-1 medicine acts like it, but lasts much longer.</p>
+  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+</header>
+
+<section class="stage">
+  <div class="art">
+    <svg id="art" viewBox="0 0 430 488" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="artTitle">
+      <title id="artTitle">Schematic drawing of the body showing the gut releasing GLP-1 into the blood, and the three places it acts: stomach, pancreas and brain.</title>
+      <!-- body -->
+      <path class="body-outline" d="M182,106 L182,124 C118,130 98,152 98,192 L98,446 Q98,466 120,466 L316,466 Q338,466 338,446 L338,192 C338,152 318,130 254,124 L254,106 Z"/>
+      <circle class="body-outline" cx="218" cy="62" r="48"/>
+      <!-- brain -->
+      <g id="brain">
+        <ellipse class="organ" cx="218" cy="55" rx="35" ry="27" fill="color-mix(in srgb, var(--series-2) 10%, var(--surface))"/>
+        <path d="M196,44 q8,-8 16,0 q8,8 16,0 q6,-6 12,0 M192,58 q9,8 18,0 q9,-8 18,0 q8,7 16,0 M206,70 q6,5 12,0 q6,-5 12,0" fill="none" stroke="var(--ink-2)" stroke-width="1.2" opacity="0.7"/>
+      </g>
+      <ellipse id="ringBrain" class="ring" cx="218" cy="55" rx="44" ry="36"/>
+      <!-- esophagus -->
+      <path d="M218,108 C220,140 226,160 236,180" fill="none" stroke="var(--baseline)" stroke-width="7" stroke-linecap="round"/>
+      <!-- blood vessel and branches -->
+      <path class="branch" d="M120,218 L204,218"/>
+      <path class="branch" d="M120,296 L196,296"/>
+      <path id="vessel" class="vessel" d="M168,410 C132,410 120,392 120,362 L120,150 C120,112 146,96 186,80"/>
+      <!-- stomach -->
+      <g transform="rotate(-18 256 220)">
+        <ellipse id="stomach" class="organ" cx="256" cy="220" rx="47" ry="35" fill="color-mix(in srgb, var(--series-2) 8%, var(--surface))"/>
+      </g>
+      <g id="foodDots"></g>
+      <ellipse id="ringStomach" class="ring" cx="256" cy="220" rx="58" ry="47" transform="rotate(-18 256 220)"/>
+      <!-- outlet from stomach to gut -->
+      <path d="M214,244 C204,262 200,290 204,330" fill="none" stroke="var(--baseline)" stroke-width="6" stroke-linecap="round"/>
+      <path id="outlet" d="M214,244 C204,262 200,290 204,330" fill="none" stroke="none"/>
+      <g id="flowDots"></g>
+      <!-- pancreas -->
+      <g transform="rotate(-8 258 296)">
+        <ellipse class="organ" cx="258" cy="296" rx="56" ry="13" fill="color-mix(in srgb, var(--warning) 22%, var(--surface))"/>
+      </g>
+      <ellipse id="ringPancreas" class="ring" cx="258" cy="296" rx="68" ry="25" transform="rotate(-8 258 296)"/>
+      <g id="pancDots"></g>
+      <!-- gut (small intestine) -->
+      <path class="gut-edge" d="M204,330 C156,330 156,356 204,356 C252,356 252,382 204,382 C156,382 156,408 204,408 C252,408 252,434 210,434"/>
+      <path class="gut" d="M204,330 C156,330 156,356 204,356 C252,356 252,382 204,382 C156,382 156,408 204,408 C252,408 252,434 210,434"/>
+      <g id="lcells"></g>
+      <!-- GLP-1 and medicine dots in the blood -->
+      <g id="bloodDots"></g>
+      <!-- blood sugar gauge -->
+      <text class="lbl" x="52" y="160" text-anchor="middle">Blood</text>
+      <text class="lbl" x="52" y="175" text-anchor="middle">sugar</text>
+      <rect class="gauge-bg" x="40" y="184" width="24" height="170" rx="5"/>
+      <rect id="sugarFill" class="gauge-fill" x="42" y="300" width="20" height="52" rx="3"/>
+      <text class="lbl2" x="70" y="192">high</text>
+      <text class="lbl2" x="70" y="352">low</text>
+      <!-- labels -->
+      <text class="lbl" x="276" y="26"><tspan id="nBrain">3</tspan> Brain</text>
+      <text class="lbl2" x="276" y="41">appetite areas</text>
+      <text class="lbl2" x="276" y="70">Appetite</text>
+      <rect x="276" y="76" width="110" height="10" rx="5" fill="var(--grid)"/>
+      <rect id="appFill" x="276" y="76" width="80" height="10" rx="5" fill="var(--ink-2)"/>
+      <text class="lbl2" x="276" y="100">low</text>
+      <text class="lbl2" x="386" y="100" text-anchor="end">high</text>
+      <text class="lbl" x="318" y="176">1 Stomach</text>
+      <text class="lbl" x="330" y="266">2 Pancreas</text>
+      <circle class="insulin" cx="336" cy="278" r="4"/><text class="lbl2" x="344" y="282">insulin</text>
+      <rect class="glucagon" x="332" y="289" width="7" height="7" transform="rotate(45 335.5 292.5)"/><text class="lbl2" x="344" y="297">glucagon</text>
+      <text class="lbl" x="262" y="356">Gut</text>
+      <text class="lbl2" x="262" y="371">releases GLP-1</text>
+      <text class="lbl2" x="262" y="384">after a meal</text>
+      <text class="lbl2" x="128" y="340">blood</text>
+      <text class="note" x="215" y="484" text-anchor="middle">Schematic drawing, not to scale.</text>
+    </svg>
+  </div>
+
+  <div class="panel">
+    <p id="say" aria-live="polite"></p>
+    <div class="acts">
+      <div class="act"><div class="n">1</div><div><h3>Stomach <span>(where food waits before the gut)</span></h3><p id="actStomach"></p></div></div>
+      <div class="act"><div class="n">2</div><div><h3>Pancreas <span>(makes insulin, which lowers blood sugar, and glucagon, which tells the liver to make sugar)</span></h3><p id="actPancreas"></p></div></div>
+      <div class="act"><div class="n">3</div><div><h3>Brain <span>(areas that control appetite)</span></h3><p id="actBrain"></p></div></div>
+    </div>
+    <div class="chart">
+      <p class="cap">GLP-1 signal in the blood (schematic, not to scale)</p>
+      <div class="legend">
+        <span><span class="key" style="background:var(--series-1)"></span>Body's own GLP-1</span>
+        <span><span class="key" style="background:var(--series-2)"></span>With a GLP-1 medicine</span>
+      </div>
+      <div class="plot">
+        <svg id="chart" viewBox="0 0 380 80" preserveAspectRatio="none" aria-hidden="true">
+          <line class="gridline" x1="0" x2="380" y1="8" y2="8"/>
+          <line class="base" x1="0" x2="380" y1="78" y2="78"/>
+          <line id="mealLine" class="gridline" x1="38" x2="38" y1="4" y2="78" stroke-dasharray="3 3"/>
+          <path id="lnMed" class="ln" stroke="var(--series-2)"/>
+          <path id="lnOwn" class="ln" stroke="var(--series-1)"/>
+          <line id="cursor" x1="0" x2="0" y1="0" y2="80" stroke="var(--ink)" stroke-width="1.5"/>
+        </svg>
+        <div id="curDot" class="curdot"></div>
+      </div>
+      <div class="ticks chartticks"><span style="left:0%">Before</span><span class="mealtick">Meal</span><span style="left:100%">Later</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <div>
+    <span class="lever-label" id="timeLabel">Drag: time since a meal</span>
+    <div id="time" class="slider" role="slider" tabindex="0" aria-labelledby="timeLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="track"><div class="fill"></div><div class="meal"></div></div>
+      <div class="thumb"></div>
+    </div>
+    <div class="ticks"><span style="left:0%">Before</span><span class="mealtick">Meal</span><span style="left:100%">Later</span></div>
+  </div>
+  <div>
+    <span class="lever-label">Compare</span>
+    <div class="seg" role="group" aria-label="Compare">
+      <button type="button" id="mOff" aria-pressed="true">Body's own GLP-1</button>
+      <button type="button" id="mOn" aria-pressed="false">With a GLP-1 medicine</button>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <span>Explains the mechanism only. It does not compare medicines or give doses.</span>
+  <details class="sources" id="sources">
+    <summary>Sources (5)</summary>
+    <div class="srcpanel">
+      <button type="button" class="close" id="closeSrc">Close</button>
+      <h2>Sources</h2>
+      <p class="muted">Every statement on this page comes from these documents. The medicine labels are for one GLP-1 medicine, semaglutide, used here as the example; the page does not recommend any medicine. The sitagliptin label is used only for its description of the body's own GLP-1. The drawing and the chart are schematic, with no numbers.</p>
+      <ol>
+        <li>Ozempic (semaglutide) injection, prescribing information. U.S. Food and Drug Administration approved label, Novo Nordisk, revised 5/2026. Sections 12.1 Mechanism of Action, 12.2 Pharmacodynamics, 12.3 Pharmacokinetics. Supports: insulin up and glucagon down in a glucose-dependent way; lower blood sugar after meals; delayed early stomach emptying; half-life of about one week. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adec4fd2-6858-4c99-91d4-531f5f2a2d79">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adec4fd2-6858-4c99-91d4-531f5f2a2d79</a></li>
+        <li>Wegovy (semaglutide) injection and tablets, prescribing information. U.S. Food and Drug Administration approved label, Novo Nordisk, revised 6/2026. Sections 11 Description, 12.1 Mechanism of Action, 12.2 Pharmacodynamics. Supports: GLP-1 is a natural regulator of appetite; GLP-1 receptors in brain areas for appetite; the medicine activates the same receptor as the body's GLP-1; it is protected from breakdown; it lowers calorie intake, likely through appetite; it delays stomach emptying. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee06186f-2aa3-4990-a760-757579d8f77b">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee06186f-2aa3-4990-a760-757579d8f77b</a></li>
+        <li>Januvia (sitagliptin) tablets, prescribing information. U.S. Food and Drug Administration approved label, Merck, revised 7/2023. Section 12.1 Mechanism of Action. Supports: the intestine releases GLP-1, more after a meal; the body breaks it down quickly (enzyme DPP-4); GLP-1 raises insulin from the pancreas and lowers glucagon, so the liver makes less sugar. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f85a48d0-0407-4c50-b0fa-7673a160bf01">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f85a48d0-0407-4c50-b0fa-7673a160bf01</a></li>
+        <li>Prescription Medications to Treat Overweight &amp; Obesity. National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK), NIH, last reviewed June 2024. Section on how the medicines work. Supports: the medicine mimics the hormone GLP-1 and targets brain areas that regulate appetite and food intake; some of these medicines help people feel full sooner. <a href="https://www.niddk.nih.gov/health-information/weight-management/prescription-medications-treat-overweight-obesity">https://www.niddk.nih.gov/health-information/weight-management/prescription-medications-treat-overweight-obesity</a></li>
+        <li>Consumer Guide: Ozempic. American Diabetes Association, 2026. Supports: slower stomach emptying and a greater feeling of fullness (satiety). <a href="https://consumerguide.diabetes.org/products/injectable-medications/ozempic">https://consumerguide.diabetes.org/products/injectable-medications/ozempic</a></li>
+      </ol>
+      <p class="muted">Not yet checked by a clinician. Draft for review, 2026-12-19.</p>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
+  var MEAL = 12;               // slider position of the meal (0..100)
+  var state = { t: 0, med: false };
+
+  // ---------- schematic model (shapes only, no real units) ----------
+  function bump(x, w) { if (x <= 0) return 0; var u = x / w; return u * Math.exp(1 - u); } // peaks at 1 when x = w
+  function own(t) { return 0.12 + 0.66 * bump(t - MEAL, 12); }
+  function medLevel(med) { return med ? 0.7 : 0; }
+  function food(t, med) {
+    if (t < MEAL) return 0;
+    if (t < MEAL + 6) return (t - MEAL) / 6;
+    // with the medicine: a modest delay early after the meal (label: "early postprandial"), then the usual pace
+    return Math.exp(-Math.max(0, t - MEAL - 6 - (med ? 7 : 0)) / 15);
+  }
+  function mealRise(t) { return bump(t - MEAL - 2, 18); }          // the post-meal blood sugar wave, 0..1
+  function sugar(t, med) { return (med ? 0.28 : 0.32) + (med ? 0.28 : 0.5) * mealRise(t); }
+  function insulin(t, med) { return 0.08 + mealRise(t) * (med ? 0.92 : 0.6); }
+  function glucagon(t, med) { return 0.55 - mealRise(t) * (med ? 0.4 : 0.2); }
+  function signal(t, med) { return Math.min(1, own(t) + medLevel(med)); }
+  function appetite(t, med) { return 1 - 0.75 * signal(t, med); }
+
+  // ---------- words ----------
+  function phase(t) { return t < MEAL ? 0 : t < 38 ? 1 : t < 70 ? 2 : 3; }
+  var SAY = {
+    off: [
+      'Before a meal, the gut releases only a little GLP-1. GLP-1 is a hormone, a chemical messenger carried in the blood.',
+      'After a meal, the gut releases more GLP-1 into the blood. It helps the pancreas release insulin while blood sugar is high.',
+      'The body breaks its own GLP-1 down quickly. So the signal from each meal is short.',
+      'By now the body’s own GLP-1 has fallen back to a low level.'
+    ],
+    on: [
+      'A GLP-1 medicine acts like the body’s own GLP-1. It is already in the blood before the meal.',
+      'The medicine adds a strong GLP-1 signal. Food leaves the stomach a little more slowly, and the person feels full sooner.',
+      'The body does not break the medicine down quickly, the way it breaks down its own GLP-1. So its signal stays on long after the meal.',
+      'The medicine’s signal is still there. Its half-life (the time for half of it to leave the body) is about one week.'
+    ]
+  };
+  function stomachText(t, med) {
+    if (t < MEAL) return 'Empty before the meal.';
+    if (food(t, med) < 0.04) return 'The food has moved on from the stomach to the gut.';
+    return med ? 'Food leaves the stomach a little more slowly, mostly soon after the meal.'
+               : 'Food moves on from the stomach to the gut at the usual pace.';
+  }
+  function pancreasText(t, med) {
+    var high = mealRise(t) >= 0.3;
+    if (!high) return med ? 'Blood sugar is not high, so the medicine adds little extra insulin.'
+                          : 'Blood sugar is not high, so little extra insulin is released.';
+    return med ? 'Blood sugar is up after the meal. The medicine makes the pancreas release more insulin and less glucagon.'
+               : 'Blood sugar is up after the meal. GLP-1 helps the pancreas release more insulin and less glucagon.';
+  }
+  function brainText(t, med) {
+    if (med) return 'The medicine acts on the brain’s appetite areas. Appetite is turned down, and the person feels full sooner and eats less.';
+    if (t < MEAL) return 'Little GLP-1 is reaching the brain’s appetite areas.';
+    return 'GLP-1 from the meal is one of the body’s natural signals that helps control appetite.';
+  }
+
+  // ---------- picture ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+
+  // food positions inside the stomach (rotated ellipse)
+  var FOODPOS = [];
+  (function () {
+    var cx = 256, cy = 220, a = -18 * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    var rings = [[0, 0, 1], [0.38, 0, 6], [0.72, 0.3, 11]];
+    rings.forEach(function (r) {
+      for (var i = 0; i < r[2]; i++) {
+        var th = r[1] + i * 2 * Math.PI / r[2];
+        var x = r[0] * 38 * Math.cos(th), y = r[0] * 27 * Math.sin(th);
+        FOODPOS.push([cx + x * ca - y * sa, cy + x * sa + y * ca]);
+      }
+    });
+    // fill from the bottom up: sort by y descending
+    FOODPOS.sort(function (p, q) { return q[1] - p[1]; });
+  })();
+  var foodEls = FOODPOS.map(function (p) { return el('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 5.5, class: 'food' }, $('foodDots')); });
+
+  // L-cells along the gut
+  var gutPath = document.querySelector('.gut');
+  var gutLen = gutPath.getTotalLength();
+  var lcells = [];
+  for (var i = 0; i < 9; i++) {
+    var p = gutPath.getPointAtLength(gutLen * (0.06 + i * 0.11));
+    lcells.push(el('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 4, class: 'own' }, $('lcells')));
+  }
+
+  // dots in the blood
+  var vessel = $('vessel'), vLen = vessel.getTotalLength();
+  var MAXDOTS = 14;
+  var ownDots = [], medDots = [];
+  for (i = 0; i < MAXDOTS; i++) {
+    ownDots.push(el('circle', { r: 4.5, class: 'own' }, $('bloodDots')));
+    medDots.push(el('circle', { r: 4.5, class: 'med' }, $('bloodDots')));
+  }
+  // flow from stomach to gut
+  var outlet = $('outlet'), oLen = outlet.getTotalLength();
+  var flowEls = []; for (i = 0; i < 6; i++) flowEls.push(el('circle', { r: 4, class: 'food' }, $('flowDots')));
+  // insulin and glucagon around the pancreas
+  var insEls = [], glcEls = [];
+  for (i = 0; i < 10; i++) insEls.push(el('circle', { r: 4, class: 'insulin' }, $('pancDots')));
+  for (i = 0; i < 8; i++) glcEls.push(el('rect', { width: 7, height: 7, class: 'glucagon' }, $('pancDots')));
+
+  var clock = 0;
+  function placeMoving() {
+    var t = state.t, med = state.med;
+    var nOwn = Math.round(own(t) * MAXDOTS), nMed = med ? 8 : 0;
+    var ph = reduce ? 0 : clock;
+    ownDots.forEach(function (d, k) {
+      if (k >= nOwn) { d.setAttribute('display', 'none'); return; }
+      var f = ((k + 0.5) / Math.max(nOwn, 1) + ph) % 1;
+      var p = vessel.getPointAtLength(f * vLen);
+      d.setAttribute('display', 'inline'); d.setAttribute('cx', p.x.toFixed(1)); d.setAttribute('cy', p.y.toFixed(1));
+    });
+    medDots.forEach(function (d, k) {
+      if (k >= nMed) { d.setAttribute('display', 'none'); return; }
+      var f = ((k + 0.25) / nMed + ph * 0.9 + 0.03) % 1;
+      var p = vessel.getPointAtLength(f * vLen);
+      d.setAttribute('display', 'inline'); d.setAttribute('cx', p.x.toFixed(1)); d.setAttribute('cy', p.y.toFixed(1));
+    });
+    // stomach emptying flow: dots per unit of emptying rate
+    var rate = Math.max(0, food(t, med) - food(t + 2, med)) / 2;  // food leaving per slider unit
+    var nFlow = t < MEAL + 6 ? 0 : Math.min(6, Math.round(rate * 90));
+    flowEls.forEach(function (d, k) {
+      if (k >= nFlow) { d.setAttribute('display', 'none'); return; }
+      var f = ((k + 0.5) / nFlow + ph * 0.6) % 1;
+      var p = outlet.getPointAtLength(f * oLen);
+      d.setAttribute('display', 'inline'); d.setAttribute('cx', p.x.toFixed(1)); d.setAttribute('cy', p.y.toFixed(1));
+    });
+    // hormones leaving the pancreas, drifting toward the vessel
+    var nIns = Math.round(insulin(t, med) * 10), nGlc = Math.round(glucagon(t, med) * 8);
+    insEls.forEach(function (d, k) {
+      if (k >= nIns) { d.setAttribute('display', 'none'); return; }
+      var f = ((k + 0.5) / 10 + ph * 0.5) % 1;
+      d.setAttribute('display', 'inline');
+      d.setAttribute('cx', (300 - f * 150 + (k % 3) * 6).toFixed(1));
+      d.setAttribute('cy', (276 - (k % 2) * 6 - Math.sin(f * Math.PI) * 6).toFixed(1));
+    });
+    glcEls.forEach(function (d, k) {
+      if (k >= nGlc) { d.setAttribute('display', 'none'); return; }
+      var f = ((k + 0.5) / 8 + ph * 0.5) % 1;
+      var x = 300 - f * 150, y = 314 + (k % 2) * 6;
+      d.setAttribute('display', 'inline'); d.setAttribute('x', x.toFixed(1)); d.setAttribute('y', y.toFixed(1));
+      d.setAttribute('transform', 'rotate(45 ' + (x + 3.5).toFixed(1) + ' ' + (y + 3.5).toFixed(1) + ')');
+    });
+  }
+
+  // chart
+  function cx(t) { return t / 100 * 380; }
+  function cy(v) { return 78 - v * 70; }
+  function line(fn) { var d = ''; for (var t = 0; t <= 100; t += 1) d += (t ? 'L' : 'M') + cx(t).toFixed(1) + ',' + cy(fn(t)).toFixed(1); return d; }
+  $('lnOwn').setAttribute('d', line(function (t) { return own(t); }));
+  $('lnMed').setAttribute('d', line(function (t) { return signal(t, true); }));
+  $('mealLine').setAttribute('x1', cx(MEAL)); $('mealLine').setAttribute('x2', cx(MEAL));
+
+  function render() {
+    var t = state.t, med = state.med;
+    var col = med ? 'var(--series-2)' : 'var(--series-1)';
+    document.documentElement.style.setProperty('--c', col);
+    // stomach food
+    var nFood = Math.round(food(t, med) * foodEls.length);
+    foodEls.forEach(function (d, k) { d.setAttribute('display', k < nFood ? 'inline' : 'none'); });
+    // L-cells glow with the body's own release
+    var o = own(t);
+    lcells.forEach(function (d) { d.setAttribute('opacity', (0.15 + 0.85 * (o - 0.12) / 0.66).toFixed(2)); d.setAttribute('r', (3 + 3 * (o - 0.12) / 0.66).toFixed(1)); });
+    // rings: where GLP-1 acts, as strong as the signal
+    var s = signal(t, med);
+    ['ringBrain', 'ringStomach', 'ringPancreas'].forEach(function (id) {
+      var r = $(id); r.setAttribute('stroke', col); r.setAttribute('opacity', (0.12 + 0.88 * s).toFixed(2));
+    });
+    // gauges
+    var sg = sugar(t, med), h = 166 * Math.min(1, sg);
+    $('sugarFill').setAttribute('y', (352 - h).toFixed(1)); $('sugarFill').setAttribute('height', h.toFixed(1));
+    $('appFill').setAttribute('width', (110 * appetite(t, med)).toFixed(1));
+    // chart cursor
+    var v = med ? signal(t, true) : own(t);
+    $('cursor').setAttribute('x1', cx(t)); $('cursor').setAttribute('x2', cx(t));
+    $('curDot').style.left = t + '%'; $('curDot').style.top = (cy(v) / 80 * 100) + '%';
+    $('lnOwn').setAttribute('opacity', med ? 0.45 : 1); $('lnMed').setAttribute('opacity', med ? 1 : 0.45);
+    // words
+    var k = phase(t);
+    var sayEl = $('say'), txt = SAY[med ? 'on' : 'off'][k];
+    if (sayEl.textContent !== txt) sayEl.textContent = txt;
+    $('actStomach').textContent = stomachText(t, med);
+    $('actPancreas').textContent = pancreasText(t, med);
+    $('actBrain').textContent = brainText(t, med);
+    // slider
+    var sl = $('time');
+    sl.querySelector('.thumb').style.left = 'calc(22px + (100% - 44px) * ' + (t / 100) + ')';
+    sl.querySelector('.fill').style.width = t + '%';
+    sl.setAttribute('aria-valuenow', Math.round(t));
+    sl.setAttribute('aria-valuetext', t < MEAL ? 'Before the meal' : t < 38 ? 'Soon after the meal' : t < 70 ? 'Some time after the meal' : 'Long after the meal');
+    placeMoving();
+  }
+
+  // ---------- controls ----------
+  var slider = $('time');
+  slider.querySelector('.meal').style.left = MEAL + '%';
+  document.querySelectorAll('.mealtick').forEach(function (m) { m.style.left = MEAL + '%'; });
+  function setFromX(clientX) {
+    var r = slider.getBoundingClientRect();
+    var t = (clientX - r.left - 22) / (r.width - 44) * 100;
+    state.t = Math.max(0, Math.min(100, t));
+    render();
+  }
+  var dragging = false;
+  slider.addEventListener('pointerdown', function (e) { dragging = true; try { slider.setPointerCapture(e.pointerId); } catch (x) {} setFromX(e.clientX); e.preventDefault(); });
+  slider.addEventListener('pointermove', function (e) { if (dragging) setFromX(e.clientX); });
+  function stop() { dragging = false; }
+  slider.addEventListener('pointerup', stop); slider.addEventListener('pointercancel', stop);
+  slider.addEventListener('keydown', function (e) {
+    var step = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2, PageUp: 10, PageDown: -10 }[e.key];
+    if (e.key === 'Home') state.t = 0; else if (e.key === 'End') state.t = 100; else if (step) state.t = Math.max(0, Math.min(100, state.t + step)); else return;
+    e.preventDefault(); render();
+  });
+  function setMed(on) {
+    state.med = on;
+    $('mOn').setAttribute('aria-pressed', String(on)); $('mOff').setAttribute('aria-pressed', String(!on));
+    render();
+  }
+  $('mOn').addEventListener('click', function () { setMed(true); });
+  $('mOff').addEventListener('click', function () { setMed(false); });
+  $('closeSrc').addEventListener('click', function () { $('sources').open = false; });
+
+  render();
+  if (!reduce) {
+    var last = performance.now();
+    (function tick(now) {
+      clock = (clock + (now - last) / 9000) % 1; last = now;
+      placeMoving();
+      requestAnimationFrame(tick);
+    })(last);
+  }
+})();
+</script>
+</body>
+</html>

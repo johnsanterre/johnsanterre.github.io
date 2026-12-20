@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Osteoporosis: how bone thins</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/osteoporosis/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Colour tokens and base type copied from John's clean style (references/clean-style/clean.css). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #6f6d68;
+  --grid: #e1e0d9;
+  --baseline: #c3c2b7;
+  --border: rgba(11,11,11,0.12);
+  --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --warning: #fab219;
+  --bad-text: #b42323;
+  /* page-specific: bone and marrow, kept quiet and warm */
+  --bone: #b5a88d;
+  --bone-edge: #8f8269;
+  --marrow: #f3eee6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #a3a29b;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.12);
+    --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --warning: #fab219;
+    --bad-text: #e66767;
+    --bone: #b3a78f;
+    --bone-edge: #d6ccb6;
+    --marrow: #262522;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+  --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+  --series-1: #3987e5; --series-2: #d95926; --warning: #fab219; --bad-text: #e66767;
+  --bone: #b3a78f; --bone-edge: #d6ccb6; --marrow: #262522;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100%; overflow: hidden;
+}
+h1 { font-size: 24px; font-weight: 650; margin: 0; }
+h3 { font-size: 15px; font-weight: 650; margin: 0; }
+p { margin: 4px 0; }
+.sub { color: var(--ink-2); font-size: 14px; }
+.muted { color: var(--muted); }
+.banner { margin: 0; padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* page frame: one screen, no page scroll */
+.app {
+  height: 100vh; height: 100dvh;
+  max-width: 1180px; margin: 0 auto;
+  padding: 14px 18px 10px;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+}
+.top p.lede { font-size: 16px; margin: 4px 0 0; max-width: 70ch; }
+
+/* the picture and the words */
+.stage {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, 0.95fr);
+  gap: 14px;
+}
+.panel { min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.panel .cap { font-size: 13px; color: var(--ink-2); margin: 0; }
+.panel .pic { flex: 1 1 auto; min-height: 0; position: relative; }
+.panel .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.panel h3 .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.say { border-top: 3px solid var(--ink); padding-top: 6px; min-height: 7.6em; }
+.say p { font-size: 17px; line-height: 1.42; margin: 0 0 4px; }
+.cycle { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--grid); padding-top: 6px; }
+.cycle .pic { flex: 1 1 auto; min-height: 90px; position: relative; }
+.cycle .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.legend { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; color: var(--ink-2); }
+.legend li { display: flex; gap: 8px; align-items: baseline; margin: 2px 0; }
+.legend .dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; transform: translateY(1px); }
+.legend b { color: var(--ink); font-weight: 600; }
+.schem { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* the one control */
+.control { padding: 2px 4px 0; }
+.control .lab { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--ink-2); }
+.control .lab b { color: var(--ink); font-weight: 650; font-size: 15px; }
+.track {
+  position: relative; height: 56px; touch-action: none; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+}
+.track .rail { position: absolute; left: 24px; right: 24px; top: 24px; height: 8px; border-radius: 4px; background: var(--grid); }
+.track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--series-2); width: 0; }
+.track .handle {
+  position: absolute; top: 4px; width: 48px; height: 48px; margin-left: -24px; left: 24px;
+  border-radius: 50%; background: var(--surface); border: 3px solid var(--ink);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.18); touch-action: none;
+}
+.track .handle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ink); }
+.track:focus-visible { outline: none; }
+.track:focus-visible .handle { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: -4px; }
+
+/* footer with the fold-away sources */
+footer { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 6px; }
+details.sources > summary { cursor: pointer; font-weight: 600; color: var(--ink); min-height: 32px; display: flex; align-items: center; }
+details.sources .srcbody {
+  position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+  bottom: 52px; width: min(1100px, calc(100vw - 28px)); max-height: 58vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.18); padding: 10px 16px 12px; font-size: 13px; color: var(--ink);
+}
+.srcbody ol { margin: 6px 0 0; padding-left: 20px; }
+.srcbody li { margin: 0 0 8px; }
+.srcbody a { color: inherit; overflow-wrap: anywhere; }
+.srcbody .what { color: var(--ink-2); }
+
+/* portrait iPad and other tall screens: stack the words under the picture */
+@media (max-aspect-ratio: 1/1) {
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .side { grid-column: 1 / -1; flex-direction: row; gap: 18px; }
+  .say { flex: 1 1 0; min-height: 0; }
+  .cycle { flex: 1 1 0; border-top: 3px solid var(--ink); }
+  .cycle .pic { min-height: 150px; }
+}
+@media (max-width: 640px) {
+  .side { flex-direction: column; }
+  h1 { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Osteoporosis: how bone thins</h1>
+    <p class="lede">Osteoporosis makes bones thin and weak, so they break more easily, most often at the hip, the spine or the wrist.</p>
+  </header>
+
+  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <main class="stage" id="stage">
+    <section class="panel" aria-label="Bone where rebuilding keeps up">
+      <h3><span class="key" style="background: var(--series-1)"></span>Balanced</h3>
+      <p class="cap">Rebuilding keeps up with breakdown.</p>
+      <div class="pic"><svg id="healthy" viewBox="0 0 320 356" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Thick, well connected bone lattice"></svg></div>
+    </section>
+    <section class="panel" aria-label="Bone where breakdown gets ahead">
+      <h3><span class="key" style="background: var(--series-2)"></span>Breakdown ahead</h3>
+      <p class="cap">Less bone is rebuilt than is broken down.</p>
+      <div class="pic"><svg id="thinning" viewBox="0 0 320 356" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bone lattice that thins as time passes"></svg></div>
+    </section>
+    <aside class="side">
+      <div class="say" id="say" aria-live="polite"></div>
+      <div class="cycle">
+        <h3>One repair cycle, close up</h3>
+        <div class="pic"><svg id="cyc" viewBox="0 0 340 156" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bone cells dig out old bone and refill it with new bone"></svg></div>
+        <p class="schem" id="cyccap"></p>
+        <ul class="legend">
+          <li><span class="dot" style="background: var(--series-2)"></span><span><b>Osteoclasts</b> (bone-removing cells) break old bone down. Some medicines slow this step.</span></li>
+          <li><span class="dot" style="background: var(--series-1)"></span><span><b>Osteoblasts</b> (bone-building cells) lay down new bone. Other medicines help this step.</span></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <div class="control">
+    <div class="lab"><b>Drag to move through the years</b><span id="stepname"></span></div>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="Time passing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Start">
+      <div class="rail"><div class="fill" id="fill"></div></div>
+      <div class="handle" id="handle"></div>
+    </div>
+    <div class="ends"><span>Start: both the same</span><span>Many years later</span></div>
+  </div>
+
+  <footer>
+    <details class="sources" id="sources">
+      <summary>Sources</summary>
+      <div class="srcbody">
+        <p class="sub">Every sentence on this page comes from these sources. The drawings are schematic: simplified and not to scale. The page shows no measured sizes or amounts.</p>
+        <ol id="srclist">
+          <li><b>The clinician's guide to prevention and treatment of osteoporosis.</b> LeBoff MS, Greenspan SL, Insogna KL, et al., for the Bone Health and Osteoporosis Foundation. <i>Osteoporosis International</i> 33:2049&ndash;2102, 2022. <span class="what">Abstract; sections "Basic pathophysiology", "Skeletal lifecycle", "Bone remodeling", "Pathogenesis of osteoporosis" and Fig. 3 caption; Glossary.</span> <a href="https://link.springer.com/article/10.1007/s00198-021-05900-y">https://link.springer.com/article/10.1007/s00198-021-05900-y</a></li>
+          <li><b>Osteoporosis: Overview, Symptoms, and Causes.</b> National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS), NIH. Last reviewed December 2022. <span class="what">Sections "Overview of Osteoporosis", "Symptoms of Osteoporosis", "Causes of Osteoporosis".</span> <a href="https://www.niams.nih.gov/health-topics/osteoporosis">https://www.niams.nih.gov/health-topics/osteoporosis</a></li>
+          <li><b>Osteoporosis: Diagnosis, Treatment, and Steps to Take.</b> NIAMS, NIH. Last reviewed December 2022. <span class="what">Sections "Treatment of Osteoporosis" and "Medications".</span> <a href="https://www.niams.nih.gov/health-topics/osteoporosis/diagnosis-treatment-and-steps-to-take">https://www.niams.nih.gov/health-topics/osteoporosis/diagnosis-treatment-and-steps-to-take</a></li>
+          <li><b>Health Lesson: Learning About Bones.</b> NIAMS, NIH. Last updated June 2025. <span class="what">Sections on bone being alive, cancellous bone, remodeling, osteoclasts and osteoblasts; Glossary.</span> <a href="https://www.niams.nih.gov/health-topics/kids/healthy-bones">https://www.niams.nih.gov/health-topics/kids/healthy-bones</a></li>
+          <li><b>Osteoporosis.</b> National Institute on Aging (NIA), NIH. Content reviewed November 15, 2022. <span class="what">Opening section; "How is osteoporosis treated?".</span> <a href="https://www.nia.nih.gov/health/osteoporosis/osteoporosis">https://www.nia.nih.gov/health/osteoporosis/osteoporosis</a></li>
+        </ol>
+      </div>
+    </details>
+    <span>Drawings are schematic and not to scale.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- the words, one block per stage (sources in SOURCES.md) ---------- */
+  var STAGES = [
+    { upTo: 0.16, name: "Start",
+      text: ["Bone is alive. All the time, osteoclasts (bone-removing cells) break old bone down, and osteoblasts (bone-building cells) put new bone in its place.",
+             "At the start, both sides match: the bone rebuilt equals the bone removed."] },
+    { upTo: 0.40, name: "Thinner struts",
+      text: ["On the right, breakdown gets ahead. Each repair cycle puts back a little less bone than it took away.",
+             "The rods and plates of the inner lattice (trabecular bone) slowly get thinner."] },
+    { upTo: 0.64, name: "Holes appear",
+      text: ["Thin rods start to wear through, and some links in the lattice break.",
+             "The spaces in the honeycomb grow larger, and the solid outer shell gets thinner too."] },
+    { upTo: 0.86, name: "Links lost",
+      text: ["Many links are now gone, yet a person usually feels nothing different.",
+             "That is why osteoporosis is called a silent disease: usually there are no symptoms until a bone breaks."] },
+    { upTo: 1.01, name: "Easier to break",
+      text: ["The same everyday load now rests on fewer, thinner rods. Bone that has lost its links is weaker and more likely to break.",
+             "A minor fall, a bump, or even a cough can then break a bone."] }
+  ];
+
+  /* ---------- a seeded random lattice, the same for both panels ---------- */
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var R = rng(17);
+  var SX = 14, SY = 50, SW = 292, SH = 292;          // outer shell rectangle
+  var N = 6, nodes = [], edges = [];
+  for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+    nodes.push({ i: i, j: j, x: 52 + i * 43.2 + (R() - 0.5) * 22, y: SY + 38 + j * 43.2 + (R() - 0.5) * 22 });
+  }
+  function nd(i, j) { return nodes[j * N + i]; }
+  function addEdge(a, b, kind) { edges.push({ a: a, b: b, kind: kind }); }
+  for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+    if (i < N - 1) addEdge(nd(i, j), nd(i + 1, j), "h");
+    if (j < N - 1) addEdge(nd(i, j), nd(i, j + 1), "v");
+    if (i < N - 1 && j < N - 1 && R() < 0.3) {
+      if (R() < 0.5) addEdge(nd(i, j), nd(i + 1, j + 1), "d"); else addEdge(nd(i + 1, j), nd(i, j + 1), "d");
+    }
+  }
+  // struts that tie the lattice to the outer shell
+  for (var k = 0; k < N; k++) {
+    var n;
+    n = nd(k, 0);     addEdge(n, { x: n.x, y: SY, wall: true }, "w");
+    n = nd(k, N - 1); addEdge(n, { x: n.x, y: SY + SH, wall: true }, "w");
+    n = nd(0, k);     addEdge(n, { x: SX, y: n.y, wall: true }, "w");
+    n = nd(N - 1, k); addEdge(n, { x: SX + SW, y: n.y, wall: true }, "w");
+  }
+  // when each strut is lost (schematic order; some are never lost)
+  var LOSS = { h: 0.45, v: 0.18, d: 0.6, w: 0.3 };
+  edges.forEach(function (e) {
+    e.r = (R() < LOSS[e.kind]) ? 0.30 + R() * 0.58 : Infinity;
+  });
+  // one long rod that loses its side links, to show where a break can start
+  var crackA = nd(2, 2), crackB = nd(2, 3);
+  edges.forEach(function (e) {
+    var touches = (e.a === crackA || e.b === crackA || e.a === crackB || e.b === crackB);
+    var isCrack = (e.a === crackA && e.b === crackB);
+    if (isCrack) e.r = Infinity;
+    else if (touches && e.kind !== "v") e.r = 0.46 + R() * 0.2;
+  });
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function strutW(t) { return lerp(11, 5.2, Math.min(1, t * 1.1)); }
+  function shellW(t) { return lerp(16, 7, t); }
+
+  function el(name, attrs, parent) {
+    var x = document.createElementNS(NS, name);
+    for (var a in attrs) x.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(x);
+    return x;
+  }
+
+  function drawLattice(svg, t, showCrack) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var bone = "var(--bone)";
+    // marrow space
+    el("rect", { x: SX, y: SY, width: SW, height: SH, rx: 46, fill: "var(--marrow)" }, svg);
+    // load arrow, the same on both panels
+    var g = el("g", { "class": "load" }, svg);
+    el("line", { x1: 160, y1: 4, x2: 160, y2: 34, stroke: "var(--ink-2)", "stroke-width": 3, "stroke-linecap": "round" }, g);
+    el("path", { d: "M151 28 L160 42 L169 28 Z", fill: "var(--ink-2)" }, g);
+    var lt = el("text", { x: 176, y: 26, "font-size": 15, fill: "var(--ink-2)" }, g); lt.textContent = "Everyday load";
+    var w = strutW(t), live = [];
+    var deg = new Map();
+    edges.forEach(function (e) {
+      var state = t >= e.r ? "gone" : (t >= e.r - 0.1 ? "worn" : "ok");
+      if (state === "gone") return;
+      var ww = e.kind === "w" ? w * 1.1 : w;
+      if (state === "ok") {
+        live.push(el("line", { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, stroke: bone, "stroke-width": ww, "stroke-linecap": "round", "data-edge": "ok" }, svg));
+        deg.set(e.a, (deg.get(e.a) || 0) + 1); deg.set(e.b, (deg.get(e.b) || 0) + 1);
+      } else {
+        // a worn-through rod: two stubs with a gap
+        var f = 0.36;
+        el("line", { x1: e.a.x, y1: e.a.y, x2: lerp(e.a.x, e.b.x, f), y2: lerp(e.a.y, e.b.y, f), stroke: bone, "stroke-width": ww * 0.85, "stroke-linecap": "round", "data-edge": "worn" }, svg);
+        el("line", { x1: lerp(e.a.x, e.b.x, 1 - f), y1: lerp(e.a.y, e.b.y, 1 - f), x2: e.b.x, y2: e.b.y, stroke: bone, "stroke-width": ww * 0.85, "stroke-linecap": "round", "data-edge": "worn" }, svg);
+        deg.set(e.a, (deg.get(e.a) || 0) + 1); deg.set(e.b, (deg.get(e.b) || 0) + 1);
+      }
+    });
+    nodes.forEach(function (n) { if (deg.get(n)) el("circle", { cx: n.x, cy: n.y, r: w * 0.62, fill: bone }, svg); });
+    // outer shell (cortical bone)
+    el("rect", { x: SX, y: SY, width: SW, height: SH, rx: 46, fill: "none", stroke: bone, "stroke-width": shellW(t) }, svg);
+    el("rect", { x: SX - shellW(t) / 2, y: SY - shellW(t) / 2, width: SW + shellW(t), height: SH + shellW(t), rx: 46 + shellW(t) / 2, fill: "none", stroke: "var(--bone-edge)", "stroke-width": 1, opacity: 0.6 }, svg);
+    if (showCrack) {
+      var mx = (crackA.x + crackB.x) / 2, my = (crackA.y + crackB.y) / 2 + 4;
+      var cg = el("g", { "class": "crack" }, svg);
+      el("polyline", { points: [mx - 11, my - 3, mx - 4, my + 2, mx + 1, my - 4, mx + 6, my + 3, mx + 12, my - 1].join(" "), fill: "none", stroke: "var(--bad-text)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, cg);
+      var ct = el("text", { x: mx + 16, y: my + 5, "font-size": 15, "font-weight": 600, fill: "var(--bad-text)", "paint-order": "stroke", stroke: "var(--marrow)", "stroke-width": 4 }, cg);
+      ct.textContent = "break";
+    }
+    return live.length;
+  }
+
+  /* ---------- the repair cycle, close up ---------- */
+  var cyc = document.getElementById("cyc");
+  function band(g, y0, thick, phase, fillEnd, label, labelColor) {
+    var X0 = 96, X1 = 334, bottom = y0 + 58, top = bottom - thick;
+    var PX0 = 172, PX1 = 268, PC = (PX0 + PX1) / 2, D = Math.min(17, thick * 0.7);
+    var words = label.split(" "), ly = bottom - thick / 2 + 5 - (words.length - 1) * 8;
+    var lab = el("text", { x: 4, y: ly, "font-size": 14, "font-weight": 600, fill: labelColor }, g);
+    words.forEach(function (wd, wi) { var ts = el("tspan", { x: 4, dy: wi ? 16 : 0 }, lab); ts.textContent = wd; });
+    // phases: 0-0.45 dig, 0.45-0.55 osteoclast leaves, 0.55-0.9 refill, 0.9-1 hold
+    var dig = Math.min(1, phase / 0.45);
+    var refill = phase < 0.55 ? 0 : Math.min(1, (phase - 0.55) / 0.35);
+    el("rect", { x: X0, y: top, width: X1 - X0, height: thick, rx: 3, fill: "var(--bone)" }, g);
+    var depth = D * dig;
+    if (depth > 0.2) {
+      // the dug-out pit
+      el("path", { d: "M" + PX0 + " " + top + " Q " + PC + " " + (top + 2 * depth) + " " + PX1 + " " + top + " Z", fill: "var(--marrow)" }, g);
+      // new bone laid down from the bottom of the pit
+      var f = refill * fillEnd;
+      if (f > 0.001) {
+        var id = "clip" + label.replace(/\W/g, "");
+        var cp = el("clipPath", { id: id }, g);
+        el("rect", { x: PX0, y: top + depth * (1 - f), width: PX1 - PX0, height: depth * f + 1 }, cp);
+        el("path", { d: "M" + PX0 + " " + top + " Q " + PC + " " + (top + 2 * depth) + " " + PX1 + " " + top + " Z", fill: "color-mix(in srgb, var(--series-1) 35%, var(--bone))", "clip-path": "url(#" + id + ")" }, g);
+      }
+    }
+    // osteoclast: a large cell with several nuclei, over the pit while digging, then moving off
+    var ocx = phase < 0.45 ? PC : lerp(PC, 312, Math.min(1, (phase - 0.45) / 0.1));
+    var oca = phase < 0.45 ? 1 : 1 - 0.55 * Math.min(1, (phase - 0.45) / 0.1);
+    var oc = el("g", { opacity: oca }, g);
+    var ocy = top - 10 + (phase < 0.45 ? depth * 0.5 : 0);
+    el("ellipse", { cx: ocx, cy: ocy, rx: 24, ry: 11, fill: "var(--series-2)" }, oc);
+    [-10, 0, 10].forEach(function (dx) { el("circle", { cx: ocx + dx, cy: ocy - 1, r: 2.6, fill: "var(--surface)" }, oc); });
+    // osteoblasts: small cells lining the new bone
+    if (phase >= 0.55) {
+      var yb = top + depth * (1 - refill * fillEnd) - 5;
+      [-24, -8, 8, 24].forEach(function (dx) { el("circle", { cx: PC + dx, cy: yb, r: 5.5, fill: "var(--series-1)", stroke: "var(--surface)", "stroke-width": 1.2 }, g); });
+    }
+  }
+  var tNow = 0, phase = 1, cycCap = document.getElementById("cyccap");
+  function drawCycle() {
+    while (cyc.firstChild) cyc.removeChild(cyc.firstChild);
+    var g1 = el("g", {}, cyc), g2 = el("g", {}, cyc);
+    var thick0 = 36, thickT = Math.max(22, thick0 * strutW(tNow) / strutW(0));
+    band(g1, 6, thick0, phase, 1.0, "Balanced", "var(--ink)");
+    band(g2, 92, thickT, phase, tNow < 0.02 ? 1.0 : 0.5, "Breakdown ahead", "var(--ink)");
+    cycCap.textContent = tNow < 0.02 ? "Both rows refill the dug-out pit fully." : "Bottom row: the pit is only partly refilled, so the bone ends up thinner.";
+  }
+
+  /* ---------- the words ---------- */
+  var say = document.getElementById("say"), stepname = document.getElementById("stepname");
+  var lastStage = -1;
+  function stageOf(t) { for (var s = 0; s < STAGES.length; s++) if (t < STAGES[s].upTo) return s; return STAGES.length - 1; }
+  function drawWords(t) {
+    var s = stageOf(t);
+    if (s === lastStage) return;
+    lastStage = s;
+    say.innerHTML = "";
+    STAGES[s].text.forEach(function (line) { var p = document.createElement("p"); p.textContent = line; say.appendChild(p); });
+    stepname.textContent = "Step " + (s + 1) + " of " + STAGES.length + ": " + STAGES[s].name;
+    track.setAttribute("aria-valuetext", STAGES[s].name);
+  }
+
+  /* ---------- the slider ---------- */
+  var track = document.getElementById("track"), handle = document.getElementById("handle"), fill = document.getElementById("fill");
+  var healthy = document.getElementById("healthy"), thinning = document.getElementById("thinning");
+  drawLattice(healthy, 0, false);
+  function setT(t) {
+    tNow = Math.max(0, Math.min(1, t));
+    var railW = track.clientWidth - 48;
+    handle.style.left = (24 + railW * tNow) + "px";
+    fill.style.width = (100 * tNow) + "%";
+    track.setAttribute("aria-valuenow", String(Math.round(tNow * 100)));
+    drawLattice(thinning, tNow, tNow >= 0.88);
+    drawWords(tNow);
+    if (reduce) drawCycle();
+  }
+  function tFromX(clientX) {
+    var r = track.getBoundingClientRect();
+    return (clientX - r.left - 24) / (r.width - 48);
+  }
+  var dragging = false;
+  track.addEventListener("pointerdown", function (e) { dragging = true; try { track.setPointerCapture(e.pointerId); } catch (x) {} setT(tFromX(e.clientX)); e.preventDefault(); });
+  track.addEventListener("pointermove", function (e) { if (dragging) { setT(tFromX(e.clientX)); e.preventDefault(); } });
+  function stop() { dragging = false; }
+  track.addEventListener("pointerup", stop);
+  track.addEventListener("pointercancel", stop);
+  track.addEventListener("keydown", function (e) {
+    var k = e.key, step = 0.05;
+    if (k === "ArrowRight" || k === "ArrowUp") setT(tNow + step);
+    else if (k === "ArrowLeft" || k === "ArrowDown") setT(tNow - step);
+    else if (k === "Home") setT(0);
+    else if (k === "End") setT(1);
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener("resize", function () { setT(tNow); });
+  setT(0);
+
+  /* ---------- the repair-cycle animation (still under reduced motion) ---------- */
+  if (reduce) {
+    phase = 1; drawCycle();
+  } else {
+    var t0 = null, PERIOD = 7000;
+    var loop = function (ts) {
+      if (t0 === null) t0 = ts;
+      phase = ((ts - t0) % PERIOD) / PERIOD;
+      drawCycle();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

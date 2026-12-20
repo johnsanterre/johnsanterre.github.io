@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Insulin as a key</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/insulin-key/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- John's clean style (references/clean-style/clean.css): the colour tokens and the parts this page uses are copied below. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #6f6d68;
+  --grid: #e1e0d9;
+  --baseline: #c3c2b7;
+  --border: rgba(11,11,11,0.12);
+  --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --neutral-series: #52514e;
+  --warning: #fab219;
+  --bad-text: #b42323;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #a3a29b;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.12);
+    --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --neutral-series: #c3c2b7;
+    --warning: #fab219;
+    --bad-text: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+  --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
+  --warning: #fab219; --bad-text: #e66767;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1 { font-size: 22px; font-weight: 650; margin: 0; }
+p { margin: 4px 0; }
+.sub { color: var(--ink-2); font-size: 14px; }
+.muted { color: var(--muted); }
+a { color: inherit; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; }
+.banner strong { letter-spacing: 0.02em; }
+
+/* page frame: one screen, no page scrolling */
+main {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
+  padding: 12px 18px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+}
+.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.panel { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; border-top: 2px solid var(--grid); padding-top: 4px; }
+.panel.cur { border-top-color: var(--ink); }
+.panel figcaption { font-size: 15px; font-weight: 650; line-height: 1.3; }
+.panel figcaption .muted { font-weight: 400; font-size: 13px; }
+.panel svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font-size: 13px; color: var(--ink-2); }
+.legend svg { vertical-align: middle; margin-right: 5px; }
+.bottom { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px 26px; align-items: start; border-top: 1px solid var(--grid); padding-top: 8px; }
+.explain h2 { font-size: 18px; font-weight: 650; margin: 0 0 2px; }
+.explain p { font-size: 16px; line-height: 1.4; margin: 3px 0; }
+.lever-label { font-size: 13px; color: var(--ink-2); margin-bottom: 2px; }
+
+/* the slider: one drag control with a 44 px thumb */
+.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; outline: none; margin: 0 22px; }
+.slider .rail { position: absolute; left: 0; right: 0; top: 21px; height: 6px; border-radius: 3px; background: var(--grid); }
+.slider .tick { position: absolute; top: 17px; width: 2px; height: 14px; margin-left: -1px; background: var(--baseline); }
+.slider .thumb {
+  position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%;
+  background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  transition: left 0.18s ease;
+}
+.slider.dragging .thumb { transition: none; }
+.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.stops { position: relative; height: 44px; margin: 0 22px; }
+.stops button {
+  position: absolute; top: 0; transform: translateX(-50%); min-height: 44px; min-width: 44px; padding: 2px 6px;
+  font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; cursor: pointer; white-space: nowrap; line-height: 1.2;
+}
+.stops button:first-child { transform: translateX(-22px); text-align: left; }
+.stops button:last-child { transform: translateX(calc(-100% + 22px)); text-align: right; }
+.stops button[aria-current="true"] { color: var(--ink); font-weight: 650; }
+
+/* drawing */
+.vessel { fill: color-mix(in srgb, var(--bad-text) 9%, var(--surface)); stroke: color-mix(in srgb, var(--bad-text) 45%, var(--surface)); stroke-width: 2; }
+.cellbody { fill: color-mix(in srgb, var(--series-3) 10%, var(--surface)); stroke: var(--series-3); stroke-width: 4; }
+.gap { fill: var(--surface); }
+.door { fill: var(--series-3); transition: transform 0.6s ease; }
+.lock { fill: var(--ink-2); }
+.lockhole { fill: var(--surface); }
+.pancreas { fill: color-mix(in srgb, var(--neutral-series) 12%, var(--surface)); stroke: var(--ink-2); stroke-width: 2; transition: opacity 0.4s; }
+.pancreas.weak { stroke-dasharray: 5 4; opacity: 0.55; }
+.lbl { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.lbl2 { fill: var(--ink-2); font-size: 15px; }
+.lbl3 { fill: var(--muted); font-size: 14px; }
+.sugar { fill: var(--series-2); transition: opacity 0.45s ease; }
+.key { color: var(--series-1); transition: opacity 0.45s ease; }
+.drip { stroke: var(--series-1); stroke-width: 3; stroke-dasharray: 4 5; fill: none; transition: opacity 0.4s; }
+.flow { stroke: var(--series-2); stroke-width: 4; fill: none; stroke-linecap: round; stroke-dasharray: 7 7; transition: opacity 0.45s ease; }
+.flowhead { fill: var(--series-2); transition: opacity 0.45s ease; }
+.blocked { stroke: var(--bad-text); stroke-width: 3; stroke-linecap: round; transition: opacity 0.45s ease; }
+.gtube { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2; }
+.gfill { fill: var(--series-2); transition: y 0.6s ease, height 0.6s ease; }
+.gmark { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .moving .flow { animation: flow 0.9s linear infinite; }
+}
+@keyframes flow { to { stroke-dashoffset: -14; } }
+
+/* sources: folded away, scrolls inside itself */
+details.sources { font-size: 13px; }
+details.sources > summary { cursor: pointer; color: var(--ink-2); min-height: 32px; display: flex; align-items: center; gap: 6px; list-style: none; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources > summary::before { content: "\25B8"; }
+details.sources[open] > summary::before { content: "\25BE"; }
+.srcbody {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 52px; width: min(1100px, calc(100vw - 32px));
+  max-height: 58vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18); z-index: 10;
+}
+.srcbody h3 { font-size: 14px; margin: 6px 0 4px; }
+.srcbody ol { margin: 0; padding-left: 20px; }
+.srcbody li { margin: 0 0 6px; }
+.srcbody .url { overflow-wrap: anywhere; }
+
+@media (orientation: portrait) {
+  .panels { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .bottom { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- the insulin key, pointing down: ring at the top, blade below -->
+    <symbol id="keyshape" viewBox="-12 -12 24 46" overflow="visible">
+      <circle cx="0" cy="0" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
+      <rect x="-2.5" y="7" width="5" height="24" rx="1" fill="currentColor"/>
+      <rect x="2" y="21" width="6" height="3.5" fill="currentColor"/>
+      <rect x="2" y="27" width="6" height="3.5" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <div class="top">
+    <h1>Insulin as a key</h1>
+    <span class="sub">How sugar in the blood gets into the body&rsquo;s cells, and what changes in type&nbsp;1 and type&nbsp;2 diabetes</span>
+  </div>
+  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <section class="panels" aria-label="Pictures">
+    <figure class="panel" id="panelA">
+      <figcaption>For comparison: healthy</figcaption>
+      <svg id="svgA" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic of the healthy case: insulin keys open the cell doors and sugar moves from the blood into the cell."></svg>
+    </figure>
+    <figure class="panel cur" id="panelB">
+      <figcaption id="capB">Healthy</figcaption>
+      <svg id="svgB" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label=""></svg>
+    </figure>
+  </section>
+
+  <div class="legend" aria-label="Key to the picture">
+    <span><svg width="13" height="25" viewBox="-12 -12 24 46" aria-hidden="true" style="color:var(--series-1)"><use href="#keyshape" x="-12" y="-12" width="24" height="46"/></svg>Insulin, the key</span>
+    <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--series-2)"/></svg>Sugar (glucose)</span>
+    <span><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="1" y="2" width="24" height="8" rx="2" fill="var(--series-3)"/></svg>A door into the cell</span>
+    <span><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3 3"/></svg>Healthy blood sugar level</span>
+    <span class="muted">A simplified schematic, not to scale.</span>
+  </div>
+
+  <div class="bottom">
+    <section class="explain" aria-live="polite">
+      <h2 id="stTitle">Healthy: the key opens the door</h2>
+      <p id="s1"></p>
+      <p id="s2"></p>
+    </section>
+    <div class="control">
+      <div class="lever-label" id="sliderLabel">Drag to compare</div>
+      <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="sliderLabel"
+           aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="Healthy">
+        <div class="rail"></div>
+        <div class="tick" style="left:0%"></div><div class="tick" style="left:33.333%"></div>
+        <div class="tick" style="left:66.667%"></div><div class="tick" style="left:100%"></div>
+        <div class="thumb" id="thumb" style="left:0%"></div>
+      </div>
+      <div class="stops" id="stops"></div>
+    </div>
+  </div>
+
+  <details class="sources" id="sources">
+    <summary>Sources and notes (8 sources)</summary>
+    <div class="srcbody">
+      <p class="muted">Every statement about the body on this page comes from the sources below, each opened and read on 19 December 2026. The key, lock and door are a picture of the idea, following the CDC&rsquo;s description of insulin as a key. The picture is a simplified schematic: the number of keys, doors and sugar dots, and the height of the blood sugar bar, are drawn to show the idea and are not measurements.</p>
+      <h3>Sources</h3>
+      <ol id="srclist">
+        <li data-src="1">National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <em>What Is Diabetes?</em> Last reviewed April 2023. Supports: glucose is the body&rsquo;s main source of energy and also comes from food; insulin is a hormone made by the pancreas that helps glucose get into cells to be used for energy. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes</a></li>
+        <li data-src="2">NIDDK (NIH). <em>Type 1 Diabetes</em>. Last reviewed February 2025. Supports: type 1 diabetes occurs when the body makes little or no insulin; the immune system destroys the cells in the pancreas that make insulin; without enough insulin, glucose in the blood can&rsquo;t get into the cells. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes</a></li>
+        <li data-src="3">NIDDK (NIH). <em>Type 2 Diabetes</em>. Last reviewed May 2017. Supports: in type 2 diabetes the body doesn&rsquo;t make enough insulin or doesn&rsquo;t use insulin well; too much glucose then stays in the blood, and not enough reaches the cells. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes</a></li>
+        <li data-src="4">NIDDK (NIH). <em>Insulin Resistance &amp; Prediabetes</em>. Last reviewed March 2025. Supports: insulin resistance means that cells in muscle, fat and the liver don&rsquo;t respond well to insulin. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance</a></li>
+        <li data-src="5">NIDDK (NIH). <em>Symptoms &amp; Causes of Diabetes</em>. Last reviewed October 2024. Supports: when there isn&rsquo;t enough insulin to balance blood glucose levels, they begin to rise. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes">https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes</a></li>
+        <li data-src="6">Centers for Disease Control and Prevention (CDC). <em>About Insulin Resistance and Type 2 Diabetes</em>. Page dated May 15, 2024. Supports: food is broken down into sugars that circulate in the blood; the rise in blood sugar causes the pancreas to release insulin; insulin acts like a key to let blood sugar into the body&rsquo;s cells; with resistance the pancreas releases more insulin and eventually can&rsquo;t keep up. <a class="url" href="https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html">https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html</a></li>
+        <li data-src="7">MedlinePlus (U.S. National Library of Medicine). <em>Insulin in Blood Test</em>. Last updated September 30, 2026. Supports: insulin helps glucose move from the blood into cells; with insulin resistance the pancreas may make more insulin, but over time may not be able to make enough. <a class="url" href="https://medlineplus.gov/lab-tests/insulin-in-blood-test/">https://medlineplus.gov/lab-tests/insulin-in-blood-test/</a></li>
+        <li data-src="8">American Diabetes Association (ADA). <em>Understanding Type 2 Diabetes</em>. Undated web page, read 19 December 2026. Supports: in type 2 diabetes the body does not use insulin properly (insulin resistance); at first the beta cells make extra insulin to make up for it; over time the pancreas can&rsquo;t make enough insulin to keep blood glucose at normal levels. <a class="url" href="https://diabetes.org/about-diabetes/type-2">https://diabetes.org/about-diabetes/type-2</a></li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+
+  // Each case. Counts of keys, dots and how far a door opens are schematic.
+  var STATES = [
+    { label: "Healthy", cap: "Healthy",
+      title: "Healthy: the key opens the door",
+      s1: "After a meal, sugar (glucose) from food goes into the blood. The pancreas, an organ that makes insulin, releases insulin.",
+      s2: "Insulin works like a key. It lets sugar into the body’s cells, where it is used for energy.",
+      pancreas: "makes insulin", weak: false,
+      keys: 4, open: 1, blood: 5, inside: 11, gauge: 0.28 },
+    { label: "Type 1", cap: "Type 1 diabetes",
+      title: "Type 1: little or no key",
+      s1: "In type 1 diabetes, the immune system destroys the cells in the pancreas that make insulin. The body makes little or no insulin.",
+      s2: "Without the key, sugar can’t get into the cells. It builds up in the blood.",
+      pancreas: "little or no insulin", weak: true,
+      keys: 0, open: 0, blood: 15, inside: 1, gauge: 0.86 },
+    { label: "Type 2, early", cap: "Type 2 diabetes, early",
+      title: "Type 2, early: the lock is stiff",
+      s1: "In type 2 diabetes, cells in muscle, fat and the liver respond poorly to insulin. This is called insulin resistance.",
+      s2: "At first, the pancreas makes extra insulin to help get sugar into the cells.",
+      pancreas: "makes extra insulin", weak: false,
+      keys: 8, open: 0.6, blood: 8, inside: 7, gauge: 0.45 },
+    { label: "Type 2, later", cap: "Type 2 diabetes, later",
+      title: "Type 2, later: not enough keys",
+      s1: "Over time, the pancreas can’t make enough insulin to keep up with cells that respond poorly.",
+      s2: "Too much sugar stays in the blood, and not enough reaches the cells.",
+      pancreas: "can’t keep up", weak: false,
+      keys: 5, open: 0.3, blood: 13, inside: 3, gauge: 0.74 }
+  ];
+
+  var DOORS = [112, 240, 368];          // door centres on the cell wall
+  var WALL_Y = 262;                     // top edge of the cell
+  var VES = { x: 16, y: 104, w: 444, h: 128 };
+  var CELL = { x: 16, y: WALL_Y, w: 444, h: 126 };
+  var GAUGE = { x: 490, y: 104, w: 36, h: 284 };
+  // sugar in the blood (avoids the key spots)
+  var BLOOD_PTS = [[40,150],[78,200],[150,128],[205,198],[262,130],[330,206],[352,150],[402,128],[438,196],
+                   [430,216],[175,165],[110,182],[420,158],[96,128],[226,160],[318,124]];
+  // floating keys in the blood (rotation in degrees)
+  var KEY_PTS = [[160,150,-60],[300,152,50],[60,166,30],[420,176,-40],[210,128,80],[380,118,20]];
+  // sugar inside the cell
+  var IN_PTS = [[52,300],[96,330],[150,296],[196,334],[250,304],[300,336],[344,298],[400,326],[436,300],
+                [124,350],[270,352],[380,352]];
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, cls, s, anchor) {
+    var t = el("text", { x: x, y: y, "class": cls }, parent);
+    if (anchor) t.setAttribute("text-anchor", anchor);
+    t.textContent = s;
+    return t;
+  }
+
+  function buildPanel(svg) {
+    var r = { svg: svg };
+    // pancreas
+    r.pancreas = el("path", { "class": "pancreas",
+      d: "M24,46 C26,20 80,14 132,20 C182,26 228,22 252,34 C268,42 262,64 242,66 C204,70 176,62 134,68 C92,74 22,76 24,46 Z" }, svg);
+    txt(svg, 44, 50, "lbl", "Pancreas");
+    r.pstate = txt(svg, 272, 50, "lbl2", "");
+    r.drip = el("path", { "class": "drip", d: "M134,70 L134,104" }, svg);
+
+    // blood vessel
+    el("rect", { "class": "vessel", x: VES.x, y: VES.y, width: VES.w, height: VES.h, rx: 18 }, svg);
+    txt(svg, VES.x + 12, VES.y + VES.h - 10, "lbl3", "Blood");
+
+    // cell with three doors in its wall
+    el("rect", { "class": "cellbody", x: CELL.x, y: CELL.y, width: CELL.w, height: CELL.h, rx: 22 }, svg);
+    txt(svg, CELL.x + 14, CELL.y + CELL.h - 12, "lbl2", "Body cell (muscle, fat, liver)");
+    r.doors = []; r.flows = []; r.blocks = [];
+    DOORS.forEach(function (x) {
+      el("rect", { "class": "gap", x: x - 22, y: WALL_Y - 4, width: 44, height: 8 }, svg);
+      var g = el("g", {}, svg);
+      var door = el("g", { "class": "door" }, g);
+      el("rect", { x: x - 22, y: WALL_Y - 5, width: 44, height: 10, rx: 2 }, door);
+      r.doors.push(door);
+      // the lock sits on the wall beside the door; the key fits here
+      el("rect", { "class": "lock", x: x + 24, y: WALL_Y - 8, width: 16, height: 16, rx: 3 }, svg);
+      el("circle", { "class": "lockhole", cx: x + 32, cy: WALL_Y - 2, r: 2.6 }, svg);
+      el("rect", { "class": "lockhole", x: x + 30.8, y: WALL_Y - 1, width: 2.4, height: 5 }, svg);
+      var fx = x - 12;
+      var fl = el("path", { "class": "flow", d: "M" + fx + "," + (WALL_Y - 30) + " L" + fx + "," + (WALL_Y + 22) }, svg);
+      var fh = el("path", { "class": "flowhead", d: "M" + (fx - 7) + "," + (WALL_Y + 20) + " L" + (fx + 7) + "," + (WALL_Y + 20) + " L" + fx + "," + (WALL_Y + 31) + " Z" }, svg);
+      r.flows.push([fl, fh]);
+      var bx = el("g", { "class": "blocked" }, svg);
+      el("path", { d: "M" + (x - 6) + "," + (WALL_Y - 26) + " L" + (x + 6) + "," + (WALL_Y - 14) +
+                      " M" + (x + 6) + "," + (WALL_Y - 26) + " L" + (x - 6) + "," + (WALL_Y - 14) }, bx);
+      r.blocks.push(bx);
+    });
+
+    // sugar in the blood and in the cell
+    r.blood = BLOOD_PTS.map(function (p, i) {
+      return { node: el("circle", { "class": "sugar", cx: p[0], cy: p[1], r: 7 }, svg), x: p[0], y: p[1], ph: i * 1.7 };
+    });
+    r.inside = IN_PTS.map(function (p) { return el("circle", { "class": "sugar in", cx: p[0], cy: p[1], r: 7 }, svg); });
+
+    // keys: three docked at the doors, the rest floating
+    r.docked = DOORS.map(function (x) {
+      return el("use", { href: "#keyshape", "class": "key", x: x + 20, y: WALL_Y - 46, width: 24, height: 46 }, svg);
+    });
+    r.floating = KEY_PTS.map(function (p, i) {
+      var g = el("g", { "class": "key", transform: "translate(" + p[0] + "," + p[1] + ") rotate(" + p[2] + ")" }, svg);
+      el("use", { href: "#keyshape", x: -12, y: -20, width: 24, height: 46 }, g);
+      return { node: g, x: p[0], y: p[1], rot: p[2], ph: i * 2.3 };
+    });
+
+    // blood sugar bar
+    txt(svg, GAUGE.x + GAUGE.w / 2, 70, "lbl3", "Blood", "middle");
+    txt(svg, GAUGE.x + GAUGE.w / 2, 87, "lbl3", "sugar", "middle");
+    el("rect", { "class": "gtube", x: GAUGE.x, y: GAUGE.y, width: GAUGE.w, height: GAUGE.h, rx: 8 }, svg);
+    r.gfill = el("rect", { "class": "gfill", x: GAUGE.x + 4, y: GAUGE.y + GAUGE.h - 4, width: GAUGE.w - 8, height: 0, rx: 5 }, svg);
+    var hy = GAUGE.y + GAUGE.h - 4 - STATES[0].gauge * (GAUGE.h - 8);
+    el("line", { "class": "gmark", x1: GAUGE.x - 6, x2: GAUGE.x + GAUGE.w + 6, y1: hy, y2: hy }, svg);
+    return r;
+  }
+
+  function render(r, s) {
+    r.pstate.textContent = s.pancreas;
+    r.pancreas.classList.toggle("weak", s.weak);
+    r.drip.style.opacity = s.keys ? 1 : 0;
+    var docked = Math.min(s.keys, DOORS.length);
+    r.docked.forEach(function (k, i) { k.style.opacity = i < docked ? 1 : 0; });
+    r.floating.forEach(function (k, i) { k.node.style.opacity = i < s.keys - docked ? 1 : 0; });
+    r.doors.forEach(function (d) { d.style.transform = "translateX(" + (s.open * 40) + "px)"; });
+    r.flows.forEach(function (f) {
+      var o = s.open > 0 ? 0.35 + 0.65 * s.open : 0;
+      f[0].style.opacity = o; f[1].style.opacity = o;
+      f[0].style.strokeWidth = s.open > 0 ? (1.5 + 3 * s.open) : 0;
+    });
+    r.blocks.forEach(function (b) { b.style.opacity = s.open > 0 ? 0 : 1; });
+    r.blood.forEach(function (d, i) { d.node.style.opacity = i < s.blood ? 1 : 0; });
+    r.inside.forEach(function (d, i) { d.style.opacity = i < s.inside ? 1 : 0; });
+    var h = s.gauge * (GAUGE.h - 8);
+    r.gfill.setAttribute("height", h.toFixed(1));
+    r.gfill.setAttribute("y", (GAUGE.y + GAUGE.h - 4 - h).toFixed(1));
+    r.svg.classList.toggle("moving", s.open > 0);
+  }
+
+  var A = buildPanel(document.getElementById("svgA"));
+  var B = buildPanel(document.getElementById("svgB"));
+  render(A, STATES[0]);
+
+  // slider
+  var slider = document.getElementById("slider");
+  var thumb = document.getElementById("thumb");
+  var stops = document.getElementById("stops");
+  var cur = -1;
+  STATES.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = s.label;
+    b.style.left = (i / (STATES.length - 1) * 100) + "%";
+    b.addEventListener("click", function () { setState(i, true); });
+    stops.appendChild(b);
+  });
+
+  function setState(i, snap) {
+    if (snap) thumb.style.left = (i / (STATES.length - 1) * 100) + "%";
+    if (i === cur) return;
+    cur = i;
+    var s = STATES[i];
+    render(B, s);
+    document.getElementById("capB").textContent = s.cap;
+    document.getElementById("stTitle").textContent = s.title;
+    document.getElementById("s1").textContent = s.s1;
+    document.getElementById("s2").textContent = s.s2;
+    document.getElementById("svgB").setAttribute("aria-label", "Schematic of " + s.cap + ": " + s.s1 + " " + s.s2);
+    slider.setAttribute("aria-valuenow", String(i));
+    slider.setAttribute("aria-valuetext", s.label);
+    Array.prototype.forEach.call(stops.children, function (b, j) { b.setAttribute("aria-current", String(j === i)); });
+    document.body.setAttribute("data-state", String(i));
+  }
+
+  function fracFrom(e) {
+    var rc = slider.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width));
+  }
+  var dragging = false;
+  slider.addEventListener("pointerdown", function (e) {
+    dragging = true; slider.classList.add("dragging");
+    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
+    var f = fracFrom(e);
+    thumb.style.left = (f * 100) + "%";
+    setState(Math.round(f * (STATES.length - 1)), false);
+    e.preventDefault();
+  });
+  slider.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var f = fracFrom(e);
+    thumb.style.left = (f * 100) + "%";
+    setState(Math.round(f * (STATES.length - 1)), false);
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false; slider.classList.remove("dragging");
+    thumb.style.left = (cur / (STATES.length - 1) * 100) + "%";
+  }
+  slider.addEventListener("pointerup", endDrag);
+  slider.addEventListener("pointercancel", endDrag);
+  slider.addEventListener("keydown", function (e) {
+    var n = cur;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") n = Math.min(STATES.length - 1, cur + 1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") n = Math.max(0, cur - 1);
+    else if (e.key === "Home") n = 0;
+    else if (e.key === "End") n = STATES.length - 1;
+    else return;
+    e.preventDefault(); setState(n, true);
+  });
+
+  setState(0, true);
+
+  // gentle drift of sugar and keys in the blood; off with reduced motion
+  var raf = 0;
+  function tick(t) {
+    var k = t / 1000;
+    [A, B].forEach(function (r) {
+      r.blood.forEach(function (d) {
+        d.node.setAttribute("cx", (d.x + Math.sin(k * 0.9 + d.ph) * 4).toFixed(1));
+        d.node.setAttribute("cy", (d.y + Math.cos(k * 0.7 + d.ph) * 3).toFixed(1));
+      });
+      r.floating.forEach(function (f) {
+        f.node.setAttribute("transform", "translate(" + (f.x + Math.sin(k * 0.6 + f.ph) * 5).toFixed(1) + "," +
+          (f.y + Math.cos(k * 0.5 + f.ph) * 3).toFixed(1) + ") rotate(" + (f.rot + Math.sin(k * 0.4 + f.ph) * 8).toFixed(1) + ")");
+      });
+    });
+    raf = requestAnimationFrame(tick);
+  }
+  function motion() {
+    cancelAnimationFrame(raf);
+    if (!reduce.matches) raf = requestAnimationFrame(tick);
+  }
+  if (reduce.addEventListener) reduce.addEventListener("change", motion);
+  motion();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The kidney filter</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/kidney-filter/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Colour tokens and base type copied from John's clean style (references/clean-style/clean.css). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --neutral-series: #52514e;
+  --warning: #fab219; --good-text: #006300; --bad-text: #b42323;
+  --blood: #c8432f; --waste: #b07800;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
+    --warning: #fab219; --good-text: #0ca30c; --bad-text: #e66767;
+    --blood: #e0634f; --waste: #f0b429;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--surface); color: var(--ink);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+h1 { font-size: 22px; font-weight: 650; margin: 0; }
+p { margin: 4px 0; }
+.sub { color: var(--ink-2); font-size: 14px; }
+.muted { color: var(--muted); }
+a { color: inherit; }
+
+.app {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
+  padding: 12px 18px 8px;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px;
+}
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.notice { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 13.5px; line-height: 1.35; }
+
+.stage-area { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px; }
+.left { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px; }
+.pic { margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.pic svg { width: 100%; height: 100%; min-height: 0; display: block; }
+.pic figcaption { font-size: 12px; color: var(--muted); }
+.txt { min-height: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15.5px; }
+.intro { color: var(--ink-2); font-size: 14.5px; }
+.readout { border-top: 3px solid var(--ink); padding-top: 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.readout .g { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.readout .r { font-size: 15px; font-weight: 600; }
+.readout .t { font-size: 14px; color: var(--ink-2); width: 100%; }
+.says { font-size: 17px; line-height: 1.38; min-height: 4.2em; }
+.alb { font-size: 14px; color: var(--ink-2); }
+.dotk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: 0; margin-right: 3px; }
+.lever-label { font-size: 13px; color: var(--ink-2); display: block; margin: 2px 0 3px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 15px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); min-height: 44px; padding: 6px 14px; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg button:focus-visible, .slider:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.cause { font-size: 15px; line-height: 1.38; }
+
+table.ladder { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 2px; }
+table.ladder th { font-weight: 500; font-size: 12px; color: var(--ink-2); text-align: left; padding: 2px 6px 2px 0; border-bottom: 1px solid var(--baseline); }
+table.ladder td { padding: 2px 6px 2px 0; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+table.ladder tr.cur td { background: var(--wash); font-weight: 650; }
+table.ladder td:first-child { padding-left: 4px; width: 3.2em; }
+
+.ctl { border-top: 1px solid var(--grid); padding-top: 6px; }
+.ctl-label { font-size: 14px; color: var(--ink-2); margin: 0 0 2px; }
+.slider { position: relative; height: 60px; margin: 0 30px; touch-action: none; cursor: pointer; }
+.track { position: absolute; left: 0; right: 0; top: 23px; height: 14px; border-radius: 7px; overflow: hidden; display: flex; border: 1px solid var(--border); }
+.track span { height: 100%; border-right: 2px solid var(--surface); }
+.track span:last-child { border-right: 0; }
+.thumb { position: absolute; top: 2px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; background: var(--ink); color: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); pointer-events: none; }
+.ticks { position: relative; height: 34px; margin: 0 30px; font-size: 12.5px; color: var(--ink-2); }
+.ticks span { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.2; }
+.ticks span b { display: block; color: var(--ink); font-weight: 650; }
+.ticks .edge-l { transform: none; text-align: left; }
+.ticks .edge-r { transform: translateX(-100%); text-align: right; }
+
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); }
+details.src > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); font-size: 14px; list-style: none; }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src[open] > summary { background: var(--ink); color: var(--surface); }
+.srcpanel { position: fixed; left: 18px; right: 18px; bottom: 64px; max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch; z-index: 10; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 30px rgba(0,0,0,0.22); padding: 12px 16px; font-size: 13px; line-height: 1.4; -webkit-user-select: text; user-select: text; }
+.srcpanel h2 { font-size: 15px; margin: 0 0 4px; }
+.srcpanel ol { margin: 6px 0; padding-left: 20px; }
+.srcpanel li { margin: 0 0 7px; }
+.srcpanel .url { word-break: break-all; color: var(--ink-2); }
+
+/* SVG */
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink); }
+.s-title { font-size: 15px; font-weight: 650; }
+.s-cap { font-size: 12.5px; fill: var(--ink-2) !important; }
+.s-small { font-size: 11.5px; fill: var(--muted) !important; }
+.vessel { fill: none; stroke: var(--blood); stroke-opacity: 0.22; stroke-linecap: round; stroke-linejoin: round; }
+.loop { fill: none; stroke: var(--blood); stroke-width: 5; }
+.loop.scar { stroke: var(--baseline); }
+.cup { fill: color-mix(in srgb, var(--warning) 7%, transparent); stroke: var(--ink-2); stroke-width: 2.5; }
+.tube { fill: none; stroke: var(--warning); stroke-opacity: 0.28; stroke-linecap: round; }
+.tube-edge { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-opacity: 0.5; }
+.p-cell { fill: var(--blood); }
+.p-alb { fill: var(--series-1); }
+.p-waste { fill: var(--waste); }
+.f-ok circle { fill: color-mix(in srgb, var(--series-3) 28%, transparent); stroke: var(--series-3); stroke-width: 2.5; }
+.f-ok path { stroke: var(--series-3); }
+.f-bad circle { fill: var(--grid); stroke: var(--baseline); stroke-width: 2.5; }
+.f-bad path { stroke: var(--baseline); }
+.f path { fill: none; stroke-width: 3; stroke-linecap: round; }
+.f .x { stroke: var(--muted); stroke-width: 1.5; }
+.f-ok .x { display: none; }
+.box-blood { fill: color-mix(in srgb, var(--blood) 12%, transparent); stroke: var(--blood); stroke-opacity: 0.5; stroke-width: 1.5; }
+.box-urine { fill: color-mix(in srgb, var(--warning) 16%, transparent); stroke: var(--warning); stroke-width: 1.5; }
+.divider { stroke: var(--grid); stroke-width: 1; }
+
+@media (orientation: portrait), (max-width: 900px) {
+  .stage-area { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+  .txt { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 6px 18px; align-content: start; }
+  .txt .colA, .txt .colB { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+}
+@media (min-width: 901px) and (orientation: landscape) {
+  .txt .colA, .txt .colB { display: contents; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>The kidney filter</h1>
+    <span class="sub">How the kidney's tiny filters clean the blood, and what changes in chronic kidney disease</span>
+  </header>
+
+  <p class="notice" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <div class="stage-area">
+    <div class="left">
+    <figure class="pic">
+      <svg id="art" viewBox="0 0 760 470" role="img" aria-labelledby="artdesc" preserveAspectRatio="xMidYMid meet">
+        <desc id="artdesc">Schematic drawing. Top: a healthy kidney filter beside a filter at the chosen stage, with blood cells, albumin and waste moving through. Bottom: forty drawn filters, with fewer working as eGFR falls, waste left in the blood, and albumin in the urine.</desc>
+        <g id="panels"></g>
+        <line class="divider" x1="10" y1="250" x2="750" y2="250"/>
+        <g id="whole"></g>
+      </svg>
+      <figcaption>Schematic, not to scale. A real kidney has about a million filters; each one drawn here stands for many. The picture shows the idea, not a measurement.</figcaption>
+    </figure>
+    <div class="ctl">
+    <p class="ctl-label"><b>Drag the circle.</b> eGFR is a number from a blood test that shows how well the kidneys filter the blood.</p>
+    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="eGFR stage" aria-valuemin="5" aria-valuemax="110" aria-valuenow="100" aria-valuetext="G1">
+      <div class="track" id="track"></div>
+      <div class="thumb" id="thumb"><span id="thumbtxt">G1</span></div>
+    </div>
+    <div class="ticks" id="ticks"></div>
+    </div>
+    </div>
+
+    <section class="txt" aria-live="polite">
+      <div class="colA">
+        <p class="intro">Each kidney has about a million tiny filtering units called <b>nephrons</b>. Each one starts with a filter, the <b>glomerulus</b>: a small cluster of blood vessels. Waste and water pass out of the blood; protein and blood cells stay in.</p>
+        <div class="readout">
+          <span class="g" id="gname">G1</span>
+          <span class="r" id="grange">eGFR 90 or more</span>
+          <span class="t" id="gterm">Guideline term: “Normal or high”</span>
+        </div>
+        <p class="says" id="says"></p>
+        <p class="alb" id="alb"><span class="dotk" style="background:var(--series-1)"></span>Damaged filters can let <b>albumin</b>, a protein the body needs, leak into the urine. Doctors grade this leak on its own scale, A1 to A3, apart from the eGFR stage.</p>
+      </div>
+      <div class="colB">
+        <div class="lever">
+          <span class="lever-label">The most common causes of chronic kidney disease in adults:</span>
+          <div class="seg" role="group" aria-label="Cause shown in the picture" id="causeSeg">
+            <button type="button" aria-pressed="true" data-cause="bp">High blood pressure</button>
+            <button type="button" aria-pressed="false" data-cause="sugar">High blood sugar</button>
+          </div>
+        </div>
+        <p class="cause" id="causeText"></p>
+        <table class="ladder" aria-label="eGFR stages (KDIGO 2024, Table 2)">
+          <thead><tr><th>Stage</th><th>eGFR</th><th>Guideline term (KDIGO 2024)</th></tr></thead>
+          <tbody id="ladder"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <details class="src" id="sources">
+      <summary>Sources (8)</summary>
+      <div class="srcpanel">
+        <h2>Sources</h2>
+        <p class="muted">Every sentence and number on this page comes from these documents. The drawing is a schematic. Section-by-section notes are in SOURCES.md beside this page.</p>
+        <ol id="srclist">
+          <li data-url="https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf">Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. <i>KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.</i> Kidney International 2024;105(4S):S117–S314. Table 1 (criteria for CKD), Table 2 (GFR categories) and Table 3 (albuminuria categories), p. S137; CKD nomenclature, p. S126; p. S193; p. S208. doi:10.1016/j.kint.2023.10.018. <a class="url" href="https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf">https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf</a></li>
+          <li data-url="https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work">National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK), NIH. <i>Your Kidneys &amp; How They Work.</i> Last reviewed June 2018. Sections "How do my kidneys work?" and "The glomerulus filters your blood". <a class="url" href="https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work">https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work</a></li>
+          <li data-url="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/tests-diagnosis">NIDDK, NIH. <i>Chronic Kidney Disease Tests &amp; Diagnosis.</i> Last reviewed October 2016. Sections "Blood test for GFR" and "Urine test for albumin". <a class="url" href="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/tests-diagnosis">https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/tests-diagnosis</a></li>
+          <li data-url="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/causes">NIDDK, NIH. <i>Causes of Chronic Kidney Disease in Adults.</i> Last reviewed February 2025. Section "What are the most common causes of CKD in adults?". <a class="url" href="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/causes">https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/causes</a></li>
+          <li data-url="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/what-is-chronic-kidney-disease">NIDDK, NIH. <i>What Is Chronic Kidney Disease in Adults?</i> Last reviewed February 2025. Opening section. <a class="url" href="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/what-is-chronic-kidney-disease">https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/what-is-chronic-kidney-disease</a></li>
+          <li data-url="https://www.niddk.nih.gov/health-information/kidney-disease/high-blood-pressure">NIDDK, NIH. <i>High Blood Pressure &amp; Kidney Disease.</i> Last reviewed March 2020. Section "How does high blood pressure affect the kidneys". <a class="url" href="https://www.niddk.nih.gov/health-information/kidney-disease/high-blood-pressure">https://www.niddk.nih.gov/health-information/kidney-disease/high-blood-pressure</a></li>
+          <li data-url="https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/diabetic-kidney-disease">NIDDK, NIH. <i>Diabetic Kidney Disease.</i> Last reviewed February 2017. Sections "How does diabetes cause kidney disease?" and "Does diabetic kidney disease get worse over time?". <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/diabetic-kidney-disease">https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/diabetic-kidney-disease</a></li>
+          <li data-url="https://webarchive.library.unt.edu/web/20130215070050/http://kidney.niddk.nih.gov/KUDiseases/pubs/yourkidneys/yourkidneys_508.pdf">NIDDK, NIH. <i>The Kidneys and How They Work.</i> NIH Publication No. 09–3195, February 2009, page 2, "Why do kidneys fail?" (archived copy, University of North Texas web archive, captured February 2013). <a class="url" href="https://webarchive.library.unt.edu/web/20130215070050/http://kidney.niddk.nih.gov/KUDiseases/pubs/yourkidneys/yourkidneys_508.pdf">https://webarchive.library.unt.edu/web/20130215070050/http://kidney.niddk.nih.gov/KUDiseases/pubs/yourkidneys/yourkidneys_508.pdf</a></li>
+        </ol>
+      </div>
+    </details>
+    <span>Stages and terms are quoted from the KDIGO 2024 guideline (Table 2). eGFR is in ml/min per 1.73 m².</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // KDIGO 2024, Table 2 (p. S137): GFR categories in CKD, ml/min per 1.73 m2.
+  var STAGES = [
+    { g: 'G1',  lo: 90, hi: 999, range: '90 or more', term: 'Normal or high' },
+    { g: 'G2',  lo: 60, hi: 89,  range: '60–89',      term: 'Mildly decreased' },
+    { g: 'G3a', lo: 45, hi: 59,  range: '45–59',      term: 'Mildly to moderately decreased' },
+    { g: 'G3b', lo: 30, hi: 44,  range: '30–44',      term: 'Moderately to severely decreased' },
+    { g: 'G4',  lo: 15, hi: 29,  range: '15–29',      term: 'Severely decreased' },
+    { g: 'G5',  lo: 0,  hi: 14,  range: 'under 15',   term: 'Kidney failure' }
+  ];
+  // Sentences per stage. Sources in SOURCES.md.
+  var SAYS = {
+    G1:  'Filtering is normal or high. Waste leaves in the urine, while albumin and blood cells stay in the blood. This number alone does not mean kidney disease.',
+    G2:  'Filtering is a little lower than in a young adult. On its own this is not kidney disease; it counts only with another sign of damage, such as albumin in the urine.',
+    G3a: 'Most kidney diseases attack the filters, and damaged filters lose their power to filter. An eGFR under 60 that lasts more than 3 months is one sign of chronic kidney disease.',
+    G3b: 'More filters are damaged. Creatinine, a waste from normal muscle use, builds up in the blood as kidney disease gets worse.',
+    G4:  'Few filters are still working. Waste and extra fluid can build up in the body.',
+    G5:  'This stage is called kidney failure. The kidneys are so damaged that they no longer do a good job filtering waste and extra fluid from the blood.'
+  };
+  var CAUSE = {
+    bp: 'High blood pressure can narrow and damage the blood vessels in the kidneys. The narrowing reduces blood flow, and damaged vessels cannot remove all the waste and extra fluid. Extra fluid can raise blood pressure even more, a harmful cycle.',
+    sugar: 'High blood sugar can damage the blood vessels in the kidneys’ filters. Damaged filters can let proteins the body needs pass into the urine. Damage from diabetes usually happens slowly, over many years.'
+  };
+
+  var EMAX = 110, EMIN = 5;
+  var state = { egfr: 100, cause: 'bp' };
+
+  function stageOf(e) { var r = Math.round(e); for (var i = 0; i < STAGES.length; i++) if (r >= STAGES[i].lo) return STAGES[i]; return STAGES[5]; }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function el(tag, attrs, parent) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+  // Seeded random numbers, so the drawing is the same on every load.
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  // Schematic quantities (not measurements): see the caption.
+  function damage(e) { return clamp((95 - e) / 85, 0, 1); }
+  function workingOf40(e) { return Math.round(40 * clamp(e / 100, 0, 1)); }
+  function wasteDots(e) { return clamp(Math.round(300 / e), 2, 40); }
+  function albDots(e) { return Math.round(16 * Math.pow(damage(e), 1.1)); }
+
+  // ---------- close-up panels ----------
+  var panelsG = document.getElementById('panels');
+  function makePanel(cx, title) {
+    var cy = 132, g = el('g', {}, panelsG), p = { cx: cx, cy: cy, g: g, d: 0, parts: [], pool: [], acc: 0 };
+    var t = el('text', { x: cx - 175, y: 22, 'class': 's-title' }, g); t.textContent = title; p.titleEl = t;
+    p.capEl = el('text', { x: cx - 175, y: 40, 'class': 's-cap' }, g);
+    // tubule (to urine)
+    var tubeD = 'M' + (cx + 52) + ',' + (cy + 50) + ' C' + (cx + 90) + ',' + (cy + 85) + ' ' + (cx + 130) + ',' + (cy + 70) + ' ' + (cx + 178) + ',' + (cy + 100);
+    el('path', { d: tubeD, 'class': 'tube', 'stroke-width': 22 }, g);
+    var tl = el('text', { x: cx + 178, y: cy + 58, 'class': 's-small', 'text-anchor': 'end' }, g); tl.textContent = 'to urine';
+    // cup (Bowman's capsule) with a gap on the left for the vessels and at bottom right for the tubule
+    var R = 74, ccx = cx + 6, ccy = cy + 2;
+    function pt(a) { return [ccx + R * Math.cos(a * Math.PI / 180), ccy + R * Math.sin(a * Math.PI / 180)]; }
+    var a1 = pt(195), a2 = pt(40), b1 = pt(52), b2 = pt(165);
+    el('path', { d: 'M' + a1 + ' A' + R + ',' + R + ' 0 0 1 ' + a2 + ' M' + b1 + ' A' + R + ',' + R + ' 0 0 1 ' + b2, 'class': 'cup' }, g);
+    // vessels in and out
+    p.vin = el('path', { d: 'M' + (cx - 178) + ',' + (cy - 34) + ' L' + (cx - 50) + ',' + (cy - 12), 'class': 'vessel', 'stroke-width': 18 }, g);
+    p.vout = el('path', { d: 'M' + (cx - 50) + ',' + (cy + 14) + ' L' + (cx - 178) + ',' + (cy + 34), 'class': 'vessel', 'stroke-width': 18 }, g);
+    var vi = el('text', { x: cx - 176, y: cy - 50, 'class': 's-small' }, g); vi.textContent = 'blood in';
+    var vo = el('text', { x: cx - 176, y: cy + 60, 'class': 's-small' }, g); vo.textContent = 'blood out';
+    p.narrowEl = el('text', { x: cx - 120, y: cy - 66, 'class': 's-cap' }, g);
+    // the cluster of tiny vessels (glomerulus)
+    var offs = [[-22, -24], [10, -32], [36, -8], [28, 24], [-4, 32], [-28, 8], [4, 0]];
+    p.loops = offs.map(function (o) { return el('circle', { cx: cx + 4 + o[0], cy: cy + o[1], r: 16, 'class': 'loop' }, g); });
+    // routes for moving particles: A stays in the blood, B passes through the filter into the tubule
+    var start = 'M' + (cx - 178) + ',' + (cy - 34) + ' L' + (cx - 50) + ',' + (cy - 12) + ' Q' + cx + ',' + (cy - 62) + ' ' + (cx + 40) + ',' + (cy - 22);
+    p.routeA = el('path', { d: start + ' Q' + (cx + 62) + ',' + (cy + 22) + ' ' + (cx + 10) + ',' + (cy + 40) + ' Q' + (cx - 40) + ',' + (cy + 42) + ' ' + (cx - 50) + ',' + (cy + 14) + ' L' + (cx - 178) + ',' + (cy + 34), fill: 'none', stroke: 'none' }, g);
+    p.routeB = el('path', { d: start + ' L' + (cx + 58) + ',' + (cy + 40) + ' L' + (cx + 52) + ',' + (cy + 50) + ' C' + (cx + 90) + ',' + (cy + 85) + ' ' + (cx + 130) + ',' + (cy + 70) + ' ' + (cx + 178) + ',' + (cy + 100), fill: 'none', stroke: 'none' }, g);
+    p.lenA = p.routeA.getTotalLength(); p.lenB = p.routeB.getTotalLength();
+    p.pg = el('g', {}, g);
+    return p;
+  }
+  var healthy = makePanel(190, 'Healthy filter');
+  var staged = makePanel(570, 'Filter at this stage');
+  healthy.capEl.textContent = 'Waste passes out; albumin and cells stay in.';
+  el('line', { x1: 380, y1: 10, x2: 380, y2: 236, 'class': 'divider' }, panelsG);
+  // legend
+  var lg = el('g', {}, panelsG), lx = 196;
+  [['p-cell', 'blood cell', 'e'], ['p-alb', 'albumin (a protein)', 'c'], ['p-waste', 'waste', 'c']].forEach(function (k, i) {
+    var x = lx + i * 150;
+    if (k[2] === 'e') el('ellipse', { cx: x, cy: 238, rx: 6, ry: 4, 'class': k[0] }, lg); else el('circle', { cx: x, cy: 238, r: k[0] === 'p-alb' ? 4 : 3, 'class': k[0] }, lg);
+    var t = el('text', { x: x + 10, y: 242, 'class': 's-cap' }, lg); t.textContent = k[1];
+  });
+
+  function chooseRoute(type, d, r) {
+    if (type === 'cell') return 'A';
+    if (type === 'alb') return r < 0.6 * d ? 'B' : 'A';
+    return r < 0.95 * (1 - 0.8 * d) ? 'B' : 'A';
+  }
+  function particleEl(p, type) {
+    var n = type === 'cell' ? el('ellipse', { rx: 5.5, ry: 3.6, 'class': 'p-cell' }) : el('circle', { r: type === 'alb' ? 3.6 : 2.6, 'class': type === 'alb' ? 'p-alb' : 'p-waste' });
+    p.pg.appendChild(n); return n;
+  }
+  function place(p, q) {
+    var path = q.route === 'A' ? p.routeA : p.routeB, len = q.route === 'A' ? p.lenA : p.lenB;
+    var pt = path.getPointAtLength(q.t * len);
+    if (q.n.tagName === 'ellipse') { q.n.setAttribute('cx', pt.x + q.j[0]); q.n.setAttribute('cy', pt.y + q.j[1]); }
+    else { q.n.setAttribute('cx', pt.x + q.j[0]); q.n.setAttribute('cy', pt.y + q.j[1]); }
+  }
+  var TYPES = ['cell', 'alb', 'waste', 'waste', 'alb', 'cell', 'waste'];
+  var R1 = rng(7);
+  function spawn(p, t0) {
+    var type = TYPES[Math.floor(R1() * TYPES.length)];
+    var q = { type: type, route: chooseRoute(type, p.d, R1()), t: t0 || 0, j: [(R1() - 0.5) * 7, (R1() - 0.5) * 7], n: particleEl(p, type) };
+    p.parts.push(q); place(p, q);
+  }
+  function fillStatic(p) {
+    // Reduced motion: a still picture with particles spread along both routes.
+    p.pg.innerHTML = ''; p.parts = [];
+    var r = rng(11), i, n = 30;
+    for (i = 0; i < n; i++) {
+      var type = TYPES[i % TYPES.length];
+      var q = { type: type, route: chooseRoute(type, p.d, (i * 0.618) % 1), t: ((i + 0.5) / n), j: [(r() - 0.5) * 7, (r() - 0.5) * 7], n: particleEl(p, type) };
+      p.parts.push(q); place(p, q);
+    }
+  }
+  function speedOf(p) { return state.cause === 'bp' && p === staged ? (1 - 0.45 * p.d) : 1; }
+  var last = 0;
+  function frame(ts) {
+    var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+    [healthy, staged].forEach(function (p) {
+      var sp = speedOf(p);
+      p.acc += dt * 11 * sp;
+      while (p.acc > 1) { p.acc -= 1; spawn(p); }
+      for (var i = p.parts.length - 1; i >= 0; i--) {
+        var q = p.parts[i]; q.t += dt * 0.16 * sp;
+        if (q.t >= 1) { p.pg.removeChild(q.n); p.parts.splice(i, 1); } else place(p, q);
+      }
+    });
+    if (!document.hidden) requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !reduce) { last = 0; requestAnimationFrame(frame); } });
+
+  // ---------- the whole kidney ----------
+  var whole = document.getElementById('whole');
+  var wt = el('text', { x: 20, y: 276, 'class': 's-title' }, whole); wt.textContent = 'The whole kidney';
+  var wc = el('text', { x: 20, y: 294, 'class': 's-cap' }, whole);
+  var order = (function () { var a = [], r = rng(42), i, j, t; for (i = 0; i < 40; i++) a.push(i); for (i = 39; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; })();
+  var filters = [];
+  for (var i = 0; i < 40; i++) {
+    var col = i % 10, row = Math.floor(i / 10), x = 40 + col * 42, y = 320 + row * 36;
+    var fg = el('g', { 'class': 'f f-ok' }, whole);
+    el('circle', { cx: x, cy: y, r: 11 }, fg);
+    el('path', { d: 'M' + (x + 9) + ',' + (y + 7) + ' q 8,6 14,2' }, fg);
+    el('path', { d: 'M' + (x - 5) + ',' + (y - 5) + ' L' + (x + 5) + ',' + (y + 5) + ' M' + (x + 5) + ',' + (y - 5) + ' L' + (x - 5) + ',' + (y + 5), 'class': 'x' }, fg);
+    filters.push(fg);
+  }
+  var wl = el('text', { x: 20, y: 462, 'class': 's-cap' }, whole);
+  // blood and urine boxes
+  var bx = 490, bw = 250;
+  var t1 = el('text', { x: bx, y: 276, 'class': 's-title' }, whole); t1.textContent = 'Waste left in the blood';
+  el('rect', { x: bx, y: 288, width: bw, height: 62, rx: 31, 'class': 'box-blood' }, whole);
+  var t2 = el('text', { x: bx, y: 384, 'class': 's-title' }, whole); t2.textContent = 'Albumin in the urine';
+  el('rect', { x: bx, y: 396, width: bw, height: 62, rx: 10, 'class': 'box-urine' }, whole);
+  var wasteG = el('g', {}, whole), albG = el('g', {}, whole);
+  var rw = rng(5), ra = rng(9), wasteN = [], albN = [];
+  for (i = 0; i < 40; i++) wasteN.push(el('circle', { cx: bx + 28 + rw() * (bw - 56), cy: 296 + rw() * 46, r: 3.2, 'class': 'p-waste' }, wasteG));
+  for (i = 0; i < 16; i++) albN.push(el('circle', { cx: bx + 14 + ra() * (bw - 28), cy: 404 + ra() * 46, r: 4, 'class': 'p-alb' }, albG));
+  var wasteLbl = el('text', { x: bx + bw, y: 276, 'class': 's-cap', 'text-anchor': 'end' }, whole);
+  var albLbl = el('text', { x: bx + bw, y: 384, 'class': 's-cap', 'text-anchor': 'end' }, whole);
+
+  // ---------- slider ----------
+  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb'), track = document.getElementById('track'), ticks = document.getElementById('ticks');
+  function posOf(e) { return (EMAX - e) / (EMAX - EMIN); }
+  var shade = ['var(--series-3)', 'color-mix(in srgb, var(--series-3) 55%, var(--warning))', 'var(--warning)', 'color-mix(in srgb, var(--warning) 50%, var(--series-2))', 'var(--series-2)', 'var(--bad-text)'];
+  STAGES.forEach(function (s, k) {
+    var hi = Math.min(EMAX, k === 0 ? EMAX : s.hi + 1), lo = Math.max(EMIN, s.lo);
+    var span = document.createElement('span');
+    span.style.width = ((hi - lo) / (EMAX - EMIN) * 100) + '%';
+    span.style.background = 'color-mix(in srgb, ' + shade[k] + ' 45%, var(--surface))';
+    track.appendChild(span);
+    var tk = document.createElement('span');
+    var mid = (hi + lo) / 2;
+    tk.style.left = (posOf(mid) * 100) + '%';
+    tk.innerHTML = '<b>' + s.g + '</b>' + (k === 0 ? 'healthy range' : k === 5 ? 'kidney failure' : s.range);
+    ticks.appendChild(tk);
+  });
+
+  function setEgfr(e) {
+    state.egfr = clamp(e, EMIN, EMAX);
+    render();
+  }
+  function fromClientX(x) {
+    var r = slider.getBoundingClientRect();
+    var f = clamp((x - r.left) / r.width, 0, 1);
+    setEgfr(EMAX - f * (EMAX - EMIN));
+  }
+  var dragging = false;
+  slider.addEventListener('pointerdown', function (ev) { dragging = true; try { slider.setPointerCapture(ev.pointerId); } catch (e) {} fromClientX(ev.clientX); ev.preventDefault(); });
+  slider.addEventListener('pointermove', function (ev) { if (dragging) fromClientX(ev.clientX); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { slider.addEventListener(n, function () { dragging = false; }); });
+  slider.addEventListener('keydown', function (ev) {
+    var k = ev.key, e = state.egfr, idx = STAGES.indexOf(stageOf(e));
+    if (k === 'ArrowRight' || k === 'ArrowDown') e -= 2;
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') e += 2;
+    else if (k === 'PageDown') e = STAGES[Math.min(5, idx + 1)].hi === 14 ? 10 : (STAGES[Math.min(5, idx + 1)].lo + STAGES[Math.min(5, idx + 1)].hi) / 2;
+    else if (k === 'PageUp') e = idx <= 1 ? 100 : (STAGES[idx - 1].lo + STAGES[idx - 1].hi) / 2;
+    else if (k === 'Home') e = EMAX; else if (k === 'End') e = EMIN; else return;
+    ev.preventDefault(); setEgfr(e);
+  });
+
+  document.getElementById('causeSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    state.cause = b.getAttribute('data-cause');
+    render();
+  });
+
+  // ---------- render ----------
+  var ladder = document.getElementById('ladder');
+  STAGES.forEach(function (s) { var tr = document.createElement('tr'); tr.innerHTML = '<td>' + s.g + '</td><td>' + s.range + '</td><td>' + s.term + '</td>'; ladder.appendChild(tr); });
+  var lastStage = null;
+  function render() {
+    var e = state.egfr, s = stageOf(e), d = damage(e);
+    // slider
+    var p = posOf(e);
+    thumb.style.left = (p * 100) + '%';
+    document.getElementById('thumbtxt').textContent = s.g;
+    slider.setAttribute('aria-valuenow', String(Math.round(e)));
+    slider.setAttribute('aria-valuetext', s.g + ', eGFR ' + s.range + ', ' + s.term);
+    // text
+    document.getElementById('gname').textContent = s.g;
+    document.getElementById('grange').textContent = 'eGFR ' + s.range;
+    document.getElementById('gterm').textContent = 'Guideline term: “' + s.term + '”';
+    document.getElementById('says').textContent = SAYS[s.g];
+    document.getElementById('causeText').textContent = CAUSE[state.cause];
+    Array.prototype.forEach.call(ladder.children, function (tr, k) { tr.className = STAGES[k] === s ? 'cur' : ''; });
+    // staged close-up
+    staged.d = d;
+    var bp = state.cause === 'bp';
+    var w = bp ? 18 * (1 - 0.5 * d) : 18;
+    staged.vin.setAttribute('stroke-width', w); staged.vout.setAttribute('stroke-width', w);
+    var scarred = Math.round(staged.loops.length * 0.8 * d);
+    staged.loops.forEach(function (c, k) {
+      var bad = k < scarred;
+      c.setAttribute('class', bad ? 'loop scar' : 'loop');
+      c.setAttribute('stroke-width', !bp && d > 0 ? 5 + 4 * d : 5);
+      c.setAttribute('stroke-dasharray', d > 0.15 ? (bad ? '6 4' : '18 ' + (2 + 4 * d)) : '');
+    });
+    staged.narrowEl.textContent = (bp && d > 0.15) ? 'narrowed vessel' : (!bp && d > 0.15 ? 'damaged filter vessels' : '');
+    if (!bp && d > 0.15) { staged.narrowEl.setAttribute('x', staged.cx - 70); staged.narrowEl.setAttribute('y', staged.cy - 64); }
+    else { staged.narrowEl.setAttribute('x', staged.cx - 172); staged.narrowEl.setAttribute('y', staged.cy - 64); }
+    staged.capEl.textContent = d < 0.05 ? 'Same as the healthy filter.' : d < 0.5 ? 'Some albumin leaks; some waste stays in.' : 'Albumin leaks; much of the waste stays in.';
+    // re-route particles already moving so the change shows at once
+    staged.parts.forEach(function (q) { if (q.t < 0.35) q.route = chooseRoute(q.type, d, Math.random()); });
+    if (reduce) { fillStatic(healthy); fillStatic(staged); }
+    // whole kidney
+    var nOk = workingOf40(e);
+    var ok = {}; order.slice(0, nOk).forEach(function (k) { ok[k] = 1; });
+    filters.forEach(function (f, k) { f.setAttribute('class', ok[k] ? 'f f-ok' : 'f f-bad'); });
+    wc.textContent = 'Each circle stands for many filters. Green: working. Grey: damaged.';
+    wl.textContent = nOk + ' of 40 drawn filters working';
+    var nw = wasteDots(e), na = albDots(e);
+    wasteN.forEach(function (c, k) { c.style.display = k < nw ? '' : 'none'; });
+    albN.forEach(function (c, k) { c.style.display = k < na ? '' : 'none'; });
+    wasteLbl.textContent = nw <= 4 ? 'low' : nw <= 9 ? 'higher' : nw <= 20 ? 'high' : 'very high';
+    albLbl.textContent = na === 0 ? 'none' : na <= 8 ? 'some' : 'more';
+    document.body.setAttribute('data-stage', s.g);
+    lastStage = s.g;
+  }
+
+  render();
+  if (reduce) { fillStatic(healthy); fillStatic(staged); }
+  else {
+    for (var w0 = 0; w0 < 26; w0++) { spawn(healthy, w0 / 26); spawn(staged, w0 / 26); }
+    requestAnimationFrame(frame);
+  }
+
+  // Sources panel: close when tapping outside it.
+  var src = document.getElementById('sources');
+  document.addEventListener('pointerdown', function (ev) { if (src.open && !src.contains(ev.target)) src.open = false; });
+})();
+</script>
+</body>
+</html>
