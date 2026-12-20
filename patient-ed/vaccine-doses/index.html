@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaccine doses: the antibody level after each dose, and why doses have gaps between them</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/vaccine-doses/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* Colour tokens and base type from references/clean-style/clean.css */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.13); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --accent: #5b3fa0; --gold: #a87400;
+  --track: #ece9f3; --track-ink: #2c2340; --track-on: #2a2140; --track-on-ink: #f6f1ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --page: #0d0d0d; --surface: #161615; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --accent: #b9a2f0; --gold: #f0c35a;
+    --track: #24202e; --track-ink: #e7e1f5; --track-on: #e9e1fb; --track-on-ink: #1d1729; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { background: var(--surface); color: var(--ink); font: 15px/1.42 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; height: 100dvh; padding: 10px 16px 10px; display: grid; grid-template-columns: 352px minmax(0, 1fr); gap: 0 18px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+.left { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+.right { display: flex; flex-direction: column; min-height: 0; min-width: 0; gap: 6px; }
+
+header h1 { margin: 2px 0 0; font-size: 23px; font-weight: 700; line-height: 1.18; letter-spacing: -0.01em; }
+header h1 span { display: block; font-size: 16px; font-weight: 450; color: var(--ink-2); margin-top: 3px; }
+.notice { margin: 6px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+
+.steps { display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--grid); padding-top: 8px; }
+.kicker { margin: 0; font-size: 11.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.case { margin: 2px 0 8px; font-size: 20px; font-weight: 700; line-height: 1.22; }
+ol.script { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; counter-reset: s; }
+ol.script li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; font-size: 17px; line-height: 1.38; }
+ol.script li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--surface);
+  font-weight: 700; font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
+
+.foot { margin-top: auto; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+.foot p { margin: 0; flex: 1; line-height: 1.35; }
+details.sources > summary { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; padding: 0 14px; cursor: pointer; list-style: none;
+  border: 1px solid var(--border); border-radius: 22px; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; background: var(--surface); }
+details.sources > summary::-webkit-details-marker { display: none; }
+.srcbox { position: fixed; z-index: 5; left: 16px; bottom: 64px; width: min(700px, calc(100vw - 32px)); max-height: 68vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px;
+  box-shadow: 0 10px 34px rgba(0,0,0,0.3); font-size: 13px; line-height: 1.4; }
+.srcbox ol { padding-left: 20px; margin: 4px 0; } .srcbox li { margin: 5px 0; } .srcbox p { margin: 4px 0; }
+.srcbox a { overflow-wrap: anywhere; }
+
+.tools { display: flex; align-items: center; gap: 10px; }
+.tools .sp { flex: 1; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font-size: 14px; text-decoration: none; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.pill svg { width: 14px; height: 14px; }
+.pill:focus-visible, .stn:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+figure.plate { flex: 1 1 auto; margin: 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+figure.plate svg { width: 100%; height: 100%; display: block; }
+
+/* the time track: five moments as chevrons, left to right */
+nav.track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+.stn { position: relative; min-height: 60px; border: 0; padding: 6px 10px 6px 26px; text-align: left; cursor: pointer; touch-action: manipulation;
+  background: var(--track); color: var(--track-ink); display: flex; flex-direction: column; justify-content: center; line-height: 1.2;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); margin-right: -12px; }
+.stn:first-child { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); border-radius: 12px 0 0 12px; padding-left: 14px; }
+.stn:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%); border-radius: 0 12px 12px 0; margin-right: 0; }
+.stn b { font-size: 15.5px; font-weight: 700; }
+.stn small { font-size: 12.5px; opacity: 0.8; }
+.stn[aria-pressed="true"] { background: var(--track-on); color: var(--track-on-ink); }
+.stn[aria-pressed="true"] small { opacity: 0.9; }
+.stn + .stn { box-shadow: none; }
+
+/* text inside the plate */
+.plate text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lab { font-size: 16.5px; fill: #f3eefb; }
+.lab.hot { fill: #ffd66b; font-weight: 650; }
+.halo { paint-order: stroke; stroke: #130f1f; stroke-width: 5px; stroke-linejoin: round; }
+.lead { stroke: #e9e3f5; stroke-width: 1.15; fill: none; }
+.lead.hot { stroke: #ffd66b; }
+.stitle { font-size: 16px; font-weight: 700; fill: #f3eefb; }
+.ssmall { font-size: 13.5px; fill: #cfc6e4; }
+
+@media (orientation: portrait) {
+  body { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "head tools" "plate plate" "track track" "steps steps" "foot foot"; gap: 8px 14px; }
+  .left, .right { display: contents; }
+  header { grid-area: head; }
+  header h1 span { display: inline; font-size: 17px; }
+  header h1 span::before { content: "\00B7  "; }
+  .tools { grid-area: tools; align-self: start; }
+  .tools .sp { display: none; }
+  figure.plate { grid-area: plate; }
+  nav.track { grid-area: track; }
+  .steps { grid-area: steps; padding-top: 6px; }
+  .foot { grid-area: foot; }
+  ol.script { gap: 6px; }
+  ol.script li { font-size: 16.5px; }
+  .case { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="left">
+  <header>
+    <h1>Vaccine doses <span>the antibody level after each dose, and why doses have gaps between them</span></h1>
+    <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  </header>
+  <section class="steps" aria-live="polite">
+    <p class="kicker" id="kicker">Antibody level over time</p>
+    <h2 class="case" id="case"></h2>
+    <ol class="script" id="script"></ol>
+  </section>
+  <div class="foot">
+    <p>Schematic drawing, greatly enlarged, not to scale. The curve shows a pattern, not measurements. Not reviewed by a clinician yet.</p>
+    <details class="sources" id="sources">
+      <summary>Sources (7)</summary>
+      <div class="srcbox" id="srcbox">
+        <p><b>Sources.</b> Every sentence and label on this page comes from one of these, each opened and read on 20 December 2026. The claim-by-claim list is in SOURCES.md beside this page.</p>
+        <ol class="sourceList">
+          <li>Centers for Disease Control and Prevention (CDC). <i>Epidemiology and Prevention of Vaccine-Preventable Diseases</i> (the Pink Book), Chapter 1: Principles of Vaccination. Page dated 22 March 2024. Sections on active immunity and on inactivated vaccines. <a href="https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-1-principles-of-vaccination.html">https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-1-principles-of-vaccination.html</a></li>
+          <li>CDC. <i>Vaccine Glossary</i>. Updated 17 September 2024. Entries: Antibody, Antigens, B cells, Memory cell, Booster shots. <a href="https://www.cdc.gov/vaccines/glossary/">https://www.cdc.gov/vaccines/glossary/</a></li>
+          <li>CDC. <i>Explaining How Vaccines Work</i>. 10 August 2024. <a href="https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html">https://www.cdc.gov/vaccines/basics/explaining-how-vaccines-work.html</a></li>
+          <li>CDC. <i>Timing and Spacing of Immunobiologics</i> (General Best Practice Guidelines for Immunization). 24 July 2024. <a href="https://www.cdc.gov/vaccines/hcp/imz-best-practices/timing-spacing-immunobiologics.html">https://www.cdc.gov/vaccines/hcp/imz-best-practices/timing-spacing-immunobiologics.html</a></li>
+          <li>World Health Organization (WHO). <i>How do vaccines work?</i> Feature story, updated 25 February 2025. <a href="https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work">https://www.who.int/news-room/feature-stories/detail/how-do-vaccines-work</a></li>
+          <li>WHO Regional Office for Europe. <i>How vaccines work</i>. Fact sheet, 24 September 2015. <a href="https://www.who.int/europe/news-room/fact-sheets/item/how-vaccines-work">https://www.who.int/europe/news-room/fact-sheets/item/how-vaccines-work</a></li>
+          <li>European Centre for Disease Prevention and Control (ECDC). European Vaccination Information Portal, <i>How vaccines work</i>. <a href="https://vaccination-info.europa.eu/en/about-vaccines/how-vaccines-work">https://vaccination-info.europa.eu/en/about-vaccines/how-vaccines-work</a></li>
+        </ol>
+        <p>The picture is a schematic. The cells are drawn together on one plate; the counts of cells and antibodies, and the shape and timing of the curve, show the pattern the sources describe and are not measurements. The antibody is drawn as a small Y, the usual way it is drawn. The page names no vaccine and gives no schedule.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="right">
+  <div class="tools">
+    <button class="pill" type="button" id="flow" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true" id="flowIcon"></svg><span id="flowText">Pause the blood flow</span></button>
+    <span class="sp"></span>
+    <a class="pill allpages" href="../index.html">All pages</a>
+  </div>
+  <figure class="plate">
+    <svg id="plate" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plateTitle">
+      <title id="plateTitle">Drawing, greatly enlarged: a small blood vessel cut open lengthwise, with red blood cells and antibodies in the blood, and the tissue beside it where B cells, vaccine pieces and antibody-making cells are drawn. Below, a strip shows the antibody level in the blood over time, with the two doses marked.</title>
+      <defs id="defs"></defs>
+      <g id="g-static"></g>
+      <g id="g-dyn"></g>
+      <g id="g-strip"></g>
+      <g id="g-labels"></g>
+    </svg>
+  </figure>
+  <nav class="track" aria-label="Moments in time">
+    <button class="stn" type="button" data-state="before" aria-pressed="true"><b>Before</b><small>no antibodies yet</small></button>
+    <button class="stn" type="button" data-state="first" aria-pressed="false"><b>First dose</b><small>the body gets ready</small></button>
+    <button class="stn" type="button" data-state="wane" aria-pressed="false"><b>Time passes</b><small>the level falls</small></button>
+    <button class="stn" type="button" data-state="second" aria-pressed="false"><b>Later dose</b><small>faster and higher</small></button>
+    <button class="stn" type="button" data-state="long" aria-pressed="false"><b>Long after</b><small>memory keeps watch</small></button>
+  </nav>
+</div>
+
+<script>
+(function () {
+'use strict';
+var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var W = 900, H = 800, TAU = Math.PI * 2;
+var defs = document.getElementById('defs'), GS = document.getElementById('g-static'), GD = document.getElementById('g-dyn'),
+    GT = document.getElementById('g-strip'), GL = document.getElementById('g-labels');
+
+// ---------- helpers ----------
+function f(v) { return (Math.round(v * 10) / 10).toString(); }
+function P(q) { return f(q[0]) + ',' + f(q[1]); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(x) { return Math.max(0, Math.min(1, x)); }
+function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function blob(p) { var n = p.length, d = 'M' + P(p[0]); for (var i = 0; i < n; i++) { var a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+  d += 'C' + P([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6]) + ' ' + P([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6]) + ' ' + P(c); } return d + 'Z'; }
+function use(id, x, y, rot, sc, op) { return '<use href="#' + id + '" transform="translate(' + f(x) + ' ' + f(y) + ')' + (rot ? ' rotate(' + f(rot) + ')' : '') + (sc && sc !== 1 ? ' scale(' + f(sc * 100) / 100 + ')' : '') + '"' + (op < 0.999 ? ' opacity="' + f(op * 100) / 100 + '"' : '') + '/>'; }
+
+// ---------- the vessel's geometry ----------
+var yOT = function (x) { return 50 + 3 * Math.sin(x / 90); }, yIT = function (x) { return 84 + 2 * Math.sin(x / 120 + 1); };
+var yIB = function (x) { return 258 + 2 * Math.sin(x / 110 + 2.2); }, yOB = function (x) { return 292 + 3 * Math.sin(x / 95 + 0.6); };
+function edge(fy, x0, x1) { var d = ''; for (var x = x0; x <= x1; x += 15) d += (x === x0 ? 'M' : 'L') + P([x, fy(x)]); return d; }
+function band(fa, fb) { var d = edge(fa, -15, 915); for (var x = 915; x >= -15; x -= 15) d += 'L' + P([x, fb(x)]); return d + 'Z'; }
+
+// ---------- time: the curve and the cells, as functions of t (0 to 1) ----------
+var D1 = 0.16, D2 = 0.56;
+var STATES = { before: 0.06, first: 0.30, wane: 0.50, second: 0.62, long: 0.96 };
+function prim(u) { return u <= 0 ? 0 : 0.3 * Math.pow(u / 0.12, 2) * Math.exp(2 * (1 - u / 0.12)); }              // small, slow first answer
+function sec(u) { return u <= 0 ? 0 : (1 - Math.exp(-Math.pow(u / 0.018, 1.6))) * Math.exp(-u / 0.85); }          // fast, high answer after the later dose
+function level(t) { return prim(t - D1) + sec(t - D2); }
+function antigenOf(u) { return u <= 0 ? 0 : u < 0.02 ? u / 0.02 : clamp(1 - (u - 0.02) / 0.2); }
+function act1(u) { return u <= 0 ? 0 : Math.pow(u / 0.09, 2) * Math.exp(2 * (1 - u / 0.09)); }
+function act2(u) { return u <= 0 ? 0 : Math.pow(u / 0.045, 2) * Math.exp(2 * (1 - u / 0.045)); }
+function counts(t) {
+  var u1 = t - D1, u2 = t - D2;
+  return { level: level(t), antigen: 10 * (antigenOf(u1) + antigenOf(u2)), plasma: 3 * act1(u1) + 10 * act2(u2),
+    memBlood: 3 * clamp((u1 - 0.06) / 0.12) + 3 * clamp((u2 - 0.03) / 0.1), memTissue: 6 * act2(u2) };
+}
+
+// ---------- seeded places ----------
+var R = rng(20261220), L = W + 80;
+var RBC = [], AB = [], FIB = [], STREAM = [];
+for (var i = 0; i < 17; i++) RBC.push({ x: (i + R() * 0.7) / 17 * L, y: 100 + R() * 140, r: R() * 180, s: 0.85 + 0.3 * R(), v: 0.9 + 0.2 * R() });
+for (i = 0; i < 90; i++) AB.push({ x: R() * L, y: 96 + R() * 152, r: R() * 360, s: 0.9 + 0.35 * R(), v: 0.9 + 0.25 * R(), b: R() * TAU });
+for (i = 0; i < 46; i++) FIB.push({ x: R() * W, y: R() < 0.12 ? 6 + R() * 34 : 300 + R() * 236, len: 60 + R() * 120, ph: R() * TAU, a: (R() - 0.5) * 0.5 });
+for (i = 0; i < 40; i++) STREAM.push({ k: i % 10, ph: R(), dx: (R() - 0.5) * 70, w: (R() - 0.5) * 2, r: R() * 360 });
+var MEMB = [[790, 236], [330, 222], [585, 240], [130, 232], [470, 190], [690, 150]].map(function (q, k) { return { x: q[0], y: q[1], ph: k * 1.7 }; });
+var BCELL = [[92, 468], [205, 492], [770, 496], [845, 410]];
+var ANTI = [[270, 372], [318, 350], [362, 392], [300, 420], [398, 440], [250, 446], [342, 470], [420, 372], [282, 500], [432, 484]];
+var PLAS = [[585, 372], [520, 410], [645, 425], [565, 466], [695, 368], [482, 352], [625, 500], [505, 480], [700, 455], [458, 430]];
+var MEMT = [[330, 446], [378, 418], [356, 484], [412, 458], [300, 474], [396, 500]];
+
+// ---------- the symbols ----------
+defs.innerHTML = [
+  '<radialGradient id="gTis" cx="0.5" cy="0.45" r="0.75"><stop offset="0" stop-color="#30264a"/><stop offset="0.7" stop-color="#1f1931"/><stop offset="1" stop-color="#141020"/></radialGradient>',
+  '<linearGradient id="gWallT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c1c2e"/><stop offset="0.6" stop-color="#8e2f40"/><stop offset="1" stop-color="#b24a57"/></linearGradient>',
+  '<linearGradient id="gWallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b24a57"/><stop offset="0.4" stop-color="#8e2f40"/><stop offset="1" stop-color="#5c1c2e"/></linearGradient>',
+  '<linearGradient id="gPlasma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9892f"/><stop offset="0.18" stop-color="#e8b65a"/><stop offset="0.5" stop-color="#f7d98c"/><stop offset="0.82" stop-color="#e8b65a"/><stop offset="1" stop-color="#c9892f"/></linearGradient>',
+  '<radialGradient id="gRbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0.35" stop-color="#e7666c"/><stop offset="0.8" stop-color="#cc2c37"/><stop offset="1" stop-color="#9c1823"/></radialGradient>',
+  '<radialGradient id="gCyto" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#f6f1ff"/><stop offset="1" stop-color="#c7b6ec"/></radialGradient>',
+  '<radialGradient id="gNuc" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#8a5cb8"/><stop offset="1" stop-color="#4a2672"/></radialGradient>',
+  '<radialGradient id="gPlas" cx="0.35" cy="0.4" r="0.75"><stop offset="0" stop-color="#e7ebff"/><stop offset="1" stop-color="#9ea9e0"/></radialGradient>',
+  '<radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd66b" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient>',
+  '<radialGradient id="gBglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b9f07a" stop-opacity="0.5"/><stop offset="1" stop-color="#b9f07a" stop-opacity="0"/></radialGradient>',
+  '<linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa6ff" stop-opacity="0.5"/><stop offset="1" stop-color="#6fa6ff" stop-opacity="0.05"/></linearGradient>',
+  '<clipPath id="cPlate"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="18"/></clipPath>',
+  '<clipPath id="cLumen"><path d="' + band(function (x) { return yIT(x) + 1; }, function (x) { return yIB(x) - 1; }) + '"/></clipPath>',
+  // antibody: a small Y, outlined so it reads on gold plasma and on dark tissue
+  '<g id="ab"><path d="M0,6 L0,0 M0,0 L-4.6,-5.4 M0,0 L4.6,-5.4" stroke="#fbf7ff" stroke-width="4.4" stroke-linecap="round" fill="none"/>',
+  '<path d="M0,6 L0,0 M0,0 L-4.6,-5.4 M0,0 L4.6,-5.4" stroke="#2350b8" stroke-width="2.3" stroke-linecap="round" fill="none"/></g>',
+  // red cell: a disc seen at a slant, darker rim, pale centre
+  '<g id="rbc"><ellipse rx="17" ry="10.5" fill="url(#gRbc)" stroke="#8c1520" stroke-width="0.9"/><ellipse cx="0.5" cy="-0.8" rx="8" ry="4.2" fill="#ee8b8d" opacity="0.75"/>',
+  '<path d="M-13,-4 Q0,-11 13,-4" stroke="#f6a4a5" stroke-width="1.2" fill="none" opacity="0.55"/></g>',
+  // B cell: round, a large nucleus, a thin rim of cytoplasm
+  '<g id="bcell"><circle r="17" fill="url(#gCyto)" stroke="#a593d6" stroke-width="1"/><circle cx="1.2" cy="1" r="12.2" fill="url(#gNuc)"/>',
+  '<circle cx="-3" cy="-2" r="1.6" fill="#2e1450" opacity="0.6"/><circle cx="4" cy="3" r="1.3" fill="#2e1450" opacity="0.6"/><circle cx="2" cy="-5" r="1.1" fill="#2e1450" opacity="0.5"/><circle cx="-4" cy="5" r="1.2" fill="#2e1450" opacity="0.5"/></g>',
+  // memory cell: as a B cell, with a gold rim
+  '<g id="mem"><circle r="21" fill="url(#gGlow)"/><use href="#bcell"/><circle r="17.4" fill="none" stroke="#f3c24f" stroke-width="2.8"/></g>',
+  // antibody-making (plasma) cell: larger oval, off-centre nucleus, pale spot beside it, lined cytoplasm
+  '<g id="plas"><ellipse rx="23" ry="17" fill="url(#gPlas)" stroke="#7e88c8" stroke-width="1"/>',
+  '<path d="M-18,-8 Q-8,-13 2,-12 M-20,-1 Q-10,-6 -2,-5 M-19,6 Q-9,2 -1,4 M-14,12 Q-6,9 2,11" stroke="#8792cf" stroke-width="1" fill="none" opacity="0.7"/>',
+  '<ellipse cx="-1" cy="0" rx="5" ry="7" fill="#f3f5ff" opacity="0.75"/><circle cx="10" cy="0" r="8.6" fill="url(#gNuc)"/>',
+  '<circle cx="10" cy="-5" r="1.5" fill="#2e1450" opacity="0.7"/><circle cx="15" cy="0" r="1.5" fill="#2e1450" opacity="0.7"/><circle cx="10" cy="5" r="1.5" fill="#2e1450" opacity="0.7"/><circle cx="5.5" cy="0" r="1.5" fill="#2e1450" opacity="0.7"/><circle cx="10" cy="0" r="1.7" fill="#2e1450" opacity="0.8"/></g>',
+  // vaccine piece (antigen): a small spiked particle
+  '<g id="ag"><circle r="13" fill="url(#gBglow)"/><path d="' + (function () { var p = []; for (var k = 0; k < 16; k++) { var a = k / 16 * TAU, r = k % 2 ? 4.2 : 8; p.push((k ? 'L' : 'M') + P([r * Math.cos(a), r * Math.sin(a)])); } return p.join('') + 'Z'; })() + '" fill="#9bd954" stroke="#467f1d" stroke-width="1.2" stroke-linejoin="round"/><circle r="2.4" fill="#d9f5a8"/></g>'
+].join('');
+
+// ---------- static layer: tissue, vessel, B cells, the strip's frame ----------
+(function drawStatic() {
+  var s = ['<g clip-path="url(#cPlate)"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#gTis)"/>'];
+  FIB.forEach(function (fb) { var d = '', n = 8; for (var k = 0; k <= n; k++) { var x = fb.x + (k / n - 0.5) * fb.len, y = fb.y + Math.tan(fb.a) * (k / n - 0.5) * fb.len + 4 * Math.sin(k * 1.4 + fb.ph);
+    d += (k ? 'L' : 'M') + P([x, y]); } s.push('<path d="' + d + '" stroke="#4d3d6e" stroke-width="1.3" fill="none" opacity="0.55"/>'); });
+  var r2 = rng(5); for (var k = 0; k < 26; k++) { var x = r2() * W, y = r2() < 0.15 ? 14 + r2() * 26 : 312 + r2() * 220;
+    s.push('<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(5 + 3 * r2()) + '" ry="1.8" transform="rotate(' + f((r2() - 0.5) * 40) + ' ' + f(x) + ' ' + f(y) + ')" fill="#6a5390" opacity="0.5"/>'); }
+  // the vessel: outer wall, lining of flat cells, plasma
+  s.push('<path d="' + band(yOT, yIT) + '" fill="url(#gWallT)"/><path d="' + band(yIB, yOB) + '" fill="url(#gWallB)"/>');
+  [[yOT, yIT], [yIB, yOB]].forEach(function (pr) { for (var j = 1; j <= 3; j++) { var d = ''; for (var x = -15; x <= 915; x += 15) { var y = lerp(pr[0](x), pr[1](x), j / 4) + 1.6 * Math.sin(x / 14 + j); d += (x === -15 ? 'M' : 'L') + P([x, y]); }
+    s.push('<path d="' + d + '" stroke="#c9606c" stroke-width="1" fill="none" opacity="0.45"/>'); } });
+  s.push('<path d="' + band(yIT, yIB) + '" fill="url(#gPlasma)"/>');
+  for (var j = 0; j < 7; j++) { var yy = 104 + j * 22, d2 = ''; for (var x2 = -15; x2 <= 915; x2 += 30) d2 += (x2 === -15 ? 'M' : 'L') + P([x2, yy + 3 * Math.sin(x2 / 70 + j)]);
+    s.push('<path d="' + d2 + '" stroke="#fff6d8" stroke-width="' + (j % 2 ? 1 : 2) + '" fill="none" opacity="0.18"/>'); }
+  [[yIT, -1], [yIB, 1]].forEach(function (pr) { for (var x3 = -10; x3 < 920; x3 += 44) { var cx = x3 + 22, cy = pr[0](cx) - pr[1] * 3.6;
+    s.push('<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="23" ry="4.4" fill="#e9959a" stroke="#b9555f" stroke-width="0.8"/><ellipse cx="' + f(cx + 2) + '" cy="' + f(cy) + '" rx="8.5" ry="2.3" fill="#6b2a52" opacity="0.8"/>'); } });
+  BCELL.forEach(function (b) { s.push(use('bcell', b[0], b[1], 0, 1, 1)); });
+  s.push('</g>');
+  GS.innerHTML = s.join('');
+})();
+
+// ---------- the strip ----------
+var SX0 = 60, SX1 = 860, SYB = 752, SYT = 612;
+function X(t) { return SX0 + (SX1 - SX0) * t; }
+function Yv(v) { return SYB - (SYB - SYT) * v / 0.98; }
+function drawStrip(t, showGap) {
+  var s = ['<rect x="16" y="546" width="868" height="242" rx="14" fill="#0b0915" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.12"/>'];
+  s.push(use('ab', 74, 571, 0, 1.25, 1));
+  s.push('<text class="stitle" x="88" y="577">Antibody level in the blood</text>');
+  // axes, no numbers
+  s.push('<path d="M' + SX0 + ',' + SYB + 'L' + (SX1 + 4) + ',' + SYB + '" stroke="#cfc6e4" stroke-width="1.6"/><path d="M' + (SX1 + 10) + ',' + SYB + 'l-9,-4.5 l0,9z" fill="#cfc6e4"/>');
+  s.push('<path d="M' + SX0 + ',' + SYB + 'L' + SX0 + ',' + (SYT - 2) + '" stroke="#cfc6e4" stroke-width="1.6"/><path d="M' + SX0 + ',' + (SYT - 8) + 'l-4.5,9 l9,0z" fill="#cfc6e4"/>');
+  s.push('<text class="ssmall" x="' + SX0 + '" y="597" text-anchor="middle">higher</text><text class="ssmall" x="' + (SX1 + 10) + '" y="778" text-anchor="end">time</text>');
+  // the doses
+  [[D1, 'first dose'], [D2, 'later dose']].forEach(function (d) { var x = X(d[0]), on = t >= d[0] - 0.001;
+    s.push('<path d="M' + f(x) + ',' + SYB + 'L' + f(x) + ',' + (SYT + 4) + '" stroke="#9bd954" stroke-width="1.5" stroke-dasharray="4 4" opacity="' + (on ? 0.9 : 0.35) + '"/>');
+    s.push(use('ag', x, SYB, 0, 0.75, on ? 1 : 0.45));
+    s.push('<text class="ssmall" x="' + f(x) + '" y="778" text-anchor="middle" opacity="' + (on ? 1 : 0.6) + '">' + d[1] + '</text>'); });
+  // the gap between doses
+  if (showGap > 0.02) { var a = X(D1), b = X(D2), y = 628;
+    s.push('<g opacity="' + f(showGap) + '"><path d="M' + f(a) + ',' + (y + 7) + 'L' + f(a) + ',' + y + 'L' + f(b) + ',' + y + 'L' + f(b) + ',' + (y + 7) + '" stroke="#ffd66b" stroke-width="1.6" fill="none"/>');
+    s.push('<text class="ssmall halo" x="' + f((a + b) / 2) + '" y="' + (y - 6) + '" text-anchor="middle" style="fill:#ffd66b">gap between doses</text></g>'); }
+  // the curve, drawn only up to now
+  var pts = [], n = Math.max(2, Math.round(t * 300));
+  for (var k = 0; k <= n; k++) { var tt = t * k / n; pts.push([X(tt), Yv(level(tt))]); }
+  var line = 'M' + pts.map(P).join('L');
+  s.push('<path d="' + line + 'L' + f(X(t)) + ',' + SYB + 'L' + SX0 + ',' + SYB + 'Z" fill="url(#gArea)"/>');
+  s.push('<path d="' + line + '" stroke="#8fb9ff" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>');
+  var nx = X(t), ny = Yv(level(t));
+  s.push('<path d="M' + f(nx) + ',' + (SYB + 6) + 'L' + f(nx) + ',' + (SYT - 2) + '" stroke="#ffffff" stroke-width="1.6" opacity="0.8"/>');
+  s.push('<circle cx="' + f(nx) + '" cy="' + f(ny) + '" r="9" fill="#8fb9ff" opacity="0.3"/><circle cx="' + f(nx) + '" cy="' + f(ny) + '" r="5" fill="#ffffff" stroke="#2350b8" stroke-width="2"/>');
+  s.push('<text class="ssmall halo" x="' + f(nx + 9) + '" y="' + f(ny - 12) + '" style="fill:#ffffff;font-weight:650">now</text>');
+  GT.innerHTML = s.join('');
+}
+
+// ---------- the scene at time t, blood flow at phase phi (seconds) ----------
+var labState = 'before';
+function wrapX(x) { return ((x % L) + L) % L - 40; }
+function draw(t, phi) {
+  var c = counts(t), s = ['<g clip-path="url(#cPlate)">'];
+  // tissue: antigen, activated B cells, memory cells multiplying, antibody-making cells, the stream of new antibodies
+  ANTI.forEach(function (q, k) { var o = clamp(c.antigen - k); if (o <= 0) return;
+    s.push(use('ag', q[0] + 3 * Math.sin(phi * 0.9 + k), q[1] + 3 * Math.cos(phi * 0.7 + k * 2), k * 23 + phi * 8, 1, o)); });
+  if (c.antigen > 0.3) [0, 1].forEach(function (k) { var b = BCELL[k]; s.push('<circle cx="' + b[0] + '" cy="' + b[1] + '" r="21" fill="none" stroke="#b9f07a" stroke-width="2.2" stroke-dasharray="3 3" opacity="' + f(clamp(c.antigen / 4)) + '"/>'); });
+  MEMT.forEach(function (q, k) { var o = clamp(c.memTissue - k); if (o <= 0) return; s.push(use('mem', q[0], q[1], 0, 0.85, o)); });
+  STREAM.forEach(function (p) { var o = clamp(c.plasma - p.k); if (o <= 0) return; var src = PLAS[p.k];
+    var u = (phi * 0.32 + p.ph) % 1, x = lerp(src[0], src[0] + p.dx, u) + Math.sin(u * Math.PI) * 14 * p.w, y = lerp(src[1] - 16, yIB(src[0] + p.dx) - 2, u);
+    var fade = Math.min(1, u / 0.12, (1 - u) / 0.12);
+    s.push(use('ab', x, y, p.r + phi * 40, 0.85, o * fade)); });
+  PLAS.forEach(function (q, k) { var o = clamp(c.plasma - k); if (o <= 0) return; s.push(use('plas', q[0], q[1], (k * 37) % 60 - 30, 0.75 + 0.25 * o, o)); });
+  // blood: red cells, antibodies, memory cells along the wall
+  s.push('<g clip-path="url(#cLumen)">');
+  RBC.forEach(function (r) { s.push(use('rbc', wrapX(r.x + phi * 58 * r.v), r.y + 3 * Math.sin(phi * 0.8 + r.r), r.r + phi * 12 * (r.v - 1), r.s, 1)); });
+  var nAb = c.level * 90;
+  AB.forEach(function (a, k) { var o = clamp(nAb - k); if (o <= 0) return;
+    s.push(use('ab', wrapX(a.x + phi * 64 * a.v), a.y + 4 * Math.sin(phi * 1.3 + a.b), a.r + phi * 30 * (a.v - 1), a.s, o)); });
+  MEMB.forEach(function (m, k) { var o = clamp(c.memBlood - k); if (o <= 0) return; s.push(use('mem', m.x + 10 * Math.sin(phi * 0.5 + m.ph), m.y, 0, 0.92, o)); });
+  s.push('</g></g>');
+  GD.innerHTML = s.join('');
+  drawStrip(t, clamp((t - D2) / 0.03));
+  drawLabels(t, phi, c);
+}
+
+// ---------- labels with thin leader lines ----------
+var LAB = {
+  before: { ab: ['No antibodies to this germ yet'], hot: {} },
+  first:  { ab: ['A few antibodies'], hot: { ag: 1, plas: 1, mem: 1, ab: 1 } },
+  wane:   { ab: ['Fewer antibodies'], hot: { ab: 1, mem: 1 } },
+  second: { ab: ['Many more antibodies, quickly'], hot: { ab: 1, memT: 1, plas: 1 } },
+  long:   { ab: ['Antibodies fall again over time'], hot: { mem: 1 } }
+};
+function drawLabels(t, phi, c) {
+  var T = LAB[labState], s = [];
+  var m0 = MEMB[0], memAt = [m0.x + 10 * Math.sin(phi * 0.5 + m0.ph), m0.y];
+  var items = [
+    { key: 'wall', lines: ['Blood vessel wall'], at: [150, 70], tx: 24, ty: 32, anchor: 'start', show: 1 },
+    { key: 'rbc', lines: ['Red blood cells'], at: [300, 150], tx: 238, ty: 32, anchor: 'start', show: 1 },
+    { key: 'ab', lines: T.ab, at: [520, 176], tx: 420, ty: 32, anchor: 'start', show: 1 },
+    { key: 'mem', lines: ['Memory cells'], at: [memAt[0] + 4, memAt[1] - 16], tx: 876, ty: 32, anchor: 'end', show: c.memBlood > 0.6 },
+    { key: 'bcell', lines: ['B cells (white blood cells)'], at: [92, 452], tx: 24, ty: 530, anchor: 'start', show: 1 },
+    { key: 'ag', lines: ['Vaccine pieces (antigen)'], at: [ANTI[0][0] - 6, ANTI[0][1] - 6], tx: 24, ty: 330, anchor: 'start', show: c.antigen > 0.6 },
+    { key: 'plas', lines: ['Antibody-making cells', '(plasma cells)'], at: [PLAS[0][0] + 14, PLAS[0][1] - 12], tx: 876, ty: 326, anchor: 'end', show: c.plasma > 0.6 },
+    { key: 'memT', lines: ['Memory cells multiply'], at: [MEMT[1][0] - 10, MEMT[1][1] - 10], tx: 24, ty: 392, anchor: 'start', show: c.memTissue > 0.6 }
+  ];
+  items.forEach(function (it) { if (!it.show) return;
+    var hot = T.hot[it.key] ? ' hot' : '', lh = 19, y0 = it.ty;
+    var lastY = y0 + (it.lines.length - 1) * lh;
+    var fx = it.anchor === 'start' ? it.tx + 12 : it.tx - 12;
+    var from = it.at[1] > lastY ? [fx, lastY + 6] : [fx, y0 - 17];
+    s.push('<path class="lead' + hot + '" d="M' + P(from) + 'L' + P(it.at) + '"/><circle cx="' + f(it.at[0]) + '" cy="' + f(it.at[1]) + '" r="2.8" fill="' + (hot ? '#ffd66b' : '#ffffff') + '" stroke="#130f1f" stroke-width="1"/>');
+    s.push('<text class="lab halo' + hot + '" text-anchor="' + it.anchor + '" data-key="' + it.key + '">' + it.lines.map(function (ln, i) {
+      return '<tspan x="' + it.tx + '" y="' + (y0 + i * lh) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>');
+  });
+  GL.innerHTML = s.join('');
+}
+
+// ---------- the doctor's script ----------
+var TXT = {
+  before: { title: 'Before any dose', steps: [
+    'This is a tiny blood vessel, cut open and greatly enlarged, with the tissue beside it. The strip below shows the antibody level in the blood over time.',
+    'B cells are white blood cells that help the body defend itself against infection.',
+    'An antibody is a protein in the blood. The body makes it in response to a germ, and it binds to the germ to help destroy it.',
+    'Before the body has met this germ or a vaccine against it, it has made no antibodies to it.'] },
+  first: { title: 'First dose: the body gets ready', steps: [
+    'The vaccine holds weakened or inactive parts of a germ, called antigen.',
+    'B cells that meet it can develop into antibody-making cells (plasma cells). Each antibody recognises one antigen.',
+    'The body also forms memory cells, which remember this germ.',
+    'The level rises slowly; immunity can take weeks to develop. For many vaccines, the first dose does not protect on its own. It “primes” the immune system.'] },
+  wane: { title: 'Time passes: the level falls', steps: [
+    'When the response is over, the cells stop multiplying, and their numbers dwindle until only a few are left to keep watch.',
+    'For many vaccines, the antibody level falls with time.',
+    'Memory cells stay. Some keep circulating in the blood for many years.'] },
+  second: { title: 'Later dose: faster and higher', steps: [
+    'The later dose brings the same antigen back, and the memory cells remember it.',
+    'They multiply and make antibody quickly. The response is faster and stronger than the first time, and more antibodies are made.',
+    'Some vaccines are given as several doses, weeks or months apart. The gap is sometimes needed to let long-lived antibodies and memory cells develop. Doses given too close together can give a weaker response.',
+    'For many vaccines, protection develops after the second or third dose.'] },
+  long: { title: 'Long after: memory keeps watch', steps: [
+    'With time the antibody level falls again, but memory cells remain.',
+    'If the real germ arrives later, the memory cells remember it and the right antibodies are made quickly.',
+    'For some vaccines protection fades, and an extra dose, a booster, is given to “boost” the response. For others, immunity can last a lifetime.',
+    'The picture shows the general pattern. Vaccines differ in how many doses they need.'] }
+};
+var btns = [].slice.call(document.querySelectorAll('.stn'));
+function setText(st) {
+  document.getElementById('case').textContent = TXT[st].title;
+  document.getElementById('script').innerHTML = TXT[st].steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+  btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.state === st ? 'true' : 'false'); });
+}
+
+// ---------- time and blood flow ----------
+var state = 'before', t = STATES.before, phi = 0, flowing = !REDUCED, raf = 0, last = 0;
+var sweep = null; // { from, to, t0, dur }
+function loop(now) {
+  var dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+  if (flowing) phi += dt;
+  if (sweep) { var k = clamp((now - sweep.t0) / sweep.dur); t = lerp(sweep.from, sweep.to, ease(k)); if (k >= 1) { t = sweep.to; sweep = null; } }
+  draw(t, phi);
+  if (flowing || sweep) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; }
+}
+function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
+function go(st) {
+  state = st; labState = st; setText(st);
+  var to = STATES[st];
+  if (REDUCED) { sweep = null; t = to; draw(t, phi); return; }
+  var d = to - t;
+  sweep = { from: t, to: to, t0: performance.now(), dur: d >= 0 ? 700 + 2400 * d : 800 };
+  kick();
+}
+var flowBtn = document.getElementById('flow');
+function setFlowUi() {
+  document.getElementById('flowText').textContent = flowing ? 'Pause the blood flow' : 'Play the blood flow';
+  document.getElementById('flowIcon').innerHTML = flowing ? '<rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/>'
+    : '<path d="M3 1 L13 7 L3 13Z" fill="currentColor"/>';
+  flowBtn.setAttribute('aria-pressed', flowing ? 'false' : 'true');
+}
+flowBtn.addEventListener('click', function () { flowing = !flowing; setFlowUi(); if (flowing) kick(); });
+btns.forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.state); }); });
+Object.defineProperty(window, '__vx', { get: function () { return { state: state, t: t, sweeping: !!sweep, flowing: flowing, running: !!raf, phi: phi, counts: counts(t) }; } });
+setText('before'); setFlowUi(); draw(t, phi);
+if (flowing) kick();
+})();
+</script>
+</body>
+</html>
