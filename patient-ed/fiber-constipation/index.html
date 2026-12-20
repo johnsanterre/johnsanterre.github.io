@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How fiber keeps stool soft</title>
+<title>Fiber, water and the colon</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/fiber-constipation/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
 /* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
@@ -12,440 +12,566 @@
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
   --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
-  --tissue-edge: #a5634f; --tissue: #d99a86; --tissue-mid: #e4ad9b; --tissue-light: #f0c7b8; --tissue-fold: #b06f5d;
+  --series-1: #2a78d6; --series-2: #eb6834; --warning: #fab219;
+  --plate: #f5ede7; --plate-edge: #e8dcd2; --label: #26211f; --halo: #f5ede7; --lead: #3b3330;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
     --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
-    --tissue-edge: #8f5040;
+    --series-1: #3987e5; --series-2: #d95926; --warning: #fab219;
+    --plate: #231d1b; --plate-edge: #3a302c; --label: #f3ebe6; --halo: #231d1b; --lead: #d8ccc5;
   }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; height: 100%; }
 body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
+  margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent;
 }
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 10px 20px 8px; display: flex; flex-direction: column; gap: 6px;
+.app {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 10px 16px 10px;
+  display: grid; gap: 8px 18px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head" "pic side" "track side";
 }
-.top { display: flex; align-items: flex-start; gap: 12px; }
-.titles { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.allpages { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; margin: -6px -8px 0 0; font-size: 14px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
-.allpages:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 4px; min-height: 0; min-width: 0; position: relative; }
-.panel.pf::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.panel h2 { margin: 0; font-size: 19px; font-weight: 650; }
-.panel.pl h2 { color: var(--series-2); }
-.panel.pf h2 { color: var(--series-1); }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 15px; }
-svg .note { fill: var(--muted); font-size: 13px; }
-svg .ilabel { fill: var(--ink); font-size: 14px; font-weight: 600; }
-.lead { stroke: var(--muted); stroke-width: 1; fill: none; }
-.drop { fill: var(--series-1); }
-.drop-hl { fill: #fff; opacity: 0.55; }
-.bar-box { fill: var(--surface); stroke: var(--baseline); stroke-width: 1.5; }
-.bar-fill { fill: color-mix(in srgb, var(--series-1) 60%, var(--surface)); }
-.inset-ring { fill: none; stroke: var(--ink-2); stroke-width: 2; }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 4.1em; }
-.cap b { font-weight: 650; }
-.cap.l { --c: var(--series-2); }
-.cap.f { --c: var(--series-1); }
-.notes { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
-.notes b { color: var(--ink-2); font-weight: 600; }
-.ctl { padding-top: 4px; border-top: 1px solid var(--grid); }
-.ctl-label { font-size: 14px; color: var(--ink-2); }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--ink-2); }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink-2); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t2 { right: 0; }
+header { grid-area: head; position: relative; padding-right: 120px; min-height: 44px; }
+h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 650; }
+#notice { margin: 2px 0 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.allpages {
+  position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+
+.plate { grid-area: pic; min-height: 0; min-width: 0; position: relative; background: var(--plate); border: 1px solid var(--plate-edge); border-radius: 14px; overflow: hidden; }
+#pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#pic text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 19px; fill: var(--label); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
+#pic text.small { font-size: 16px; }
+#pic text.loc { fill: #26211f; stroke: #f3d9c9; }
+#pic text.cap { font-size: 18px; fill: var(--label); }
+#pic text.head { font-size: 25px; font-weight: 700; }
+#pic text.head.l { fill: var(--series-2); }
+#pic text.head.f { fill: var(--series-1); }
+#pic text.b { font-weight: 650; }
+#pic .lead { stroke: var(--lead); stroke-width: 1.2; fill: none; }
+#pic .dot { fill: var(--lead); }
+
+/* The journey track: Play and four stops along a line. */
+.track { grid-area: track; display: flex; align-items: stretch; gap: 10px; }
+.play {
+  flex: 0 0 auto; min-height: 56px; min-width: 118px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--surface); background: var(--ink); border: 0; border-radius: 28px; cursor: pointer;
+}
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.stops { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; position: relative; }
+.stops::before { content: ""; position: absolute; left: 22px; right: 22px; top: 50%; height: 4px; margin-top: -2px; background: var(--grid); border-radius: 2px; }
+.stops button {
+  position: relative; min-height: 56px; min-width: 44px; margin: 0 4px; padding: 4px 8px 4px 6px; display: flex; align-items: center; gap: 8px; text-align: left;
+  font: 500 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+}
+.stops button .n { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; border: 2px solid var(--ink-2); color: var(--ink-2); background: var(--surface); }
+.stops button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink) inset; font-weight: 650; }
+.stops button[aria-pressed="true"] .n { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.side h2 { margin: 4px 0 2px; font-size: 22px; line-height: 1.2; font-weight: 650; }
+.side .where { margin: 0; font-size: 14px; color: var(--muted); }
+#steps { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 16px; }
+#steps li { counter-increment: s; position: relative; padding-left: 38px; font-size: 18.5px; line-height: 1.4; }
+#steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; background: var(--wash); border: 1.5px solid var(--ink-2); color: var(--ink-2); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+#steps li .l { color: var(--series-2); font-weight: 650; }
+#steps li .f { color: var(--series-1); font-weight: 650; }
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+.foot p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
 details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+details.sources > summary { cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 8px; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
 details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
 details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 54px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
+  position: fixed; left: 12px; right: 12px; bottom: 12px; max-height: 70vh; overflow: auto; z-index: 5;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.25); padding: 12px 16px;
 }
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-@media (max-width: 900px) { main { padding: 10px 16px 8px; } }
-/* Portrait: the two sides stack, each with its words beside the drawing. */
-@media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2px 16px; }
-  .panel h2 { grid-column: 1 / -1; }
-  .pic { height: 100%; }
-  .cap { align-self: center; font-size: 18px; min-height: 0; }
-  .panel.pf::before { left: 0; right: 0; top: -8px; bottom: auto; width: auto; height: 2px; }
+details.sources .srcbody h3 { margin: 0 0 6px; font-size: 16px; }
+details.sources .close { float: right; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: 15px system-ui, sans-serif; cursor: pointer; }
+details.sources ol { margin: 4px 0 8px; padding-left: 22px; }
+details.sources li { margin: 0 0 8px; line-height: 1.35; font-size: 14px; }
+details.sources a { color: var(--series-1); word-break: break-all; }
+details.sources .srcnote { font-size: 13px; color: var(--muted); margin: 0; }
+
+@media (orientation: portrait), (max-aspect-ratio: 1/1) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "head" "pic" "track" "side"; }
+  .plate { aspect-ratio: 1000 / 860; width: 100%; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 0 22px; align-content: start; }
+  .side .script { grid-column: 1; }
+  .side .foot { grid-column: 2; margin-top: 8px; }
+  #steps li { font-size: 18px; }
+  #steps { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <div class="titles">
-      <h1>How fiber keeps stool soft</h1>
-      <span class="sub">Slide to follow stool through the colon, with little fiber and with more fiber.</span>
+<div class="app">
+  <header>
+    <h1>How the colon dries stool, and how fiber keeps it soft</h1>
+    <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    <a id="allpages" class="allpages" href="../index.html">All pages</a>
+  </header>
+
+  <div class="plate">
+    <svg id="pic" viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="picTitle" data-t="0" data-moment="1" data-playing="0">
+      <title id="picTitle">The colon opened along its length and laid out straight, drawn twice: with little fiber above and more fiber below, each with its stool on the way from the start of the colon to the rectum.</title>
+      <defs id="defs"></defs>
+      <g id="locator"></g>
+      <g id="legend"></g>
+      <g id="tubeL"></g>
+      <g id="tubeF"></g>
+      <g id="names"></g>
+    </svg>
+  </div>
+
+  <nav class="track" aria-label="The journey through the colon">
+    <button id="play" class="play" type="button" aria-label="Play the journey"></button>
+    <div class="stops">
+      <button type="button" data-m="1" aria-pressed="true"><span class="n">1</span><span>Waste enters</span></button>
+      <button type="button" data-m="2" aria-pressed="false"><span class="n">2</span><span>Water taken back</span></button>
+      <button type="button" data-m="3" aria-pressed="false"><span class="n">3</span><span>Fiber stool arrives</span></button>
+      <button type="button" data-m="4" aria-pressed="false"><span class="n">4</span><span>Slow stool arrives</span></button>
     </div>
-    <a class="allpages" id="allpages" href="../index.html">All pages</a>
-  </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  </nav>
 
-  <p class="phase" id="phase" aria-live="polite">Waste enters the colon</p>
-
-  <div class="panels" id="panels">
-    <section class="panel pl">
-      <h2>Little fiber</h2>
-      <div class="pic">
-        <svg id="svgL" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleL">
-          <title id="titleL">Schematic drawing of the colon with stool that has little fiber moving through it, a close-up of the stool, and a bar showing the water in the stool.</title>
-          <g id="panelL"></g>
-        </svg>
-      </div>
-      <p class="cap l" id="capL"></p>
-    </section>
-    <section class="panel pf">
-      <h2>More fiber</h2>
-      <div class="pic">
-        <svg id="svgF" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleF">
-          <title id="titleF">Schematic drawing of the colon with stool that has more fiber moving through it, a close-up of the stool, and a bar showing the water in the stool.</title>
-          <g id="panelF"></g>
-        </svg>
-      </div>
-      <p class="cap f" id="capF"></p>
-    </section>
-  </div>
-  <p class="notes"><b>Fluid matters too.</b> Liquid helps fiber do its work, and people who drink the least fluid are more likely to be constipated.<br>Schematic drawing, not to scale. The colon is drawn see-through, and the water bar shows more or less water, not a measured amount.</p>
-
-  <div class="ctl">
-    <div class="ctl-label" id="ctlLabel">Time in the colon</div>
-    <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="ctlLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Waste enters the colon">
-      <div class="track"><div class="done" id="done"></div></div>
-      <div class="thumb" id="thumb"></div>
+  <aside class="side">
+    <div class="script">
+      <h2 id="momentTitle">Waste enters the colon</h2>
+      <ol id="steps"></ol>
     </div>
-    <div class="ticks" aria-hidden="true"><span class="t0">Waste enters the colon</span><span class="t2">Later &rarr;</span></div>
-  </div>
-
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (9) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li>Chang L, Chey WD, Imdad A, et al. American Gastroenterological Association-American College of Gastroenterology Clinical Practice Guideline: Pharmacological Management of Chronic Idiopathic Constipation. <i>Am J Gastroenterol</i> 2023;118(6):936-954 (AGA and ACG). Fiber, Discussion (author manuscript p. 10); Table 4. Read from the author manuscript on eScholarship (University of California); doi:10.14309/ajg.0000000000002227. <a href="https://escholarship.org/content/qt36c605nk/qt36c605nk_noSplash_e6fc09fe63714df4ec30431d28fc4f60.pdf">https://escholarship.org/content/qt36c605nk/qt36c605nk_noSplash_e6fc09fe63714df4ec30431d28fc4f60.pdf</a></li>
-          <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>Your Digestive System &amp; How It Works</i>. Last reviewed December 2017. "How does food move through my GI tract?" <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works</a></li>
-          <li>NIDDK, NIH. <i>Symptoms &amp; Causes of Constipation</i>. Last reviewed May 2018. <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/symptoms-causes">https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/symptoms-causes</a></li>
-          <li>NIDDK, NIH. <i>Eating, Diet, &amp; Nutrition for Constipation</i>. Last reviewed May 2018. "Fiber"; "Plenty of water". <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition">https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition</a></li>
-          <li>MedlinePlus Medical Encyclopedia (U.S. National Library of Medicine, NIH). <i>Soluble vs. insoluble fiber</i>. Reviewed 25 August 2026. <a href="https://medlineplus.gov/ency/article/002136.htm">https://medlineplus.gov/ency/article/002136.htm</a></li>
-          <li>MedlinePlus Drug Information (NLM, NIH). <i>Psyllium</i>. Last revised 15 November 2026. "Why is this medication prescribed?" <a href="https://medlineplus.gov/druginfo/meds/a601104.html">https://medlineplus.gov/druginfo/meds/a601104.html</a></li>
-          <li>MedlinePlus Medical Encyclopedia (NLM, NIH). <i>Constipation - self-care</i>. Reviewed 15 July 2024. <a href="https://medlineplus.gov/ency/patientinstructions/000120.htm">https://medlineplus.gov/ency/patientinstructions/000120.htm</a></li>
-          <li>MedlinePlus Medical Encyclopedia (NLM, NIH). <i>Constipation in infants and children</i>. Reviewed 31 July 2024. Causes. <a href="https://medlineplus.gov/ency/article/003125.htm">https://medlineplus.gov/ency/article/003125.htm</a></li>
-          <li>NHS. <i>Constipation</i>. Page last reviewed 26 October 2023. Causes; symptoms. <a href="https://www.nhs.uk/conditions/constipation/">https://www.nhs.uk/conditions/constipation/</a></li>
-        </ol>
-        <p>The drawing is a schematic. Sizes, speeds, the amount of water and the water bar are drawn to show the idea and are not measurements.</p>
-      </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
-</main>
+    <div class="foot">
+      <p>Schematic drawing, not to scale. The colon is shown opened and straightened; speeds and amounts of water are drawn to show the idea, not measured. Not reviewed by a clinician yet.</p>
+      <details class="sources" id="sources">
+        <summary>Sources (7)</summary>
+        <div class="srcbody">
+          <button type="button" class="close" id="closeSources">Close</button>
+          <h3>Sources for every statement on this page</h3>
+          <ol id="sourceList">
+            <li>American Gastroenterological Association and American College of Gastroenterology. <i>Clinical Practice Guideline: Pharmacological Management of Chronic Idiopathic Constipation</i> (Chang, Chey, Imdad et al.). Am J Gastroenterol 2023;118(6):936-954. Fiber discussion (manuscript p. 10) and Table 4. Author manuscript: <a href="https://escholarship.org/content/qt36c605nk/qt36c605nk_noSplash_e6fc09fe63714df4ec30431d28fc4f60.pdf">https://escholarship.org/content/qt36c605nk/qt36c605nk_noSplash_e6fc09fe63714df4ec30431d28fc4f60.pdf</a></li>
+            <li>American College of Gastroenterology. <i>Constipation and Defecation Problems</i> (patient page). Updated June 2026. <a href="https://gi.org/topics/constipation-and-defection-problems/">https://gi.org/topics/constipation-and-defection-problems/</a></li>
+            <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIH). <i>Your Digestive System &amp; How It Works</i>. Last reviewed December 2017. <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works</a></li>
+            <li>NIDDK (NIH). <i>Symptoms &amp; Causes of Constipation</i>. Last reviewed May 2018. <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/symptoms-causes">https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/symptoms-causes</a></li>
+            <li>NIDDK (NIH). <i>Eating, Diet, &amp; Nutrition for Constipation</i>. Last reviewed May 2018. <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition">https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition</a></li>
+            <li>National Cancer Institute (NIH), SEER Training Modules. <i>Small &amp; Large Intestine</i>. Read December 2026. <a href="https://training.seer.cancer.gov/anatomy/digestive/regions/intestine.html">https://training.seer.cancer.gov/anatomy/digestive/regions/intestine.html</a></li>
+            <li>National Cancer Institute (NIH), SEER Training Modules. <i>General Structure of the Digestive System</i>. Read December 2026. <a href="https://training.seer.cancer.gov/anatomy/digestive/structure.html">https://training.seer.cancer.gov/anatomy/digestive/structure.html</a></li>
+          </ol>
+          <p class="srcnote">Each statement and the source sentence behind it are listed in SOURCES.md beside this page. The picture is a schematic drawing: the colon is shown opened and straightened, and speed, size and water are not to scale.</p>
+        </div>
+      </details>
+    </div>
+  </aside>
+</div>
 
 <script>
-(function () {
-  'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var S = { p: 0 };
+'use strict';
+(() => {
+  const svg = document.getElementById('pic');
+  const NS = 'http://www.w3.org/2000/svg';
+  const f1 = v => v.toFixed(1);
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const hash = (i, s) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, '0')).join('');
+  // A smooth closed curve through points (Catmull-Rom as cubic Beziers).
+  const blob = p => { const n = p.length; let d = 'M' + f1(p[0][0]) + ',' + f1(p[0][1]);
+    for (let i = 0; i < n; i++) { const a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+      d += 'C' + f1(b[0] + (c[0] - a[0]) / 6) + ',' + f1(b[1] + (c[1] - a[1]) / 6) + ' ' + f1(c[0] - (e[0] - b[0]) / 6) + ',' + f1(c[1] - (e[1] - b[1]) / 6) + ' ' + f1(c[0]) + ',' + f1(c[1]); }
+    return d + 'Z'; };
+  const poly = p => 'M' + p.map(q => f1(q[0]) + ',' + f1(q[1])).join('L') + 'Z';
+  const line = p => 'M' + p.map(q => f1(q[0]) + ',' + f1(q[1])).join('L');
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
+  // ---------- the colon, opened and straightened ----------
+  // x runs from the closed start of the colon (the cecum, XS) to the end of the rectum (XE). Units are the 1000 by 860 plate.
+  const XS = 172, XE = 980, HAU0 = 200, HAU1 = 816, P = 66, T = 31;   // haustral pouches between HAU0 and HAU1, one every P units; wall thickness T
+  const X0 = 268, XR = 846;                                          // where the stool starts, and where it rests in the rectum
+  const TUBES = {
+    l: { cy: 386, fiber: false, arrive: 1.0, color: 'var(--series-2)', seed: 3 },
+    f: { cy: 664, fiber: true, arrive: 0.62, color: 'var(--series-1)', seed: 7 },
+  };
+  const C = { serosa: '#f1dccf', serosaEdge: '#b9806e', lmus: '#bf6a5f', cmus: '#cf7b6e', cmusLine: '#a9524a', sub: '#f3d9c9', mucosa: '#de8f83', mucEdge: '#b8645a',
+    back0: '#a9554d', back1: '#e7a597', back2: '#d78e81', fold: '#efbcae', foldShade: '#b0645a', artery: '#b8323a', vein: '#5d5c96', water: '#2f7fd8',
+    liquid: '#b4874a', wet: '#80522a', dry: '#3f2614', fiber: '#ecd7a0' };
+
+  // Radius of the tube's outer surface at x, before any squeeze: pouches bulge, the rectum widens, the anal canal narrows.
+  function outerR(x) {
+    let r = 84 + 12 * smooth(800, 860, x);
+    r *= 1 - 0.45 * smooth(944, XE, x);
+    if (x > HAU0 && x < HAU1) { const ph = (x - HAU0) / P, fr = ph - Math.floor(ph); r += 10 * (0.75 + 0.5 * hash(Math.floor(ph), 5)) * Math.sin(Math.PI * fr); }
+    return r;
   }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
+  // How far the fold between two pouches reaches into the tube at x.
+  function foldAt(x) {
+    if (x < HAU0 - 4 || x > HAU1 + 4) return 0;
+    const ph = (x - HAU0) / P, fr = ph - Math.floor(ph), dist = Math.min(fr, 1 - fr) * P;
+    return 15 * Math.exp(-((dist / 7.5) ** 2));
   }
-  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-  function mix(c1, c2, t) {
-    var a = [1, 3, 5].map(function (i) { return parseInt(c1.substr(i, 2), 16); });
-    var b = [1, 3, 5].map(function (i) { return parseInt(c2.substr(i, 2), 16); });
-    return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')';
+  const FOLDS = []; for (let x = HAU0; x <= HAU1 + 0.1; x += P) FOLDS.push(x);
+
+  // The tube's geometry for one moment: the squeeze narrows the tube and thickens the muscle at xq.
+  function geom(cy, xq, A) {
+    const xs = [];
+    for (let x = XS; x <= XE; x += 4) xs.push(x);
+    const sq = x => A * Math.exp(-(((x - xq) / 28) ** 2));
+    const R = xs.map(x => outerR(x) - sq(x));
+    const Th = xs.map(x => T + 0.35 * sq(x));
+    const Fo = xs.map(foldAt);
+    // A closed contour f of the way from the outer surface (0) to the inner lining (1).
+    const contour = fr => {
+      const top = xs.map((x, i) => [x, cy - (R[i] - fr * Th[i] - fr * fr * Fo[i])]);
+      const bot = xs.map((x, i) => [x, cy + (R[i] - fr * Th[i] - fr * fr * Fo[i])]).reverse();
+      const rc = R[0] - fr * Th[0], cap = [];
+      for (let k = 1; k < 18; k++) { const a = Math.PI / 2 + Math.PI * k / 18; cap.push([XS + rc * 0.85 * Math.cos(a), cy + rc * Math.sin(a)]); }
+      return [...top, ...bot, ...cap];
+    };
+    const yIn = (x, side) => { const i = clamp(Math.round((x - XS) / 4), 0, xs.length - 1); return cy + side * (R[i] - Th[i] - Fo[i]); };
+    const yAt = (x, side, fr) => { const i = clamp(Math.round((x - XS) / 4), 0, xs.length - 1); return cy + side * (R[i] - fr * Th[i] - fr * fr * Fo[i]); };
+    const yBase = (x, side) => { const i = clamp(Math.round((x - XS) / 4), 0, xs.length - 1); return cy + side * (R[i] - Th[i]); };
+    return { contour, yIn, yAt, yBase, xs, R, Th };
   }
 
-  // ---------- the model (schematic, not measured) ----------
-  // Water left in the stool (0..1) after time p in the colon. Fiber holds water, so its stool keeps more.
-  function water(fiber, p) { return fiber ? 0.55 + 0.45 * Math.exp(-4 * p) : 0.15 + 0.85 * Math.exp(-3 * p); }
-  // How fast water is being taken back at time p (for the drops).
-  function uptake(fiber, p) { return fiber ? 1.8 * Math.exp(-4 * p) : 2.55 * Math.exp(-3 * p); }
-  // How far along the colon the stool is (0 = start, 1 = rectum). The bulkier fiber stool moves faster.
-  function along(fiber, p) { return fiber ? Math.min(1, p / 0.7) : p; }
-  function stage(p) { return p < 0.04 ? 'start' : p < 0.3 ? 'early' : p < 0.7 ? 'mid' : p < 0.97 ? 'late' : 'end'; }
+  // ---------- the stool's journey ----------
+  // The stool advances in steps, one per squeeze; both stools get seven squeezes, so the fiber stool, which arrives sooner, is squeezed more often.
+  const N = 7;
+  function journey(tb, t) {
+    const u = clamp(t / tb.arrive) * N, k = Math.min(Math.floor(u), N - 1), fr = u - k;
+    const frac = t >= tb.arrive ? 1 : (k + smooth(0.2, 0.8, fr)) / N;
+    const x = X0 + (XR - X0) * frac;
+    const w = tb.fiber ? 1 - 0.35 * clamp(t / tb.arrive) : 1 - 0.92 * clamp(t / tb.arrive);   // water left in the stool, 1 = liquid
+    const squeeze = t >= tb.arrive || t <= 0 ? 0 : 20 * Math.sin(Math.PI * clamp((fr - 0.08) / 0.8));
+    return { x, w, squeeze };
+  }
+  // The stool's size: liquid waste spreads low along the wall; as water leaves it gathers into a formed stool. Fiber adds bulk.
+  function stoolSize(tb, w) {
+    const s = clamp((1 - w) / 0.9 * (tb.fiber ? 1.9 : 1)), form = smooth(0, 0.45, s);   // fiber stool forms as early, but keeps its water
+    const a = tb.fiber ? lerp(130, 98, form) : lerp(118, 70, form);
+    const b = tb.fiber ? lerp(26, 58, form) : lerp(22, 40, form);
+    const dy = lerp(44, 6, form);
+    return { s, a, b, dy };
+  }
 
-  // ---------- the colon (front view, drawn see-through) ----------
-  var COLON = 'M110,372 L110,132 Q110,88 154,88 C232,104 330,104 408,88 Q450,88 450,130 L450,318 C450,386 382,370 342,380 C306,389 290,404 290,446';
-  var TUBE = 56;
-  // the close-up circle and the water bar
-  var IX = 292, IY = 250, IR = 72, BX = 506, BW = 26, BT = 122, BB = 400;
+  function stoolSVG(tb, key, j, cy, g) {
+    const { s, a, b, dy } = stoolSize(tb, j.w), x = j.x, y = cy + dy, seed = tb.seed;
+    let out = '';
+    const dryness = tb.fiber ? s * 0.32 : s;
+    const col = dryness < 0.3 ? mix(C.liquid, C.wet, dryness / 0.3) : mix(C.wet, C.dry, clamp((dryness - 0.3) / 0.55));
+    const lumpy = tb.fiber ? 0 : smooth(0.72, 0.8, s);     // the slow stool breaks into separate lumps
+    const body = [];
+    for (let k = 0; k < 18; k++) { const th = Math.PI * 2 * k / 18, wob = 1 + (hash(k, seed) - 0.5) * (0.06 + 0.12 * dryness) + (k > 9 && s < 0.3 ? Math.sin(k * 2.1) * 0.05 * (1 - s) : 0);
+      body.push([x + a * Math.cos(th) * wob, y + b * Math.sin(th) * wob]); }
+    const bodyD = blob(body);
+    out += `<clipPath id="clip-${key}"><path d="${bodyD}"/></clipPath>`;
+    // liquid waste: a pool lying along the wall, with a rippled surface; it gathers into a formed stool as water leaves
+    const liq = 1 - smooth(0.1, 0.3, s);
+    if (liq > 0) {
+      const top = [], bot = [], depth = tb.fiber ? 44 : 38, la = a * 1.05;
+      for (let k = 0; k <= 24; k++) { const u = k / 24, xx = x - la + 2 * la * u, yb = g.yBase(xx, 1) - 3;
+        top.push([xx, yb - depth * Math.pow(Math.sin(Math.PI * u), 0.55) + Math.sin(u * 19 + seed) * 2.2]); bot.push([xx, yb]); }
+      const d = 'M' + top.map(q => f1(q[0]) + ',' + f1(q[1])).join('L') + 'L' + bot.reverse().map(q => f1(q[0]) + ',' + f1(q[1])).join('L') + 'Z';
+      out += `<g opacity="${f1(liq)}" data-part="liquid"><clipPath id="clipq-${key}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.liquid}" opacity="0.9"/>`;
+      out += `<g clip-path="url(#clipq-${key})">`;
+      for (let q = 0; q < (tb.fiber ? 6 : 1); q++) { const pts = [], yy = g.yBase(x, 1) - 10 - q * 6;
+        for (let k = 0; k <= 12; k++) pts.push([x - la + 2 * la * k / 12, yy + Math.sin(k * 1.4 + q * 1.7) * 4]);
+        out += `<path d="${line(pts)}" fill="none" stroke="${C.fiber}" stroke-width="2.4" opacity="0.9" stroke-linecap="round"/>`; }
+      for (let q = 0; q < 14; q++) out += `<circle cx="${f1(x + (hash(q, seed + 3) * 2 - 1) * la * 0.85)}" cy="${f1(g.yBase(x, 1) - 9 - hash(q, seed + 4) * 22)}" r="3.4" fill="${C.water}" data-water="in"/>`;
+      out += `</g><path d="${line(top)}" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2"/></g>`;
+    }
+    const solid = smooth(0.1, 0.3, s);
+    if (lumpy < 1 && solid > 0) {
+      out += `<g opacity="${f1((1 - lumpy) * solid)}" data-part="stool">`;
+      out += `<path d="${bodyD}" fill="${col}"/>`;
+      // fiber strands and the water they hold, inside the stool
+      out += `<g clip-path="url(#clip-${key})">`;
+      const strands = tb.fiber ? 7 : (s < 0.4 ? 2 : 1);
+      for (let q = 0; q < strands; q++) {
+        const yy = y + (q - (strands - 1) / 2) * b * 0.27, pts = [];
+        for (let k = 0; k <= 14; k++) { const xx = x - a + 2 * a * k / 14; pts.push([xx, yy + Math.sin(k * 1.3 + q * 2.1 + seed) * 4 + (hash(k + q * 20, seed) - 0.5) * 3]); }
+        out += `<path d="${line(pts)}" fill="none" stroke="${C.fiber}" stroke-width="${tb.fiber ? 2.6 : 2}" stroke-linecap="round" opacity="${tb.fiber ? 0.9 : 0.6}"/>`;
+      }
+      const drops = Math.round((tb.fiber ? 12 : 9) * clamp((j.w - 0.1) / 0.9));
+      for (let q = 0; q < drops; q++) {
+        const dx = (hash(q, seed + 1) * 2 - 1) * a * 0.82, dyy = (hash(q, seed + 2) * 2 - 1) * b * 0.6;
+        out += `<circle cx="${f1(x + dx)}" cy="${f1(y + dyy)}" r="3.6" fill="${C.water}" data-water="in"/><circle cx="${f1(x + dx - 1.1)}" cy="${f1(y + dyy - 1.2)}" r="1.1" fill="#fff" opacity="0.7"/>`;
+      }
+      // cracks as the slow stool dries
+      const crack = tb.fiber ? 0 : smooth(0.42, 0.64, s);
+      if (crack > 0) for (let q = 0; q < 4; q++) { const cx0 = x - a * 0.6 + q * a * 0.4, pts = [[cx0, y - b]]; for (let k = 1; k <= 4; k++) pts.push([cx0 + (hash(k + q * 9, seed) - 0.5) * 14, y - b + 2 * b * k / 4 * crack]);
+        out += `<path d="${line(pts)}" fill="none" stroke="#1f1209" stroke-width="2" opacity="${f1(0.8 * crack)}"/>`; }
+      out += `</g>`;
+      out += `<path d="${bodyD}" fill="url(#gShade)"/>`;
+      out += `<ellipse cx="${f1(x - a * 0.25)}" cy="${f1(y - b * 0.55)}" rx="${f1(a * 0.5)}" ry="${f1(Math.max(3, b * 0.16))}" fill="#fff" opacity="${f1(0.42 * j.w)}"/>`;
+      out += `<path d="${bodyD}" fill="none" stroke="#3a2210" stroke-opacity="0.35" stroke-width="1.2"/>`;
+      out += `</g>`;
+    }
+    if (lumpy > 0) {
+      out += `<g opacity="${f1(lumpy)}" data-part="lumps">`;
+      for (let q = 0; q < 4; q++) {
+        const lx = x - a * 0.95 + q * a * 0.63 + (q - 1.5) * 7 * lumpy, ly = y + 6 + (hash(q, seed + 5) - 0.5) * 16, rr = 28 * (0.88 + 0.25 * hash(q, seed + 6)), pts = [];
+        for (let k = 0; k < 11; k++) { const th = Math.PI * 2 * k / 11, wob = 1 + (hash(k + q * 13, seed + 7) - 0.5) * 0.3; pts.push([lx + rr * Math.cos(th) * wob, ly + rr * 0.9 * Math.sin(th) * wob]); }
+        const d = blob(pts);
+        out += `<path d="${d}" fill="${C.dry}"/><path d="${d}" fill="url(#gShade)"/>`;
+        const cr = [[lx - rr * 0.5, ly - rr * 0.2], [lx - rr * 0.1, ly + rr * 0.05], [lx + rr * 0.15, ly - rr * 0.35], [lx + rr * 0.45, ly - rr * 0.1]];
+        out += `<path d="${line(cr)}" fill="none" stroke="#7a5638" stroke-width="1.6" opacity="0.9"/>`;
+        for (let k = 0; k < 4; k++) out += `<circle cx="${f1(lx + (hash(k + q * 4, 11) - 0.5) * rr)}" cy="${f1(ly + (hash(k + q * 4, 12) - 0.5) * rr * 0.9)}" r="1.4" fill="#8a6849" opacity="0.8"/>`;
+        out += `<path d="${d}" fill="none" stroke="#1d1008" stroke-opacity="0.5" stroke-width="1.2"/>`;
+      }
+      out += `</g>`;
+    }
+    return { svg: out, x, y, a, b, s };
+  }
 
-  // Fixed positions for the water drops in the close-up (a seeded pattern, the same every time).
-  var DROPS = (function () {
-    var seed = 7, out = [];
-    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    while (out.length < 30) {
-      var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (IR - 9);
-      var x = IX + r * Math.cos(a), y = IY + r * Math.sin(a);
-      if (out.every(function (d) { return Math.hypot(d[0] - x, d[1] - y) > 15; })) out.push([x, y, 3.8 + rnd() * 2.2]);
+  // Blue drops: water leaving the stool through the lining into the vessels of the wall. Each drop is born at a moment along the journey.
+  function dropsSVG(tb, t, g) {
+    const step = tb.fiber ? 0.021 : 0.0115, life = 0.05;
+    let out = '';
+    for (let i = 0; ; i++) {
+      const born = 0.03 + i * step;
+      if (born >= tb.arrive || born > t) break;
+      const p = (t - born) / life;
+      if (p < 0 || p >= 1) continue;
+      const jb = journey(tb, born), sz = stoolSize(tb, jb.w), side = i % 2 ? -1 : 1;
+      const x = jb.x + (hash(i, tb.seed + 9) * 2 - 1) * sz.a * 0.6;
+      const y0 = tb.cy + sz.dy + side * sz.b * 0.7, y1 = g.yAt(x, side, 0.62);
+      const y = lerp(y0, y1, smooth(0, 1, p)), r = 6.4, dir = side;
+      const op = Math.min(1, p / 0.12) * (1 - smooth(0.8, 1, p));
+      const tail = y - dir * r * 2.1, sy = y - dir * r * 0.5;
+      out += `<path data-water="out" d="M${f1(x)},${f1(tail)}L${f1(x + r * 0.87)},${f1(sy)}A${r},${r} 0 1 ${dir > 0 ? 1 : 0} ${f1(x - r * 0.87)},${f1(sy)}Z" fill="${C.water}" stroke="#fff" stroke-width="1" opacity="${f1(op)}"/>`;
     }
     return out;
-  })();
-  var SPECKS = (function () {
-    var seed = 11, out = [];
-    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    for (var i = 0; i < 60; i++) { var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (IR - 4); out.push([IX + r * Math.cos(a), IY + r * Math.sin(a), 0.8 + rnd() * 1.6]); }
+  }
+
+  function wallSVG(tb, key, g) {
+    let out = '';
+    const layers = [[0, C.serosa], [0.07, C.lmus], [0.2, C.cmus], [0.5, C.sub], [0.76, C.mucosa]];
+    for (const [fr, fill] of layers) out += `<path d="${poly(g.contour(fr))}" fill="${fill}"${fr === 0 ? ` stroke="${C.serosaEdge}" stroke-width="1.4"` : ''}/>`;
+    out += `<path d="${poly(g.contour(0))}" fill="url(#gRound-${key})"/>`;
+    // the far wall seen through the cut
+    out += `<path d="${poly(g.contour(1))}" fill="url(#gBack-${key})" stroke="${C.mucEdge}" stroke-width="1.2"/>`;
+    // pouches: each a shallow hollow between two folds
+    for (let q = 0; q < FOLDS.length - 1; q++) { const xm = (FOLDS[q] + FOLDS[q + 1]) / 2;
+      out += `<ellipse cx="${f1(xm)}" cy="${tb.cy}" rx="${P * 0.42}" ry="${f1((g.yIn(xm, 1) - g.yIn(xm, -1)) * 0.42)}" fill="url(#gPouch)"/>`; }
+    // folds across the far wall, between pouches: crescents that reach part way round, from above and from below, as the folds of the colon do
+    FOLDS.forEach((x, q) => {
+      const yt = g.yIn(x, -1) + 1, yb = g.yIn(x, 1) - 1, h = yb - yt;
+      for (const [side, off, reach] of [[-1, 0, 0.62 + 0.08 * hash(q, 2)], [1, 7, 0.58 + 0.08 * hash(q, 4)]]) {
+        const y0 = side < 0 ? yt : yb, y1 = y0 - side * h * reach, ym = (y0 + y1) / 2, xx = x + off;
+        out += `<path d="M${f1(xx - 4)},${f1(y0)}Q${f1(xx + 10)},${f1(ym)} ${f1(xx + 3)},${f1(y1)}Q${f1(xx + 24)},${f1(ym)} ${f1(xx + 6)},${f1(y0)}Z" fill="${C.fold}" opacity="0.95"/>`;
+        out += `<path d="M${f1(xx + 3)},${f1(y1)}Q${f1(xx + 24)},${f1(ym)} ${f1(xx + 6)},${f1(y0)}" fill="none" stroke="${C.foldShade}" stroke-width="2.2" opacity="0.55"/>`;
+      }
+    });
+    // a soft sheen along the far wall
+    out += `<path d="${line(g.xs.filter(x => x > XS + 20 && x < XE - 40).map(x => [x, tb.cy - 18]))}" stroke="#fff" stroke-opacity="0.07" stroke-width="20" fill="none" stroke-linecap="round"/>`;
+    // the opening from the small intestine, on the far wall near the start
+    out += `<ellipse cx="216" cy="${tb.cy + 46}" rx="16" ry="7.5" fill="#f0b4a6"/><ellipse cx="216" cy="${tb.cy + 47}" rx="10.5" ry="4.2" fill="#5a2326"/>`;
+    // texture of the cut wall: muscle fibres and vessels in section
+    let tex = '';
+    for (const side of [-1, 1]) for (let x = XS + 6; x < XE - 22; x += 6) {
+      const a = g.yAt(x, side, 0.22), b = g.yAt(x, side, 0.48);
+      tex += `M${x},${f1(a)}L${x + 1.5},${f1(b)}`;
+    }
+    out += `<path d="${tex}" stroke="${C.cmusLine}" stroke-width="1" opacity="0.45" fill="none"/>`;
+    let crypt = '';
+    for (const side of [-1, 1]) for (let x = XS + 4; x < XE - 24; x += 4.5) { const a = g.yAt(x, side, 0.8), b = g.yAt(x, side, 0.95); crypt += `M${f1(x)},${f1(a)}L${f1(x)},${f1(b)}`; }
+    out += `<path d="${crypt}" stroke="${C.mucEdge}" stroke-width="0.9" opacity="0.5" fill="none"/>`;
+    let vessels = '';
+    for (const side of [-1, 1]) for (let x = XS + 14, q = 0; x < XE - 30; x += 23, q++) {
+      const y = g.yAt(x, side, 0.63), art = q % 2 === 0;
+      vessels += `<ellipse cx="${x}" cy="${f1(y)}" rx="${art ? 3.4 : 4.6}" ry="${art ? 3.2 : 3.4}" fill="${art ? C.artery : C.vein}"/>`;
+    }
+    out += vessels;
     return out;
-  })();
-  var STRANDS = [
-    'M232,214 C258,200 284,232 318,208 S350,196 362,214',
-    'M224,252 C252,238 270,272 302,252 S340,238 364,258',
-    'M232,292 C256,276 288,306 318,286 S346,280 356,292',
-    'M262,184 C250,214 276,236 262,262 S250,300 266,320',
-    'M318,184 C330,214 306,240 322,266 S336,298 322,318'
+  }
+
+  function tubeSVG(key, t) {
+    const tb = TUBES[key], j = journey(tb, t), sz = stoolSize(tb, j.w);
+    const xq = Math.max(XS + 30, j.x - sz.a - 26);
+    const g = geom(tb.cy, xq, j.squeeze * (j.x - sz.a - 26 > XS + 10 ? 1 : 0));
+    // the end of the small intestine, joining from below, behind the colon
+    const IL = `M238,${tb.cy + 150} C236,${tb.cy + 122} 224,${tb.cy + 96} 214,${tb.cy + 64}`;
+    let out = `<path d="${IL}" fill="none" stroke="${C.serosaEdge}" stroke-width="32" stroke-linecap="round"/>` +
+      `<path d="${IL}" fill="none" stroke="${C.serosa}" stroke-width="29" stroke-linecap="round"/>` +
+      `<path d="${IL}" fill="none" stroke="${C.cmus}" stroke-width="13" stroke-linecap="round" opacity="0.45"/>`;
+    out += wallSVG(tb, key, g);
+    const st = stoolSVG(tb, key, j, tb.cy, g);
+    out += st.svg;
+    out += dropsSVG(tb, t, g);
+    // the squeeze: the muscle ring behind the stool tightens and pushes it on
+    const A = j.squeeze * (j.x - sz.a - 26 > XS + 10 ? 1 : 0);
+    if (A > 3) {
+      const op = clamp(A / 14), yt = g.yAt(xq, -1, 0), yb = g.yAt(xq, 1, 0);
+      const arrow = (y0, dir) => `<path d="M${f1(xq)},${f1(y0 - dir * 30)}L${f1(xq)},${f1(y0 - dir * 9)}M${f1(xq - 7)},${f1(y0 - dir * 17)}L${f1(xq)},${f1(y0 - dir * 7)}L${f1(xq + 7)},${f1(y0 - dir * 17)}" stroke="var(--lead)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      out += `<g data-part="squeeze" opacity="${f1(op)}">${arrow(yt, 1)}${arrow(yb, -1)}${xq > 300 ? `<text class="small" x="${f1(xq - 12)}" y="${f1(yb + 30)}" text-anchor="end">squeeze</text>` : ''}</g>`;
+    }
+    return { svg: out, j, st, g };
+  }
+
+  // ---------- static parts: gradients, the map of the colon, the legend ----------
+  function defsSVG() {
+    let d = `<linearGradient id="gShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/></linearGradient>` +
+      `<radialGradient id="gPouch"><stop offset="0" stop-color="#7c2f2c" stop-opacity="0.16"/><stop offset="1" stop-color="#7c2f2c" stop-opacity="0"/></radialGradient>`;
+    for (const key of Object.keys(TUBES)) { const cy = TUBES[key].cy;
+      d += `<linearGradient id="gBack-${key}" gradientUnits="userSpaceOnUse" x1="0" y1="${cy - 60}" x2="0" y2="${cy + 60}"><stop offset="0" stop-color="${C.back0}"/><stop offset="0.22" stop-color="${C.back2}"/><stop offset="0.55" stop-color="${C.back1}"/><stop offset="1" stop-color="${C.back2}"/></linearGradient>`;
+      d += `<linearGradient id="gRound-${key}" gradientUnits="userSpaceOnUse" x1="0" y1="${cy - 90}" x2="0" y2="${cy + 90}"><stop offset="0" stop-color="#fff" stop-opacity="0.25"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>`; }
+    d += `<radialGradient id="gSkin" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#f6d5c2"/><stop offset="1" stop-color="#e7b39c"/></radialGradient>`;
+    return d;
+  }
+  // The colon as it lies in the belly, seen from the front (the patient's right is on the viewer's left).
+  const LOC_PATH = 'M58,170 C56,150 56,120 58,92 C60,70 66,60 84,58 C110,56 150,56 176,58 C194,60 200,70 200,92 C201,122 200,150 196,166 C192,182 176,184 160,186 C146,188 136,192 132,202 L130,214';
+  function locatorSVG() {
+    return `<g transform="translate(14,4)">` +
+      `<path d="M30,4 C26,40 16,70 18,110 C20,150 14,190 22,222 L236,222 C244,190 238,150 240,110 C242,70 232,40 228,4 Z" fill="url(#gSkin)" stroke="#c58f78" stroke-width="1.5" opacity="0.9"/>` +
+      `<path d="M30,4 C26,40 16,70 18,110 C20,150 14,190 22,222" fill="none" stroke="#b07b66" stroke-width="1"/>` +
+      `<g transform="translate(0,0)">` +
+      `<path id="locOuter" d="${LOC_PATH}" fill="none" stroke="#a9604f" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${LOC_PATH}" fill="none" stroke="#dc9a8a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${LOC_PATH}" fill="none" stroke="#c27a6b" stroke-width="24" stroke-dasharray="2 9" stroke-linejoin="round" opacity="0.7"/>` +
+      `<path id="locPath" d="${LOC_PATH}" fill="none" stroke="none"/>` +
+      `<g id="locDots"></g></g>` +
+      `<text class="small loc" x="62" y="198" text-anchor="middle">start</text>` +
+      `<text class="small loc" x="160" y="212">rectum</text>` +
+      `</g>`;
+  }
+  function legendSVG() {
+    const x = 290;
+    return `<text class="cap" x="${x}" y="34">The colon (large intestine), opened along its length and</text>` +
+      `<text class="cap" x="${x}" y="58">laid out straight: waste enters at the left end, and the rectum</text>` +
+      `<text class="cap" x="${x}" y="82">is at the right. The same colon is drawn twice.</text>` +
+      `<path d="M${x + 10},${108 - 10}L${x + 14.5},${108 + 2}A5.2,5.2 0 1 1 ${x + 5.5},${108 + 2}Z" fill="${C.water}" stroke="#fff" stroke-width="1" transform="translate(0,2)"/>` +
+      `<text class="cap" x="${x + 28}" y="116">water the colon takes back into the blood</text>` +
+      `<circle cx="${x + 10}" cy="140" r="8" fill="var(--series-2)" stroke="#fff" stroke-width="2"/><text class="cap" x="${x + 28}" y="146">little-fiber stool</text>` +
+      `<circle cx="${x + 190}" cy="140" r="8" fill="var(--series-1)" stroke="#fff" stroke-width="2"/><text class="cap" x="${x + 208}" y="146">more-fiber stool, on the map</text>`;
+  }
+
+  // ---------- names on the picture ----------
+  function lead(x1, y1, x2, y2) { return `<path class="lead" d="M${f1(x1)},${f1(y1)}L${f1(x2)},${f1(y2)}"/><circle class="dot" cx="${f1(x2)}" cy="${f1(y2)}" r="2.6"/>`; }
+  function namesSVG(L, F) {
+    let o = '';
+    // the two cases, at the left end of each strip
+    o += `<text class="head l" x="18" y="${TUBES.l.cy - 10}">Little</text><text class="head l" x="18" y="${TUBES.l.cy + 20}">fiber</text>`;
+    o += `<text class="head f" x="18" y="${TUBES.f.cy - 10}">More</text><text class="head f" x="18" y="${TUBES.f.cy + 20}">fiber</text>`;
+    // the wall, named above the top strip
+    const gl = L.g, cyL = TUBES.l.cy;
+    const xa = 352, xb = 508, xc = 690;
+    o += `<text x="300" y="234">lining (mucosa)</text>` + lead(352, 240, xa, gl.yAt(xa, -1, 0.9));
+    o += `<text x="470" y="262">blood vessels in the wall</text>` + lead(508, 268, xb, gl.yAt(xb, -1, 0.63));
+    o += `<text x="640" y="234">muscle layers</text>` + lead(700, 240, xc, gl.yAt(xc, -1, 0.3));
+    const pm = (FOLDS[7] + FOLDS[8]) / 2;
+    o += `<text x="800" y="262">pouch</text>` + lead(820, 268, pm + 6, cyL - 30);
+    // each stool's name follows it
+    const sl = L.st, wl = L.j.w, szl = stoolSize(TUBES.l, wl);
+    const lname = wl > 0.8 ? 'liquid waste' : sl.s < 0.5 ? 'stool losing water' : sl.s < 0.76 ? 'stool drying and cracking' : 'hard, dry lumps';
+    const lx = clamp(sl.x + 10, 272, 760);
+    o += `<text x="${f1(lx)}" y="${cyL + 146}" data-name="stool-l">${lname}</text>` + lead(lx + 8, cyL + 128, sl.x, cyL + szl.dy + (sl.s > 0.6 ? 20 : sl.b * 0.6));
+    const sf = F.st, wf = F.j.w, cyF = TUBES.f.cy, szf = stoolSize(TUBES.f, wf);
+    const fname = szf.s < 0.2 ? 'liquid waste with fiber' : 'soft, bulky stool: fiber holds water';
+    const fx = clamp(sf.x - 40, 300, 640);
+    o += `<text x="${f1(fx)}" y="${cyF + 178}" data-name="stool-f">${fname}</text>` + lead(fx + 24, cyF + 160, sf.x - 10, cyF + szf.dy + sf.b * 0.6);
+    // the route, named under the bottom strip
+    o += `<text x="20" y="${cyF + 136}">start of the colon</text>` + lead(96, cyF + 118, XS - 34, cyF + 44);
+    o += `<text x="20" y="${cyF + 178}">from the small intestine</text>` + lead(150, cyF + 160, 236, cyF + 140);
+    o += `<text x="900" y="${cyF + 136}" text-anchor="middle">rectum</text>` + lead(900, cyF + 118, 920, F.g.yAt(920, 1, 0.1));
+    return o;
+  }
+
+  // ---------- the four moments and the doctor's script ----------
+  const MOMENTS = [
+    { t: 0.03, title: 'Waste enters the colon', steps: [
+      'Waste from the small intestine reaches the large intestine, the colon, as a liquid.',
+      'The colon takes water back out of it and turns it into stool.',
+      'Both strips show the same colon. In the <span class="l">top</span> one the waste carries little fiber from food; in the <span class="f">bottom</span> one it carries more.'] },
+    { t: 0.34, title: 'Water is taken back', steps: [
+      'Muscle in the colon wall squeezes behind the stool and pushes it along.',
+      'As the stool moves, water passes through the lining into the blood vessels in the wall.',
+      'Fiber holds on to water, so the <span class="f">fiber stool</span> keeps more of it and stays soft.'] },
+    { t: 0.66, title: 'The fiber stool arrives', steps: [
+      'Fiber also adds bulk. A bigger, heavier stool moves through the colon faster.',
+      'It reaches the rectum, the end of the large intestine, which holds stool until a bowel movement.',
+      'The <span class="f">fiber stool</span> is soft, so it is easier to pass.'] },
+    { t: 1.0, title: 'The slow stool arrives', steps: [
+      'With <span class="l">little fiber</span>, the stool is smaller and moves slowly. Slow movement through the colon is one cause of constipation.',
+      'When stool moves slowly, too much water is taken out of it. It turns hard, dry and lumpy, and is harder to pass.',
+      'Not drinking enough liquid can also make stool harder.'] },
   ];
+  const momentAt = t => t >= 0.995 ? 4 : t >= MOMENTS[2].t - 0.04 ? 3 : t >= 0.16 ? 2 : 1;
 
-  // The rectum has no pouches and runs off the bottom edge; the stool stops above the edge.
-  var RECTUM_TAIL = 36;
-  function buildColon(g, measure, gid) {
-    // A lifelike colon: a chain of rounded pouches (haustra), each shaded light in the middle and darker at its folds,
-    // a smooth rectum, and a pale band along the top of the tube (the taenia, a strip of muscle on the colon wall).
-    var defs = el('defs', {}, g);
-    var gr = el('radialGradient', { id: gid, cx: '45%', cy: '40%', r: '62%' }, defs);
-    [['0%', 'var(--tissue-light)'], ['45%', 'var(--tissue-mid)'], ['80%', 'var(--tissue)'], ['100%', 'var(--tissue-fold)']].forEach(function (st) {
-      el('stop', { offset: st[0], 'stop-color': st[1] }, gr);
-    });
-    var L = measure.getTotalLength(), pouchEnd = L - RECTUM_TAIL - 40, step = 23, rx = 17, ry = TUBE / 2 + 2;
-    function at(s) {
-      var a = measure.getPointAtLength(s), b = measure.getPointAtLength(Math.min(L, s + 1)), c = measure.getPointAtLength(Math.max(0, s - 1));
-      return { x: a.x, y: a.y, ang: Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI };
+  // ---------- drawing and state ----------
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let T0 = MOMENTS[0].t, playing = false, shownMoment = 0, last = 0, raf = 0;
+  document.getElementById('defs').innerHTML = defsSVG();
+  document.getElementById('locator').innerHTML = locatorSVG();
+  document.getElementById('legend').innerHTML = legendSVG();
+  const locPath = document.getElementById('locPath'), locLen = locPath.getTotalLength();
+
+  function draw(t) {
+    const L = tubeSVG('l', t), F = tubeSVG('f', t);
+    document.getElementById('tubeL').innerHTML = L.svg;
+    document.getElementById('tubeF').innerHTML = F.svg;
+    document.getElementById('names').innerHTML = namesSVG(L, F);
+    let dots = '';
+    const together = Math.abs(F.j.x - L.j.x) < 30;
+    for (const [key, J, col] of [['f', F.j, 'var(--series-1)'], ['l', L.j, 'var(--series-2)']]) {
+      const p = locPath.getPointAtLength(locLen * clamp((J.x - XS) / (XR + 40 - XS)));
+      const ox = together ? (key === 'f' ? 7 : -7) : 0;
+      dots += `<circle data-loc="${key}" cx="${f1(p.x + ox)}" cy="${f1(p.y)}" r="8" fill="${col}" stroke="#fff" stroke-width="2.5"/>`;
     }
-    // the smooth rectum: a plain rounded tube over the last part
-    var tail = L - pouchEnd + 12;
-    var dash = '0 ' + (L - tail).toFixed(1) + ' ' + (tail + 40).toFixed(1);
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue-edge)', 'stroke-width': TUBE + 2, 'stroke-dasharray': dash, 'stroke-linejoin': 'round' }, g);
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue)', 'stroke-width': TUBE - 2, 'stroke-dasharray': dash, 'stroke-linejoin': 'round' }, g);
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue-mid)', 'stroke-width': TUBE * 0.55, 'stroke-dasharray': dash, opacity: 0.9 }, g);
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue-light)', 'stroke-width': TUBE * 0.18, 'stroke-dasharray': dash, opacity: 0.6, transform: 'translate(-4,-3)' }, g);
-    // a smooth tube under the pouches fills the outer side of each bend
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue-edge)', 'stroke-width': TUBE + 2, 'stroke-dasharray': (pouchEnd + 10).toFixed(1) + ' ' + L.toFixed(1), 'stroke-linejoin': 'round' }, g);
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue)', 'stroke-width': TUBE - 2, 'stroke-dasharray': (pouchEnd + 10).toFixed(1) + ' ' + L.toFixed(1), 'stroke-linejoin': 'round' }, g);
-    var list = [];
-    for (var s = 6; s <= pouchEnd; s += step) list.push(at(s));
-    var cecum = at(6);
-    // outline layer, then the shaded pouches (drawn from the rectum back, so each fold overlaps the next)
-    el('ellipse', { cx: cecum.x, cy: cecum.y + 4, rx: ry + 4, ry: ry + 5, fill: 'var(--tissue-edge)' }, g);
-    list.forEach(function (q) { el('ellipse', { cx: q.x, cy: q.y, rx: rx + 1.8, ry: ry + 1.8, fill: 'var(--tissue-edge)', transform: 'rotate(' + q.ang.toFixed(1) + ' ' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')' }, g); });
-    el('ellipse', { cx: cecum.x, cy: cecum.y + 4, rx: ry + 2.5, ry: ry + 3.5, fill: 'url(#' + gid + ')' }, g);
-    list.slice(1).reverse().forEach(function (q) { el('ellipse', { cx: q.x, cy: q.y, rx: rx, ry: ry, fill: 'url(#' + gid + ')', transform: 'rotate(' + q.ang.toFixed(1) + ' ' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')' }, g); });
-    // the taenia band
-    el('path', { d: COLON, fill: 'none', stroke: 'var(--tissue-light)', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0.7,
-      'stroke-dasharray': (pouchEnd - 6).toFixed(1) + ' ' + L.toFixed(1), 'stroke-dashoffset': -6, transform: 'translate(-3,-6)' }, g);
+    document.getElementById('locDots').innerHTML = dots;
+    svg.setAttribute('data-t', t.toFixed(4));
+    const m = momentAt(t);
+    if (m !== shownMoment) showMoment(m);
   }
-
-  function buildPanel(g, fiber) {
-    var P = { fiber: fiber, g: g };
-    P.measure = el('path', { d: COLON, fill: 'none', stroke: 'none' }, g);
-    P.L = P.measure.getTotalLength();
-    var colonG = el('g', { 'class': 'colon-drawing' }, g);
-    buildColon(colonG, P.measure, 'pouch' + (fiber ? 'F' : 'L'));
-    P.colonG = colonG;
-    P.drops = el('g', {}, g);
-    // the stool's rounded shading; its colours follow how much water is left
-    var sg = el('radialGradient', { id: 'stool' + (fiber ? 'F' : 'L'), cx: '40%', cy: '36%', r: '68%' }, el('defs', {}, g));
-    P.stoolStops = ['0%', '60%', '100%'].map(function (o) { return el('stop', { offset: o }, sg); });
-    P.stool = el('g', {}, g);
-    // close-up
-    var cid = 'clip' + (fiber ? 'F' : 'L');
-    var clip = el('clipPath', { id: cid }, g);
-    el('circle', { cx: IX, cy: IY, r: IR }, clip);
-    P.inset = el('g', { 'clip-path': 'url(#' + cid + ')' }, g);
-    el('circle', { 'class': 'inset-ring', cx: IX, cy: IY, r: IR }, g);
-    txt(g, IX, IY - IR - 8, [fiber ? 'Close-up: fiber holds water' : 'Close-up: little to hold water'], 'ilabel', 'middle');
-    // the water bar
-    txt(g, BX + BW / 2, 92, ['Water in', 'the stool'], 'note', 'middle');
-    el('rect', { 'class': 'bar-box', x: BX, y: BT, width: BW, height: BB - BT, rx: 4 }, g);
-    P.bar = el('rect', { 'class': 'bar-fill', x: BX + 1, width: BW - 2, rx: 3 }, g);
-    // labels
-    var lab = el('g', { 'class': 'labels' }, g);
-    el('path', { 'class': 'drop', d: 'M20,8 C20,8 14,16 14,20 A6,6 0 0 0 26,20 C26,16 20,8 20,8 Z' }, lab);
-    txt(lab, 32, 24, ['Water the colon takes back into the blood'], 'note');
-    txt(lab, 160, 52, ['Colon (large intestine)'], '');
-    txt(lab, 250, 424, ['Rectum'], '', 'end');
-    txt(lab, 146, 404, ['Start'], 'note');
-    P.labels = lab;
-    return P;
+  function showMoment(m) {
+    shownMoment = m;
+    const M = MOMENTS[m - 1];
+    document.getElementById('momentTitle').textContent = M.title;
+    document.getElementById('steps').innerHTML = M.steps.map(s => '<li>' + s + '</li>').join('');
+    svg.setAttribute('data-moment', String(m));
+    for (const b of document.querySelectorAll('.stops button')) b.setAttribute('aria-pressed', String(Number(b.dataset.m) === m));
   }
-  var PL = buildPanel(document.getElementById('panelL'), false);
-  var PF = buildPanel(document.getElementById('panelF'), true);
-
-  function pointAt(P, s) {
-    s = clamp(s, 0, P.L);
-    var a = P.measure.getPointAtLength(s), b = P.measure.getPointAtLength(Math.min(P.L, s + 1)), c = P.measure.getPointAtLength(Math.max(0, s - 1));
-    var tx = b.x - c.x, ty = b.y - c.y, n = Math.hypot(tx, ty) || 1;
-    return { x: a.x, y: a.y, tx: tx / n, ty: ty / n };
+  const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h3.6v13H3zM9.4 1.5H13v13H9.4z"/></svg>';
+  function setPlaying(on) {
+    playing = on;
+    svg.setAttribute('data-playing', on ? '1' : '0');
+    const b = document.getElementById('play');
+    b.innerHTML = on ? ICON_PAUSE + '<span>Pause</span>' : ICON_PLAY + '<span>' + (T0 >= 1 ? 'Play again' : 'Play') + '</span>';
+    b.setAttribute('aria-label', on ? 'Pause the journey' : 'Play the journey');
+    cancelAnimationFrame(raf);
+    if (on) { last = performance.now(); raf = requestAnimationFrame(tick); }
   }
-
-  var WET = '#a8763c', DRY = '#4e3119', EDGE_WET = '#6b4420', EDGE_DRY = '#2e1c0d', WET_HI = '#cfa066', DRY_HI = '#6e4a2a', WET_LO = '#7a5028', DRY_LO = '#3a2410';
-
-  function drawPanel(P, p) {
-    var fiber = P.fiber, w = water(fiber, p), u = uptake(fiber, p), dry = 1 - w;
-    var r = Math.min(25, (7 + 12 * w + 7 * Math.max(0, w - 0.75) / 0.25) * (fiber ? 1.12 : 1)), d = 26 - 12 * w;
-    var m = 2 * d + r + 6, sc = m + (P.L - RECTUM_TAIL - 2 * m) * along(fiber, p);
-    var fill = mix(WET, DRY, clamp((dry - 0.1) / 0.75, 0, 1)), edge = mix(EDGE_WET, EDGE_DRY, clamp(dry, 0, 1));
-
-    // the stool: five rounded parts that run together when wet and come apart into hard lumps when dry
-    P.stool.textContent = '';
-    var pts = [-2, -1, 0, 1, 2].map(function (i) { return pointAt(P, sc + i * d); });
-    var ri = function (i) { return r * (fiber ? 1 : (1 - 0.06 * Math.abs(i - 2) * (1 - w))); };
-    pts.forEach(function (q, i) { el('circle', { cx: q.x, cy: q.y, r: ri(i) + 1.8, fill: edge }, P.stool); });
-    var dryT = clamp((dry - 0.1) / 0.75, 0, 1);
-    P.stoolStops[0].setAttribute('stop-color', mix(WET_HI, DRY_HI, dryT));
-    P.stoolStops[1].setAttribute('stop-color', fill);
-    P.stoolStops[2].setAttribute('stop-color', mix(WET_LO, DRY_LO, dryT));
-    var sgid = 'url(#stool' + (fiber ? 'F' : 'L') + ')';
-    pts.forEach(function (q, i) { el('circle', { cx: q.x, cy: q.y, r: ri(i), fill: sgid }, P.stool); });
-    // While the parts touch, one smooth soft mass covers them; as they part, it thins to a neck and is gone.
-    var join = clamp((2 * r - d) / (0.5 * r), 0, 1);
-    if (join > 0) {
-      var line = [];
-      for (var t = sc - 2 * d; t <= sc + 2 * d + 0.1; t += 3) { var q0 = pointAt(P, t); line.push(q0.x.toFixed(1) + ',' + q0.y.toFixed(1)); }
-      var dl = 'M' + line.join(' L'), wl = 2 * r * (0.55 + 0.45 * join);
-      el('path', { 'class': 'mass', d: dl, fill: 'none', stroke: edge, 'stroke-width': wl + 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, P.stool);
-      el('path', { 'class': 'mass', d: dl, fill: 'none', stroke: fill, 'stroke-width': wl, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, P.stool);
-      el('path', { 'class': 'mass', d: dl, fill: 'none', stroke: mix(WET_HI, DRY_HI, dryT), 'stroke-width': wl * 0.38, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: (0.75 * join).toFixed(2), transform: 'translate(' + (-r * 0.15).toFixed(1) + ',' + (-r * 0.28).toFixed(1) + ')' }, P.stool);
-    }
-    pts.forEach(function (q, i) {
-      var rr = ri(i);
-      if (w > 0.5 && i % 2 === 1) el('ellipse', { cx: q.x - rr * 0.3, cy: q.y - rr * 0.5, rx: rr * 0.3, ry: rr * 0.09, fill: '#fff', opacity: ((w - 0.5) * 0.7).toFixed(2) }, P.stool);
-      if (fiber) [[-0.55, -0.2, 0.5, 0.35], [-0.1, 0.45, 0.45, -0.4], [0.15, -0.55, -0.35, 0.1]].forEach(function (f, k) {
-        var x0 = q.x + rr * f[0], y0 = q.y + rr * f[1];
-        el('path', { d: 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + ' q' + (rr * f[2] * 0.5).toFixed(1) + ',' + (rr * 0.15 * (k - 1)).toFixed(1) + ' ' + (rr * f[2]).toFixed(1) + ',' + (rr * f[3]).toFixed(1),
-          fill: 'none', stroke: '#e2c690', 'stroke-width': 1.4, opacity: 0.8, 'stroke-linecap': 'round' }, P.stool);
-      });
-      var crack = clamp((0.42 - w) / 0.2, 0, 1);
-      if (crack > 0) el('path', { d: 'M' + (q.x - rr * 0.5) + ',' + (q.y - rr * 0.1) + ' l' + rr * 0.3 + ',' + rr * 0.25 + ' l' + rr * 0.25 + ',' + (-rr * 0.3) + ' l' + rr * 0.35 + ',' + rr * 0.2,
-        fill: 'none', stroke: '#1d1007', 'stroke-width': 1.3, opacity: crack.toFixed(2), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, P.stool);
-    });
-
-    // water leaving the stool through the colon wall, both sides
-    P.drops.textContent = '';
-    var n = Math.min(3, Math.round(u * 1.4)), c = pts[2];
-    if (p > 0.01) for (var side = -1; side <= 1; side += 2) for (var j = 0; j < n; j++) {
-      var off = TUBE / 2 + 9 + j * 11, x = c.x - c.ty * side * off, y = c.y + c.tx * side * off;
-      var rr2 = 4.2 - j * 0.5;
-      el('circle', { 'class': 'drop', cx: x, cy: y, r: rr2, opacity: (1 - j * 0.22).toFixed(2) }, P.drops);
-    }
-
-    // close-up of the stool
-    P.inset.textContent = '';
-    el('rect', { x: IX - IR, y: IY - IR, width: 2 * IR, height: 2 * IR, fill: fill }, P.inset);
-    SPECKS.forEach(function (s) { el('circle', { cx: s[0], cy: s[1], r: s[2], fill: edge, opacity: 0.35 }, P.inset); });
-    if (fiber) STRANDS.forEach(function (sd) { el('path', { d: sd, fill: 'none', stroke: '#e2c690', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.9 }, P.inset); });
-    var shown = Math.round(DROPS.length * w);
-    DROPS.slice(0, shown).forEach(function (q) {
-      el('circle', { 'class': 'drop', cx: q[0], cy: q[1], r: q[2] }, P.inset);
-      el('circle', { 'class': 'drop-hl', cx: q[0] - q[2] * 0.35, cy: q[1] - q[2] * 0.35, r: q[2] * 0.3 }, P.inset);
-    });
-    var crackI = clamp((0.45 - w) / 0.25, 0, 1);
-    if (crackI > 0) ['M222,236 l22,8 l14,-10 l24,14 l20,-6 l30,10', 'M248,300 l16,-18 l20,6 l12,-22 l26,-4', 'M300,190 l-8,24 l14,16 l-6,22'].forEach(function (cd) {
-      el('path', { d: cd, fill: 'none', stroke: '#1d1007', 'stroke-width': 2.4, opacity: crackI.toFixed(2), 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, P.inset);
-    });
-
-    // the water bar
-    var yv = BB - (BB - BT) * w;
-    P.bar.setAttribute('y', yv.toFixed(1)); P.bar.setAttribute('height', (BB - yv - 1).toFixed(1));
+  const DURATION = 22000;   // the whole journey on screen, in milliseconds
+  function tick(now) {
+    if (!playing) return;
+    const dt = Math.min(64, now - last); last = now;
+    T0 = Math.min(1, T0 + dt / DURATION);
+    draw(T0);
+    if (T0 >= 1) { setPlaying(false); return; }
+    raf = requestAnimationFrame(tick);
   }
-
-  // ---------- words ----------
-  var PHASE = { start: 'Waste enters the colon', early: 'The colon takes water back', mid: 'Moving along the colon', late: 'Reaching the rectum', end: 'Later' };
-  var CAP_L = {
-    start: 'Watery waste enters the colon, the large intestine, with little fiber in it.',
-    early: 'The colon takes water back into the blood. With little fiber, less water stays held in the stool.',
-    mid: 'The small stool moves slowly, so the colon has longer to take water out.',
-    late: 'Too much water has been taken out. The stool is turning hard, dry and lumpy.',
-    end: 'The hard, dry stool reaches the rectum later, and it is harder to pass.'
-  };
-  var CAP_F = {
-    start: 'Watery waste enters the colon, the large intestine. It carries fiber from food.',
-    early: 'The colon takes water back into the blood. Fiber holds on to water, so the stool stays soft.',
-    mid: 'Fiber also adds bulk. The bigger, heavier stool moves along the colon faster.',
-    late: 'The soft stool has reached the rectum, the end of the colon, which holds stool until it is pushed out.',
-    end: 'The stool is soft and bulky, so it is easier to pass.'
-  };
-
-  var phaseEl = document.getElementById('phase'), capL = document.getElementById('capL'), capF = document.getElementById('capF');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb'), done = document.getElementById('done');
-
-  function render() {
-    var st = stage(S.p);
-    drawPanel(PL, S.p); drawPanel(PF, S.p);
-    phaseEl.textContent = PHASE[st];
-    capL.innerHTML = '<b>Little fiber:</b> ' + CAP_L[st];
-    capF.innerHTML = '<b>More fiber:</b> ' + CAP_F[st];
-    var pct = S.p * 100;
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.p.toFixed(4) + ')';
-    done.style.width = pct.toFixed(2) + '%';
-    slider.setAttribute('aria-valuenow', Math.round(pct));
-    slider.setAttribute('aria-valuetext', PHASE[st]);
-  }
-
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.p = clamp((clientX - x0) / w, 0, 1);
-    render();
-  }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
+  document.getElementById('play').addEventListener('click', () => {
+    if (playing) { setPlaying(false); return; }
+    if (T0 >= 1) { T0 = 0; draw(T0); }
+    setPlaying(true);
   });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.p = 0; else if (e.key === 'End') S.p = 1; else if (step) S.p = clamp(S.p + step, 0, 1); else return;
-    e.preventDefault(); render();
+  for (const b of document.querySelectorAll('.stops button')) b.addEventListener('click', () => {
+    setPlaying(false);
+    const m = Number(b.dataset.m);
+    T0 = MOMENTS[m - 1].t;
+    draw(T0); showMoment(m); setPlaying(false);
   });
-  window.addEventListener('resize', render);
-  render();
+  const det = document.getElementById('sources');
+  document.getElementById('closeSources').addEventListener('click', () => { det.open = false; });
+
+  draw(T0); showMoment(1); setPlaying(false);
+  reduce.addEventListener('change', () => { if (reduce.matches) setPlaying(false); });
 })();
 </script>
 </body>
