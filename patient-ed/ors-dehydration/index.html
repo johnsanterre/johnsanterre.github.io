@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diarrhoea, dehydration and ORS</title>
+<meta name="description" content="The wall of the gut at the scale of cells: water and salt going in, germs making the wall push them out, plain water with nothing for the wall's sugar-and-salt doors to carry, and ORS, where sugar and salt go in together and water follows.">
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/ors-dehydration/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1280px; margin: 0 auto; padding: 10px 16px 10px;
+  display: grid; grid-template-columns: 364px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 18px;
+  grid-template-areas: "head head" "side pic";
+}
+header { grid-area: head; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 23px; font-weight: 680; margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 3px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.allpages { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+.topnav { display: flex; gap: 8px; align-items: center; }
+.lang { min-height: 44px; height: 44px; padding: 0 8px; font: inherit; font-size: 15px; color: var(--ink); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.srclang { margin: 0 0 8px; }
+html[lang="hi"] body { line-height: 1.5; }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible, .lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* the picture */
+#plate { grid-area: pic; margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+#plate svg.main { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+#insetBox { display: none; }
+
+/* the side: the case, the movement, the doctor's steps */
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.case { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; min-height: 58px; padding: 7px 10px; cursor: pointer; display: flex; align-items: center; gap: 9px; touch-action: manipulation; }
+.case .sw { width: 24px; height: 24px; flex: none; }
+.case b { display: block; font-size: 16px; font-weight: 650; line-height: 1.2; }
+.case small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.case[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.case[aria-pressed="true"] small { color: var(--baseline); }
+.motion { display: flex; align-items: center; gap: 10px; }
+#motion { flex: none; font: inherit; font-size: 15px; min-height: 48px; min-width: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; touch-action: manipulation; }
+#motion .ico { width: 14px; height: 14px; display: inline-block; }
+.hint { font-size: 13px; color: var(--muted); line-height: 1.3; }
+#script { border-top: 3px solid #2f8f86; padding-top: 8px; min-height: 0; overflow: hidden; }
+#phase { font-size: 18px; font-weight: 680; margin: 0 0 8px; line-height: 1.25; }
+#steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+#steps li { counter-increment: s; position: relative; padding-left: 40px; margin-bottom: 9px; font-size: 16px; line-height: 1.36; min-height: 30px; }
+#steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 28px; height: 28px; border-radius: 50%; background: var(--wash); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 650; font-size: 14px; }
+#steps sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.foot { margin-top: auto; display: flex; align-items: flex-end; gap: 12px; }
+.note { font-size: 12.5px; line-height: 1.3; color: var(--muted); flex: 1 1 auto; }
+details.src > summary { cursor: pointer; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 12px; list-style: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+details.src > summary::-webkit-details-marker { display: none; }
+.srcbody { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, calc(100vw - 32px)); max-height: min(78vh, 760px); overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); padding: 14px 18px 18px; }
+.srcbody h3 { font-size: 17px; margin: 0 0 8px; padding-right: 90px; }
+#srcClose { position: absolute; right: 12px; top: 10px; min-height: 44px; min-width: 64px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--page); color: var(--ink); cursor: pointer; }
+#sourceList { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.4; }
+#sourceList li { margin-bottom: 8px; }
+#sourceList a { color: var(--series-1); word-break: break-all; }
+.srcnote { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+/* iPad portrait: the picture on top, the controls and the steps under it */
+@media (orientation: portrait) and (min-width: 700px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head" "pic" "side"; gap: 8px; }
+  .side { gap: 8px; }
+  .cases { grid-template-columns: repeat(4, 1fr); }
+  .motion { order: -1; }
+  .ctrl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .ctrl .hint { display: none; }
+  #steps li { margin-bottom: 6px; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .ctrl { display: flex; flex-direction: row; align-items: stretch; gap: 8px; }
+  .ctrl .cases { flex: 1 1 auto; }
+  .ctrl .motion { flex: none; }
+  #motion { height: 100%; }
+}
+
+/* phone: everything in one column; scrolling down is allowed, sideways is not */
+@media (max-width: 699px) {
+  body { overflow-x: hidden; overflow-y: auto; height: auto; }
+  html { height: auto; }
+  .app { height: auto; min-height: 100dvh; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 16px; }
+  h1 { font-size: 21px; }
+  header { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .topnav { order: -1; justify-content: flex-end; }
+  #plate { order: 2; }
+  .side { order: 3; }
+  #insetBox { display: block; margin: 0 auto 6px; width: min(100%, 370px); }
+  #insetBox svg { width: 100%; height: auto; display: block; }
+  #plate svg.main { height: auto; }
+  .foot { flex-direction: column; align-items: stretch; }
+  details.src > summary { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="notice" id="notice"></p>
+    </div>
+    <div class="topnav">
+      <select class="lang" id="lang" aria-label="Language"></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
+  </header>
+
+  <section class="side">
+    <div class="ctrl">
+      <div class="cases" role="group" id="cases"></div>
+      <div class="motion">
+        <button id="motion" type="button" aria-pressed="true"><svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><g id="motionIco"></g></svg><span id="motionText"></span></button>
+        <p class="hint" id="motionHint"></p>
+      </div>
+    </div>
+    <div id="script" aria-live="polite">
+      <h2 id="phase"></h2>
+      <ol id="steps"></ol>
+    </div>
+    <div class="foot">
+      <p class="note" id="note"></p>
+      <details class="src" id="sources">
+        <summary id="srcSummary"></summary>
+        <div class="srcbody" role="dialog" aria-labelledby="srcHead">
+          <button id="srcClose" type="button"></button>
+          <h3 id="srcHead"></h3>
+          <p class="srcnote srclang" id="srcLang" hidden></p>
+          <ol id="sourceList"></ol>
+          <p class="srcnote" id="srcNote"></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <figure id="plate">
+    <div id="insetBox"></div>
+    <svg class="main" id="pic" viewBox="0 0 900 830" preserveAspectRatio="xMidYMid meet" role="img"></svg>
+  </figure>
+</div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------------------------------------
+// Every visible string on the page, in one place, so the page can be translated without rewriting it.
+// The numbers after each step are the sources in STR.sources, by position (1 = the first).
+// ---------------------------------------------------------------------------------------------
+// Shared by every language: the sources and their note stay in English (TRANSLATE-RURAL.md), and the menu's names.
+const SOURCES = [
+    ['World Health Organization. Diarrhoeal disease (fact sheet), 7 March 2024.', 'https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease'],
+    ['CDC. King CK, Glass R, Bresee JS, Duggan C. Managing acute gastroenteritis among children: oral rehydration, maintenance, and nutritional therapy. MMWR Recommendations and Reports 52(RR-16), 2003.', 'https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5216a1.htm'],
+    ['CDC. The management of acute diarrhea in children: oral rehydration, maintenance, and nutritional therapy. MMWR Recommendations and Reports 41(RR-16), 1992.', 'https://www.cdc.gov/mmwr/preview/mmwrhtml/00018677.htm'],
+    ['NHS. Dehydration. Page last reviewed 1 May 2026.', 'https://www.nhs.uk/conditions/dehydration/'],
+    ['MedlinePlus (National Library of Medicine, NIH). Shock (health topic). Last updated 3 September 2025.', 'https://medlineplus.gov/shock.html'],
+    ['NIDDK (NIH). Your digestive system and how it works. Last reviewed December 2017.', 'https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works'],
+  ];
+const SRC_NOTE = 'The “doors” are a carrier in the gut wall that moves one salt (sodium) with one sugar (glucose); source 3 describes it, and source 2 names it (SGLT1). The full claim-by-claim list is in SOURCES.md beside this page.';
+const LANG_LABEL = 'Language';
+const LANG_NAMES = { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' };
+const EN = {
+  title: 'Diarrhoea, dehydration and ORS',
+  notice: 'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
+  allPages: 'All pages',
+  casesLabel: 'What is in the gut',
+  cases: {
+    healthy:   { name: 'Healthy gut', sub: 'water and salt go in' },
+    diarrhoea: { name: 'Diarrhoea', sub: 'water and salt pushed out' },
+    water:     { name: 'Plain water', sub: 'no salt, no sugar' },
+    ors:       { name: 'ORS', sub: 'sugar and salt carry water in' },
+  },
+  motionOn: 'Stop the movement',
+  motionOff: 'Show the movement',
+  motionHint: 'The dots move slowly so the eye can follow them.',
+  heads: {
+    healthy: 'The healthy gut takes water in',
+    diarrhoea: 'Diarrhoea: water and salt are pushed out',
+    water: 'Plain water: nothing for the doors to carry',
+    ors: 'ORS: sugar and salt carry water in',
+  },
+  steps: {
+    healthy: [
+      ['This is the wall of the gut, drawn very much bigger than it is.', []],
+      ['After we eat and drink, the gut wall takes in water, salt and food.', [6]],
+      ['Sugar and salt go in together through doors in the wall, and water follows them.', [3, 2]],
+      ['They pass into tiny blood vessels. The blood carries them to the whole body.', [6]],
+    ],
+    diarrhoea: [
+      ['Germs get into the gut from dirty water or food, or from another person.', [1]],
+      ['Some germs make a poison. It makes the gut wall push water and salt out.', [2]],
+      ['The water and salt leave in watery stool. The body loses more water than it takes in: this is dehydration.', [1, 4]],
+      ['Sunken eyes and a dry mouth are signs of dehydration. Babies and young children become dehydrated more easily.', [1, 4, 2]],
+      ['If too much water is lost, not enough blood and oxygen can reach the organs.', [5, 4]],
+    ],
+    water: [
+      ['Plain water has no salt and no sugar in it.', []],
+      ['The doors that carry sugar and salt into the gut wall have nothing to carry.', [2, 3]],
+      ['Plain water does not put back the salt the body has lost.', [4]],
+      ['The germs’ poison still makes the wall push water and salt out.', [2]],
+    ],
+    ors: [
+      ['ORS (oral rehydration solution) is clean water with salt and sugar mixed in.', [1]],
+      ['Sugar and salt go into the gut wall together, through the same door.', [3, 2]],
+      ['Water follows the salt into the body.', [2]],
+      ['This door keeps working even in bad diarrhoea.', [2, 3]],
+      ['ORS does not stop the diarrhoea. It puts back the water and salt the body loses.', [3, 1]],
+    ],
+  },
+  pic: {
+    aria: 'Close-up of the gut wall at the scale of cells, with the inside of the gut above, a row of lining cells, and a tiny blood vessel below.',
+    gutHealthy: 'inside the gut', gutDiarrhoea: 'inside the gut: watery', gutWater: 'plain water in the gut', gutOrs: 'ORS in the gut',
+    wall: 'gut wall', vessel: 'tiny blood vessel', body: 'to the whole body →',
+    door: 'door for sugar and salt', inHealthy: 'water and salt go in',
+    germs: 'germs and their poison (toxin)', out: 'water and salt pushed out', stool: 'lost in watery stool →',
+    doorEmpty: 'door with nothing to carry', together: 'sugar and salt go in together', follows: 'water follows', stillOut: 'still pushed out',
+    legend: { water: 'water', salt: 'salt', sugar: 'sugar', rbc: 'red blood cell', germ: 'germ' },
+  },
+  inset: { title: 'Where this is', gut: 'gut', closeup: 'close-up', eyes: 'sunken eyes', mouth: 'dry mouth', gauge1: 'water in', gauge2: 'the body' },
+  note: 'Drawing at the scale of cells, not to scale. The dots and the water level are a picture, not measured amounts. Not reviewed by a clinician yet.',
+  srcSummary: n => 'Sources (' + n + ')',
+  srcHead: 'Sources for each sentence on this page',
+  close: 'Close',
+  srcNote: SRC_NOTE,
+  srcLang: '',
+  langLabel: LANG_LABEL,
+  langNames: LANG_NAMES,
+  sources: SOURCES,
+};
+
+// French, Spanish, Swahili and Hindi (TRANSLATE-RURAL.md, John 2026-12-20). Written by a model without a native speaker;
+// not yet checked by one. Each step keeps the English step's source numbers. Same keys as EN.
+const SHARED = { srcNote: SRC_NOTE, langLabel: LANG_LABEL, langNames: LANG_NAMES, sources: SOURCES };
+const FR = Object.assign({
+  title: 'Diarrhée, déshydratation et SRO',
+  notice: 'À des fins éducatives uniquement. Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+  allPages: 'Toutes les pages',
+  casesLabel: 'Ce qu’il y a dans l’intestin',
+  cases: {
+    healthy:   { name: 'Intestin sain', sub: 'l’eau et le sel entrent' },
+    diarrhoea: { name: 'Diarrhée', sub: 'l’eau et le sel sont chassés' },
+    water:     { name: 'Eau simple', sub: 'ni sel, ni sucre' },
+    ors:       { name: 'SRO', sub: 'sucre et sel font entrer l’eau' },
+  },
+  motionOn: 'Arrêter le mouvement',
+  motionOff: 'Montrer le mouvement',
+  motionHint: 'Les points bougent lentement pour que l’œil puisse les suivre.',
+  heads: {
+    healthy: 'L’intestin sain fait entrer l’eau',
+    diarrhoea: 'Diarrhée : l’eau et le sel sont chassés',
+    water: 'Eau simple : les portes n’ont rien à porter',
+    ors: 'SRO : le sucre et le sel font entrer l’eau',
+  },
+  steps: {
+    healthy: [
+      ['Voici la paroi de l’intestin, dessinée beaucoup plus grande qu’en vrai.', []],
+      ['Quand nous mangeons et buvons, la paroi de l’intestin fait entrer l’eau, le sel et la nourriture.', [6]],
+      ['Le sucre et le sel entrent ensemble par des portes dans la paroi, et l’eau les suit.', [3, 2]],
+      ['Ils passent dans de tout petits vaisseaux sanguins. Le sang les porte dans tout le corps.', [6]],
+    ],
+    diarrhoea: [
+      ['Les microbes entrent dans l’intestin par de l’eau ou de la nourriture sales, ou par une autre personne.', [1]],
+      ['Certains microbes fabriquent un poison. Ce poison fait chasser l’eau et le sel par la paroi de l’intestin.', [2]],
+      ['L’eau et le sel sortent dans des selles liquides. Le corps perd plus d’eau qu’il n’en reçoit : c’est la déshydratation.', [1, 4]],
+      ['Des yeux enfoncés et une bouche sèche sont des signes de déshydratation. Les bébés et les jeunes enfants se déshydratent plus facilement.', [1, 4, 2]],
+      ['Si le corps perd trop d’eau, il peut ne plus arriver assez de sang et d’oxygène aux organes.', [5, 4]],
+    ],
+    water: [
+      ['L’eau simple ne contient ni sel ni sucre.', []],
+      ['Les portes qui font entrer le sucre et le sel dans la paroi de l’intestin n’ont rien à porter.', [2, 3]],
+      ['L’eau simple ne remplace pas le sel que le corps a perdu.', [4]],
+      ['Le poison des microbes fait toujours chasser l’eau et le sel par la paroi.', [2]],
+    ],
+    ors: [
+      ['La SRO (solution de réhydratation orale) est de l’eau propre où l’on a mélangé du sel et du sucre.', [1]],
+      ['Le sucre et le sel entrent ensemble dans la paroi de l’intestin, par la même porte.', [3, 2]],
+      ['L’eau suit le sel dans le corps.', [2]],
+      ['Cette porte continue de marcher même quand la diarrhée est forte.', [2, 3]],
+      ['La SRO n’arrête pas la diarrhée. Elle remplace l’eau et le sel que le corps perd.', [3, 1]],
+    ],
+  },
+  pic: {
+    aria: 'Gros plan de la paroi de l’intestin à l’échelle des cellules : l’intérieur de l’intestin en haut, une rangée de cellules de la paroi, et un tout petit vaisseau sanguin en bas.',
+    gutHealthy: 'dans l’intestin', gutDiarrhoea: 'dans l’intestin : liquide', gutWater: 'eau simple dans l’intestin', gutOrs: 'SRO dans l’intestin',
+    wall: 'paroi de l’intestin', vessel: 'petit vaisseau sanguin', body: 'vers tout le corps →',
+    door: 'porte du sucre et du sel', inHealthy: 'l’eau et le sel entrent',
+    germs: 'microbes et leur poison (toxine)', out: 'eau et sel chassés', stool: 'perdus dans les selles liquides →',
+    doorEmpty: 'porte sans rien à porter', together: 'sucre et sel entrent ensemble', follows: 'l’eau suit', stillOut: 'toujours chassés',
+    legend: { water: 'eau', salt: 'sel', sugar: 'sucre', rbc: 'globule rouge', germ: 'microbe' },
+  },
+  inset: { title: 'Où cela se trouve', gut: 'intestin', closeup: 'gros plan', eyes: 'yeux enfoncés', mouth: 'bouche sèche', gauge1: 'eau dans', gauge2: 'le corps' },
+  note: 'Dessin à l’échelle des cellules, pas à la taille réelle. Les points et le niveau d’eau sont une image, pas des quantités mesurées. Pas encore relu par un clinicien.',
+  srcSummary: n => 'Sources (' + n + ')',
+  srcHead: 'Sources de chaque phrase de cette page',
+  close: 'Fermer',
+  srcLang: 'Les sources sont en anglais ; les phrases dans cette langue sont des traductions de la page anglaise.',
+}, SHARED);
+
+const ES = Object.assign({
+  title: 'Diarrea, deshidratación y SRO',
+  notice: 'Solo con fines educativos. Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+  allPages: 'Todas las páginas',
+  casesLabel: 'Qué hay en el intestino',
+  cases: {
+    healthy:   { name: 'Intestino sano', sub: 'el agua y la sal entran' },
+    diarrhoea: { name: 'Diarrea', sub: 'agua y sal empujadas afuera' },
+    water:     { name: 'Agua sola', sub: 'sin sal, sin azúcar' },
+    ors:       { name: 'SRO', sub: 'azúcar y sal meten el agua' },
+  },
+  motionOn: 'Detener el movimiento',
+  motionOff: 'Mostrar el movimiento',
+  motionHint: 'Los puntos se mueven despacio para que el ojo pueda seguirlos.',
+  heads: {
+    healthy: 'El intestino sano hace entrar el agua',
+    diarrhoea: 'Diarrea: el agua y la sal son empujadas afuera',
+    water: 'Agua sola: las puertas no tienen nada que llevar',
+    ors: 'SRO: el azúcar y la sal hacen entrar el agua',
+  },
+  steps: {
+    healthy: [
+      ['Esta es la pared del intestino, dibujada mucho más grande de lo que es.', []],
+      ['Cuando comemos y bebemos, la pared del intestino hace entrar el agua, la sal y la comida.', [6]],
+      ['El azúcar y la sal entran juntos por puertas de la pared, y el agua los sigue.', [3, 2]],
+      ['Pasan a vasos sanguíneos muy pequeños. La sangre los lleva a todo el cuerpo.', [6]],
+    ],
+    diarrhoea: [
+      ['Los microbios llegan al intestino con agua o comida sucias, o desde otra persona.', [1]],
+      ['Algunos microbios producen un veneno. Hace que la pared del intestino empuje el agua y la sal hacia afuera.', [2]],
+      ['El agua y la sal salen en heces aguadas. El cuerpo pierde más agua de la que recibe: esto es la deshidratación.', [1, 4]],
+      ['Los ojos hundidos y la boca seca son señales de deshidratación. Los bebés y los niños pequeños se deshidratan más fácilmente.', [1, 4, 2]],
+      ['Si se pierde demasiada agua, puede que no llegue suficiente sangre ni oxígeno a los órganos.', [5, 4]],
+    ],
+    water: [
+      ['El agua sola no tiene sal ni azúcar.', []],
+      ['Las puertas que llevan el azúcar y la sal a la pared del intestino no tienen nada que llevar.', [2, 3]],
+      ['El agua sola no repone la sal que el cuerpo perdió.', [4]],
+      ['El veneno de los microbios sigue haciendo que la pared empuje el agua y la sal hacia afuera.', [2]],
+    ],
+    ors: [
+      ['La SRO (solución de rehidratación oral) es agua limpia con sal y azúcar mezcladas.', [1]],
+      ['El azúcar y la sal entran juntos a la pared del intestino, por la misma puerta.', [3, 2]],
+      ['El agua sigue a la sal hacia dentro del cuerpo.', [2]],
+      ['Esta puerta sigue funcionando incluso con diarrea fuerte.', [2, 3]],
+      ['La SRO no detiene la diarrea. Repone el agua y la sal que el cuerpo pierde.', [3, 1]],
+    ],
+  },
+  pic: {
+    aria: 'Primer plano de la pared del intestino a la escala de las células: el interior del intestino arriba, una fila de células de la pared y un vaso sanguíneo muy pequeño abajo.',
+    gutHealthy: 'dentro del intestino', gutDiarrhoea: 'dentro del intestino: aguado', gutWater: 'agua sola en el intestino', gutOrs: 'SRO en el intestino',
+    wall: 'pared del intestino', vessel: 'vaso sanguíneo pequeño', body: 'a todo el cuerpo →',
+    door: 'puerta del azúcar y la sal', inHealthy: 'el agua y la sal entran',
+    germs: 'microbios y su veneno (toxina)', out: 'agua y sal empujadas afuera', stool: 'se pierden en heces aguadas →',
+    doorEmpty: 'puerta sin nada que llevar', together: 'azúcar y sal entran juntos', follows: 'el agua sigue', stillOut: 'siguen saliendo',
+    legend: { water: 'agua', salt: 'sal', sugar: 'azúcar', rbc: 'glóbulo rojo', germ: 'microbio' },
+  },
+  inset: { title: 'Dónde está', gut: 'intestino', closeup: 'primer plano', eyes: 'ojos hundidos', mouth: 'boca seca', gauge1: 'agua en', gauge2: 'el cuerpo' },
+  note: 'Dibujo a la escala de las células, no a tamaño real. Los puntos y el nivel de agua son una imagen, no cantidades medidas. Todavía no lo ha revisado un profesional clínico.',
+  srcSummary: n => 'Fuentes (' + n + ')',
+  srcHead: 'Fuentes de cada frase de esta página',
+  close: 'Cerrar',
+  srcLang: 'Las fuentes están en inglés; las frases en este idioma son traducciones de la página en inglés.',
+}, SHARED);
+
+const SW = Object.assign({
+  title: 'Kuhara, upungufu wa maji mwilini na ORS',
+  notice: 'Kwa madhumuni ya elimu tu. Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+  allPages: 'Kurasa zote',
+  casesLabel: 'Kilicho ndani ya utumbo',
+  cases: {
+    healthy:   { name: 'Utumbo wenye afya', sub: 'maji na chumvi vinaingia' },
+    diarrhoea: { name: 'Kuhara', sub: 'maji na chumvi vinasukumwa nje' },
+    water:     { name: 'Maji matupu', sub: 'bila chumvi, bila sukari' },
+    ors:       { name: 'ORS', sub: 'sukari na chumvi vinaingiza maji' },
+  },
+  motionOn: 'Simamisha mwendo',
+  motionOff: 'Onyesha mwendo',
+  motionHint: 'Vitone vinasogea polepole ili jicho liweze kuvifuata.',
+  heads: {
+    healthy: 'Utumbo wenye afya huingiza maji',
+    diarrhoea: 'Kuhara: maji na chumvi vinasukumwa nje',
+    water: 'Maji matupu: milango haina cha kubeba',
+    ors: 'ORS: sukari na chumvi vinaingiza maji',
+  },
+  steps: {
+    healthy: [
+      ['Huu ni ukuta wa utumbo, umechorwa mkubwa sana kuliko ulivyo.', []],
+      ['Tunapokula na kunywa, ukuta wa utumbo huingiza maji, chumvi na chakula.', [6]],
+      ['Sukari na chumvi huingia pamoja kupitia milango ya ukuta, na maji huvifuata.', [3, 2]],
+      ['Vinaingia kwenye mishipa midogo sana ya damu. Damu huvipeleka mwili mzima.', [6]],
+    ],
+    diarrhoea: [
+      ['Vijidudu huingia utumboni kupitia maji au chakula kichafu, au kutoka kwa mtu mwingine.', [1]],
+      ['Baadhi ya vijidudu hutengeneza sumu. Sumu hiyo hufanya ukuta wa utumbo usukume maji na chumvi nje.', [2]],
+      ['Maji na chumvi hutoka na kinyesi cha majimaji. Mwili hupoteza maji mengi kuliko unavyopata: huu ni upungufu wa maji mwilini.', [1, 4]],
+      ['Macho yaliyozama na mdomo mkavu ni dalili za upungufu wa maji. Watoto wachanga na wadogo hupungukiwa na maji kwa urahisi zaidi.', [1, 4, 2]],
+      ['Maji mengi yakipotea, damu na oksijeni ya kutosha huenda zisifike kwenye viungo.', [5, 4]],
+    ],
+    water: [
+      ['Maji matupu hayana chumvi wala sukari.', []],
+      ['Milango inayobeba sukari na chumvi kuingia kwenye ukuta wa utumbo haina cha kubeba.', [2, 3]],
+      ['Maji matupu hayarudishi chumvi ambayo mwili umepoteza.', [4]],
+      ['Sumu ya vijidudu bado inafanya ukuta usukume maji na chumvi nje.', [2]],
+    ],
+    ors: [
+      ['ORS (myeyusho wa kunywa wa kurudisha maji mwilini) ni maji safi yaliyochanganywa na chumvi na sukari.', [1]],
+      ['Sukari na chumvi huingia pamoja kwenye ukuta wa utumbo, kupitia mlango uleule.', [3, 2]],
+      ['Maji hufuata chumvi kuingia mwilini.', [2]],
+      ['Mlango huu huendelea kufanya kazi hata kuhara kukiwa kukali.', [2, 3]],
+      ['ORS haisimamishi kuhara. Inarudisha maji na chumvi ambavyo mwili unapoteza.', [3, 1]],
+    ],
+  },
+  pic: {
+    aria: 'Picha ya karibu ya ukuta wa utumbo kwa kiwango cha seli: ndani ya utumbo juu, safu ya seli za ukuta, na mshipa mdogo sana wa damu chini.',
+    gutHealthy: 'ndani ya utumbo', gutDiarrhoea: 'ndani ya utumbo: majimaji', gutWater: 'maji matupu utumboni', gutOrs: 'ORS utumboni',
+    wall: 'ukuta wa utumbo', vessel: 'mshipa mdogo wa damu', body: 'kwenda mwili mzima →',
+    door: 'mlango wa sukari na chumvi', inHealthy: 'maji na chumvi vinaingia',
+    germs: 'vijidudu na sumu yao (toksini)', out: 'maji na chumvi vinatoka', stool: 'vinapotea kwenye kinyesi →',
+    doorEmpty: 'mlango usio na cha kubeba', together: 'sukari na chumvi vinaingia pamoja', follows: 'maji yanafuata', stillOut: 'bado vinatoka',
+    legend: { water: 'maji', salt: 'chumvi', sugar: 'sukari', rbc: 'chembe nyekundu ya damu', germ: 'kijidudu' },
+  },
+  inset: { title: 'Mahali ilipo', gut: 'utumbo', closeup: 'picha ya karibu', eyes: 'macho yaliyozama', mouth: 'mdomo mkavu', gauge1: 'maji', gauge2: 'mwilini' },
+  note: 'Mchoro kwa kiwango cha seli, si kwa ukubwa halisi. Vitone na kiwango cha maji ni picha tu, si vipimo halisi. Bado haujakaguliwa na mtaalamu wa afya.',
+  srcSummary: n => 'Vyanzo (' + n + ')',
+  srcHead: 'Vyanzo vya kila sentensi kwenye ukurasa huu',
+  close: 'Funga',
+  srcLang: 'Vyanzo viko kwa Kiingereza; sentensi za lugha hii ni tafsiri za ukurasa wa Kiingereza.',
+}, SHARED);
+
+const HI = Object.assign({
+  title: 'दस्त, पानी की कमी और ओआरएस',
+  notice: 'केवल शैक्षिक उपयोग के लिए। यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+  allPages: 'सभी पेज',
+  casesLabel: 'आंत में क्या है',
+  cases: {
+    healthy:   { name: 'स्वस्थ आंत', sub: 'पानी और नमक अंदर जाते हैं' },
+    diarrhoea: { name: 'दस्त', sub: 'पानी और नमक बाहर धकेले जाते हैं' },
+    water:     { name: 'सादा पानी', sub: 'न नमक, न चीनी' },
+    ors:       { name: 'ओआरएस', sub: 'चीनी और नमक पानी अंदर ले जाते हैं' },
+  },
+  motionOn: 'हलचल रोकें',
+  motionOff: 'हलचल दिखाएं',
+  motionHint: 'बिंदु धीरे चलते हैं ताकि आंख उनके साथ चल सके।',
+  heads: {
+    healthy: 'स्वस्थ आंत पानी अंदर लेती है',
+    diarrhoea: 'दस्त: पानी और नमक बाहर धकेले जाते हैं',
+    water: 'सादा पानी: दरवाज़ों के पास ले जाने को कुछ नहीं',
+    ors: 'ओआरएस: चीनी और नमक पानी अंदर ले जाते हैं',
+  },
+  steps: {
+    healthy: [
+      ['यह आंत की दीवार है, जिसे असल से बहुत बड़ा बनाया गया है।', []],
+      ['जब हम खाते-पीते हैं, तो आंत की दीवार पानी, नमक और खाना अंदर लेती है।', [6]],
+      ['चीनी और नमक दीवार के दरवाज़ों से साथ-साथ अंदर जाते हैं, और पानी उनके पीछे जाता है।', [3, 2]],
+      ['वे बहुत छोटी खून की नलियों में जाते हैं। खून उन्हें पूरे शरीर तक ले जाता है।', [6]],
+    ],
+    diarrhoea: [
+      ['कीटाणु गंदे पानी या खाने से, या किसी दूसरे व्यक्ति से आंत में पहुंचते हैं।', [1]],
+      ['कुछ कीटाणु एक ज़हर बनाते हैं। इससे आंत की दीवार पानी और नमक को बाहर धकेलने लगती है।', [2]],
+      ['पानी और नमक पतले मल में बाहर निकल जाते हैं। शरीर जितना पानी लेता है, उससे ज़्यादा खोता है: यही पानी की कमी है।', [1, 4]],
+      ['धंसी हुई आंखें और सूखा मुंह पानी की कमी के लक्षण हैं। शिशुओं और छोटे बच्चों में पानी की कमी ज़्यादा आसानी से होती है।', [1, 4, 2]],
+      ['अगर बहुत ज़्यादा पानी निकल जाए, तो अंगों तक काफ़ी खून और ऑक्सीजन नहीं पहुंच पाते।', [5, 4]],
+    ],
+    water: [
+      ['सादे पानी में न नमक होता है, न चीनी।', []],
+      ['जो दरवाज़े चीनी और नमक को आंत की दीवार में ले जाते हैं, उनके पास ले जाने को कुछ नहीं होता।', [2, 3]],
+      ['सादा पानी शरीर से निकला नमक वापस नहीं लाता।', [4]],
+      ['कीटाणुओं के ज़हर से दीवार अब भी पानी और नमक बाहर धकेलती है।', [2]],
+    ],
+    ors: [
+      ['ओआरएस (पानी की कमी पूरी करने वाला पीने का घोल) साफ़ पानी है, जिसमें नमक और चीनी मिलाई गई है।', [1]],
+      ['चीनी और नमक एक ही दरवाज़े से साथ-साथ आंत की दीवार में जाते हैं।', [3, 2]],
+      ['पानी नमक के पीछे-पीछे शरीर में जाता है।', [2]],
+      ['यह दरवाज़ा तेज़ दस्त में भी काम करता रहता है।', [2, 3]],
+      ['ओआरएस दस्त को नहीं रोकता। शरीर से जो पानी और नमक निकलते हैं, यह उन्हें वापस भरता है।', [3, 1]],
+    ],
+  },
+  pic: {
+    aria: 'कोशिकाओं के पैमाने पर आंत की दीवार का नज़दीकी चित्र: ऊपर आंत का अंदरूनी हिस्सा, बीच में दीवार की कोशिकाओं की एक कतार, और नीचे एक बहुत छोटी खून की नली।',
+    gutHealthy: 'आंत के अंदर', gutDiarrhoea: 'आंत के अंदर: पतला', gutWater: 'आंत में सादा पानी', gutOrs: 'आंत में ओआरएस',
+    wall: 'आंत की दीवार', vessel: 'छोटी खून की नली', body: 'पूरे शरीर की ओर →',
+    door: 'चीनी और नमक का दरवाज़ा', inHealthy: 'पानी और नमक अंदर जाते हैं',
+    germs: 'कीटाणु और उनका ज़हर (टॉक्सिन)', out: 'पानी और नमक बाहर धकेले गए', stool: 'पतले मल में निकल जाते हैं →',
+    doorEmpty: 'दरवाज़े के पास ले जाने को कुछ नहीं', together: 'चीनी और नमक साथ-साथ अंदर', follows: 'पानी पीछे-पीछे', stillOut: 'अब भी बाहर धकेले जाते हैं',
+    legend: { water: 'पानी', salt: 'नमक', sugar: 'चीनी', rbc: 'लाल रक्त कोशिका', germ: 'कीटाणु' },
+  },
+  inset: { title: 'यह कहां है', gut: 'आंत', closeup: 'नज़दीकी चित्र', eyes: 'धंसी आंखें', mouth: 'सूखा मुंह', gauge1: 'शरीर में', gauge2: 'पानी' },
+  note: 'कोशिकाओं के पैमाने पर बना चित्र, असली नाप में नहीं। बिंदु और पानी का स्तर सिर्फ़ चित्र हैं, मापी गई मात्रा नहीं। अभी किसी चिकित्सक ने इसे नहीं जांचा है।',
+  srcSummary: n => 'स्रोत (' + n + ')',
+  srcHead: 'इस पेज के हर वाक्य के स्रोत',
+  close: 'बंद करें',
+  srcLang: 'स्रोत अंग्रेज़ी में हैं; इस भाषा के वाक्य अंग्रेज़ी पेज के अनुवाद हैं।',
+}, SHARED);
+
+const STRINGS = { en: EN, fr: FR, es: ES, sw: SW, hi: HI };
+const LANGS = ['en', 'fr', 'es', 'sw', 'hi'];
+let STR = EN, LANG = 'en';
+
+// ---------------------------------------------------------------------------------------------
+// The drawing. World: 900 by 830. Inside of the gut above (y < 392), a row of seven lining cells
+// (y 392 to 592), the tissue under them with a tiny blood vessel (centre near y 706).
+// ---------------------------------------------------------------------------------------------
+const W = 900, H = 830, TOP = 392, BASE = 592, NC = 7, CX0 = 20, CW = (880 - 20) / NC;
+const f = v => (+v).toFixed(1);
+const cellL = i => CX0 + i * CW;
+const doorX = i => cellL(i) + 0.30 * CW;
+const poreX = i => cellL(i) + 0.72 * CW;
+const capY = x => 706 + 8 * Math.sin(x / 140);
+const MID = (TOP + BASE) / 2;
+const CASES = ['healthy', 'diarrhoea', 'water', 'ors'];
+const GERMS = [[4, 0.52], [5, 0.48], [6, 0.40], [3, 0.80]];       // cell, place along the cell top
+
+// A smooth curve through points (Catmull-Rom as cubic Beziers), as in the feeding page's section.js.
+function seg(p) { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; }
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+function blob(p) { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+  for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; }
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Seeded random numbers, so each case draws the same still picture every time.
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- what moves: water, salt and sugar along routes ----------
+// A route is a list of points, each with the speed to the next one (units per second).
+function route(pts) { const T = [0]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; T.push(T[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]) / a[2]); } return { pts, T, end: T[T.length - 1] }; }
+function at(r, t) { const T = r.T; if (t <= 0) return r.pts[0]; if (t >= r.end) return r.pts[r.pts.length - 1];
+  let i = 1; while (T[i] < t) i++; const s = (t - T[i - 1]) / (T[i] - T[i - 1]), a = r.pts[i - 1], b = r.pts[i]; return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; }
+
+const RATES = {   // per second
+  healthy:   { flow: 34, drift: { w: 1.4, s: 0.7, g: 0.7 }, pair: 1.0, pairWater: 1, water: 1.2, secrete: 0 },
+  diarrhoea: { flow: 120, drift: { w: 2.2, s: 0.4, g: 0 }, pair: 0, pairWater: 0, water: 0.35, secrete: 1.8 },
+  water:     { flow: 120, drift: { w: 5.5, s: 0, g: 0 }, pair: 0, pairWater: 0, water: 0.35, secrete: 1.8 },
+  ors:       { flow: 95, drift: { w: 2.2, s: 1.2, g: 1.2 }, pair: 2.6, pairWater: 2, water: 0, secrete: 1.8 },
+};
+const LEVEL = { healthy: 0.82, diarrhoea: 0.36, water: 0.36, ors: 0.56 };   // the water gauge: a picture, not a measurement
+const TREND = { healthy: 0, diarrhoea: -1, water: -1, ors: 1 };
+
+const sim = { name: 'healthy', t: 0, p: [], acc: {}, R: rng(1), frame: 0 };
+function absorbRoute(R, i, dx, delay) {
+  const x = doorX(i) + dx, sx = Math.max(10, Math.min(890, x + (R() - 0.5) * 160)), sy = 280 + R() * 90, cy = capY(x + 24);
+  const pts = [[sx, sy, 34], [x + (sx - x) * 0.3, TOP - 34 - R() * 10, 26], [x, TOP - 8, 22], [x, TOP + 14, 30], [x + (R() - 0.5) * 12, MID, 30], [x, BASE - 4, 30], [x + 22, cy - 14 + R() * 10, 70], [x + 160, capY(x + 160) + (R() - 0.5) * 30, 80], [940, capY(940) + (R() - 0.5) * 30, 80]];
+  if (delay) pts.unshift([sx, sy, 0.0001], [sx, sy, 34]);
+  return route(pts);
+}
+function secreteRoute(R, i, dx, flow) {
+  const x = poreX(i) + dx, cy = capY(x - 30);
+  return route([[x - 40 + R() * 20, cy + (R() - 0.5) * 30, 50], [x, BASE - 4, 34], [x + (R() - 0.5) * 10, MID, 34], [x, TOP + 12, 26], [x, TOP - 10, 30], [x + 26, TOP - 46 - R() * 20, 60], [x + 130, 250 + R() * 110, flow], [960, 130 + R() * 220, flow]]);
+}
+function driftRoute(R, flow, x0) {
+  const y = 70 + R() * 300, x = x0 === undefined ? -20 : x0;
+  return route([[x, y, flow], [940, Math.max(50, Math.min(372, y + (R() - 0.5) * 80)), flow]]);
+}
+function spawn(kind, k, r, extra) { sim.p.push(Object.assign({ k, r, t: 0, ph: sim.R() * 6.28, kind }, extra || {})); }
+function step(dt) {
+  const R = sim.R, rt = RATES[sim.name];
+  sim.t += dt;
+  for (const q of sim.p) q.t += dt;
+  sim.p = sim.p.filter(q => q.t < q.r.end);
+  const due = (key, rate) => { sim.acc[key] = (sim.acc[key] || 0) + rate * dt; const n = Math.floor(sim.acc[key]); sim.acc[key] -= n; return n; };
+  for (const k of ['w', 's', 'g']) for (let n = due('d' + k, rt.drift[k]); n > 0; n--) spawn('drift', k, driftRoute(R, rt.flow));
+  for (let n = due('pair', rt.pair); n > 0; n--) {   // one salt and one sugar go through a door together; water follows
+    const i = Math.floor(R() * NC), r = absorbRoute(R, i, 0, false);
+    spawn('pair', 's', r, { off: [-5, 0] }); spawn('pair', 'g', r, { off: [6, -2] });
+    for (let m = 0; m < rt.pairWater; m++) spawn('follow', 'w', absorbRoute(R, i, 15 + m * 9, true), { t: -0.5 - m * 0.45 });
+  }
+  for (let n = due('water', rt.water); n > 0; n--) { const i = Math.floor(R() * NC); spawn('in', 'w', absorbRoute(R, i, 12, false));
+    if (sim.name === 'healthy' && R() < 0.6) spawn('in', 's', absorbRoute(R, i, 2, false)); }
+  for (let n = due('sec', rt.secrete); n > 0; n--) {   // the poison makes the wall push water and salt out
+    const i = 1 + Math.floor(R() * (NC - 1));
+    spawn('out', 'w', secreteRoute(R, i, 0, rt.flow)); spawn('out', 's', secreteRoute(R, i, 8, rt.flow), { t: -0.35 }); spawn('out', 'w', secreteRoute(R, i, -6, rt.flow), { t: -0.7 });
+  }
+}
+function setCase(name) {
+  sim.name = name; sim.t = 0; sim.p = []; sim.acc = {}; sim.R = rng(7 + CASES.indexOf(name) * 101);
+  const rt = RATES[name];
+  for (const k of ['w', 's', 'g']) { const n = Math.round(rt.drift[k] * 940 / rt.flow); for (let j = 0; j < n; j++) spawn('drift', k, driftRoute(sim.R, rt.flow, sim.R() * 900)); }
+  for (let j = 0; j < 360; j++) step(1 / 30);        // twelve seconds, so every route is filled
+}
+
+// ---------- the shapes ----------
+const DROP = 'M0,-8C3,-3 6,0 6,3.5A6,6 0 1 1 -6,3.5C-6,0 -3,-3 0,-8Z';
+function particle(k, x, y, a) {
+  const o = a < 1 ? ' opacity="' + f(a) + '"' : '';
+  if (k === 'w') return '<g transform="translate(' + f(x) + ',' + f(y) + ') scale(1.25)"' + o + '><path d="' + DROP + '" fill="url(#g-water)" stroke="#1f5f9e" stroke-width="0.9"/><ellipse cx="-2" cy="1.5" rx="1.6" ry="2.4" fill="#fff" opacity="0.75"/></g>';
+  if (k === 's') return '<rect x="' + f(x - 5.5) + '" y="' + f(y - 5.5) + '" width="11" height="11" rx="2" fill="#ffffff" stroke="#5f5d58" stroke-width="1.3" transform="rotate(18 ' + f(x) + ' ' + f(y) + ')"' + o + '/>';
+  return '<path d="M' + [0, 1, 2, 3, 4, 5].map(j => f(x + 7.5 * Math.cos(j * Math.PI / 3)) + ',' + f(y + 7.5 * Math.sin(j * Math.PI / 3))).join('L') + 'Z" fill="#f1a933" stroke="#9a5f0c" stroke-width="1.1"' + o + '/>';
+}
+function rbc(x, y, s) {
+  return '<g transform="translate(' + f(x) + ',' + f(y) + ') scale(' + f(s) + ')"><ellipse rx="15" ry="10" fill="url(#g-rbc)" stroke="#7d1720" stroke-width="1"/><ellipse rx="7" ry="4.2" fill="#c9505a" opacity="0.55"/></g>';
+}
+function germ(x, y, ang, sc) {
+  const fl = 'M-17,0C-23,-6 -28,6 -34,0S-44,-6 -48,2';
+  return '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + f(ang) + ') scale(' + f(sc || 1) + ')"><path d="' + fl + '" fill="none" stroke="#4d6a24" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<rect x="-17" y="-7" width="34" height="14" rx="7" fill="url(#g-germ)" stroke="#3f5a1c" stroke-width="1.4"/><ellipse cx="-3" cy="-2" rx="9" ry="2.2" fill="#d9eab8" opacity="0.55"/>' +
+    '<circle cx="5" cy="2" r="1.6" fill="#3f5a1c" opacity="0.6"/><circle cx="-7" cy="3" r="1.3" fill="#3f5a1c" opacity="0.5"/></g>';
+}
+function door(x, state) {   // a carrier sitting in the brush border: two lobes with a channel between
+  const c = state === 'busy' ? '#1f8a7e' : state === 'idle' ? '#9db5b1' : '#2f8f86', ln = state === 'idle' ? '#6f8784' : '#16655c';
+  let s = '';
+  if (state === 'busy') s += '<ellipse cx="' + f(x) + '" cy="' + f(TOP - 8) + '" rx="22" ry="20" fill="#5fd0c2" opacity="0.28"/>';
+  s += '<path d="' + blob([[x - 13, TOP + 6], [x - 14, TOP - 12], [x - 9, TOP - 22], [x - 3, TOP - 19], [x - 3, TOP + 6]]) + '" fill="' + c + '" stroke="' + ln + '" stroke-width="1.2"/>';
+  s += '<path d="' + blob([[x + 3, TOP + 6], [x + 3, TOP - 19], [x + 9, TOP - 22], [x + 14, TOP - 12], [x + 13, TOP + 6]]) + '" fill="' + c + '" stroke="' + ln + '" stroke-width="1.2"/>';
+  if (state === 'idle') s += '<circle cx="' + f(x) + '" cy="' + f(TOP - 28) + '" r="10" fill="none" stroke="#6f8784" stroke-width="1.4" stroke-dasharray="3 3"/>';
+  return s;
+}
+function pore(x, open_) {   // a channel the poison has opened, pushing salt and water out
+  if (!open_) return '';
+  return '<path d="' + blob([[x - 9, TOP + 6], [x - 10, TOP - 14], [x - 3, TOP - 18], [x - 3, TOP + 6]]) + '" fill="#d9662c" stroke="#8e3a12" stroke-width="1.1"/>' +
+    '<path d="' + blob([[x + 3, TOP + 6], [x + 3, TOP - 18], [x + 10, TOP - 14], [x + 9, TOP + 6]]) + '" fill="#d9662c" stroke="#8e3a12" stroke-width="1.1"/>';
+}
+function arrow(x, y0, y1, col, wd, op) {   // a soft wide arrow through a cell
+  const dir = Math.sign(y1 - y0), hl = 22 * dir, w = wd / 2;
+  return '<path d="M' + f(x - w) + ',' + f(y0) + 'L' + f(x - w) + ',' + f(y1 - hl) + 'L' + f(x - w - 9) + ',' + f(y1 - hl) + 'L' + f(x) + ',' + f(y1) + 'L' + f(x + w + 9) + ',' + f(y1 - hl) + 'L' + f(x + w) + ',' + f(y1 - hl) + 'L' + f(x + w) + ',' + f(y0) + 'Z" fill="' + col + '" opacity="' + f(op) + '"/>';
+}
+
+const DEFS = '<defs>' +
+  '<linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6cc"/><stop offset="1" stop-color="#f6eedb"/></linearGradient>' +
+  '<linearGradient id="g-lumenW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ece9"/><stop offset="1" stop-color="#eef3ec"/></linearGradient>' +
+  '<linearGradient id="g-cell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dcd3"/><stop offset="0.6" stop-color="#f1c3b9"/><stop offset="1" stop-color="#e7aea4"/></linearGradient>' +
+  '<radialGradient id="g-nuc" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#a98bc4"/><stop offset="1" stop-color="#6c4d8a"/></radialGradient>' +
+  '<linearGradient id="g-tissue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ddd4"/><stop offset="1" stop-color="#efd2c8"/></linearGradient>' +
+  '<linearGradient id="g-plasma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c9b8"/><stop offset="0.5" stop-color="#f8dccd"/><stop offset="1" stop-color="#f0c2b0"/></linearGradient>' +
+  '<radialGradient id="g-rbc" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#d4424c"/><stop offset="1" stop-color="#9a1c26"/></radialGradient>' +
+  '<radialGradient id="g-water" cx="0.35" cy="0.4" r="0.8"><stop offset="0" stop-color="#8cc4f2"/><stop offset="1" stop-color="#2f7fcc"/></radialGradient>' +
+  '<linearGradient id="g-germ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8c66e"/><stop offset="1" stop-color="#6d8f35"/></linearGradient>' +
+  '<radialGradient id="g-skin" cx="0.42" cy="0.35" r="0.75"><stop offset="0" stop-color="#9a6442"/><stop offset="1" stop-color="#6e4329"/></radialGradient>' +
+  '<radialGradient id="g-sunk" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2a160c" stop-opacity="0.75"/><stop offset="1" stop-color="#2a160c" stop-opacity="0"/></radialGradient>' +
+  '<linearGradient id="g-gauge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbdf0"/><stop offset="1" stop-color="#2a6fb8"/></linearGradient>' +
+  '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>' +
+  '</defs>';
+
+// The fixed parts of the gut wall, drawn once.
+const WALL = (() => {
+  let s = '';
+  // tissue under the cells, with fine fibres
+  s += '<rect x="0" y="' + (BASE - 4) + '" width="900" height="' + (H - BASE + 4) + '" fill="url(#g-tissue)"/>';
+  const R = rng(3);
+  for (let j = 0; j < 26; j++) { const x = R() * 900, y = BASE + 14 + R() * 190; s += '<path d="' + open([[x, y], [x + 30, y + (R() - 0.5) * 14], [x + 64, y + (R() - 0.5) * 18]]) + '" fill="none" stroke="#dcb3a8" stroke-width="1.2" opacity="0.7"/>'; }
+  // the tiny blood vessel
+  const xs = Array.from({ length: 21 }, (_, j) => -20 + j * 47);
+  const up = xs.map(x => [x, capY(x) - 36]), dn = xs.map(x => [x, capY(x) + 36]);
+  s += '<path d="M' + f(up[0][0]) + ',' + f(up[0][1]) + seg(up) + 'L' + f(dn[dn.length - 1][0]) + ',' + f(dn[dn.length - 1][1]) + seg([...dn].reverse()).replace(/^/, '') + 'Z" fill="url(#g-plasma)"/>';
+  s += '<path d="' + open(up) + '" fill="none" stroke="#d98f8a" stroke-width="9"/><path d="' + open(up.map(p => [p[0], p[1] + 4])) + '" fill="none" stroke="#c4706c" stroke-width="1.2" opacity="0.7"/>';
+  s += '<path d="' + open(dn) + '" fill="none" stroke="#d98f8a" stroke-width="9"/><path d="' + open(dn.map(p => [p[0], p[1] - 4])) + '" fill="none" stroke="#c4706c" stroke-width="1.2" opacity="0.7"/>';
+  // flat nuclei of the vessel wall
+  for (let j = 0; j < 8; j++) { const x = 40 + j * 118; s += '<ellipse cx="' + f(x) + '" cy="' + f(capY(x) - 36) + '" rx="16" ry="3.6" fill="#8c6aa6" opacity="0.8"/><ellipse cx="' + f(x + 58) + '" cy="' + f(capY(x + 58) + 36) + '" rx="16" ry="3.6" fill="#8c6aa6" opacity="0.8"/>'; }
+  // the basement layer under the cells
+  s += '<path d="' + open(Array.from({ length: 19 }, (_, j) => [j * 50, BASE + 2 + Math.sin(j) * 1.5])) + '" fill="none" stroke="#c98d84" stroke-width="3"/>';
+  s += '<rect x="0" y="' + (TOP - 2) + '" width="900" height="' + (BASE - TOP + 2) + '" fill="#d9a097"/>';
+  // the lining cells: tall cells side by side, each with a nucleus near its base and a brush border on top
+  for (let i = 0; i < NC; i++) {
+    const L = cellL(i) + 1.5, Rr = cellL(i) + CW - 1.5, bow = (i % 2 ? 3 : -3);
+    const outline = [[L, TOP + 6], [L + bow, (TOP + BASE) / 2], [L, BASE - 2], [Rr, BASE - 2], [Rr + bow, (TOP + BASE) / 2], [Rr, TOP + 6]];
+    s += '<path d="M' + f(L) + ',' + f(TOP + 4) + 'Q' + f(L + bow * 2) + ',' + f((TOP + BASE) / 2) + ' ' + f(L) + ',' + f(BASE - 2) + 'L' + f(Rr) + ',' + f(BASE - 2) + 'Q' + f(Rr + bow * 2) + ',' + f((TOP + BASE) / 2) + ' ' + f(Rr) + ',' + f(TOP + 4) + 'Q' + f((L + Rr) / 2) + ',' + f(TOP - 4) + ' ' + f(L) + ',' + f(TOP + 4) + 'Z" fill="url(#g-cell)" stroke="#c27c74" stroke-width="1.6"/>';
+    // texture: small granules
+    for (let j = 0; j < 14; j++) s += '<circle cx="' + f(L + 8 + R() * (CW - 18)) + '" cy="' + f(TOP + 24 + R() * 120) + '" r="' + f(1 + R() * 1.4) + '" fill="#d99a90" opacity="0.55"/>';
+    const nx = (L + Rr) / 2 + (R() - 0.5) * 10, ny = BASE - 58 + (R() - 0.5) * 8;
+    s += '<ellipse cx="' + f(nx) + '" cy="' + f(ny) + '" rx="' + f(CW * 0.17) + '" ry="27" fill="url(#g-nuc)" stroke="#5a3d75" stroke-width="1"/><circle cx="' + f(nx + 4) + '" cy="' + f(ny - 6) + '" r="4.5" fill="#4b2f66" opacity="0.8"/>';
+    // brush border: fine finger-like folds on the top
+    for (let x = L + 3; x < Rr - 2; x += 4.2) s += '<path d="M' + f(x) + ',' + f(TOP + 3) + 'L' + f(x) + ',' + f(TOP - 9) + '" stroke="#d48e86" stroke-width="2.4" stroke-linecap="round"/>';
+  }
+  // the edge where two cells meet is sealed: small dark ties near the top
+  for (let i = 1; i < NC; i++) s += '<rect x="' + f(cellL(i) - 2) + '" y="' + f(TOP + 6) + '" width="4" height="12" rx="2" fill="#a4605a"/>';
+  return s;
+})();
+
+// ---------- labels ----------
+let FS = 17, VB = [0, 0, 900, 830];
+const tw = (s, fs) => s.length * fs * 0.53;   // a cautious estimate of text width
+function placeX(x, s, fs, anchor) {   // keep a label inside the visible part of the picture
+  const w = tw(s, fs), lo = VB[0] + 8, hi = VB[0] + VB[2] - 8;
+  let x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+  x0 = Math.max(lo, Math.min(hi - w, x0));
+  return anchor === 'end' ? x0 + w : anchor === 'middle' ? x0 + w / 2 : x0;
+}
+function textEl(s, x, y, fs, anchor, extra) {
+  return '<text x="' + f(x) + '" y="' + f(y) + '" font-size="' + fs + '" text-anchor="' + anchor + '" fill="#221d1a" stroke="#fffaf2" stroke-width="' + f(fs * 0.28) + '" stroke-linejoin="round" paint-order="stroke" font-weight="560" ' + (extra || '') + '>' + esc(s) + '</text>';
+}
+function label(s, a, t, anchor) {
+  anchor = anchor || 'start';
+  const x = placeX(t[0], s, FS, anchor), w = tw(s, FS);
+  const tx0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+  const ex = Math.max(tx0 + 4, Math.min(tx0 + w - 4, a[0])), ey = a[1] > t[1] ? t[1] + 5 : t[1] - FS * 0.95;
+  return '<g class="lbl"><line x1="' + f(ex) + '" y1="' + f(ey) + '" x2="' + f(a[0]) + '" y2="' + f(a[1]) + '" stroke="#2a2420" stroke-width="1.2"/><circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="3" fill="#2a2420"/>' + textEl(s, x, t[1], FS, anchor) + '</g>';
+}
+function tag(s, x, y, anchor) { return '<g class="lbl">' + textEl(s, placeX(x, s, FS, anchor || 'start'), y, FS, anchor || 'start') + '</g>'; }
+
+// ---------- the inset: where this is, and what the child's body shows ----------
+function inset(name) {
+  const dry = name === 'diarrhoea' || name === 'water', mid = name === 'ors';
+  const lvl = LEVEL[name], tr = TREND[name];
+  let s = '<clipPath id="iclip"><rect x="0.5" y="0.5" width="391" height="335" rx="12"/></clipPath><rect x="0.5" y="0.5" width="391" height="335" rx="12" fill="#fffaf3"/><g clip-path="url(#iclip)">';
+  s += '<text x="14" y="27" font-size="18" font-weight="650" fill="#3a332e">' + esc(STR.inset.title) + '</text>';
+  // body and arms
+  s += '<path d="' + blob([[40, 336], [36, 230], [44, 186], [70, 166], [96, 160], [124, 160], [150, 166], [176, 186], [184, 230], [180, 336]]) + '" fill="url(#g-skin)" stroke="#4e2c1b" stroke-width="1.4"/>';
+  // a plain cotton shirt with a cut-away window over the belly
+  s += '<path d="M54,336L52,214C52,196 60,182 76,174L96,168Q110,180 124,168L144,174C160,182 168,196 168,214L166,336Z" fill="#c9783c" stroke="#7d4520" stroke-width="1.3"/>';
+  for (let y = 196; y < 336; y += 14) s += '<path d="M56,' + y + 'L164,' + y + '" stroke="#b0622b" stroke-width="2" opacity="0.5"/>';
+  s += '<path d="M76,174Q110,196 144,174" fill="none" stroke="#7d4520" stroke-width="1.3"/>';
+  s += '<ellipse cx="110" cy="276" rx="44" ry="40" fill="#f6dcd0" stroke="#7d4520" stroke-width="1.3"/>';
+  // the small intestine, coiled, in the window
+  const coil = [[78, 256], [96, 248], [122, 250], [140, 260], [132, 272], [104, 268], [84, 276], [92, 290], [120, 288], [142, 296], [128, 306], [100, 304]];
+  s += '<path d="' + open(coil) + '" fill="none" stroke="#a8554f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="' + open(coil) + '" fill="none" stroke="#e39a90" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  s += '<rect x="113" y="279" width="16" height="16" fill="none" stroke="#2f8f86" stroke-width="2.4"/>';
+  // neck and head
+  s += '<path d="M96,140L96,166Q110,174 124,166L124,140Z" fill="#7a4a2f" stroke="#4e2c1b" stroke-width="1.2"/>';
+  s += '<ellipse cx="66" cy="98" rx="8" ry="12" fill="#7d4c30" stroke="#4e2c1b" stroke-width="1.2"/><ellipse cx="154" cy="98" rx="8" ry="12" fill="#7d4c30" stroke="#4e2c1b" stroke-width="1.2"/>';
+  s += '<path d="' + blob([[110, 46], [140, 54], [154, 80], [152, 112], [138, 136], [110, 148], [82, 136], [68, 112], [66, 80], [80, 54]]) + '" fill="url(#g-skin)" stroke="#4e2c1b" stroke-width="1.4"/>';
+  // short tightly curled hair
+  s += '<path d="' + blob([[110, 40], [142, 48], [158, 72], [154, 86], [146, 74], [128, 64], [110, 62], [92, 64], [74, 74], [66, 86], [62, 72], [78, 48]]) + '" fill="#1d1410"/>';
+  const HR = rng(11);
+  for (let j = 0; j < 34; j++) { const a = Math.PI * (1.05 + HR() * 0.9), r = 38 + HR() * 10; s += '<circle cx="' + f(110 + r * Math.cos(a) * 1.15) + '" cy="' + f(84 + r * Math.sin(a) * 1.05) + '" r="' + f(3 + HR() * 2.5) + '" fill="#2a1c16"/>'; }
+  // eyes: a dark sunken hollow when the body has lost water
+  const eyes = [[94, 96], [126, 96]];
+  for (const [x, y] of eyes) {
+    if (dry || mid) s += '<ellipse cx="' + x + '" cy="' + (y + 1) + '" rx="15" ry="12" fill="url(#g-sunk)" opacity="' + (dry ? 1 : 0.55) + '"/>';
+    s += '<path d="M' + (x - 9) + ',' + y + 'Q' + x + ',' + (y - 7) + ' ' + (x + 9) + ',' + y + 'Q' + x + ',' + (y + 6) + ' ' + (x - 9) + ',' + y + 'Z" fill="#f3ece4" stroke="#3a2218" stroke-width="1"/>';
+    s += '<circle cx="' + x + '" cy="' + (y - 0.5) + '" r="4.2" fill="#2d1a10"/><circle cx="' + (x + 1.3) + '" cy="' + (y - 2) + '" r="1.3" fill="#fff" opacity="' + (dry ? 0.35 : 0.9) + '"/>';
+    if (dry) s += '<path d="M' + (x - 9.5) + ',' + y + 'Q' + x + ',' + (y - 8) + ' ' + (x + 9.5) + ',' + y + 'Q' + x + ',' + (y - 1.5) + ' ' + (x - 9.5) + ',' + y + 'Z" fill="#6a3f26" stroke="#3a2218" stroke-width="1"/>';
+    s += '<path d="M' + (x - 9) + ',' + (y - 11) + 'Q' + x + ',' + (y - 15) + ' ' + (x + 9) + ',' + (y - 11) + '" fill="none" stroke="#1d1410" stroke-width="2.4" stroke-linecap="round"/>';
+  }
+  s += '<path d="M107,100Q104,112 103,116Q110,120 117,116Q116,112 113,100" fill="none" stroke="#4e2c1b" stroke-width="1.2" opacity="0.75"/>';
+  // mouth: full and moist, or pale and dry with small cracks
+  if (dry) s += '<path d="M97,128Q110,123 123,128Q110,136 97,128Z" fill="#9b6b5a" stroke="#4e2c1b" stroke-width="1"/><path d="M104,126l1,4M110,125l0,4M116,126l-1,4" stroke="#5a3424" stroke-width="0.9"/>';
+  else s += '<path d="M96,127Q110,121 124,127Q110,138 96,127Z" fill="#7c3f36" stroke="#4e2c1b" stroke-width="1"/><path d="M103,130Q110,133 117,130" fill="none" stroke="#fff" stroke-width="1.4" opacity="0.5"/>';
+  // the water gauge
+  const gx = 334, gy = 78, gh = 226, lv = gy + gh * (1 - lvl);
+  s += '<rect x="' + gx + '" y="' + gy + '" width="30" height="' + gh + '" rx="15" fill="#eef2f4" stroke="#8d9aa3" stroke-width="1.4"/>';
+  s += '<clipPath id="gclip"><rect x="' + gx + '" y="' + gy + '" width="30" height="' + gh + '" rx="15"/></clipPath><rect x="' + gx + '" y="' + f(lv) + '" width="30" height="' + f(gy + gh - lv) + '" fill="url(#g-gauge)" clip-path="url(#gclip)"/>';
+  s += '<path d="M' + (gx + 3) + ',' + f(lv) + 'q6,-3 12,0t12,0" fill="none" stroke="#d4ecff" stroke-width="1.5" clip-path="url(#gclip)"/>';
+  s += '<line x1="' + (gx - 6) + '" y1="' + f(gy + gh * (1 - LEVEL.healthy)) + '" x2="' + (gx + 36) + '" y2="' + f(gy + gh * (1 - LEVEL.healthy)) + '" stroke="#3a332e" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  if (tr) { const ax = gx - 18, c = tr < 0 ? '#c2412d' : '#1f8a5a', y0 = lv + (tr < 0 ? -26 : 26), y1 = lv + (tr < 0 ? 10 : -10);
+    s += '<path d="M' + ax + ',' + f(y0) + 'L' + ax + ',' + f(y1) + '" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><path d="M' + (ax - 7) + ',' + f(y1 - 8 * tr * -1) + 'L' + ax + ',' + f(y1) + 'L' + (ax + 7) + ',' + f(y1 - 8 * tr * -1) + '" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  const t2 = (s_, x, y, a) => '<g class="lbl">' + '<text x="' + x + '" y="' + y + '" font-size="17" text-anchor="' + (a || 'start') + '" fill="#221d1a" stroke="#fffaf3" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-weight="560">' + esc(s_) + '</text></g>';
+  s += '</g><rect x="0.5" y="0.5" width="391" height="335" rx="12" fill="none" stroke="#d8cfc2" stroke-width="1.2"/>';
+  s += t2(STR.inset.gauge1, 349, 40, 'middle') + t2(STR.inset.gauge2, 349, 63, 'middle');
+  const lab = (s_, a, t) => '<g class="lbl"><line x1="' + (t[0] - 3) + '" y1="' + (t[1] - 5) + '" x2="' + a[0] + '" y2="' + a[1] + '" stroke="#2a2420" stroke-width="1.1"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="2.4" fill="#2a2420"/>' +
+    '<text x="' + t[0] + '" y="' + t[1] + '" font-size="17" fill="#221d1a" stroke="#fffaf3" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-weight="560">' + esc(s_) + '</text></g>';
+  s += lab(STR.inset.gut, [92, 290], [192, 260]);
+  s += lab(STR.inset.closeup, [129, 290], [192, 300]);
+  if (dry) { s += lab(STR.inset.eyes, [134, 98], [176, 90]); s += lab(STR.inset.mouth, [122, 129], [176, 156]); }
+  return s;
+}
+
+// ---------- the whole picture ----------
+let narrow = false, motionOn = true;
+function draw() {
+  const name = sim.name, P = STR.pic, rt = RATES[name], sick = name !== 'healthy';
+  let s = DEFS + '<clipPath id="pclip"><rect x="0" y="0" width="900" height="830" rx="14"/></clipPath><g clip-path="url(#pclip)">';
+  s += '<rect x="0" y="0" width="900" height="' + TOP + '" fill="url(#' + (sick ? 'g-lumenW' : 'g-lumen') + ')"/>';
+  // streaks in the gut contents, faster when watery
+  const R = rng(5);
+  for (let j = 0; j < 9; j++) { const y = 70 + j * 34 + R() * 10, x = ((R() * 900 + sim.t * rt.flow * 0.6) % 1000) - 80; s += '<path d="M' + f(x) + ',' + f(y) + 'q40,-6 80,0t80,0" fill="none" stroke="' + (sick ? '#b9cfd0' : '#e2d3ad') + '" stroke-width="2" opacity="0.7"/>'; }
+  s += WALL;
+  // the doors and the poison's channels
+  const doorState = name === 'ors' ? 'busy' : name === 'water' ? 'idle' : 'rest';
+  for (let i = 0; i < NC; i++) { s += door(doorX(i), doorState); s += pore(poreX(i), sick && i > 0); }
+  // soft arrows through the wall: which way water and salt are going
+  const down = '#14a05a', upc = '#d9481f';
+  if (name === 'healthy') [1, 3, 5].forEach(i => { s += arrow(doorX(i) + 26, TOP + 18, BASE - 12, down, 16, 0.34); });
+  if (sick) [2, 4, 6].forEach(i => { s += arrow(poreX(i) - 10, BASE - 12, TOP + 18, upc, 16, name === 'ors' ? 0.2 : 0.3); });
+  if (name === 'ors') [1, 3, 5].forEach(i => { s += arrow(doorX(i) + 16, TOP + 18, BASE - 12, down, 24, 0.36); });
+  // red blood cells flowing to the right
+  for (let j = 0; j < 12; j++) { const x = ((j * 83 + sim.t * 60) % 1000) - 50, y = capY(x) + ((j * 37) % 30 - 15); s += rbc(x, y, 0.95 + (j % 3) * 0.06); }
+  // the germs and their poison
+  if (sick) {
+    GERMS.forEach(([c, u], j) => { const x = cellL(c) + u * CW, wig = motionOn ? Math.sin(sim.t * 2 + j) * 3 : 0; s += germ(x, TOP - 26 + wig * 0.4, -8 + j * 9 + wig, 1.35); });
+    GERMS.forEach(([c], j) => { const px = poreX(c); [[-14, -24], [-4, -36], [10, -30], [18, -20]].forEach(([dx, dy], k) => { s += '<circle cx="' + f(px + dx + ((k + j) % 2) * 4) + '" cy="' + f(TOP + dy) + '" r="3.2" fill="#c0392b" stroke="#7a1d14" stroke-width="0.8"/>'; }); });
+  }
+  // water, salt and sugar
+  for (const q of sim.p) { if (q.t < 0) continue; let [x, y] = at(q.r, q.t); if (q.off) { x += q.off[0]; y += q.off[1]; }
+    if (q.kind === 'drift') y += Math.sin(q.t * 1.7 + q.ph) * 4;
+    const fade = x > 880 ? Math.max(0, (940 - x) / 60) : 1; s += particle(q.k, x, y, fade); }
+  s += '</g>';
+  // labels
+  const L = [];
+  const gutName = { healthy: P.gutHealthy, diarrhoea: P.gutDiarrhoea, water: P.gutWater, ors: P.gutOrs }[name];
+  L.push(tag(gutName, narrow ? 600 : 610, 40, 'middle'));
+  L.push(tag(P.wall, 892, BASE - 22, 'end'));
+  L.push(tag(P.vessel, 892, 654, 'end'));
+  L.push(narrow ? tag(P.body, VB[0] + 8, 654, 'start') : tag(P.body, 892, 772, 'end'));
+  if (name === 'healthy') { L.push(label(P.door, [doorX(3), TOP - 22], [narrow ? 330 : 380, 326])); L.push(label(P.inHealthy, [doorX(5) + 26, TOP + 60], [narrow ? 560 : 610, 270])); }
+  if (sick) { const g = GERMS[1], gx = cellL(g[0]) + g[1] * CW; L.push(label(P.germs, [gx - 4, TOP - 30], [600, 226])); L.push(tag(P.stool, 892, 104, 'end')); }
+  if (name === 'diarrhoea') L.push(label(P.out, [poreX(6), TOP - 12], [892, TOP + 56], 'end'));
+  if (name === 'water') { L.push(label(P.doorEmpty, [doorX(2), TOP - 38], [narrow ? 290 : 322, 330])); L.push(label(P.out, [poreX(6), TOP - 12], [892, TOP + 56], 'end')); }
+  if (name === 'ors') { L.push(label(P.together, [doorX(2), TOP - 22], [narrow ? 290 : 322, 330])); L.push(label(P.follows, [doorX(4) + 16, MID], narrow ? [470, 622] : [470, 642])); L.push(label(P.stillOut, [poreX(6), TOP - 12], [892, TOP + 56], 'end')); }
+  s += L.join('');
+  // legend, along the foot of the picture
+  const items = [['w', P.legend.water], ['s', P.legend.salt], ['g', P.legend.sugar], ['rbc', P.legend.rbc]];
+  if (sick) items.push(['germ', P.legend.germ]);
+  const lfs = FS - 1, iw = it => 26 + tw(it[1], lfs) + 18 + (it[0] === 'germ' ? 22 : 0), total = items.reduce((t, it) => t + iw(it), 0), x0 = narrow ? VB[0] + 14 : (360 + total <= 900 ? 360 : Math.max(20, 892 - total)), rows = [[]];
+  let lx = x0;
+  for (const it of items) { const w = iw(it); if (lx + w > VB[0] + VB[2] - 6 && rows[rows.length - 1].length) { rows.push([]); lx = x0; } rows[rows.length - 1].push([it, lx]); lx += w; }
+  rows.forEach((r, ri) => { const ly = 814 - (rows.length - 1 - ri) * lfs * 1.6;
+    r.forEach(([[k, txt], x]) => { const ic = k === 'rbc' ? rbc(x + 9, ly - 6, 0.65) : k === 'germ' ? germ(x + 34, ly - 6, 0, 0.6) : particle(k, x + 8, ly - 6, 1);
+      s += '<g class="lbl">' + ic + textEl(txt, x + (k === 'germ' ? 46 : 24), ly, lfs, 'start') + '</g>'; }); });
+  if (!narrow) s += '<g transform="translate(12,12) scale(0.8)">' + inset(name) + '</g>';
+  document.getElementById('pic').innerHTML = s;
+  if (narrow) document.getElementById('insetBox').innerHTML = '<svg viewBox="0 0 392 336" role="img" aria-label="' + esc(STR.inset.title) + '">' + DEFS + inset(name) + '</svg>';
+  else document.getElementById('insetBox').innerHTML = '';
+}
+
+// ---------- the page around it ----------
+function layout() {
+  const was = narrow; narrow = innerWidth < 700;
+  FS = narrow ? 25 : 17; VB = narrow ? [282, 0, 618, 830] : [0, 0, 900, 830];
+  document.getElementById('pic').setAttribute('viewBox', VB.join(' '));
+  return was !== narrow;
+}
+function renderText() {
+  const name = sim.name;
+  document.getElementById('phase').textContent = STR.heads[name];
+  document.getElementById('steps').innerHTML = STR.steps[name].map(([t, r]) => '<li>' + esc(t) + (r.length ? '<sup>' + r.join(',') + '</sup>' : '') + '</li>').join('');
+  CASES.forEach(c => document.getElementById('b-' + c).setAttribute('aria-pressed', c === name ? 'true' : 'false'));
+}
+function renderMotion() {
+  const b = document.getElementById('motion');
+  b.setAttribute('aria-pressed', motionOn ? 'true' : 'false');
+  document.getElementById('motionText').textContent = motionOn ? STR.motionOn : STR.motionOff;
+  document.getElementById('motionIco').innerHTML = motionOn ? '<rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/>' : '<path d="M3,1L13,7L3,13Z" fill="currentColor"/>';
+}
+const SWATCH = {
+  healthy: '<svg class="sw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#f1c3b9" stroke="#c27c74"/><path d="M12,5V18M7,13L12,18L17,13" fill="none" stroke="#2a9d6a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  diarrhoea: '<svg class="sw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#e2ece9" stroke="#8aa9a6"/><rect x="5" y="9" width="14" height="6" rx="3" fill="#8fb253" stroke="#3f5a1c"/><path d="M12,21V17" stroke="#d2512b" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  water: '<svg class="sw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#e2ece9" stroke="#8aa9a6"/><path transform="translate(12,13) scale(1.3)" d="' + 'M0,-8C3,-3 6,0 6,3.5A6,6 0 1 1 -6,3.5C-6,0 -3,-3 0,-8Z' + '" fill="#3d8fd6" stroke="#1f5f9e"/></svg>',
+  ors: '<svg class="sw" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#f6eedb" stroke="#c9b48a"/><path transform="translate(8,14) scale(0.95)" d="M0,-8C3,-3 6,0 6,3.5A6,6 0 1 1 -6,3.5C-6,0 -3,-3 0,-8Z" fill="#3d8fd6" stroke="#1f5f9e"/><rect x="13" y="5" width="7" height="7" rx="1.2" fill="#fff" stroke="#5f5d58"/><path d="M16.5,13l3,1.7v3.5l-3,1.7l-3,-1.7v-3.5Z" fill="#f1a933" stroke="#9a5f0c"/></svg>',
+};
+function build() {
+  document.documentElement.lang = LANG;
+  document.title = STR.title;
+  const sel = document.getElementById('lang');
+  sel.setAttribute('aria-label', STR.langLabel);
+  sel.innerHTML = LANGS.map(l => '<option value="' + l + '" lang="' + l + '">' + esc(STR.langNames[l]) + '</option>').join('');
+  sel.value = LANG;
+  const sl = document.getElementById('srcLang'); sl.textContent = STR.srcLang; sl.hidden = !STR.srcLang;
+  document.getElementById('title').textContent = STR.title;
+  document.getElementById('notice').textContent = STR.notice;
+  document.getElementById('allpages').textContent = STR.allPages;
+  const cs = document.getElementById('cases'); cs.setAttribute('aria-label', STR.casesLabel);
+  cs.innerHTML = CASES.map(c => '<button class="case" type="button" id="b-' + c + '" data-state="' + c + '" aria-pressed="false">' + SWATCH[c] + '<span><b>' + esc(STR.cases[c].name) + '</b><small>' + esc(STR.cases[c].sub) + '</small></span></button>').join('');
+  document.getElementById('motionHint').textContent = STR.motionHint;
+  document.getElementById('note').textContent = STR.note;
+  document.getElementById('srcSummary').textContent = STR.srcSummary(STR.sources.length);
+  document.getElementById('srcHead').textContent = STR.srcHead;
+  document.getElementById('srcClose').textContent = STR.close;
+  document.getElementById('srcNote').textContent = STR.srcNote;
+  document.getElementById('sourceList').innerHTML = STR.sources.map(([t, u]) => '<li>' + esc(t) + ' <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a></li>').join('');
+  document.getElementById('pic').setAttribute('aria-label', STR.pic.aria);
+}
+
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+motionOn = !reduce;
+let last = 0, raf = 0;
+function tick(ts) {
+  raf = 0; if (!motionOn) return;
+  const dt = last ? Math.min(0.1, (ts - last) / 1000) : 1 / 60; last = ts;
+  step(dt); sim.frame++; draw();
+  raf = requestAnimationFrame(tick);
+}
+function startStop(on) { motionOn = on; renderMotion(); last = 0; if (on && !raf) raf = requestAnimationFrame(tick); if (!on) draw(); }
+
+// The language: ?lang= first, then the choice stored by any patient page, then the browser's language, then English.
+function pickLang() {
+  const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+  if (STRINGS[q]) return q;
+  let st = null; try { st = localStorage.getItem('patient-ed-lang'); } catch (e) {}
+  if (st) return STRINGS[st] ? st : 'en';
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return STRINGS[nav] ? nav : 'en';
+}
+function applyLang(lang) {
+  LANG = STRINGS[lang] ? lang : 'en'; STR = STRINGS[LANG];
+  build(); renderText(); renderMotion(); draw();
+}
+LANG = pickLang(); STR = STRINGS[LANG];
+build(); layout(); setCase('healthy'); renderText(); renderMotion(); draw();
+document.getElementById('lang').addEventListener('change', e => { const l = e.target.value; try { localStorage.setItem('patient-ed-lang', l); } catch (err) {} applyLang(l); });
+document.getElementById('cases').addEventListener('click', e => { const b = e.target.closest('[data-state]'); if (!b) return; setCase(b.dataset.state); renderText(); draw(); });
+document.getElementById('motion').addEventListener('click', () => startStop(!motionOn));
+document.getElementById('srcClose').addEventListener('click', () => { document.getElementById('sources').open = false; });
+addEventListener('resize', () => { layout(); draw(); });
+if (motionOn) raf = requestAnimationFrame(tick);
+window.__state = () => ({ name: sim.name, motion: motionOn, frame: sim.frame, n: sim.p.length, level: LEVEL[sim.name], narrow, lang: LANG });
+</script>
+</body>
+</html>
