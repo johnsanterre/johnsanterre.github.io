@@ -26,7 +26,7 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
 p { margin: 0; }
 .app {
   height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
@@ -37,7 +37,9 @@ h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
 .notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 1px; padding-left: 8px; border-left: 3px solid var(--warning); }
 .notice strong { color: var(--ink); font-weight: 600; }
 .allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
-.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.topright { display: flex; gap: 8px; align-items: flex-start; }
+.lang { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; min-width: 44px; padding: 0 8px; cursor: pointer; }
+.lang:focus-visible, .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 figure.pic svg { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; aspect-ratio: 1000 / 800; display: block; }
@@ -51,7 +53,8 @@ figure.pic svg { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; aspec
 .seg button:last-child { border-right: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
 .btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; min-width: 48px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.btn svg { width: 14px; height: 14px; }
+.btn svg { width: 14px; height: 14px; flex: none; }
+.nw { white-space: nowrap; }
 .script { min-height: 0; overflow: hidden; border-top: 3px solid var(--ink); padding-top: 6px; }
 .script[data-case="pre"] { border-top-color: #b07a12; }
 .script[data-case="severe"] { border-top-color: #b3202a; }
@@ -90,10 +93,16 @@ details.src .srcbox {
   .app { height: auto; display: flex; flex-direction: column; padding: 10px 12px 16px; }
   .side { display: contents; }
   .ctl { order: 1; position: sticky; top: 0; z-index: 5; background: var(--surface); padding: 6px 0; flex-wrap: nowrap; }
-  .ctl .btn { padding: 0 10px; }
+  .ctl .btn { padding: 0 10px; flex: none; }
+  html:not([lang="en"]) body .ctl .btn { padding: 0 14px; }
+  html:not([lang="en"]) body .ctl .btn span { display: none; }
   figure.pic { order: 2; }
   .script { order: 3; margin-top: 12px; }
-  header { margin-bottom: 8px; }
+  header { margin-bottom: 8px; grid-template-columns: minmax(0, 1fr); }
+  html[lang] body header > div:first-child { display: contents; }
+  html[lang] body header .topright { grid-column: 1 / -1; grid-row: 1; justify-self: end; margin-bottom: 6px; }
+  html[lang] body header h1 { grid-column: 1 / -1; grid-row: 2; }
+  html[lang] body header .notice { grid-column: 1 / -1; grid-row: 3; margin-top: 2px; }
   h1 { font-size: 20px; }
   .notice { font-size: 12.5px; }
   figure.pic svg { flex: none; height: auto; aspect-ratio: 500 / 1526; }
@@ -102,6 +111,14 @@ details.src .srcbox {
   .script li { font-size: 17px; }
   details.src .srcbox { bottom: 12px; max-height: 80vh; }
 }
+html:not([lang="en"]) header > div:first-child { display: contents; }
+html:not([lang="en"]) header h1 { grid-column: 1; grid-row: 1; }
+html:not([lang="en"]) header .notice { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+html:not([lang="en"]) header .topright { grid-column: 2; grid-row: 1; }
+html:not([lang="en"]) .seg { max-width: 100%; }
+html:not([lang="en"]) .seg button { white-space: normal; line-height: 1.15; padding: 4px 10px; }
+html[lang="hi"] .script li { line-height: 1.5; }
+html[lang="hi"] h1, html[lang="hi"] .notice { line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -112,7 +129,10 @@ details.src .srcbox {
       <h1 id="title"></h1>
       <p class="notice" id="notice"></p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html"></a>
+    <div class="topright">
+      <select id="lang" class="lang"></select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
   </header>
 
   <figure class="pic">
@@ -123,6 +143,7 @@ details.src .srcbox {
         <summary id="srcsum"></summary>
         <div class="srcbox">
           <h2 id="srchead"></h2>
+          <p class="note" id="srclang" hidden></p>
           <p class="note" id="srcnote"></p>
           <ol id="srclist"></ol>
           <p class="note" id="srcgap"></p>
@@ -208,6 +229,193 @@ const STR = {
   ],
 };
 
+// ---------- the same strings in French, Spanish, Swahili and Hindi (TRANSLATE-RURAL.md) ----------
+// Written by a model without a native speaker; not checked. The source list, its note and the gap line stay in English.
+const TR = {
+  fr: {
+    langLabel: 'Langue',
+    title: 'Pré-éclampsie : quand les vaisseaux du placenta restent étroits',
+    noticeLead: 'À des fins éducatives uniquement.',
+    noticeRest: ' Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+    allPages: 'Toutes les pages',
+    picLabel: 'Une femme enceinte avec l’utérus montré à l’intérieur, un gros plan de l’endroit où le placenta touche la paroi de l’utérus, et un gros plan d’un de ses vaisseaux sanguins.',
+    caption: 'Dessin schématique, pas à l’échelle. Les deux gros plans sont très agrandis. Le sang est montré au ralenti.',
+    casesLabel: 'Choisissez ce que montre l’image',
+    cases: { healthy: 'En bonne santé', pre: 'Pré-éclampsie', severe: 'Signes de danger' },
+    play: 'Lecture', pause: 'Pause',
+    sources: 'Sources',
+    srcLang: 'Les sources sont en anglais ; les phrases dans cette langue sont des traductions de la page anglaise.',
+    lens1: 'Gros plan 1 : là où le placenta touche l’utérus',
+    lens2: 'Gros plan 2 : un de ses vaisseaux sanguins',
+    steps: {
+      healthy: { head: 'Une grossesse en bonne santé', items: [
+        ['Le placenta pousse dans la paroi de l’utérus. Il apporte la nourriture et l’oxygène de la mère au bébé.', [2]],
+        ['Des cellules du placenta entrent dans les vaisseaux sanguins de la mère, dans la paroi de l’utérus, et les rendent larges.', [1, 2]],
+        ['Des vaisseaux larges apportent beaucoup de sang au placenta.', [2]],
+      ] },
+      pre: { head: 'Pré-éclampsie', items: [
+        ['Ici, les cellules du placenta s’arrêtent trop tôt. Les vaisseaux restent étroits, et moins de sang arrive au placenta.', [1, 2]],
+        ['Le placenta mal nourri envoie des substances dans le sang de la mère.', [1]],
+        ['Elles abîment la paroi intérieure de ses vaisseaux sanguins. Sa tension monte.', [1, 4]],
+        ['Des protéines fuient des vaisseaux vers son corps et ses urines. Une tension élevée et des protéines dans les urines sont des signes précoces.', [1, 5]],
+      ] },
+      severe: { head: 'Signes de danger', items: [
+        ['La maladie peut toucher tout le corps. Elle peut abîmer le cerveau, le foie et les reins.', [1]],
+        ['Un fort mal de tête ou une vue trouble sont des signes de danger. La maladie peut abîmer le cerveau et causer un AVC.', [1, 4, 5]],
+        ['Un gonflement soudain du visage, des mains ou des pieds est un signe de danger. Une douleur en haut du ventre, sous les côtes, là où se trouve le foie, aussi.', [1, 5, 6]],
+        ['Des convulsions (éclampsie) peuvent suivre. Elles peuvent mettre sa vie en danger.', [4]],
+        ['Le bébé reçoit moins de nourriture et d’oxygène et peut grandir lentement. Ces signes peuvent aussi commencer dans les jours ou les semaines après l’accouchement.', [1, 5]],
+      ] },
+    },
+    lab: {
+      placenta: 'placenta', baby: 'bébé', babySmall: 'bébé qui\ngrandit\nlentement', womb: 'utérus', vessels: 'ses vaisseaux\nsanguins',
+      substances: 'substances\ndans son sang', pressure: 'la tension\nmonte',
+      brain: 'cerveau : mal\nde tête,\nconvulsions', sight: 'vue\ntrouble', face: 'visage\ngonflé', hands: 'mains\ngonflées', feet: 'pieds\ngonflés', ribs: 'douleur sous\nles côtes', liver: 'foie',
+      babySide: 'côté bébé du placenta', mothersBlood: 'sang de la mère', wombWall: 'paroi de\nl’utérus',
+      wide: 'vaisseau élargi', narrow: 'vaisseau qui\nreste étroit', cells: 'cellules du\nplacenta', cellsShort: 'les cellules\ns’arrêtent\ntôt',
+      back: 'le sang\nrepart', less: 'moins\nde sang', out: 'substances\nqui vont dans\nson sang',
+      lining: 'paroi intérieure', blood: 'sang', harmed: 'paroi intérieure\nabîmée', rises: 'la tension monte\n(140/90 ou plus, c’est élevé)', protein: 'les protéines\nfuient',
+    },
+  },
+  es: {
+    langLabel: 'Idioma',
+    title: 'Preeclampsia: cuando los vasos de la placenta siguen estrechos',
+    noticeLead: 'Solo con fines educativos.',
+    noticeRest: ' Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+    allPages: 'Todas las páginas',
+    picLabel: 'Una mujer embarazada con el útero visto por dentro, un primer plano del lugar donde la placenta se une a la pared del útero y un primer plano de uno de sus vasos sanguíneos.',
+    caption: 'Dibujo esquemático, no a escala. Los dos primeros planos están muy aumentados. La sangre se muestra más lenta.',
+    casesLabel: 'Elija lo que muestra la imagen',
+    cases: { healthy: 'Sana', pre: 'Preeclampsia', severe: 'Señales de peligro' },
+    play: 'Reproducir', pause: 'Pausa',
+    sources: 'Fuentes',
+    srcLang: 'Las fuentes están en inglés; las frases en este idioma son traducciones de la página en inglés.',
+    lens1: 'Primer plano 1: donde la placenta se une al útero',
+    lens2: 'Primer plano 2: uno de sus vasos sanguíneos',
+    steps: {
+      healthy: { head: 'Un embarazo sano', items: [
+        ['La placenta crece dentro de la pared del útero. Lleva alimento y oxígeno de la madre al bebé.', [2]],
+        ['Células de la placenta entran en los vasos sanguíneos de la madre, en la pared del útero, y los hacen anchos.', [1, 2]],
+        ['Los vasos anchos llevan mucha sangre a la placenta.', [2]],
+      ] },
+      pre: { head: 'Preeclampsia', items: [
+        ['Aquí las células de la placenta se quedan cortas. Los vasos siguen estrechos y llega menos sangre a la placenta.', [1, 2]],
+        ['La placenta mal alimentada envía sustancias a la sangre de la madre.', [1]],
+        ['Estas dañan la capa interna de sus vasos sanguíneos. Le sube la presión.', [1, 4]],
+        ['La proteína se escapa de los vasos hacia su cuerpo y su orina. La presión alta y la proteína en la orina son señales tempranas.', [1, 5]],
+      ] },
+      severe: { head: 'Señales de peligro', items: [
+        ['La enfermedad puede llegar a todo el cuerpo. Puede dañar el cerebro, el hígado y los riñones.', [1]],
+        ['Un dolor de cabeza fuerte o la vista borrosa son señales de peligro. La enfermedad puede dañar el cerebro y causar un derrame cerebral.', [1, 4, 5]],
+        ['Una hinchazón repentina de la cara, las manos o los pies es una señal de peligro. También el dolor arriba en la barriga, bajo las costillas, donde está el hígado.', [1, 5, 6]],
+        ['Pueden venir convulsiones (eclampsia). Pueden poner su vida en peligro.', [4]],
+        ['El bebé recibe menos alimento y oxígeno y puede crecer despacio. Estas señales también pueden empezar días o semanas después del parto.', [1, 5]],
+      ] },
+    },
+    lab: {
+      placenta: 'placenta', baby: 'bebé', babySmall: 'el bebé\ncrece\ndespacio', womb: 'útero', vessels: 'sus vasos\nsanguíneos',
+      substances: 'sustancias\nen su sangre', pressure: 'sube la\npresión',
+      brain: 'cerebro: dolor\nde cabeza,\nconvulsiones', sight: 'vista\nborrosa', face: 'cara\nhinchada', hands: 'manos\nhinchadas', feet: 'pies\nhinchados', ribs: 'dolor bajo\nlas costillas', liver: 'hígado',
+      babySide: 'lado del bebé en la placenta', mothersBlood: 'sangre de la madre', wombWall: 'pared del\nútero',
+      wide: 'vaso ensanchado', narrow: 'el vaso sigue\nestrecho', cells: 'células de\nla placenta', cellsShort: 'las células\nse quedan\ncortas',
+      back: 'la sangre\nregresa', less: 'menos\nsangre', out: 'sustancias\nque pasan a\nsu sangre',
+      lining: 'capa interna', blood: 'sangre', harmed: 'capa interna\ndañada', rises: 'sube la presión\n(140/90 o más es alta)', protein: 'la proteína\nse escapa',
+    },
+  },
+  sw: {
+    langLabel: 'Lugha',
+    title: 'Pre-eklampsia: mishipa ya kondo la nyuma inapobaki myembamba',
+    noticeLead: 'Kwa madhumuni ya elimu tu.',
+    noticeRest: ' Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+    allPages: 'Kurasa zote',
+    picLabel: 'Mwanamke mjamzito akionyeshwa mji wa mimba ndani yake, picha ya karibu ya mahali kondo la nyuma linapogusa ukuta wa mji wa mimba, na picha ya karibu ya mmoja wa mishipa yake ya damu.',
+    caption: 'Mchoro wa kuelezea, si kwa kipimo halisi. Picha mbili za karibu zimekuzwa sana. Damu inaonyeshwa ikienda polepole.',
+    casesLabel: 'Chagua picha ionyeshe nini',
+    cases: { healthy: 'Afya njema', pre: 'Pre-eklampsia', severe: 'Dalili za hatari' },
+    play: 'Cheza', pause: 'Simamisha',
+    sources: 'Vyanzo',
+    srcLang: 'Vyanzo viko kwa Kiingereza; sentensi za lugha hii ni tafsiri za ukurasa wa Kiingereza.',
+    lens1: 'Karibu 1: kondo linapogusa mji wa mimba',
+    lens2: 'Karibu 2: mmoja wa mishipa yake ya damu',
+    steps: {
+      healthy: { head: 'Mimba yenye afya', items: [
+        ['Kondo la nyuma hukua ndani ya ukuta wa mji wa mimba. Huleta chakula na oksijeni kutoka kwa mama kwenda kwa mtoto.', [2]],
+        ['Seli za kondo la nyuma huingia kwenye mishipa ya damu ya mama katika ukuta wa mji wa mimba na kuifanya kuwa mipana.', [1, 2]],
+        ['Mishipa mipana huleta damu nyingi kwenye kondo la nyuma.', [2]],
+      ] },
+      pre: { head: 'Pre-eklampsia', items: [
+        ['Hapa seli za kondo la nyuma huishia njiani. Mishipa inabaki myembamba, na damu kidogo inafika kwenye kondo la nyuma.', [1, 2]],
+        ['Kondo la nyuma lisilopata chakula cha kutosha hutuma vitu fulani kwenye damu ya mama.', [1]],
+        ['Vitu hivi huharibu utando wa ndani wa mishipa yake ya damu. Shinikizo lake la damu hupanda.', [1, 4]],
+        ['Protini huvuja kutoka kwenye mishipa kuingia mwilini mwake na kwenye mkojo. Shinikizo la juu la damu na protini kwenye mkojo ni dalili za mapema.', [1, 5]],
+      ] },
+      severe: { head: 'Dalili za hatari', items: [
+        ['Ugonjwa unaweza kufika mwili mzima. Unaweza kudhuru ubongo, ini na figo.', [1]],
+        ['Maumivu makali ya kichwa au kuona kwa ukungu ni dalili za hatari. Ugonjwa unaweza kudhuru ubongo na kusababisha kiharusi.', [1, 4, 5]],
+        ['Kuvimba ghafla kwa uso, mikono au miguu ni dalili ya hatari. Vivyo hivyo maumivu juu ya tumbo, chini ya mbavu, mahali ini lilipo.', [1, 5, 6]],
+        ['Kifafa (eklampsia) kinaweza kufuata. Kinaweza kuhatarisha maisha yake.', [4]],
+        ['Mtoto hupata chakula na oksijeni kidogo na anaweza kukua polepole. Dalili hizi pia zinaweza kuanza katika siku au wiki baada ya kujifungua.', [1, 5]],
+      ] },
+    },
+    lab: {
+      placenta: 'kondo la\nnyuma', baby: 'mtoto', babySmall: 'mtoto\nanakua\npolepole', womb: 'mji wa\nmimba', vessels: 'mishipa yake\nya damu',
+      substances: 'vitu kwenye\ndamu yake', pressure: 'shinikizo\nla damu\nlinapanda',
+      brain: 'ubongo:\nmaumivu ya\nkichwa, kifafa', sight: 'kuona kwa\nukungu', face: 'uso\numevimba', hands: 'mikono\nimevimba', feet: 'miguu\nimevimba', ribs: 'maumivu\nchini ya\nmbavu', liver: 'ini',
+      babySide: 'upande wa mtoto wa kondo', mothersBlood: 'damu ya mama', wombWall: 'ukuta wa\nmji wa mimba',
+      wide: 'mshipa umepanuka', narrow: 'mshipa unabaki\nmwembamba', cells: 'seli za kondo', cellsShort: 'seli\nhuishia\nnjiani',
+      back: 'damu\ninarudi', less: 'damu\nkidogo', out: 'vitu\nvinaingia\nkwenye damu',
+      lining: 'utando wa ndani', blood: 'damu', harmed: 'utando\numeharibika', rises: 'shinikizo linapanda\n(140/90 au zaidi ni juu)', protein: 'protini\ninavuja',
+    },
+  },
+  hi: {
+    langLabel: 'भाषा',
+    title: 'प्री-एक्लेम्पसिया: जब आँवल की नसें संकरी रह जाती हैं',
+    noticeLead: 'केवल शैक्षिक उपयोग के लिए।',
+    noticeRest: ' यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+    allPages: 'सभी पेज',
+    picLabel: 'एक गर्भवती महिला, जिसके अंदर बच्चेदानी दिखाई गई है; पास से वह जगह जहाँ आँवल बच्चेदानी की दीवार से जुड़ता है; और पास से उसकी एक खून की नस।',
+    caption: 'समझाने के लिए बना चित्र, असली नाप में नहीं। पास से दिखाए गए दोनों हिस्से बहुत बड़े करके दिखाए गए हैं। खून का बहाव धीमा करके दिखाया गया है।',
+    casesLabel: 'चुनें कि चित्र क्या दिखाए',
+    cases: { healthy: 'स्वस्थ', pre: 'प्री-एक्लेम्पसिया', severe: 'खतरे के लक्षण' },
+    play: 'चलाएँ', pause: 'रोकें',
+    sources: 'स्रोत',
+    srcLang: 'स्रोत अंग्रेज़ी में हैं; इस भाषा के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+    lens1: 'पास से 1: जहाँ आँवल बच्चेदानी से जुड़ता है',
+    lens2: 'पास से 2: उसकी एक खून की नस',
+    steps: {
+      healthy: { head: 'स्वस्थ गर्भावस्था', items: [
+        ['आँवल बच्चेदानी की दीवार में बढ़ता है। यह माँ से बच्चे तक खाना और ऑक्सीजन पहुँचाता है।', [2]],
+        ['आँवल की कोशिकाएँ बच्चेदानी की दीवार में माँ की खून की नसों में जाती हैं और उन्हें चौड़ा कर देती हैं।', [1, 2]],
+        ['चौड़ी नसें आँवल तक भरपूर खून पहुँचाती हैं।', [2]],
+      ] },
+      pre: { head: 'प्री-एक्लेम्पसिया', items: [
+        ['यहाँ आँवल की कोशिकाएँ बीच में ही रुक जाती हैं। नसें संकरी रह जाती हैं, और आँवल तक कम खून पहुँचता है।', [1, 2]],
+        ['कम पोषण पाने वाला आँवल माँ के खून में कुछ पदार्थ भेजता है।', [1]],
+        ['ये उसकी खून की नसों की अंदरूनी परत को नुकसान पहुँचाते हैं। उसका ब्लड प्रेशर बढ़ जाता है।', [1, 4]],
+        ['प्रोटीन नसों से रिसकर उसके शरीर और पेशाब में चला जाता है। ज़्यादा ब्लड प्रेशर और पेशाब में प्रोटीन शुरुआती लक्षण हैं।', [1, 5]],
+      ] },
+      severe: { head: 'खतरे के लक्षण', items: [
+        ['यह बीमारी पूरे शरीर तक पहुँच सकती है। यह दिमाग, लिवर और गुर्दों को नुकसान पहुँचा सकती है।', [1]],
+        ['तेज़ सिरदर्द या धुंधला दिखना खतरे के लक्षण हैं। यह बीमारी दिमाग को नुकसान पहुँचा सकती है और ब्रेन स्ट्रोक ला सकती है।', [1, 4, 5]],
+        ['चेहरे, हाथों या पैरों में अचानक सूजन खतरे का लक्षण है। पेट के ऊपरी हिस्से में, पसलियों के नीचे, जहाँ लिवर होता है, दर्द भी।', [1, 5, 6]],
+        ['इसके बाद दौरे (एक्लेम्पसिया) पड़ सकते हैं। इनसे उसकी जान खतरे में पड़ सकती है।', [4]],
+        ['बच्चे को कम खाना और ऑक्सीजन मिलती है और वह धीरे बढ़ सकता है। ये लक्षण जन्म के बाद के दिनों या हफ़्तों में भी शुरू हो सकते हैं।', [1, 5]],
+      ] },
+    },
+    lab: {
+      placenta: 'आँवल', baby: 'बच्चा', babySmall: 'बच्चा धीरे\nबढ़ता है', womb: 'बच्चेदानी', vessels: 'उसकी खून\nकी नसें',
+      substances: 'उसके खून में\nपदार्थ', pressure: 'ब्लड प्रेशर\nबढ़ता है',
+      brain: 'दिमाग: सिरदर्द,\nदौरे', sight: 'धुंधला\nदिखना', face: 'चेहरे पर\nसूजन', hands: 'हाथों में\nसूजन', feet: 'पैरों में\nसूजन', ribs: 'पसलियों के\nनीचे दर्द', liver: 'लिवर',
+      babySide: 'आँवल का बच्चे वाला हिस्सा', mothersBlood: 'माँ का खून', wombWall: 'बच्चेदानी की\nदीवार',
+      wide: 'चौड़ी की गई नस', narrow: 'नस संकरी\nरहती है', cells: 'आँवल की\nकोशिकाएँ', cellsShort: 'कोशिकाएँ बीच\nमें रुकती हैं',
+      back: 'खून वापस\nजाता है', less: 'कम खून', out: 'पदार्थ उसके\nखून में\nजाते हैं',
+      lining: 'अंदरूनी परत', blood: 'खून', harmed: 'परत को\nनुकसान', rises: 'प्रेशर बढ़ता है\n(140/90 या ज़्यादा ऊँचा है)', protein: 'प्रोटीन बाहर\nरिसता है',
+    },
+  },
+};
+const LANGS = { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' };
+let T = STR, LANG = 'en';
+
 // ---------- drawing helpers ----------
 const f = v => v.toFixed(1);
 const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
@@ -220,15 +428,15 @@ const mv = (p, dx, dy) => p.map(q => [q[0] + dx, q[1] + dy]);
 const scl = (p, c, sx, sy = sx) => p.map(q => [c[0] + (q[0] - c[0]) * sx, c[1] + (q[1] - c[1]) * sy]);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const INK = '#26211f', HALO = '#fffdf8', DANGER = '#d6362b', ACCENT = '#2a78d6', SUB = '#7c4bc0';
-const FONT = 'font-family="-apple-system, Helvetica Neue, Arial, sans-serif"';
+const FONT = 'font-family="-apple-system, Helvetica Neue, Arial, \'Kohinoor Devanagari\', \'Noto Sans Devanagari\', \'Nirmala UI\', sans-serif"';
 // A name on the picture with a thin leader line. at is the point named, pos is where the text starts.
-function label(text, at, pos, anchor = 'start', size = 18) {
-  const lines = text.split('\n'), lh = size * 1.12, tx = pos[0], ty = pos[1];
+function label(text, at, pos, anchor = 'start', size = 18, up = false) {
+  const lines = text.split('\n'), lh = size * (LANG === 'hi' ? 1.3 : 1.12), tx = pos[0], ty = pos[1] - (up ? (lines.length - 1) * lh : 0);
   const ex = anchor === 'end' ? tx + 5 : tx - 5;
-  let s = '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ty - size * 0.35) + '" stroke="' + INK + '" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.2" fill="' + INK + '"/>';
+  let s = '<g class="lab"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ty - size * 0.35) + '" stroke="' + INK + '" stroke-width="1.3"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.2" fill="' + INK + '"/>';
   s += '<text class="lbl" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" font-size="' + size + '" ' + FONT + ' fill="' + INK + '" stroke="' + HALO + '" stroke-width="5" paint-order="stroke" stroke-linejoin="round">';
   lines.forEach((l, i) => { s += '<tspan x="' + tx + '" dy="' + (i ? lh : 0) + '">' + esc(l) + '</tspan>'; });
-  return s + '</text>';
+  return s + '</text></g>';
 }
 const ring = (c, r, col = DANGER, w = 3) => '<circle cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-dasharray="7 5"/>';
 const badge = (n, c) => '<circle cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="13" fill="' + ACCENT + '"/><text x="' + f(c[0]) + '" y="' + f(c[1] + 6) + '" text-anchor="middle" font-size="17" font-weight="700" ' + FONT + ' fill="#fff">' + n + '</text>';
@@ -336,7 +544,7 @@ function mother(st) {
   s += '<g id="dyn-mother"></g></g>';
   // names, in the group's own space (the figure is moved by OX)
   const P = (x, y) => [x + OX, y];
-  const L = STR.lab;
+  const L = T.lab;
   s += label(L.placenta, P(262, 300), [384, 252]) + label(sev ? L.babySmall : L.baby, P(256, 420), [384, 420]) + label(L.womb, P(298, 440), [384, 486]);
   s += label(L.vessels, P(176, 290), [150, 284], 'end');
   if (pre) s += label(L.substances, P(196, 212), [150, 204], 'end') + label(L.pressure, P(166, 380), [150, 372], 'end');
@@ -354,7 +562,7 @@ function motherFlow(st, t) {
 }
 
 // ---------- close-up 1: where the placenta meets the womb (local box 490 by 450) ----------
-const ART = [110, 296], VEIN = 420, TOP = 300, BOT = 446;
+const ART = [110, 286], VEIN = 454, TOP = 300, BOT = 446;
 function artery(x0, healthy) {
   const L = [], R = [], C = [];
   for (let y = BOT; y >= TOP; y -= 4) {
@@ -367,8 +575,8 @@ function artery(x0, healthy) {
   return { C, L, R };
 }
 function lens1(st) {
-  const pre = st !== 'healthy', L = STR.lab;
-  let s = '<text x="6" y="22" font-size="19" font-weight="650" ' + FONT + ' fill="' + INK + '">' + esc(STR.lens1) + '</text>';
+  const pre = st !== 'healthy', L = T.lab;
+  let s = '<text x="6" y="22" font-size="19" font-weight="650" ' + FONT + ' fill="' + INK + '">' + esc(T.lens1) + '</text>';
   s += '<clipPath id="cl-l1"><rect x="4" y="34" width="482" height="412" rx="14"/></clipPath><g clip-path="url(#cl-l1)">';
   s += '<rect x="4" y="34" width="482" height="412" fill="' + (pre ? 'url(#g-space-pale)' : 'url(#g-space)') + '"/>';
   // villi: the baby's side of the placenta, branching down into the mother's blood
@@ -398,15 +606,15 @@ function lens1(st) {
     // placenta cells: along the whole wall when the vessel is made wide, only near its mouth when they stop short
     A.C.forEach((q, i) => { const y = q[1]; if (i % 3) return; if (pre && y > 330) return; if (!pre && y > 432) return;
       [A.L[i][0] - 2, A.R[i][0] + 2].forEach(x => { s += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="5.5" ry="3.8" fill="#8b7fd0" stroke="#4e4296" stroke-width="1"/>'; }); });
-    if (pre) [[-26, 312], [24, 322], [-20, 330], [30, 306]].forEach(([dx, y]) => { s += '<ellipse cx="' + (x0 + dx) + '" cy="' + y + '" rx="5.5" ry="3.8" fill="#8b7fd0" stroke="#4e4296" stroke-width="1"/>'; });
+    if (pre) [[-11, 316], [22, 322], [-10, 336], [28, 306]].forEach(([dx, y]) => { s += '<ellipse cx="' + (x0 + dx) + '" cy="' + y + '" rx="5.5" ry="3.8" fill="#8b7fd0" stroke="#4e4296" stroke-width="1"/>'; });
   });
   s += '<g id="dyn-l1"></g></g>';
   s += '<rect x="4" y="34" width="482" height="412" rx="14" fill="none" stroke="' + ACCENT + '" stroke-width="2.5"/>' + badge(1, [470, 22]);
   // names
   const A0 = artery(ART[1], !pre), mouth = A0.C[A0.C.length - 1];
-  s += label(L.babySide, [200, 58], [210, 100]) + label(L.mothersBlood, [110, 262], [20, 282]) + label(L.wombWall, [210, 420], [160, 438]);
-  if (!pre) s += label(L.wide, [mouth[0] + 22, 318], [300, 276]) + label(L.cells, [ART[0] + 14, 380], [150, 372]) + label(L.back, [VEIN - 14, 404], [392, 392], 'end');
-  else s += label(L.narrow, [ART[1] + 8, 360], [300, 276]) + label(L.cellsShort, [ART[0] + 24, 322], [146, 346]) + label(L.out, [VEIN - 14, 404], [392, 392], 'end') + label(L.less, [ART[0] + 6, 292], [164, 262]);
+  s += label(L.babySide, [200, 58], [210, 100]) + label(L.mothersBlood, [110, 262], [20, 282]) + label(L.wombWall, [200, 422], [145, 438], 'start', 18, true);
+  if (!pre) s += label(L.wide, [mouth[0] + 22, 318], [300, 276]) + label(L.cells, [ART[0] + 14, 376], [140, 360]) + label(L.back, [VEIN - 14, 404], [428, 392], 'end');
+  else s += label(L.narrow, [ART[1] + 8, 360], [300, 276], 'start', 18, true) + label(L.cellsShort, [ART[0] + 22, 326], [140, 344]) + label(L.out, [VEIN - 14, 404], [428, 392], 'end') + label(L.less, [ART[0] - 6, 302], [89, 322], 'end');
   return s;
 }
 function lens1Flow(st, t) {
@@ -415,7 +623,7 @@ function lens1Flow(st, t) {
   ART.forEach((x0, k) => {
     const A = artery(x0, !pre), up = A.C.map(q => q);
     const mouth = up[up.length - 1];
-    const route = [...up.filter((_, i) => i % 2 === 0), [mouth[0] + (k ? 10 : 30), 230], [k ? 360 : 210, k ? 210 : 190], [VEIN, 262], [VEIN, TOP + 10], [VEIN, BOT + 10]];
+    const route = [...up.filter((_, i) => i % 2 === 0), [mouth[0] + (k ? 10 : 30), 230], [k ? 360 : 210, k ? 210 : 190], [VEIN - 6, 262], [VEIN, TOP + 10], [VEIN, BOT + 10]];
     const at = along(dense(route, 4)), n = pre ? 3 : 11;
     for (let i = 0; i < n; i++) { const p = at(t * 0.07 + i / n + k * 0.05); s += '<ellipse cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" rx="6" ry="4" fill="#e2464b" stroke="#7a1520" stroke-width="1"/>'; }
   });
@@ -428,8 +636,8 @@ function lens1Flow(st, t) {
 const V = { top: 112, li: 132, lo: 230, bot: 250 }, L2H = 302, MID = (V.li + V.lo) / 2;
 function gapsAt(i) { return i % 3 === 1; }
 function lens2(st) {
-  const pre = st !== 'healthy', L = STR.lab;
-  let s = '<text x="6" y="22" font-size="19" font-weight="650" ' + FONT + ' fill="' + INK + '">' + esc(STR.lens2) + '</text>';
+  const pre = st !== 'healthy', L = T.lab;
+  let s = '<text x="6" y="22" font-size="19" font-weight="650" ' + FONT + ' fill="' + INK + '">' + esc(T.lens2) + '</text>';
   s += '<clipPath id="cl-l2"><rect x="4" y="34" width="482" height="' + L2H + '" rx="14"/></clipPath><g clip-path="url(#cl-l2)">';
   s += '<rect x="4" y="34" width="482" height="' + L2H + '" fill="#f1d4c3"/>';
   for (let i = 0; i < 52; i++) { const x = 14 + (i * 37) % 470, y = [46, 72, 96, 270, 296, 322][i % 6]; s += '<ellipse cx="' + (x + (i % 6) * 9) % 490 + '" cy="' + y + '" rx="15" ry="10" fill="#f7e2d6" stroke="#d9a99a" stroke-width="1"/><circle cx="' + ((x + (i % 6) * 9) % 490 + 3) + '" cy="' + (y + 1) + '" r="3" fill="#c99484" opacity="0.6"/>'; }
@@ -503,7 +711,7 @@ function render() {
   s += '<g id="g-l2" transform="translate(' + Lo.l2 + ')">' + lens2(st) + '</g>';
   svg.innerHTML = s;
   frame();
-  const S = STR.steps[st];
+  const S = T.steps[st];
   $('stephead').textContent = S.head;
   $('steps').innerHTML = S.items.map(([t, n]) => '<li>' + esc(t) + '<sup>' + n.join(',') + '</sup></li>').join('');
   $('script').setAttribute('data-case', st);
@@ -525,22 +733,44 @@ function setPlaying(on) {
   state.playing = on; last = 0;
   const b = $('play');
   b.setAttribute('aria-pressed', String(on));
-  b.innerHTML = (on ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13Z" fill="currentColor"/></svg>') + '<span>' + (on ? STR.pause : STR.play) + '</span>';
+  b.setAttribute('aria-label', on ? T.pause : T.play);
+  b.innerHTML = (on ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1 L13 7 L3 13Z" fill="currentColor"/></svg>') + '<span>' + (on ? T.pause : T.play) + '</span>';
   if (on && !raf) raf = requestAnimationFrame(tick);
 }
 
-// ---------- fill the page from STR ----------
-document.title = STR.title;
-$('title').textContent = STR.title;
-$('notice').innerHTML = '<strong>' + esc(STR.noticeLead) + '</strong>' + esc(STR.noticeRest);
-$('allpages').textContent = STR.allPages;
-$('pic').setAttribute('aria-label', STR.picLabel);
-$('cap').textContent = STR.caption;
-$('srcsum').textContent = STR.sources; $('srchead').textContent = STR.sources;
-$('srcnote').textContent = STR.srcNote; $('srcgap').textContent = STR.srcGap;
-$('srclist').innerHTML = STR.list.map((t, i) => '<li data-n="' + (i + 1) + '">' + t + ' <a href="' + STR.urls[i] + '">' + STR.urls[i] + '</a></li>').join('');
-$('cases').setAttribute('aria-label', STR.casesLabel);
-$('cases').innerHTML = Object.entries(STR.cases).map(([k, v]) => '<button type="button" data-c="' + k + '" aria-pressed="false">' + esc(v) + '</button>').join('');
+// ---------- fill the page in the chosen language ----------
+const KEY = 'patient-ed-lang';
+function applyLang(lang) {
+  LANG = TR[lang] ? lang : 'en';
+  T = LANG === 'en' ? STR : Object.assign({}, STR, TR[LANG]);
+  document.documentElement.lang = LANG;
+  document.title = T.title;
+  $('title').textContent = T.title;
+  $('notice').innerHTML = '<strong>' + esc(T.noticeLead) + '</strong>' + esc(T.noticeRest);
+  $('allpages').textContent = T.allPages;
+  $('lang').setAttribute('aria-label', T.langLabel || 'Language');
+  $('lang').value = LANG;
+  $('pic').setAttribute('aria-label', T.picLabel);
+  $('cap').textContent = T.caption;
+  $('srcsum').textContent = T.sources; $('srchead').textContent = T.sources;
+  $('srclang').textContent = T.srcLang || ''; $('srclang').hidden = LANG === 'en';
+  $('srcnote').textContent = STR.srcNote; $('srcgap').textContent = STR.srcGap;
+  $('srclist').innerHTML = STR.list.map((t, i) => '<li data-n="' + (i + 1) + '">' + t + ' <a href="' + STR.urls[i] + '">' + STR.urls[i] + '</a></li>').join('');
+  $('cases').setAttribute('aria-label', T.casesLabel);
+  $('cases').innerHTML = Object.entries(T.cases).map(([k, v]) => '<button type="button" data-c="' + k + '" aria-pressed="false">' + esc(v).replace(/(\S*-\S*)/g, '<span class="nw">$1</span>') + '</button>').join('');
+  if ($('pic').firstChild) { render(); setPlaying(state.playing); }
+}
+$('lang').innerHTML = Object.entries(LANGS).map(([k, v]) => '<option value="' + k + '" lang="' + k + '">' + v + '</option>').join('');
+$('lang').addEventListener('change', e => { try { localStorage.setItem(KEY, e.target.value); } catch (err) {} applyLang(e.target.value); });
+function startLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q && LANGS[q]) return q;
+  let stored = null; try { stored = localStorage.getItem(KEY); } catch (err) {}
+  if (stored) return LANGS[stored] ? stored : 'en';
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return LANGS[nav] ? nav : 'en';
+}
+applyLang(startLang());
 $('cases').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.kase = b.dataset.c; render(); });
 $('play').addEventListener('click', () => setPlaying(!state.playing));
 state.layout = phone.matches ? 'tall' : 'wide';
