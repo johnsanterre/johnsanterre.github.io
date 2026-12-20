@@ -6,601 +6,597 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heart failure: where the fluid goes</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/heart-failure-fluid/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md, REBUILD-BRIEF.md). John's clean style tokens from references/clean-style/clean.css.
+     Every sentence is listed with its source in SOURCES.md; the four design questions are answered in DESIGN-NOTES.md. Schematic drawing by Claude; not reviewed by a clinician. -->
 <style>
-/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
   --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
-  --plate: #f4f1eb;
+  --series-1: #2a78d6; --warning: #fab219; --accent: #a8262f;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
-    --plate: #ece8e0;
+    --page: #0d0d0d; --surface: #161615; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #4a4a46; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --accent: #e0646b;
   }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 10px 20px 8px; display: flex; flex-direction: column; gap: 7px;
-}
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.top { display: flex; align-items: flex-start; gap: 12px; }
-.titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; flex: 1 1 auto; min-width: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.allpages { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; margin-top: -6px;
-  border: 1px solid var(--border); border-radius: 8px; color: var(--ink-2); text-decoration: none; font-size: 14px; }
-.allpages:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; position: relative; }
-.panel.pl::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.schem { margin: 0; font-size: 13px; color: var(--muted); }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 5.5em; }
-.cap b { font-weight: 650; }
-.cap.a { --c: #b84a48; }
-.cap.b { --c: var(--series-1); }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+.app { height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 14px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 16px; }
+header { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 12px; }
+header .t { flex: 1 1 auto; min-width: 0; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+h1 span { font-weight: 400; color: var(--ink-2); font-size: 16px; margin-left: 8px; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.allpages { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
+.allpages:focus-visible, button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
-/* The drawing: fixed natural colours on a pale plate, the same in light and dark mode. */
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; fill: #2b2a27; paint-order: stroke; stroke: rgba(244,241,235,0.92); stroke-width: 4px; stroke-linejoin: round; }
-svg text.ptitle { font-size: 19px; font-weight: 650; fill: #1c1b19; }
-svg text.warn { fill: #1d5f99; font-weight: 650; }
-svg text.pill { fill: #7a5a00; font-weight: 650; }
-svg text.small { font-size: 14px; fill: #55534e; }
-.plate { fill: var(--plate); stroke: rgba(0,0,0,0.08); }
-.lead { stroke: #6f6d68; stroke-width: 1.2; fill: none; }
-.skin { stroke: #c89a80; stroke-width: 1.5; }
-.lung { stroke: #b56a70; stroke-width: 1.5; }
-.airway { fill: none; stroke: #d9c3b8; stroke-linecap: round; }
-.heartm { stroke: #7a2525; stroke-width: 1.5; }
-.septum { stroke: #7a2525; stroke-width: 2; stroke-dasharray: 5 4; fill: none; opacity: 0.75; }
-.vein { fill: none; stroke: #5b5ea6; stroke-linecap: round; }
-.artery { fill: none; stroke: #c0392b; stroke-linecap: round; }
-.dot-blue { fill: #2e3170; }
-.dot-red { fill: #7d1a12; }
-.kid { stroke: #6e2f2c; stroke-width: 1.5; }
-.ureter { fill: none; stroke: #d6b25a; stroke-width: 4; stroke-linecap: round; }
-.bladder { fill: #efd9a6; stroke: #b59650; stroke-width: 1.5; }
-.urine { fill: #c99a12; }
-.fluid { fill: #6aa6dc; opacity: 0.55; }
-.fluid-edge { fill: none; stroke: #2f6fae; stroke-width: 1.5; opacity: 0.7; }
-.drop { fill: #4f8fcf; opacity: 0.8; }
-.diaph { fill: none; stroke: #b98d7a; stroke-width: 5; stroke-linecap: round; opacity: 0.55; }
-.legskin { stroke: #b98a6e; stroke-width: 1.6; }
-.toe { stroke: #b98a6e; stroke-width: 1.2; fill: none; }
-.bone { fill: #f6e3d6; opacity: 0.55; }
-.bar-box { fill: #fbfaf7; stroke: #a9a79e; stroke-width: 1.5; }
-.bar-fill { fill: #6aa6dc; }
+figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+#stage { flex: 1 1 auto; min-height: 0; border-radius: 14px; overflow: hidden; background: #f3ece4; }
+#stage svg { width: 100%; height: 100%; display: block; }
+figcaption { font-size: 12.5px; color: var(--muted); line-height: 1.3; padding-top: 4px; }
 
-.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 22px; align-items: center; padding-top: 6px; border-top: 1px solid var(--grid); }
-.sliderwrap { min-width: 0; }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #b84a48; }
-.slider .mid { position: absolute; top: -6px; width: 2px; height: 22px; background: var(--baseline); }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid #b84a48; box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t1 { left: 37%; transform: translateX(-50%); }
-.ticks .t2 { right: 0; }
-.lever { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.lever-label { font-size: 14px; color: var(--ink-2); }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.seg button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); min-height: 48px; padding: 6px 14px; cursor: pointer; }
-.seg button:last-child { border-right: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.seg button:focus-visible { outline: 3px solid var(--series-1); outline-offset: -3px; }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 58px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
-}
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-@media (max-width: 900px) {
-  main { padding: 10px 16px 8px; }
-  .ctl { grid-template-columns: 1fr; }
-}
-/* Portrait: the two pictures stack, each with its words beside it. */
+.side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.cases button { border: 0; border-right: 1px solid var(--border); background: var(--surface); min-height: 56px; padding: 4px 6px; cursor: pointer; line-height: 1.15; font-size: 15.5px; }
+.cases button:last-child { border-right: 0; }
+.cases button small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.cases button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.cases button[aria-pressed="true"] small { color: var(--surface); opacity: 0.8; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw, .play { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 15px; }
+.sw .track { position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--baseline); flex: none; transition: background 0.15s; }
+.sw .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 0.15s; }
+.sw[aria-checked="true"] .track { background: var(--series-1); }
+.sw[aria-checked="true"] .track::after { left: 19px; }
+.sw[aria-disabled="true"] { opacity: 0.42; cursor: default; }
+.play { min-width: 96px; justify-content: center; }
+.play svg { width: 14px; height: 14px; }
+.hint { font-size: 12.5px; color: var(--muted); min-height: 16px; line-height: 1.25; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--accent); padding-top: 6px; flex: 1 1 auto; }
+.script h2 { font-size: 18px; font-weight: 650; margin: 0 0 5px; line-height: 1.22; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { font-size: 15px; line-height: 1.34; margin: 0 0 6px; padding-left: 2px; }
+.script li::marker { font-weight: 650; }
+.script li.add { }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.foot { display: flex; align-items: center; gap: 10px; }
+.foot .note { flex: 1 1 auto; font-size: 12px; color: var(--muted); line-height: 1.3; }
+.srcbtn { min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-weight: 600; font-size: 15px; cursor: pointer; flex: none; }
+#srcbox { position: fixed; inset: auto 16px 16px 16px; max-height: 72vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10; }
+#srcbox[hidden] { display: none; }
+#srcbox .top { display: flex; align-items: center; gap: 10px; }
+#srcbox h2 { font-size: 16px; margin: 0; flex: 1 1 auto; }
+#srcbox ol { margin: 6px 0; padding-left: 22px; }
+#srcbox li { margin: 0 0 6px; }
+#srcbox a { color: inherit; overflow-wrap: anywhere; }
+#srcbox .n { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
+
 @media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
-  .pic { height: 100%; }
-  .panel.pl::before { left: 0; right: 0; top: -8px; bottom: auto; width: auto; height: 2px; }
-  .cap { font-size: 18px; min-height: 0; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cases cases" "row row" "script script" "foot foot"; gap: 6px 10px; }
+  .cases { grid-area: cases; } .row { grid-area: row; } .script { grid-area: script; } .foot { grid-area: foot; }
+  .hint { display: none; }
+  .script li { font-size: 15px; margin-bottom: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sw .track, .sw .track::after { transition: none; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <div class="titles">
-      <h1>Heart failure: where the fluid goes</h1>
-      <span class="sub">Slide to weaken the heart's pump. Watch fluid back up into the lungs and the legs.</span>
+<div class="app">
+  <header>
+    <div class="t">
+      <h1>Heart failure: where the fluid goes<span>a weak or stiff pump, and the veins behind it</span></h1>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
     <a class="allpages" href="../index.html">All pages</a>
-  </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  </header>
 
-  <p class="phase" id="phase" aria-live="polite">A strong pump</p>
+  <figure class="pic">
+    <div id="stage" role="img" aria-label="Front cutaway of the body from the neck to the feet: the heart cut open and beating between the two lungs, the kidneys, and the lower legs and feet."></div>
+    <figcaption>Seen from the front, so the body's left side is on the right of the picture. Schematic drawing, not to scale; the thighs are left out. The beat is slowed down.</figcaption>
+  </figure>
 
-  <div class="panels" id="panels">
-    <section class="panel pi">
-      <div class="pic">
-        <svg id="svgA" viewBox="0 0 520 470" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleA">
-          <title id="titleA">Schematic drawing of the chest and belly: the lungs, the two sides of the heart, the main blood vessels, the kidneys and the bladder, with fluid shown where it builds up.</title>
-          <defs>
-            <linearGradient id="gSkin" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stop-color="#e2b89c"/><stop offset="0.22" stop-color="#f2d6c3"/><stop offset="0.5" stop-color="#f7e1d1"/><stop offset="0.78" stop-color="#f2d6c3"/><stop offset="1" stop-color="#ddb196"/>
-            </linearGradient>
-            <radialGradient id="gLung" cx="0.45" cy="0.4" r="0.7">
-              <stop offset="0" stop-color="#f3c0bf"/><stop offset="0.6" stop-color="#e49b9d"/><stop offset="1" stop-color="#c9777e"/>
-            </radialGradient>
-            <radialGradient id="gHeart" cx="0.38" cy="0.32" r="0.8">
-              <stop offset="0" stop-color="#d9706a"/><stop offset="0.55" stop-color="#b2403e"/><stop offset="1" stop-color="#7e2424"/>
-            </radialGradient>
-            <radialGradient id="gKid" cx="0.35" cy="0.35" r="0.8">
-              <stop offset="0" stop-color="#c9726b"/><stop offset="1" stop-color="#8a3a36"/>
-            </radialGradient>
-            <linearGradient id="gDiaph" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stop-color="#d9a08c"/><stop offset="1" stop-color="#b97a66"/>
-            </linearGradient>
-            <radialGradient id="gBodyShade" cx="0.5" cy="0.45" r="0.62">
-              <stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a4a30" stop-opacity="0.18"/>
-            </radialGradient>
-            <pattern id="pLung" patternUnits="userSpaceOnUse" width="9" height="9">
-              <circle cx="2" cy="2" r="1.3" fill="#c36f76" opacity="0.35"/><circle cx="6.5" cy="6" r="1.1" fill="#fff" opacity="0.18"/>
-            </pattern>
-            <clipPath id="cBody"><path id="bodyClipPath"/></clipPath>
-            <clipPath id="cLungR"><path id="lungRClip"/></clipPath>
-            <clipPath id="cLungL"><path id="lungLClip"/></clipPath>
-          </defs>
-          <rect class="plate" x="1" y="1" width="518" height="468" rx="10"/>
-          <g id="drawA"></g>
-          <g id="ovA" class="ov"></g>
-        </svg>
-      </div>
-      <p class="cap a" id="capA"></p>
-    </section>
-    <section class="panel pl">
-      <div class="pic">
-        <svg id="svgB" viewBox="0 0 420 470" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleB">
-          <title id="titleB">Schematic drawing of the lower legs and feet, which swell as fluid collects, with a bar showing more or less extra fluid in the body.</title>
-          <defs>
-            <linearGradient id="gSole" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stop-color="#b98a6e" stop-opacity="0"/><stop offset="1" stop-color="#a4735a" stop-opacity="0.45"/>
-            </linearGradient>
-            <linearGradient id="gLeg" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stop-color="#d8a98b"/><stop offset="0.3" stop-color="#efcdb6"/><stop offset="0.55" stop-color="#f5dccb"/><stop offset="1" stop-color="#d4a283"/>
-            </linearGradient>
-          </defs>
-          <rect class="plate" x="1" y="1" width="418" height="468" rx="10"/>
-          <g id="drawB"></g>
-          <g id="ovB" class="ov"></g>
-        </svg>
-      </div>
-      <p class="cap b" id="capB"></p>
-    </section>
-  </div>
-  <p class="schem" id="schem">Schematic drawing, not to scale. The fluid, the swelling and the bar show more or less, not measured amounts.</p>
-
-  <div class="ctl">
-    <div class="sliderwrap">
-      <div class="slider" id="slider" role="slider" tabindex="0" aria-label="How weak the heart's pump is" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="A strong pump">
-        <div class="track"><div class="done" id="done"></div><div class="mid" style="left:37%"></div></div>
-        <div class="thumb" id="thumb"></div>
-      </div>
-      <div class="ticks" aria-hidden="true"><span class="t0">Strong pump</span><span class="t1">Left side weak</span><span class="t2">Both sides weak</span></div>
+  <section class="side" aria-label="Controls and the doctor's steps">
+    <div class="cases" role="group" aria-label="The heart">
+      <button type="button" data-kind="healthy" aria-pressed="true">Healthy heart<small>for comparison</small></button>
+      <button type="button" data-kind="weak" aria-pressed="false">Weak pump<small>squeezes too little</small></button>
+      <button type="button" data-kind="stiff" aria-pressed="false">Stiff pump<small>fills too little</small></button>
     </div>
-    <div class="lever">
-      <span class="lever-label">A water pill (diuretic, a medicine that makes the kidneys remove salt and water)</span>
-      <div class="seg" role="group" aria-label="Water pill">
-        <button type="button" id="pillOff" aria-pressed="true">Without it</button>
-        <button type="button" id="pillOn" aria-pressed="false">With it</button>
-      </div>
+    <div class="row">
+      <button type="button" class="sw" id="swRight" role="switch" aria-checked="false" aria-disabled="true"><span class="track"></span>Right side weak too</button>
+      <button type="button" class="sw" id="swPill" role="switch" aria-checked="false" aria-disabled="true"><span class="track"></span>Water pill</button>
+      <button type="button" class="play" id="play" aria-pressed="true"></button>
     </div>
-  </div>
+    <p class="hint" id="hint">The two switches work with a weak or a stiff pump.</p>
+    <div class="script" aria-live="polite">
+      <h2 id="stepsTitle"></h2>
+      <ol id="steps"></ol>
+    </div>
+    <div class="foot">
+      <p class="note">Not reviewed by a clinician yet. Numbers in the steps point to the sources.</p>
+      <button type="button" class="srcbtn" id="srcBtn" aria-expanded="false" aria-controls="srcbox">Sources (9)</button>
+    </div>
+  </section>
+</div>
 
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (10) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>Heart Failure: What Is Heart Failure?</i> Last updated 24 March 2022. <a href="https://www.nhlbi.nih.gov/health/heart-failure">www.nhlbi.nih.gov/health/heart-failure</a></li>
-          <li>NHLBI, NIH. <i>Heart Failure: Causes and Risk Factors</i>. Last updated 24 March 2022. "What causes left-sided heart failure?" and "What causes right-sided heart failure?" <a href="https://www.nhlbi.nih.gov/health/heart-failure/causes">www.nhlbi.nih.gov/health/heart-failure/causes</a></li>
-          <li>NHLBI, NIH. <i>Heart Failure: Symptoms</i>. Last updated 24 March 2022. Left-sided and right-sided symptom lists; "What problems can heart failure cause?" <a href="https://www.nhlbi.nih.gov/health/heart-failure/symptoms">www.nhlbi.nih.gov/health/heart-failure/symptoms</a></li>
-          <li>NHLBI, NIH. <i>Heart Failure: Treatment</i>. Last updated 24 March 2022. "Medicines". <a href="https://www.nhlbi.nih.gov/health/heart-failure/treatment">www.nhlbi.nih.gov/health/heart-failure/treatment</a></li>
-          <li>NHLBI, NIH. <i>Heart Failure: Living With Heart Failure</i>. Last updated 24 March 2022. Signs that fluid is building up. <a href="https://www.nhlbi.nih.gov/health/heart-failure/living-with">www.nhlbi.nih.gov/health/heart-failure/living-with</a></li>
-          <li>NHLBI, NIH. <i>How the Heart Works: How Blood Flows through the Heart</i>. Last updated 25 June 2025. <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">www.nhlbi.nih.gov/health/heart/blood-flow</a></li>
-          <li>MedlinePlus, National Library of Medicine (NIH). <i>Heart Failure</i> (health topic), Summary: "What are the symptoms of heart failure?" and "What other problems does heart failure cause?" Last updated 11 March 2025. <a href="https://medlineplus.gov/heartfailure.html">medlineplus.gov/heartfailure.html</a></li>
-          <li>NHS (England). <i>Heart failure</i>. "Symptoms of heart failure", "Treatments for heart failure: Medicines" and "Things you can do yourself". Page last reviewed 26 June 2026. <a href="https://www.nhs.uk/conditions/heart-failure/">www.nhs.uk/conditions/heart-failure/</a></li>
-          <li>U.S. Food and Drug Administration prescribing information, via DailyMed (NLM). <i>LASIX (furosemide) tablets</i>, Validus Pharmaceuticals, label published 2 October 2025. "Clinical Pharmacology" and "Indications and Usage: Edema". <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a">dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a</a></li>
-          <li>MedlinePlus Drug Information (NLM; text from AHFS Patient Medication Information, American Society of Health-System Pharmacists). <i>Furosemide</i>, "Why is this medication prescribed?" Last revised 15 April 2025. <a href="https://medlineplus.gov/druginfo/meds/a682858.html">medlineplus.gov/druginfo/meds/a682858.html</a></li>
-        </ol>
-        <p>The drawing is a schematic. Sizes, the amount of fluid, the swelling and the bar are drawn to show the idea and are not measurements. The heart is drawn as a weak pump only; heart failure can also come from a stiff heart that does not fill well, which this page does not draw.</p>
-      </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
-</main>
+<section id="srcbox" hidden aria-label="Sources">
+  <div class="top"><h2>Sources for every statement on this page</h2><button type="button" class="srcbtn" id="srcClose">Close</button></div>
+  <p class="n">Each source was opened and read (2026-12-19 and 2026-12-20). The page teaches how the body works; it does not say what anyone should do. The picture is a schematic: the size of the heart, the amount of fluid, the swelling and the speed of the blood show more or less, not measured amounts. Not reviewed by a clinician yet.</p>
+  <ol id="srclist">
+    <li data-key="NHLBI-CAUSE">NHLBI (National Heart, Lung, and Blood Institute, NIH). Heart Failure: Causes and Risk Factors. Last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/heart-failure/causes">https://www.nhlbi.nih.gov/health/heart-failure/causes</a></li>
+    <li data-key="NHLBI-SYM">NHLBI (NIH). Heart Failure: Symptoms. Last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/heart-failure/symptoms">https://www.nhlbi.nih.gov/health/heart-failure/symptoms</a></li>
+    <li data-key="NHLBI-DX">NHLBI (NIH). Heart Failure: Diagnosis. Last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/heart-failure/diagnosis">https://www.nhlbi.nih.gov/health/heart-failure/diagnosis</a></li>
+    <li data-key="NHLBI-TX">NHLBI (NIH). Heart Failure: Treatment. Last updated 24 Mar 2022. <a href="https://www.nhlbi.nih.gov/health/heart-failure/treatment">https://www.nhlbi.nih.gov/health/heart-failure/treatment</a></li>
+    <li data-key="NHLBI-FLOW">NHLBI (NIH). How the Heart Works: How Blood Flows through the Heart. Last updated 25 Jun 2025. <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">https://www.nhlbi.nih.gov/health/heart/blood-flow</a></li>
+    <li data-key="MLP-HF">MedlinePlus (National Library of Medicine, NIH). Heart Failure, health topic summary. Last updated 11 Mar 2025. <a href="https://medlineplus.gov/heartfailure.html">https://medlineplus.gov/heartfailure.html</a></li>
+    <li data-key="MLP-FURO">MedlinePlus (NLM). Furosemide, drug information (AHFS Patient Medication Information). Last revised 15 Apr 2025. <a href="https://medlineplus.gov/druginfo/meds/a682858.html">https://medlineplus.gov/druginfo/meds/a682858.html</a></li>
+    <li data-key="NHS">NHS (England). Heart failure. Page last reviewed 26 Jun 2026. <a href="https://www.nhs.uk/conditions/heart-failure/">https://www.nhs.uk/conditions/heart-failure/</a></li>
+    <li data-key="FDA-LASIX">FDA label via DailyMed (NLM). LASIX (furosemide) tablets, prescribing information, Clinical Pharmacology and Indications. Published 2 Oct 2025. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a</a></li>
+  </ol>
+  <p class="n">The 2022 AHA/ACC/HFSA heart failure guideline refused automated reading (403) and is not cited. The full claim-by-claim list is in the page's SOURCES.md.</p>
+</section>
 
 <script>
-(function () {
-  'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var S = { p: 0, pill: false };
-  var MID = 0.37;   // slider position where the left side is fully weak
-  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+'use strict';
+// ---------------------------------------------------------------------------------------------
+// The picture: a front cutaway on an 800 by 740 plate. Every outline is a list of points joined by smooth curves
+// (the method of the breastfeeding cutaway, baby/feeding-visual/section.js). The shapes are Claude's drawing from
+// standard anatomy, simplified; no clinician has checked them.
+// ---------------------------------------------------------------------------------------------
+const W = 800, H = 754, X0 = -30, PW = 860, f = v => (+v).toFixed(1);
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const shape = (...parts) => parts.map((p, i) => (i ? 'L' : 'M') + f(p[0][0]) + ',' + f(p[0][1]) + (p.length > 1 ? seg(p) : '')).join('') + 'Z';
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const path = (d, fill, stroke, w = 2, extra = '') => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + f(w) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>';
+const mirror = p => p.map(([x, y]) => [W - x, y]);
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpP = (A, B, t) => A.map((p, i) => [lerp(p[0], B[i][0], t), lerp(p[1], B[i][1], t)]);
+const toward = (P, c, k) => P.map(([x, y]) => [x + (c[0] - x) * k, y + (c[1] - y) * k]);
+const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+// A deterministic random sequence, so the texture is the same on every load.
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
-  }
-  var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
-  var ease = function (t) { return 0.5 - 0.5 * Math.cos(Math.PI * clamp(t)); };
+const C = { skin: '#f0c6ae', skinLine: '#a8735e', cav: '#4a2227', fat: '#f3d59c', muscle: '#b4564f', bone: '#f3e7cc', boneLine: '#bba57a',
+  lungLine: '#b9686d', heartLine: '#6e1d22', art: '#c4323a', artEdge: '#741520', artHi: '#f19a92', pv: '#b9283a',
+  poor: '#5d58a6', poorEdge: '#2c2862', poorHi: '#aeabe2', fluid: 'rgba(92,152,220,0.55)', fluidTop: '#d6e7f8', urine: '#e7c23c', ink: '#26211f' };
 
-  // ---------- the model (schematic, 0 to 1, not measurements) ----------
-  function model() {
-    var lw = ease(S.p / MID);                       // how weak the left side is
-    var rw = ease((S.p - MID - 0.08) / (1 - MID - 0.08)); // how weak the right side is (later)
-    var keep = S.pill ? 0.4 : 1;                    // share of the extra fluid that stays with the water pill
-    return {
-      lw: lw, rw: rw,
-      lungs: lw * keep, belly: rw * keep, legs: rw * keep, neck: rw * keep,
-      lungVeins: lw * (S.pill ? 0.55 : 1), bodyVeins: rw * (S.pill ? 0.55 : 1),
-      strengthL: 1 - 0.7 * lw, strengthR: 1 - 0.7 * rw
-    };
-  }
-  function stage(p) { return p < 0.1 ? 'strong' : p < 0.6 ? 'left' : 'both'; }
+// ---------- fixed outlines ----------
+const TORSO_R = [[452, -12], [454, 40], [470, 62], [536, 80], [602, 94], [640, 110], [660, 138], [666, 178], [656, 246], [640, 316], [628, 404], [622, 466], [624, 520]];
+const BOTTOM = [[624, 520], [556, 527], [480, 514], [400, 524], [320, 514], [244, 527], [176, 520]];
+const TORSO = shape(mirror(TORSO_R), BOTTOM.slice().reverse(), TORSO_R.slice().reverse());
+const WIN_R = [[400, 112], [462, 106], [530, 116], [574, 144], [596, 196], [602, 280], [598, 360], [592, 440], [590, 540]];
+const WINDOW = shape(mirror(WIN_R).reverse(), WIN_R);
+const DOME = [[170, 404], [212, 384], [262, 368], [314, 372], [360, 388], [400, 393], [442, 389], [486, 376], [536, 370], [586, 382], [630, 406]];
+const LUNG_R = [[300, 126], [268, 138], [236, 170], [214, 214], [204, 270], [200, 330], [204, 378], [240, 370], [280, 360], [320, 366], [352, 376], [360, 340], [354, 292], [346, 240], [336, 190], [322, 148]];
+const LUNG_L = [[500, 126], [532, 138], [562, 168], [584, 212], [594, 268], [598, 330], [596, 384], [562, 372], [526, 366], [500, 372], [512, 330], [524, 290], [516, 248], [496, 208], [480, 168], [484, 140]];
+const HEART = [[330, 200], [308, 222], [296, 258], [298, 298], [312, 330], [332, 354], [366, 376], [408, 391], [456, 395], [502, 389], [536, 374], [558, 350], [568, 316], [564, 280], [550, 250], [532, 228], [528, 206], [512, 188], [486, 182], [460, 190], [440, 204], [404, 210], [366, 200], [346, 196]];
+const RA0 = [[318, 226], [344, 210], [376, 220], [392, 254], [386, 288], [360, 306], [326, 302], [308, 264]];
+const LA0 = [[426, 220], [456, 204], [498, 200], [524, 214], [520, 238], [490, 247], [452, 246], [428, 236]];
+const T1 = [330, 312], T2 = [404, 298], M1 = [450, 251], M2 = [522, 245];
+const RV_OUT = [[330, 312], [338, 340], [364, 362], [404, 376], [444, 382], [474, 378]];
+const RV_IN = [[474, 372], [458, 352], [446, 330], [428, 308], [404, 298]];
+const KID_R = [[300, 410], [318, 418], [324, 440], [316, 452], [322, 470], [314, 490], [296, 496], [282, 480], [276, 450], [282, 422]];
+const KID_L = mirror(KID_R).map(([x, y]) => [x, y - 6]);
 
-  // ---------- panel A: chest and belly ----------
-  var BODY = 'M232,0 L232,36 C200,48 124,54 82,70 C58,79 48,100 50,132 L60,232 C70,282 96,318 100,360 C98,400 96,440 94,470 L426,470 C424,440 422,400 420,360 C424,318 450,282 460,232 L470,132 C472,100 462,79 438,70 C396,54 320,48 288,36 L288,0 Z';
-  var LUNG_R = 'M212,72 C180,76 140,100 124,140 C110,180 104,225 106,258 C140,268 190,272 232,262 C236,230 238,180 236,130 C234,100 228,80 212,72 Z';
-  var LUNG_L = 'M308,72 C340,76 380,100 396,140 C410,180 416,225 414,258 C392,266 362,270 342,268 C336,250 326,236 314,226 C302,215 290,200 288,180 C286,150 290,104 296,86 C299,78 303,73 308,72 Z';
-  var HEART = 'M240,170 C262,152 302,154 324,170 C348,190 352,246 332,288 C306,284 266,274 240,258 C226,250 216,240 214,226 C210,212 218,206 222,198 C220,186 228,176 240,170 Z';
-  var KID_R = 'M200,300 C222,300 230,318 226,334 C222,344 214,346 214,356 C216,370 210,380 196,380 C176,380 170,358 170,340 C170,318 180,300 200,300 Z';
-  var KID_L = 'M328,296 C308,296 300,314 304,330 C308,340 316,342 316,352 C314,366 320,376 334,376 C354,376 360,354 360,336 C360,314 350,296 328,296 Z';
-  document.getElementById('bodyClipPath').setAttribute('d', BODY);
-  document.getElementById('lungRClip').setAttribute('d', LUNG_R);
-  document.getElementById('lungLClip').setAttribute('d', LUNG_L);
+// Vessels, as centre lines. Oxygen-rich blood is red, oxygen-poor blood is violet.
+const V = {
+  aorta: [[420, 238], [418, 196], [422, 160], [436, 134], [462, 121], [490, 125], [508, 144], [512, 170]],
+  aortaBack: [[512, 170], [508, 214], [486, 300], [456, 392], [430, 446], [424, 530]],
+  pa: [[446, 246], [448, 214], [454, 190], [472, 176], [500, 174], [524, 178], [546, 184]],
+  paR: [[454, 190], [420, 182], [382, 186], [346, 198], [300, 212]],
+  svc: [[364, 108], [358, 150], [348, 192], [340, 222]],
+  brachL: [[432, 98], [404, 104], [376, 110], [364, 114]],
+  ijR: [[374, -12], [372, 30], [368, 70], [364, 108]],
+  ijL: [[426, -12], [428, 30], [432, 70], [432, 98]],
+  ivc: [[384, 540], [384, 470], [380, 420], [366, 392], [350, 370], [334, 330]],
+  pvL1: [[600, 196], [572, 202], [546, 208], [520, 216]],
+  pvL2: [[602, 248], [574, 242], [548, 238], [522, 236]],
+  pvR1: [[258, 226], [286, 230], [318, 224], [360, 214]],
+  pvR2: [[260, 272], [290, 268], [320, 256], [360, 242]],
+  renR: [[318, 448], [350, 448], [382, 446]], renL: [[482, 442], [452, 442], [424, 442]],
+  urR: [[316, 470], [330, 494], [344, 512], [352, 540]], urL: [[484, 464], [470, 490], [456, 512], [448, 540]],
+  ilR: [[340, 566], [346, 550], [362, 536], [384, 524]], ilL: [[460, 566], [454, 550], [438, 536], [416, 524]],
+};
+const plen = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+// Even points along a smooth centre line, for the moving blood.
+const dense = p => { const d = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+  for (let k = 1; k <= 10; k++) { const s = k / 10, r = 1 - s; d.push([0, 1].map(j => r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j])); } } return d; };
+const along = (d, L, s) => { let acc = 0; for (let i = 1; i < d.length; i++) { const l = Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]); if (acc + l >= s) { const t = (s - acc) / (l || 1); return [lerp(d[i - 1][0], d[i][0], t), lerp(d[i - 1][1], d[i][1], t)]; } acc += l; } return d[d.length - 1]; };
 
-  var V = {}; // vessel paths, in the direction blood flows
-  var VP = {
-    ivc: 'M250,470 L250,300 L250,252',
-    svc: 'M244,64 L244,176',
-    jugR: 'M236,0 C236,26 240,48 244,64',
-    jugL: 'M284,0 C284,30 266,52 246,64',
-    paR: 'M266,174 L266,142 C250,130 230,130 200,148',
-    paL: 'M266,174 L266,142 C284,128 306,128 334,142',
-    pvR: 'M176,214 C210,206 250,198 300,198',
-    pvL: 'M372,212 C350,206 326,200 306,200',
-    aorta: 'M300,176 C292,128 304,104 322,108 C338,112 338,140 330,176 L292,262 L288,470'
-  };
-  var A = document.getElementById('drawA');
-  function buildA() {
-    el('path', { d: BODY, fill: 'url(#gSkin)', 'class': 'skin' }, A);
-    el('path', { d: BODY, fill: 'url(#gBodyShade)', stroke: 'none' }, A);
-    // windpipe and its two branches
-    el('path', { d: 'M260,0 L260,100 M260,100 C246,110 232,118 214,130 M260,100 C274,110 288,118 306,130', 'class': 'airway', 'stroke-width': 13 }, A);
-    el('path', { d: 'M260,0 L260,100', stroke: '#c8ada1', 'stroke-width': 13, 'stroke-dasharray': '3 6', fill: 'none' }, A);
-    // lungs with a soft texture and a few airway branches
-    [LUNG_R, LUNG_L].forEach(function (d, i) {
-      el('path', { d: d, fill: 'url(#gLung)', 'class': 'lung' }, A);
-      el('path', { d: d, fill: 'url(#pLung)', stroke: 'none' }, A);
-      var g = el('g', { 'clip-path': i ? 'url(#cLungL)' : 'url(#cLungR)' }, A);
-      var s = i ? 1 : -1, x0 = 260 + s * 46;
-      el('path', { d: 'M' + x0 + ',130 C' + (x0 + s * 30) + ',150 ' + (x0 + s * 50) + ',170 ' + (x0 + s * 80) + ',200 M' + (x0 + s * 12) + ',138 C' + (x0 + s * 20) + ',180 ' + (x0 + s * 30) + ',215 ' + (x0 + s * 40) + ',245 M' + (x0 + s * 28) + ',148 C' + (x0 + s * 60) + ',140 ' + (x0 + s * 80) + ',128 ' + (x0 + s * 100) + ',118',
-        fill: 'none', stroke: '#f6d2cf', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.8 }, g);
-    });
-    // fluid in the lungs (sits at the bottom of each lung)
-    V.lungFluid = [];
-    ['cLungR', 'cLungL'].forEach(function (c) {
-      var g = el('g', { 'clip-path': 'url(#' + c + ')', 'class': 'ov' }, A);
-      V.lungFluid.push({ fill: el('path', { 'class': 'fluid' }, g), edge: el('path', { 'class': 'fluid-edge' }, g) });
-    });
-    // lobe divisions of the lungs (three lobes on the right, two on the left)
-    el('path', { d: 'M232,150 C200,170 160,188 112,200 M234,212 C206,214 180,222 150,250', fill: 'none', stroke: '#b9666d', 'stroke-width': 1.6, opacity: 0.6, 'clip-path': 'url(#cLungR)' }, A);
-    el('path', { d: 'M296,118 C330,150 370,190 408,232', fill: 'none', stroke: '#b9666d', 'stroke-width': 1.6, opacity: 0.6, 'clip-path': 'url(#cLungL)' }, A);
-    // the breathing muscle under the lungs, a dome
-    el('path', { d: 'M100,266 C160,236 226,250 260,262 C294,250 360,236 420,266 C360,252 300,266 260,276 C220,266 160,252 100,266 Z', fill: 'url(#gDiaph)', stroke: '#a7735f', 'stroke-width': 1, opacity: 0.85 }, A);
-    // blood vessels, each a tube with a soft highlight along it; the veins widen as blood backs up
-    V.vg = el('g', { 'class': 'vessel' }, A);
-    [['aorta', 'artery', 12], ['pvR', 'artery', 8], ['pvL', 'artery', 8], ['ivc', 'vein', 13], ['jugR', 'vein', 5], ['jugL', 'vein', 5],
-     ['svc', 'vein', 12], ['paR', 'vein', 10], ['paL', 'vein', 10]].forEach(function (v) {
-      V[v[0]] = el('path', { d: VP[v[0]], 'class': v[1], 'stroke-width': v[2] }, V.vg);
-      V[v[0] + 'Sh'] = el('path', { d: VP[v[0]], fill: 'none', stroke: '#fff', opacity: 0.3, 'stroke-linecap': 'round', 'stroke-width': v[2] * 0.3, transform: 'translate(-1 -1)' }, V.vg);
-    });
-    V.dots = el('g', { 'class': 'ov' }, A);
-    // the heart, in two halves
-    V.heart = el('g', {}, A);
-    el('path', { d: HEART, fill: 'url(#gHeart)', 'class': 'heartm' }, V.heart);
-    el('path', { d: 'M240,182 C248,172 258,168 270,167', fill: 'none', stroke: '#f6c0b8', 'stroke-width': 4, opacity: 0.5, 'stroke-linecap': 'round' }, V.heart);
-    el('path', { d: 'M226,204 C236,214 238,232 232,246', fill: 'none', stroke: '#6f1f1f', 'stroke-width': 1.4, opacity: 0.5 }, V.heart);
-    el('path', { d: 'M285,160 C294,200 306,240 324,284', 'class': 'septum' }, V.heart);
-    // kidneys, the tubes to the bladder, the bladder
-    el('path', { d: 'M226,334 L250,330 M304,330 L288,326', stroke: '#9b4a46', 'stroke-width': 6, fill: 'none', 'class': 'vessel' }, A);
-    [KID_R, KID_L].forEach(function (d) { el('path', { d: d, fill: 'url(#gKid)', 'class': 'kid' }, A); });
-    el('ellipse', { cx: 219, cy: 342, rx: 6, ry: 11, fill: '#e3b9a0', opacity: 0.55 }, A);
-    el('ellipse', { cx: 310, cy: 338, rx: 6, ry: 11, fill: '#e3b9a0', opacity: 0.55 }, A);
-    V.ureterR = el('path', { d: 'M214,356 C226,390 240,420 252,438', 'class': 'ureter' }, A);
-    V.ureterL = el('path', { d: 'M316,352 C304,388 292,420 284,438', 'class': 'ureter' }, A);
-    el('ellipse', { cx: 268, cy: 448, rx: 36, ry: 20, 'class': 'bladder' }, A);
-    V.urine = el('g', { 'class': 'ov' }, A);
-    // fluid in the belly
-    V.belly = el('g', { 'clip-path': 'url(#cBody)', 'class': 'ov' }, A);
-    V.bellyFill = el('path', { 'class': 'fluid' }, V.belly);
-    V.bellyEdge = el('path', { 'class': 'fluid-edge' }, V.belly);
-    // vessel geometry for the moving dots
-    ['ivc', 'svc', 'paR', 'paL', 'pvR', 'pvL', 'aorta'].forEach(function (k) {
-      var ph = el('path', { d: VP[k], fill: 'none', stroke: 'none' }, V.dots);
-      V[k + 'Len'] = ph.getTotalLength(); V[k + 'Path'] = ph;
-    });
-    V.urPath = [V.ureterR, V.ureterL].map(function (u) { return { p: u, len: u.getTotalLength() }; });
-  }
-  buildA();
-  var OA = document.getElementById('ovA');
+// A vessel drawn as a tube: a dark edge, the body, and a soft highlight along one side.
+function tube(p, w, kind, extra = '') {
+  const [edge, body, hi] = kind === 'art' ? [C.artEdge, C.art, C.artHi] : kind === 'pv' ? [C.artEdge, C.pv, C.artHi] : [C.poorEdge, C.poor, C.poorHi];
+  const d = open(p);
+  return '<g ' + extra + '>' + path(d, null, edge, w) + path(d, null, body, w - 2.6) + path(d, null, hi, Math.max(1.2, w * 0.2), 'opacity="0.55" transform="translate(' + f(-w * 0.16) + ',' + f(-w * 0.16) + ')"') + '</g>';
+}
 
-  function wave(yTop, x0, x1, amp) {
-    var d = 'M' + x0 + ',' + yTop, n = 8;
-    for (var i = 1; i <= n; i++) { var x = x0 + (x1 - x0) * i / n; d += ' Q' + (x - (x1 - x0) / n / 2) + ',' + (yTop + (i % 2 ? -amp : amp)) + ' ' + x + ',' + yTop; }
-    return d;
-  }
-
-  function drawA(m) {
-    // fluid in the lungs
-    var h = 74 * m.lungs;
-    [[100, 240], [280, 420]].forEach(function (r, i) {
-      var top = 272 - h, F = V.lungFluid[i];
-      if (h < 1) { F.fill.setAttribute('d', ''); F.edge.setAttribute('d', ''); return; }
-      var w = wave(top, r[0], r[1], 3);
-      F.fill.setAttribute('d', w + ' L' + r[1] + ',280 L' + r[0] + ',280 Z');
-      F.edge.setAttribute('d', w);
-    });
-    // veins that back up widen
-    function w(k, v) { V[k].setAttribute('stroke-width', v.toFixed(2)); V[k + 'Sh'].setAttribute('stroke-width', (v * 0.3).toFixed(2)); }
-    w('pvR', 8 + 7 * m.lungVeins); w('pvL', 8 + 7 * m.lungVeins);
-    w('ivc', 13 + 7 * m.bodyVeins); w('svc', 12 + 6 * m.bodyVeins);
-    w('jugR', 5 + 8 * m.bodyVeins); w('jugL', 5 + 8 * m.bodyVeins);
-    // fluid in the belly
-    var bh = 82 * m.belly;
-    if (bh < 1) { V.bellyFill.setAttribute('d', ''); V.bellyEdge.setAttribute('d', ''); }
-    else { var w2 = wave(470 - bh, 60, 460, 3); V.bellyFill.setAttribute('d', w2 + ' L460,470 L60,470 Z'); V.bellyEdge.setAttribute('d', w2); }
-
-    // labels
-    OA.textContent = '';
-    function lab(lines, x, y, tx, ty, cls, anchor) {
-      var t = txt(OA, x, y, lines, cls, anchor);
-      var bb = t.getBBox(), lx = anchor === 'end' ? bb.x - 4 : bb.x + bb.width + 4;
-      el('path', { 'class': 'lead', d: 'M' + lx + ',' + (y - 5) + ' L' + tx + ',' + ty }, OA);
-      return t;
-    }
-    var word = function (s) { return s > 0.75 ? 'strong' : s > 0.5 ? 'weaker' : 'weak'; };
-    lab(['Lungs'], 14, 120, 128, 138, '', 'start');
-    lab(['Heart, right side:', word(m.strengthR)], 14, 186, 238, 212, m.rw > 0.3 ? 'warn' : '', 'start');
-    lab(['Heart, left side:', word(m.strengthL)], 506, 120, 318, 200, m.lw > 0.3 ? 'warn' : '', 'end');
-    if (m.lungs > 0.12) lab(['Fluid in', 'the lungs'], 506, 300, 390, 262 - 40 * m.lungs, 'warn', 'end');
-    if (m.neck > 0.15) lab(['Neck veins', 'swell'], 14, 30, 232, 30, 'warn', 'start');
-    lab(S.pill ? ['Kidneys: more', 'salt and water', 'out as urine'] : ['Kidneys'], 14, S.pill ? 318 : 336, 172, 340, S.pill ? 'pill' : '', 'start');
-    if (m.belly > 0.12) lab(['Fluid in', 'the belly'], 506, 420, 420, 462 - 40 * m.belly, 'warn', 'end');
-    if (S.p < 0.1 && !S.pill) {
-      txt(OA, 506, 330, ['Blood:'], 'small', 'end');
-      el('line', { x1: 382, x2: 402, y1: 352, y2: 352, stroke: '#c0392b', 'stroke-width': 7, 'stroke-linecap': 'round' }, OA);
-      txt(OA, 506, 357, ['rich in oxygen'], 'small', 'end').setAttribute('x', 506);
-      el('line', { x1: 382, x2: 402, y1: 376, y2: 376, stroke: '#5b5ea6', 'stroke-width': 7, 'stroke-linecap': 'round' }, OA);
-      txt(OA, 506, 381, ['low in oxygen'], 'small', 'end');
-    }
-  }
-
-  // ---------- panel B: lower legs and feet ----------
-  var B = document.getElementById('drawB'), OB = document.getElementById('ovB');
-  var LB = {};
-  // Smooth closed outline through points with Catmull-Rom curves.
-  function smooth(pts) {
-    var d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1), n = pts.length;
-    for (var i = 0; i < n; i++) {
-      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      d += ' C' + c1[0].toFixed(1) + ',' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ',' + c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
-    }
-    return d + ' Z';
-  }
-  // One lower leg and foot seen from the side, toes to the right; f = swelling 0..1 (schematic, not a measurement).
-  function legPts(f) {
-    return [
-      [156, 18], [163, 62], [167, 150], [164, 250], [165, 318], [168 + 22 * f, 350], [184 + 22 * f, 378 - 16 * f],
-      [218 + 10 * f, 396 - 18 * f], [266 + 6 * f, 412 - 14 * f], [306 + 2 * f, 424 - 8 * f], [328, 440], [320, 454],
-      [262, 457], [196, 458], [128 - 8 * f, 457], [102 - 16 * f, 444], [96 - 22 * f, 412], [104 - 26 * f, 372],
-      [100 - 16 * f, 322], [92 - 8 * f, 262], [72 - 3 * f, 172], [78, 92], [94, 18]
-    ];
-  }
-  function buildB() {
-    LB.usual = el('path', { fill: 'none', stroke: '#6f6d68', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, OB);
-    LB.skin = el('path', { fill: 'url(#gLeg)', 'class': 'legskin' }, B);
-    LB.shin = el('path', { d: 'M150,40 C156,120 156,250 154,320', fill: 'none', stroke: '#fff', 'stroke-width': 6, opacity: 0.28, 'stroke-linecap': 'round' }, B);
-    LB.calf = el('path', { d: 'M92,110 C82,170 90,230 100,280', fill: 'none', stroke: '#b3826a', 'stroke-width': 10, opacity: 0.16, 'stroke-linecap': 'round' }, B);
-    LB.heel = el('path', { fill: 'url(#gSole)', stroke: 'none' }, B);
-    LB.tendon = el('path', { fill: 'none', stroke: '#c79275', 'stroke-width': 3, opacity: 0.4, 'stroke-linecap': 'round' }, B);
-    LB.toes = el('path', { fill: 'none', stroke: '#b98a6e', 'stroke-width': 1.3, opacity: 0.8, 'stroke-linecap': 'round' }, B);
-    LB.nail = el('path', { d: 'M308,425 C315,427 320,432 322,437', fill: 'none', stroke: '#f3dccd', 'stroke-width': 5, 'stroke-linecap': 'round' }, B);
-    el('ellipse', { cx: 210, cy: 462, rx: 130, ry: 6, fill: '#000', opacity: 0.08 }, B);
-    B.insertBefore(B.lastChild, B.firstChild);
-    LB.box = el('rect', { 'class': 'bar-box', x: 364, y: 90, width: 36, height: 330, rx: 4 }, OB);
-    LB.fill = el('rect', { 'class': 'bar-fill', x: 365, width: 34, rx: 3 }, OB);
-    LB.lab = el('g', {}, OB);
-    LB.usual.parentNode.insertBefore(LB.usual, LB.usual.parentNode.firstChild);
-  }
-  buildB();
-  function drawB(m) {
-    var f = m.legs;
-    LB.skin.setAttribute('d', smooth(legPts(f)));
-    LB.heel.setAttribute('d', 'M' + (110 - 14 * f) + ',446 C' + (150) + ',458 ' + (260) + ',458 318,452 C' + (260) + ',462 150,462 ' + (118 - 10 * f) + ',456 Z');
-    LB.tendon.setAttribute('d', 'M' + (100 - 8 * f) + ',268 C' + (104 - 14 * f) + ',320 ' + (110 - 22 * f) + ',370 ' + (112 - 20 * f) + ',412');
-    var ty = 424 - 6 * f;
-    LB.toes.setAttribute('d', 'M296,' + (ty + 4) + ' C300,' + (ty + 14) + ' 300,' + (ty + 24) + ' 298,' + (ty + 32) + ' M284,' + (ty + 2) + ' C288,' + (ty + 14) + ' 288,' + (ty + 26) + ' 286,' + (ty + 33));
-    LB.usual.setAttribute('d', f > 0.05 ? smooth(legPts(0)) : '');
-    LB.nail.setAttribute('transform', 'translate(0 ' + (-2 * f).toFixed(1) + ')');
-    // the bar: extra fluid held in the body (schematic)
-    var tot = clamp((m.lungs + m.belly + m.legs) / 2.2), H = 330, y = 420 - H * tot;
-    LB.fill.setAttribute('y', y.toFixed(1)); LB.fill.setAttribute('height', Math.max(0, 420 - y - 1).toFixed(1));
-    LB.lab.textContent = '';
-    txt(LB.lab, 382, 28, ['Extra fluid', 'in the body'], 'small', 'middle');
-    txt(LB.lab, 382, 440, [tot < 0.02 ? 'none' : tot < 0.4 ? 'some' : 'more'], 'small', 'middle');
-    if (f > 0.12) {
-      txt(LB.lab, 330, 300, ['Swollen ankle', 'and foot', '(edema)'], 'warn', 'end');
-      el('path', { 'class': 'lead', d: 'M250,352 L' + (180 + 18 * f) + ',' + (372 - 8 * f) }, LB.lab);
-    } else {
-      txt(LB.lab, 330, 300, ['Ankle', 'and foot'], '', 'end');
-      el('path', { 'class': 'lead', d: 'M262,330 L170,372' }, LB.lab);
-    }
-    txt(LB.lab, 172, 30, f > 0.12 ? ['Lower leg, from the side', 'Dashed line: usual size'] : ['Lower leg, from the side'], 'small', 'start');
-  }
-
-  // ---------- words ----------
-  var PHASE = { strong: 'A strong pump', left: 'The left side of the pump is weak', both: 'Both sides of the pump are weak' };
-  var CAP_A = {
-    strong: 'The right side of the heart sends blood to the lungs to pick up oxygen. The left side pumps that blood out to the whole body, and the veins bring it back.',
-    left: 'The left side is too weak to pump out all the blood that comes back from the lungs. Blood backs up in the veins of the lungs, and fluid leaks into the lungs. Breathing gets harder, for some people even when lying flat.',
-    both: 'Over time the right side can weaken too. Then blood also backs up in the veins that come back from the body. Fluid collects in the belly, and the veins in the neck swell.'
-  };
-  var CAP_A_PILL = {
-    strong: 'A water pill makes the kidneys get rid of extra salt and water from the body, in the urine.',
-    left: 'The kidneys get rid of extra salt and water, so there is less blood for the weak heart to pump and less fluid builds up in the lungs. The heart is still weak: the pill works in the kidneys, not on the heart muscle.',
-    both: 'The kidneys get rid of extra salt and water, so there is less blood for the weak heart to pump and less fluid builds up in the lungs and belly. The heart itself is still weak.'
-  };
-  var CAP_B = {
-    strong: 'Blood flows down to the feet and back up to the heart. The ankles and feet are their usual size.',
-    left: 'No swelling here yet. A weak left side is the most common cause of a weak right side.',
-    both: 'Fluid leaks out of the blood vessels and collects in the ankles, feet and legs. This swelling is called edema. The extra fluid adds weight.'
-  };
-  var CAP_B_PILL = {
-    strong: 'The ankles and feet are their usual size.',
-    left: 'No swelling here yet. A weak left side is the most common cause of a weak right side.',
-    both: 'With less extra fluid in the body, less of it collects in the ankles, feet and legs, so there is less swelling.'
-  };
-
-  var phaseEl = document.getElementById('phase'), capA = document.getElementById('capA'), capB = document.getElementById('capB');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb'), done = document.getElementById('done');
-  var M = model();
-
-  function render() {
-    M = model();
-    var st = stage(S.p);
-    drawA(M); drawB(M);
-    if (reduce.matches) animate(0);
-    phaseEl.textContent = PHASE[st] + (S.pill ? ', with a water pill' : '');
-    capA.innerHTML = '<b>' + (S.pill ? 'Inside, with a water pill (diuretic):' : 'Inside the body:') + '</b> ' + (S.pill ? CAP_A_PILL : CAP_A)[st];
-    capB.innerHTML = '<b>Legs and feet:</b> ' + (S.pill ? CAP_B_PILL : CAP_B)[st];
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.p.toFixed(4) + ')';
-    done.style.width = (S.p * 100).toFixed(2) + '%';
-    slider.setAttribute('aria-valuenow', Math.round(S.p * 100));
-    slider.setAttribute('aria-valuetext', PHASE[st] + (S.pill ? ', with a water pill' : ''));
-  }
-
-  // ---------- motion: blood moving round the loop, the heart beating, urine dripping ----------
-  var DOTS = [];
-  function makeDots() {
-    var spec = [['ivc', 4, 'dot-blue', 'R'], ['svc', 2, 'dot-blue', 'R'], ['paR', 2, 'dot-blue', 'R'], ['paL', 2, 'dot-blue', 'R'],
-                ['pvR', 3, 'dot-red', 'L'], ['pvL', 2, 'dot-red', 'L'], ['aorta', 6, 'dot-red', 'L']];
-    spec.forEach(function (s) {
-      for (var i = 0; i < s[1]; i++) DOTS.push({ k: s[0], ph: i / s[1], side: s[3], c: el('circle', { r: 3.2, 'class': s[2] }, V.dots) });
-    });
-    for (var j = 0; j < 6; j++) DOTS.push({ k: 'ur', u: j % 2, ph: j / 6, c: el('circle', { r: 3, 'class': 'urine' }, V.urine) });
-  }
-  makeDots();
-  var t0 = null, pos = 0, upos = 0, last = 0;
-  function animate(ts) {
-    var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
-    var sR = M.strengthR, sL = M.strengthL;
-    pos += dt * 0.16; upos += dt * (S.pill ? 0.32 : 0.08);
-    var posR = pos * sR, posL = pos * sL;
-    DOTS.forEach(function (d) {
-      var f, pt;
-      if (d.k === 'ur') {
-        var u = V.urPath[d.u]; f = (d.ph + upos) % 1;
-        pt = u.p.getPointAtLength(f * u.len);
-        d.c.setAttribute('opacity', S.pill ? 1 : (d.ph < 0.34 ? 1 : 0));
-      } else {
-        f = (d.ph + (d.side === 'R' ? posR : posL) * (d.side === 'R' ? 1 : 0.95)) % 1;
-        pt = V[d.k + 'Path'].getPointAtLength(f * V[d.k + 'Len']);
-      }
-      d.c.setAttribute('cx', pt.x.toFixed(1)); d.c.setAttribute('cy', pt.y.toFixed(1));
-    });
-    // the heart beat: a smaller squeeze when the pump is weak
-    var beat = reduce.matches ? 0 : Math.pow(Math.max(0, Math.sin(ts / 1000 * Math.PI * 2 * 1.1)), 6);
-    var k = 1 - 0.05 * beat * (sL + sR) / 2;
-    V.heart.setAttribute('transform', 'translate(282 220) scale(' + k.toFixed(4) + ') translate(-282 -220)');
-    if (!reduce.matches) requestAnimationFrame(animate);
-  }
-
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.p = clamp((clientX - x0) / w);
-    render();
-  }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
+// ---------- the lower legs and feet, seen from the front ----------
+// One leg (the body's right, on the left of the picture), from just below the knee to the floor, seen from the front.
+// The foot is turned a little outward, as people stand, so the inner side of the foot shows its arch and the heel behind it.
+// Each point is [x, y, side]: side -1 is the outer edge, +1 the inner edge, 0 the toes on the floor. Swelling pushes
+// points outward, most around the ankle and over the top of the foot; the ankle bones flatten but do not vanish.
+const LEG = [
+  [302, 540, -1], [301, 566, -1], [300, 590, -1], [304, 616, -1], [311, 642, -1], [317, 664, -1], [320, 680, -1], [319, 692, -1],
+  [314, 701, -1, 'bone'], [316, 710, -1], [309, 720, -1], [299, 729, -1], [290, 736, -1],
+  [287, 742, 0], [293, 747, 0], [304, 749, 0], [317, 750, 0], [331, 750, 0], [344, 749, 0], [353, 745, 0],
+  [357, 741, 1], [364, 738.5, 1, 'arch'], [371, 740, 1], [377, 739, 1], [380, 731, 1], [377, 720, 1], [369, 710, 1],
+  [365, 703, 1], [366, 694, 1, 'bone'], [361, 684, 1], [359, 668, 1], [361, 646, 1], [368, 620, 1], [374, 596, 1], [374, 568, 1], [371, 540, 1]];
+const SWELL = y => y < 610 ? 1.5 : y < 660 ? 1.5 + 7.5 * (y - 610) / 50 : y < 730 ? 9 : 9 - 6 * (y - 730) / 20;
+function legPts(s) {
+  return LEG.map(([x, y, side, tag]) => {
+    if (side === 0) return [338 + (x - 338) * (1 + 0.08 * s), y + 0.6 * s];
+    let dx = side * s * SWELL(y);
+    if (tag === 'bone') dx -= side * s * 4;          // the swelling softens the ankle bone's bump
+    if (tag === 'arch') return [x + 3 * s, y + 2 * s]; // the arch fills a little
+    return [x + dx, y];
   });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.p = 0; else if (e.key === 'End') S.p = 1; else if (step) S.p = clamp(S.p + step); else return;
-    e.preventDefault(); render();
-  });
+}
+function legSVG(s, mirrorIt) {
+  const L = legPts(s), M = q => mirrorIt ? mirror(q) : q, X = x => mirrorIt ? W - x : x, P = (x, y) => [X(x), y];
+  const d = blob(M(L)), k = 1 + 0.08 * s;
+  let o = '<g mask="url(#m-legfade)">';
+  // the shadow on the floor
+  o += '<ellipse cx="' + f(X(334)) + '" cy="749" rx="' + f(54 + 6 * s) + '" ry="5.5" fill="#3a2a22" opacity="0.22" filter="url(#soft)"/>';
+  o += path(d, 'url(#g-leg)', C.skinLine, 1.8, 'class="legskin" filter="url(#in)"');
+  o += '<g clip-path="url(#cl-leg' + (mirrorIt ? 'L' : 'R') + ')">';
+  // light down the front of the shin; shade along the outer calf; the calf's bulge on the inner side
+  o += path(open([P(336, 548), P(334, 600), P(336, 650), P(339, 684)]), null, '#fff3ea', 11, 'opacity="0.55" filter="url(#soft)"');
+  o += path(open([P(304, 560), P(306, 610), P(316, 660)]), null, '#b97a62', 10, 'opacity="0.28" filter="url(#soft)"');
+  o += path(open([P(368, 572), P(366, 604), P(358, 640)]), null, '#c9886d', 8, 'opacity="0.25" filter="url(#soft)"');
+  // the two ankle bones: a soft highlight with a shadow under each (fainter as the ankle swells)
+  const bone = 1 - 0.65 * s;
+  o += '<ellipse cx="' + f(X(323 - 3 * s)) + '" cy="701" rx="7" ry="8" fill="#fbe7dc" opacity="' + f(0.75 * bone) + '" filter="url(#soft)"/>' +
+    path(open([P(318, 709), P(325, 712), P(331, 709)]), null, '#a8705a', 1.6, 'opacity="' + f(0.45 * bone) + '"');
+  o += '<ellipse cx="' + f(X(357 + 3 * s)) + '" cy="693" rx="7" ry="8" fill="#fbe7dc" opacity="' + f(0.75 * bone) + '" filter="url(#soft)"/>' +
+    path(open([P(352, 701), P(358, 704), P(364, 701)]), null, '#a8705a', 1.6, 'opacity="' + f(0.45 * bone) + '"');
+  // the top of the foot catches the light; its tendons run from the ankle toward the toes
+  o += '<ellipse cx="' + f(X(330)) + '" cy="' + f(726 - 2 * s) + '" rx="' + f(20 + 5 * s) + '" ry="' + f(11 + 4 * s) + '" fill="#fde9de" opacity="' + f(0.6 + 0.2 * s) + '" filter="url(#soft)"/>';
+  [[341, 704, 343, 740], [334, 712, 326, 742], [329, 714, 312, 741]].forEach(([x1, y1, x2, y2]) => { o += path(open([P(x1, y1), P((x1 + x2) / 2 + 1, (y1 + y2) / 2), P(x2, y2)]), null, '#c58b73', 1.3, 'opacity="' + f(0.4 * (1 - 0.8 * s)) + '"'); });
+  // shade under the arch and on the heel's back edge
+  o += path(open([P(357, 743), P(364, 740), P(372, 742)]), null, '#9a624f', 3, 'opacity="0.4" filter="url(#soft)"');
+  o += path(open([P(379, 735), P(377, 722), P(370, 711)]), null, '#b4785f', 5, 'opacity="0.35" filter="url(#soft)"');
+  o += '</g>';
+  // toes, each with its nail; the big toe on the inner side
+  [[294, 744, 5.2], [305, 746.5, 5.8], [317, 747.5, 6.3], [330, 747.5, 6.8], [345, 745.5, 8.6]].forEach(([x, y, r], i) => {
+    const tx = X(338 + (x - 338) * k), ty = y + 0.6 * s;
+    o += '<ellipse cx="' + f(tx) + '" cy="' + f(ty - 2.5) + '" rx="' + f(r) + '" ry="' + f(r * 0.78) + '" fill="url(#g-toe)" stroke="#b67c66" stroke-width="0.9"/>' +
+      '<ellipse cx="' + f(tx) + '" cy="' + f(ty - 1.6) + '" rx="' + f(r * 0.55) + '" ry="' + f(r * 0.36) + '" fill="#f9e9e2" stroke="#d2a493" stroke-width="0.7"/>'; });
+  o += '</g>';
+  if (s > 0.02) o += '<g mask="url(#m-legfade)">' + path(blob(M(legPts(0))), null, '#3b332f', 1.5, 'stroke-dasharray="5 4" opacity="0.8" class="usual"') + '</g>';
+  return o;
+}
+// The clip of each leg's outline (for its shading), set when the case changes.
+function legClips(s) { return ['R', 'L'].map(k => '<clipPath id="cl-leg' + k + '"><path d="' + blob(k === 'L' ? mirror(legPts(s)) : legPts(s)) + '"/></clipPath>').join(''); }
 
-  // ---------- the water pill switch ----------
-  var pillOff = document.getElementById('pillOff'), pillOn = document.getElementById('pillOn');
-  function setPill(on) { S.pill = on; pillOn.setAttribute('aria-pressed', String(on)); pillOff.setAttribute('aria-pressed', String(!on)); render(); }
-  pillOff.addEventListener('click', function () { setPill(false); });
-  pillOn.addEventListener('click', function () { setPill(true); });
+// ---------- the heart's chambers through one beat ----------
+// c is the squeeze of the lower chambers (0 relaxed, 1 fully squeezed); a is the squeeze of the upper chambers.
+function lvCavity(m, c) {
+  const M = [(M1[0] + M2[0]) / 2, (M1[1] + M2[1]) / 2], dir = [0.34, 0.94], per = [-0.94, 0.34];
+  const hw = m.lvHw * (1 - m.lvSq * c), len = m.lvLen * (1 - 0.32 * m.lvSq * c), side = [], other = [];
+  for (let i = 0; i <= 12; i++) { const s = i / 12, w = hw * Math.pow(Math.max(0, 1 - Math.pow(s, 2.4)), 0.5) * (0.78 + 0.22 * Math.sin(Math.PI * Math.min(1, s * 1.6)));
+    const cx = M[0] + dir[0] * len * s, cy = M[1] + dir[1] * len * s; side.push([cx + per[0] * w, cy + per[1] * w]); other.push([cx - per[0] * w, cy - per[1] * w]); }
+  return [...side, ...other.reverse().slice(1)];
+}
+function rvCavity(m, c) {
+  const k = m.rvSq * c * 0.55, out = RV_OUT.map((p, i) => i === 0 ? p : toward([p], [412, 326], k)[0]);
+  return { d: shape(out, RV_IN), edge: open(out) + open(RV_IN) };
+}
+function leaflets(A, B, into, close) {
+  // two valve leaflets hanging from the ring A-B into the chamber below; close = 1 when they meet in the middle
+  const mid = [(A[0] + B[0]) / 2 + into[0] * 10, (A[1] + B[1]) / 2 + into[1] * 10], len = Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.42;
+  const one = (P, sgn) => { const tip = [lerp(P[0] + into[0] * len, mid[0], close), lerp(P[1] + into[1] * len, mid[1], close)], dx = tip[0] - P[0], dy = tip[1] - P[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+    const q = [[P[0] + nx * 3, P[1] + ny * 3], [P[0] + dx * 0.55 + nx * 2.6 + sgn * into[1] * 2, P[1] + dy * 0.55 + ny * 2.6], [tip[0], tip[1]], [P[0] + dx * 0.55 - nx * 2.2 + sgn * into[1] * 2, P[1] + dy * 0.55 - ny * 2.2], [P[0] - nx * 3, P[1] - ny * 3]];
+    return { tip, d: shape(q.slice(0, 3), q.slice(2)) }; };
+  const a = one(A, 1), b = one(B, -1);
+  return { tips: [a.tip, b.tip], svg: path(a.d, '#f4ddd2', '#b88576', 0.9) + path(b.d, '#f4ddd2', '#b88576', 0.9) };
+}
 
-  // Used only to write the label-free guide drawings: set the state without the controls.
-  window.__setState = function (p, pill) { S.p = p; S.pill = !!pill; render(); };
+// ---------- the state ----------
+const st = { kind: 'healthy', right: false, pill: false, playing: true };
+function model() {
+  const k = st.kind, ill = k !== 'healthy', right = ill && st.right, pill = ill && st.pill, keep = pill ? 0.45 : 1;
+  return { k, ill, right, pill,
+    lvHw: k === 'stiff' ? 30 : k === 'weak' ? 46 : 44, lvLen: k === 'stiff' ? 104 : k === 'weak' ? 124 : 122, lvSq: k === 'weak' ? 0.13 : 0.42, rvSq: right ? 0.12 : 0.42,
+    lungFluid: ill ? keep : 0, pvW: ill ? (pill ? 1.3 : 1.7) : 1, lungSlow: ill ? (pill ? 0.7 : 0.42) : 1,
+    bodyFluid: right ? keep : 0, bodyW: right ? (pill ? 1.3 : 1.65) : 1, bodySlow: right ? (pill ? 0.7 : 0.42) : 1 };
+}
+// The squeeze through one beat. A stiff pump relaxes slowly after it squeezes.
+function beat(p, m) {
+  let c;
+  if (m.k === 'stiff') c = p < 0.16 ? 0.5 - 0.5 * Math.cos(Math.PI * p / 0.16) : p < 0.72 ? 0.5 + 0.5 * Math.cos(Math.PI * (p - 0.16) / 0.56) : 0;
+  else c = p < 0.4 ? 0.5 - 0.5 * Math.cos(2 * Math.PI * p / 0.4) : 0;
+  const a = p > 0.82 ? Math.sin(Math.PI * (p - 0.82) / 0.18) : 0;
+  return { c, a };
+}
 
-  window.addEventListener('resize', render);
-  render();
-  if (reduce.matches) animate(0); else requestAnimationFrame(animate);
-  if (reduce.addEventListener) reduce.addEventListener('change', function () { if (!reduce.matches) requestAnimationFrame(animate); else render(); });
-})();
+// ---------- drawing: fixed layers (redrawn when the case changes) and moving layers (redrawn each frame) ----------
+const DEFS = '<clipPath id="cl-plate"><rect x="' + X0 + '" width="' + PW + '" height="' + H + '" rx="14"/></clipPath>' +
+  '<clipPath id="cl-torso"><path d="' + TORSO + '"/></clipPath><clipPath id="cl-win"><path d="' + WINDOW + '"/></clipPath>' +
+  '<clipPath id="cl-lungR"><path d="' + blob(LUNG_R) + '"/></clipPath><clipPath id="cl-lungL"><path d="' + blob(LUNG_L) + '"/></clipPath>' +
+  '<clipPath id="cl-lungs"><path d="' + blob(LUNG_R) + blob(LUNG_L) + '"/></clipPath>' +
+  '<linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a085"/><stop offset="0.18" stop-color="#efc4ab"/><stop offset="0.5" stop-color="#f6d6c3"/><stop offset="0.82" stop-color="#efc4ab"/><stop offset="1" stop-color="#d59b80"/></linearGradient>' +
+  '<linearGradient id="g-leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98c72"/><stop offset="0.16" stop-color="#e4b199"/><stop offset="0.45" stop-color="#f6d9c8"/><stop offset="0.7" stop-color="#efc8b2"/><stop offset="1" stop-color="#c88a70"/></linearGradient>' +
+  '<radialGradient id="g-toe" cx="0.45" cy="0.35" r="0.75"><stop offset="0" stop-color="#f8dccd"/><stop offset="1" stop-color="#e2a98f"/></radialGradient>' +
+  '<linearGradient id="g-legfade" gradientUnits="userSpaceOnUse" x1="0" y1="546" x2="0" y2="590"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
+  '<mask id="m-legfade" maskUnits="userSpaceOnUse" x="-30" y="530" width="860" height="240"><rect x="-30" y="530" width="860" height="240" fill="url(#g-legfade)"/></mask>' +
+  '<radialGradient id="g-cav" cx="0.5" cy="0.45" r="0.7"><stop offset="0" stop-color="#6a3036"/><stop offset="1" stop-color="#3a1a1e"/></radialGradient>' +
+  '<linearGradient id="g-abd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b39a"/><stop offset="1" stop-color="#d7a189"/></linearGradient>' +
+  '<radialGradient id="g-lung" cx="0.45" cy="0.4" r="0.75"><stop offset="0" stop-color="#f6c7c1"/><stop offset="0.7" stop-color="#e9a3a2"/><stop offset="1" stop-color="#cf8287"/></radialGradient>' +
+  '<radialGradient id="g-myo" cx="0.42" cy="0.4" r="0.75"><stop offset="0" stop-color="#d4645c"/><stop offset="0.65" stop-color="#b8454a"/><stop offset="1" stop-color="#8e2d34"/></radialGradient>' +
+  '<radialGradient id="g-red" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#c8283a"/><stop offset="1" stop-color="#7d0f1f"/></radialGradient>' +
+  '<radialGradient id="g-poor" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#7a5fae"/><stop offset="1" stop-color="#3d2b6b"/></radialGradient>' +
+  '<radialGradient id="g-kid" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#c8665c"/><stop offset="1" stop-color="#8a3530"/></radialGradient>' +
+  '<linearGradient id="g-fluid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc0ec" stop-opacity="0.75"/><stop offset="1" stop-color="#4f8fd4" stop-opacity="0.8"/></linearGradient>' +
+  '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>' +
+  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>' +
+  '<filter id="in" x="-4%" y="-4%" width="108%" height="108%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="9" result="blur"/>' +
+  '<feFlood flood-color="#5e2a22" flood-opacity="0.45" result="col"/><feComposite in="col" in2="blur" operator="in" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>';
+
+// The lung texture: small air-sac rings and the branching airways, the same on every load.
+const LUNG_TEX = (() => { let o = '';
+  [[LUNG_R, 'cl-lungR', [196, 122, 166, 260]], [LUNG_L, 'cl-lungL', [478, 122, 124, 266]]].forEach(([, id, [x0, y0, w, h]]) => {
+    o += '<g clip-path="url(#' + id + ')">';
+    for (let i = 0; i < 230; i++) { const x = x0 + rnd() * w, y = y0 + rnd() * h, r = 3 + rnd() * 4; o += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="none" stroke="#c0717a" stroke-width="0.9" opacity="' + f(0.18 + rnd() * 0.2) + '"/>'; }
+    o += '</g>'; });
+  // airways from each root of the lung, lighter
+  const tree = (x, y, ang, len, depth) => { if (depth === 0 || len < 8) return ''; const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    return path('M' + f(x) + ',' + f(y) + 'L' + f(x2) + ',' + f(y2), null, '#fbe3dc', depth * 1.3, 'opacity="0.55"') + tree(x2, y2, ang - 0.42, len * 0.72, depth - 1) + tree(x2, y2, ang + 0.38, len * 0.7, depth - 1); };
+  o += '<g clip-path="url(#cl-lungs)">' + tree(338, 214, Math.PI * 1.08, 44, 5) + tree(338, 222, Math.PI * 0.82, 48, 5) + tree(338, 210, Math.PI * 1.32, 40, 4) +
+    tree(492, 210, -0.08, 44, 5) + tree(492, 218, 0.3, 50, 5) + tree(490, 206, -0.42, 40, 4) + '</g>';
+  return o; })();
+
+function fluidPool(top, amp, ph, x0, x1, bottom) {
+  const pts = []; for (let x = x0; x <= x1; x += 20) pts.push([x, top + amp * Math.sin(x / 23 + ph)]);
+  return { d: open(pts) + 'L' + x1 + ',' + bottom + 'L' + x0 + ',' + bottom + 'Z', top: open(pts) };
+}
+
+function staticBack(m) {
+  let s = '<rect x="' + X0 + '" width="' + PW + '" height="' + H + '" fill="#f3ece4"/>';
+  // neck veins, seen through the skin of the neck
+  s += path(TORSO, 'url(#g-skin)', C.skinLine, 2.2);
+  const nk = m.bodyW > 1 ? 1 : 0;
+  s += '<g opacity="' + f(0.4 + 0.4 * nk) + '">' + ['ijR', 'ijL'].map(k => path(open(V[k].slice(0, 3)), null, '#5f5c9c', 9 * m.bodyW, 'filter="url(#soft)"') + path(open(V[k].slice(0, 3)), null, '#8784c2', 6 * m.bodyW, 'class="neckvein"') +
+    path(open(V[k].slice(0, 3)), null, '#d9d6f4', 1.6 * m.bodyW, 'opacity="0.6" transform="translate(-' + f(1.5 * m.bodyW) + ',0)"')).join('') + '</g>';
+  // collarbones under the skin
+  s += path(open([[392, 98], [340, 92], [280, 96], [226, 106]]), null, '#e2b39a', 9, 'opacity="0.6"') + path(open(mirror([[392, 98], [340, 92], [280, 96], [226, 106]])), null, '#e2b39a', 9, 'opacity="0.6"');
+  // the cut edge of the chest wall: fat, muscle and the cut ribs
+  s += '<g clip-path="url(#cl-torso)">' + path(WINDOW, null, '#e0b083', 40) + path(WINDOW, null, C.fat, 34) + path(WINDOW, null, C.muscle, 18);
+  const ribs = [150, 188, 226, 264, 302, 340, 378];
+  ribs.forEach((y, i) => { const xr = 598 + (y < 200 ? -10 + (y - 150) * 0.2 : 0) + 6, xl = W - xr;
+    [xl, xr].forEach(x => { s += '<ellipse cx="' + f(x) + '" cy="' + y + '" rx="6.5" ry="9" fill="' + C.bone + '" stroke="' + C.boneLine + '" stroke-width="1.2"/><ellipse cx="' + f(x) + '" cy="' + y + '" rx="3" ry="4.5" fill="#e6c99a" opacity="0.7"/>'; }); });
+  s += '</g>';
+  // inside: the chest above the dome of the diaphragm, the belly below it
+  s += '<g clip-path="url(#cl-win)"><g clip-path="url(#cl-torso)">';
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#g-abd)"/>';
+  s += path('M0,0L800,0L800,406L630,406' + seg(DOME.slice().reverse()) + 'L0,404Z', 'url(#g-cav)');
+  // the descending main artery and the big vein, behind the lungs and the heart
+  s += tube(V.aortaBack, 24, 'art') + tube(V.ivc, 24 * Math.min(m.bodyW, 1.45), 'poor', 'class="ivc"');
+  // trachea
+  s += path(open([[400, 100], [400, 180]]), null, '#e9d7c9', 22) + [112, 124, 136, 148, 160, 172].map(y => path('M390,' + y + 'L410,' + y, null, '#cdb39f', 2)).join('');
+  s += path(open([[400, 180], [380, 196], [358, 214]]), null, '#e9d7c9', 14) + path(open([[400, 180], [420, 196], [444, 212]]), null, '#e9d7c9', 14);
+  // lungs
+  s += path(blob(LUNG_R), 'url(#g-lung)', C.lungLine, 2, 'filter="url(#in)"') + path(blob(LUNG_L), 'url(#g-lung)', C.lungLine, 2, 'filter="url(#in)"');
+  s += LUNG_TEX;
+  s += path(open([[338, 196], [300, 252], [254, 318], [222, 366]]), null, C.lungLine, 1.4, 'opacity="0.7"') + path(open([[208, 262], [262, 262], [326, 272]]), null, C.lungLine, 1.4, 'opacity="0.7"') + path(open([[500, 170], [540, 236], [570, 300], [588, 360]]), null, C.lungLine, 1.4, 'opacity="0.7"');
+  // fluid in the lungs: settles low in each lung
+  if (m.lungFluid > 0) { const top = 378 - 62 * m.lungFluid;
+    ['cl-lungR', 'cl-lungL'].forEach((id, i) => { const p = fluidPool(top + i * 4, 3, i * 2, 180, 620, 420); s += '<g clip-path="url(#' + id + ')"><path class="fluid lungfluid" d="' + p.d + '" fill="url(#g-fluid)"/>' + path(p.top, null, C.fluidTop, 2, 'opacity="0.9"') + '</g>'; }); }
+  // diaphragm
+  s += path(open(DOME), null, '#9c4d45', 13) + path(open(DOME), null, '#c46a5f', 9) + path(open(DOME.slice(3, 8)), null, '#e7c7b4', 5, 'opacity="0.8"');
+  // belly: kidneys, their vessels, the ureters
+  s += tube(V.renR, 9, 'poor') + tube(V.renL, 9, 'poor') + path(open([[424, 436], [452, 434], [478, 436]]), null, C.art, 6);
+  if (m.pill) s += path(blob(KID_R), '#f3d25a', null, 0, 'filter="url(#glow)" opacity="0.9"') + path(blob(KID_L), '#f3d25a', null, 0, 'filter="url(#glow)" opacity="0.9"');
+  s += path(blob(KID_R), 'url(#g-kid)', '#6e2622', 1.6, 'filter="url(#in)"') + path(blob(KID_L), 'url(#g-kid)', '#6e2622', 1.6, 'filter="url(#in)"');
+  s += path(open([[318, 444], [304, 450], [300, 462]]), null, '#e8c06a', 4, 'opacity="0.8"') + path(open(mirror([[318, 438], [304, 444], [300, 456]])), null, '#e8c06a', 4, 'opacity="0.8"');
+  s += path(open(V.urR), null, '#d7b45a', m.pill ? 6 : 4.5) + path(open(V.urL), null, '#d7b45a', m.pill ? 6 : 4.5);
+  s += tube([[424, 400], [424, 470], [424, 540]], 18, 'art');
+  if (m.bodyFluid > 0) { const p = fluidPool(530 - 22 * m.bodyFluid, 2.5, 1, 160, 640, 560); s += '<path class="fluid bellyfluid" d="' + p.d + '" fill="url(#g-fluid)"/>' + path(p.top, null, C.fluidTop, 2); }
+  // vessels at the roots of the lungs, behind the heart
+  s += tube(V.paR, 17, 'poor') + tube(V.pvR1, 11 * m.pvW, 'pv', 'class="pv"') + tube(V.pvR2, 11 * m.pvW, 'pv', 'class="pv"');
+  s += tube(V.aorta, 26, 'art') + tube(V.pa, 23, 'poor');
+  s += '</g></g>';
+  // the cut at the bottom of the trunk
+  s += path(open(BOTTOM), null, '#b98270', 5, 'opacity="0.7"');
+  // the veins from the legs, joining the big vein (drawn through the gap where the thighs are left out)
+  s += '<g opacity="0.85">' + [V.ilR, V.ilL].map(p => path(open(p), null, C.poor, 7 * Math.min(m.bodyW, 1.4), 'stroke-dasharray="7 6"')).join('') + '</g>';
+  // lower legs
+  s += '<defs>' + legClips(m.bodyFluid) + '</defs>' + legSVG(m.bodyFluid, false) + legSVG(m.bodyFluid, true);
+  return s;
+}
+function staticHeart(m) {
+  // the heart's muscle, cut through, then the vessels that open into its upper chambers
+  let s = path(blob(HEART), 'url(#g-myo)', C.heartLine, 2.4, 'filter="url(#in)" class="heart"');
+  // muscle fibre texture
+  s += '<g clip-path="url(#cl-heart)" opacity="0.16">' + Array.from({ length: 22 }, (_, i) => { const t = i / 21; return path(open([[290 + t * 250, 196 + t * 20], [330 + t * 200, 270 + t * 10], [400 + t * 120, 350 - t * 20], [470 + t * 40, 400 - t * 40]]), null, '#5b1218', 1.1); }).join('') + '</g>';
+  // fat along the groove between upper and lower chambers
+  s += tube(V.svc, 20 * Math.min(m.bodyW, 1.35), 'poor', 'class="svc"') + tube(V.brachL, 13 * Math.min(m.bodyW, 1.35), 'poor');
+  s += tube(V.pvL1, 11 * m.pvW, 'pv', 'class="pv"') + tube(V.pvL2, 11 * m.pvW, 'pv', 'class="pv"');
+  return s;
+}
+function staticFront(m) {
+  // the main artery and the lung artery rising from the top of the heart, in front
+  return '';
+}
+
+function cavities(m, p) {
+  const { c, a } = beat(p, m), RA = toward(RA0, [350, 260], 0.1 * a - 0.06 * c), LA = toward(LA0, [476, 224], 0.1 * a - 0.06 * c);
+  let s = path(blob(RA), 'url(#g-poor)', '#3a1d2a', 1.2) + path(blob(LA), 'url(#g-red)', '#4a0d16', 1.2);
+  // the valve openings: blood passes from each upper chamber to the lower one below it
+  const oval = (A, B, ry, fill) => { const cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2, rx = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2 - 3, ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI;
+    return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + ry + '" transform="rotate(' + f(ang) + ' ' + f(cx) + ' ' + f(cy) + ')" fill="' + fill + '"/>'; };
+  s += oval(T1, T2, 15, '#5a3f92');
+  const rv = rvCavity(m, c);
+  s += path(rv.d, 'url(#g-poor)', null, 0, 'class="rv"') + path(rv.edge, null, '#3a1d2a', 1.2);
+  const lv = lvCavity(m, c), n = lv.length;
+  s += oval(M1, M2, 14, '#a3192a');
+  s += path(blob(lv), 'url(#g-red)', null, 0, 'class="lv"') + path(open(lv), null, '#4a0d16', 1.2);
+  // two small muscles on the chamber wall, with thin cords to the valve
+  const pap = [lv[8], lv[n - 8]].map(([x, y]) => [x + (lv[12][0] - x) * 0.16, y + (lv[12][1] - y) * 0.16]);
+  const closeAV = smooth(c * 5), mv = leaflets(M1, M2, [0.34, 0.94], closeAV), tv = leaflets(T1, T2, [0.25, 0.97], closeAV);
+  pap.forEach(([x, y], i) => { s += path(open([mv.tips[i], [x, y]]), null, '#f1d6c9', 0.9, 'opacity="0.85"') + path(open([[mv.tips[i][0] + 3, mv.tips[i][1]], [x, y]]), null, '#f1d6c9', 0.8, 'opacity="0.7"') +
+    '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="7" ry="5" transform="rotate(65 ' + f(x) + ' ' + f(y) + ')" fill="#b8454a" stroke="#6e1d22" stroke-width="1"/>'; });
+  s += mv.svg + tv.svg;
+  return s;
+}
+
+// The moving blood: dots along each vessel. Backed-up veins hold more dots, moving slower.
+const FLOWS = [
+  { id: 'pvL1', layer: 'f', col: '#e04a55', kind: 'lung' }, { id: 'pvL2', layer: 'f', col: '#e04a55', kind: 'lung' },
+  { id: 'pvR1', layer: 'b', col: '#e04a55', kind: 'lung' }, { id: 'pvR2', layer: 'b', col: '#e04a55', kind: 'lung' },
+  { id: 'aorta', layer: 'b', col: '#ff8a86', kind: 'art' }, { id: 'pa', layer: 'b', col: '#b9b2f0', kind: 'artR' }, { id: 'paR', layer: 'b', col: '#b9b2f0', kind: 'artR' },
+  { id: 'svc', layer: 'f', col: '#b9b2f0', kind: 'body' }, { id: 'brachL', layer: 'f', col: '#b9b2f0', kind: 'body' },
+  { id: 'ivc', layer: 'b', col: '#b9b2f0', kind: 'body' }, { id: 'ilR', layer: 'b', col: '#b9b2f0', kind: 'body' }, { id: 'ilL', layer: 'b', col: '#b9b2f0', kind: 'body' },
+  { id: 'urR', layer: 'b', col: '#fff2a8', kind: 'urine' }, { id: 'urL', layer: 'b', col: '#fff2a8', kind: 'urine' },
+].map(F => { const d = dense(V[F.id]); return Object.assign(F, { d, L: plen(d), dist: 0 }); });
+function flowParams(F, m, c) {
+  if (F.kind === 'lung') return { v: 46 * m.lungSlow, gap: m.ill ? 16 * (0.55 + 0.45 * (m.pill ? 0.6 : 0)) : 22 };
+  if (F.kind === 'body') return { v: 40 * m.bodySlow, gap: m.right ? 16 * (0.55 + 0.45 * (m.pill ? 0.6 : 0)) : 22 };
+  if (F.kind === 'art') return { v: (m.k === 'weak' ? 14 + 50 * c : 14 + 150 * c), gap: 22 };
+  if (F.kind === 'artR') return { v: (m.right ? 14 + 50 * c : 14 + 130 * c), gap: 22 };
+  return { v: m.pill ? 34 : 14, gap: m.pill ? 13 : 30 };
+}
+function dots(m, c, layer) {
+  let s = '';
+  FLOWS.filter(F => F.layer === layer).forEach(F => { const { gap } = flowParams(F, m, c), n = Math.max(1, Math.floor(F.L / gap));
+    for (let i = 0; i < n; i++) { const at = along(F.d, F.L, ((i * gap + F.dist) % F.L + F.L) % F.L);
+      s += '<circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="' + (F.kind === 'urine' ? 2.6 : 3.3) + '" fill="' + F.col + '" stroke="#fff" stroke-width="0.7" stroke-opacity="0.6"/>'; } });
+  return s;
+}
+// Drops of fluid seeping out of the backed-up vessels in the lungs and settling low.
+const SEEP = Array.from({ length: 16 }, (_, i) => ({ x: i < 8 ? 222 + rnd() * 110 : 512 + rnd() * 74, y0: 170 + rnd() * 110, ph: rnd() }));
+function seep(m, t) {
+  if (!m.ill) return '';
+  const top = 378 - 62 * m.lungFluid, n = m.pill ? 6 : 16;
+  return '<g clip-path="url(#cl-lungs)">' + SEEP.slice(0, n).map(d => { const u = (t / 3.2 + d.ph) % 1, y = lerp(d.y0, top + 4, u), o = Math.sin(Math.PI * u);
+    return '<path d="M' + f(d.x) + ',' + f(y - 6) + 'q4,6 0,9q-4,-3 0,-9Z" fill="#5b9be0" opacity="' + f(0.85 * o) + '"/>'; }).join('') + '</g>';
+}
+
+// ---------- the names on the picture ----------
+function label(text, at, pos, anchor, cls = '') {
+  const lines = text.split('\n'), tx = pos[0], ty = pos[1], ex = anchor === 'end' ? tx + 5 : tx - 5;
+  return '<g class="lab ' + cls + '"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(ex) + '" y2="' + f(ty - 5) + '" stroke="' + C.ink + '" stroke-width="1.2"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3" fill="' + C.ink + '"/>' +
+    '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + anchor + '" font-size="16.5" font-family="-apple-system, system-ui, Helvetica Neue, Arial, sans-serif" fill="' + C.ink + '" stroke="#fbf6f0" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">' +
+    lines.map((l, i) => '<tspan x="' + f(tx) + '" dy="' + (i ? 19 : 0) + '"' + (i === 0 && cls.includes('em') ? ' font-weight="650"' : '') + '>' + l + '</tspan>').join('') + '</text></g>';
+}
+function labels(m) {
+  const lv = m.k === 'weak' ? 'Left lower chamber:\nweak squeeze' : m.k === 'stiff' ? 'Left lower chamber:\nthick, stiff wall' : 'Left lower chamber:\nstrong squeeze';
+  const L = [
+    [m.right ? 'Neck veins swell' : 'Neck veins', [369, 50], [300, 40], 'end', m.right ? 'em' : ''],
+    ['Right lung', [244, 176], [150, 152], 'end'],
+    ['Right upper\nchamber', [338, 262], [150, 222], 'end'],
+    [m.right ? 'Right lower chamber:\nweak too' : 'Right lower\nchamber', [372, 352], [150, 316], 'end', m.right ? 'em' : ''],
+    [m.right ? 'Vein from the body\n(vena cava): backed up' : 'Vein from the body\n(vena cava)', [384, 506], [150, 506], 'end', m.right ? 'em' : ''],
+    [m.pill ? 'Kidneys: more salt\nand water out as urine' : 'Kidney', [286, 440], [150, 430], 'end', m.pill ? 'em' : ''],
+    ['Main artery\n(aorta)', [476, 106], [560, 36], 'start'],
+    ['Left lung', [566, 152], [652, 118], 'start'],
+    [m.ill ? 'Veins from the\nlungs: backed up' : 'Veins from\nthe lungs', [580, 200], [652, 176], 'start', m.ill ? 'em' : ''],
+    ['Left upper\nchamber', [496, 226], [652, 240], 'start'],
+    [lv, [500, 300], [652, 300], 'start', m.ill ? 'em' : ''],
+  ];
+  if (m.ill) L.push(['Fluid in the lungs', [574, 360], [652, 368], 'start', 'em']);
+  if (m.bodyFluid > 0) { L.push(['Fluid in the belly', [580, 520], [652, 506], 'start', 'em']); L.push(['Swollen ankles and\nfeet (edema)', [477, 701], [588, 640], 'start', 'em']); }
+  else L.push(['Ankles and feet', [477, 701], [588, 652], 'start']);
+  return L.map(l => label(...l)).join('') + legend(m);
+}
+function legend(m) {
+  const row = (y, sw, t) => sw + '<text x="40" y="' + (y + 5) + '" font-size="14.5" font-family="-apple-system, system-ui, Helvetica Neue, Arial, sans-serif" fill="' + C.ink + '">' + t + '</text>';
+  let s = '<g class="legend">';
+  s += row(640, '<circle cx="26" cy="640" r="6" fill="#d23d4a" stroke="#fff"/>', 'Blood rich in oxygen');
+  s += row(662, '<circle cx="26" cy="662" r="6" fill="#6f68b8" stroke="#fff"/>', 'Blood low in oxygen');
+  s += row(684, '<rect x="19" y="677" width="14" height="14" rx="3" fill="#6fa7e2"/>', 'Fluid leaked out');
+  if (m.bodyFluid > 0) s += row(706, '<path d="M16,706h20" stroke="#3b332f" stroke-width="1.6" stroke-dasharray="4 3"/>', 'Usual size of the leg');
+  s += '<text x="210" y="545" font-size="13" font-style="italic" font-family="-apple-system, system-ui, Helvetica Neue, Arial, sans-serif" fill="#6a5f58">thighs left out</text>';
+  return s + '</g>';
+}
+
+// ---------- assemble ----------
+const stage = document.getElementById('stage');
+stage.innerHTML = '<svg viewBox="' + X0 + ' 0 ' + PW + ' ' + H + '" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs>' + DEFS +
+  '<clipPath id="cl-heart"><path d="' + blob(HEART) + '"/></clipPath></defs><g clip-path="url(#cl-plate)">' +
+  '<g id="s1"></g><g id="d1"></g><g id="s2"></g><g id="d2"></g><g id="s3"></g><g id="d3"></g><g id="s4"></g></g></svg>';
+const G = id => document.getElementById(id);
+let M = model(), phase = 0.75, last = 0, clock = 0;
+function drawStatic() { M = model(); G('s1').innerHTML = staticBack(M); G('s2').innerHTML = staticHeart(M); G('s3').innerHTML = staticFront(M); G('s4').innerHTML = labels(M); drawMoving(); }
+function drawMoving() { const { c } = beat(phase, M); G('d1').innerHTML = dots(M, c, 'b') + seep(M, clock); G('d2').innerHTML = cavities(M, phase); G('d3').innerHTML = dots(M, c, 'f'); }
+const PERIOD = 1.6;
+function frame(ts) {
+  if (!st.playing) { last = 0; return; }
+  const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts; clock += dt; phase = (phase + dt / PERIOD) % 1;
+  const { c } = beat(phase, M); FLOWS.forEach(F => { F.dist += flowParams(F, M, c).v * dt; });
+  drawMoving(); requestAnimationFrame(frame);
+}
+
+// ---------- the doctor's steps ----------
+const SRC = ['NHLBI-CAUSE', 'NHLBI-SYM', 'NHLBI-DX', 'NHLBI-TX', 'NHLBI-FLOW', 'MLP-HF', 'MLP-FURO', 'NHS', 'FDA-LASIX'];
+const sup = (...k) => '<sup>' + k.map(x => SRC.indexOf(x) + 1).join(',') + '</sup>';
+const STEPS = {
+  healthy: { title: 'A healthy heart: two pumps side by side', steps: [
+    'The right side of the heart sends blood to the lungs to pick up oxygen. The left side pumps that blood out to the whole body.' + sup('NHLBI-CAUSE'),
+    'Veins bring the blood back: from the lungs into the left side, and from the body into the right side.' + sup('NHLBI-FLOW'),
+    'With each beat the lower left chamber squeezes out part of the blood it holds. A heart ultrasound (echo) measures that share: the ejection fraction.' + sup('NHLBI-DX'),
+    'Heart failure means the heart cannot pump enough blood for the body’s needs. The next two buttons show the two main kinds.' + sup('MLP-HF', 'NHLBI-CAUSE')] },
+  weak: { title: 'A weak pump (heart failure with reduced ejection fraction)', steps: [
+    'The left side is weak and cannot pump enough blood out to the body. Each beat empties 40% or less of the lower left chamber.' + sup('NHLBI-CAUSE', 'NHLBI-DX'),
+    'Blood moves through the heart too slowly, so it backs up in the veins that bring it back from the lungs.' + sup('MLP-HF', 'NHLBI-FLOW'),
+    'Fluid leaks out of those vessels into the lungs. Breathing gets harder; some people are short of breath lying flat.' + sup('MLP-HF', 'NHLBI-SYM')] },
+  stiff: { title: 'A stiff pump (heart failure with preserved ejection fraction)', steps: [
+    'The left side is too stiff to fully relax between beats, so it cannot fill with enough blood. High blood pressure is a main cause: the muscle thickens over time and gets stiffer.' + sup('NHLBI-CAUSE', 'MLP-HF'),
+    'It still pumps out 50% or more of what it holds, but it holds less.' + sup('NHLBI-DX', 'NHLBI-CAUSE'),
+    'As with a weak pump, blood backs up in the veins from the lungs, and fluid leaks into the lungs.' + sup('MLP-HF', 'NHLBI-SYM')] },
+  right: [
+    'Over time the right side can weaken too. Its main cause is a weak left side.' + sup('NHLBI-CAUSE'),
+    'Then blood also backs up in the veins from the body. Fluid collects in the ankles, feet, legs and belly (edema), and the neck veins swell.' + sup('MLP-HF', 'NHLBI-SYM')],
+  pill: [
+    'A water pill (diuretic) makes the kidneys remove extra salt and water from the body, in the urine.' + sup('MLP-FURO', 'NHS'),
+    'That lowers the amount of blood the heart must pump, so less fluid builds up. The pill acts in the kidneys, not on the heart muscle.' + sup('NHLBI-TX', 'FDA-LASIX')],
+};
+function writeSteps() {
+  const m = model(), S = STEPS[m.k]; let items = S.steps.slice();
+  if (m.right) items = items.concat(STEPS.right);
+  if (m.pill) items = items.concat(STEPS.pill);
+  G('stepsTitle').textContent = S.title;
+  G('steps').innerHTML = items.map(t => '<li>' + t + '</li>').join('');
+}
+
+// ---------- controls ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PLAY_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2,1L13,7L2,13Z" fill="currentColor"/></svg>', PAUSE_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>';
+function sync() {
+  document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === st.kind)));
+  const ill = st.kind !== 'healthy';
+  [['swRight', 'right'], ['swPill', 'pill']].forEach(([id, k]) => { const b = G(id); b.setAttribute('aria-disabled', String(!ill)); b.setAttribute('aria-checked', String(ill && st[k])); });
+  G('hint').style.visibility = ill ? 'hidden' : 'visible';
+  const pb = G('play'); pb.innerHTML = (st.playing ? PAUSE_ICON + 'Pause' : PLAY_ICON + 'Play'); pb.setAttribute('aria-pressed', String(st.playing));
+  pb.setAttribute('aria-label', st.playing ? 'Pause the heartbeat' : 'Play the heartbeat');
+  drawStatic(); writeSteps();
+}
+document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => { st.kind = b.dataset.kind; sync(); }));
+G('swRight').addEventListener('click', () => { if (st.kind === 'healthy') return; st.right = !st.right; sync(); });
+G('swPill').addEventListener('click', () => { if (st.kind === 'healthy') return; st.pill = !st.pill; sync(); });
+G('play').addEventListener('click', () => { st.playing = !st.playing; sync(); if (st.playing) requestAnimationFrame(frame); });
+const box = G('srcbox');
+G('srcBtn').addEventListener('click', () => { box.hidden = !box.hidden; G('srcBtn').setAttribute('aria-expanded', String(!box.hidden)); });
+G('srcClose').addEventListener('click', () => { box.hidden = true; G('srcBtn').setAttribute('aria-expanded', 'false'); });
+if (reduce) st.playing = false;
+sync();
+if (st.playing) requestAnimationFrame(frame);
+// For the page's own test: the parts of the picture that the controls set.
+window.__hf = () => ({ m: model(), phase, playing: st.playing });
+window.__setPhase = p => { st.playing = false; sync(); phase = p; drawMoving(); };
 </script>
 </body>
 </html>
