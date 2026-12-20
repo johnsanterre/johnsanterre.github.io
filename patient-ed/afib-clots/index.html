@@ -6,496 +6,549 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atrial fibrillation and clots</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/afib-clots/"}' async src="https://gc.zgo.at/count.js"></script>
-<!-- Patient-education page (patient-ed/README.md). John's clean style, copied from references/clean-style/clean.css (tokens and the parts used). Every claim is listed in SOURCES.md. -->
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md). John's clean style tokens from references/clean-style/clean.css. Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. -->
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #6f6d68;
-  --grid: #e1e0d9;
-  --baseline: #c3c2b7;
-  --border: rgba(11,11,11,0.12);
-  --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6;
-  --warning: #fab219;
-  --blood: #c23b3b;
-  --clot: #5e1212;
-  --chamber: #f4e9e6;
-  --wall: #52514e;
-  --vessel: #e2aaaa;
-  --blocked: #8d8b85;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --bad-text: #b42323;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0d0d0d;
-    --surface: #1a1a19;
-    --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --muted: #a3a29b;
-    --grid: #2c2c2a;
-    --baseline: #383835;
-    --border: rgba(255,255,255,0.12);
-    --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5;
-    --warning: #fab219;
-    --blood: #e06262;
-    --clot: #a33a3a;
-    --chamber: #2c2221;
-    --wall: #c3c2b7;
-    --vessel: #6d3434;
-    --blocked: #6f6d68;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --bad-text: #e66767;
   }
 }
-
 * { box-sizing: border-box; }
+html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 20px 8px;
-  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; gap: 8px;
-}
-h1 { font-size: 24px; font-weight: 650; margin: 0; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
 p { margin: 0; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.muted { color: var(--muted); }
-
-/* the notice (clean-style banner) */
-.banner { margin: 0; padding: 7px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.banner strong { letter-spacing: 0.02em; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 1px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.notice strong { color: var(--ink); font-weight: 600; }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 /* the picture */
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; min-height: 0; }
-.panel { margin: 0; min-height: 0; display: flex; flex-direction: column; border-top: 3px solid var(--ink); padding-top: 4px; }
-.panel.af { border-top-color: var(--blood); }
-.panel figcaption { font-size: 17px; font-weight: 650; }
-.panel figcaption .sub { font-weight: 400; font-size: 14px; }
-.panel .cap { font-size: 14px; color: var(--ink-2); line-height: 1.3; min-height: 2.6em; }
-.panel svg { display: block; flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.lbl { fill: var(--ink-2); font-size: 12.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-.lbl.strong { fill: var(--ink); font-weight: 600; }
-.lead { stroke: var(--muted); stroke-width: 1; fill: none; }
-.wall { fill: var(--chamber); stroke: var(--wall); stroke-width: 2; stroke-linejoin: round; }
-.wall-edge { fill: none; stroke: var(--wall); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.laa-fill { fill: var(--chamber); stroke: none; }
-.vessel { fill: none; stroke: var(--vessel); stroke-width: 12; stroke-linecap: round; }
-.vessel-in { fill: none; stroke: var(--blood); stroke-width: 2.5; stroke-linecap: round; opacity: 0.55; }
-.brain { fill: var(--chamber); stroke: var(--wall); stroke-width: 2; }
-.fold { fill: none; stroke: var(--wall); stroke-width: 1.2; opacity: 0.5; stroke-linecap: round; }
-.bart { fill: none; stroke: var(--blood); stroke-width: 3; stroke-linecap: round; }
-.cell { fill: var(--blood); }
-.pool { fill: var(--clot); }
-.clot path { fill: var(--clot); stroke: var(--clot); stroke-width: 1; }
-.clot line { stroke: var(--surface); stroke-width: 1; opacity: 0.7; }
-.clot.maybe path { fill: none; stroke-dasharray: 3 2; stroke-width: 1.5; }
-.clot.maybe line { stroke: var(--clot); opacity: 0.5; }
-.piece { fill: var(--clot); stroke: var(--surface); stroke-width: 1; }
-.piece.maybe { fill: none; stroke: var(--clot); stroke-dasharray: 2 2; stroke-width: 1.5; }
-.blocked { fill: var(--blocked); }
-.blocked.maybe { fill: none; stroke: var(--blocked); stroke-dasharray: 4 3; stroke-width: 2; }
+figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+.capline { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.capline .cap { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
 
-/* the words that change */
-.say { min-height: 0; border-top: 1px solid var(--grid); padding-top: 6px; }
-.say h2 { font-size: 19px; font-weight: 650; margin: 0 0 2px; }
-.say p { font-size: 17px; line-height: 1.38; max-width: 78ch; }
-.say sup, .cap sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
-
-/* controls */
-.controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 26px; align-items: end; padding: 4px 0 2px; border-top: 1px solid var(--grid); }
-.lever { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lever-label { font-size: 14px; color: var(--ink-2); }
-.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 24px; right: 24px; top: 21px; height: 6px; border-radius: 3px; background: var(--grid); }
-.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--series-1); }
-.slider .tick { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--baseline); }
-.slider .thumb { position: absolute; top: 0; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; background: var(--surface); border: 3px solid var(--series-1); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 2px solid var(--series-1); outline-offset: 3px; }
-.stops { position: relative; height: 44px; }
-.stops button { position: absolute; top: 0; height: 44px; padding: 0 6px; font: inherit; font-size: 15px; color: var(--ink-2); background: none; border: 0; cursor: pointer; white-space: nowrap; transform: translateX(-50%); }
-.stops button:first-child { transform: translateX(-24px); }
-.stops button:last-child { transform: translateX(calc(-100% + 24px)); }
-.stops button[aria-current="step"] { color: var(--ink); font-weight: 650; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.seg button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); padding: 0 14px; min-height: 48px; cursor: pointer; white-space: nowrap; }
+/* the side panel: controls, the doctor's steps, the sources */
+.side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.seg button { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 0; border-right: 1px solid var(--border); min-height: 48px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
 .seg button:last-child { border-right: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.seg button:focus-visible, .stops button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
-
-/* footer and the fold-away sources */
-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--grid); padding-top: 2px; }
-footer .schem { flex: 1 1 320px; }
-details.src > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 4px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.switch .track { position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--baseline); flex: none; transition: background 0.15s; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 0.15s; }
+.switch[aria-checked="true"] .track { background: var(--series-1); }
+.switch[aria-checked="true"] .track::after { left: 19px; }
+.play .ico { width: 14px; height: 14px; display: inline-block; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--ink); padding-top: 6px; }
+.script.af { border-top-color: #b3202a; }
+.script h2 { font-size: 18px; font-weight: 650; margin: 0 0 4px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { font-size: 15.5px; line-height: 1.36; margin: 0 0 6px; padding-left: 2px; }
+.script li::marker { font-weight: 650; }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+details.src > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 6px; list-style: none; border: 1px solid var(--border); border-radius: 8px; }
+details.src > summary::-webkit-details-marker { display: none; }
 details.src .srcbox {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1100px, calc(100vw - 32px));
-  max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 28px rgba(0,0,0,0.22); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+  max-height: 64vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
 }
 .srcbox h2 { font-size: 16px; margin: 0 0 4px; }
 .srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
 .srcbox li { margin: 0 0 6px; }
 .srcbox a { color: inherit; overflow-wrap: anywhere; }
-.srcbox .note { color: var(--ink-2); font-size: 13px; }
+.srcbox .note { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
 
 @media (max-aspect-ratio: 1/1) {
-  main { padding: 16px 22px 10px; gap: 10px; }
-  .controls { grid-template-columns: minmax(0, 1fr); }
-  .controls .lever.cmp { align-items: flex-start; }
-  .say h2 { font-size: 22px; }
-  .say p { font-size: 20px; }
-  .panel .cap { font-size: 15px; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 12px 18px 10px; gap: 6px; }
+  figure.pic svg { flex: none; height: auto; aspect-ratio: 1000 / 780; }
+  .side { gap: 10px; }
+  .ctl { gap: 10px; }
+  .script h2 { font-size: 21px; }
+  .script li { font-size: 18px; line-height: 1.38; margin-bottom: 7px; }
+  h1 { font-size: 25px; }
+  .notice { font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1>Atrial fibrillation and clots</h1>
-    <span class="sub">How a quivering heart can lead to a clot, and what a blood thinner changes</span>
-  </div>
+<div class="app">
+  <header>
+    <div>
+      <h1>Atrial fibrillation and clots</h1>
+      <p class="notice" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    </div>
+    <a class="allpages" href="../index.html">All pages</a>
+  </header>
 
-  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  <figure class="pic">
+    <svg id="heart" viewBox="0 0 1000 780" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The heart cut open from the front, with the electrical signal moving through it and a close-up of the pouch of the left upper chamber"></svg>
+    <div class="capline">
+      <p class="cap">Schematic drawing, not to scale. The heart is cut open and seen from the front, so its left side is on the right of the picture. The beat is shown slowed down.</p>
+      <details class="src" id="sources">
+        <summary>Sources</summary>
+        <div class="srcbox">
+          <h2>Sources</h2>
+          <p class="note">The small numbers in the steps point to these sources. Sources 1 to 6 were opened and read on 19 or 20 December 2026; source 7 was read in full on 19 December 2026 and searched again on 20 December 2026.</p>
+          <ol id="srclist">
+            <li data-n="1">American Heart Association. <i>What is Atrial Fibrillation (AFib or AF)?</i> Last reviewed 26 March 2025. The quivering upper chambers, pooled blood, clots and stroke. <a href="https://www.heart.org/en/health-topics/atrial-fibrillation/what-is-atrial-fibrillation-afib-or-af">https://www.heart.org/en/health-topics/atrial-fibrillation/what-is-atrial-fibrillation-afib-or-af</a></li>
+            <li data-n="2">National Heart, Lung, and Blood Institute (NIH). <i>Atrial Fibrillation: What Is Atrial Fibrillation?</i> Last updated 30 November 2022. <a href="https://www.nhlbi.nih.gov/health/atrial-fibrillation">https://www.nhlbi.nih.gov/health/atrial-fibrillation</a></li>
+            <li data-n="3">National Heart, Lung, and Blood Institute (NIH). <i>Atrial Fibrillation: Causes and Risk Factors.</i> Last updated 30 November 2022. The normal signal from the sinoatrial node and the unusual signals of atrial fibrillation. <a href="https://www.nhlbi.nih.gov/health/atrial-fibrillation/causes">https://www.nhlbi.nih.gov/health/atrial-fibrillation/causes</a></li>
+            <li data-n="4">National Heart, Lung, and Blood Institute (NIH). <i>Atrial Fibrillation: Treatment.</i> Last updated 30 November 2022. Sections "Medicines" (blood thinners) and "Procedures or surgery" (the left atrial appendage). <a href="https://www.nhlbi.nih.gov/health/atrial-fibrillation/treatment">https://www.nhlbi.nih.gov/health/atrial-fibrillation/treatment</a></li>
+            <li data-n="5">National Heart, Lung, and Blood Institute (NIH). <i>How the Heart Works: How the Heart Beats.</i> Last updated 25 June 2025. <a href="https://www.nhlbi.nih.gov/health/heart/heart-beats">https://www.nhlbi.nih.gov/health/heart/heart-beats</a></li>
+            <li data-n="6">MedlinePlus, National Library of Medicine (NIH). <i>Blood Thinners.</i> Last updated 27 June 2024. <a href="https://medlineplus.gov/bloodthinners.html">https://medlineplus.gov/bloodthinners.html</a></li>
+            <li data-n="7">Joglar JA, Chung MK, et al. <i>2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation.</i> American College of Cardiology, American Heart Association, American College of Clinical Pharmacy and Heart Rhythm Society. Circulation 2024;149:e1&ndash;e156 (online 30 November 2023). Section 2.3 (mechanisms, p. e11); Table 4 (definition of AF, p. e17); section 6.5 (oral anticoagulation, stroke and bleeding, p. e42); section 6.6.1 (the left atrial appendage as the most common site of clot formation, p. e49). Page numbers are from the first online version. <a href="https://doi.org/10.1161/CIR.0000000000001193">https://doi.org/10.1161/CIR.0000000000001193</a></li>
+          </ol>
+          <p class="note">The picture is a schematic. The moving blood cells in the close-up, the path a clot is drawn taking, and the way the signal is drawn passing to the lower chambers at uneven times are drawings that follow the sources' words; they are not measurements. Left out for want of a matching source: how many times atrial fibrillation raises the risk of stroke (the sources give different figures), how much a blood thinner lowers it, and the rate of the chaotic signals.</p>
+        </div>
+      </details>
+    </div>
+  </figure>
 
-  <section class="stage" aria-label="Picture: a heart in a steady rhythm beside a heart in atrial fibrillation">
-    <figure class="panel ok" id="ok">
-      <figcaption>Steady rhythm</figcaption>
-      <p class="cap">The upper chambers squeeze blood down into the lower chambers, then the lower chambers squeeze.<sup>4</sup></p>
-      <svg id="svg-ok" viewBox="0 0 404 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic heart in a steady rhythm, with blood moving through it"></svg>
-    </figure>
-    <figure class="panel af" id="af">
-      <figcaption>Atrial fibrillation <span class="sub" id="af-thin"></span></figcaption>
-      <p class="cap">The upper chambers quiver, and the upper and lower chambers do not work together.<sup>1,2</sup></p>
-      <svg id="svg-af" viewBox="0 0 404 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic heart in atrial fibrillation"></svg>
-    </figure>
+  <section class="side" aria-label="Controls and explanation">
+    <div class="ctl">
+      <div class="seg" id="rhythm" role="group" aria-label="Heart rhythm">
+        <button type="button" data-r="normal" aria-pressed="true">Normal rhythm</button>
+        <button type="button" data-r="af" aria-pressed="false">AFib</button>
+      </div>
+      <button type="button" class="btn switch" id="thin" role="switch" aria-checked="false" disabled><span class="track"></span><span>Blood thinner</span></button>
+      <button type="button" class="btn play" id="play" aria-pressed="true"><svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg><span>Pause</span></button>
+    </div>
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="case-h"></h2>
+      <ol id="steps"></ol>
+    </div>
   </section>
-
-  <div class="say" id="say" aria-live="polite">
-    <h2 id="say-h"></h2>
-    <p id="say-p"></p>
-  </div>
-
-  <div class="controls">
-    <div class="lever">
-      <span class="lever-label" id="sl-label">Drag the circle to follow what can happen in atrial fibrillation</span>
-      <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="sl-label" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
-        <div class="track"><div class="fill" id="sl-fill"></div><span class="tick" style="left:0%"></span><span class="tick" style="left:33.333%"></span><span class="tick" style="left:66.667%"></span><span class="tick" style="left:100%"></span></div>
-        <div class="thumb" id="sl-thumb"></div>
-      </div>
-      <div class="stops" id="stops">
-        <button type="button" data-s="0" style="left:24px">1 Quivering</button>
-        <button type="button" data-s="1" style="left:calc(24px + (100% - 48px) / 3)">2 Pooling</button>
-        <button type="button" data-s="2" style="left:calc(24px + (100% - 48px) * 2 / 3)">3 Clot</button>
-        <button type="button" data-s="3" style="left:calc(100% - 24px)">4 Stroke</button>
-      </div>
-    </div>
-    <div class="lever cmp">
-      <span class="lever-label">Compare</span>
-      <div class="seg" id="thin" role="group" aria-label="Blood thinner">
-        <button type="button" data-t="0" aria-pressed="true">No blood thinner</button>
-        <button type="button" data-t="1" aria-pressed="false">With a blood thinner</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    <span class="schem">Schematic drawing, not to scale. The heart is drawn as if you are facing the person, so the heart's left side is on the right of each picture.</span>
-    <details class="src" id="sources">
-      <summary>Sources</summary>
-      <div class="srcbox">
-        <h2>Sources</h2>
-        <p class="note">The small numbers in the text point to these sources. Each was opened and read on 19 December 2026.</p>
-        <ol id="srclist">
-          <li data-n="1">American Heart Association. <i>What is Atrial Fibrillation (AFib or AF)?</i> Last reviewed 26 March 2025. Sections on the quivering atria, pooled blood, clots and stroke. <a href="https://www.heart.org/en/health-topics/atrial-fibrillation/what-is-atrial-fibrillation-afib-or-af">https://www.heart.org/en/health-topics/atrial-fibrillation/what-is-atrial-fibrillation-afib-or-af</a></li>
-          <li data-n="2">National Heart, Lung, and Blood Institute (NIH). <i>Atrial Fibrillation: What Is Atrial Fibrillation?</i> Last updated 30 November 2022. <a href="https://www.nhlbi.nih.gov/health/atrial-fibrillation">https://www.nhlbi.nih.gov/health/atrial-fibrillation</a></li>
-          <li data-n="3">National Heart, Lung, and Blood Institute (NIH). <i>Atrial Fibrillation: Treatment.</i> Last updated 30 November 2022. Sections "Medicines" (blood thinners) and "Procedures or surgery" (left atrial appendage closure). <a href="https://www.nhlbi.nih.gov/health/atrial-fibrillation/treatment">https://www.nhlbi.nih.gov/health/atrial-fibrillation/treatment</a></li>
-          <li data-n="4">National Heart, Lung, and Blood Institute (NIH). <i>How the Heart Works: How the Heart Beats.</i> Last updated 25 June 2025. <a href="https://www.nhlbi.nih.gov/health/heart/heart-beats">https://www.nhlbi.nih.gov/health/heart/heart-beats</a></li>
-          <li data-n="5">MedlinePlus, National Library of Medicine (NIH). <i>Blood Thinners.</i> Last updated 27 June 2024. <a href="https://medlineplus.gov/bloodthinners.html">https://medlineplus.gov/bloodthinners.html</a></li>
-          <li data-n="6">Joglar JA, Chung MK, et al. <i>2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation.</i> American College of Cardiology, American Heart Association, American College of Clinical Pharmacy and Heart Rhythm Society. Circulation 2024;149:e1&ndash;e156 (online 30 November 2023). Table 4 (definition of AF, p. e17); section 6.5 (oral anticoagulation and stroke, bleeding, p. e42); section 6.6.1 (the left atrial appendage as the most common site of clot formation, p. e49). Page numbers are from the first online version. <a href="https://doi.org/10.1161/CIR.0000000000001193">https://doi.org/10.1161/CIR.0000000000001193</a></li>
-        </ol>
-        <p class="note">Left out for want of a matching source: how many times atrial fibrillation raises the risk of stroke (the sources give different figures), and how much a blood thinner lowers it. The page shows no numbers.</p>
-      </div>
-    </details>
-  </footer>
-</main>
+</div>
 
 <script>
 (function () {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-
-  // ---------- the words (every sentence is listed in SOURCES.md) ----------
-  var TEXT = {
-    0: { h: 'Step 1 of 4: The upper chambers quiver',
-         no: 'In atrial fibrillation, the upper chambers (the atria) quiver in a chaotic way instead of giving a steady squeeze.<sup>1,6</sup> The heart beats irregularly, and the upper and lower chambers do not work together.<sup>2</sup>',
-         yes: 'In atrial fibrillation, the upper chambers (the atria) quiver in a chaotic way instead of giving a steady squeeze.<sup>1,6</sup> A blood thinner does not steady the beat; its job is to slow the body’s process of making clots.<sup>3,5</sup>' },
-    1: { h: 'Step 2 of 4: Blood slows and pools',
-         no: 'Quivering upper chambers do not pump enough blood out, so blood pools there.<sup>1</sup> Pooled blood can clot.<sup>1,2</sup>',
-         yes: 'Quivering upper chambers do not pump enough blood out, so blood still pools there.<sup>1</sup> A blood thinner slows the body’s process of making clots, so the pooled blood is less likely to clot.<sup>3,5</sup>' },
-    2: { h: 'Step 3 of 4: A clot forms',
-         no: 'A clot can form in the pooled blood.<sup>1</sup> The most common place is the left atrial appendage, a small pouch in the wall of the left upper chamber.<sup>3,6</sup>',
-         yes: 'A blood thinner helps prevent clots from forming, and it can stop a clot from getting bigger.<sup>5</sup> It does not break up a clot that is already there.<sup>5</sup>' },
-    3: { h: 'Step 4 of 4: A clot travels to the brain',
-         no: 'A clot can be pumped out of the heart to the brain.<sup>1</sup> There it blocks the blood supply to part of the brain, and that is a stroke.<sup>1</sup>',
-         yes: 'A blood thinner lowers the risk of a stroke.<sup>3,6</sup> Bleeding is the most common side effect of blood thinners.<sup>5,6</sup>' }
+  // ---------------- the words (every sentence is in SOURCES.md) ----------------
+  var CASES = {
+    normal: { h: 'Normal rhythm: one wave for each beat', steps: [
+      'Each beat starts with an electrical signal from the natural pacemaker, the SA node, in the right upper chamber.<sup>3,5</sup>',
+      'The signal spreads across both upper chambers in one smooth wave, and they squeeze blood down into the lower chambers.<sup>3,5,7</sup>',
+      'At the AV node the signal slows down slightly, so the lower chambers can finish filling with blood.<sup>5</sup>',
+      'The signal then travels along the walls of the lower chambers, and they squeeze blood out of the heart.<sup>5</sup>'
+    ] },
+    af: { h: 'Atrial fibrillation (AFib): many chaotic waves', steps: [
+      'Unusual electrical signals in the upper chambers interrupt the normal beat.<sup>3</sup> They often start where the veins from the lungs join the left upper chamber.<sup>7</sup>',
+      'Instead of one smooth wave, the electrical activity is fast and chaotic, and the upper chambers quiver instead of squeezing.<sup>1,7</sup>',
+      'The lower chambers beat irregularly, and the upper and lower chambers do not work together.<sup>2,7</sup>',
+      'Not enough blood is pumped out of the upper chambers, so blood pools there.<sup>1,2</sup>',
+      'Pooled blood can clot. The most common place is the pouch in the wall of the left upper chamber (the left atrial appendage).<sup>1,4,7</sup>',
+      'A clot can be pumped out of the heart to the brain. There it blocks the blood supply, and that is a stroke.<sup>1</sup>'
+    ] },
+    thin: { h: 'AFib with a blood thinner', steps: [
+      'A blood thinner works on clotting, not on the heartbeat: the upper chambers still quiver and blood still pools.<sup>4,6</sup>',
+      'A blood thinner slows the body’s process of making clots, so a clot is less likely to form in the pooled blood.<sup>4,6</sup>',
+      'It can stop a clot from getting bigger, but it does not break up a clot that is already there.<sup>6</sup>',
+      'It lowers the risk of a stroke.<sup>4,7</sup>',
+      'Bleeding is the most common side effect of blood thinners.<sup>6,7</sup>'
+    ] }
   };
 
-  // ---------- geometry (viewBox 0 0 404 420; schematic) ----------
-  var RA = { cx: 100, cy: 192, rx: 50, ry: 40 }, LA = { cx: 220, cy: 192, rx: 50, ry: 40 };
-  var ATRIA_O = [160, 192], VENT_O = [160, 238];
-  var LAA_D = 'M246,164 C256,140 284,126 298,138 C310,150 300,166 290,172 C282,180 270,184 262,182 Z';
-  var LAA_EDGE = 'M246,164 C256,140 284,126 298,138 C310,150 300,166 290,172 C282,180 270,184 262,182';
-  var RV_D = 'M54,238 L154,238 L154,366 C112,344 62,300 54,238 Z';
-  var LV_D = 'M166,238 L266,238 C260,306 214,356 166,388 Z';
-  var BRAIN_D = 'M92,62 C80,40 100,18 124,22 C134,8 158,8 166,18 C182,8 206,12 212,26 C236,24 248,46 236,62 C242,78 222,92 204,86 C192,96 170,96 160,88 C148,96 126,96 116,86 C98,92 84,78 92,62 Z';
-  var FOLDS = ['M124,30 C130,42 120,52 130,62', 'M160,22 C154,36 166,46 158,60', 'M196,30 C190,44 204,52 196,66', 'M108,72 C120,76 130,72 140,78', 'M182,78 C194,72 206,78 218,72'];
-  // blood path from the lungs into the left upper chamber, down to the left lower chamber, out the main artery to the brain
-  var FLOW = [[240,156],[226,190],[214,236],[214,296],[200,322],[184,290],[178,246],[170,200],[162,160],[160,110],[160,96]];
-  // path a piece of clot takes: appendage, left upper chamber, left lower chamber, main artery, artery in the brain
-  var TRAVEL = [[282,152],[252,176],[224,200],[214,236],[214,296],[200,322],[184,290],[178,246],[170,200],[162,160],[160,110],[160,100],[152,84],[140,73],[128,62]];
-  var LAA_AXIS = [[258,178],[294,146]];
-
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  function text(parent, x, y, s, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || 'lbl', 'text-anchor': anchor || 'start' }, parent);
-    t.textContent = s; return t;
-  }
-  function polyLen(P) { var L = [0]; for (var i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return L; }
-  function along(P, L, u) {
-    var d = Math.max(0, Math.min(1, u)) * L[L.length - 1];
-    for (var i = 1; i < P.length; i++) if (d <= L[i] || i === P.length - 1) {
-      var f = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1);
-      return [P[i - 1][0] + f * (P[i][0] - P[i - 1][0]), P[i - 1][1] + f * (P[i][1] - P[i - 1][1])];
-    }
-  }
-  var FLOW_L = polyLen(FLOW), TRAVEL_L = polyLen(TRAVEL);
-  function ellipsePath(c, amp, ph) {
-    var s = '';
-    for (var i = 0; i <= 72; i++) {
-      var a = i / 72 * Math.PI * 2;
-      var r = 1 + amp * (0.6 * Math.sin(11 * a + ph) + 0.4 * Math.sin(17 * a - 1.3 * ph));
-      s += (i ? 'L' : 'M') + (c.cx + c.rx * r * Math.cos(a)).toFixed(1) + ',' + (c.cy + c.ry * r * Math.sin(a)).toFixed(1);
-    }
-    return s + 'Z';
-  }
-  function scaleAbout(o, k) { return 'translate(' + o[0] + ',' + o[1] + ') scale(' + k.toFixed(4) + ') translate(' + (-o[0]) + ',' + (-o[1]) + ')'; }
-  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  // ---------------- drawing helpers ----------------
+  var NS = 'http://www.w3.org/2000/svg';
+  var f = function (v) { return (+v).toFixed(1); };
+  function cr(a, b, c, e) { return 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+  // smooth open curve through points
+  function open(p) { var d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (var i = 0; i < p.length - 1; i++) d += cr(p[Math.max(i - 1, 0)], p[i], p[i + 1], p[Math.min(i + 2, p.length - 1)]); return d; }
+  // smooth closed outline through points
+  function blob(p) { var n = p.length, d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (var i = 0; i < n; i++) d += cr(p[(i - 1 + n) % n], p[i], p[(i + 1) % n], p[(i + 2) % n]); return d + 'Z'; }
+  // points along a smooth curve
+  function dense(p, k) { k = k || 10; var out = [p[0]]; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    var c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    for (var j = 1; j <= k; j++) { var s = j / k, r = 1 - s; out.push([r*r*r*b[0] + 3*r*r*s*c1[0] + 3*r*s*s*c2[0] + s*s*s*c[0], r*r*r*b[1] + 3*r*r*s*c1[1] + 3*r*s*s*c2[1] + s*s*s*c[1]]); } } return out; }
+  // a vessel: a smooth centre line given a width that runs from w0 to w1
+  function tube(p, w0, w1) { var d = dense(p, 12), L = [], R = [];
+    for (var i = 0; i < d.length; i++) { var a = d[Math.max(i - 1, 0)], b = d[Math.min(i + 1, d.length - 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (d.length - 1)) / 2;
+      L.push([d[i][0] - dy / l * w, d[i][1] + dx / l * w]); R.push([d[i][0] + dy / l * w, d[i][1] - dx / l * w]); }
+    var s = 'M' + L.map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L'); s += 'L' + R.reverse().map(function (q) { return f(q[0]) + ',' + f(q[1]); }).join('L'); return s + 'Z'; }
+  function P(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 2) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>'; }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function bump(p, a, b) { return (p > a && p < b) ? Math.sin(Math.PI * (p - a) / (b - a)) : 0; }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  // ---------- build one heart ----------
-  function build(svg, isAF) {
-    var id = svg.id, P = { isAF: isAF };
-    var defs = el('defs', {}, svg);
-    var cp = el('clipPath', { id: id + '-brainclip' }, defs); el('path', { d: BRAIN_D }, cp);
+  // ---------------- the anatomy (plate 1000 by 780; the heart seen from the front, cut open) ----------------
+  var C = { plate: '#f4ede6', myoLine: '#7d2a2a', bloodL: '#a51c24', bloodR: '#6f1d33', fat: '#efcf7e', fatLine: '#c9a24f', valve: '#f3e4cf', valveLine: '#bf9f86',
+    aorta: '#ecc4b4', aortaLine: '#b07a6c', vein: '#7f6696', veinLine: '#54406a', pv: '#c56a6c', pvLine: '#8f3b42', node: '#f5c542', nodeLine: '#b88912', wave: '#ffe27a', ink: '#26211f', clot: '#3e0a10' };
+  // outer walls
+  var A_OUT = [[222,312],[248,276],[290,256],[336,258],[382,266],[410,262],[440,250],[478,252],[512,238],[566,226],[630,224],[690,236],[734,262],[754,302],[752,344],[734,380],[690,402],[604,412],[506,414],[440,444],[396,488],[340,502],[276,498],[226,474],[198,430],[192,372]];
+  var LAA_OUT = [[636,240],[660,216],[694,198],[730,188],[764,180],[794,182],[816,198],[820,214],[811,223],[815,237],[800,251],[780,260],[758,263],[736,274],[716,290]];
+  var V_OUT = [[246,474],[330,462],[430,410],[520,392],[640,392],[735,372],[752,432],[748,520],[724,604],[680,672],[624,712],[578,722],[520,708],[430,672],[340,615],[270,556],[240,514]];
+  // chambers (the cut surface shows the blood inside)
+  var RA_C = [[252,312],[290,288],[338,290],[374,312],[392,354],[390,410],[370,452],[326,474],[274,470],[236,440],[220,392],[226,344]];
+  var LA_C = [[506,276],[548,256],[612,250],[672,262],[712,292],[720,330],[700,364],[656,386],[592,394],[536,388],[506,362],[496,318]];
+  var LAA_C = [[650,266],[672,234],[704,214],[738,204],[768,198],[790,200],[803,210],[803,220],[796,226],[799,237],[785,246],[763,250],[741,256],[722,268],[702,288]];
+  var RV_C = [[252,492],[320,484],[386,490],[408,530],[438,590],[488,648],[468,660],[398,628],[330,582],[276,534]];
+  var LV_C = [[410,412],[470,410],[505,406],[565,404],[640,406],[688,424],[700,474],[694,544],[668,612],[624,664],[592,676],[566,654],[520,594],[470,520],[436,466]];
+  // vessels (centre lines)
+  var AORTA = [[440,414],[438,330],[440,230],[458,150],[504,106],[566,94],[624,112]];
+  var AORTA_DOWN = [[612,104],[652,138],[668,190],[672,240]];
+  var BRANCHES = [[[478,118],[468,60],[460,-12]], [[524,100],[528,40],[530,-12]], [[566,96],[584,40],[598,-12]]];
+  var SVC = [[296,-12],[296,120],[294,232],[292,300]];
+  var IVC = [[258,440],[254,560],[250,680],[246,800]];
+  var PV = [[[714,306],[770,298],[828,294]], [[712,348],[770,356],[826,364]]];
+  // conduction system
+  var SA = [304, 270], AVN = [392, 468];
+  var HIS = [[392,468],[406,492],[420,516]];
+  var RB = [[420,516],[436,560],[470,616],[505,656]];
+  var LB = [[420,516],[452,548],[510,608],[566,672]];
+  var PK_L = [[566,672],[620,690],[680,640],[718,560],[728,470]];
+  var PK_R = [[505,656],[440,640],[360,592],[290,532],[250,496]];
+  // valves: hinge, tip when open, tip when closed
+  var TRI = [[[252,482],[284,552],[318,500]], [[386,488],[356,556],[326,502]]];
+  var MIT = [[[502,402],[560,486],[594,426]], [[688,408],[652,480],[604,426]]];
+  var AOV = [[[414,412],[418,376],[438,406]], [[466,412],[462,376],[442,406]]];
+  // the muscles that hold the valve cords: each a cone from the wall to a head
+  var PAP = [[[312,606],[318,588],[328,580],[340,586],[350,606],[332,614]], [[594,652],[600,618],[610,602],[622,606],[630,624],[628,656]], [[700,598],[684,572],[668,556],[660,560],[664,578],[690,606]]];
+  var PAP_HEAD = { tri: [[326,582],[332,582]], mit: [[612,602],[662,556]] };
+  // the clot in the pouch, and the way a clot can travel
+  var CLOT = [[774,206],[790,200],[804,208],[800,222],[788,230],[774,226],[768,214]];
+  var ROUTE = [[790,214],[750,236],[700,280],[650,330],[612,400],[606,470],[600,540],[562,578],[500,520],[456,452],[440,400],[438,300],[442,200],[468,130],[522,104],[528,40],[530,-8]];
+  // the close-up of the pouch (inset): centre and radius on the plate, and the pouch inside it in local units
+  var INS = { x: 866, y: 634, r: 124, k: 1.12, ring: [784, 220], rr: 46 };
+  var POCKET = [[-150,-42],[-90,-46],[-40,-58],[4,-70],[46,-62],[78,-42],[92,-14],[84,8],[98,30],[82,54],[44,64],[2,56],[-48,46],[-150,42]];
+  var IN_CLOT = [[30,-40],[56,-50],[80,-32],[90,-6],[86,22],[74,46],[48,52],[28,34],[18,6],[20,-20]];
 
-    // brain and the artery to it
-    el('path', { d: BRAIN_D, 'class': 'brain' }, svg);
-    FOLDS.forEach(function (d) { el('path', { d: d, 'class': 'fold' }, svg); });
-    P.blocked = el('circle', { cx: 112, cy: 50, r: 34, 'class': 'blocked', opacity: 0, 'clip-path': 'url(#' + id + '-brainclip)', 'data-sig': 'blocked' }, svg);
-    el('path', { d: 'M160,100 C160,84 140,78 128,62', 'class': 'bart' }, svg);
-    el('path', { d: 'M160,100 C160,84 180,78 194,62', 'class': 'bart' }, svg);
-    el('path', { d: 'M178,246 C176,206 160,182 160,150 L160,100', 'class': 'vessel' }, svg);
-    el('path', { d: 'M178,246 C176,206 160,182 160,150 L160,100', 'class': 'vessel-in' }, svg);
+  // ---------------- labels: [text lines, anchor point, text position, which cases, text-anchor] ----------------
+  var LABELS = [
+    [['natural pacemaker', '(SA node)'], SA, [14, 196], 'all'],
+    [['right upper chamber', '(right atrium)'], [262, 392], [14, 330], 'all'],
+    [['AV node', '(signal slows here)'], AVN, [14, 448], 'all'],
+    [['right lower chamber', '(right ventricle)'], [330, 548], [14, 606], 'all'],
+    [['main artery', '(aorta)'], [436, 250], [236, 118], 'all', 'end'],
+    [['arteries to the', 'head and brain'], [530, 40], [612, 30], 'all'],
+    [['left upper chamber', '(left atrium)'], [600, 334], [496, 186], 'all'],
+    [['pouch (left atrial', 'appendage)'], [778, 248], [836, 136], 'all'],
+    [['veins from', 'the lungs'], [810, 362], [846, 404], 'all'],
+    [['valve'], [652, 470], [766, 474], 'all'],
+    [['left lower chamber (left ventricle)'], [646, 596], [714, 768], 'all', 'end'],
+    [['clot'], [790, 214], [690, 176], 'afnothin']
+  ];
 
-    // lower chambers
-    P.vent = el('g', {}, svg);
-    el('path', { d: RV_D, 'class': 'wall' }, P.vent);
-    el('path', { d: LV_D, 'class': 'wall' }, P.vent);
-
-    // upper chambers and the pouch
-    P.atria = el('g', {}, svg);
-    P.ra = el('path', { d: ellipsePath(RA, 0, 0), 'class': 'wall' }, P.atria);
-    P.la = el('path', { d: ellipsePath(LA, 0, 0), 'class': 'wall' }, P.atria);
-    P.laaGroup = el('g', {}, P.atria);
-    el('path', { d: LAA_D, 'class': 'laa-fill' }, P.laaGroup);
-    P.laPool = el('ellipse', { cx: LA.cx, cy: LA.cy + 6, rx: LA.rx - 8, ry: LA.ry - 10, 'class': 'pool', opacity: 0, 'data-sig': 'lapool' }, P.atria);
-    P.laaPool = el('path', { d: LAA_D, 'class': 'pool', opacity: 0, 'data-sig': 'laapool' }, P.laaGroup);
-    el('path', { d: LAA_EDGE, 'class': 'wall-edge' }, P.laaGroup);
-
-    // blood moving
-    P.cells = el('g', {}, svg);
-    P.flow = []; for (var i = 0; i < 18; i++) P.flow.push({ u: i / 18, e: el('circle', { r: 3.2, 'class': 'cell' }, P.cells) });
-    P.laa = []; for (var j = 0; j < 5; j++) P.laa.push({ f: 0.12 + j * 0.17, k: j * 1.3, e: el('circle', { r: 3, 'class': 'cell' }, P.cells) });
-
-    // clot, travelling piece
-    P.clot = el('g', { 'class': 'clot', opacity: 0, 'data-sig': 'clot' }, svg);
-    el('path', { d: 'M-10,-2 C-9,-9 0,-11 6,-8 C12,-5 12,4 7,8 C2,12 -8,10 -10,4 Z' }, P.clot);
-    el('line', { x1: -7, y1: -3, x2: 7, y2: 3 }, P.clot); el('line', { x1: -5, y1: 5, x2: 6, y2: -5 }, P.clot); el('line', { x1: -1, y1: -8, x2: 1, y2: 8 }, P.clot);
-    P.piece = el('circle', { r: 5.5, 'class': 'piece', opacity: 0, 'data-sig': 'piece' }, svg);
-
-    // labels
-    text(svg, 246, 44, 'Brain', 'lbl strong');
-    text(svg, 168, 118, 'Artery to the brain');
-    text(svg, 100, 144, 'Upper chambers', 'lbl', 'middle');
-    text(svg, 100, 404, 'Lower chambers', 'lbl', 'middle');
-    text(svg, 306, 182, 'Left atrial');
-    text(svg, 306, 196, 'appendage');
-    text(svg, 306, 210, '(a small pouch)');
-    el('path', { d: 'M304,180 L298,166', 'class': 'lead' }, svg);
-    if (isAF) {
-      P.clotLbl = el('g', { opacity: 0 }, svg);
-      text(P.clotLbl, 306, 122, 'Clot', 'lbl strong');
-      P.clotLbl2 = text(P.clotLbl, 306, 136, 'less likely', 'lbl');
-      P.blockLbl = el('g', { opacity: 0 }, svg);
-      el('path', { d: 'M72,106 L100,74', 'class': 'lead' }, P.blockLbl);
-      P.blockTxt = text(P.blockLbl, 70, 120, 'Blood supply blocked', 'lbl strong', 'middle');
-    }
-    return P;
+  function lbl(lines, at, pos, anchor) {
+    anchor = anchor || 'start';
+    var tx = pos[0], ty = pos[1], s = '';
+    s += '<line class="lead" x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(at[0]) + '" y2="' + f(at[1]) + '" stroke="' + C.ink + '" stroke-width="1.4"/><circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.4" fill="' + C.ink + '"/>';
+    s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" class="plbl">';
+    lines.forEach(function (t, i) { s += '<tspan x="' + tx + '" dy="' + (i ? 21 : 0) + '">' + t + '</tspan>'; });
+    return s + '</text>';
   }
 
-  var ok = build(document.getElementById('svg-ok'), false);
-  var af = build(document.getElementById('svg-af'), true);
+  // fibre texture lines inside a wall, made once from a seed
+  function fibres(seed, box, n, curl) { var r = rng(seed), s = ''; for (var i = 0; i < n; i++) { var x = box[0] + r() * (box[2] - box[0]), y = box[1] + r() * (box[3] - box[1]), a = curl + (r() - 0.5) * 0.8, l = 26 + r() * 40;
+    s += P(open([[x, y], [x + Math.cos(a) * l * 0.5 + 4, y + Math.sin(a) * l * 0.5 - 3], [x + Math.cos(a) * l, y + Math.sin(a) * l]]), null, '#6b1f22', 1.2, 'opacity="0.2"'); } return s; }
+  // ridges of muscle on the inside of a chamber wall, spaced along the wall where test() holds, pointing into the chamber
+  function wallRidges(poly, test, len, w, every, seed) { var d = dense(poly.concat([poly[0], poly[1]]), 8), cx = 0, cy = 0, r = rng(seed || 5), out = [];
+    poly.forEach(function (q) { cx += q[0] / poly.length; cy += q[1] / poly.length; });
+    for (var i = 0; i < d.length; i += every) { var q = d[i]; if (!test(q[0], q[1])) continue; var dx = cx - q[0], dy = cy - q[1], l = Math.hypot(dx, dy) || 1; out.push([q[0] - dx / l * 2, q[1] - dy / l * 2, dx / l + (r() - 0.5) * 0.3, dy / l + (r() - 0.5) * 0.3]); }
+    return ridges(out, len, w); }
+  function ridges(pts, len, w) { return pts.map(function (q) { return P(open([[q[0], q[1]], [q[0] + q[2] * len * 0.55 + 2, q[1] + q[3] * len * 0.55], [q[0] + q[2] * len, q[1] + q[3] * len]]), null, '#c25a52', w, 'opacity="0.85"') + P(open([[q[0], q[1]], [q[0] + q[2] * len * 0.8, q[1] + q[3] * len * 0.8]]), null, '#e08a7f', w * 0.35, 'opacity="0.7"'); }).join(''); }
 
-  // ---------- state ----------
-  var state = { s: 0, thin: false };
+  var DEFS =
+    '<clipPath id="cl-plate"><rect x="0" y="0" width="1000" height="780" rx="14"/></clipPath>' +
+    '<radialGradient id="g-myo" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#d9796c"/><stop offset="0.6" stop-color="#bd5149"/><stop offset="1" stop-color="#8e2f2d"/></radialGradient>' +
+    '<radialGradient id="g-bl" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#c0303a"/><stop offset="1" stop-color="#7a1018"/></radialGradient>' +
+    '<radialGradient id="g-br" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#8e2c46"/><stop offset="1" stop-color="#4c1124"/></radialGradient>' +
+    '<linearGradient id="g-ao" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a796"/><stop offset="0.45" stop-color="#f3d6c8"/><stop offset="1" stop-color="#c99382"/></linearGradient>' +
+    '<linearGradient id="g-vein" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f4a78"/><stop offset="0.45" stop-color="#9a82b0"/><stop offset="1" stop-color="#5a4472"/></linearGradient>' +
+    '<linearGradient id="g-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9878a"/><stop offset="1" stop-color="#a24850"/></linearGradient>' +
+    '<radialGradient id="g-fat" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fbe7b0"/><stop offset="1" stop-color="#e2b65e"/></radialGradient>' +
+    '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e0707a"/><stop offset="0.45" stop-color="#cf3a44"/><stop offset="0.85" stop-color="#b01f2a"/><stop offset="1" stop-color="#7d1219"/></radialGradient>' +
+    '<radialGradient id="g-clot" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#6e1720"/><stop offset="1" stop-color="#2c060b"/></radialGradient>' +
+    '<radialGradient id="g-glow"><stop offset="0" stop-color="#fff3b0" stop-opacity="1"/><stop offset="0.5" stop-color="#ffd84a" stop-opacity="0.7"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>' +
+    '<filter id="in" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="9" result="blur"/><feFlood flood-color="#2a0508" flood-opacity="0.65" result="col"/><feComposite in="col" in2="blur" operator="in" result="sh"/><feComposite in="sh" in2="SourceAlpha" operator="in" result="inner"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter>' +
+    '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>' +
+    '<filter id="glowf" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1400"><feGaussianBlur stdDeviation="4"/></filter>' +
+    '<filter id="drop" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#3a1a14" flood-opacity="0.35"/></filter>' +
+    '<clipPath id="cl-a"><path d="' + blob(A_OUT) + blob(LAA_OUT) + '"/></clipPath>' +
+    '<clipPath id="cl-v"><path d="' + blob(V_OUT) + '"/></clipPath>' +
+    '<clipPath id="cl-ins"><circle cx="0" cy="0" r="' + INS.r + '"/></clipPath>' +
+    '<clipPath id="cl-pocket"><path d="' + blob(POCKET) + '"/></clipPath>';
+
+  // ---------------- build the static drawing ----------------
+  function build() {
+    var s = '<defs>' + DEFS + '</defs><style>.plbl{font:17px system-ui,-apple-system,"Segoe UI",sans-serif;fill:' + C.ink + ';stroke:#fffdf8;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}.ilbl{font:15px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#fffdf8;stroke:#2a0508;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}</style>';
+    s += '<rect x="0" y="0" width="1000" height="780" rx="14" fill="' + C.plate + '"/><g clip-path="url(#cl-plate)">';
+    // vessels behind the heart
+    s += P(tube(AORTA_DOWN, 52, 50), 'url(#g-ao)', C.aortaLine, 2) + P(tube(AORTA_DOWN, 54, 52), '#3a1a14', null, 0, 'opacity="0.42"');
+    BRANCHES.forEach(function (b) { s += P(tube(b, 28, 22), 'url(#g-ao)', C.aortaLine, 2) + P(tube(b, 16, 12), 'url(#g-bl)'); });
+    PV.forEach(function (v) { s += P(tube(v, 34, 30), 'url(#g-pv)', C.pvLine, 2) + P(tube(v.slice(0, 2).concat([[v[2][0] + 4, v[2][1]]]), 20, 18), 'url(#g-bl)'); });
+    s += P(tube(IVC, 62, 60), 'url(#g-vein)', C.veinLine, 2) + P(tube(IVC, 42, 40), 'url(#g-br)');
+    s += P(tube(SVC, 66, 68), 'url(#g-vein)', C.veinLine, 2) + P(tube(SVC, 46, 50), 'url(#g-br)');
+
+    // the lower chambers (they move with each beat)
+    s += '<g id="vent">';
+    s += P(blob(V_OUT), 'url(#g-myo)', C.myoLine, 2.5, 'filter="url(#drop)"');
+    s += '<g clip-path="url(#cl-v)">' + fibres(7, [230, 400, 750, 720], 90, 0.9) + '</g>';
+    s += P(blob(RV_C), 'url(#g-br)', '#e39a90', 2.5, 'filter="url(#in)"');
+    s += P(blob(LV_C), 'url(#g-bl)', '#e39a90', 2.5, 'filter="url(#in)"');
+    // ridges of muscle low in both lower chambers
+    s += wallRidges(RV_C, function (x, y) { return y > 540 && x < 470; }, 12, 5, 9, 3);
+    s += wallRidges(LV_C, function (x, y) { return y > 560; }, 16, 6, 8, 4);
+    PAP.forEach(function (p) { s += P(blob(p), 'url(#g-myo)', C.myoLine, 1.5); });
+    s += '<g id="valves"></g>';
+    s += '<g id="cond-v">' + P(open(HIS), null, C.nodeLine, 6) + P(open(HIS), null, C.node, 3.5) + P(open(RB), null, C.nodeLine, 4.5) + P(open(RB), null, C.node, 2.5) + P(open(LB), null, C.nodeLine, 4.5) + P(open(LB), null, C.node, 2.5) + P(open(PK_L), null, C.node, 2, 'opacity="0.8"') + P(open(PK_R), null, C.node, 2, 'opacity="0.8"') + '</g>';
+    s += '<g id="cond-hi"><path id="hi-his" d="' + open(HIS) + '" fill="none" stroke="#fffbe0" stroke-width="7" stroke-linecap="round" filter="url(#glowf)"/><path id="hi-rb" d="' + open(RB.concat(PK_R.slice(1))) + '" fill="none" stroke="#fff6c4" stroke-width="6" stroke-linecap="round" filter="url(#glowf)"/><path id="hi-lb" d="' + open(LB.concat(PK_L.slice(1))) + '" fill="none" stroke="#fff6c4" stroke-width="6" stroke-linecap="round" filter="url(#glowf)"/></g>';
+    s += '<g clip-path="url(#cl-v)"><circle id="vw-fill" cx="480" cy="580" r="0" fill="' + C.wave + '" opacity="0"/><circle id="vw-ring" cx="480" cy="580" r="0" fill="none" stroke="#fff0a0" stroke-width="24" opacity="0" filter="url(#glowf)"/></g>';
+    s += '</g>';
+
+    // the upper chambers (they squeeze, or quiver in AFib)
+    s += '<g id="atria">';
+    s += P(blob(A_OUT), 'url(#g-myo)', C.myoLine, 2.5, 'filter="url(#drop)"') + P(blob(LAA_OUT), 'url(#g-myo)', C.myoLine, 2.5);
+    s += '<g clip-path="url(#cl-a)">' + fibres(3, [205, 230, 820, 490], 80, 0.2) + '</g>';
+    s += '<path id="ra-c" d="' + blob(RA_C) + '" fill="url(#g-br)" stroke="#e39a90" stroke-width="2.5" filter="url(#in)"/>';
+    s += '<path id="la-c" d="' + blob(LA_C) + '" fill="url(#g-bl)" stroke="#e39a90" stroke-width="2.5" filter="url(#in)"/>';
+    s += '<path id="laa-c" d="' + blob(LAA_C) + '" fill="url(#g-bl)" stroke="#e39a90" stroke-width="2.5"/>';
+    // the comb-like ridges inside the right upper chamber and the pouch
+    s += wallRidges(RA_C, function (x, y) { return x < 300; }, 18, 5, 7, 6);
+    s += wallRidges(LAA_C, function (x, y) { return x > 690 && x < 790; }, 9, 4, 6, 8);
+    s += '<path id="la-pool" d="' + blob(LA_C) + '" fill="' + C.clot + '" opacity="0"/><path id="laa-pool" d="' + blob(LAA_C) + '" fill="' + C.clot + '" opacity="0"/>';
+    s += '<path id="clot-maybe" d="' + blob(CLOT) + '" fill="none" stroke="#fffdf8" stroke-width="1.8" stroke-dasharray="4 3" opacity="0"/>';
+    s += '<g id="clot" opacity="0">' + P(blob(CLOT), 'url(#g-clot)', '#1e0306', 1.2) + P('M770,214L792,220M776,224L790,208M780,204L786,228', null, '#e9c9b8', 0.9, 'opacity="0.6"') + '</g>';
+    s += P(open([[SA[0] - 14, SA[1] + 2], [SA[0], SA[1] - 3], [SA[0] + 16, SA[1] + 3]]), null, C.nodeLine, 9) + P(open([[SA[0] - 14, SA[1] + 2], [SA[0], SA[1] - 3], [SA[0] + 16, SA[1] + 3]]), null, C.node, 6);
+    s += '<ellipse cx="' + AVN[0] + '" cy="' + AVN[1] + '" rx="10" ry="7" fill="' + C.node + '" stroke="' + C.nodeLine + '" stroke-width="2"/>';
+    s += '<g clip-path="url(#cl-a)"><circle id="aw-fill" cx="' + SA[0] + '" cy="' + SA[1] + '" r="0" fill="' + C.wave + '" opacity="0"/><circle id="aw-ring" cx="' + SA[0] + '" cy="' + SA[1] + '" r="0" fill="none" stroke="#fff0a0" stroke-width="26" opacity="0" filter="url(#glowf)"/><g id="wavelets"></g></g>';
+    s += '<circle id="sa-glow" cx="' + SA[0] + '" cy="' + SA[1] + '" r="30" fill="url(#g-glow)" opacity="0"/><circle id="av-glow" cx="' + AVN[0] + '" cy="' + AVN[1] + '" r="28" fill="url(#g-glow)" opacity="0"/>';
+    s += '</g>';
+
+    // the main artery in front, cut open to show the blood inside
+    s += P(tube(AORTA, 58, 54), 'url(#g-ao)', C.aortaLine, 2.2) + P(tube(AORTA, 40, 38), 'url(#g-bl)', null, 0, 'filter="url(#in)"');
+    s += '<g id="aov"></g>';
+    // the way a clot can travel to the brain
+    s += '<g id="route" opacity="0"><path d="' + open(ROUTE) + '" fill="none" stroke="#fffdf8" stroke-width="6" stroke-linecap="round" opacity="0.75"/><path id="route-line" d="' + open(ROUTE) + '" fill="none" stroke="#2a0508" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>' +
+      '<path d="M520,6 L532,-10 L544,6" fill="none" stroke="#2a0508" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,16)"/></g>';
+    s += '</g>';
+
+    // the labels
+    s += '<g id="labels">';
+    LABELS.forEach(function (L, i) { s += '<g data-cases="' + L[3] + '"' + (L[3] !== 'all' ? ' opacity="0"' : '') + '>' + lbl(L[0], L[1], L[2], L[4]) + '</g>'; });
+    s += '<text id="route-lbl" class="plbl" x="548" y="70" opacity="0" style="font-weight:600">a clot can travel this way</text>';
+    s += '</g>';
+
+    // the close-up of the pouch
+    var rr = INS.rr, lc = INS.ring;
+    s += '<circle cx="' + lc[0] + '" cy="' + lc[1] + '" r="' + rr + '" fill="none" stroke="' + C.ink + '" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    s += tangents(lc, rr, [INS.x, INS.y], INS.r);
+    s += '<g transform="translate(' + INS.x + ',' + INS.y + ')"><g clip-path="url(#cl-ins)">';
+    s += '<rect x="-140" y="-140" width="280" height="280" fill="#ecc995"/>';
+    s += '<g transform="scale(' + INS.k + ')">';
+    s += P(blob(POCKET.map(function (q) { return [q[0] * 1.18 + (q[0] < -100 ? -20 : 6), q[1] * 1.55]; })), 'url(#g-myo)', C.myoLine, 2);
+    s += fibres(11, [-130, -110, 110, 110], 50, 0.1);
+    s += P(blob(POCKET), 'url(#g-bl)', '#e39a90', 2.5);
+    s += '<path id="pocket-pool" d="' + blob(POCKET) + '" fill="' + C.clot + '" opacity="0"/>';
+    s += '<g clip-path="url(#cl-pocket)"><g id="cells"></g><g id="iclot" opacity="0">' + P(blob(IN_CLOT), 'url(#g-clot)', '#1e0306', 1.5) +
+      '<g id="fibrin">' + P('M24,-14L76,10M30,20L72,-20M44,-30L58,32M20,2L80,-2M36,-24L74,20M28,12L66,30', null, '#f2d7c4', 1.3, 'opacity="0.75"') + '</g></g>';
+    s += '<g id="iclot-maybe" opacity="0">' + P(blob(IN_CLOT), null, '#fffdf8', 2.2, 'stroke-dasharray="6 5" opacity="0.9"') + '</g></g>';
+    s += wallRidges(POCKET, function (x, y) { return x > -100 && x < 70; }, 13, 5, 7, 9);
+    s += '</g></g>';
+    s += '<circle cx="0" cy="0" r="' + INS.r + '" fill="none" stroke="' + C.ink + '" stroke-width="2.5"/>';
+    s += '<text class="ilbl" x="-96" y="-72" id="ins-l1">blood cells</text><text class="ilbl" id="ins-clot" x="34" y="94" opacity="0">clot</text>';
+    s += '</g>';
+    s += '<text class="plbl" x="' + INS.x + '" y="' + (INS.y - INS.r - 10) + '" text-anchor="middle" style="font-size:16px;font-weight:600">inside the pouch, enlarged</text>';
+    return s;
+  }
+  // the two outer lines joining a small circle to a larger one
+  function tangents(c1, r1, c2, r2) {
+    var dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), b = Math.acos((r1 - r2) / d), s = '';
+    [1, -1].forEach(function (k) { var t = a + k * b; s += '<line x1="' + f(c1[0] + r1 * Math.cos(t)) + '" y1="' + f(c1[1] + r1 * Math.sin(t)) + '" x2="' + f(c2[0] + r2 * Math.cos(t)) + '" y2="' + f(c2[1] + r2 * Math.sin(t)) + '" stroke="' + C.ink + '" stroke-width="1.2" opacity="0.7"/>'; });
+    return s;
+  }
+
+  var svg = document.getElementById('heart');
+  svg.innerHTML = build();
+  // each leader line ends at the near side of its own label, measured once the text is on the page
+  (function placeLeaders() { Array.prototype.forEach.call(svg.querySelectorAll('#labels > g'), function (g) {
+    var t = g.querySelector('text'), ln = g.querySelector('line.lead'); if (!t || !ln) return; var bb; try { bb = t.getBBox(); } catch (_) { return; }
+    var ax = +ln.getAttribute('x1'), ay = +ln.getAttribute('y1'), my = bb.y + 11, x, y;
+    if (ax > bb.x + bb.width) { x = bb.x + bb.width + 5; y = my; } else if (ax < bb.x) { x = bb.x - 5; y = my; }
+    else { x = Math.max(bb.x + 8, Math.min(bb.x + bb.width - 8, ax)); y = ay > bb.y + bb.height ? bb.y + bb.height + 2 : bb.y - 2; }
+    ln.setAttribute('x2', f(x)); ln.setAttribute('y2', f(y)); }); })();
+  var $ = function (id) { return document.getElementById(id); };
+  var G = { vent: $('vent'), atria: $('atria'), ra: $('ra-c'), la: $('la-c'), laa: $('laa-c'), laPool: $('la-pool'), laaPool: $('laa-pool'), clot: $('clot'), clotMaybe: $('clot-maybe'), sa: $('sa-glow'), av: $('av-glow'),
+    awF: $('aw-fill'), awR: $('aw-ring'), vwF: $('vw-fill'), vwR: $('vw-ring'), wavelets: $('wavelets'), valves: $('valves'), aov: $('aov'), route: $('route'), routeLine: $('route-line'), routeLbl: $('route-lbl'),
+    his: $('hi-his'), rb: $('hi-rb'), lb: $('hi-lb'), cells: $('cells'), iclot: $('iclot'), iclotMaybe: $('iclot-maybe'), fibrin: $('fibrin'), pocketPool: $('pocket-pool'), insClot: $('ins-clot'), insL1: $('ins-l1') };
+  var LEN = { his: G.his.getTotalLength(), rb: G.rb.getTotalLength(), lb: G.lb.getTotalLength() };
+  ['his', 'rb', 'lb'].forEach(function (k) { G[k].setAttribute('stroke-dasharray', LEN[k] + ' ' + LEN[k]); G[k].setAttribute('stroke-dashoffset', LEN[k]); });
+
+  // wavelets for AFib
+  var WN = 30, WV = [];
+  for (var i = 0; i < WN; i++) { var e = document.createElementNS(NS, 'circle'); e.setAttribute('fill', 'none'); e.setAttribute('stroke', '#ffec8a'); e.setAttribute('filter', 'url(#glowf)'); e.setAttribute('pathLength', '100'); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-dasharray', ['34 14 20 32', '46 22 12 20', '28 30 26 16', '52 12 18 18'][i % 4]); e.setAttribute('transform-origin', 'center'); e.setAttribute('opacity', '0'); G.wavelets.appendChild(e); WV.push({ e: e, t0: -9, dur: 1, x: 0, y: 0, r: 0 }); }
+  // places a chaotic wave can start, inside the walls of the upper chambers; many near the veins from the lungs
+  var aBody = svg.querySelector('#atria > path'), spots = [], R0 = rng(42);
+  (function () { var pt = svg.createSVGPoint ? svg.createSVGPoint() : null; var tries = 0;
+    while (spots.length < 160 && tries < 4000) { tries++; var x = 210 + R0() * 610, y = 190 + R0() * 300; if (R0() < 0.35) { x = 690 + R0() * 50; y = 280 + R0() * 90; }
+      var inside = true; try { if (pt && aBody.isPointInFill) { pt.x = x; pt.y = y; inside = aBody.isPointInFill(pt); } } catch (_) {}
+      var inLAA = (x > 690 && x < 815 && y > 190 && y < 260);
+      if ((inside || inLAA) && !(x > 400 && x < 476)) spots.push([x, y]); } })();
+
+  // red blood cells in the close-up: each turns on its own loop inside the pouch
+  var CELLS = [], RC = rng(7);
+  for (var j = 0; j < 44; j++) { var c = document.createElementNS(NS, 'ellipse'); c.setAttribute('rx', '7.5'); c.setAttribute('ry', '6.6'); c.setAttribute('fill', 'url(#g-rbc)'); c.setAttribute('stroke', '#6d0f16'); c.setAttribute('stroke-width', '0.8'); G.cells.appendChild(c);
+    var cx = -120 + RC() * 180, cy = (RC() - 0.5) * 76;
+    // where the cell settles when the blood pools: packed towards the far end of the pouch
+    var px = -30 + RC() * 100, py = (RC() - 0.5) * 96 * (1 - Math.max(0, px - 40) / 80);
+    CELLS.push({ e: c, cx: cx, cy: cy, ax: 12 + RC() * 28, ay: 6 + RC() * 14, th: RC() * 6.3, w: 0.8 + RC() * 0.9, px: px, py: py, rot: RC() * 180, k: RC() * 6.3 }); }
+
+  // ---------------- state ----------------
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var S = { rhythm: 'normal', thin: false, playing: !reduce.matches, T: 0.21, pool: 0, clot: 0 };
+  var PERIOD = 1.5;                         // the drawn beat, slowed down
+  var af = { next: 0.6, beat: -9, spawnAt: 0 };
+  var R = rng(1234);
 
-  // the parts of the AF picture that follow the slider
-  function drawStatic() {
-    var s = state.s, thin = state.thin;
-    var pool = clamp01(s), clotA = clamp01(s - 1), trav = clamp01(s - 2);
-    af.laaPool.setAttribute('opacity', (0.55 * pool).toFixed(3));
-    af.laPool.setAttribute('opacity', (0.16 * pool).toFixed(3));
-    var kMax = thin ? 0.55 : 1.15;
-    var k = kMax * clotA * (1 - 0.3 * trav);
-    af.clot.setAttribute('transform', 'translate(282,152) scale(' + Math.max(k, 0.001).toFixed(3) + ')');
-    af.clot.setAttribute('opacity', clotA > 0 ? (thin ? 0.75 : 1) : 0);
-    af.clot.setAttribute('class', thin ? 'clot maybe' : 'clot');
-    af.clotLbl.setAttribute('opacity', clotA > 0.4 ? 1 : 0);
-    af.clotLbl2.setAttribute('opacity', thin ? 1 : 0);
-    var p = along(TRAVEL, TRAVEL_L, trav);
-    af.piece.setAttribute('cx', p[0].toFixed(1)); af.piece.setAttribute('cy', p[1].toFixed(1));
-    af.piece.setAttribute('opacity', trav > 0.01 ? (thin ? 0.8 : 1) : 0);
-    af.piece.setAttribute('class', thin ? 'piece maybe' : 'piece');
-    var blk = clamp01((trav - 0.85) / 0.15);
-    af.blocked.setAttribute('opacity', (thin ? 0.9 : 0.75) * blk);
-    af.blocked.setAttribute('class', thin ? 'blocked maybe' : 'blocked');
-    af.blockLbl.setAttribute('opacity', blk > 0.5 ? 1 : 0);
-    af.blockTxt.textContent = thin ? 'Less likely to happen' : 'Blood supply blocked';
-    document.getElementById('af-thin').textContent = thin ? '· with a blood thinner' : '';
-  }
+  // valve leaflets: open is 1, closed is 0
+  function leaflets(defs, open) { return defs.map(function (d) { var h = d[0], tip = [d[2][0] + (d[1][0] - d[2][0]) * open, d[2][1] + (d[1][1] - d[2][1]) * open], m = [(h[0] + tip[0]) / 2, (h[1] + tip[1]) / 2], nx = -(tip[1] - h[1]), ny = tip[0] - h[0], l = Math.hypot(nx, ny) || 1;
+    var w = 5; return P(blob([h, [m[0] + nx / l * w, m[1] + ny / l * w], tip, [m[0] - nx / l * w * 0.6, m[1] - ny / l * w * 0.6]]), C.valve, C.valveLine, 1.2); }).join(''); }
+  function chordae(defs, open, paps) { var s = ''; defs.forEach(function (d, i) { var tip = [d[2][0] + (d[1][0] - d[2][0]) * open, d[2][1] + (d[1][1] - d[2][1]) * open], p = paps[i];
+    for (var k = -1; k <= 1; k++) s += '<line x1="' + f(tip[0] + k * 3) + '" y1="' + f(tip[1]) + '" x2="' + f(p[0] + k * 4) + '" y2="' + f(p[1]) + '" stroke="#f2e6d6" stroke-width="1" opacity="0.85"/>'; }); return s; }
 
-  // the moving parts (beat, quiver, blood); t in seconds
-  var T = 0, afNext = 0.5, afBeatStart = -10;
-  function drawMotion(dt) {
-    T += dt;
-    var pool = clamp01(state.s);
-    // steady heart: one beat a second (schematic pace)
-    var ph = (T % 1);
-    var aK = 1 - 0.08 * bump(ph, 0, 0.25), vK = 1 - 0.07 * bump(ph, 0.22, 0.6);
-    ok.atria.setAttribute('transform', scaleAbout(ATRIA_O, aK));
-    ok.vent.setAttribute('transform', scaleAbout(VENT_O, vK));
-    var okPush = 0.35 + 1.5 * bump(ph, 0.2, 0.7);
-    ok.flow.forEach(function (c) { c.u = (c.u + dt * 0.11 * okPush) % 1; var q = along(FLOW, FLOW_L, c.u); c.e.setAttribute('cx', q[0].toFixed(1)); c.e.setAttribute('cy', q[1].toFixed(1)); });
-    var okSwing = 0.22 * Math.sin(2 * Math.PI * ph);
-    ok.laa.forEach(function (c) { laaPlace(c, c.f + okSwing * (1 - c.f * 0.4)); c.e.style.fill = ''; });
+  function wobble(pts, amp, ph) { return pts.map(function (q, i) { return [q[0] + amp * Math.sin(ph * 1.7 + i * 2.3), q[1] + amp * Math.cos(ph * 1.3 + i * 1.9)]; }); }
+  function scaleAbout(o, k, dx, dy) { return 'translate(' + f(o[0] + (dx || 0)) + ',' + f(o[1] + (dy || 0)) + ') scale(' + k.toFixed(4) + ') translate(' + (-o[0]) + ',' + (-o[1]) + ')'; }
 
-    // atrial fibrillation: quivering upper chambers, irregular lower beats
-    var qph = T * 22;
-    af.ra.setAttribute('d', ellipsePath(RA, 0.035, qph));
-    af.la.setAttribute('d', ellipsePath(LA, 0.035, qph + 1.1));
-    var jx = 0.8 * Math.sin(T * 47), jy = 0.8 * Math.sin(T * 39 + 1);
-    af.atria.setAttribute('transform', 'translate(' + jx.toFixed(2) + ',' + jy.toFixed(2) + ')');
-    if (T >= afNext) { afBeatStart = T; afNext = T + 0.42 + pseudo(T) * 0.75; }
-    var vb = clamp01((T - afBeatStart) / 0.36);
-    var afV = (vb > 0 && vb < 1) ? Math.sin(Math.PI * vb) : 0;
-    af.vent.setAttribute('transform', scaleAbout(VENT_O, 1 - 0.07 * afV));
-    var afPush = (0.3 + 1.2 * afV) * (1 - 0.6 * pool);
-    af.flow.forEach(function (c) { c.u = (c.u + dt * 0.11 * afPush) % 1; var q = along(FLOW, FLOW_L, c.u); c.e.setAttribute('cx', q[0].toFixed(1)); c.e.setAttribute('cy', q[1].toFixed(1)); });
-    var amp = 0.03 + 0.05 * (1 - pool);
-    af.laa.forEach(function (c) {
-      laaPlace(c, c.f + amp * Math.sin(T * 9 + c.k) * (1 - c.f * 0.4));
-      c.e.style.fill = pool > 0.05 ? 'color-mix(in srgb, var(--clot) ' + Math.round(70 * pool) + '%, var(--blood))' : '';
+  // ---------------- one frame ----------------
+  function draw(dt) {
+    S.T += dt; var T = S.T, isAF = S.rhythm === 'af';
+    var cA = 0, cV = 0, saG = 0, avG = 0, his = 0, branch = 0, awR = 0, awO = 0, awFill = 0, vwR = 0, vwO = 0, vwFill = 0;
+    if (!isAF) {
+      var ph = (T % PERIOD) / PERIOD;
+      saG = bump(ph, -0.01, 0.12) + bump(ph, 0.99, 1.2);
+      var u = clamp01((ph - 0.02) / 0.24); awR = 30 + 560 * u; awO = ph < 0.27 ? 1 : 0; awFill = ph < 0.42 ? 0.18 * clamp01(u * 3) : 0.18 * clamp01(1 - (ph - 0.42) / 0.1);
+      cA = bump(ph, 0.1, 0.38);
+      avG = bump(ph, 0.2, 0.42);
+      his = clamp01((ph - 0.38) / 0.06); branch = clamp01((ph - 0.42) / 0.1);
+      var v = clamp01((ph - 0.44) / 0.14); vwR = 20 + 420 * v; vwO = (ph > 0.44 && ph < 0.6) ? 1 : 0; vwFill = (ph > 0.44 && ph < 0.78) ? 0.28 * Math.min(1, (ph - 0.44) / 0.06) * Math.min(1, (0.78 - ph) / 0.1) : 0;
+      if (ph > 0.6) { his = 0; branch = 0; }
+      cV = bump(ph, 0.48, 0.84);
+    } else {
+      // chaotic waves: a new small wave starts every few hundredths of a second somewhere in the walls of the upper chambers
+      if (dt > 0) { while (af.spawnAt <= T) { spawn(af.spawnAt); af.spawnAt += 0.018 + R() * 0.026; } }
+      WV.forEach(function (w) { var a = (T - w.t0) / w.dur; if (a < 0 || a > 1) { w.e.setAttribute('opacity', '0'); return; }
+        w.e.setAttribute('cx', f(w.x)); w.e.setAttribute('cy', f(w.y)); w.e.setAttribute('r', f(6 + w.r * a)); w.e.setAttribute('stroke-width', f(4 + 12 * (1 - a))); w.e.setAttribute('opacity', Math.pow(1 - a, 0.6).toFixed(3)); });
+      // now and then a signal gets through to the lower chambers, at uneven times
+      if (dt > 0 && T >= af.next) { af.beat = T; af.next = T + 0.42 + R() * 0.9; }
+      var b = (T - af.beat) / PERIOD;
+      avG = 0.35 + 0.35 * Math.abs(Math.sin(T * 31)) + bump(b, 0, 0.12);
+      his = b < 0.2 ? clamp01(b / 0.05) : 0; branch = b < 0.2 ? clamp01((b - 0.04) / 0.1) : 0;
+      var v2 = clamp01((b - 0.06) / 0.14); vwR = 20 + 420 * v2; vwO = (b > 0.06 && b < 0.22) ? 1 : 0; vwFill = (b > 0.06 && b < 0.4) ? 0.28 * Math.min(1, (b - 0.06) / 0.06) * Math.min(1, (0.4 - b) / 0.1) : 0;
+      cV = bump(b, 0.1, 0.46) * 0.85;
+    }
+    // the upper chambers: a squeeze, or a quiver
+    if (isAF) {
+      var q = 1.6; G.ra.setAttribute('d', blob(wobble(RA_C, q, T * 40))); G.la.setAttribute('d', blob(wobble(LA_C, q, T * 43 + 1))); G.laa.setAttribute('d', blob(wobble(LAA_C, q * 0.8, T * 37 + 2)));
+      G.atria.setAttribute('transform', 'translate(' + f(0.7 * Math.sin(T * 53)) + ',' + f(0.7 * Math.sin(T * 47 + 1)) + ')');
+    } else {
+      G.ra.setAttribute('d', blob(RA_C)); G.la.setAttribute('d', blob(LA_C)); G.laa.setAttribute('d', blob(LAA_C));
+      G.atria.setAttribute('transform', scaleAbout([470, 330], 1 - 0.035 * cA));
+      WV.forEach(function (w) { w.e.setAttribute('opacity', '0'); });
+    }
+    G.vent.setAttribute('transform', scaleAbout([500, 440], 1 - 0.045 * cV, 0, -6 * cV));
+    G.sa.setAttribute('opacity', (isAF ? 0 : Math.min(1, saG)).toFixed(3));
+    G.av.setAttribute('opacity', Math.min(1, avG).toFixed(3));
+    G.awR.setAttribute('r', f(awR)); G.awR.setAttribute('opacity', awO.toFixed(3));
+    G.awF.setAttribute('r', f(awR)); G.awF.setAttribute('opacity', awFill.toFixed(3));
+    G.vwR.setAttribute('r', f(vwR)); G.vwR.setAttribute('opacity', vwO.toFixed(3));
+    G.vwF.setAttribute('r', f(vwR)); G.vwF.setAttribute('opacity', vwFill.toFixed(3));
+    G.his.setAttribute('stroke-dashoffset', f(LEN.his * (1 - his))); G.his.setAttribute('opacity', his > 0 ? 1 : 0);
+    G.rb.setAttribute('stroke-dashoffset', f(LEN.rb * (1 - branch))); G.rb.setAttribute('opacity', branch > 0 ? 1 : 0);
+    G.lb.setAttribute('stroke-dashoffset', f(LEN.lb * (1 - branch))); G.lb.setAttribute('opacity', branch > 0 ? 1 : 0);
+    // valves: the inlet valves close and the outlet valve opens as the lower chambers squeeze
+    var shut = clamp01(cV * 3);
+    G.valves.innerHTML = chordae(TRI, 1 - shut, PAP_HEAD.tri) + chordae(MIT, 1 - shut, PAP_HEAD.mit) + leaflets(TRI, 1 - shut) + leaflets(MIT, 1 - shut);
+    G.aov.innerHTML = leaflets(AOV, 1 - shut);
+
+    // blood pools and a clot forms in AFib (the timing is not real time)
+    var poolT = isAF ? 1 : 0, clotT = isAF ? 1 : 0;
+    if (dt > 0 && S.playing) { S.pool += Math.sign(poolT - S.pool) * Math.min(Math.abs(poolT - S.pool), dt * 0.7); if (S.pool > 0.5 || !isAF) S.clot += Math.sign(clotT - S.clot) * Math.min(Math.abs(clotT - S.clot), dt * (isAF ? 0.5 : 1.5)); }
+    else { S.pool = poolT; S.clot = clotT; }
+    var pool = S.pool, clot = S.clot, thin = S.thin && isAF;
+    G.laPool.setAttribute('opacity', (0.22 * pool).toFixed(3)); G.laaPool.setAttribute('opacity', (0.5 * pool).toFixed(3)); G.pocketPool.setAttribute('opacity', (0.42 * pool).toFixed(3));
+    G.clot.setAttribute('opacity', (thin ? 0 : clot).toFixed(3)); G.clot.setAttribute('transform', scaleAbout([788, 214], Math.max(0.001, clot)));
+    G.iclot.setAttribute('opacity', (thin ? 0 : clot).toFixed(3)); G.iclot.setAttribute('transform', scaleAbout([86, 4], Math.max(0.001, clot)));
+    G.iclotMaybe.setAttribute('opacity', (thin ? clot : 0).toFixed(3));
+    G.insClot.setAttribute('opacity', clot > 0.4 ? 1 : 0); G.insClot.textContent = thin ? 'clot less likely' : 'clot'; G.insClot.setAttribute('x', thin ? '-30' : '34');
+    G.clotMaybe.setAttribute('opacity', (thin ? clot : 0).toFixed(3));
+    G.insL1.textContent = pool > 0.5 ? 'pooled blood' : 'blood cells';
+    G.route.setAttribute('opacity', (isAF ? (thin ? 0.3 : 1) * clot : 0).toFixed(3));
+    G.routeLine.setAttribute('stroke-dasharray', thin ? '2 14' : '2 9');
+    G.routeLbl.setAttribute('opacity', (isAF && !thin && clot > 0.6) ? 1 : 0);
+    if (S.playing && dt > 0 && isAF && !thin) G.routeLine.setAttribute('stroke-dashoffset', f(-T * 14));
+    Array.prototype.forEach.call(svg.querySelectorAll('#labels [data-cases="afnothin"]'), function (g) { g.setAttribute('opacity', isAF && !thin && clot > 0.4 ? 1 : 0); });
+
+    // cells in the close-up: they swirl in and out with each beat; in AFib they slow, gather and some are caught in the clot
+    var speed = 1 - 0.9 * pool;
+    CELLS.forEach(function (c, i) {
+      c.th += dt * c.w * 1.6 * speed;
+      var x = c.cx + c.ax * Math.cos(c.th), y = c.cy + c.ay * Math.sin(c.th);
+      x -= (isAF ? 0 : 16 * cA) * (x + 120) / 190;                       // pushed out as the upper chamber squeezes
+      x = x + (c.px - x) * pool * 0.85; y = y + (c.py - y) * pool * 0.85;   // gathered when the blood pools
+      if (isAF) { x += 0.8 * Math.sin(T * 41 + c.k); y += 0.8 * Math.cos(T * 37 + c.k); }
+      c.e.setAttribute('transform', 'translate(' + f(x) + ',' + f(y) + ') rotate(' + f(c.rot + c.th * 20) + ')');
     });
   }
-  function laaPlace(c, f) {
-    var x = LAA_AXIS[0][0] + f * (LAA_AXIS[1][0] - LAA_AXIS[0][0]) + 5 * Math.sin(c.k * 2.1);
-    var y = LAA_AXIS[0][1] + f * (LAA_AXIS[1][1] - LAA_AXIS[0][1]) + 4 * Math.cos(c.k * 1.7);
-    c.e.setAttribute('cx', x.toFixed(1)); c.e.setAttribute('cy', y.toFixed(1));
-  }
-  function pseudo(x) { var v = Math.sin(x * 12.9898) * 43758.5453; return v - Math.floor(v); }
+  function spawn(t) { var w = WV[(spawn.n = ((spawn.n || 0) + 1) % WN)], p = spots[Math.floor(R() * spots.length)] || [600, 320];
+    w.t0 = t; w.dur = 0.22 + R() * 0.25; w.x = p[0]; w.y = p[1]; w.r = 40 + R() * 70; }
+  // a still picture of the chaotic waves, for reduced motion or a paused page
+  function stillAF() { var t = S.T; WV.forEach(function (w, i) { var p = spots[(i * 37) % spots.length] || [600, 320]; w.x = p[0]; w.y = p[1]; w.dur = 0.4; w.r = 50 + (i % 5) * 12; w.t0 = t - 0.4 * ((i * 0.37) % 0.9); }); }
 
-  // ---------- words, slider, buttons ----------
-  var sayH = document.getElementById('say-h'), sayP = document.getElementById('say-p');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('sl-thumb'), fill = document.getElementById('sl-fill');
-  var stopBtns = Array.prototype.slice.call(document.querySelectorAll('#stops button'));
-  var NAMES = ['Quivering', 'Pooling', 'Clot', 'Stroke'];
-  function render() {
-    var step = Math.round(state.s), t = TEXT[step];
-    sayH.textContent = t.h;
-    sayP.innerHTML = state.thin ? t.yes : t.no;
-    var f = state.s / 3;
-    thumb.style.left = 'calc(24px + (100% - 48px) * ' + f.toFixed(4) + ')';
-    fill.style.width = (f * 100).toFixed(2) + '%';
-    slider.setAttribute('aria-valuenow', state.s.toFixed(2).replace(/\.?0+$/, ''));
-    slider.setAttribute('aria-valuetext', 'Step ' + (step + 1) + ' of 4: ' + NAMES[step]);
-    stopBtns.forEach(function (b, i) { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    drawStatic();
-    if (!running) drawMotion(0);
+  // ---------------- the words and the controls ----------------
+  var scriptEl = $('script'), caseH = $('case-h'), steps = $('steps'), thinBtn = $('thin'), playBtn = $('play');
+  function words() {
+    var key = S.rhythm === 'normal' ? 'normal' : (S.thin ? 'thin' : 'af'), c = CASES[key];
+    caseH.textContent = c.h; steps.innerHTML = c.steps.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    scriptEl.className = 'script' + (S.rhythm === 'af' ? ' af' : '');
+    scriptEl.setAttribute('data-case', key);
   }
-  function setS(v) { state.s = Math.max(0, Math.min(3, v)); render(); }
+  function refresh() {
+    Array.prototype.forEach.call(document.querySelectorAll('#rhythm button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.r === S.rhythm)); });
+    thinBtn.disabled = S.rhythm !== 'af'; if (S.rhythm !== 'af') S.thin = false;
+    thinBtn.setAttribute('aria-checked', String(S.thin));
+    playBtn.setAttribute('aria-pressed', String(S.playing));
+    playBtn.querySelector('span').textContent = S.playing ? 'Pause' : 'Play';
+    playBtn.querySelector('svg').innerHTML = S.playing ? '<rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/>' : '<path d="M3,1 L13,7 L3,13 Z" fill="currentColor"/>';
+    words();
+    if (!S.playing) { if (S.rhythm === 'af') stillAF(); draw(0); }
+  }
+  $('rhythm').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.dataset.r === S.rhythm) return; S.rhythm = b.dataset.r; if (S.rhythm === 'af') { af.spawnAt = S.T; af.next = S.T + 0.3; } refresh(); });
+  thinBtn.addEventListener('click', function () { if (S.rhythm !== 'af') return; S.thin = !S.thin; refresh(); });
+  playBtn.addEventListener('click', function () { S.playing = !S.playing; if (S.playing) start(); else stop(); refresh(); });
 
-  var dragging = false;
-  function fromX(clientX) {
-    var r = slider.getBoundingClientRect();
-    return (clientX - r.left - 24) / Math.max(1, r.width - 48) * 3;
-  }
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = true; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setS(fromX(e.clientX)); e.preventDefault();
-  });
-  slider.addEventListener('pointermove', function (e) { if (dragging) setS(fromX(e.clientX)); });
-  function end() { if (!dragging) return; dragging = false; setS(Math.round(state.s)); }
-  slider.addEventListener('pointerup', end);
-  slider.addEventListener('pointercancel', end);
-  slider.addEventListener('keydown', function (e) {
-    var k = e.key, s = Math.round(state.s);
-    if (k === 'ArrowRight' || k === 'ArrowUp') s++; else if (k === 'ArrowLeft' || k === 'ArrowDown') s--;
-    else if (k === 'Home') s = 0; else if (k === 'End') s = 3; else return;
-    e.preventDefault(); setS(s);
-  });
-  stopBtns.forEach(function (b) { b.addEventListener('click', function () { setS(+b.dataset.s); }); });
-  document.getElementById('thin').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    state.thin = b.dataset.t === '1';
-    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    render();
-  });
+  // ---------------- the animation loop ----------------
+  var raf = 0, last = 0;
+  function frame(ts) { var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts; draw(dt); raf = requestAnimationFrame(frame); }
+  function start() { if (!raf) { last = 0; af.spawnAt = S.T; raf = requestAnimationFrame(frame); } }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function onReduce() { if (reduce.matches) { S.playing = false; stop(); } refresh(); }
+  if (reduce.addEventListener) reduce.addEventListener('change', onReduce); else if (reduce.addListener) reduce.addListener(onReduce);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (S.playing) start(); });
 
-  // ---------- animation loop (off when reduced motion is asked for) ----------
-  var running = false, last = 0, raf = 0;
-  function frame(ts) {
-    var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
-    drawMotion(dt); raf = requestAnimationFrame(frame);
-  }
-  function startStop() {
-    if (reduce.matches) { if (running) cancelAnimationFrame(raf); running = false; last = 0; T = 0.6; drawMotion(0); }
-    else if (!running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
-  }
-  if (reduce.addEventListener) reduce.addEventListener('change', startStop); else if (reduce.addListener) reduce.addListener(startStop);
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden && running) { cancelAnimationFrame(raf); running = false; }
-    else if (!document.hidden) startStop();
-  });
-
-  T = 0.6;
-  render();
-  startStop();
+  refresh();
+  if (S.playing) start();
+  window.__afib = { state: S, at: function (t) { S.T = t; if (S.rhythm === 'af') stillAF(); draw(0); } };
 })();
 </script>
 </body>
