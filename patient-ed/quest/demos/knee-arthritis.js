@@ -7,7 +7,7 @@ import { say, cue, tick } from '../sound.js';
 const V3 = THREE.Vector3, PI = Math.PI, D2R = PI / 180;
 const clip = id => new URL('../audio/knee-arthritis/' + id + '.mp3', import.meta.url);
 const K = new V3(0.15, 0, 1.15);            // the bending axis of the knee, in the math frame (the femur's frame origin)
-const RC = 0.36, YC = 0.38, KC = 1.3, W = 0.64, T0 = 0.085, CUT = -YC, PHI0 = 25 * D2R, PHIMAX = 110 * D2R;
+const RC = 0.36, YC = 0.38, KC = 1.3, W = 0.64, T0 = 0.085, CUT = -YC, PHI0 = 10 * D2R, PHIMAX = 110 * D2R;
 const HAND = new V3(0.06, 0, -1.9);         // the yellow ball, in the shinbone's frame
 export const STAGES = [
   { name: 'Healthy knee', steps: [
@@ -44,13 +44,31 @@ const hash = (i, j) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
 const G = [1, 1, 0.5, 0], PIT = [0, 0.4, 0.5, 0.3];
 const at4 = (arr, s) => { const a = Math.min(2, Math.floor(s)), t = s - a; return lerp(arr[a], arr[a + 1], t); };
 export const wear = (s, d) => { const a = Math.min(2, Math.floor(s)), t = s - a, g3 = 0.15 * ss(0.1, 0.2, d); return lerp(G[a], a === 2 ? g3 : G[a + 1], t); };
-// The thighbone's end in side view: a radius for each angle around the bending axis (0 is the front, -90 the underside).
-// The back and underside is one circle, so the shin can turn about the axis and the surfaces stay together.
-const RK = [[-180, .36], [-90, .36], [-60, .37], [-30, .42], [0, .47], [35, .5], [70, .54], [110, .52], [140, .42], [165, .365], [180, .36]];
+// The thighbone's knuckle in side view: a radius for each angle around the bending axis (0 is the front, 90 up, -90 the
+// underside). The back and underside is one circle, so the shin can turn about the axis and the surfaces stay together.
+const RK = [[-180, .36], [-90, .36], [-60, .37], [-30, .42], [0, .47], [30, .49], [55, .44], [80, .34], [110, .3], [135, .35], [150, .36], [180, .36]];
 function Rth(th) {
   const d = ((th / D2R + 180) % 360 + 360) % 360 - 180;
   for (let i = 1; i < RK.length; i++) if (d <= RK[i][0]) { const a = RK[i - 1], b = RK[i]; return lerp(a[1], b[1], ss(0, 1, (d - a[0]) / (b[0] - a[0]))); }
   return RK[0][1];
+}
+function lev(K, z, out) { let i = 1; while (i < K.length - 1 && z > K[i][0]) i++; const a = K[i - 1], b = K[i], t = ss(0, 1, (z - a[0]) / (b[0] - a[0])); for (let m = 1; m < 5; m++) out[m] = lerp(a[m], b[m], t); return out; }
+// Above the knuckles the thighbone rises into its shaft, level by level: [height, back, front, half width, squareness].
+// The kneecap's groove runs up its front. RS holds how far that part reaches from the bending axis, for each angle 0 to 180 degrees and side distance 0 to 0.64.
+const ZT = 1.35, FK = [[0, -.1, .32, .54, 3], [.2, -.2, .44, .57, 3.5], [.45, -.24, .45, .55, 4], [.75, -.22, .43, .5, 4], [1.05, -.19, .41, .45, 4], [ZT, -.17, .39, .42, 4]];
+const RS = new Float32Array(181 * 65);
+{ const N = 135, L = [0, 0, 0, 0, 0], lo = new Float32Array(N + 1), hi = new Float32Array(N + 1);
+  const inside = (r, c, s) => { const z = r * s; if (z < 0 || z > ZT) return false; const q = z / ZT * N, i = Math.min(N - 1, q | 0), t = q - i, x = r * c; return x >= lerp(lo[i], lo[i + 1], t) && x <= lerp(hi[i], hi[i + 1], t); };
+  for (let j = 0; j <= 64; j++) { const y = j / 100;
+    for (let q = 0; q <= N; q++) { lev(FK, q * ZT / N, L); const f = y < L[3] ? (1 - (y / L[3]) ** L[4]) ** (1 / L[4]) : -1, c = (L[1] + L[2]) / 2, d = (L[2] - L[1]) / 2; lo[q] = f < 0 ? 9 : c - d * f; hi[q] = f < 0 ? -9 : c + d * f - 0.08 * (1 - ss(0, 0.25, y)) * (1 - ss(0.35, 0.75, q * ZT / N)); }
+    for (let a = 0; a <= 180; a++) { const c = Math.cos(a * D2R), s = Math.sin(a * D2R); let r0 = 0;
+      for (let r = 0.02; r < 1.6; r += 0.02) if (inside(r, c, s)) r0 = r;
+      if (r0) { let h = r0 + 0.02; for (let b = 0; b < 7; b++) { const m = (r0 + h) / 2; if (inside(m, c, s)) r0 = m; else h = m; } }
+      RS[a * 65 + j] = r0; } } }
+function rsAt(th, y) {
+  const s = Math.sin(th), yy = Math.abs(y) * 100; if (s <= 0 || yy >= 64) return 0;
+  const a = Math.atan2(s, Math.cos(th)) / D2R, i = Math.min(179, a | 0), u = a - i, j = yy | 0, v = yy - j, q = i * 65 + j;
+  return lerp(lerp(RS[q], RS[q + 65], u), lerp(RS[q + 1], RS[q + 66], u), v);
 }
 // Bone surface of the thighbone at angle th and side position y (fl flattens the knuckle where it bears weight, stage 4).
 export function rhoF(th, y, fl) {
@@ -59,7 +77,8 @@ export function rhoF(th, y, fl) {
   let r = Rth(th) - w * (cor + 0.22 * n) - (1 - w) * (0.07 * (1 - ss(0, 0.3, dy)) + 0.12 * ss(0.45, W, dy));
   if (fl > 0 && s < -0.3) { const h = 0.36 - cor - 0.22 * n - fl * 0.035 * (1 - ss(0.08, 0.18, Math.abs(dc))); r = Math.min(r, h / -s); }
   const e = dy - (W - 0.14); if (e > 0) r *= Math.sqrt(Math.max(0, 1 - (e / 0.14) ** 2));
-  return r;
+  const q = rsAt(th, y); if (q <= 0) return r;                       // join the knuckle to the shaft with a smooth bend
+  const h = Math.max(0.06 - Math.abs(r - q), 0) / 0.06; return Math.max(r, q) + h * h * 0.015;
 }
 const uOf = th => ((((th / D2R - 150) % 360) + 360) % 360) / 250;   // place on the thighbone's cartilage sheet, 0 to 1
 function tF(u, y, s, nz) {                                             // thighbone cartilage thickness
@@ -69,15 +88,16 @@ function tF(u, y, s, nz) {                                             // thighb
   const wt = 1 - ss(0.66, 0.78, u), f = 1 - wt * (1 - wear(s, Math.abs(dy - YC)));
   return T0 * cover * f * (1 - wt * at4(PIT, s) * nz);
 }
-const plateau = (x, y) => { const dc = Math.abs(y) - YC; return 0.35 * Math.min(dc * dc, 0.05) + 0.1 * (1 - ss(0.04, 0.16, Math.abs(y))) * (1 - ss(0.12, 0.3, Math.abs(x))); };
+// The shinbone's top: a nearly flat plateau with a slight cup each way, and a low ridge between the two sides.
+const plateau = (x, y) => { const dc = Math.abs(y) - YC; return 0.2 * Math.min(dc * dc, 0.05) + 0.022 * Math.min(1.6, (x / 0.33) ** 2) + 0.1 * (1 - ss(0.04, 0.16, Math.abs(y))) * (1 - ss(0.12, 0.3, Math.abs(x))); };
 function tT(x, y, s, nz) {                                             // shinbone cartilage thickness
   const q = (x / 0.33) ** 2 + ((Math.abs(y) - YC) / 0.21) ** 2; if (q >= 1) return 0;
-  return T0 * (1 - q * q) * wear(s, Math.sqrt((Math.abs(y) - YC) ** 2 + 0.25 * x * x)) * (1 - at4(PIT, s) * nz);
+  return T0 * (1 - q * q * q) * wear(s, Math.sqrt((Math.abs(y) - YC) ** 2 + 0.25 * x * x)) * (1 - at4(PIT, s) * nz);
 }
-// The shinbone's outline at each height: [z, half depth, half width, centre, squareness].
-const TK = [[-1.75, .16, .18, .05, 2], [-1.1, .18, .2, .06, 2], [-0.62, .24, .3, .05, 2.2], [-0.34, .36, .54, 0, 2.6], [-0.13, .42, .64, -.02, 3], [-0.02, .43, .65, -.02, 3]];
-const TL = 16, tz = j => -1.75 + 1.73 * (1 - (1 - j / TL) ** 1.7);
-function tlev(z, out) { let i = 1; while (i < TK.length - 1 && z > TK[i][0]) i++; const a = TK[i - 1], b = TK[i], t = ss(0, 1, (z - a[0]) / (b[0] - a[0])); for (let m = 1; m < 5; m++) out[m] = lerp(a[m], b[m], t); return out; }
+// The shinbone's outline at each height: [z, half depth, half width, centre, squareness]. It stays broad well below the
+// plateau before it narrows into the shaft.
+const TK = [[-1.8, .2, .34, .06, 3], [-1.4, .24, .4, .06, 3.2], [-1, .3, .46, .05, 3.4], [-0.62, .36, .54, .03, 3.4], [-0.3, .42, .62, 0, 3.4], [-0.1, .44, .66, -.01, 3.4], [-0.02, .44, .66, -.01, 3.4]];
+const TL = 16, tz = j => -1.8 + 1.78 * (1 - (1 - j / TL) ** 1.7), tlev = (z, out) => lev(TK, z, out);
 const sgp = (c, p) => Math.sign(c) * Math.abs(c) ** (2 / p);
 
 export default {
@@ -125,9 +145,9 @@ export default {
       return m;
     }
 
-    // ---------- the thighbone: its end (a sheet around the bending axis), the shaft, the cartilage, and its cut face ----------
+    // ---------- the thighbone: knuckle and shaft in one sheet around the bending axis, the cartilage, and its cut face ----------
     const fem = grid(72, 64, (u, v, o) => { const th = -PI + 2 * PI * u, y = -W + 2 * W * v, r = rhoF(th, y, st.fl); o.set(r * Math.cos(th), y, r * Math.sin(th)); }, boneM, knee);
-    const shaft = new THREE.Mesh(new THREE.LatheGeometry([[.44, .3], [.4, .45], [.3, .65], [.25, .85], [.245, 1.05], [0, 1.06]].map(p => new THREE.Vector2(p[0], p[1])), 20).rotateX(PI / 2).scale(1, 1.12, 1).translate(0.08, 0, 0), boneM); knee.add(shaft);
+    const OX = new Float32Array(73), OZ = new Float32Array(73);   // the outline of the cut through the thighbone
     const fcart = grid(50, 62, (u, v, o, i, j) => { const th = (150 + 250 * u) * D2R, y = -0.62 + 1.24 * v, rb = rhoF(th, y, st.fl), t = tF(u, y, st.s, hash(i, j)), r = rb + t - 0.006 * (1 - ss(0, 0.012, t)); o.set(r * Math.cos(th), y, r * Math.sin(th)); }, cartM, knee);
     const fsec = face(73, coreM, knee), frim = face(73, rimM, knee), fcsec = face(51, cartSecM, knee);
     // ---------- the shinbone: sides and top in one sheet, two cartilage pads, the fibula ----------
@@ -142,14 +162,15 @@ export default {
     const tpads = [-1, 1].map(sg => grid(40, 10, (u, v, o, i, j) => { const a = 2 * PI * u, x = 0.33 * v * Math.cos(a), y = sg * YC + 0.21 * v * Math.sin(a), t = tT(x, y, st.s, j ? hash(i % 40, j + 50) : 0); o.set(x, y, plateau(x, y) + t - 0.006 * (1 - ss(0, 0.012, t))); }, cartM, tib));
     const tsec = face(TL + 1, coreM, tib), trim = face(2 * TL + 7, rimM, tib), tcsec = face(21, cartSecM, tib);
     tibia.build();
-    { const R = 0.03, xl = [], xr = [], zs = [];                 // the shinbone's cut: spongy core inside a rim, a flat top under the cartilage
+    { const R = 0.03, xl = [], xr = [], zs = [];                 // the shinbone's cut: spongy core inside a rim that thickens down the shaft
       for (let j = 0; j <= TL; j++) { const z = tz(j), L = tlev(z, L5), w = L[2] > YC ? L[1] * (1 - (YC / L[2]) ** L[4]) ** (1 / L[4]) : 0; xl.push(w > 0.04 ? L[3] - w : L[3]); xr.push(w > 0.04 ? L[3] + w : L[3]); zs.push(j === TL ? 0 : z); }
-      for (let j = 0; j <= TL; j++) { const wide = xr[j] - xl[j] > 2 * R, a = wide ? xl[j] + R : xl[j], b = wide ? xr[j] - R : xr[j], z = j === TL ? -R : zs[j]; tsec.put(j, 0, a, z); tsec.put(j, 1, b, z); trim.put(j, 0, xl[j], zs[j]); trim.put(j, 1, a, z);
-        trim.put(2 * TL + 6 - j, 0, xr[j], zs[j]); trim.put(2 * TL + 6 - j, 1, b, z); }
-      for (let q = 1; q <= 5; q++) { const x = lerp(xl[TL], xr[TL], q / 6); trim.put(TL + q, 0, x, 0); trim.put(TL + q, 1, lerp(xl[TL] + R, xr[TL] - R, q / 6), -R); }
+      const zl = plateau(xl[TL], CUT), zr = plateau(xr[TL], CUT);
+      for (let j = 0; j <= TL; j++) { const Rj = R + 0.035 * ss(-0.4, -1.3, zs[j]), wide = xr[j] - xl[j] > 2 * Rj, a = wide ? xl[j] + Rj : xl[j], b = wide ? xr[j] - Rj : xr[j], z = j === TL ? -R : zs[j];
+        tsec.put(j, 0, a, z); tsec.put(j, 1, b, z); trim.put(j, 0, xl[j], j === TL ? zl : zs[j]); trim.put(j, 1, a, z); trim.put(2 * TL + 6 - j, 0, xr[j], j === TL ? zr : zs[j]); trim.put(2 * TL + 6 - j, 1, b, z); }
+      for (let q = 1; q <= 5; q++) { const x = lerp(xl[TL], xr[TL], q / 6); trim.put(TL + q, 0, x, plateau(x, CUT)); trim.put(TL + q, 1, lerp(xl[TL] + R, xr[TL] - R, q / 6), -R); }
       tsec.done(); trim.done(); }
-    const fib = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 1.4, 10).rotateX(PI / 2).translate(-0.15, 0.47, -1.08), boneM); tib.add(fib);
-    const fibHead = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10).scale(1, 1, 1.25).translate(-0.22, 0.55, -0.36), boneM); tib.add(fibHead);
+    const fib = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.45, 10).rotateX(PI / 2).translate(-0.22, 0.56, -1.1), boneM); tib.add(fib);
+    const fibHead = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10).scale(1, 1, 1.25).translate(-0.3, 0.57, -0.42), boneM); tib.add(fibHead);
     // ---------- the two menisci: C-shaped wedges that fill the gap at the rim of each pad ----------
     const RI = 0.6, MA = [[130, 410], [-50, 230]];
     function menPt(sg, a, m, i, o) {                       // point m (0 to 10) round the wedge's cross-section at angle a
@@ -164,29 +185,52 @@ export default {
     const mens = [-1, 1].map(sg => grid(56, 10, (u, v, o, i, j) => menPt(sg, lerp(MA[sg < 0 ? 0 : 1][0], MA[sg < 0 ? 0 : 1][1], u) * D2R, j, i, o), menM, tib));
     const msec = [10, 46].map(() => face(11, menSecM, tib));
     // ---------- kneecap, tendons, the joint lining ----------
-    const patG = new THREE.SphereGeometry(1, 20, 14).scale(0.13, 0.3, 0.36), pc = [], cc = new THREE.Color(0xbfe0ee), bc = new THREE.Color(0xeadcc2);
-    for (let i = 0, P = patG.attributes.position; i < P.count; i++) { const t = ss(0.01, -0.04, P.getX(i)); pc.push(lerp(bc.r, cc.r, t), lerp(bc.g, cc.g, t), lerp(bc.b, cc.b, t)); }
-    patG.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
+    // the kneecap: thick, with a ridge down its back that sits in the thighbone's groove, cartilage on that back
+    const patG = new THREE.SphereGeometry(1, 24, 16).scale(0.17, 0.34, 0.38), pc = [], cc = new THREE.Color(0xbfe0ee), bc = new THREE.Color(0xeadcc2);
+    for (let i = 0, P = patG.attributes.position; i < P.count; i++) { let x = P.getX(i); if (x < 0) { x = x * 0.82 - 0.035 * (1 - Math.min(1, Math.abs(P.getY(i)) / 0.3)) * Math.sqrt(Math.max(0, 1 - (P.getZ(i) / 0.38) ** 2)); P.setX(i, x); }
+      const t = ss(0.0, -0.05, x); pc.push(lerp(bc.r, cc.r, t), lerp(bc.g, cc.g, t), lerp(bc.b, cc.b, t)); }
+    patG.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); patG.computeVertexNormals();
     const patM = std(0xffffff, { vertexColors: true, roughness: 0.7 }), pat = new THREE.Mesh(patG, patM); knee.add(pat);
     const cyl = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true).translate(0, 0.5, 0), tendons = [0.06, 0.075].map(r => { const m = new THREE.Mesh(cyl, tendM); m.r = r; knee.add(m); return m; });
-    const cap = grid(32, 8, (u, v, o) => {
-      const a = 2 * PI * u, ca = Math.cos(a), sa = Math.sin(a), b = (0.05 + 0.11 * st.sw) * Math.sin(PI * v);
-      tpt(-0.02 + 0.52 * ca, 0.76 * sa, -0.24, o); o.x = lerp(0.06 + 0.64 * ca, o.x, v); o.y = lerp(0.76 * sa, o.y, v); o.z = lerp(0.4, o.z, v);
-      const rr = Math.hypot(o.x, o.z); if (Math.abs(sa) < 0.75 && rr < 0.66) { o.x *= 0.66 / rr; o.z *= 0.66 / rr; }
-      o.x += b * ca; o.y += b * sa * 1.1;
+    // the joint lining: a thin see-through sleeve from just above the thighbone's knuckles (higher in front, the pouch above
+    // the kneecap) to just below the shinbone's rim, kept clear of the bones; where it is cut, a thin pink line
+    const F5 = [0, 0, 0, 0, 0], T5 = [0, 0, 0, 0, 0], CN = 48, CV = 16;
+    const cap = grid(CN, CV, (u, v, o) => {
+      const a = 2 * PI * u, ca = Math.cos(a), sa = Math.sin(a), zf = 0.5 + 0.3 * Math.max(0, ca) ** 2;
+      lev(FK, zf, F5); tlev(-0.12, T5); const fc = (F5[1] + F5[2]) / 2, fd = (F5[2] - F5[1]) / 2 + 0.05;
+      tpt(T5[3] + (T5[1] + 0.045) * sgp(ca, T5[4]), (T5[2] + 0.045) * sgp(sa, T5[4]), -0.12, o);
+      const fx = fc + fd * sgp(ca, F5[4]), lx = lerp(fx, o.x, v), lz = lerp(zf, o.z, v), rf = Math.hypot(fx, zf), rt = Math.hypot(o.x, o.z), af = Math.atan2(zf, fx);
+      let at = Math.atan2(o.z, o.x); if (ca >= 0) while (at > af) at -= 2 * PI; else while (at < af) at += 2 * PI;   // front and back run round the knuckle, not through it
+      const pa = lerp(af, at, v), pr = lerp(rf, rt, v), wp = ss(0, 0.35, Math.abs(ca));
+      o.y = lerp((F5[3] + 0.05) * sgp(sa, F5[4]), o.y, v); o.x = lerp(lx, pr * Math.cos(pa), wp); o.z = lerp(lz, pr * Math.sin(pa), wp);
+      let r = Math.hypot(o.x, o.z), th = Math.atan2(o.z, o.x), need = rhoF(th, o.y, st.fl) + Math.max(0, tF(uOf(th), o.y, st.s, 0)) + 0.045;
+      if (r < need) { o.x *= need / r; o.z *= need / r; }
+      const c = Math.cos(st.phi), s = Math.sin(st.phi), zz = o.x * s + o.z * c, xt = o.x * c - o.z * s;   // and clear of the shinbone's top
+      if (zz + st.Pb > -0.4) { tlev(Math.min(-0.02, zz + st.Pb), T5); const p = T5[4], f = (Math.abs(xt - T5[3]) / (T5[1] + 0.045)) ** p + (Math.abs(o.y) / (T5[2] + 0.045)) ** p;
+        if (f < 1) { const g = f ** (-1 / p), x2 = T5[3] + (xt - T5[3]) * g; o.y *= g; o.x = x2 * c + zz * s; o.z = -x2 * s + zz * c; } }
+      const b = (0.015 + 0.12 * st.sw) * Math.sin(PI * v) * (1 + 0.6 * Math.max(0, ca)); o.x += b * ca; o.y += b * sa;
     }, capM, knee);
+    const capSecM = std(0xe7a3a3, { roughness: 0.6 }), capSec = [0, 1].map(() => face(CV + 1, capSecM, knee)), SX = [new Float32Array(CV + 1), new Float32Array(CV + 1)], SZ = [new Float32Array(CV + 1), new Float32Array(CV + 1)];
+    function capCut() {                                    // where the sleeve meets the cut: one line behind the joint, one in front
+      const p = cap.pos;
+      for (let j = 0; j <= CV; j++) for (let n = 0; n < 2; n++) { const i0 = n ? 36 : 24;
+        for (let i = i0; i < i0 + 12; i++) { const q = cap.at(i, j), y0 = p[q + 1], y1 = p[q + 4]; if ((y0 - CUT) * (y1 - CUT) <= 0) { const t = y0 === y1 ? 0 : (CUT - y0) / (y1 - y0); SX[n][j] = lerp(p[q], p[q + 3], t); SZ[n][j] = lerp(p[q + 2], p[q + 5], t); break; } } }
+      const th = 0.016 + 0.03 * st.sw;
+      for (let n = 0; n < 2; n++) { for (let j = 0; j <= CV; j++) { const a = Math.max(0, j - 1), b = Math.min(CV, j + 1); let dx = SX[n][b] - SX[n][a], dz = SZ[n][b] - SZ[n][a]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+        const sg = (SX[n][j] - 0.05) * dz - (SZ[n][j] + 0.25) * dx > 0 ? 1 : -1; capSec[n].put(j, 0, SX[n][j], SZ[n][j]); capSec[n].put(j, 1, SX[n][j] + sg * th * dz, SZ[n][j] - sg * th * dx); } capSec[n].done(); }
+    }
     // ---------- bone spurs, loose bits, the rub mark, the denser bone on the x-ray, the dark film behind ----------
     const spurG = new THREE.ConeGeometry(0.045, 0.13, 7).translate(0, 0.065, 0), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), S4 = new V3(), P4 = new V3(), UPY = new V3(0, 1, 0);
     const spurAt = (list, parent) => { const m = new THREE.InstancedMesh(spurG, spurM, list.length); parent.add(m); m.list = list.map(([x, y, z, dx, dz]) => ({ p: new V3(x, y, z), q: new THREE.Quaternion().setFromUnitVectors(UPY, new V3(dx, 0, dz).normalize()) })); return m; };
-    const fsp = [[-32, -0.3], [172, -0.3], [-32, 0.6], [172, 0.6]].map(([d, y]) => { const th = d * D2R, r = rhoF(th, y, 0) - 0.01, c = Math.cos(th), s = Math.sin(th); return [r * c, y, r * s, c + 0.2, s - 0.5]; });
-    const spursF = spurAt(fsp, knee), spursT = spurAt([[0.41, -0.3, -0.03, 1, 0.5], [-0.43, -0.3, -0.03, -1, 0.5], [0.36, 0.5, -0.03, 1, 0.45], [-0.38, 0.52, -0.03, -1, 0.45]], tib);
-    const LB = [[0.5, -0.2, -0.33], [0.46, 0.3, -0.36], [0.0, 0.0, -0.3]], loose = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.045, 0), spurM, 3); knee.add(loose);
+    const fsp = [[-32, -0.37], [160, -0.37], [-32, 0.6], [160, 0.6]].map(([d, y]) => { const th = d * D2R, r = rhoF(th, y, 0) - 0.01, c = Math.cos(th), s = Math.sin(th); return [r * c, y, r * s, c + 0.2, s - 0.5]; });
+    const spursF = spurAt(fsp, knee), spursT = spurAt([[0.42, -0.37, -0.03, 1, 0.5], [-0.43, -0.37, -0.03, -1, 0.5], [0.36, 0.5, -0.03, 1, 0.45], [-0.38, 0.52, -0.03, -1, 0.45]], tib);
+    const LB = [[-0.52, -0.36, 0.16], [0.47, -0.05, 0.8], [0.02, 0.0, -0.3]], loose = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.06, 0), spurM, 3); knee.add(loose);
     const mark = new THREE.Mesh(new THREE.CircleGeometry(0.075, 24).rotateX(PI / 2).translate(0, CUT + 0.003, 0.0), new THREE.MeshBasicMaterial({ color: 0xff4d3d, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })); tib.add(mark);
     const bandM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false });
     const bands = [knee, tib].map((par, n) => { const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 8).scale(0.2, 0.13, 0.045), bandM, 2); m.renderOrder = 5; par.add(m); [-1, 1].forEach((sg, i) => { m.setMatrixAt(i, M4.makeTranslation(0, sg * YC, n ? -0.05 : -0.3)); }); return m; });
     const film = k.add(new THREE.Mesh(new THREE.PlaneGeometry(3.8, 4.2).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.92, side: THREE.DoubleSide }))); film.position.set(-0.25, 1.25, 0.55);
-    const BONES = [fem, shaft, tibia, fib, fibHead, pat, spursF, spursT], NORM = BONES.map(m => m.material);
-    const SOFT = [fcart, fsec, frim, fcsec, tsec, trim, tcsec, cap, ...tpads, ...mens, ...msec, ...tendons, mark, loose];
+    const BONES = [fem, tibia, fib, fibHead, pat, spursF, spursT], NORM = BONES.map(m => m.material);
+    const SOFT = [fcart, fsec, frim, fcsec, tsec, trim, tcsec, cap, ...capSec, ...tpads, ...mens, ...msec, ...tendons, mark, loose];
 
     // ---------- where things are, in the math frame ----------
     function tpt(x, y, z, o) { const c = Math.cos(st.phi), s = Math.sin(st.phi), zz = z - st.Pb; return o.set(x * c + zz * s, y, -x * s + zz * c); }   // shinbone frame to the femur's
@@ -202,7 +246,11 @@ export default {
     }
     function shape() {                                     // the stage changed: rebuild what the stage changes
       const s = st.s, fl = ss(2, 3, s); st.sw = ss(1, 2, s);
-      if (fl !== st.fl) { st.fl = fl; fem.build(); for (let i = 0; i <= 72; i++) { const th = -PI + 2 * PI * i / 72, r = rhoF(th, CUT, fl), c = Math.cos(th), sn = Math.sin(th); fsec.put(i, 0, 0, 0); fsec.put(i, 1, (r - 0.03) * c, (r - 0.03) * sn); frim.put(i, 0, (r - 0.03) * c, (r - 0.03) * sn); frim.put(i, 1, r * c, r * sn); } fsec.done(); frim.done(); }
+      if (fl !== st.fl) { st.fl = fl; fem.build();           // the cut through the thighbone: spongy core inside a rim that thickens up the shaft
+        for (let i = 0; i <= 72; i++) { const th = -PI + 2 * PI * i / 72, r = rhoF(th, CUT, fl); OX[i] = r * Math.cos(th); OZ[i] = r * Math.sin(th); }
+        for (let i = 0; i <= 72; i++) { const a = i ? i - 1 : 71, b = i < 72 ? i + 1 : 1, dx = OX[b] - OX[a], dz = OZ[b] - OZ[a], L = Math.hypot(dx, dz) || 1, t = 0.03 + 0.045 * ss(0.35, 1.1, OZ[i]), ix = OX[i] - t * dz / L, iz = OZ[i] + t * dx / L;
+          fsec.put(i, 0, 0, 0); fsec.put(i, 1, ix, iz); frim.put(i, 0, ix, iz); frim.put(i, 1, OX[i], OZ[i]); }
+        fsec.done(); frim.done(); }
       fcart.build(); tpads.forEach(m => m.build());
       for (let i = 0; i <= 50; i++) { const p = fcart.pos, q = fcart.at(i, 12), th = (150 + 5 * i) * D2R, rb = rhoF(th, CUT, fl), r = Math.max(rb, Math.hypot(p[q], p[q + 2])); fcsec.put(i, 0, rb * Math.cos(th), rb * Math.sin(th)); fcsec.put(i, 1, r * Math.cos(th), r * Math.sin(th)); }
       fcsec.done();
@@ -212,7 +260,7 @@ export default {
       [spursF, spursT].forEach(m => { m.list.forEach((e, i) => m.setMatrixAt(i, M4.compose(e.p, e.q, S4.setScalar(Math.max(sp, 1e-4) * (i % 2 ? 0.8 : 1))))); m.instanceMatrix.needsUpdate = true; m.visible = sp > 0.01; m.size = sp; });
       cartM.color.setHex(0xbfe0ee).lerp(bc.setHex(0xb7cfd2), ss(0.3, 1, s)).lerp(cc.setHex(0x9fb8b0), ss(1.2, 2.2, s)); cartSecM.color.copy(cartM.color).multiplyScalar(0.88);
       menM.color.setHex(0xf1ece0).lerp(bc.setHex(0xd6c7a0), ss(1.4, 2, s)); menSecM.color.copy(menM.color).multiplyScalar(0.94);
-      capM.color.setHex(0xe59a9a).lerp(bc.setHex(0xd8483f), st.sw); capM.opacity = 0.14 + 0.12 * st.sw;
+      capM.color.setHex(0xf2c4c4).lerp(bc.setHex(0xe8705f), st.sw); capM.opacity = 0.05 + 0.07 * st.sw; capSecM.color.setHex(0xe7a3a3).lerp(bc.setHex(0xd8483f), st.sw);
       st.built = s; st.posed = -1;
     }
     function pose() {                                      // the knee bent or the stage changed: move the shin and what hangs on it
@@ -220,43 +268,61 @@ export default {
       mens.forEach(m => m.build());
       [10, 46].forEach((i, n) => { const a = (130 + 5 * i) * D2R; let cx = 0, cz = 0; for (let m = 0; m <= 10; m++) { menPt(-1, a, m, i, P4); MW[2 * m] = P4.x; MW[2 * m + 1] = P4.z; if (m < 10) { cx += P4.x / 10; cz += P4.z / 10; } }
         for (let m = 0; m <= 10; m++) { msec[n].put(m, 0, cx, cz); msec[n].put(m, 1, MW[2 * m], MW[2 * m + 1]); } msec[n].done(); });
-      const thp = (25 - 0.55 * st.phi / D2R) * D2R, rp = Rth(thp) - 0.07 + T0 + 0.11;
+      const thp = (25 - 0.55 * st.phi / D2R) * D2R, rp = rhoF(thp, 0, st.fl) + Math.max(0, tF(uOf(thp), 0, st.s, 0)) + 0.178;   // the kneecap's ridge rests in the groove
       pat.position.set(rp * Math.cos(thp), 0, rp * Math.sin(thp)); pat.rotation.y = -thp;
       const up = S4.set(-Math.sin(thp), 0, Math.cos(thp));
-      span(tendons[0], P4.copy(pat.position).addScaledVector(up, -0.3), tpt(0.44, 0, -0.42, M4v)); span(tendons[1], P4.copy(pat.position).addScaledVector(up, 0.3), M4v.set(0.3, 0, 0.95));
-      cap.build(); st.posed = st.phi; st.posedS = st.s;
+      span(tendons[0], P4.copy(pat.position).addScaledVector(up, -0.33), tpt(0.49, 0, -0.45, M4v)); span(tendons[1], P4.copy(pat.position).addScaledVector(up, 0.33), M4v.set(0.52, 0, 1.35));
+      cap.build(); capCut(); st.posed = st.phi; st.posedS = st.s;
     }
     const M4v = new V3(), D4 = new V3(), MW = new Float32Array(22);
     function span(m, a, b) { D4.copy(b).sub(a); const L = D4.length(); m.position.copy(a); m.quaternion.setFromUnitVectors(UPY, D4.divideScalar(L)); m.scale.set(m.r, L, m.r * 0.7); }
 
-    // ---------- labels with leader lines ----------
-    const lines = k.dyn(40, 0xdfe6ee, 0.75);
-    function tag(side, x, y, z, text, hot, ...pts) {
+    // ---------- labels in two columns beside the knee (what is behind it on the left, in front on the right) ----------
+    // Each frame the labels in a column are put in the order of what they name, spread so they do not overlap, and two
+    // are swapped if their leader lines would cross as seen from the home view.
+    const lines = k.dyn(40, 0xdfe6ee, 0.75), hc = new THREE.PerspectiveCamera(50, 1, 0.01, 50); hc.position.set(0.5, 1.5, 1.05); hc.lookAt(0.28, 1.08, -0.75); hc.updateMatrixWorld();
+    const scr = (p, o) => o.set(0.18 * p.x, 1.1 + 0.18 * p.z, -0.75 - 0.18 * p.y).project(hc);
+    const orient = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const segX = (a, b, c, d) => orient(a, b, c) * orient(a, b, d) < 0 && orient(c, d, a) * orient(c, d, b) < 0;
+    const A1 = new V3(), A2 = new V3(), GAP = 0.25, anchor = (g, z, o) => scr(o.set(g.sp.position.x - 0.03 * g.side, -0.8, z), o);
+    function crossing(g, h) { anchor(g, g.place, A1); anchor(h, h.place, A2); for (let i = 0; i < g.n; i++) for (let j = 0; j < h.n; j++) if (segX(A1, g.sc[i], A2, h.sc[j])) return true; return false; }
+    function layout(side, dt) {
+      let m = 0; for (const g of TAGS) if (g.side === side && g.n) ORD[m++] = g;
+      for (let i = 1; i < m; i++) for (let j = i; j > 0 && ORD[j].want > ORD[j - 1].want; j--) { const t = ORD[j]; ORD[j] = ORD[j - 1]; ORD[j - 1] = t; }
+      for (let pass = 0; pass < 6; pass++) {
+        for (let i = 0; i < m; i++) ORD[i].place = ORD[i].want;
+        for (let it = 0; it < 40; it++) for (let i = 0; i + 1 < m; i++) { const a = ORD[i], b = ORD[i + 1], d = GAP - (a.place - b.place); if (d > 0) { a.place += d / 2; b.place -= d / 2; } }
+        let swapped = false; for (let i = 0; i + 1 < m; i++) if (crossing(ORD[i], ORD[i + 1])) { const t = ORD[i]; ORD[i] = ORD[i + 1]; ORD[i + 1] = t; swapped = true; }
+        if (!swapped) break;
+      }
+      for (let i = 0; i < m; i++) { const g = ORD[i]; g.z = g.fresh ? g.place : lerp(g.z, g.place, Math.min(1, dt * 12)); g.fresh = false; g.sp.position.z = g.z; }
+    }
+    function tag(side, x, text, hot, ...pts) {
       const c = document.createElement('canvas'); c.width = 1024; c.height = 192; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const sp = k.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })));
-      sp.center.set(side > 0 ? 0 : 1, 0.5); sp.renderOrder = 30; sp.position.set(x, y, z); sp.scale.set(1.12, 0.21, 1);
-      return { sp, text, hot, pts, now: null, shown: false, side, draw(t, h) { const key = t + h; if (key === this.now) return; this.now = key; this.shown = !!t; g.clearRect(0, 0, 1024, 192); tex.needsUpdate = true; if (!t) return;
+      sp.center.set(side > 0 ? 0 : 1, 0.5); sp.renderOrder = 30; sp.position.set(x, -0.8, 0); sp.scale.set(1.12, 0.21, 1);
+      return { sp, text, hot, pts, tp: pts.map(() => new V3()), sc: pts.map(() => new V3()), n: 0, want: 0, place: 0, z: 0, fresh: true, now: null, shown: false, side, draw(t, h) { const key = t + h; if (key === this.now) return; this.now = key; this.shown = !!t; g.clearRect(0, 0, 1024, 192); tex.needsUpdate = true; if (!t) return;
         g.font = '600 58px ' + SANS; g.textAlign = side > 0 ? 'left' : 'right'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = 'rgba(8,10,14,0.9)'; g.fillStyle = h ? '#ffbe6e' : '#f2f4f7';
         const ls = t.split('\n'), X = side > 0 ? 12 : 1012; ls.forEach((l, i) => { const Y = 96 + (i - (ls.length - 1) / 2) * 66 + 20; g.strokeText(l, X, Y); g.fillText(l, X, Y); }); tex.needsUpdate = true; } };
     }
-    const s4 = () => st.stage === 3;
+    const s4 = () => st.stage === 3, RX = 0.97, LX = -0.62;
+    const onFem = (deg, o, half) => { const th = deg * D2R, r = rhoF(th, CUT, st.fl) + (half ? 0.5 * tF(uOf(th), CUT, st.s, 0) : 0); return toM(o.set(r * Math.cos(th), CUT, r * Math.sin(th))); };
+    const spurTip = (m, o) => { const e = m.list[1]; return P4.copy(UPY).applyQuaternion(e.q).multiplyScalar(0.075 * m.size).add(e.p); };
     const TAGS = [
-      tag(1, 0.9, -0.8, 2.05, () => st.xray ? 'Thighbone' : 'Thighbone (femur)', () => false, o => toM(o.set(0.32, -0.2, 0.8))),
-      tag(1, 0.98, -0.8, 1.72, () => 'Kneecap (patella)', () => false, o => toM(o.copy(pat.position).add(S4.set(0.1, -0.22, 0.05)))),
-      tag(1, 0.98, -0.8, 1.4, () => st.xray ? '' : st.sw > 0.5 ? 'Swollen, inflamed joint lining' : 'Joint lining', () => st.sw > 0.5, o => { const q = cap.at(30, 4); return toM(o.set(cap.pos[q], cap.pos[q + 1], cap.pos[q + 2])); }),
-      tag(1, 0.98, -0.8, 1.08, () => st.xray ? SPACE[st.stage] : CART[st.stage], () => st.stage > 0,
-        o => { if (st.xray) { const rb = rhoF(-PI / 2, CUT, st.fl); return toM(tpt(0.16, CUT, (st.Pb - Math.sqrt(rb * rb - 0.0256) - 0.006) / 2, o)); } if (s4()) return toM(tpt(0, CUT, 0, o));
-          const th = -62 * D2R, rb = rhoF(th, CUT, st.fl), r = rb + 0.5 * tF(uOf(th), CUT, st.s, 0); return toM(o.set(r * Math.cos(th), CUT, r * Math.sin(th))); },
-        o => st.xray || s4() ? null : toM(tpt(0.2, CUT, plateau(0.2, CUT) + 0.5 * tT(0.2, CUT, st.s, 0), o))),
-      tag(1, 0.98, -0.8, 0.76, () => st.xray ? '' : st.s > 1.5 ? 'Damaged meniscus' : 'Meniscus (cushion)', () => st.s > 1.5, o => toM(tpt(0.27, CUT, plateau(0.27, CUT) + 0.035, o))),
-      tag(1, 0.98, -0.8, 0.44, () => st.s > 1.5 ? 'Bone spurs' : '', () => true, o => toM(tpt(0.46, -0.3, 0.0, o)), o => toM(o.set(fsp[0][0] + 0.06, -0.3, fsp[0][2] - 0.03))),
-      tag(1, 0.98, -0.8, 0.12, () => s4() && !st.xray ? 'Bone rubs on bone' : '', () => true, o => toM(tpt(-0.02, CUT, 0, o))),
-      tag(1, 0.9, -0.8, -0.4, () => st.xray ? 'Shinbone' : 'Shinbone (tibia)', () => false, o => toM(tpt(0.22, -0.15, -0.95, o))),
-      tag(-1, -0.75, -0.8, 1.98, () => !s4() ? '' : st.xray ? 'Changes in the bone' : 'Bone end changes shape', () => true,
-        o => toM(o.set(-0.04, CUT, -rhoF(-PI / 2, CUT, st.fl) + (st.xray ? 0.04 : 0.01))), o => st.xray ? toM(tpt(-0.06, CUT, -0.04, o)) : null),
-      tag(1, 0.98, -0.8, -0.14, () => s4() && !st.xray ? 'Loose bit' : '', () => true, o => toM(o.set(LB[0][0], LB[0][1] - 0.03, LB[0][2]))),
+      tag(-1, LX, () => st.xray ? 'Thighbone' : 'Thighbone (femur)', () => false, o => toM(o.set(OX[55] + 0.03, CUT, OZ[55]))),
+      tag(1, RX + 0.15, () => 'Kneecap (patella)', () => false, o => { const t = -pat.rotation.y; o.copy(pat.position); o.x += 0.11 * Math.cos(t); o.z += 0.11 * Math.sin(t); o.y = -0.25; return toM(o); }),
+      tag(-1, LX, () => st.xray ? '' : st.sw > 0.5 ? 'Swollen, inflamed joint lining' : 'Joint lining', () => st.sw > 0.5, o => toM(o.set(SX[0][5], CUT, SZ[0][5]))),
+      tag(1, RX, () => st.xray ? SPACE[st.stage] : CART[st.stage], () => st.stage > 0,
+        o => { if (!st.xray) return onFem(s4() ? -58 : -40, o, true); const rb = rhoF(-PI / 2, CUT, st.fl); return toM(tpt(0.16, CUT, (st.Pb - Math.sqrt(rb * rb - 0.0256) - 0.006) / 2, o)); },
+        o => st.xray || s4() ? null : toM(tpt(0.1, CUT, plateau(0.1, CUT) + 0.5 * tT(0.1, CUT, st.s, 0), o))),
+      tag(1, RX, () => st.xray ? '' : st.s > 1.5 ? 'Damaged meniscus' : 'Meniscus (cushion)', () => st.s > 1.5, o => toM(tpt(0.3, CUT, plateau(0.3, CUT) + 0.03, o))),
+      tag(-1, LX, () => st.s > 1.5 ? 'Bone spurs' : '', () => true, o => toM(o.copy(spurTip(spursF))), o => { const p = spurTip(spursT); return toM(tpt(p.x, p.y, p.z, o)); }),
+      tag(1, RX, () => s4() && !st.xray ? 'Bone rubs on bone' : '', () => true, o => toM(tpt(0.02, CUT, plateau(0.02, CUT), o))),
+      tag(1, RX, () => st.xray ? 'Shinbone' : 'Shinbone (tibia)', () => false, o => toM(tpt(0.33, -0.2, -0.9, o))),
+      tag(1, RX, () => !s4() ? '' : st.xray ? 'Changes in the bone' : 'Bone end changes shape', () => true, o => st.xray ? toM(o.set(0.08, CUT, -0.29)) : onFem(-74, o)),
+      tag(-1, LX, () => s4() && !st.xray ? 'Loose bit' : '', () => true, o => toM(o.set(LB[0][0], LB[0][1], LB[0][2]))),
     ];
-    const stageTag = tag(1, -1.3, -0.9, -1.78, () => 'Stage ' + (st.stage + 1) + ': ' + STAGES[st.stage].name, () => false);
+    const ORD = TAGS.slice(), stageTag = tag(1, -1.3, () => 'Stage ' + (st.stage + 1) + ': ' + STAGES[st.stage].name, () => false); stageTag.sp.position.set(-1.3, -0.9, -1.78);
     // ---------- the stage rail and the shin handle ----------
     const hs = k.handle(legPoint(PHI0, new V3()), C.yellow, { radius: 0.17, constrain: v => { let f = Math.atan2(-(v.x - K.x), -(v.z - K.z)); f = f < -125 * D2R ? PHIMAX : Math.min(PHIMAX, Math.max(0, f)); st.phi = f; return legPoint(f, v); } });
     const rail = k.rail(new V3(-1.3, -0.9, -1.45), new V3(1.3, -0.9, -1.45)), stops = [0, 1, 2, 3].map(n => rail.at(n / 3));
@@ -304,8 +370,11 @@ export default {
         loose.visible = st.s > 2.5 && !st.xray; mark.visible = st.s > 2.9 && !st.xray; bands.forEach(b => { b.visible = st.xray && st.s > 2.5; });
         if (loose.visible) { LB.forEach((p, i) => loose.setMatrixAt(i, M4.makeRotationY(t * 0.4 + i).setPosition(p[0] + 0.02 * Math.sin(t * 0.7 + i * 2), p[1] + 0.02 * Math.cos(t * 0.5 + i), p[2] + 0.015 * Math.sin(t * 0.9 + i)))); loose.instanceMatrix.needsUpdate = true; }
         mark.material.opacity = 0.55 + 0.45 * Math.min(1, st.speed * 1.5);
-        let n2 = 0;
-        for (const g of TAGS) { g.draw(g.text(), g.hot()); for (const f of g.pts) { const p = g.shown ? f(T1) : null; if (p) { lines.put(n2++, p); lines.put(n2++, T2.copy(g.sp.position).add(S4.set(g.side * -0.03, 0, 0))); } } }
+        for (const g of TAGS) { g.draw(g.text(), g.hot()); g.n = 0; g.want = 0;
+          if (g.shown) for (const f of g.pts) if (f(g.tp[g.n])) { scr(g.tp[g.n], g.sc[g.n]); g.want += g.tp[g.n].z; g.n++; }
+          if (g.n) g.want /= g.n; else g.fresh = true; }
+        layout(-1, dt); layout(1, dt);
+        let n2 = 0; for (const g of TAGS) for (let i = 0; i < g.n; i++) { lines.put(n2++, g.tp[i]); lines.put(n2++, T2.copy(g.sp.position).add(S4.set(g.side * -0.03, 0, 0))); }
         lines.flush(n2); stageTag.draw(stageTag.text(), false);
         tick();
       },
@@ -324,7 +393,11 @@ export default {
         const thick = () => { const a = fcart.at(24, 12), b = fem.at(18, 13); return Math.hypot(fcart.pos[a], fcart.pos[a + 2]) - Math.hypot(fem.pos[b], fem.pos[b + 2]); };
         const pits = () => { let c = 0; for (let i = 12; i <= 36; i++) { const q = fcart.at(i, 12), th = (150 + 5 * i) * D2R; if (Math.hypot(fcart.pos[q], fcart.pos[q + 2]) - rhoF(th, CUT, st.fl) < 0.9 * tF(i / 50, CUT, st.s, 0)) c++; } return c; };
         const boneGap = () => { const u = T1.set(Math.sin(st.phi), 0, Math.cos(st.phi)); let m = -9; for (let i = 0; i <= 72; i++) { const q = fem.at(i, 13); m = Math.max(m, -(fem.pos[q] * u.x + fem.pos[q + 2] * u.z)); } return tib.position.length() - m; };
-        const lining = () => cap.pos[cap.at(0, 4)];
+        const lining = () => cap.pos[cap.at(0, 8)];
+        // every leader line, as seen from the home view: no two may cross, and none may run far from its label
+        const leaders = () => { const S = []; for (const g of TAGS) for (let i = 0; i < g.n; i++) S.push([scr(g.tp[i], new V3()), anchor(g, g.sp.position.z, new V3()), g.tp[i].distanceTo(T1.set(g.sp.position.x - 0.03 * g.side, g.tp[i].y, g.sp.position.z))]); return S; };
+        let crossed = [], longest = 0, lines0 = 0;
+        const look = what => { const S = leaders(); lines0 = Math.max(lines0, S.length); S.forEach((a, i) => { longest = Math.max(longest, a[2]); S.forEach((b, j) => { if (j > i && segX(a[0], a[1], b[0], b[1])) crossed.push(what); }); }); };
         T.step(2); const at0 = said(0);
         o.starts_at_stage_one = st.stage === 0 && st.s === 0 && !st.xray && T.near(st.phi, PHI0) && hr.p.distanceTo(stops[0]) < 1e-6;
         const m = [], drawC = document.createElement('canvas').getContext('2d'); let fits = true, clips = true, panel = true, labels = true;
@@ -335,7 +408,11 @@ export default {
           const P = panelText(); panel = panel && P.head.endsWith(STAGES[n].name) && P.steps[0] === STAGES[n].steps[0] && P.head.startsWith('Stage ' + (n + 1));
           labels = labels && m[n].cart === CART[n] + String(n > 0);
           st.held = true; this.draw(drawC); fits = fits && st.bottom < 570; st.held = false;
+          look('stage ' + (n + 1)); setView(true); T.step(26); look('x-ray ' + (n + 1)); setView(false); T.step(26);
         }
+        o.leaders_never_cross = crossed.length === 0 && lines0 >= 7;
+        o.leaders_short = longest < 0.95;
+        window.__kneeLeaders = { crossed, longest, lines0 };
         o.first_clip_on_first_grab = at0.includes(id(1));
         o.rail_reaches_every_stage = m.every((e, n) => e.stage === n && e.s === n);
         o.each_stage_asks_its_own_clip = clips;
