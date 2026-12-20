@@ -25,7 +25,7 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
 p { margin: 0; }
 .app {
   height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
@@ -37,7 +37,9 @@ h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
 .notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 1px; padding-left: 8px; border-left: 3px solid var(--warning); }
 .notice strong { color: var(--ink); font-weight: 600; }
 .allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
-.allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.topright { display: flex; align-items: flex-start; gap: 8px; }
+select.lang { font: inherit; font-size: 15px; min-height: 44px; height: 44px; padding: 0 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; max-width: 130px; }
+.allpages:focus-visible, button:focus-visible, summary:focus-visible, select.lang:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 figure.pic { grid-area: pic; margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
@@ -77,8 +79,8 @@ details.src .srcbox {
 .srcbox a { color: inherit; overflow-wrap: anywhere; }
 .srcbox .note { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
 
-svg text.lbl { font: 600 19px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d1a18; stroke: #fbf7f2; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
-svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d1a18; stroke: #fbf7f2; stroke-width: 5px; paint-order: stroke; }
+svg text.lbl { font: 600 19px system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; fill: #1d1a18; stroke: #fbf7f2; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+svg text.head { font: 700 21px system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; fill: #1d1a18; stroke: #fbf7f2; stroke-width: 5px; paint-order: stroke; }
 
 /* iPad portrait: picture on top, buttons and steps under it */
 @media (max-aspect-ratio: 1/1) {
@@ -96,6 +98,8 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
 @media (max-width: 600px) {
   body { overflow: auto; overflow-x: hidden; }
   .app { height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "ctl" "pic" "script"; padding: 10px 12px 16px; gap: 8px; }
+  header { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  header .topright { order: -1; justify-content: flex-end; }
   h1 { font-size: 21px; }
   .notice { font-size: 12.5px; }
   .ctl { flex-direction: column; }
@@ -117,7 +121,16 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
       <h1 id="title"></h1>
       <p class="notice" id="notice"></p>
     </div>
-    <a class="allpages" id="allpages" href="../index.html"></a>
+    <div class="topright">
+      <select class="lang" id="lang" aria-label="Language">
+        <option value="en" lang="en">English</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="es" lang="es">Español</option>
+        <option value="sw" lang="sw">Kiswahili</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+      </select>
+      <a class="allpages" id="allpages" href="../index.html"></a>
+    </div>
   </header>
 
   <figure class="pic">
@@ -128,6 +141,7 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
         <summary id="src-sum"></summary>
         <div class="srcbox">
           <h2 id="src-h"></h2>
+          <p class="note" id="src-lang" hidden></p>
           <p class="note" id="src-note1"></p>
           <ol id="srclist"></ol>
           <p class="note" id="src-note2"></p>
@@ -212,6 +226,240 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
     ],
     srcNote2: 'The picture is a schematic. The paths drawn for the smoke bits, the bits carried in the blood toward the heart and brain, and the germs drawn in the air sacs follow the sources’ words; they are not measurements. The WHO Guidelines for indoor air quality: household fuel combustion (2014) could not be opened (the WHO library server refused automated readers), so nothing on this page rests on it.'
   };
+
+  var EN = STR;
+  // ================= the four translations (John chose the languages on 2026-12-20; TRANSLATE-RURAL.md) =================
+  // Each sentence translates the English sentence above it in meaning and keeps its source numbers. Written by a model without a native speaker; not checked.
+  // The source list and its two notes stay in English; only the panel's heading and the added line "srcLang" are translated.
+  EN.langLabel = 'Language';
+  EN.srcLang = '';
+  var LANGS = { en: EN };
+  LANGS.fr = {
+    title: 'La fumée des feux de cuisine',
+    noticeLead: 'À des fins éducatives uniquement.',
+    noticeRest: " Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.",
+    allPages: 'Toutes les pages',
+    langLabel: 'Langue / Language',
+    picLabel: 'Une case de cuisine avec un feu ouvert, une mère qui cuisine avec un bébé sur le dos et un enfant près du feu, et à côté l’intérieur d’une poitrine avec les voies respiratoires, les poumons et une vue agrandie des sacs d’air.',
+    cap: 'Dessin simplifié, pas à l’échelle. Les particules de fumée sont dessinées bien plus grosses qu’elles ne le sont.',
+    sources: 'Sources',
+    play: 'Lecture', pause: 'Pause',
+    casesLabel: 'Ce que montre l’image',
+    cases: {
+      fire:  { b: 'Feu ouvert', h: 'La fumée d’un feu ouvert', steps: [
+        'Le bois, la bouse, les restes de récolte ou le charbon de bois brûlés sur un feu ouvert font de la fumée.<sup>1</sup>',
+        'Une partie de la fumée se voit. Les plus fines particules sont trop petites pour être vues.<sup>4</sup>',
+        'Dans une maison où l’air circule peu, la fumée peut contenir 100 fois plus de ces fines particules que la limite admise.<sup>1</sup>',
+        'Les femmes qui cuisinent et les enfants près d’elles respirent le plus de fumée.<sup>1</sup>',
+        'Les plus grosses particules irritent les yeux, le nez et la gorge. Les plus fines vont au fond des poumons, et certaines passent dans le sang.<sup>1,4</sup>'
+      ] },
+      child: { b: 'Poumons d’un enfant', h: 'Poumons d’un enfant : fumée et pneumonie', steps: [
+        'La fumée rend les voies respiratoires et les poumons gonflés et irrités.<sup>1</sup>',
+        'Elle affaiblit aussi les défenses du corps contre les microbes.<sup>1,2</sup>',
+        'La pneumonie est une infection des poumons causée par des microbes. Les sacs d’air se remplissent de pus et de liquide.<sup>2</sup>',
+        'Moins d’oxygène entre. L’enfant respire vite, et le bas de la poitrine peut se creuser.<sup>2</sup>',
+        'La fumée dans la maison cause 44 décès sur 100 dus à la pneumonie chez les enfants de moins de 5 ans.<sup>1</sup>'
+      ] },
+      years: { b: 'Des années de fumée', h: 'Des années de fumée : le corps de la mère', steps: [
+        'Une femme qui cuisine sur un feu ouvert respire sa fumée chaque jour, année après année.<sup>1</sup>',
+        'Avec les années, la fumée dans la maison cause des dégâts durables aux poumons (BPCO) et le cancer du poumon.<sup>1</sup>',
+        'De fines particules passent des poumons dans le sang. La fumée dans la maison cause des maladies du cœur et des AVC.<sup>1,4</sup>',
+        'La fumée diminue aussi la quantité d’oxygène que le sang peut transporter.<sup>1</sup>',
+        'La fumée pendant la grossesse est liée à des bébés nés trop petits.<sup>1,4</sup>'
+      ] },
+      clean: { b: 'Combustible propre', h: 'Un combustible propre', steps: [
+        'Le gaz, l’électricité, le biogaz, le soleil et les combustibles à l’alcool sont des combustibles propres pour cuisiner.<sup>3</sup>',
+        'Un combustible propre garde les fines particules dans l’air assez bas pour respecter les limites de l’Organisation mondiale de la santé.<sup>3</sup>',
+        'Moins de fumée dans la maison protège la santé.<sup>1</sup>',
+        'Les poumons reçoivent un air propre, et l’oxygène passe dans le sang.<sup>5</sup>',
+        'Le pétrole lampant n’est pas compté comme un combustible propre.<sup>1,3</sup>'
+      ] }
+    },
+    who: { child: 'Dans la poitrine de l’enfant', mother: 'Dans la poitrine de la mère' },
+    lbl: {
+      smoke: 'la fumée remplit la case', lessSmoke: 'beaucoup moins de fumée', fire: 'feu ouvert', stove: 'réchaud à gaz',
+      mother: 'la mère cuisine', baby: 'bébé sur son dos', child: 'enfant près du feu', childStove: 'enfant près du réchaud',
+      nose: 'nez et bouche', bigBits: 'grosses particules', windpipe: 'trachée', lungs: 'poumons', airways: 'bronches',
+      deep: 'les fines vont au fond', swollen: 'bronches gonflées, irritées', heart: 'cœur', brain: 'cerveau', infection: 'infection du poumon',
+      copd: 'poumons abîmés (BPCO)', toBrain: 'particules dans le sang',
+      sacs: 'sacs d’air, agrandis', vessel: 'vaisseau sanguin', bits: 'particules de fumée', germs: 'microbes', pus: 'pus et liquide',
+      bitsBlood: 'fumée dans le sang', oxygen: 'oxygène vers le sang'
+    },
+    srcHead: 'Sources',
+    srcLang: 'Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.'
+  };
+  LANGS.es = {
+    title: 'El humo de los fogones',
+    noticeLead: 'Solo con fines educativos.',
+    noticeRest: ' Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+    allPages: 'Todas las páginas',
+    langLabel: 'Idioma / Language',
+    picLabel: 'Una cocina rural con un fuego abierto, una madre que cocina con un bebé en la espalda y un niño junto al fuego, y al lado el interior de un pecho con las vías respiratorias, los pulmones y una vista aumentada de los sacos de aire.',
+    cap: 'Dibujo simplificado, no a escala. Las partículas de humo están dibujadas mucho más grandes de lo que son.',
+    sources: 'Fuentes',
+    play: 'Reproducir', pause: 'Pausa',
+    casesLabel: 'Lo que muestra la imagen',
+    cases: {
+      fire:  { b: 'Fuego abierto', h: 'El humo de un fuego abierto', steps: [
+        'La leña, el estiércol, los restos de cosecha o el carbón de leña que se queman en un fuego abierto hacen humo.<sup>1</sup>',
+        'Parte del humo se ve. Las partículas más finas son demasiado pequeñas para verse.<sup>4</sup>',
+        'En una casa donde circula poco aire, el humo puede tener 100 veces más de estas partículas finas que el límite aceptado.<sup>1</sup>',
+        'Las mujeres que cocinan y los niños que están a su lado respiran más humo que nadie.<sup>1</sup>',
+        'Las partículas más grandes irritan los ojos, la nariz y la garganta. Las más finas llegan al fondo de los pulmones, y algunas pasan a la sangre.<sup>1,4</sup>'
+      ] },
+      child: { b: 'Pulmones de un niño', h: 'Los pulmones de un niño: humo y neumonía', steps: [
+        'El humo hincha e irrita las vías respiratorias y los pulmones.<sup>1</sup>',
+        'También debilita las defensas del cuerpo contra los microbios.<sup>1,2</sup>',
+        'La neumonía es una infección de los pulmones causada por microbios. Los sacos de aire se llenan de pus y líquido.<sup>2</sup>',
+        'Entra menos oxígeno. El niño respira rápido, y la parte baja del pecho se puede hundir.<sup>2</sup>',
+        'El humo dentro de la casa causa 44 de cada 100 muertes por neumonía en niños menores de 5 años.<sup>1</sup>'
+      ] },
+      years: { b: 'Años de humo', h: 'Años de humo: el cuerpo de la madre', steps: [
+        'Una mujer que cocina en un fuego abierto respira su humo todos los días, año tras año.<sup>1</sup>',
+        'Con los años, el humo dentro de la casa causa daño duradero en los pulmones (EPOC) y cáncer de pulmón.<sup>1</sup>',
+        'Partículas finas pasan de los pulmones a la sangre. El humo dentro de la casa causa enfermedades del corazón y derrames cerebrales.<sup>1,4</sup>',
+        'El humo también baja la cantidad de oxígeno que la sangre puede llevar.<sup>1</sup>',
+        'El humo durante el embarazo está relacionado con bebés que nacen demasiado pequeños.<sup>1,4</sup>'
+      ] },
+      clean: { b: 'Combustible limpio', h: 'Un combustible limpio', steps: [
+        'El gas, la electricidad, el biogás, el sol y los combustibles de alcohol son combustibles limpios para cocinar.<sup>3</sup>',
+        'Un combustible limpio mantiene las partículas finas del aire lo bastante bajas para cumplir los límites de la Organización Mundial de la Salud.<sup>3</sup>',
+        'Menos humo en la casa protege la salud.<sup>1</sup>',
+        'Los pulmones reciben aire limpio, y el oxígeno pasa a la sangre.<sup>5</sup>',
+        'El queroseno no se cuenta como combustible limpio.<sup>1,3</sup>'
+      ] }
+    },
+    who: { child: 'Dentro del pecho del niño', mother: 'Dentro del pecho de la madre' },
+    lbl: {
+      smoke: 'el humo llena el cuarto', lessSmoke: 'mucho menos humo', fire: 'fuego abierto', stove: 'estufa de gas',
+      mother: 'madre cocinando', baby: 'bebé en la espalda', child: 'niño cerca del fuego', childStove: 'niño cerca de la estufa',
+      nose: 'nariz y boca', bigBits: 'partículas grandes', windpipe: 'tráquea', lungs: 'pulmones', airways: 'bronquios',
+      deep: 'las finas llegan\nal fondo', swollen: 'bronquios hinchados', heart: 'corazón', brain: 'cerebro', infection: 'infección en el pulmón',
+      copd: 'pulmones dañados (EPOC)', toBrain: 'partículas en la sangre',
+      sacs: 'sacos de aire, aumentados', vessel: 'vaso sanguíneo', bits: 'partículas de humo', germs: 'microbios', pus: 'pus y líquido',
+      bitsBlood: 'humo en la sangre', oxygen: 'oxígeno a la sangre'
+    },
+    srcHead: 'Fuentes',
+    srcLang: 'Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.'
+  };
+  LANGS.sw = {
+    title: 'Moshi wa moto wa kupikia',
+    noticeLead: 'Kwa madhumuni ya elimu tu.',
+    noticeRest: ' Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+    allPages: 'Kurasa zote',
+    langLabel: 'Lugha / Language',
+    picLabel: 'Jiko la nyumbani lenye moto wa wazi, mama anapika akiwa amembeba mtoto mgongoni na mtoto ameketi karibu na moto, na kando yake ndani ya kifua chenye njia za hewa, mapafu na picha iliyokuzwa ya vifuko vya hewa.',
+    cap: 'Mchoro uliorahisishwa, si kwa kipimo halisi. Chembe za moshi zimechorwa kubwa zaidi kuliko zilivyo.',
+    sources: 'Vyanzo',
+    play: 'Cheza', pause: 'Simamisha',
+    casesLabel: 'Picha inaonyesha nini',
+    cases: {
+      fire:  { b: 'Moto wa wazi', h: 'Moshi wa moto wa wazi', steps: [
+        'Kuni, samadi, mabaki ya mazao au mkaa vikichomwa kwenye moto wa wazi hutoa moshi.<sup>1</sup>',
+        'Baadhi ya moshi unaonekana. Chembe zake ndogo kabisa ni ndogo mno kuonekana.<sup>4</sup>',
+        'Katika nyumba yenye hewa kidogo inayopita, moshi unaweza kuwa na chembe hizi ndogo mara 100 zaidi ya kiwango kinachokubalika.<sup>1</sup>',
+        'Wanawake wanaopika na watoto walio karibu nao huvuta moshi mwingi zaidi.<sup>1</sup>',
+        'Chembe kubwa zaidi huumiza macho, pua na koo. Chembe ndogo kabisa huingia ndani ya mapafu, na baadhi hupita kwenye damu.<sup>1,4</sup>'
+      ] },
+      child: { b: 'Mapafu ya mtoto', h: 'Mapafu ya mtoto: moshi na nimonia', steps: [
+        'Moshi hufanya njia za hewa na mapafu kuvimba na kuuma.<sup>1</sup>',
+        'Pia hudhoofisha kinga ya mwili dhidi ya vijidudu.<sup>1,2</sup>',
+        'Nimonia ni maambukizi ya mapafu yanayosababishwa na vijidudu. Vifuko vya hewa hujaa usaha na majimaji.<sup>2</sup>',
+        'Oksijeni kidogo huingia. Mtoto hupumua haraka, na sehemu ya chini ya kifua inaweza kuingia ndani.<sup>2</sup>',
+        'Moshi ndani ya nyumba husababisha vifo 44 kati ya kila 100 vya nimonia kwa watoto walio chini ya miaka 5.<sup>1</sup>'
+      ] },
+      years: { b: 'Miaka ya moshi', h: 'Miaka ya moshi: mwili wa mama', steps: [
+        'Mwanamke anayepika kwenye moto wa wazi huvuta moshi wake kila siku, mwaka baada ya mwaka.<sup>1</sup>',
+        'Kwa miaka mingi, moshi ndani ya nyumba husababisha madhara ya kudumu ya mapafu (COPD) na saratani ya mapafu.<sup>1</sup>',
+        'Chembe ndogo hupita kutoka mapafuni kuingia kwenye damu. Moshi ndani ya nyumba husababisha magonjwa ya moyo na kiharusi.<sup>1,4</sup>',
+        'Moshi pia hupunguza kiasi cha oksijeni ambacho damu inaweza kubeba.<sup>1</sup>',
+        'Moshi wakati wa ujauzito unahusishwa na watoto kuzaliwa wakiwa wadogo mno.<sup>1,4</sup>'
+      ] },
+      clean: { b: 'Nishati safi', h: 'Nishati safi ya kupikia', steps: [
+        'Gesi, umeme, biogesi, jua na nishati za alkoholi ni nishati safi za kupikia.<sup>3</sup>',
+        'Nishati safi huweka chembe ndogo hewani chini vya kutosha kufikia viwango vya hewa vya Shirika la Afya Duniani.<sup>3</sup>',
+        'Moshi mdogo ndani ya nyumba hulinda afya.<sup>1</sup>',
+        'Mapafu huvuta hewa safi, na oksijeni hupita kuingia kwenye damu.<sup>5</sup>',
+        'Mafuta ya taa hayahesabiwi kuwa nishati safi.<sup>1,3</sup>'
+      ] }
+    },
+    who: { child: 'Ndani ya kifua cha mtoto', mother: 'Ndani ya kifua cha mama' },
+    lbl: {
+      smoke: 'moshi unajaa chumba', lessSmoke: 'moshi mdogo sana', fire: 'moto wa wazi', stove: 'jiko la gesi',
+      mother: 'mama anapika', baby: 'mtoto mgongoni', child: 'mtoto karibu na moto', childStove: 'mtoto karibu na jiko',
+      nose: 'pua na mdomo', bigBits: 'chembe kubwa', windpipe: 'koromeo', lungs: 'mapafu', airways: 'njia za hewa',
+      deep: 'chembe ndogo\nhuingia ndani', swollen: 'njia za hewa zimevimba', heart: 'moyo', brain: 'ubongo', infection: 'maambukizi kwenye pafu',
+      copd: 'mapafu yameharibika (COPD)', toBrain: 'chembe ndani ya damu',
+      sacs: 'vifuko vya hewa, vimekuzwa', vessel: 'mshipa wa damu', bits: 'chembe za moshi', germs: 'vijidudu', pus: 'usaha na majimaji',
+      bitsBlood: 'moshi ndani ya damu', oxygen: 'oksijeni kwenda kwenye damu'
+    },
+    srcHead: 'Vyanzo',
+    srcLang: 'Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri za ukurasa wa Kiingereza.'
+  };
+  LANGS.hi = {
+    title: 'खाना पकाने की आग का धुआँ',
+    noticeLead: 'केवल शैक्षिक उपयोग के लिए।',
+    noticeRest: ' यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+    allPages: 'सभी पेज',
+    langLabel: 'भाषा / Language',
+    picLabel: 'खुले चूल्हे वाली रसोई, पीठ पर बच्चा बाँधे खाना बनाती माँ और आग के पास बैठा बच्चा, और बगल में छाती के अंदर का चित्र, जिसमें हवा की नलियाँ, फेफड़े और हवा की थैलियों का बड़ा करके दिखाया गया हिस्सा है।',
+    cap: 'सरल चित्र, असली नाप में नहीं। धुएँ के कण असल से बहुत बड़े बनाए गए हैं।',
+    sources: 'स्रोत',
+    play: 'चलाएँ', pause: 'रोकें',
+    casesLabel: 'चित्र क्या दिखाता है',
+    cases: {
+      fire:  { b: 'खुला चूल्हा', h: 'खुले चूल्हे का धुआँ', steps: [
+        'खुले चूल्हे में लकड़ी, उपले, फ़सल का कचरा या लकड़ी का कोयला जलाने से धुआँ बनता है।<sup>1</sup>',
+        'कुछ धुआँ दिखाई देता है। उसके सबसे बारीक कण इतने छोटे होते हैं कि दिखते नहीं।<sup>4</sup>',
+        'जिस घर में हवा कम आती-जाती है, वहाँ धुएँ में ये बारीक कण मानी गई सीमा से 100 गुना ज़्यादा हो सकते हैं।<sup>1</sup>',
+        'खाना बनाने वाली औरतें और उनके पास रहने वाले बच्चे सबसे ज़्यादा धुआँ साँस में लेते हैं।<sup>1</sup>',
+        'बड़े कण आँख, नाक और गले में जलन करते हैं। सबसे बारीक कण फेफड़ों में गहराई तक जाते हैं, और कुछ ख़ून में चले जाते हैं।<sup>1,4</sup>'
+      ] },
+      child: { b: 'बच्चे के फेफड़े', h: 'बच्चे के फेफड़े: धुआँ और निमोनिया', steps: [
+        'धुएँ से हवा की नलियाँ और फेफड़े सूज जाते हैं और दुखते हैं।<sup>1</sup>',
+        'यह कीटाणुओं से लड़ने की शरीर की ताक़त को भी कमज़ोर करता है।<sup>1,2</sup>',
+        'निमोनिया कीटाणुओं से होने वाला फेफड़ों का इन्फ़ेक्शन है। हवा की थैलियों में मवाद और पानी भर जाता है।<sup>2</sup>',
+        'अंदर कम ऑक्सीजन जाती है। बच्चा तेज़ साँस लेता है, और छाती का निचला हिस्सा अंदर धँस सकता है।<sup>2</sup>',
+        '5 साल से छोटे बच्चों में निमोनिया से होने वाली हर 100 मौतों में से 44 घर के धुएँ से होती हैं।<sup>1</sup>'
+      ] },
+      years: { b: 'बरसों का धुआँ', h: 'बरसों का धुआँ: माँ का शरीर', steps: [
+        'खुले चूल्हे पर खाना बनाने वाली औरत हर दिन, साल दर साल, उसका धुआँ साँस में लेती है।<sup>1</sup>',
+        'बरसों में, घर का धुआँ फेफड़ों को लंबा नुक़सान (COPD) और फेफड़ों का कैंसर पैदा करता है।<sup>1</sup>',
+        'बारीक कण फेफड़ों से ख़ून में चले जाते हैं। घर का धुआँ दिल की बीमारी और स्ट्रोक पैदा करता है।<sup>1,4</sup>',
+        'धुआँ यह भी घटाता है कि ख़ून कितनी ऑक्सीजन ले जा सकता है।<sup>1</sup>',
+        'गर्भ के दौरान धुएँ का संबंध बहुत छोटे पैदा होने वाले बच्चों से है।<sup>1,4</sup>'
+      ] },
+      clean: { b: 'साफ़ ईंधन', h: 'साफ़ ईंधन', steps: [
+        'गैस, बिजली, बायोगैस, सूरज और अल्कोहल वाले ईंधन खाना पकाने के साफ़ ईंधन हैं।<sup>3</sup>',
+        'साफ़ ईंधन हवा में बारीक कणों को इतना कम रखता है कि विश्व स्वास्थ्य संगठन की हवा की सीमाएँ पूरी हों।<sup>3</sup>',
+        'घर में कम धुआँ सेहत की रक्षा करता है।<sup>1</sup>',
+        'फेफड़े साफ़ हवा लेते हैं, और ऑक्सीजन ख़ून में जाती है।<sup>5</sup>',
+        'मिट्टी के तेल को साफ़ ईंधन नहीं गिना जाता।<sup>1,3</sup>'
+      ] }
+    },
+    who: { child: 'बच्चे की छाती के अंदर', mother: 'माँ की छाती के अंदर' },
+    lbl: {
+      smoke: 'कमरे में धुआँ भर जाता है', lessSmoke: 'बहुत कम धुआँ', fire: 'खुला चूल्हा', stove: 'गैस का चूल्हा',
+      mother: 'खाना बनाती माँ', baby: 'पीठ पर बच्चा', child: 'आग के पास बच्चा', childStove: 'चूल्हे के पास बच्चा',
+      nose: 'नाक और मुँह', bigBits: 'बड़े कण', windpipe: 'साँस की नली', lungs: 'फेफड़े', airways: 'हवा की नलियाँ',
+      deep: 'बारीक कण अंदर तक', swollen: 'सूजी हुई हवा की नलियाँ', heart: 'दिल', brain: 'दिमाग़', infection: 'फेफड़े में इन्फ़ेक्शन',
+      copd: 'ख़राब हुए फेफड़े (COPD)', toBrain: 'ख़ून में बहते कण',
+      sacs: 'हवा की थैलियाँ, बड़ी करके', vessel: 'ख़ून की नली', bits: 'धुएँ के कण', germs: 'कीटाणु', pus: 'मवाद और पानी',
+      bitsBlood: 'ख़ून में धुएँ के कण', oxygen: 'ख़ून में ऑक्सीजन'
+    },
+    srcHead: 'स्रोत',
+    srcLang: 'स्रोत अंग्रेज़ी में हैं; हिंदी के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।'
+  };
+  // the source list and its notes stay in English in every language
+  ['fr', 'es', 'sw', 'hi'].forEach(function (k) { Object.keys(EN).forEach(function (key) { if (!(key in LANGS[k])) LANGS[k][key] = EN[key]; }); });
+  var LANG = 'en';
+  function pickLang() {
+    var ok = function (l) { return !!LANGS[l]; }, q = (location.search.match(/[?&]lang=([a-zA-Z-]+)/) || [])[1];
+    if (q && ok(q.toLowerCase())) return q.toLowerCase();
+    try { var s = localStorage.getItem('patient-ed-lang'); if (s) return ok(s) ? s : 'en'; } catch (e) {}
+    var n = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    return ok(n) ? n : 'en';
+  }
 
   // ================= helpers =================
   var f = function (v) { return (Math.round(v * 10) / 10).toString(); };
@@ -591,7 +839,7 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
       var ox = l[4] === 's' ? Lay.sx : Lay.bx, oy = l[4] === 's' ? Lay.sy + DY : Lay.by, ax = l[1][0] + ox, ay = l[1][1] + oy, tx = l[2][0] + ox, ty = l[2][1] + oy;
       var lx = tx, ly = ty - 6;
       return '<g class="label"><path d="M' + f(ax) + ',' + f(ay) + 'L' + f(lx) + ',' + f(ly) + '" stroke="#fbf7f2" stroke-width="3.5" fill="none" opacity="0.8"/><path d="M' + f(ax) + ',' + f(ay) + 'L' + f(lx) + ',' + f(ly) + '" stroke="#1d1a18" stroke-width="1.3" fill="none"/>' +
-        circ(ax, ay, 3.2, '#1d1a18', 'stroke="#fbf7f2" stroke-width="1.5"') + '<text class="lbl" x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + l[3] + '" data-panel="' + l[4] + '">' + esc(l[0]) + '</text></g>';
+        circ(ax, ay, 3.2, '#1d1a18', 'stroke="#fbf7f2" stroke-width="1.5"') + '<text class="lbl" x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + l[3] + '" data-panel="' + l[4] + '">' + (l[0].indexOf('\n') < 0 ? esc(l[0]) : l[0].split('\n').map(function (line, i) { return '<tspan x="' + f(tx) + '"' + (i ? ' dy="1.1em"' : '') + '>' + esc(line) + '</tspan>'; }).join('')) + '</text></g>';
     }).join('');
   }
 
@@ -610,8 +858,21 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
       '<g id="body" transform="translate(' + Lay.bx + ',' + Lay.by + ')"><g id="body-static">' + bodyStatic(state.kase) + '</g><g id="body-dyn"></g></g>' +
       '<g id="link"><path d="M' + f(from[0]) + ',' + f(from[1]) + 'L' + f(to[0]) + ',' + f(to[1]) + '" stroke="#fbf7f2" stroke-width="6" opacity="0.85" fill="none"/><path d="M' + f(from[0]) + ',' + f(from[1]) + 'L' + f(to[0]) + ',' + f(to[1]) + '" stroke="' + C.colour + '" stroke-width="3" stroke-dasharray="8 6" fill="none"/></g>' +
       '<g id="labels">' + drawLabels(state.kase, Lay) + '</g>';
+    if (LANG !== 'en') fitLabels(Lay);
     nodes.sd = document.getElementById('scene-dyn'); nodes.bd = document.getElementById('body-dyn'); nodes.id = document.getElementById('inset-dyn');
     frame();
+  }
+  // In a translation, a label that would run past the edge of its panel slides back inside it, and its leader line follows.
+  function fitLabels(Lay) {
+    [].forEach.call(svg.querySelectorAll('#labels g.label'), function (g) {
+      var t = g.querySelector('text'), sc = t.getAttribute('data-panel') === 's', x0 = sc ? Lay.sx : Lay.bx, w = sc ? 500 : 480, b = t.getBBox(), dx = 0;
+      if (b.x + b.width > x0 + w - 8) dx = x0 + w - 8 - (b.x + b.width);
+      if (b.x + dx < x0 + 8) dx = x0 + 8 - b.x;
+      if (!dx) return;
+      var nx = +t.getAttribute('x') + dx;
+      t.setAttribute('x', f(nx)); [].forEach.call(t.querySelectorAll('tspan'), function (s) { s.setAttribute('x', f(nx)); });
+      [].forEach.call(g.querySelectorAll('path'), function (pth) { pth.setAttribute('d', pth.getAttribute('d').replace(/L(-?[\d.]+),/, function (m, x) { return 'L' + f(+x + dx) + ','; })); });
+    });
   }
   function frame() {
     var t = state.t, L = CASES[state.kase].lungs;
@@ -628,11 +889,14 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   function setPlay(on) {
     state.playing = on;
-    var b = document.getElementById('play');
+    drawPlay();
+    if (on) { last = null; requestAnimationFrame(tick); }
+  }
+  function drawPlay() {
+    var on = state.playing, b = document.getElementById('play');
     b.setAttribute('aria-pressed', String(on));
     b.innerHTML = (on ? '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>'
       : '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1L12 7L3 13Z" fill="currentColor"/></svg>') + '<span>' + (on ? STR.pause : STR.play) + '</span>';
-    if (on) { last = null; requestAnimationFrame(tick); }
   }
   // about 30 drawings a second, which is enough for smoke and spares slow tablets
   var last = null;
@@ -643,25 +907,42 @@ svg text.head { font: 700 21px system-ui, -apple-system, "Segoe UI", sans-serif;
     requestAnimationFrame(tick);
   }
 
-  // ================= the page's words =================
-  document.title = STR.title;
-  document.getElementById('title').textContent = STR.title;
-  document.getElementById('notice').innerHTML = '<strong>' + esc(STR.noticeLead) + '</strong>' + esc(STR.noticeRest);
-  document.getElementById('allpages').textContent = STR.allPages;
-  svg.setAttribute('aria-label', STR.picLabel);
-  document.getElementById('cap').textContent = STR.cap;
-  document.getElementById('src-sum').textContent = STR.sources;
-  document.getElementById('src-h').textContent = STR.srcHead;
-  document.getElementById('src-note1').textContent = STR.srcNote1;
-  document.getElementById('src-note2').textContent = STR.srcNote2;
-  document.getElementById('srclist').innerHTML = STR.src.map(function (s, i) { return '<li data-n="' + (i + 1) + '">' + esc(s[0]) + '<i>' + esc(s[1]) + '</i>' + esc(s[2]) + ' <a href="' + s[3] + '">' + esc(s[3]) + '</a></li>'; }).join('');
-  var casesEl = document.getElementById('cases');
-  casesEl.setAttribute('aria-label', STR.casesLabel);
+  // ================= the page's words, in the chosen language =================
+  var casesEl = document.getElementById('cases'), langEl = document.getElementById('lang');
   casesEl.innerHTML = Object.keys(CASES).map(function (k) { return '<button type="button" data-case="' + k + '" aria-pressed="false"><span class="dot" style="background:' + CASES[k].colour + '"></span><span>' + esc(STR.cases[k].b) + '</span></button>'; }).join('');
+  function staticWords() {
+    document.documentElement.lang = LANG;
+    langEl.value = LANG;
+    langEl.setAttribute('aria-label', STR.langLabel);
+    document.title = STR.title;
+    document.getElementById('title').textContent = STR.title;
+    document.getElementById('notice').innerHTML = '<strong>' + esc(STR.noticeLead) + '</strong>' + esc(STR.noticeRest);
+    document.getElementById('allpages').textContent = STR.allPages;
+    svg.setAttribute('aria-label', STR.picLabel);
+    document.getElementById('cap').textContent = STR.cap;
+    document.getElementById('src-sum').textContent = STR.sources;
+    document.getElementById('src-h').textContent = STR.srcHead;
+    var sl = document.getElementById('src-lang'); sl.textContent = STR.srcLang; sl.hidden = !STR.srcLang;
+    document.getElementById('src-note1').textContent = STR.srcNote1;
+    document.getElementById('src-note2').textContent = STR.srcNote2;
+    document.getElementById('srclist').innerHTML = STR.src.map(function (s, i) { return '<li data-n="' + (i + 1) + '">' + esc(s[0]) + '<i>' + esc(s[1]) + '</i>' + esc(s[2]) + ' <a href="' + s[3] + '">' + esc(s[3]) + '</a></li>'; }).join('');
+    casesEl.setAttribute('aria-label', STR.casesLabel);
+    [].forEach.call(casesEl.querySelectorAll('button'), function (b) { b.lastChild.textContent = STR.cases[b.getAttribute('data-case')].b; });
+  }
+  function applyLang(l) {
+    LANG = LANGS[l] ? l : 'en'; STR = LANGS[LANG];
+    staticWords(); words(); build(); drawPlay();
+  }
   casesEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.kase = b.getAttribute('data-case'); words(); build(); });
   document.getElementById('play').addEventListener('click', function () { setPlay(!state.playing); });
+  langEl.addEventListener('change', function () {
+    try { localStorage.setItem('patient-ed-lang', langEl.value); } catch (e) {}
+    if (/[?&]lang=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])lang=[^&]*/, '$1lang=' + langEl.value) + location.hash);
+    applyLang(langEl.value);
+  });
   if (phoneMQ.addEventListener) phoneMQ.addEventListener('change', build);
-  words(); build();
+  LANG = pickLang(); STR = LANGS[LANG];
+  staticWords(); words(); build();
   setPlay(!reduce);
 })();
 </script>
