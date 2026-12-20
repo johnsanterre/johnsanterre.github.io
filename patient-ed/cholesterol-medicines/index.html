@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where cholesterol medicines act</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/cholesterol-medicines/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --blue: #2a78d6; --blue-wash: rgba(42,120,214,0.10); --warning: #fab219;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #141413; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --blue: #5a9ff0; --blue-wash: rgba(90,159,240,0.16);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body { margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font: 16px/1.38 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+main { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 8px 16px 8px;
+  display: flex; flex-direction: column; gap: 4px; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
+h1 { font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); font-size: 15px; margin: 0; }
+#notice { margin: 0; font-size: 12.5px; color: var(--muted); }
+.home { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 88px; padding: 0 14px;
+  font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.layout { flex: 1 1 auto; min-height: 0; display: grid; gap: 10px 16px; grid-template-columns: minmax(0, 1fr) 318px; }
+.stage { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+
+/* The place bar: the buttons grouped by where each medicine acts. It is the map's key. */
+.places { display: flex; gap: 6px; align-items: stretch; }
+.grp { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grp .cap { font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding-left: 4px; white-space: nowrap; }
+.grp .row { display: flex; gap: 4px; flex: 1; }
+.grp + .grp { border-left: 1px solid var(--grid); padding-left: 6px; }
+.case { min-height: 48px; display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 7px; border: 1px solid var(--border); border-bottom: none;
+  border-radius: 10px 10px 0 0; background: var(--surface); cursor: pointer; font-size: 15px; line-height: 1.15; text-align: left; }
+.case .num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--blue); color: var(--blue); font-size: 13px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; }
+.case .num.route { border-color: var(--muted); color: var(--muted); }
+.case[aria-selected="true"] { background: #f4ede6; color: #1d1b18; font-weight: 700; border-color: #d9cfc4; position: relative; }
+.case[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: #f4ede6; }
+.case[aria-selected="true"] .num { background: #2a78d6; border-color: #2a78d6; color: #fff; }
+.case[aria-selected="true"] .num.route { background: #6f6d68; border-color: #6f6d68; }
+
+#pic { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 0 14px 14px 14px; overflow: hidden; background: #f4ede6; border: 1px solid #d9cfc4; }
+#pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+
+/* The doctor's script. */
+.side { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#scriptTitle { font-size: 19px; line-height: 1.22; margin: 2px 0 0; font-weight: 700; }
+#scriptWhere { margin: 0; color: var(--ink-2); font-size: 14px; }
+.script { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+#steps { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+#steps button { width: 100%; min-height: 44px; display: flex; gap: 10px; align-items: flex-start; text-align: left; background: none; border: 1px solid transparent;
+  border-radius: 10px; padding: 6px 6px; cursor: pointer; font-size: 16px; line-height: 1.33; }
+#steps button .n { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink-2); display: inline-flex; align-items: center;
+  justify-content: center; font-size: 14px; font-weight: 650; margin-top: -1px; }
+#steps button.now { background: var(--blue-wash); border-color: var(--blue); }
+#steps button.now .n { background: var(--blue); border-color: var(--blue); color: #fff; }
+#steps sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+#steps .aside { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+#note { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); border-left: 3px solid var(--grid); padding-left: 8px; }
+.tail { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn { min-height: 44px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 15px; color: var(--ink); text-decoration: none; }
+#deeper { color: var(--blue); flex-basis: 100%; justify-content: flex-start; }
+#deeper::after { content: "\2192"; margin-left: 2px; }
+.tail .small { font-size: 12.5px; color: var(--muted); flex-basis: 100%; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+
+#sources { position: fixed; inset: 24px 24px 24px 24px; z-index: 10; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; }
+#sources[hidden] { display: none; }
+#sources .head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--grid); }
+#sources h2 { font-size: 18px; margin: 0; }
+#sources .body { overflow: auto; padding: 8px 18px 14px; font-size: 14px; line-height: 1.42; }
+#sources ol { padding-left: 24px; margin: 6px 0; }
+#sources li { margin-bottom: 6px; }
+#sources a { color: var(--blue); overflow-wrap: anywhere; }
+#sources p { margin: 6px 0; color: var(--ink-2); }
+
+@media (orientation: portrait) {
+  main { padding: 10px 16px 10px; gap: 6px; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .tail { margin-top: 2px; }
+  #steps button { font-size: 16.5px; padding: 3px 6px; min-height: 44px; align-items: center; }
+  #deeper { flex-basis: auto; }
+  .tail { flex-wrap: nowrap; }
+  .tail .small { flex-basis: auto; flex: 1 1 auto; min-width: 0; }
+  #scriptWhere { display: none; }
+}
+
+/* The drawing keeps natural tissue colours in light and dark mode; labels use fixed inks on the pale plate. */
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lab { fill: #2a2723; font-size: 17.5px; font-weight: 600; }
+.lab-s { fill: #4a443d; font-size: 15.5px; font-weight: 500; }
+.lab-head { fill: #6a5f55; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; }
+.lab-med { fill: #1d5fb0; font-size: 17.5px; font-weight: 750; }
+.lab-inc { fill: #4b34a8; font-size: 17.5px; font-weight: 750; }
+.lab-ab { fill: #0e7a52; font-size: 17.5px; font-weight: 750; }
+.halo { paint-order: stroke; stroke: #fbf6ef; stroke-width: 5px; stroke-linejoin: round; stroke-opacity: 0.92; }
+.leader { stroke: #2a2723; stroke-width: 1.4; fill: none; }
+.dot { fill: #2a2723; }
+.pin circle.face { fill: #fcfcfb; stroke: #2a78d6; stroke-width: 3; }
+.pin text { fill: #2a78d6; font-size: 19px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.pin.on circle.face { fill: #2a78d6; stroke: #0b2f5c; }
+.pin.on text { fill: #fff; }
+.pin.dim { opacity: 0.45; }
+.pin { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="titles">
+      <h1>Where cholesterol medicines act</h1>
+      <p class="sub">The gut lining and a liver cell, joined by the route cholesterol takes. Greatly enlarged, not to scale.</p>
+    </div>
+    <a class="home" id="allPages" href="../index.html">All pages</a>
+  </header>
+  <p id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <div class="layout">
+    <section class="stage" aria-label="Picture">
+      <div class="places" role="tablist" aria-label="Choose a medicine">
+        <div class="grp"><span class="cap">The route</span><div class="row">
+          <button class="case" role="tab" id="case-none" data-case="none"><span class="num route">&#8226;</span>No medicine</button></div></div>
+        <div class="grp"><span class="cap">Gut lining</span><div class="row">
+          <button class="case" role="tab" id="case-eze" data-case="eze"><span class="num">1</span>Ezetimibe</button></div></div>
+        <div class="grp"><span class="cap">Cholesterol making</span><div class="row">
+          <button class="case" role="tab" id="case-statin" data-case="statin"><span class="num">2</span>Statin</button>
+          <button class="case" role="tab" id="case-bemp" data-case="bemp"><span class="num">3</span>Bempedoic acid</button></div></div>
+        <div class="grp"><span class="cap">PCSK9 and the receptor</span><div class="row">
+          <button class="case" role="tab" id="case-ab" data-case="ab"><span class="num">4</span>PCSK9 antibody</button>
+          <button class="case" role="tab" id="case-inc" data-case="inc"><span class="num">5</span>Inclisiran</button></div></div>
+      </div>
+      <div id="pic">
+        <svg id="svg" viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="picDesc">
+          <desc id="picDesc">Two enlarged cutaways joined by a route. Left: a fold of the small intestine's lining with doors for cholesterol. Right: the blood beside a liver cell, with LDL particles, LDL receptors, the cholesterol-making line, the cholesterol store, and the instructions for PCSK9. Numbered circles mark where each medicine acts. Schematic, not to scale.</desc>
+          <defs id="defs"></defs>
+          <g id="bg"></g>
+          <g id="scene"></g>
+          <g id="moving"></g>
+          <g id="front"></g>
+          <g id="labels"></g>
+          <g id="pins"></g>
+          <g id="focus"></g>
+          <g id="measure" visibility="hidden"></g>
+        </svg>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="script">
+        <h2 id="scriptTitle"></h2>
+        <p id="scriptWhere"></p>
+        <ol id="steps"></ol>
+        <p id="note"></p>
+      </div>
+      <div class="tail">
+        <a class="btn" id="deeper" href="../ldl-and-lipids/index.html">More on LDL</a>
+        <button class="btn" id="play" type="button" aria-pressed="false">Pause</button>
+        <button class="btn" id="srcBtn" type="button">Sources (12)</button>
+        <span class="small">Tap a step to point to its part. Not reviewed by a clinician yet.</span>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="sources" hidden role="dialog" aria-labelledby="srcHead">
+  <div class="head"><h2 id="srcHead">Sources</h2><button class="btn" id="srcClose" type="button">Close</button></div>
+  <div class="body">
+    <p>Every sentence on this page comes from one of these sources, opened and read on 2026-12-19 and 2026-12-20. The small numbers after each step point to them. The drawing is a schematic: the counts of particles and receptors are drawing choices, not measurements, and every medicine is drawn with the same change on purpose.</p>
+    <ol id="sourceList">
+      <li>Cholesterol Medicines. MedlinePlus, U.S. National Library of Medicine (NIH). Updated 17 Aug 2026. <a href="https://medlineplus.gov/cholesterolmedicines.html">https://medlineplus.gov/cholesterolmedicines.html</a></li>
+      <li>LDL: The "Bad" Cholesterol. MedlinePlus, U.S. National Library of Medicine (NIH). Updated 22 Mar 2024. <a href="https://medlineplus.gov/ldlthebadcholesterol.html">https://medlineplus.gov/ldlthebadcholesterol.html</a></li>
+      <li>Statins. MedlinePlus, U.S. National Library of Medicine (NIH). Updated 5 May 2025; "How do statins lower cholesterol?". <a href="https://medlineplus.gov/statins.html">https://medlineplus.gov/statins.html</a></li>
+      <li>Bempedoic Acid (drug information). MedlinePlus, U.S. National Library of Medicine; AHFS. Revised 15 Mar 2026; "Why is this medication prescribed?". <a href="https://medlineplus.gov/druginfo/meds/a620020.html">https://medlineplus.gov/druginfo/meds/a620020.html</a></li>
+      <li>Blood Cholesterol: Treatment. National Heart, Lung, and Blood Institute (NIH). Updated 19 Apr 2024; "Medicines". <a href="https://www.nhlbi.nih.gov/health/blood-cholesterol/treatment">https://www.nhlbi.nih.gov/health/blood-cholesterol/treatment</a></li>
+      <li>LDLR gene. MedlinePlus Genetics, U.S. National Library of Medicine (NIH). Updated 1 Jan 2020; "Normal Function". <a href="https://medlineplus.gov/genetics/gene/ldlr/">https://medlineplus.gov/genetics/gene/ldlr/</a></li>
+      <li>LIPITOR (atorvastatin) prescribing information. Viatris; FDA-approved label on DailyMed. Revised 4/2024; 12.1 Mechanism of Action, 12.2. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65</a></li>
+      <li>NEXLETOL (bempedoic acid) prescribing information. Esperion; FDA-approved label on DailyMed. Revised 01/2026; 12.1, 12.2. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=88d06d89-a3da-40b4-b273-8f4f7d56c4c9">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=88d06d89-a3da-40b4-b273-8f4f7d56c4c9</a></li>
+      <li>ZETIA (ezetimibe) prescribing information. Organon; FDA-approved label on DailyMed. Revised 7/2023; 11, 12.1, 12.2. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=174e45e0-45bb-48b7-9e60-8f6cfc1d22bb">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=174e45e0-45bb-48b7-9e60-8f6cfc1d22bb</a></li>
+      <li>REPATHA (evolocumab) prescribing information. Amgen; FDA-approved label on DailyMed. Revised 10/2026; 12.1, 12.2. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e</a></li>
+      <li>PRALUENT (alirocumab) prescribing information. Sanofi-Aventis; FDA-approved label on DailyMed. Revised October 2025; 12.1. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=446f6b5c-0dd4-44ff-9bc2-c2b41f2806b4">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=446f6b5c-0dd4-44ff-9bc2-c2b41f2806b4</a></li>
+      <li>LEQVIO (inclisiran) prescribing information. Novartis; FDA-approved label on DailyMed. DailyMed version 13, 19 Aug 2026; 12.1, 12.2. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fc0afca-4513-4c35-b594-6544aee29a44">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fc0afca-4513-4c35-b594-6544aee29a44</a></li>
+    </ol>
+    <p>Drawn but not stated by a source: the route from the gut lining to the liver is a plain dashed line (the Zetia label says only that less intestinal cholesterol is delivered to the liver); the cholesterol-making line shows two of its many steps; PCSK9 leaving the cell is not drawn. Where the MedlinePlus evolocumab entry and the Repatha label differ, this page follows the label.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const f = v => (+v).toFixed(1);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- drawing helpers ----------
+// A smooth curve through points (Catmull-Rom as cubic Beziers).
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const P = (d, fill, stroke, w, extra) => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 2) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>';
+let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+// Measuring paths: points along a path, from the browser's own geometry.
+const measured = {};
+function meas(key, d) { if (measured[key]) return measured[key]; const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); $('measure').appendChild(p); const L = p.getTotalLength(); measured[key] = { p, L, at: s => { const q = p.getPointAtLength(Math.max(0, Math.min(L, s))); return [q.x, q.y]; } }; return measured[key]; }
+function normalAt(m, s) { const a = m.at(s - 1), b = m.at(s + 1); const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l, dx / l, dy / l]; }
+
+// ---------- symbols ----------
+const ldl = (x, y, r = 11, cls = '', op = 1) => '<g class="' + cls + '" opacity="' + op + '"><circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + r + '" fill="url(#gLdl)" stroke="#7d5a10" stroke-width="1.4"/><circle cx="' + f(x - r * 0.35) + '" cy="' + f(y - r * 0.38) + '" r="' + f(r * 0.28) + '" fill="#fff" fill-opacity="0.6"/></g>';
+const recY = (x, y, s = 1, col = '#2a78d6') => P('M' + f(x) + ',' + f(y + 4 * s) + 'V' + f(y - 18 * s) + 'M' + f(x) + ',' + f(y - 18 * s) + 'L' + f(x - 11 * s) + ',' + f(y - 36 * s) + 'M' + f(x) + ',' + f(y - 18 * s) + 'L' + f(x + 11 * s) + ',' + f(y - 36 * s), null, col, 5.2 * s);
+const diamond = (x, y, r = 9) => '<rect class="pcsk9" x="' + f(x - r * 0.72) + '" y="' + f(y - r * 0.72) + '" width="' + f(r * 1.44) + '" height="' + f(r * 1.44) + '" rx="2" transform="rotate(45 ' + f(x) + ' ' + f(y) + ')" fill="#c02a2a" stroke="#6e1414" stroke-width="1.2"/>';
+const abY = (x, y) => P('M' + f(x) + ',' + f(y + 30) + 'V' + f(y + 14) + 'M' + f(x) + ',' + f(y + 14) + 'L' + f(x - 10) + ',' + f(y + 2) + 'M' + f(x) + ',' + f(y + 14) + 'L' + f(x + 10) + ',' + f(y + 2), null, '#1baf7a', 5);
+const grain = (x, y, r = 5.5, op = 1) => '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + r + '" fill="#d38b16" stroke="#7a4f08" stroke-width="1" opacity="' + op + '"/>';
+const medBlock = (x, y, w = 22, h = 14, rot = 0) => '<rect class="medpiece" x="' + f(x - w / 2) + '" y="' + f(y - h / 2) + '" width="' + w + '" height="' + h + '" rx="5" fill="#2a78d6" stroke="#0f3f7a" stroke-width="1.5" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')"/><rect x="' + f(x - w / 2 + 3) + '" y="' + f(y - h / 2 + 2) + '" width="' + f(w * 0.45) + '" height="3" rx="1.5" fill="#fff" fill-opacity="0.45" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')"/>';
+function gearPath(r, teeth) { let d = ''; const n = teeth * 4; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = i % 4; const rr = (k === 1 || k === 2) ? r : r * 0.8; d += (i ? 'L' : 'M') + f(Math.cos(a) * rr) + ',' + f(Math.sin(a) * rr); } return d + 'Z'; }
+
+// ---------- the geometry of the plates ----------
+const VOUT = [[26, 760], [32, 640], [42, 500], [55, 362], [73, 258], [104, 197], [150, 174], [196, 197], [227, 258], [245, 362], [258, 500], [268, 640], [274, 760]];
+const VIN = [[80, 760], [85, 640], [94, 505], [106, 372], [121, 292], [137, 254], [150, 247], [163, 254], [179, 292], [194, 372], [206, 505], [215, 640], [220, 760]];
+const VOUT_D = open(VOUT), VIN_D = open(VIN);
+const CELL = 'M452,300 C452,258 470,234 512,233 L944,232 C972,232 984,246 984,272 L985,806 C985,832 970,845 944,845 L494,846 C466,846 452,832 452,806 Z';
+const BLOOD_OUT = 'M352,860 L352,118 C352,78 378,52 420,52 L1000,52';
+const BLOOD_PATH = 'M402,900 L402,186 C402,160 418,142 446,142 L1060,142';
+const REC_ALL = [520, 580, 640, 700, 760, 820, 880, 940], REC_FEW = [580, 760, 920];
+const TAGS_ALL = [580, 880], TAGS_FEW = [580, 920];
+const ACL = [748, 382], HMG = [866, 382];
+const STORE = [[680, 590], [705, 578], [728, 596], [692, 615], [716, 622], [668, 618], [742, 620], [700, 640]];
+const STORE_EZE = [0, 3, 4];
+const ROUTE_D = 'M0,0';  // replaced at start from the door's position
+const MADE_D = 'M902,384 C948,420 944,498 892,540 C846,576 792,592 752,600';
+const IN_D = 'M548,236 C522,292 528,346 566,360';
+const OUT_D = 'M566,360 C612,370 640,318 628,236';
+const SAC_D = 'M566,360 C552,392 532,420 512,448';
+const MRNA = [[770, 744], [740, 730], [712, 752], [684, 738], [656, 760], [628, 746], [602, 766]];
+const DOOR_F = [0.34, 0.385, 0.43, 0.475, 0.525, 0.57, 0.615, 0.66];
+const OPEN_DOOR = 2;  // stays open with ezetimibe, and the route starts at it
+
+// ---------- the cases ----------
+// src numbers point to the Sources list. Every claim is in SOURCES.md.
+const CASES = {
+  none: { title: 'The route, with no medicine', where: 'Cholesterol comes from food through the gut and from the liver’s own making.',
+    steps: [
+      { t: 'The liver makes cholesterol, and more comes in from food through the gut.', s: '2,1', at: [790, 400, 140] },
+      { t: 'In the gut lining, cholesterol goes in through doors (a protein called NPC1L1) and is carried on to the liver.', s: '9', at: [150, 230, 95] },
+      { t: 'In the blood, LDL particles carry cholesterol. Liver cells have catchers on their surface, called LDL receptors, that pull LDL out of the blood.', s: '1,7,10', at: [760, 190, 110] },
+      { t: 'Each receptor carries its LDL into the cell, then goes back to the surface to catch more.', s: '6', at: [585, 300, 85] },
+      { t: 'A protein the liver makes, PCSK9, leads to some receptors being broken down instead.', s: '5,10', at: [520, 440, 70] } ],
+    note: 'The numbered circles mark where each medicine acts. Tap one, or a button above the picture.',
+    deeper: ['../ldl-and-lipids/index.html', 'More on LDL'] },
+  eze: { title: 'Ezetimibe: acts in the gut lining', where: 'Where: the surface of the small intestine’s lining.',
+    steps: [
+      { t: 'Ezetimibe works at the surface of the gut lining and blocks the doors that let cholesterol in (NPC1L1).', s: '9,5', at: [150, 230, 95] },
+      { t: 'Less cholesterol from the gut reaches the liver, so the liver’s store of cholesterol gets smaller.', s: '9', at: [705, 610, 70] },
+      { t: 'Liver cells put out more LDL receptors, and less LDL is left in the blood.', s: '9', at: [740, 180, 130] } ],
+    deeper: ['../ezetimibe/index.html', 'More on ezetimibe'] },
+  statin: { title: 'Statin: acts in the liver cell', where: 'Where: the liver’s cholesterol-making line.',
+    steps: [
+      { t: 'A statin slows a helper protein (an enzyme, HMG-CoA reductase) the liver uses to make cholesterol, so the liver makes less.', s: '7,3', at: [866, 382, 70] },
+      { t: 'The liver removes more LDL that is already in the blood. It puts out more LDL receptors to catch it.', s: '3,1,7', aside: 'Receptors rising: shown in animal studies.', at: [740, 180, 130] },
+      { t: 'Less LDL is left in the blood.', s: '3', at: [700, 130, 150] } ],
+    deeper: ['../plaque-statins/index.html', 'More on statins'] },
+  bemp: { title: 'Bempedoic acid: acts in the liver cell', where: 'Where: the same cholesterol-making line, one step earlier.',
+    steps: [
+      { t: 'Bempedoic acid slows another enzyme (ACL), one step earlier on the same cholesterol-making line, so the liver makes less cholesterol.', s: '8,4', at: [748, 382, 66] },
+      { t: 'Liver cells put out more LDL receptors.', s: '8', at: [740, 180, 130] },
+      { t: 'Less LDL is left in the blood.', s: '8', at: [700, 130, 150] } ],
+    deeper: ['../plaque-statins/index.html', 'More on cholesterol making'] },
+  ab: { title: 'PCSK9 antibody (evolocumab, alirocumab): acts in the blood', where: 'Where: PCSK9 in the blood, before it reaches the receptors.',
+    steps: [
+      { t: 'The antibody medicine is a protein that latches onto PCSK9 in the blood.', s: '10,11', at: [700, 110, 120] },
+      { t: 'PCSK9 held this way cannot attach to the receptors, so more LDL receptors are left on the liver cell to clear LDL.', s: '10,11', at: [740, 200, 130] },
+      { t: 'Less LDL is left in the blood.', s: '10,11', at: [700, 130, 150] } ],
+    deeper: ['../pcsk9/index.html', 'More on PCSK9'] },
+  inc: { title: 'Inclisiran: acts inside the liver cell', where: 'Where: the cell’s instructions for making PCSK9.',
+    steps: [
+      { t: 'Inclisiran breaks down the cell’s instructions for making PCSK9 (the mRNA), so less PCSK9 is made.', s: '12', at: [688, 752, 80] },
+      { t: 'More receptors are recycled back to the cell’s surface and take up more LDL.', s: '12', at: [600, 270, 100] },
+      { t: 'Less LDL is left in the blood.', s: '12', at: [700, 130, 150] } ],
+    deeper: ['../pcsk9/index.html', 'More on PCSK9 and inclisiran'] },
+};
+const SHARED_NOTE = 'Every medicine is drawn with the same rise in receptors and the same fall in LDL. The picture shows where each one acts, not how well it works.';
+const PINS = { eze: [1, 236, 150], statin: [2, 866, 318], bemp: [3, 748, 318], ab: [4, 760, 92], inc: [5, 556, 734] };
+
+const state = { c: 'none', playing: !reduce, t: reduce ? 7.4 : 0, focus: -1 };
+window.__cm = { state, counts: {} };
+
+// ---------- the static background ----------
+function drawDefs() {
+  $('defs').innerHTML =
+    '<radialGradient id="gLdl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffd970"/><stop offset="0.6" stop-color="#fab219"/><stop offset="1" stop-color="#d99410"/></radialGradient>' +
+    '<linearGradient id="gLumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c2"/><stop offset="1" stop-color="#e6d3a8"/></linearGradient>' +
+    '<linearGradient id="gEpi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eebcac"/><stop offset="0.5" stop-color="#f6cfc0"/><stop offset="1" stop-color="#eab4a4"/></linearGradient>' +
+    '<linearGradient id="gCore" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dc9a8c"/><stop offset="0.5" stop-color="#e8b0a2"/><stop offset="1" stop-color="#d79486"/></linearGradient>' +
+    '<linearGradient id="gBlood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7ddd2"/><stop offset="1" stop-color="#f2cfc3"/></linearGradient>' +
+    '<radialGradient id="gCell" cx="0.55" cy="0.45" r="0.75"><stop offset="0" stop-color="#f7d3c9"/><stop offset="0.75" stop-color="#f0c0b4"/><stop offset="1" stop-color="#e6a99c"/></radialGradient>' +
+    '<radialGradient id="gNuc" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#b79acb"/><stop offset="0.7" stop-color="#9a7bb2"/><stop offset="1" stop-color="#7d5f98"/></radialGradient>' +
+    '<radialGradient id="gSac" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#b9798a"/><stop offset="1" stop-color="#874b5c"/></radialGradient>' +
+    '<radialGradient id="gMito" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#f0b29c"/><stop offset="1" stop-color="#d78a72"/></radialGradient>' +
+    '<radialGradient id="gStore" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e9bb4c"/></radialGradient>' +
+    '<radialGradient id="gGear" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#f3b183"/><stop offset="1" stop-color="#d77d4a"/></radialGradient>' +
+    '<filter id="inner" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feComposite in="SourceAlpha" in2="b" operator="arithmetic" k2="1" k3="-1" result="edge"/>' +
+      '<feFlood flood-color="#7a3a30" flood-opacity="0.34"/><feComposite in2="edge" operator="in" result="sh"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feComposite in="SourceAlpha" in2="b" operator="arithmetic" k2="1" k3="-1" result="edge"/>' +
+      '<feFlood flood-color="#3c1d2c" flood-opacity="0.35"/><feComposite in2="edge" operator="in" result="sh"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter>' +
+    '<filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.2  0 0 0 0 0.18  0 0 0 0.16 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
+    '<clipPath id="clipGut"><path d="M0,0 H300 L306,60 L296,120 L307,190 L297,260 L306,330 L296,400 L305,470 L295,540 L306,610 L297,680 L306,750 L298,820 L303,860 H0 Z"/></clipPath>' +
+    '<clipPath id="clipLiver"><path d="M324,0 H1000 V860 H322 L330,800 L320,740 L331,670 L321,600 L330,530 L320,460 L331,390 L321,320 L330,250 L320,180 L330,110 L320,50 Z"/></clipPath>' +
+    '<clipPath id="clipCell"><path d="' + CELL + '"/></clipPath>' +
+    '<clipPath id="clipVillus"><path d="' + VOUT_D + 'L274,860 L26,860Z"/></clipPath>';
+}
+
+function drawBackground() {
+  seed = 11;
+  let g = '';
+  // ----- the gut plate -----
+  g += '<g clip-path="url(#clipGut)">';
+  g += '<rect x="0" y="0" width="310" height="860" fill="url(#gLumen)"/>';
+  g += '<rect x="0" y="0" width="310" height="860" fill="#000" filter="url(#grainF)"/>';
+  // food in the gut space: soft irregular flecks
+  for (let i = 0; i < 46; i++) { const x = rnd() * 300, y = 50 + rnd() * 700; if (x > 20 && x < 280 && y > 160) continue; const r = 3 + rnd() * 9;
+    const pts = []; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, rr = r * (0.7 + rnd() * 0.5); pts.push([x + Math.cos(a) * rr * 1.3, y + Math.sin(a) * rr]); }
+    g += P(blob(pts), ['#d8c08c', '#cdb07a', '#e3cfa0', '#c8a46e'][i % 4], null, 0, 'opacity="0.75"'); }
+  // the base of the lining under the fold
+  g += P('M0,744 C60,756 100,764 150,762 C200,764 250,754 310,742 L310,860 L0,860 Z', '#d99a8a', '#b97464', 2, 'filter="url(#inner)"');
+  for (let i = 0; i < 6; i++) g += P(open([[0, 792 + i * 12], [80, 798 + i * 12 + (i % 2) * 4], [170, 794 + i * 12], [310, 790 + i * 12]]), null, '#c9877a', 1.2, 'opacity="0.6"');
+  // the fold of the lining (villus): the rim of tall lining cells, then the core
+  g += P(VOUT_D + 'L274,860 L26,860Z', 'url(#gEpi)', '#b8786a', 2.2, 'filter="url(#inner)"');
+  g += '<g clip-path="url(#clipVillus)"><path d="' + VOUT_D + 'L274,860 L26,860Z" fill="#000" filter="url(#grainF)"/></g>';
+  g += P(VIN_D + 'L220,860 L80,860Z', 'url(#gCore)', '#b87466', 1.6, 'filter="url(#inner)"');
+  // cell borders and nuclei, sampled along both outlines
+  const mo = meas('vout', VOUT_D), mi = meas('vin', VIN_D);
+  const n = 30;
+  for (let i = 0; i <= n; i++) { const a = mo.at(mo.L * i / n), b = mi.at(mi.L * i / n);
+    g += P('M' + f(a[0]) + ',' + f(a[1]) + 'L' + f(b[0]) + ',' + f(b[1]), null, '#c98d7e', 1.3, 'opacity="0.85"');
+    if (i < n) { const a2 = mo.at(mo.L * (i + 0.5) / n), b2 = mi.at(mi.L * (i + 0.5) / n); const nx = b2[0] + (a2[0] - b2[0]) * 0.3, ny = b2[1] + (a2[1] - b2[1]) * 0.3;
+      const ang = Math.atan2(a2[1] - b2[1], a2[0] - b2[0]) * 180 / Math.PI;
+      g += '<ellipse cx="' + f(nx) + '" cy="' + f(ny) + '" rx="8.5" ry="4.6" transform="rotate(' + f(ang) + ' ' + f(nx) + ' ' + f(ny) + ')" fill="#8f6290" stroke="#6b4570" stroke-width="0.8"/>';
+      if (i % 7 === 3) { const gx = b2[0] + (a2[0] - b2[0]) * 0.68, gy = b2[1] + (a2[1] - b2[1]) * 0.68; g += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="9" ry="6" transform="rotate(' + f(ang) + ' ' + f(gx) + ' ' + f(gy) + ')" fill="#fbeee6" stroke="#d6aa9c" stroke-width="0.8" opacity="0.9"/>'; } } }
+  // the fringe of the surface (brush border)
+  for (let s = 6; s < mo.L - 6; s += 4.2) { const a = mo.at(s), nn = normalAt(mo, s); const sx = -nn[0], sy = -nn[1];
+    g += P('M' + f(a[0]) + ',' + f(a[1]) + 'l' + f(sx * 7) + ',' + f(sy * 7), null, '#c48676', 1.4, 'opacity="0.9"'); }
+  // the blood loop in the core
+  g += P(open([[118, 760], [122, 560], [130, 390], [142, 300], [150, 286], [158, 300], [170, 390], [178, 560], [182, 760]]), null, '#a83a36', 10, 'opacity="0.9"');
+  g += P(open([[118, 760], [122, 560], [130, 390], [142, 300], [150, 286], [158, 300], [170, 390], [178, 560], [182, 760]]), null, '#d0645c', 4.5, 'opacity="0.9"');
+  for (let i = 0; i < 9; i++) { const y = 330 + i * 46, side = i % 2 ? 1 : -1; const x = 150 + side * (y < 400 ? 14 : 24 + (y - 400) * 0.02); g += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="3.2" ry="5" fill="#8e2420"/>'; }
+  g += '</g>';
+  g += P('M300,0 L306,60 L296,120 L307,190 L297,260 L306,330 L296,400 L305,470 L295,540 L306,610 L297,680 L306,750 L298,820 L303,860', null, '#bfae9a', 1.5);
+
+  // ----- the liver plate -----
+  g += '<g clip-path="url(#clipLiver)">';
+  // neighbouring liver tissue around everything
+  g += '<rect x="318" y="0" width="690" height="860" fill="#e7b2a7"/>';
+  g += '<rect x="318" y="0" width="690" height="860" fill="#000" filter="url(#grainF)"/>';
+  g += P('M318,30 C500,24 700,36 1000,26', null, '#d0948a', 1.5, 'opacity="0.7"');
+  g += P('M330,320 C336,500 330,680 336,860', null, '#d0948a', 1.5, 'opacity="0.6"');
+  // the blood channel beside the liver cell, wrapping its left side and top
+  g += P(BLOOD_OUT + ' L1000,232 L944,232 L512,233 C470,234 452,258 452,300 L452,860 Z', 'url(#gBlood)', null, 0);
+  g += P(BLOOD_OUT, null, '#c98679', 5, 'opacity="0.85"');
+  g += P(BLOOD_OUT, null, '#efc2b6', 2, 'transform="translate(3,3)"');
+  // flattened lining cells of the channel wall
+  [[352, 700], [352, 470], [352, 250], [520, 52], [760, 52], [930, 52]].forEach(([x, y], i) => { g += '<ellipse cx="' + (x === 352 ? 355 : x) + '" cy="' + (x === 352 ? y : 55) + '" rx="' + (x === 352 ? 4 : 22) + '" ry="' + (x === 352 ? 22 : 4) + '" fill="#a76a80" opacity="0.8"/>'; });
+  // the liver cell
+  g += P(CELL, 'url(#gCell)', '#b77669', 2.6, 'filter="url(#inner)"');
+  g += '<g clip-path="url(#clipCell)">';
+  g += '<rect x="450" y="230" width="540" height="620" fill="#000" filter="url(#grainF)"/>';
+  for (let i = 0; i < 360; i++) { const x = 460 + rnd() * 520, y = 245 + rnd() * 595; g += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(1 + rnd() * 1.8) + '" fill="#c98a7f" opacity="' + f(0.35 + rnd() * 0.4) + '"/>'; }
+  // energy bodies (mitochondria)
+  [[940, 300, 20], [962, 520, 80], [520, 780, -15], [515, 548, 30], [945, 690, 95], [780, 505, -8]].forEach(([x, y, a]) => {
+    g += '<g transform="rotate(' + a + ' ' + x + ' ' + y + ')">' + P(blob([[x - 30, y], [x - 18, y - 13], [x + 18, y - 13], [x + 30, y], [x + 18, y + 13], [x - 18, y + 13]]), 'url(#gMito)', '#b8664f', 1.5) +
+      P('M' + (x - 22) + ',' + y + ' q5,-9 10,0 t10,0 t10,0 t10,0', null, '#b8664f', 1.3) + '</g>'; });
+  // folded inner membranes: the cholesterol-making line sits on the middle one
+  for (let k = -1; k <= 1; k++) { const y = 382 + k * 30; g += P(open([[680, y], [712, y - 8 + k * 2], [748, y + 2], [790, y - 7], [828, y + 3], [866, y - 6], [906, y + 2], [952, y - 6]]), null, k ? '#d4968b' : '#c77c70', k ? 6 : 8, 'opacity="' + (k ? 0.55 : 0.8) + '"'); }
+  // the nucleus, with its nucleolus and speckled chromatin
+  g += P(blob([[850, 632], [918, 650], [948, 712], [930, 782], [860, 808], [784, 790], [756, 724], [786, 656]]), 'url(#gNuc)', '#5e4277', 2.4, 'filter="url(#soft)"');
+  for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 70; g += '<circle cx="' + f(852 + Math.cos(a) * r * 1.1) + '" cy="' + f(720 + Math.sin(a) * r) + '" r="' + f(1.5 + rnd() * 3) + '" fill="#5e4277" opacity="' + f(0.3 + rnd() * 0.4) + '"/>'; }
+  g += '<circle cx="878" cy="706" r="20" fill="#5a3a70"/><circle cx="872" cy="700" r="6" fill="#8c6aa8" opacity="0.7"/>';
+  // the sorting bubble and the breakdown sac of the receptor's round trip
+  g += '<ellipse cx="566" cy="362" rx="30" ry="21" fill="#fbebe4" stroke="#c48a7e" stroke-width="2" filter="url(#soft)"/>';
+  g += '<circle cx="508" cy="462" r="27" fill="url(#gSac)" stroke="#6a3445" stroke-width="2" filter="url(#soft)"/>';
+  for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 6 + (i % 3) * 5; g += '<rect x="' + f(508 + Math.cos(a) * r - 4) + '" y="' + f(462 + Math.sin(a) * r - 1.5) + '" width="8" height="3" rx="1.5" fill="#d8b4c0" transform="rotate(' + (i * 37) + ' ' + f(508 + Math.cos(a) * r) + ' ' + f(462 + Math.sin(a) * r) + ')"/>'; }
+  g += '</g>';
+  // finger-like projections of the cell surface facing the blood
+  for (let x = 470; x < 980; x += 13) g += P('M' + x + ',236 q2,-11 6,0', '#efc3b7', '#b77669', 1.4);
+  for (let y = 300; y < 840; y += 13) g += P('M455,' + y + ' q-11,2 0,6', '#efc3b7', '#b77669', 1.4);
+  g += '</g>';
+  g += P('M324,0 L320,50 L330,110 L320,180 L330,250 L321,320 L331,390 L320,460 L330,530 L321,600 L331,670 L320,740 L330,800 L322,860', null, '#bfae9a', 1.5);
+  $('bg').innerHTML = g;
+}
+
+// ---------- the parts that change with the case ----------
+function routeD() { const d = meas('vout', VOUT_D); const a = d.at(d.L * DOOR_F[OPEN_DOOR]);
+  return open([[a[0], a[1]], [a[0] + 14, a[1] + 40], [150, 330], [150, 520], [150, 690], [168, 790], [250, 812], [330, 806], [396, 770], [404, 680], [430, 622], [470, 606], [560, 604], [640, 602]]); }
+
+function look(c) {
+  const med = c !== 'none';
+  return {
+    rec: med ? REC_ALL : REC_FEW,
+    tags: (c === 'ab' || c === 'inc') ? [] : (med ? TAGS_ALL : TAGS_FEW),
+    ldl: med ? 6 : 14,
+    route: c === 'eze' ? 1 : 4,
+    store: c === 'eze' ? 3 : 8,
+    made: (c === 'statin' || c === 'bemp') ? 1 : 4,
+    pcsk9Free: c === 'inc' ? 1 : 4,
+    pcsk9Made: c === 'inc' ? 1 : 2,
+    held: c === 'ab',
+    sacTrip: !(c === 'ab' || c === 'inc'),
+    aclSpeed: c === 'bemp' ? 0.18 : 1, hmgSpeed: (c === 'statin' || c === 'bemp') ? 0.18 : 1,
+  };
+}
+
+function drawScene() {
+  const c = state.c, L = look(c); let g = '';
+  // the route from the gut lining to the liver
+  const rd = routeD(); meas('route-' + 1, rd);
+  g += P(rd, null, '#9b6a1c', 3.2, 'stroke-dasharray="2 9" opacity="0.85"');
+  g += P('M628,596 l12,6 l-12,6', null, '#9b6a1c', 3);
+  // doors for cholesterol on the gut lining's surface
+  const mo = meas('vout', VOUT_D);
+  DOOR_F.forEach((fr, i) => { const s = mo.L * fr, a = mo.at(s), nn = normalAt(mo, s); const ang = Math.atan2(nn[3], nn[2]) * 180 / Math.PI;
+    g += '<g class="door" transform="translate(' + f(a[0]) + ' ' + f(a[1]) + ') rotate(' + f(ang) + ')"><rect x="-9" y="-13" width="7" height="20" rx="3" fill="#169466" stroke="#0b5c3e" stroke-width="1.1"/><rect x="2" y="-13" width="7" height="20" rx="3" fill="#169466" stroke="#0b5c3e" stroke-width="1.1"/></g>';
+    if (c === 'eze' && i !== OPEN_DOOR) { const ox = a[0] + nn[0] * -10, oy = a[1] + nn[1] * -10; g += medBlock(ox, oy, 16, 11, ang); } });
+  // the cholesterol store
+  STORE.forEach((p, i) => { if (L.store === 8 || STORE_EZE.includes(i)) g += '<circle class="storedrop" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? 12 : 14) + '" fill="url(#gStore)" stroke="#a7761a" stroke-width="1.2"/>'; });
+  // receptors on the surface, two of them carrying PCSK9 when PCSK9 is free to attach
+  L.rec.forEach(x => { g += '<g class="rec">' + recY(x, 236) + '</g>'; if (L.tags.includes(x)) g += '<g class="tag">' + diamond(x + 15, 212, 8) + '</g>'; });
+  // the instructions for PCSK9 (mRNA) leaving the nucleus, with PCSK9 being made on it
+  if (c === 'inc') {
+    const parts = [[0, 2], [2, 4], [4, 6]]; parts.forEach(([a, b], k) => { const pts = MRNA.slice(a, b + 1).map(([x, y]) => [x + (k - 1) * 5, y + (k % 2 ? 9 : -4)]);
+      g += P(open(pts), null, '#7a3e2c', 3.4, 'stroke-dasharray="' + (k === 1 ? '24 10' : '30 8') + '"'); });
+    [[724, 734], [662, 762]].forEach(([x, y]) => { g += '<g class="incpiece"><rect x="' + (x - 11) + '" y="' + (y - 3) + '" width="22" height="5" rx="2.5" fill="#6a4fd0" stroke="#4b34a8" stroke-width="1"/><rect x="' + (x - 11) + '" y="' + (y + 4) + '" width="22" height="5" rx="2.5" fill="#6a4fd0" stroke="#4b34a8" stroke-width="1"/></g>'; });
+  } else {
+    g += P(open(MRNA), null, '#7a3e2c', 3.4);
+    MRNA.slice(1, 6).forEach(([x, y]) => { g += '<circle cx="' + x + '" cy="' + (y - 7) + '" r="5" fill="#a86a5a" stroke="#6d3a2a" stroke-width="0.8"/>'; });
+  }
+  for (let i = 0; i < L.pcsk9Made; i++) g += '<g class="made-pcsk9">' + diamond(584 + i * 30, 790 - i * 6, 8) + '</g>';
+  $('scene').innerHTML = g;
+
+  // medicine pieces on the gears sit in front of the turning gears
+  let fr = '';
+  if (c === 'statin') fr += medBlock(HMG[0], HMG[1] - 24, 22, 15, 0);
+  if (c === 'bemp') fr += medBlock(ACL[0], ACL[1] - 22, 22, 15, 0);
+  $('front').innerHTML = fr;
+}
+
+// ---------- moving parts, drawn each frame ----------
+function drawMoving() {
+  const t = state.t, c = state.c, L = look(c); let g = '';
+  // gears of the cholesterol-making line
+  const gear = (p, r, speed, rot) => '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + f(rot) + ')">' + P(gearPath(r, 9), 'url(#gGear)', '#8a4a26', 1.6) + '<circle r="' + f(r * 0.32) + '" fill="#f6d2b4" stroke="#8a4a26" stroke-width="1.2"/></g>';
+  g += gear(ACL, 28, L.aclSpeed, t * 40 * L.aclSpeed);
+  g += gear(HMG, 33, L.hmgSpeed, -t * 34 * L.hmgSpeed);
+  // cholesterol leaving the line towards the store
+  const mm = meas('made', MADE_D);
+  for (let i = 0; i < L.made; i++) { const s = ((t * 26 + i * mm.L / 4) % mm.L); const p = mm.at(s); g += grain(p[0], p[1], 6, s > mm.L - 30 ? (mm.L - s) / 30 : 1); }
+  // the blood: red cells, LDL particles, free PCSK9 (held by antibodies with that medicine)
+  const bp = meas('blood', BLOOD_PATH);
+  const flow = (s, off) => { const q = ((s % bp.L) + bp.L) % bp.L; const p = bp.at(q), nn = normalAt(bp, q); return [p[0] + nn[0] * off, p[1] + nn[1] * off, Math.atan2(nn[3], nn[2]) * 180 / Math.PI, q]; };
+  const lateral = q => (q < 700 ? 30 : 58);
+  for (let i = 0; i < 7; i++) { const [x, y, a, q] = flow(t * 46 + i * bp.L / 7 + 37, Math.sin(i * 2.3) * lateral(bp.L * i / 7 + t * 46)); g += '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(a + 20 * Math.sin(i + t * 0.5)) + ')"><ellipse rx="19" ry="8" fill="#b9332c" stroke="#7d1c18" stroke-width="1.2"/><ellipse rx="10" ry="3.4" fill="#d9625a" opacity="0.8"/></g>'; }
+  const nL = L.ldl, spread = bp.L / nL;
+  for (let i = 0; i < nL; i++) { const base = t * 52 + i * spread; const q0 = ((base % bp.L) + bp.L) % bp.L; const off = Math.sin(i * 1.7 + 0.6) * (q0 < 700 ? 28 : 50) - (q0 < 700 ? 0 : 6); const [x, y] = flow(base, off); g += ldl(x, y, 11, 'ldl-blood'); }
+  for (let i = 0; i < L.pcsk9Free; i++) { const [x, y] = flow(t * 38 + i * bp.L / 4 + 160, (i % 2 ? -1 : 1) * 40 - 8); g += '<g class="free-pcsk9">' + diamond(x, y, 9) + (L.held ? abY(x, y + 4) : '') + '</g>'; }
+  // receptors catching LDL at their tips
+  L.rec.forEach((x, i) => { const ph = (t * 0.45 + i * 0.37) % 1; if (ph < 0.62) g += ldl(x, 191, 10, 'ldl-caught', ph > 0.52 ? (0.62 - ph) * 10 : 1); });
+  // the receptor's round trip: in with an LDL, then back to the surface (or to the breakdown sac with PCSK9)
+  const mi = meas('in', IN_D), mo = meas('out', OUT_D), ms = meas('sac', SAC_D);
+  for (let k = 0; k < 3; k++) { const ph = (t / 7 + k / 3) % 1; let p, withLdl = false, tag = false, op = 1;
+    if (ph < 0.5) { p = mi.at(mi.L * ph / 0.5); withLdl = true; tag = L.sacTrip && k === 0; }
+    else if (L.sacTrip && k === 0) { p = ms.at(ms.L * (ph - 0.5) / 0.5); tag = true; op = ph > 0.85 ? (1 - ph) / 0.15 : 1; }
+    else p = mo.at(mo.L * (ph - 0.5) / 0.5);
+    g += '<g class="vesicle" opacity="' + f(op) + '"><circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="15" fill="#fdf1ec" stroke="#c48a7e" stroke-width="1.6"/>' + recY(p[0], p[1] + 9, 0.5) + (withLdl ? ldl(p[0], p[1] - 6, 6) : '') + (tag ? diamond(p[0] + 9, p[1] + 2, 5) : '') + '</g>'; }
+  // cholesterol from food: grains in the gut space, and grains on the route to the liver
+  for (let i = 0; i < 12; i++) { const bx = [40, 90, 150, 215, 262, 22, 280, 60, 245, 120, 190, 14][i], by = [70, 118, 92, 70, 120, 230, 260, 150, 196, 140, 136, 420][i];
+    g += grain(bx + Math.sin(t * 0.8 + i) * 4, by + Math.cos(t * 0.7 + i * 1.3) * 4, 5.5); }
+  const mr = meas('route-1', routeD());
+  for (let i = 0; i < L.route; i++) { const s = (t * 34 + i * mr.L / 4) % mr.L; const p = mr.at(s); g += grain(p[0], p[1], 6, s > mr.L - 25 ? (mr.L - s) / 25 : (s < 15 ? s / 15 : 1)); }
+  $('moving').innerHTML = g;
+  window.__cm.counts = { receptors: L.rec.length, ldl: nL, tags: L.tags.length, route: L.route, store: L.store, made: L.made, pcsk9Free: L.pcsk9Free };
+}
+
+// ---------- labels with thin leader lines ----------
+function labelSet(c) {
+  const L = [
+    { t: 'IN THE GUT', x: 150, y: 30, a: 'middle', cls: 'lab-head' },
+    { t: 'IN THE LIVER', x: 666, y: 30, a: 'middle', cls: 'lab-head' },
+    { t: 'cholesterol from food', x: 12, y: 58, to: [40, 70], cls: 'lab' },
+    { t: 'doors for cholesterol\n(NPC1L1)', x: 12, y: 300, to: [88, 222], cls: 'lab' },
+    { t: 'gut lining', x: 12, y: 470, to: [72, 470], cls: 'lab' },
+    { t: 'carried to the liver', x: 160, y: 846, a: 'middle', cls: 'lab-s' },
+    { t: 'blood', x: 470, y: 86, cls: 'lab' },
+    { t: 'LDL receptors', x: 742, y: 290, to: [760, 216], cls: 'lab' },
+    { t: 'ACL', x: ACL[0], y: 444, a: 'middle', cls: 'lab-s' },
+    { t: 'HMG-CoA reductase', x: HMG[0] + 8, y: 444, a: 'middle', cls: 'lab-s' },
+    { t: 'cholesterol-making line', x: 818, y: 468, a: 'middle', cls: 'lab' },
+    { t: 'cholesterol store', x: 706, y: 676, a: 'middle', cls: 'lab' },
+    { t: 'instructions for PCSK9 (mRNA)', x: 972, y: 834, a: 'end', to: [740, 744], cls: 'lab' },
+    { t: 'PCSK9 made here', x: 470, y: 828, to: [586, 792], cls: 'lab-s' },
+    { t: 'round trip\n(recycling)', x: 616, y: 286, to: [600, 338], cls: 'lab-s' },
+    { t: 'broken down', x: 543, y: 470, cls: 'lab-s' },
+    { t: 'liver cell', x: 972, y: 600, a: 'end', cls: 'lab' },
+  ];
+  if (c === 'eze') L.push({ t: 'ezetimibe in the doors', x: 12, y: 112, to: [96, 206], cls: 'lab-med' });
+  if (c === 'statin') L.push({ t: 'statin', x: 956, y: 330, a: 'end', to: [882, 356], cls: 'lab-med' });
+  if (c === 'bemp') L.push({ t: 'bempedoic acid', x: 586, y: 548, a: 'start', to: [738, 362], cls: 'lab-med' });
+  if (c === 'ab') L.push({ t: 'antibodies\nholding PCSK9', x: 792, y: 86, a: 'start', cls: 'lab-ab' });
+  if (c === 'inc') L.push({ t: 'inclisiran', x: 618, y: 714, a: 'start', to: [662, 756], cls: 'lab-inc' });
+  return L;
+}
+function drawLabels() {
+  const L = labelSet(state.c); let g = '';
+  L.forEach(l => { const lines = l.t.split('\n'); const lh = l.cls === 'lab-s' ? 18 : 20;
+    if (l.to) { const ty = l.y - 6 + (lines.length - 1) * lh / 2; const tx = l.a === 'end' ? l.x + 4 : (l.a === 'middle' ? l.x : l.x - 4);
+      const sx = l.a === 'end' ? l.x - 2 : l.x + 2; const fx = l.to[0] < l.x && l.a !== 'end' ? l.x - 4 : l.x;
+      g += '<path class="leader" d="M' + f(l.to[0]) + ',' + f(l.to[1]) + ' L' + f(leaderStart(l, lines, lh)[0]) + ',' + f(leaderStart(l, lines, lh)[1]) + '"/><circle class="dot" cx="' + f(l.to[0]) + '" cy="' + f(l.to[1]) + '" r="2.6"/>'; }
+    g += '<text class="' + l.cls + ' halo" x="' + l.x + '" y="' + l.y + '" text-anchor="' + (l.a || 'start') + '">' + lines.map((s, i) => '<tspan x="' + l.x + '" dy="' + (i ? lh : 0) + '">' + s + '</tspan>').join('') + '</text>'; });
+  $('labels').innerHTML = g;
+}
+// the leader starts at the side of the label nearest its target
+function leaderStart(l, lines, lh) {
+  const w = Math.max(...lines.map(s => s.length)) * (l.cls === 'lab-s' ? 8.0 : 9.0);
+  const x0 = l.a === 'end' ? l.x - w : l.a === 'middle' ? l.x - w / 2 : l.x, x1 = x0 + w;
+  const y0 = l.y - 14, y1 = l.y + (lines.length - 1) * lh + 4;
+  const tx = l.to[0], ty = l.to[1];
+  if (ty < y0 - 4) return [Math.max(x0, Math.min(x1, tx)), y0 - 2];
+  if (ty > y1 + 4) return [Math.max(x0, Math.min(x1, tx)), y1 + 2];
+  return [tx < x0 ? x0 - 4 : x1 + 4, (y0 + y1) / 2];
+}
+
+function drawPins() {
+  let g = '';
+  Object.entries(PINS).forEach(([k, [n, x, y]]) => { const cls = 'pin' + (state.c === k ? ' on' : (state.c !== 'none' ? ' dim' : ''));
+    g += '<g class="' + cls + '" data-case="' + k + '" role="button" aria-label="Medicine ' + n + '"><circle class="hit" cx="' + x + '" cy="' + y + '" r="32" fill="transparent"/><circle class="face" cx="' + x + '" cy="' + y + '" r="19"/><text x="' + x + '" y="' + (y + 1) + '">' + n + '</text></g>'; });
+  $('pins').innerHTML = g;
+}
+
+function drawFocus() {
+  const steps = CASES[state.c].steps; const s = steps[state.focus];
+  $('focus').innerHTML = s ? '<circle id="focusRing" cx="' + s.at[0] + '" cy="' + s.at[1] + '" r="' + s.at[2] + '" fill="none" stroke="#1d5fb0" stroke-width="5" stroke-dasharray="14 9" opacity="0.9"/>' : '';
+}
+
+function drawScript() {
+  const C = CASES[state.c];
+  $('scriptTitle').textContent = C.title;
+  $('scriptWhere').textContent = C.where;
+  $('steps').innerHTML = C.steps.map((s, i) => '<li><button type="button" data-i="' + i + '" class="' + (i === state.focus ? 'now' : '') + '"><span class="n">' + (i + 1) + '</span><span>' + s.t + '<sup>' + s.s + '</sup>' + (s.aside ? '<span class="aside">' + s.aside + '</span>' : '') + '</span></button></li>').join('');
+  $('note').textContent = C.note || SHARED_NOTE;
+  $('deeper').setAttribute('href', C.deeper[0]); $('deeper').textContent = C.deeper[1];
+  document.querySelectorAll('.case').forEach(b => b.setAttribute('aria-selected', String(b.dataset.case === state.c)));
+}
+
+function setCase(c) { if (!CASES[c]) return; state.c = c; state.focus = -1; drawScene(); drawMoving(); drawLabels(); drawPins(); drawFocus(); drawScript(); }
+
+// ---------- controls ----------
+document.querySelectorAll('.case').forEach(b => b.addEventListener('click', () => setCase(b.dataset.case)));
+$('pins').addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) setCase(g.dataset.case); });
+$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; state.focus = state.focus === i ? -1 : i; drawFocus();
+  document.querySelectorAll('#steps button').forEach(x => x.classList.toggle('now', +x.dataset.i === state.focus)); });
+$('play').addEventListener('click', () => { state.playing = !state.playing; $('play').textContent = state.playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(!state.playing)); last = 0; });
+$('srcBtn').addEventListener('click', () => { $('sources').hidden = false; $('srcClose').focus(); });
+$('srcClose').addEventListener('click', () => { $('sources').hidden = true; $('srcBtn').focus(); });
+if (reduce) { $('play').hidden = true; }
+
+let last = 0, acc = 0;
+function frame(now) {
+  if (state.playing) { if (last) { const dt = Math.min(0.1, (now - last) / 1000); state.t += dt; acc += dt; if (acc >= 1 / 30) { acc = 0; drawMoving(); } } last = now; }
+  requestAnimationFrame(frame);
+}
+
+drawDefs(); drawBackground(); setCase('none');
+if (!reduce) requestAnimationFrame(frame);
+window.__cm.setCase = setCase;
+})();
+</script>
+</body>
+</html>
