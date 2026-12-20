@@ -4,479 +4,664 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Insulin as a key</title>
+<title>Insulin: the key that lets sugar into cells</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/insulin-key/"}' async src="https://gc.zgo.at/count.js"></script>
 <!-- John's clean style (references/clean-style/clean.css): the colour tokens and the parts this page uses are copied below. -->
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #6f6d68;
-  --grid: #e1e0d9;
-  --baseline: #c3c2b7;
-  --border: rgba(11,11,11,0.12);
-  --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --neutral-series: #52514e;
-  --warning: #fab219;
-  --bad-text: #b42323;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219; --bad-text: #b42323;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     color-scheme: dark;
-    --page: #0d0d0d;
-    --surface: #1a1a19;
-    --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --muted: #a3a29b;
-    --grid: #2c2c2a;
-    --baseline: #383835;
-    --border: rgba(255,255,255,0.12);
-    --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --neutral-series: #c3c2b7;
-    --warning: #fab219;
-    --bad-text: #e66767;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219; --bad-text: #e66767;
   }
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-  --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --neutral-series: #c3c2b7;
-  --warning: #fab219; --bad-text: #e66767;
-}
-
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-html, body { height: 100%; }
+html, body { height: 100%; margin: 0; }
 body {
-  margin: 0; background: var(--surface); color: var(--ink);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
+  background: var(--page); color: var(--ink); overflow: hidden;
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent;
 }
-h1 { font-size: 22px; font-weight: 650; margin: 0; }
-p { margin: 4px 0; }
-.sub { color: var(--ink-2); font-size: 14px; }
-.muted { color: var(--muted); }
-a { color: inherit; }
 svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; }
-.banner strong { letter-spacing: 0.02em; }
+button { font: inherit; color: inherit; }
 
-/* page frame: one screen, no page scrolling */
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 18px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+.app {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 12px 16px 10px;
+  display: grid; gap: 8px 18px;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head" "pic side" "foot side";
 }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.panel { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; border-top: 2px solid var(--grid); padding-top: 4px; }
-.panel.cur { border-top-color: var(--ink); }
-.panel figcaption { font-size: 15px; font-weight: 650; line-height: 1.3; }
-.panel figcaption .muted { font-weight: 400; font-size: 13px; }
-.panel svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font-size: 13px; color: var(--ink-2); }
-.legend svg { vertical-align: middle; margin-right: 5px; }
-.bottom { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px 26px; align-items: start; border-top: 1px solid var(--grid); padding-top: 8px; }
-.explain h2 { font-size: 18px; font-weight: 650; margin: 0 0 2px; }
-.explain p { font-size: 16px; line-height: 1.4; margin: 3px 0; }
-.lever-label { font-size: 13px; color: var(--ink-2); margin-bottom: 2px; }
+header { grid-area: head; position: relative; padding-right: 130px; }
+h1 { font-size: 23px; font-weight: 700; margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
+#notice { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); border-left: 3px solid var(--warning); padding-left: 8px; line-height: 1.35; }
+#notice strong { color: var(--ink); }
+a.allpages {
+  position: absolute; top: 0; right: 0; min-width: 44px; min-height: 44px; padding: 0 14px;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--ink);
+  text-decoration: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+figure { grid-area: pic; margin: 0; min-height: 0; min-width: 0; display: flex; }
+#pic { width: 100%; height: 100%; display: block; }
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cases button, #play {
+  min-height: 48px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); cursor: pointer; font-size: 16px; text-align: left; line-height: 1.2;
+}
+.cases button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); font-weight: 650; }
+.cases button .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+#play { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-width: 120px; }
+#play svg { width: 16px; height: 16px; }
+.script { border-top: 3px solid var(--series-1); padding-top: 8px; min-height: 0; }
+.script[data-case="t1"] { border-top-color: var(--bad-text); }
+.script[data-case="t2e"], .script[data-case="t2l"] { border-top-color: var(--series-2); }
+#caseTitle { font-size: 19px; font-weight: 700; margin: 0 0 6px; line-height: 1.25; }
+#steps { margin: 0; padding-left: 26px; }
+#steps li { margin: 0 0 8px; font-size: 16.5px; line-height: 1.38; padding-left: 2px; }
+#steps li::marker { font-weight: 700; }
+sup { font-size: 10px; color: var(--muted); line-height: 0; margin-left: 1px; }
+.foot { grid-area: foot; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.note { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.controls { display: flex; flex-direction: column; gap: 8px; }
 
-/* the slider: one drag control with a 44 px thumb */
-.slider { position: relative; height: 48px; touch-action: none; cursor: pointer; outline: none; margin: 0 22px; }
-.slider .rail { position: absolute; left: 0; right: 0; top: 21px; height: 6px; border-radius: 3px; background: var(--grid); }
-.slider .tick { position: absolute; top: 17px; width: 2px; height: 14px; margin-left: -1px; background: var(--baseline); }
-.slider .thumb {
-  position: absolute; top: 2px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%;
-  background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-  transition: left 0.18s ease;
+details#sources > summary {
+  list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 15px; white-space: nowrap;
 }
-.slider.dragging .thumb { transition: none; }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.stops { position: relative; height: 44px; margin: 0 22px; }
-.stops button {
-  position: absolute; top: 0; transform: translateX(-50%); min-height: 44px; min-width: 44px; padding: 2px 6px;
-  font: inherit; font-size: 14px; color: var(--ink-2); background: none; border: 0; cursor: pointer; white-space: nowrap; line-height: 1.2;
+details#sources > summary::-webkit-details-marker { display: none; }
+.srcbox {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1040px, calc(100vw - 32px)); max-height: 72vh;
+  overflow: auto; -webkit-overflow-scrolling: touch; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 20px; box-shadow: 0 8px 40px rgba(0,0,0,0.28), 0 0 0 100vmax rgba(0,0,0,0.28); z-index: 10; font-size: 14px;
 }
-.stops button:first-child { transform: translateX(-22px); text-align: left; }
-.stops button:last-child { transform: translateX(calc(-100% + 22px)); text-align: right; }
-.stops button[aria-current="true"] { color: var(--ink); font-weight: 650; }
+.srcbox h2 { font-size: 17px; margin: 0 0 6px; }
+.srcbox ol { padding-left: 22px; margin: 6px 0; }
+.srcbox li { margin: 0 0 7px; }
+.srcbox a { color: var(--series-1); overflow-wrap: anywhere; }
+.srcbox .closer { position: sticky; top: 0; float: right; min-width: 44px; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
 
-/* drawing */
-.vessel { fill: color-mix(in srgb, var(--bad-text) 9%, var(--surface)); stroke: color-mix(in srgb, var(--bad-text) 45%, var(--surface)); stroke-width: 2; }
-.cellbody { fill: color-mix(in srgb, var(--series-3) 10%, var(--surface)); stroke: var(--series-3); stroke-width: 4; }
-.gap { fill: var(--surface); }
-.door { fill: var(--series-3); transition: transform 0.6s ease; }
-.lock { fill: var(--ink-2); }
-.lockhole { fill: var(--surface); }
-.pancreas { fill: color-mix(in srgb, var(--neutral-series) 12%, var(--surface)); stroke: var(--ink-2); stroke-width: 2; transition: opacity 0.4s; }
-.pancreas.weak { stroke-dasharray: 5 4; opacity: 0.55; }
-.lbl { fill: var(--ink); font-size: 17px; font-weight: 650; }
-.lbl2 { fill: var(--ink-2); font-size: 15px; }
-.lbl3 { fill: var(--muted); font-size: 14px; }
-.sugar { fill: var(--series-2); transition: opacity 0.45s ease; }
-.key { color: var(--series-1); transition: opacity 0.45s ease; }
-.drip { stroke: var(--series-1); stroke-width: 3; stroke-dasharray: 4 5; fill: none; transition: opacity 0.4s; }
-.flow { stroke: var(--series-2); stroke-width: 4; fill: none; stroke-linecap: round; stroke-dasharray: 7 7; transition: opacity 0.45s ease; }
-.flowhead { fill: var(--series-2); transition: opacity 0.45s ease; }
-.blocked { stroke: var(--bad-text); stroke-width: 3; stroke-linecap: round; transition: opacity 0.45s ease; }
-.gtube { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2; }
-.gfill { fill: var(--series-2); transition: y 0.6s ease, height 0.6s ease; }
-.gmark { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
-@media (prefers-reduced-motion: no-preference) {
-  .moving .flow { animation: flow 0.9s linear infinite; }
-}
-@keyframes flow { to { stroke-dashoffset: -14; } }
-
-/* sources: folded away, scrolls inside itself */
-details.sources { font-size: 13px; }
-details.sources > summary { cursor: pointer; color: var(--ink-2); min-height: 32px; display: flex; align-items: center; gap: 6px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-.srcbody {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 52px; width: min(1100px, calc(100vw - 32px));
-  max-height: 58vh; overflow: auto; -webkit-overflow-scrolling: touch;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.18); z-index: 10;
-}
-.srcbody h3 { font-size: 14px; margin: 6px 0 4px; }
-.srcbody ol { margin: 0; padding-left: 20px; }
-.srcbody li { margin: 0 0 6px; }
-.srcbody .url { overflow-wrap: anywhere; }
+/* plate text */
+.lb { font-size: 21px; fill: #2a2320; paint-order: stroke; stroke: rgba(244,236,228,0.85); stroke-width: 4px; stroke-linejoin: round; }
+.lb.b { font-weight: 700; }
+.lb.m { fill: #6a5d56; font-size: 18px; }
+.lb.warn { fill: #a3221f; font-weight: 650; }
+.lead { stroke: #2a2320; stroke-width: 1.4; fill: none; }
+.leaddot { fill: #2a2320; }
+.fade { transition: opacity 0.6s ease; }
 
 @media (orientation: portrait) {
-  .panels { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-  .bottom { grid-template-columns: 1fr; }
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "pic" "ctl" "side" "foot";
+  }
+  figure { aspect-ratio: 1000 / 820; width: 100%; }
+  .side { display: contents; }
+  .controls { grid-area: ctl; flex-direction: row; gap: 6px; }
+  #play { align-self: stretch; min-width: 110px; }
+  .cases { grid-template-columns: repeat(4, 1fr); flex: 1; }
+  .script { grid-area: side; }
+  #steps li { font-size: 18.5px; margin-bottom: 10px; }
+  #caseTitle { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- the insulin key, pointing down: ring at the top, blade below -->
-    <symbol id="keyshape" viewBox="-12 -12 24 46" overflow="visible">
-      <circle cx="0" cy="0" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
-      <rect x="-2.5" y="7" width="5" height="24" rx="1" fill="currentColor"/>
-      <rect x="2" y="21" width="6" height="3.5" fill="currentColor"/>
-      <rect x="2" y="27" width="6" height="3.5" fill="currentColor"/>
-    </symbol>
-  </defs>
-</svg>
-<main>
-  <div class="top">
-    <h1>Insulin as a key</h1>
-    <span class="sub">How sugar in the blood gets into the body&rsquo;s cells, and what changes in type&nbsp;1 and type&nbsp;2 diabetes</span>
-  </div>
-  <p class="banner" id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+<div class="app">
+  <header>
+    <h1>Insulin: the key that lets sugar into cells</h1>
+    <p id="notice"><strong>For educational use only.</strong> This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    <a class="allpages" href="../index.html">All pages</a>
+  </header>
 
-  <section class="panels" aria-label="Pictures">
-    <figure class="panel" id="panelA">
-      <figcaption>For comparison: healthy</figcaption>
-      <svg id="svgA" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic of the healthy case: insulin keys open the cell doors and sugar moves from the blood into the cell."></svg>
-    </figure>
-    <figure class="panel cur" id="panelB">
-      <figcaption id="capB">Healthy</figcaption>
-      <svg id="svgB" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label=""></svg>
-    </figure>
-  </section>
+  <figure>
+    <svg id="pic" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid meet" role="img" aria-label=""></svg>
+  </figure>
 
-  <div class="legend" aria-label="Key to the picture">
-    <span><svg width="13" height="25" viewBox="-12 -12 24 46" aria-hidden="true" style="color:var(--series-1)"><use href="#keyshape" x="-12" y="-12" width="24" height="46"/></svg>Insulin, the key</span>
-    <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--series-2)"/></svg>Sugar (glucose)</span>
-    <span><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="1" y="2" width="24" height="8" rx="2" fill="var(--series-3)"/></svg>A door into the cell</span>
-    <span><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3 3"/></svg>Healthy blood sugar level</span>
-    <span class="muted">A simplified schematic, not to scale.</span>
-  </div>
-
-  <div class="bottom">
-    <section class="explain" aria-live="polite">
-      <h2 id="stTitle">Healthy: the key opens the door</h2>
-      <p id="s1"></p>
-      <p id="s2"></p>
-    </section>
-    <div class="control">
-      <div class="lever-label" id="sliderLabel">Drag to compare</div>
-      <div class="slider" id="slider" role="slider" tabindex="0" aria-labelledby="sliderLabel"
-           aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="Healthy">
-        <div class="rail"></div>
-        <div class="tick" style="left:0%"></div><div class="tick" style="left:33.333%"></div>
-        <div class="tick" style="left:66.667%"></div><div class="tick" style="left:100%"></div>
-        <div class="thumb" id="thumb" style="left:0%"></div>
+  <div class="side">
+    <div class="controls">
+      <div class="cases" id="cases" role="group" aria-label="Which case to show">
+        <button type="button" data-case="ok" aria-pressed="true"><span class="dot" style="background:var(--series-1)"></span>Healthy</button>
+        <button type="button" data-case="t1" aria-pressed="false"><span class="dot" style="background:var(--bad-text)"></span>Type 1</button>
+        <button type="button" data-case="t2e" aria-pressed="false"><span class="dot" style="background:var(--series-2)"></span>Type 2, early</button>
+        <button type="button" data-case="t2l" aria-pressed="false"><span class="dot" style="background:var(--series-2)"></span>Type 2, later</button>
       </div>
-      <div class="stops" id="stops"></div>
+      <button type="button" id="play" aria-pressed="true"></button>
     </div>
+    <section class="script" id="script" data-case="ok" aria-live="polite">
+      <h2 id="caseTitle"></h2>
+      <ol id="steps"></ol>
+    </section>
   </div>
 
-  <details class="sources" id="sources">
-    <summary>Sources and notes (8 sources)</summary>
-    <div class="srcbody">
-      <p class="muted">Every statement about the body on this page comes from the sources below, each opened and read on 19 December 2026. The key, lock and door are a picture of the idea, following the CDC&rsquo;s description of insulin as a key. The picture is a simplified schematic: the number of keys, doors and sugar dots, and the height of the blood sugar bar, are drawn to show the idea and are not measurements.</p>
-      <h3>Sources</h3>
-      <ol id="srclist">
-        <li data-src="1">National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <em>What Is Diabetes?</em> Last reviewed April 2023. Supports: glucose is the body&rsquo;s main source of energy and also comes from food; insulin is a hormone made by the pancreas that helps glucose get into cells to be used for energy. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes</a></li>
-        <li data-src="2">NIDDK (NIH). <em>Type 1 Diabetes</em>. Last reviewed February 2025. Supports: type 1 diabetes occurs when the body makes little or no insulin; the immune system destroys the cells in the pancreas that make insulin; without enough insulin, glucose in the blood can&rsquo;t get into the cells. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes</a></li>
-        <li data-src="3">NIDDK (NIH). <em>Type 2 Diabetes</em>. Last reviewed May 2017. Supports: in type 2 diabetes the body doesn&rsquo;t make enough insulin or doesn&rsquo;t use insulin well; too much glucose then stays in the blood, and not enough reaches the cells. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes</a></li>
-        <li data-src="4">NIDDK (NIH). <em>Insulin Resistance &amp; Prediabetes</em>. Last reviewed March 2025. Supports: insulin resistance means that cells in muscle, fat and the liver don&rsquo;t respond well to insulin. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance</a></li>
-        <li data-src="5">NIDDK (NIH). <em>Symptoms &amp; Causes of Diabetes</em>. Last reviewed October 2024. Supports: when there isn&rsquo;t enough insulin to balance blood glucose levels, they begin to rise. <a class="url" href="https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes">https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes</a></li>
-        <li data-src="6">Centers for Disease Control and Prevention (CDC). <em>About Insulin Resistance and Type 2 Diabetes</em>. Page dated May 15, 2024. Supports: food is broken down into sugars that circulate in the blood; the rise in blood sugar causes the pancreas to release insulin; insulin acts like a key to let blood sugar into the body&rsquo;s cells; with resistance the pancreas releases more insulin and eventually can&rsquo;t keep up. <a class="url" href="https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html">https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html</a></li>
-        <li data-src="7">MedlinePlus (U.S. National Library of Medicine). <em>Insulin in Blood Test</em>. Last updated September 30, 2026. Supports: insulin helps glucose move from the blood into cells; with insulin resistance the pancreas may make more insulin, but over time may not be able to make enough. <a class="url" href="https://medlineplus.gov/lab-tests/insulin-in-blood-test/">https://medlineplus.gov/lab-tests/insulin-in-blood-test/</a></li>
-        <li data-src="8">American Diabetes Association (ADA). <em>Understanding Type 2 Diabetes</em>. Undated web page, read 19 December 2026. Supports: in type 2 diabetes the body does not use insulin properly (insulin resistance); at first the beta cells make extra insulin to make up for it; over time the pancreas can&rsquo;t make enough insulin to keep blood glucose at normal levels. <a class="url" href="https://diabetes.org/about-diabetes/type-2">https://diabetes.org/about-diabetes/type-2</a></li>
-      </ol>
-    </div>
-  </details>
-</main>
+  <div class="foot">
+    <p class="note">Drawing, greatly enlarged and not to scale: insulin, sugar and the doors are molecules far too small to see. The key and lock are the picture the NIH and the CDC use for insulin. How a cell &ldquo;responds poorly&rdquo; is drawn simply, as fewer doors coming up. The movement is slowed down.</p>
+    <details id="sources">
+      <summary>Sources (10)</summary>
+      <div class="srcbox" role="dialog" aria-label="Sources">
+        <button type="button" class="closer" id="srcClose" aria-label="Close sources">&times;</button>
+        <h2>Sources</h2>
+        <p>Every statement on this page comes from the sources below, each opened and read in December 2026; the small numbers in the steps point to them. The sentences are written in plain words from what each source says. No clinician has reviewed this page yet.</p>
+        <ol id="srclist">
+          <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <em>What Is Diabetes?</em> Last reviewed April 2023. Insulin, a hormone made by the pancreas, helps glucose get into cells to be used for energy. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes</a></li>
+          <li>NIDDK (NIH). <em>Type 1 Diabetes</em>. Last reviewed February 2025. The immune system destroys the cells in the pancreas that make insulin, called beta cells; islets are the clusters of cells in the pancreas that make insulin; the body makes little or no insulin; without enough insulin, glucose can&rsquo;t get into the cells, the cells lack energy and blood glucose goes up. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes</a></li>
+          <li>NIDDK (NIH). <em>Type 2 Diabetes</em>. Last reviewed May 2017. Too much glucose stays in the blood, and not enough reaches the cells. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes</a></li>
+          <li>NIDDK (NIH). <em>Insulin Resistance &amp; Prediabetes</em>. Last reviewed March 2025. Cells in muscle, fat and the liver don&rsquo;t respond well to insulin; when extra glucose can&rsquo;t enter the cells, glucose in the blood is higher; over time the pancreas may not make enough insulin. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance">https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance</a></li>
+          <li>Centers for Disease Control and Prevention (CDC). <em>About Insulin Resistance and Type 2 Diabetes</em>. May 15, 2024. Food is broken down into sugars in the blood; the rise makes the pancreas release insulin; insulin acts like a key to let blood sugar into cells, which use it as energy; blood sugar then returns to a normal level; with resistance the pancreas pumps out more insulin, keeps releasing more while blood sugar stays high, and eventually can&rsquo;t keep up as blood sugar keeps increasing. <a href="https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html">https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html</a></li>
+          <li>MedlinePlus (U.S. National Library of Medicine). <em>Insulin in Blood Test</em>. Last updated September 30, 2026. Insulin helps glucose move from the blood into cells; with insulin resistance the pancreas may make more insulin, but over time may not be able to make enough. <a href="https://medlineplus.gov/lab-tests/insulin-in-blood-test/">https://medlineplus.gov/lab-tests/insulin-in-blood-test/</a></li>
+          <li>MedlinePlus Genetics (U.S. National Library of Medicine). <em>INSR gene</em>. Last updated December 1, 2014. Insulin receptors sit in the outer membrane of many kinds of cells and bind insulin in the blood; part of the receptor sticks out of the cell and part stays inside, where it triggers signals in the cell; insulin controls how much glucose passes from the blood into cells to be used as energy. <a href="https://medlineplus.gov/genetics/gene/insr/">https://medlineplus.gov/genetics/gene/insr/</a></li>
+          <li>Eunice Kennedy Shriver National Institute of Child Health and Human Development (NICHD, NIH). <em>NIH Study Shows How Insulin Stimulates Fat Cells to Take in Glucose</em>. News release, September 7, 2010. After food is digested, glucose is released into the blood; the pancreas secretes insulin, which directs muscle and fat cells to take in glucose; like a key in a lock, insulin binds to receptors on the cell&rsquo;s surface, causing the glucose transporter GLUT4 to come to the surface; inside the cell, GLUT4 is held in small bubbles (vesicles) that carry it to the membrane and merge with it. <a href="https://www.nichd.nih.gov/news/releases/Pages/090710-insulin-stimulates-fat-cells.aspx">https://www.nichd.nih.gov/news/releases/Pages/090710-insulin-stimulates-fat-cells.aspx</a></li>
+          <li>NICHD (NIH). <em>NIH Researchers Discover How Insulin Allows Entry of Glucose Into Cells</em>. News release, May 25, 2005. GLUT4 in the vesicles&rsquo; membrane enters the cell membrane, where it ferries glucose into the cell. <a href="https://www.nichd.nih.gov/newsroom/releases/insulin05">https://www.nichd.nih.gov/newsroom/releases/insulin05</a></li>
+          <li>U.S. Food and Drug Administration approved label: HUMULIN R (insulin human) injection, Eli Lilly and Company, revised June 2023, on DailyMed. Section 12.1 Mechanism of Action: insulin lowers blood glucose by stimulating glucose uptake, especially by skeletal muscle and fat. Cited only for how insulin works, not for any treatment. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f</a></li>
+        </ol>
+        <p><strong>About the drawing.</strong> It is a schematic, greatly enlarged and not to scale. The number of keys, doors and sugar shapes, and the gauge, show the idea and are not measurements; the page shows no numbers. Sugar is drawn as a six-sided ring, insulin as a key and the receptor as a lock. Three choices go beyond what the sources say: in type 2 the keys reach the locks but fewer doors come up (the sources say only that the cells respond poorly); in type 1 the doors stay inside the cell (the sources say insulin brings them up, and that without insulin sugar can&rsquo;t get in); and the islet is drawn with beta cells only, though real islets hold other cells too.</p>
+      </div>
+    </details>
+  </div>
+</div>
 
 <script>
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-
-  // Each case. Counts of keys, dots and how far a door opens are schematic.
-  var STATES = [
-    { label: "Healthy", cap: "Healthy",
-      title: "Healthy: the key opens the door",
-      s1: "After a meal, sugar (glucose) from food goes into the blood. The pancreas, an organ that makes insulin, releases insulin.",
-      s2: "Insulin works like a key. It lets sugar into the body’s cells, where it is used for energy.",
-      pancreas: "makes insulin", weak: false,
-      keys: 4, open: 1, blood: 5, inside: 11, gauge: 0.28 },
-    { label: "Type 1", cap: "Type 1 diabetes",
-      title: "Type 1: little or no key",
-      s1: "In type 1 diabetes, the immune system destroys the cells in the pancreas that make insulin. The body makes little or no insulin.",
-      s2: "Without the key, sugar can’t get into the cells. It builds up in the blood.",
-      pancreas: "little or no insulin", weak: true,
-      keys: 0, open: 0, blood: 15, inside: 1, gauge: 0.86 },
-    { label: "Type 2, early", cap: "Type 2 diabetes, early",
-      title: "Type 2, early: the lock is stiff",
-      s1: "In type 2 diabetes, cells in muscle, fat and the liver respond poorly to insulin. This is called insulin resistance.",
-      s2: "At first, the pancreas makes extra insulin to help get sugar into the cells.",
-      pancreas: "makes extra insulin", weak: false,
-      keys: 8, open: 0.6, blood: 8, inside: 7, gauge: 0.45 },
-    { label: "Type 2, later", cap: "Type 2 diabetes, later",
-      title: "Type 2, later: not enough keys",
-      s1: "Over time, the pancreas can’t make enough insulin to keep up with cells that respond poorly.",
-      s2: "Too much sugar stays in the blood, and not enough reaches the cells.",
-      pancreas: "can’t keep up", weak: false,
-      keys: 5, open: 0.3, blood: 13, inside: 3, gauge: 0.74 }
-  ];
-
-  var DOORS = [112, 240, 368];          // door centres on the cell wall
-  var WALL_Y = 262;                     // top edge of the cell
-  var VES = { x: 16, y: 104, w: 444, h: 128 };
-  var CELL = { x: 16, y: WALL_Y, w: 444, h: 126 };
-  var GAUGE = { x: 490, y: 104, w: 36, h: 284 };
-  // sugar in the blood (avoids the key spots)
-  var BLOOD_PTS = [[40,150],[78,200],[150,128],[205,198],[262,130],[330,206],[352,150],[402,128],[438,196],
-                   [430,216],[175,165],[110,182],[420,158],[96,128],[226,160],[318,124]];
-  // floating keys in the blood (rotation in degrees)
-  var KEY_PTS = [[160,150,-60],[300,152,50],[60,166,30],[420,176,-40],[210,128,80],[380,118,20]];
-  // sugar inside the cell
-  var IN_PTS = [[52,300],[96,330],[150,296],[196,334],[250,304],[300,336],[344,298],[400,326],[436,300],
-                [124,350],[270,352],[380,352]];
-
+  var W = 1000, H = 820;
+  var svg = document.getElementById("pic");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-
+  function f(v) { return (Math.round(v * 10) / 10).toString(); }
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(e);
     return e;
   }
-  function txt(parent, x, y, cls, s, anchor) {
-    var t = el("text", { x: x, y: y, "class": cls }, parent);
-    if (anchor) t.setAttribute("text-anchor", anchor);
-    t.textContent = s;
-    return t;
+  // a smooth open curve through points (Catmull-Rom as cubic Beziers)
+  function seg(p) {
+    var d = "";
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+      d += "C" + f(b[0] + (c[0] - a[0]) / 6) + "," + f(b[1] + (c[1] - a[1]) / 6) + " " + f(c[0] - (e[0] - b[0]) / 6) + "," + f(c[1] - (e[1] - b[1]) / 6) + " " + f(c[0]) + "," + f(c[1]);
+    }
+    return d;
+  }
+  function open(p) { return "M" + f(p[0][0]) + "," + f(p[0][1]) + seg(p); }
+  function blob(p) {
+    var n = p.length, d = "M" + f(p[0][0]) + "," + f(p[0][1]);
+    for (var i = 0; i < n; i++) {
+      var a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+      d += "C" + f(b[0] + (c[0] - a[0]) / 6) + "," + f(b[1] + (c[1] - a[1]) / 6) + " " + f(c[0] - (e[0] - b[0]) / 6) + "," + f(c[1] - (e[1] - b[1]) / 6) + " " + f(c[0]) + "," + f(c[1]);
+    }
+    return d + "Z";
+  }
+  // an irregular round outline
+  function roundish(cx, cy, rx, ry, n, wob, rnd) {
+    var p = [];
+    for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, k = 1 + (rnd() - 0.5) * wob; p.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+    return blob(p);
+  }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function frac(x) { return x - Math.floor(x); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // ---------- geometry ----------
+  var cap = function (x) { return 5 * Math.sin(x / 170 + 0.6); };          // the vessel's gentle curve
+  var memb = function (x) { return 518 + 4 * Math.sin(x / 120 + 1); };      // top of the cell membrane
+  var REC = [170, 470, 770];                                              // receptors (the locks)
+  var DOOR = [250, 310, 550, 610, 850, 910];                              // sugar door sites
+  var CLEFT = [280, 580, 880];                                            // gaps in the vessel wall
+  var HOME_Y = 614;                                                       // where a door waits inside, in its bubble
+  var SPARE = [[205, 668], [515, 676], [815, 668]];                       // spare bubbles that stay inside
+  var NUC = [[62, 0], [392, 0], [700, 0], [968, 0]];
+  var IC = { x: 150, y: 146, r: 124 };                                    // the islet magnifier
+
+  // ---------- the cases ----------
+  var CASES = {
+    ok: { title: "Healthy: the key brings the doors up", beta: "beta cells make insulin", betaWarn: false,
+      steps: [["After a meal, food is broken down into sugar (glucose), which travels in the blood.", "5,8"],
+              ["The rise in blood sugar makes the pancreas release insulin. Insulin is made by beta cells, in clusters called islets.", "5,2"],
+              ["Insulin works like a key in a lock. It attaches to receptors on the surface of cells, mainly muscle and fat cells.", "8,7,10"],
+              ["The receptor sends a signal inside the cell. Sugar doors (glucose transporters) move up to the surface and carry sugar in.", "7,8,9"],
+              ["The cell uses the sugar for energy, and the blood sugar returns to a normal level.", "5,1"]],
+      islet: 3, blood: 4, dock: [1, 1, 1], doors: [1, 1, 1, 1, 1, 1], sugar: 8, fluid: 2, gauge: 0.3, sig: 1, immune: false, energy: "sugar used for energy" },
+    t1: { title: "Type 1: the key is missing", beta: "beta cells destroyed", betaWarn: true,
+      steps: [["In type 1 diabetes, the immune system destroys the beta cells in the pancreas that make insulin.", "2"],
+              ["The body makes little or no insulin.", "2"],
+              ["Without insulin, sugar in the blood can’t get into the cells.", "2"],
+              ["The cells lack energy, and the blood sugar goes up.", "2"]],
+      islet: 0, blood: 0, dock: [0, 0, 0], doors: [0, 0, 0, 0, 0, 0], sugar: 26, fluid: 9, gauge: 0.86, sig: 0, immune: true, energy: "cell short of energy" },
+    t2e: { title: "Type 2, early: the cells respond poorly", beta: "beta cells make extra insulin", betaWarn: false,
+      steps: [["In type 2 diabetes, cells in muscle, fat and the liver don’t respond well to insulin. This is called insulin resistance.", "4"],
+              ["Less sugar gets into the cells, so more stays in the blood.", "4"],
+              ["The pancreas pumps out extra insulin to get more sugar into the cells.", "5,6"],
+              ["While blood sugar stays high, the pancreas keeps releasing more insulin.", "5"]],
+      islet: 7, blood: 10, dock: [1, 1, 1], doors: [0, 0, 1, 0, 0, 1], sugar: 15, fluid: 5, gauge: 0.52, sig: 0.3, immune: false, energy: "less sugar for energy" },
+    t2l: { title: "Type 2, later: not enough keys", beta: "beta cells can’t keep up", betaWarn: true,
+      steps: [["Over time, the pancreas can’t keep up. It can’t make enough insulin for cells that respond poorly.", "5,6,4"],
+              ["Too much sugar stays in the blood, and not enough reaches the cells.", "3"],
+              ["The blood sugar keeps rising.", "5"]],
+      islet: 2, blood: 4, dock: [1, 1, 0], doors: [0, 0, 1, 0, 0, 0], sugar: 23, fluid: 8, gauge: 0.8, sig: 0.3, immune: false, energy: "little sugar for energy" }
+  };
+
+  // ---------- paints ----------
+  var defs = el("defs", {}, svg);
+  function lin(id, stops, x2, y2) {
+    var g = el("linearGradient", { id: id, x1: 0, y1: 0, x2: x2 === undefined ? 0 : x2, y2: y2 === undefined ? 1 : y2 }, defs);
+    stops.forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] === undefined ? 1 : s[2] }, g); });
+  }
+  function rad(id, stops, cx, cy, r) {
+    var g = el("radialGradient", { id: id, cx: cx || 0.5, cy: cy || 0.5, r: r || 0.5 }, defs);
+    stops.forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] === undefined ? 1 : s[2] }, g); });
+  }
+  lin("gPlasma", [[0, "#f3d2bd"], [0.35, "#f8e3d1"], [0.7, "#f7dfcb"], [1, "#efc8b2"]]);
+  lin("gWall", [[0, "#eab9a8"], [1, "#d99886"]]);
+  lin("gCell", [[0, "#e5a69c"], [0.25, "#d98c84"], [1, "#c6706b"]]);
+  lin("gFluid", [[0, "#f4e4d4"], [1, "#f6eadc"]]);
+  lin("gKey", [[0, "#7db4f2"], [0.5, "#2f7fdc"], [1, "#1b56a3"]], 1, 1);
+  lin("gRec", [[0, "#ab9be0"], [1, "#6553a6"]], 1, 1);
+  lin("gDoor", [[0, "#5fd3a8"], [0.55, "#22a77a"], [1, "#137255"]], 1, 0);
+  lin("gMem", [[0, "#f6e3cf"], [0.5, "#e9caae"], [1, "#f3dcc6"]]);
+  rad("gRbcFace", [[0, "#e88c8a"], [0.42, "#d24a50"], [0.8, "#b52a33"], [1, "#8c1b26"]]);
+  lin("gRbcSide", [[0, "#d9545a"], [0.5, "#b8303a"], [1, "#8c1b26"]]);
+  rad("gNuc", [[0, "#b98aa5"], [0.7, "#8b5577"], [1, "#6f3d5e"]], 0.45, 0.4, 0.6);
+  rad("gSugar", [[0, "#ffc39e"], [0.55, "#f07a45"], [1, "#c94f22"]], 0.4, 0.35, 0.7);
+  rad("gIslet", [[0, "#f8e2d2"], [0.8, "#f1cfbc"], [1, "#e9bda7"]]);
+  rad("gBeta", [[0, "#fbe6d8"], [1, "#efc6b1"]], 0.45, 0.4, 0.6);
+  rad("gAcinus", [[0, "#e7a9a2"], [1, "#d48b85"]]);
+  rad("gGlow", [[0, "#ffe7a3", 0.95], [0.5, "#ffc66b", 0.45], [1, "#ffb347", 0]]);
+  rad("gLymph", [[0, "#cdbfeb"], [1, "#9583c7"]], 0.4, 0.35, 0.7);
+  rad("gVes", [[0, "#fbf0e4", 0.2], [0.8, "#f6e2cf", 0.55], [1, "#d9a98e", 0.9]]);
+  rad("gShadow", [[0.82, "#000", 0], [1, "#000", 0.22]]);
+  // striated muscle: dark A bands and thin Z lines across the fibre
+  var pat = el("pattern", { id: "pStri", width: 18, height: 26, patternUnits: "userSpaceOnUse" }, defs);
+  el("rect", { x: 0, y: 0, width: 9, height: 26, fill: "#8e2f39", opacity: 0.16 }, pat);
+  el("rect", { x: 3, y: 0, width: 3, height: 26, fill: "#fff", opacity: 0.08 }, pat);
+  el("rect", { x: 13.2, y: 0, width: 1.3, height: 26, fill: "#7a2430", opacity: 0.3 }, pat);
+  el("rect", { x: 0, y: 25, width: 18, height: 1.2, fill: "#fff3ee", opacity: 0.35 }, pat);
+  var clipC = el("clipPath", { id: "clipIslet" }, defs); el("circle", { cx: IC.x, cy: IC.y, r: IC.r }, clipC);
+  var clipM = el("clipPath", { id: "clipMuscle" }, defs);
+  var clipP = el("clipPath", { id: "clipPlate" }, defs); el("rect", { x: 0, y: 0, width: W, height: H, rx: 18 }, clipP);
+
+  // the key: insulin, pointing down; origin at the middle of the shaft
+  var keyD = "M-10,-17a10,10 0 1,0 20,0a10,10 0 1,0 -20,0Z M-4,-17a4,4 0 1,1 8,0a4,4 0 1,1 -8,0Z M-3.5,-8h7v31.5a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2Z M3.5,13h6.5v4.2h-6.5Z M3.5,19.5h5v4h-5Z";
+  function key(parent, scale) {
+    var g = el("g", {}, parent);
+    el("path", { d: keyD, fill: "url(#gKey)", stroke: "#123f7c", "stroke-width": 1.3, "fill-rule": "evenodd", transform: "scale(" + (scale || 1) + ")" }, g);
+    return g;
+  }
+  // a sugar (glucose) ring, drawn as a six-sided ring
+  function hexD(r) { var d = ""; for (var i = 0; i < 6; i++) { var a = Math.PI / 6 + i * Math.PI / 3; d += (i ? "L" : "M") + f(Math.cos(a) * r) + "," + f(Math.sin(a) * r); } return d + "Z"; }
+  var HEX = hexD(8), HEXIN = hexD(3.2);
+  function sugar(parent) {
+    var g = el("g", {}, parent);
+    el("path", { d: HEX, fill: "url(#gSugar)", stroke: "#a63e17", "stroke-width": 1.2, "stroke-linejoin": "round" }, g);
+    el("path", { d: HEXIN, fill: "#fff1e6", opacity: 0.75 }, g);
+    return g;
+  }
+  // a sugar door (glucose transporter): two halves with a channel between
+  function door(parent) {
+    var g = el("g", {}, parent);
+    el("path", { d: "M-15,-12 q0,-6 6,-6 h5 v44 h-5 q-6,0 -6,-6Z", fill: "url(#gDoor)", stroke: "#0f5a43", "stroke-width": 1.3 }, g);
+    el("path", { d: "M15,-12 q0,-6 -6,-6 h-5 v44 h5 q6,0 6,-6Z", fill: "url(#gDoor)", stroke: "#0f5a43", "stroke-width": 1.3 }, g);
+    el("rect", { x: -4, y: -16, width: 8, height: 40, fill: "#0e4a37", opacity: 0.55 }, g);
+    el("path", { d: "M-12,-10 v26 M12,-10 v26", stroke: "#b9f1db", "stroke-width": 1.4, opacity: 0.55 }, g);
+    return g;
   }
 
-  function buildPanel(svg) {
-    var r = { svg: svg };
-    // pancreas
-    r.pancreas = el("path", { "class": "pancreas",
-      d: "M24,46 C26,20 80,14 132,20 C182,26 228,22 252,34 C268,42 262,64 242,66 C204,70 176,62 134,68 C92,74 22,76 24,46 Z" }, svg);
-    txt(svg, 44, 50, "lbl", "Pancreas");
-    r.pstate = txt(svg, 272, 50, "lbl2", "");
-    r.drip = el("path", { "class": "drip", d: "M134,70 L134,104" }, svg);
+  // ---------- the plate ----------
+  el("rect", { x: 0, y: 0, width: W, height: H, rx: 18, fill: "#f4ece4" }, svg);
+  var R = rng(7);
 
-    // blood vessel
-    el("rect", { "class": "vessel", x: VES.x, y: VES.y, width: VES.w, height: VES.h, rx: 18 }, svg);
-    txt(svg, VES.x + 12, VES.y + VES.h - 10, "lbl3", "Blood");
-
-    // cell with three doors in its wall
-    el("rect", { "class": "cellbody", x: CELL.x, y: CELL.y, width: CELL.w, height: CELL.h, rx: 22 }, svg);
-    txt(svg, CELL.x + 14, CELL.y + CELL.h - 12, "lbl2", "Body cell (muscle, fat, liver)");
-    r.doors = []; r.flows = []; r.blocks = [];
-    DOORS.forEach(function (x) {
-      el("rect", { "class": "gap", x: x - 22, y: WALL_Y - 4, width: 44, height: 8 }, svg);
-      var g = el("g", {}, svg);
-      var door = el("g", { "class": "door" }, g);
-      el("rect", { x: x - 22, y: WALL_Y - 5, width: 44, height: 10, rx: 2 }, door);
-      r.doors.push(door);
-      // the lock sits on the wall beside the door; the key fits here
-      el("rect", { "class": "lock", x: x + 24, y: WALL_Y - 8, width: 16, height: 16, rx: 3 }, svg);
-      el("circle", { "class": "lockhole", cx: x + 32, cy: WALL_Y - 2, r: 2.6 }, svg);
-      el("rect", { "class": "lockhole", x: x + 30.8, y: WALL_Y - 1, width: 2.4, height: 5 }, svg);
-      var fx = x - 12;
-      var fl = el("path", { "class": "flow", d: "M" + fx + "," + (WALL_Y - 30) + " L" + fx + "," + (WALL_Y + 22) }, svg);
-      var fh = el("path", { "class": "flowhead", d: "M" + (fx - 7) + "," + (WALL_Y + 20) + " L" + (fx + 7) + "," + (WALL_Y + 20) + " L" + fx + "," + (WALL_Y + 31) + " Z" }, svg);
-      r.flows.push([fl, fh]);
-      var bx = el("g", { "class": "blocked" }, svg);
-      el("path", { d: "M" + (x - 6) + "," + (WALL_Y - 26) + " L" + (x + 6) + "," + (WALL_Y - 14) +
-                      " M" + (x + 6) + "," + (WALL_Y - 26) + " L" + (x - 6) + "," + (WALL_Y - 14) }, bx);
-      r.blocks.push(bx);
-    });
-
-    // sugar in the blood and in the cell
-    r.blood = BLOOD_PTS.map(function (p, i) {
-      return { node: el("circle", { "class": "sugar", cx: p[0], cy: p[1], r: 7 }, svg), x: p[0], y: p[1], ph: i * 1.7 };
-    });
-    r.inside = IN_PTS.map(function (p) { return el("circle", { "class": "sugar in", cx: p[0], cy: p[1], r: 7 }, svg); });
-
-    // keys: three docked at the doors, the rest floating
-    r.docked = DOORS.map(function (x) {
-      return el("use", { href: "#keyshape", "class": "key", x: x + 20, y: WALL_Y - 46, width: 24, height: 46 }, svg);
-    });
-    r.floating = KEY_PTS.map(function (p, i) {
-      var g = el("g", { "class": "key", transform: "translate(" + p[0] + "," + p[1] + ") rotate(" + p[2] + ")" }, svg);
-      el("use", { href: "#keyshape", x: -12, y: -20, width: 24, height: 46 }, g);
-      return { node: g, x: p[0], y: p[1], rot: p[2], ph: i * 2.3 };
-    });
-
-    // blood sugar bar
-    txt(svg, GAUGE.x + GAUGE.w / 2, 70, "lbl3", "Blood", "middle");
-    txt(svg, GAUGE.x + GAUGE.w / 2, 87, "lbl3", "sugar", "middle");
-    el("rect", { "class": "gtube", x: GAUGE.x, y: GAUGE.y, width: GAUGE.w, height: GAUGE.h, rx: 8 }, svg);
-    r.gfill = el("rect", { "class": "gfill", x: GAUGE.x + 4, y: GAUGE.y + GAUGE.h - 4, width: GAUGE.w - 8, height: 0, rx: 5 }, svg);
-    var hy = GAUGE.y + GAUGE.h - 4 - STATES[0].gauge * (GAUGE.h - 8);
-    el("line", { "class": "gmark", x1: GAUGE.x - 6, x2: GAUGE.x + GAUGE.w + 6, y1: hy, y2: hy }, svg);
-    return r;
+  // tissue fluid between the vessel and the cell, with fine fibres
+  el("rect", { x: 0, y: 420, width: W, height: 120, fill: "url(#gFluid)" }, svg);
+  for (var i = 0; i < 7; i++) {
+    var y0 = 446 + i * 9, pts = [];
+    for (var x = -20; x <= 1020; x += 60) pts.push([x, y0 + Math.sin(x / 47 + i * 1.7) * 7]);
+    el("path", { d: open(pts), stroke: "#e7d3bd", "stroke-width": 2.2, fill: "none", opacity: 0.8 }, svg);
   }
 
-  function render(r, s) {
-    r.pstate.textContent = s.pancreas;
-    r.pancreas.classList.toggle("weak", s.weak);
-    r.drip.style.opacity = s.keys ? 1 : 0;
-    var docked = Math.min(s.keys, DOORS.length);
-    r.docked.forEach(function (k, i) { k.style.opacity = i < docked ? 1 : 0; });
-    r.floating.forEach(function (k, i) { k.node.style.opacity = i < s.keys - docked ? 1 : 0; });
-    r.doors.forEach(function (d) { d.style.transform = "translateX(" + (s.open * 40) + "px)"; });
-    r.flows.forEach(function (f) {
-      var o = s.open > 0 ? 0.35 + 0.65 * s.open : 0;
-      f[0].style.opacity = o; f[1].style.opacity = o;
-      f[0].style.strokeWidth = s.open > 0 ? (1.5 + 3 * s.open) : 0;
-    });
-    r.blocks.forEach(function (b) { b.style.opacity = s.open > 0 ? 0 : 1; });
-    r.blood.forEach(function (d, i) { d.node.style.opacity = i < s.blood ? 1 : 0; });
-    r.inside.forEach(function (d, i) { d.style.opacity = i < s.inside ? 1 : 0; });
-    var h = s.gauge * (GAUGE.h - 8);
-    r.gfill.setAttribute("height", h.toFixed(1));
-    r.gfill.setAttribute("y", (GAUGE.y + GAUGE.h - 4 - h).toFixed(1));
-    r.svg.classList.toggle("moving", s.open > 0);
+  // the muscle cell, cut lengthwise
+  var mpts = []; for (var x = -10; x <= 1010; x += 20) mpts.push([x, memb(x) + 7]);
+  var cellD = open(mpts) + "L1010,830L-10,830Z";
+  el("path", { d: cellD }, clipM);
+  el("path", { d: cellD, fill: "url(#gCell)" }, svg);
+  var mus = el("g", { "clip-path": "url(#clipMuscle)" }, svg);
+  el("rect", { x: 0, y: 500, width: W, height: 330, fill: "url(#pStri)" }, mus);
+  for (var j = 0; j < 11; j++) { var yy = 560 + j * 24 + R() * 6, pp = []; for (var x = -20; x <= 1020; x += 80) pp.push([x, yy + Math.sin(x / 90 + j) * 3]); el("path", { d: open(pp), stroke: "#f4c6bd", "stroke-width": 1.4, fill: "none", opacity: 0.55 }, mus); }
+  el("rect", { x: 0, y: 520, width: W, height: 40, fill: "#f3c1b6", opacity: 0.35 }, mus);   // softer layer under the membrane
+  NUC.forEach(function (n) {
+    var cy = memb(n[0]) + 30;
+    el("ellipse", { cx: n[0], cy: cy + 2, rx: 48, ry: 12, fill: "#7c3b4e", opacity: 0.18 }, mus);
+    el("path", { d: roundish(n[0], cy, 46, 10.5, 12, 0.12, R), fill: "url(#gNuc)", stroke: "#5e2f4c", "stroke-width": 1.2 }, mus);
+    for (var k = 0; k < 7; k++) el("circle", { cx: n[0] - 34 + R() * 68, cy: cy - 5 + R() * 10, r: 1.4 + R() * 1.4, fill: "#5d2c4b", opacity: 0.5 }, mus);
+  });
+  lin("gCut", [[0, "#f4ece4", 0], [0.55, "#f4ece4", 0.88], [1, "#f4ece4", 0.97]]);
+  el("rect", { x: 0, y: 690, width: W, height: 140, fill: "url(#gCut)" }, svg);
+  // the cell membrane: a double layer of fat molecules
+  var mtop = [], mbot = [];
+  for (var x = -10; x <= 1010; x += 10) { mtop.push([x, memb(x) - 3]); mbot.push([x, memb(x) + 13]); }
+  el("path", { d: open(mtop) + "L" + mbot.slice().reverse().map(function (p) { return f(p[0]) + "," + f(p[1]); }).join("L") + "Z", fill: "url(#gMem)", stroke: "#bf8f78", "stroke-width": 1 }, svg);
+  var heads = el("g", { fill: "#efcfb4", stroke: "#b98570", "stroke-width": 0.7 }, svg);
+  for (var x = -4; x <= 1004; x += 6.2) { el("circle", { cx: f(x), cy: f(memb(x) - 1), r: 2.7 }, heads); el("circle", { cx: f(x + 3.1), cy: f(memb(x + 3.1) + 11), r: 2.7 }, heads); }
+
+  // the small blood vessel (capillary), cut open along its length
+  var lumTop = [], lumBot = [], wTop = [], wBot = [];
+  for (var x = -20; x <= 1020; x += 20) { lumTop.push([x, 304 + cap(x)]); lumBot.push([x, 404 + cap(x)]); wTop.push([x, 288 + cap(x)]); wBot.push([x, 420 + cap(x)]); }
+  el("path", { d: open(wTop) + "L1020,250L-20,250Z", fill: "#f4ece4" }, svg);
+  el("path", { d: open(lumTop) + "L" + lumBot.slice().reverse().map(function (p) { return f(p[0]) + "," + f(p[1]); }).join("L") + "Z", fill: "url(#gPlasma)" }, svg);
+  var flowG = el("g", {}, svg);     // red cells, sugar and keys in the blood go here (under the walls)
+  // walls: flat lining cells with their bulging nuclei
+  function wallCell(x0, x1, top) {
+    var p = [], q = [];
+    for (var x = x0; x <= x1 + 0.1; x += (x1 - x0) / 10) {
+      var y = top ? 288 + cap(x) : 404 + cap(x);
+      p.push([x, y]); q.push([x, y + 16]);
+    }
+    var mid = (x0 + x1) / 2, bulge = top ? 1 : -1;
+    var d = open(p) + "L" + q.slice().reverse().map(function (r) { return f(r[0]) + "," + f(r[1]); }).join("L") + "Z";
+    el("path", { d: d, fill: "url(#gWall)", stroke: "#b5705f", "stroke-width": 1.2 }, svg);
+    var ny = top ? 304 + cap(mid) : 404 + cap(mid);
+    el("ellipse", { cx: mid, cy: ny + bulge * 2, rx: Math.min(30, (x1 - x0) / 4), ry: 7, fill: "url(#gNuc)", stroke: "#6f3d5e", "stroke-width": 1 }, svg);
   }
+  [[-20, 150], [156, 390], [396, 640], [646, 860], [866, 1020]].forEach(function (s) { wallCell(s[0], s[1], true); });
+  var bx = [-20].concat([].concat.apply([], CLEFT.map(function (c) { return [c - 9, c + 9]; }))).concat([1020]);
+  for (var b = 0; b < bx.length; b += 2) wallCell(bx[b], bx[b + 1], false);
+  el("path", { d: open(wBot), stroke: "#c4907e", "stroke-width": 1.2, fill: "none", "stroke-dasharray": "2 3", opacity: 0.7 }, svg);
 
-  var A = buildPanel(document.getElementById("svgA"));
-  var B = buildPanel(document.getElementById("svgB"));
-  render(A, STATES[0]);
+  // ---------- the moving things in the blood ----------
+  var RBC = [];
+  for (var i = 0; i < 8; i++) {
+    var g = el("g", {}, flowG), face = i % 3 !== 1;
+    if (face) { el("ellipse", { cx: 0, cy: 0, rx: 25, ry: 21, fill: "url(#gRbcFace)", stroke: "#7d1620", "stroke-width": 1 }, g); }
+    else { el("path", { d: "M-26,0 C-26,-12 -14,-11 0,-7 C14,-11 26,-12 26,0 C26,12 14,11 0,7 C-14,11 -26,12 -26,0Z", fill: "url(#gRbcSide)", stroke: "#7d1620", "stroke-width": 1 }, g); }
+    RBC.push({ g: g, x0: i * 131 + 40, y: 330 + (i * 37 % 60), rot: (i * 47) % 50 - 25, ph: i * 1.3 });
+  }
+  var BLOOD_SUGAR = [];
+  var R2 = rng(11);
+  for (var i = 0; i < 26; i++) BLOOD_SUGAR.push({ g: sugar(flowG), x0: (i * 389) % 1040, y: 318 + R2() * 76, ph: R2() * 6, rot: R2() * 60 });
+  var BLOOD_KEYS = [];
+  for (var i = 0; i < 12; i++) BLOOD_KEYS.push({ g: key(flowG, 0.82), x0: (i * 263 + 90) % 1040, y: 322 + (i * 29 % 66), ph: i * 2.1, rot: (i * 67) % 140 - 70 });
+  // sugar that has left the blood and waits in the tissue fluid
+  var FLUID_SUGAR = [];
+  var R3 = rng(5);
+  for (var i = 0; i < 10; i++) FLUID_SUGAR.push({ g: sugar(svg), x: [120, 400, 690, 960, 40, 330, 640, 440, 760, 210][i], y: 448 + R3() * 40, ph: R3() * 6 });
 
-  // slider
-  var slider = document.getElementById("slider");
-  var thumb = document.getElementById("thumb");
-  var stops = document.getElementById("stops");
-  var cur = -1;
-  STATES.forEach(function (s, i) {
-    var b = document.createElement("button");
-    b.type = "button"; b.textContent = s.label;
-    b.style.left = (i / (STATES.length - 1) * 100) + "%";
-    b.addEventListener("click", function () { setState(i, true); });
-    stops.appendChild(b);
+  // ---------- receptors, doors and bubbles ----------
+  var sigG = el("g", {}, svg);
+  var DOCK = [];
+  REC.forEach(function (rx) {
+    var y0 = memb(rx);
+    var g = el("g", {}, svg);
+    el("rect", { x: rx - 9, y: y0 - 8, width: 6, height: 34, rx: 2, fill: "url(#gRec)", stroke: "#3f2f7a", "stroke-width": 1 }, g);
+    el("rect", { x: rx + 3, y: y0 - 8, width: 6, height: 34, rx: 2, fill: "url(#gRec)", stroke: "#3f2f7a", "stroke-width": 1 }, g);
+    el("ellipse", { cx: rx - 9, cy: y0 + 32, rx: 8, ry: 10, fill: "url(#gRec)", stroke: "#3f2f7a", "stroke-width": 1 }, g);
+    el("ellipse", { cx: rx + 9, cy: y0 + 32, rx: 8, ry: 10, fill: "url(#gRec)", stroke: "#3f2f7a", "stroke-width": 1 }, g);
+    el("path", { d: "M" + (rx - 4) + "," + (y0 - 6) + " C" + (rx - 28) + "," + (y0 - 8) + " " + (rx - 26) + "," + (y0 - 44) + " " + (rx - 13) + "," + (y0 - 42) + " C" + (rx - 4) + "," + (y0 - 40) + " " + (rx - 4) + "," + (y0 - 24) + " " + (rx - 4) + "," + (y0 - 6) + "Z", fill: "url(#gRec)", stroke: "#3f2f7a", "stroke-width": 1.2 }, g);
+    el("path", { d: "M" + (rx + 4) + "," + (y0 - 6) + " C" + (rx + 28) + "," + (y0 - 8) + " " + (rx + 26) + "," + (y0 - 44) + " " + (rx + 13) + "," + (y0 - 42) + " C" + (rx + 4) + "," + (y0 - 40) + " " + (rx + 4) + "," + (y0 - 24) + " " + (rx + 4) + "," + (y0 - 6) + "Z", fill: "url(#gRec)", stroke: "#3f2f7a", "stroke-width": 1.2 }, g);
+    var glow = el("ellipse", { cx: rx, cy: y0 + 34, rx: 26, ry: 18, fill: "url(#gGlow)", opacity: 0 }, g);
+    var k = key(svg, 1);
+    DOCK.push({ x: rx, y: y0 - 33, g: k, glow: glow, v: 1 });
+  });
+  var SPAREG = SPARE.map(function (s) {
+    var g = el("g", { transform: "translate(" + s[0] + "," + s[1] + ")" }, svg);
+    el("circle", { r: 25, fill: "url(#gVes)", stroke: "#b88670", "stroke-width": 2.4 }, g);
+    var d = door(g); d.setAttribute("transform", "scale(0.72) translate(0,-4)");
+    return g;
+  });
+  var DOORS = DOOR.map(function (dx, i) {
+    var ves = el("circle", { cx: dx, cy: HOME_Y + 6, r: 25, fill: "url(#gVes)", stroke: "#b88670", "stroke-width": 2.4 }, svg);
+    var d = door(svg);
+    return { x: dx, top: memb(dx) - 2, ves: ves, g: d, p: 1, unit: Math.floor(i / 2) };
+  });
+  // the signal paths from each receptor to its unit's doors
+  var SIG = DOOR.map(function (dx, i) {
+    var rx = REC[Math.floor(i / 2)], y0 = memb(rx) + 44;
+    var p = el("path", { d: "M" + rx + "," + y0 + " Q" + ((rx + dx) / 2) + "," + (y0 + 46) + " " + dx + "," + (HOME_Y - 12), stroke: "#e9a531", "stroke-width": 2.4, fill: "none", "stroke-dasharray": "3 6", opacity: 0 }, sigG);
+    var dots = [0, 1].map(function () { return el("circle", { r: 7, fill: "url(#gGlow)", opacity: 0 }, sigG); });
+    return { path: p, dots: dots, len: 0 };
   });
 
-  function setState(i, snap) {
-    if (snap) thumb.style.left = (i / (STATES.length - 1) * 100) + "%";
-    if (i === cur) return;
-    cur = i;
-    var s = STATES[i];
-    render(B, s);
-    document.getElementById("capB").textContent = s.cap;
-    document.getElementById("stTitle").textContent = s.title;
-    document.getElementById("s1").textContent = s.s1;
-    document.getElementById("s2").textContent = s.s2;
-    document.getElementById("svgB").setAttribute("aria-label", "Schematic of " + s.cap + ": " + s.s1 + " " + s.s2);
-    slider.setAttribute("aria-valuenow", String(i));
-    slider.setAttribute("aria-valuetext", s.label);
-    Array.prototype.forEach.call(stops.children, function (b, j) { b.setAttribute("aria-current", String(j === i)); });
-    document.body.setAttribute("data-state", String(i));
-  }
-
-  function fracFrom(e) {
-    var rc = slider.getBoundingClientRect();
-    return Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width));
-  }
-  var dragging = false;
-  slider.addEventListener("pointerdown", function (e) {
-    dragging = true; slider.classList.add("dragging");
-    try { slider.setPointerCapture(e.pointerId); } catch (err) {}
-    var f = fracFrom(e);
-    thumb.style.left = (f * 100) + "%";
-    setState(Math.round(f * (STATES.length - 1)), false);
-    e.preventDefault();
-  });
-  slider.addEventListener("pointermove", function (e) {
-    if (!dragging) return;
-    var f = fracFrom(e);
-    thumb.style.left = (f * 100) + "%";
-    setState(Math.round(f * (STATES.length - 1)), false);
-  });
-  function endDrag() {
-    if (!dragging) return;
-    dragging = false; slider.classList.remove("dragging");
-    thumb.style.left = (cur / (STATES.length - 1) * 100) + "%";
-  }
-  slider.addEventListener("pointerup", endDrag);
-  slider.addEventListener("pointercancel", endDrag);
-  slider.addEventListener("keydown", function (e) {
-    var n = cur;
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") n = Math.min(STATES.length - 1, cur + 1);
-    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") n = Math.max(0, cur - 1);
-    else if (e.key === "Home") n = 0;
-    else if (e.key === "End") n = STATES.length - 1;
-    else return;
-    e.preventDefault(); setState(n, true);
+  // sugar crossing into the cell: three per door, each on the same route
+  var CROSS = [], R4 = rng(3);
+  DOOR.forEach(function (dx, i) {
+    var cl = CLEFT[Math.floor(i / 2)], top = memb(dx);
+    for (var k = 0; k < 3; k++) {
+      var jit = (k - 1) * 16;
+      var pts = [[cl - 70 + k * 40 + (i % 2) * 30, 330 + k * 22], [cl, 420 + cap(cl)], [dx, top - 26], [dx, top + 30], [dx + jit, top + 104]];
+      var glow = el("circle", { r: 16, fill: "url(#gGlow)", opacity: 0 }, svg);
+      CROSS.push({ door: i, k: k, pts: pts, g: sugar(svg), glow: glow });
+    }
   });
 
-  setState(0, true);
+  // ---------- the islet magnifier ----------
+  var isl = el("g", { "clip-path": "url(#clipIslet)" }, svg);
+  el("circle", { cx: IC.x, cy: IC.y, r: IC.r, fill: "#e3a59c" }, isl);
+  var R5 = rng(21);
+  // the gland around the islet: small rosettes of cells round a tiny duct
+  [[60, 60], [118, 36], [205, 40], [252, 98], [262, 170], [40, 128], [52, 198], [118, 252], [205, 250]].forEach(function (a) {
+    for (var s = 0; s < 8; s++) {
+      var a0 = s / 8 * Math.PI * 2, a1 = (s + 1) / 8 * Math.PI * 2, r0 = 5, r1 = 30 + R5() * 5;
+      el("path", { d: "M" + f(a[0] + Math.cos(a0) * r0) + "," + f(a[1] + Math.sin(a0) * r0) + " L" + f(a[0] + Math.cos(a0) * r1) + "," + f(a[1] + Math.sin(a0) * r1) +
+        " A" + r1 + "," + r1 + " 0 0 1 " + f(a[0] + Math.cos(a1) * r1) + "," + f(a[1] + Math.sin(a1) * r1) + " L" + f(a[0] + Math.cos(a1) * r0) + "," + f(a[1] + Math.sin(a1) * r0) + "Z",
+        fill: "url(#gAcinus)", stroke: "#b0675f", "stroke-width": 1 }, isl);
+      var am = (a0 + a1) / 2;
+      el("circle", { cx: f(a[0] + Math.cos(am) * 22), cy: f(a[1] + Math.sin(am) * 22), r: 3.2, fill: "#7b3e5c", opacity: 0.75 }, isl);
+      for (var q = 0; q < 2; q++) el("circle", { cx: f(a[0] + Math.cos(am + (q - 0.5) * 0.25) * 11), cy: f(a[1] + Math.sin(am + (q - 0.5) * 0.25) * 11), r: 1.6, fill: "#9a4b6c", opacity: 0.6 }, isl);
+    }
+    el("circle", { cx: a[0], cy: a[1], r: 4, fill: "#f6dccd" }, isl);
+  });
+  // the islet
+  var ipts = []; for (var i = 0; i < 14; i++) { var a = i / 14 * Math.PI * 2; ipts.push([IC.x + 4 + Math.cos(a) * (74 + Math.sin(i * 2.3) * 6), IC.y + 4 + Math.sin(a) * (68 + Math.cos(i * 1.7) * 6)]); }
+  el("path", { d: blob(ipts), fill: "url(#gIslet)", stroke: "#c98f7a", "stroke-width": 2 }, isl);
+  // the islet's own small vessel
+  var ICAP = [[10, 236], [70, 214], [130, 206], [190, 196], [240, 176], [290, 150]];
+  el("path", { d: open(ICAP), stroke: "#a9504c", "stroke-width": 19, fill: "none", "stroke-linecap": "round" }, isl);
+  el("path", { d: open(ICAP), stroke: "#f5d3c0", "stroke-width": 13, fill: "none", "stroke-linecap": "round" }, isl);
+  // beta cells
+  var BETA = [], betaPos = [[118, 108], [152, 96], [186, 108], [100, 142], [136, 134], [172, 138], [206, 146], [116, 176], [152, 170], [190, 178], [134, 110], [96, 112]];
+  betaPos = betaPos.slice(0, 10).concat([[226, 118], [76, 164]]);
+  betaPos.forEach(function (p, i) {
+    var g = el("g", { "class": "fade" }, isl);
+    el("path", { d: roundish(p[0], p[1], 18, 16, 7, 0.22, R5), fill: "url(#gBeta)", stroke: "#c18b78", "stroke-width": 1.3 }, g);
+    el("circle", { cx: p[0] - 3, cy: p[1] - 1, r: 5.5, fill: "#8d5e7c" }, g);
+    for (var q = 0; q < 6; q++) el("circle", { cx: p[0] + Math.cos(q * 1.05 + i) * 10, cy: p[1] + Math.sin(q * 1.05 + i) * 9, r: 1.9, fill: "#2f78d0" }, g);
+    BETA.push(g);
+  });
+  // immune cells (type 1)
+  var IMM = el("g", { "class": "fade", opacity: 0 }, isl);
+  [[132, 122], [170, 120], [118, 158], [160, 154], [196, 162], [100, 128], [140, 184], [214, 130]].forEach(function (p) {
+    el("circle", { cx: p[0], cy: p[1], r: 12, fill: "url(#gLymph)", stroke: "#5c4a93", "stroke-width": 1.2 }, IMM);
+    el("circle", { cx: p[0] + 1.5, cy: p[1] + 1, r: 8.5, fill: "#4d3c86" }, IMM);
+  });
+  var ISLET_KEYS = [];
+  for (var i = 0; i < 7; i++) ISLET_KEYS.push({ g: key(isl, 0.5), from: betaPos[[1, 5, 8, 2, 9, 4, 6][i]], ph: i / 7 });
+  // magnifier rim
+  el("circle", { cx: IC.x, cy: IC.y, r: IC.r, fill: "url(#gShadow)" }, svg);
+  el("circle", { cx: IC.x, cy: IC.y, r: IC.r, fill: "none", stroke: "#3d3431", "stroke-width": 6 }, svg);
 
-  // gentle drift of sugar and keys in the blood; off with reduced motion
+  // ---------- the sugar gauge ----------
+  var GX = 946, GY = 66, GH = 196;
+  el("rect", { x: GX, y: GY, width: 28, height: GH, rx: 14, fill: "#fbf7f2", stroke: "#8a7d74", "stroke-width": 2 }, svg);
+  var gfill = el("rect", { x: GX + 4, y: GY + GH - 4, width: 20, height: 0, rx: 10, fill: "#eb6834" }, svg);
+  var normY = GY + GH - 4 - 0.3 * (GH - 8);
+  el("line", { x1: GX - 8, x2: GX + 36, y1: normY, y2: normY, stroke: "#2a2320", "stroke-width": 1.6, "stroke-dasharray": "4 3" }, svg);
+
+  // ---------- labels ----------
+  var root = el("g", { "clip-path": "url(#clipPlate)" });
+  Array.prototype.slice.call(svg.childNodes).forEach(function (n) { if (n !== defs) root.appendChild(n); });
+  svg.appendChild(root);
+  var LBL = el("g", {}, svg);
+  function label(text, tx, ty, ax, ay, cls, lx, ly) {
+    var g = el("g", {}, LBL);
+    if (ax !== null) {
+      el("path", { "class": "lead", d: "M" + (lx === undefined ? tx : lx) + "," + (ly === undefined ? ty + 6 : ly) + " L" + ax + "," + ay }, g);
+      el("circle", { "class": "leaddot", cx: ax, cy: ay, r: 3.2 }, g);
+    }
+    var t = el("text", { x: tx, y: ty, "class": "lb" + (cls ? " " + cls : "") }, g);
+    t.textContent = text;
+    return { g: g, t: t };
+  }
+  label("an islet in the pancreas", 296, 40, 170, 84, "b", 292, 36);
+  el("text", { x: 296, y: 62, "class": "lb m" }, LBL).textContent = "magnified";
+  var lbBeta = label("", 296, 112, 186, 112, "", 292, 106);
+  var lbImm = label("immune cells attack them", 296, 146, 214, 132, "warn", 292, 140);
+  label("insulin leaves in the blood", 296, 206, 262, 164, "", 292, 198);
+  // legend for the things that move
+  var lgx = 640;
+  var s1 = sugar(LBL); s1.setAttribute("transform", "translate(" + (lgx - 18) + ",48) scale(1.2)");
+  el("text", { x: lgx, y: 55, "class": "lb" }, LBL).textContent = "sugar (glucose)";
+  var k1 = key(LBL, 0.62); k1.setAttribute("transform", "translate(" + (lgx - 24) + ",98) rotate(-90)");
+  el("text", { x: lgx, y: 105, "class": "lb" }, LBL).textContent = "insulin, the key";
+  var rb = el("g", { transform: "translate(" + (lgx - 18) + ",148) scale(0.55)" }, LBL);
+  el("ellipse", { cx: 0, cy: 0, rx: 25, ry: 21, fill: "url(#gRbcFace)", stroke: "#7d1620", "stroke-width": 1.5 }, rb);
+  el("text", { x: lgx, y: 155, "class": "lb" }, LBL).textContent = "red blood cell";
+  label("small blood vessel", 640, 232, 720, 290 + cap(720), "", 700, 240);
+  el("text", { x: 982, y: 36, "class": "lb b", "text-anchor": "end" }, LBL).textContent = "sugar in the blood";
+  el("text", { x: 936, y: 78, "class": "lb m", "text-anchor": "end" }, LBL).textContent = "higher";
+  el("text", { x: 936, y: GY + GH, "class": "lb m", "text-anchor": "end" }, LBL).textContent = "lower";
+  el("text", { x: 936, y: normY + 6, "class": "lb m", "text-anchor": "end" }, LBL).textContent = "normal";
+  // the cell
+  label("receptor: the lock", 24, 766, 166, memb(170) + 42, "", 120, 746);
+  var lbDoor = label("", 300, 766, 550, 0, "", 470, 746);
+  label("nucleus", 790, 766, 712, memb(700) + 36, "", 820, 746);
+  label("muscle cell", 24, 804, null, null, "b");
+  label("spare doors wait in small bubbles", 172, 804, 205, 694, "", 250, 784);
+  var lbEnergy = label("", 620, 804, 600, 648, "", 680, 784);
+
+  // ---------- state ----------
+  var cur = "ok", target = CASES.ok, playing = !reduce.matches, t = 0, last = 0;
+  var gauge = target.gauge, doorP = target.doors.slice(), dockV = target.dock.slice();
+
+  function dockPos(i, v) { return "translate(" + DOCK[i].x + "," + f(DOCK[i].y - (1 - v) * 60) + ")"; }
+
+  function draw() {
+    var c = target;
+    // red cells, sugar and keys flow slowly to the right
+    RBC.forEach(function (r) { var x = frac((r.x0 + t * 26) / 1080) * 1080 - 40; r.g.setAttribute("transform", "translate(" + f(x) + "," + f(r.y + cap(x) + Math.sin(t * 0.8 + r.ph) * 3) + ") rotate(" + f(r.rot + Math.sin(t * 0.5 + r.ph) * 6) + ")"); });
+    BLOOD_SUGAR.forEach(function (s, i) {
+      var x = frac((s.x0 + t * 30) / 1060) * 1060 - 30;
+      s.g.setAttribute("transform", "translate(" + f(x) + "," + f(s.y + cap(x) + Math.sin(t * 1.1 + s.ph) * 4) + ") rotate(" + f(s.rot + t * 20) + ")");
+      s.g.setAttribute("opacity", i < c.sugar ? 1 : 0);
+    });
+    BLOOD_KEYS.forEach(function (k, i) {
+      var x = frac((k.x0 + t * 22) / 1080) * 1080 - 40;
+      k.g.setAttribute("transform", "translate(" + f(x) + "," + f(k.y + cap(x) + Math.sin(t * 0.9 + k.ph) * 4) + ") rotate(" + f(k.rot + Math.sin(t * 0.6 + k.ph) * 15) + ")");
+      k.g.setAttribute("opacity", i < c.blood ? 1 : 0);
+    });
+    FLUID_SUGAR.forEach(function (s, i) {
+      s.g.setAttribute("transform", "translate(" + f(s.x + Math.sin(t * 0.5 + s.ph) * 8) + "," + f(s.y + Math.cos(t * 0.6 + s.ph) * 4) + ") rotate(" + f(s.ph * 30 + t * 12) + ")");
+      s.g.setAttribute("opacity", i < c.fluid ? 1 : 0);
+    });
+    // keys in the locks
+    DOCK.forEach(function (d, i) {
+      d.g.setAttribute("transform", dockPos(i, dockV[i]));
+      d.g.setAttribute("opacity", f(dockV[i]));
+      var on = dockV[i] > 0.95 ? c.sig : 0;
+      d.glow.setAttribute("opacity", f(on * (0.55 + 0.35 * Math.sin(t * 3 + i))));
+    });
+    // signals from each lock to its doors
+    SIG.forEach(function (s, i) {
+      var u = Math.floor(i / 2), on = dockV[u] > 0.95 ? c.sig : 0;
+      if (!s.len) s.len = s.path.getTotalLength();
+      s.path.setAttribute("opacity", f(on * 0.95));
+      s.dots.forEach(function (dt, k) {
+        var ph = frac(t * 0.45 + k * 0.5 + i * 0.17), pt = s.path.getPointAtLength(ph * s.len);
+        dt.setAttribute("cx", f(pt.x)); dt.setAttribute("cy", f(pt.y));
+        dt.setAttribute("opacity", f(on * Math.sin(ph * Math.PI)));
+      });
+    });
+    // doors: p = 0 waits inside in its bubble, p = 1 sits in the membrane
+    DOORS.forEach(function (d, i) {
+      var p = doorP[i], e = p * p * (3 - 2 * p), y = lerp(HOME_Y, d.top + 4, e);
+      d.g.setAttribute("transform", "translate(" + d.x + "," + f(y) + ")" + (p < 0.999 ? " scale(" + f(0.72 + 0.28 * e) + ")" : ""));
+      d.ves.setAttribute("cy", f(y + 4));
+      d.ves.setAttribute("opacity", f(Math.max(0, 1 - e * 1.4)));
+      d.ves.setAttribute("r", f(25 - 6 * e));
+    });
+    // sugar crossing through open doors and being used
+    CROSS.forEach(function (s) {
+      var open = doorP[s.door] > 0.98 ? 1 : 0;
+      var u = frac(t / 3.6 + s.k / 3 + s.door * 0.13), P = s.pts, W8 = [0.32, 0.22, 0.14, 0.32], acc = 0, seg = 0;
+      while (seg < 3 && u > acc + W8[seg]) { acc += W8[seg]; seg++; }
+      var v = Math.min(1, (u - acc) / W8[seg]), a = P[seg], b = P[seg + 1];
+      var x = lerp(a[0], b[0], v), y = lerp(a[1], b[1], v);
+      var op = open * (u < 0.06 ? u / 0.06 : 1) * (seg === 3 ? 1 - v : 1);
+      var sc = seg === 3 ? 1 - 0.6 * v : 1;
+      s.g.setAttribute("transform", "translate(" + f(x) + "," + f(y) + ") scale(" + f(sc) + ") rotate(" + f(u * 200) + ")");
+      s.g.setAttribute("opacity", f(op));
+      s.glow.setAttribute("cx", f(x)); s.glow.setAttribute("cy", f(y));
+      s.glow.setAttribute("opacity", f(open * (seg === 3 ? Math.sin(v * Math.PI) * 0.9 : 0)));
+    });
+    // keys leaving the islet
+    ISLET_KEYS.forEach(function (k, i) {
+      var u = frac(t / 4.2 + k.ph), on = i < c.islet ? 1 : 0;
+      var a = k.from, cx = Math.min(250, a[0] + 22), cy = 214 - (cx - 70) * 0.16, x, y;
+      if (u < 0.35) { var v = u / 0.35; x = lerp(a[0], cx, v); y = lerp(a[1], cy, v); }
+      else { var v = (u - 0.35) / 0.65; x = lerp(cx, 300, v); y = lerp(cy, 146, v); }
+      k.g.setAttribute("transform", "translate(" + f(x) + "," + f(y) + ") rotate(" + f(-70 + u * 40) + ")");
+      k.g.setAttribute("opacity", f(on * Math.min(1, u / 0.08, (1 - u) / 0.12)));
+    });
+    gfill.setAttribute("height", f(gauge * (GH - 8)));
+    gfill.setAttribute("y", f(GY + GH - 4 - gauge * (GH - 8)));
+  }
+
+  function setCase(id) {
+    cur = id; target = CASES[id];
+    document.querySelectorAll("#cases button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-case") === id)); });
+    document.getElementById("caseTitle").textContent = target.title;
+    var ol = document.getElementById("steps"); ol.textContent = "";
+    target.steps.forEach(function (s) { var li = document.createElement("li"); li.textContent = s[0]; var sp = document.createElement("sup"); sp.textContent = s[1]; li.appendChild(sp); ol.appendChild(li); });
+    document.getElementById("script").setAttribute("data-case", id);
+    BETA.forEach(function (b, i) { b.style.opacity = id === "t1" ? (i === 3 ? 0.45 : 0.14) : 1; });
+    IMM.style.opacity = target.immune ? 1 : 0;
+    lbImm.g.style.display = target.immune ? "" : "none";
+    lbBeta.t.textContent = target.beta; lbBeta.t.setAttribute("class", "lb" + (target.betaWarn ? " warn" : ""));
+    var inside = id === "t1";
+    lbDoor.t.textContent = inside ? "sugar doors stay inside the cell" : "sugar door (glucose transporter)";
+    lbDoor.g.querySelector("path").setAttribute("d", "M470,746 L550," + f(inside ? HOME_Y + 30 : memb(550) + 26));
+    lbDoor.g.querySelector("circle").setAttribute("cy", f(inside ? HOME_Y + 30 : memb(550) + 26));
+    lbEnergy.t.textContent = target.energy; lbEnergy.t.setAttribute("class", "lb" + (id === "ok" ? "" : " warn"));
+    svg.setAttribute("aria-label", "Drawing of " + target.title + ". " + target.steps.map(function (s) { return s[0]; }).join(" "));
+    document.body.setAttribute("data-case", id);
+    if (!playing) { snap(); draw(); }
+  }
+  function snap() { gauge = target.gauge; doorP = target.doors.slice(); dockV = target.dock.slice(); }
+  function approach(v, goal, dt, rate) { return v < goal ? Math.min(goal, v + dt * rate) : Math.max(goal, v - dt * rate); }
+
   var raf = 0;
-  function tick(t) {
-    var k = t / 1000;
-    [A, B].forEach(function (r) {
-      r.blood.forEach(function (d) {
-        d.node.setAttribute("cx", (d.x + Math.sin(k * 0.9 + d.ph) * 4).toFixed(1));
-        d.node.setAttribute("cy", (d.y + Math.cos(k * 0.7 + d.ph) * 3).toFixed(1));
-      });
-      r.floating.forEach(function (f) {
-        f.node.setAttribute("transform", "translate(" + (f.x + Math.sin(k * 0.6 + f.ph) * 5).toFixed(1) + "," +
-          (f.y + Math.cos(k * 0.5 + f.ph) * 3).toFixed(1) + ") rotate(" + (f.rot + Math.sin(k * 0.4 + f.ph) * 8).toFixed(1) + ")");
-      });
-    });
-    raf = requestAnimationFrame(tick);
+  function frame(now) {
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    t += dt;
+    gauge = approach(gauge, target.gauge, dt, 0.25);
+    for (var i = 0; i < 6; i++) doorP[i] = approach(doorP[i], target.doors[i], dt, 0.7);
+    for (var i = 0; i < 3; i++) dockV[i] = approach(dockV[i], target.dock[i], dt, 1.2);
+    draw();
+    raf = requestAnimationFrame(frame);
   }
-  function motion() {
-    cancelAnimationFrame(raf);
-    if (!reduce.matches) raf = requestAnimationFrame(tick);
+  var playBtn = document.getElementById("play");
+  function setPlaying(on) {
+    playing = on; cancelAnimationFrame(raf); last = 0;
+    playBtn.setAttribute("aria-pressed", String(on));
+    playBtn.innerHTML = on ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>Pause'
+                           : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>Play';
+    if (on) raf = requestAnimationFrame(frame); else { snap(); draw(); }
   }
-  if (reduce.addEventListener) reduce.addEventListener("change", motion);
-  motion();
+  playBtn.addEventListener("click", function () { setPlaying(!playing); });
+  document.querySelectorAll("#cases button").forEach(function (b) { b.addEventListener("click", function () { setCase(b.getAttribute("data-case")); }); });
+  var src = document.getElementById("sources");
+  document.getElementById("srcClose").addEventListener("click", function () { src.open = false; });
+  if (reduce.addEventListener) reduce.addEventListener("change", function () { if (reduce.matches) setPlaying(false); });
+
+  t = 1.4;   // a still frame with sugar in the doors
+  setCase("ok");
+  setPlaying(playing);
 })();
 </script>
 </body>
