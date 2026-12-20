@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malaria: from a mosquito bite to waves of fever</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/malaria-cycle/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page for rural and low-resource settings (patient-ed/RURAL-BRIEF.md, DESIGN.md, README.md).
+     John's clean style tokens from references/clean-style/clean.css. Every visible string is in the STR object in the script,
+     so the page can be translated without touching the drawing. Every sentence is listed with its source in SOURCES.md;
+     the design reasoning is in DESIGN-NOTES.md. The drawing is Claude's schematic; no clinician has checked it. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --warning: #fab219; --para: #5b3fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --warning: #fab219; --para: #a993ee;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); gap: 4px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 1px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.notice strong { color: var(--ink); font-weight: 600; }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; }
+.toprt { display: flex; gap: 8px; align-items: center; }
+#lang { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; padding: 0 6px; max-width: 132px; }
+#lang:focus-visible, .allpages:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+figure.pic { margin: 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+figure.pic svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; display: block; }
+.capline { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.capline .cap { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+
+.side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stages button { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 52px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; line-height: 1.15; }
+.stages button .num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.stages button svg { flex: none; width: 30px; height: 30px; }
+.stages button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; border-color: var(--ink); }
+.row { display: flex; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.play .ico { width: 14px; height: 14px; display: inline-block; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--para); padding-top: 6px; }
+.script h2 { font-size: 19px; font-weight: 650; margin: 0 0 6px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { font-size: 16.5px; line-height: 1.38; margin: 0 0 8px; padding-left: 2px; }
+.script li::marker { font-weight: 650; }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+details.src > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--ink); font-weight: 600; padding: 0 10px; list-style: none; border: 1px solid var(--border); border-radius: 8px; }
+details.src > summary::-webkit-details-marker { display: none; }
+details.src .srcbox {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: min(1100px, calc(100vw - 24px));
+  max-height: 64vh; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25); padding: 12px 16px; font-size: 14px; line-height: 1.4; z-index: 10;
+}
+.srcbox h2 { font-size: 16px; margin: 0 0 4px; }
+.srcbox ol { margin: 4px 0 6px; padding-left: 22px; }
+.srcbox li { margin: 0 0 6px; }
+.srcbox a { color: inherit; overflow-wrap: anywhere; }
+.srcbox .note { color: var(--ink-2); font-size: 13px; margin: 4px 0; }
+
+/* the drawing's own text */
+#pic text { font-family: system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; }
+#pic .lbl { fill: #211b18; paint-order: stroke; stroke: rgba(255,250,244,0.93); stroke-linejoin: round; font-weight: 600; }
+#pic .lbl.light { fill: #fbf6ee; stroke: rgba(22,26,40,0.85); }
+
+/* iPad portrait */
+@media (max-aspect-ratio: 1/1) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 12px 18px 10px; gap: 6px; }
+  figure.pic svg { flex: none; height: auto; aspect-ratio: 1000 / 780; }
+  .side { gap: 10px; }
+  .stages { grid-template-columns: repeat(4, 1fr); }
+  .stages button { font-size: 17px; min-height: 56px; }
+  .script h2 { font-size: 22px; }
+  .script li { font-size: 19px; line-height: 1.38; margin-bottom: 9px; }
+  h1 { font-size: 25px; }
+  .notice { font-size: 13.5px; }
+}
+/* phone: the page may scroll down, never sideways */
+@media (max-width: 600px) {
+  body { overflow-x: hidden; overflow-y: auto; height: auto; }
+  html { height: auto; }
+  .app { height: auto; min-height: 100vh; padding: 8px 8px 16px; gap: 8px; }
+  header { gap: 0 8px; }
+  .toprt { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+  h1 { font-size: 20px; }
+  .notice { font-size: 12.5px; }
+  figure.pic svg { aspect-ratio: 700 / 980; }
+  .stages { grid-template-columns: 1fr 1fr; }
+  .stages button { font-size: 16px; min-height: 52px; }
+  .script li { font-size: 17px; }
+  .script h2 { font-size: 20px; }
+  .capline { flex-wrap: wrap; }
+}
+/* translations run longer: in iPad portrait the steps are set about 8 percent smaller (English is unchanged) */
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) {
+  html:not([lang="en"]) .script li { font-size: 17.5px; margin-bottom: 7px; }
+  html:not([lang="en"]) .script h2 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="notice" id="notice"></p>
+    </div>
+    <div class="toprt"><select id="lang" aria-label="Language"></select><a class="allpages" id="allpages" href="../index.html"></a></div>
+  </header>
+
+  <figure class="pic">
+    <svg id="pic" viewBox="0 0 1000 780" preserveAspectRatio="xMidYMid meet" role="img"></svg>
+    <div class="capline">
+      <p class="cap" id="cap"></p>
+      <details class="src" id="sources">
+        <summary id="src-btn"></summary>
+        <div class="srcbox">
+          <h2 id="src-h"></h2>
+          <p class="note" id="src-lang" hidden></p>
+          <p class="note" id="src-note"></p>
+          <ol id="srclist"></ol>
+          <p class="note" id="src-after"></p>
+        </div>
+      </details>
+    </div>
+  </figure>
+
+  <section class="side" aria-label="Controls and explanation">
+    <div class="stages" id="stages" role="group"></div>
+    <div class="row">
+      <button type="button" class="btn play" id="play" aria-pressed="true"></button>
+    </div>
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="case-h"></h2>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------------------------------------
+// Every string the reader sees. Translate this object and nothing else.
+// The small numbers in s: [...] point to the sources list (STR.srcList), in order.
+// ---------------------------------------------------------------------------------------------
+let STR = {
+  title: 'Malaria: from a mosquito bite to waves of fever',
+  noticeLead: 'For educational use only.',
+  noticeRest: ' This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
+  allPages: 'All pages', langLabel: 'Language', langNote: '',
+  caption: 'Schematic drawing, not to scale. The circle shows cells many times larger than life, and the movement is sped up.',
+  aria: 'A person with the path of the malaria parasite drawn through the body, and a large magnifying circle that shows the parasite at the size of cells.',
+  stageGroup: 'Stage of malaria',
+  play: 'Play', pause: 'Pause',
+  stages: {
+    bite: { btn: 'Bite', h: '1. The bite', steps: [
+      { t: 'A female mosquito bites, mostly in the evening and at night.', s: [5, 4] },
+      { t: 'If she carries malaria, tiny parasites go from her mouth into the body.', s: [2, 6] },
+      { t: 'One bite can be enough.', s: [7] },
+      { t: 'Malaria does not pass from person to person like a cold.', s: [4] },
+    ] },
+    liver: { btn: 'Liver', h: '2. In the liver', steps: [
+      { t: 'The parasites go to the liver and enter liver cells.', s: [2] },
+      { t: 'Inside a liver cell, the parasite grows and splits into many new parasites.', s: [2] },
+      { t: 'There is no fever yet. Fever usually starts 10 to 15 days after the bite.', s: [2, 1] },
+      { t: 'The liver cell bursts, and the new parasites go into the blood.', s: [2] },
+      { t: 'In some kinds of malaria, a few parasites sleep in the liver. They can wake weeks or years later.', s: [2, 3] },
+    ] },
+    blood: { btn: 'Red cells', h: '3. In the red blood cells', steps: [
+      { t: 'Each new parasite gets into a red blood cell.', s: [2] },
+      { t: 'It grows inside the cell and leaves waste there.', s: [3] },
+      { t: 'The cell bursts. The new parasites get into more red cells.', s: [2] },
+      { t: 'When cells burst, the waste spills into the blood. The body answers with fever and shaking chills.', s: [3] },
+      { t: 'So fever, chills and sweating come back again and again.', s: [6, 5] },
+    ] },
+    mosquito: { btn: 'Back to a mosquito', h: '4. Back to a mosquito', steps: [
+      { t: 'Some parasites in the blood become male and female forms.', s: [2] },
+      { t: 'A mosquito that bites this person sucks them up with the blood.', s: [2] },
+      { t: 'In her stomach they join and grow on the stomach wall. New parasites move to her spit glands.', s: [2] },
+      { t: 'Her next bite can pass malaria to another person.', s: [4] },
+    ] },
+  },
+  labels: {
+    mosquito: 'mosquito', mouth: 'mouth in the skin', skin: 'skin', vessel: 'small blood vessel', parasites: 'malaria parasites',
+    liverCells: 'liver cells', splits: 'parasite splits into many', channel: 'blood channel', toBlood: 'out into the blood', noFever: 'no fever yet',
+    redCell: 'red blood cell', inside: 'parasite inside the cell', burst: 'cell bursts, waste spills out',
+    forms: 'male and female forms', stomach: 'stomach', grow: 'parasites grow here', glands: 'spit glands',
+    bodyBite: 'bite', bodyLiver: 'liver', bodyBlood: 'blood', bodyNext: 'next mosquito', night: 'evening and night',
+  },
+  strip: { title: 'body heat', none: 'no fever yet', fever: 'fever and chills' },
+  srcBtn: 'Sources', srcHead: 'Sources',
+  srcNote: 'The small numbers in the steps point to these sources. Each was opened and read on 20 December 2026.',
+  srcList: [
+    { t: 'World Health Organization. Malaria (fact sheet). 9 December 2026. Sections "Key facts", "Symptoms" and "Transmission".', u: 'https://www.who.int/news-room/fact-sheets/detail/malaria' },
+    { t: 'Centers for Disease Control and Prevention, DPDx. Malaria. Last reviewed 13 December 2024. Section "Life Cycle".', u: 'https://www.cdc.gov/dpdx/malaria/index.html' },
+    { t: 'Centers for Disease Control and Prevention. Clinical Features of Malaria (for health care providers). 20 March 2024.', u: 'https://www.cdc.gov/malaria/hcp/clinical-features/index.html' },
+    { t: 'Centers for Disease Control and Prevention. About Malaria. Reviewed 30 November 2026.', u: 'https://www.cdc.gov/malaria/about/index.html' },
+    { t: 'Centers for Disease Control and Prevention. CDC Yellow Book 2026: Malaria (Ridpath AD, Wallender E). Page dated 23 April 2025. Sections "Infectious agent", "Transmission" and "Clinical presentation".', u: 'https://www.cdc.gov/yellow-book/hcp/travel-associated-infections-diseases/malaria.html' },
+    { t: 'National Institute of Allergy and Infectious Diseases (NIH). Malaria Parasite, Mosquito, and Human Host. Last reviewed 4 March 2016. Section on pathogenesis.', u: 'https://www.niaid.nih.gov/diseases-conditions/malaria-parasite' },
+    { t: 'NHS. Malaria. Last reviewed 29 July 2025. Section "Check if you\'re at risk of malaria".', u: 'https://www.nhs.uk/conditions/malaria/' },
+  ],
+  srcAfter: 'The picture is a schematic. The shapes of the parasites, the path drawn through the body, the number of cells and the timing of the animation are drawings that follow the sources\' words; they are not measurements. The body-heat line has no scale. Left out for want of a matching source opened for this page: how many hours each round in the red cells takes, how many parasites one liver cell makes, and how long the parasites stay in the liver.',
+};
+// ---------------------------------------------------------------------------------------------
+// French, Spanish, Swahili and Hindi (patient-ed/TRANSLATE-RURAL.md). Written by Claude without a native speaker;
+// not yet checked. Each step keeps the source numbers of its English sentence. The sources panel stays in English
+// apart from its headings and the line langNote.
+// ---------------------------------------------------------------------------------------------
+const STRS = { en: STR };
+STRS.fr = {
+  title: 'Paludisme : de la piqûre du moustique aux vagues de fièvre',
+  noticeLead: 'À des fins éducatives uniquement.',
+  noticeRest: ' Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+  allPages: 'Toutes les pages', langLabel: 'Langue',
+  caption: 'Dessin schématique, pas à l\'échelle. Le cercle montre des cellules bien plus grandes qu\'en vrai, et le mouvement est accéléré.',
+  aria: 'Une personne avec le chemin du parasite du paludisme tracé dans le corps, et un grand cercle de loupe qui montre le parasite à la taille des cellules.',
+  stageGroup: 'Étape du paludisme', play: 'Lecture', pause: 'Pause',
+  stages: {
+    bite: { btn: 'Piqûre', h: '1. La piqûre', steps: [
+      'Une femelle moustique pique, surtout le soir et la nuit.',
+      'Si elle porte le paludisme, de tout petits parasites passent de sa bouche dans le corps.',
+      'Une seule piqûre peut suffire.',
+      'Le paludisme ne passe pas d\'une personne à l\'autre comme un rhume.'] },
+    liver: { btn: 'Foie', h: '2. Dans le foie', steps: [
+      'Les parasites vont au foie et entrent dans les cellules du foie.',
+      'Dans une cellule du foie, le parasite grandit et se divise en beaucoup de nouveaux parasites.',
+      'Il n\'y a pas encore de fièvre. La fièvre commence en général 10 à 15 jours après la piqûre.',
+      'La cellule du foie éclate, et les nouveaux parasites passent dans le sang.',
+      'Dans certaines formes de paludisme, quelques parasites dorment dans le foie. Ils peuvent se réveiller des semaines ou des années plus tard.'] },
+    blood: { btn: 'Globules rouges', h: '3. Dans les globules rouges', steps: [
+      'Chaque nouveau parasite entre dans un globule rouge.',
+      'Il grandit dans la cellule et y laisse des déchets.',
+      'La cellule éclate. Les nouveaux parasites entrent dans d\'autres globules rouges.',
+      'Quand les cellules éclatent, les déchets passent dans le sang. Le corps répond par de la fièvre et des frissons qui font trembler.',
+      'C\'est pourquoi la fièvre, les frissons et la sueur reviennent encore et encore.'] },
+    mosquito: { btn: 'Retour au moustique', h: '4. Retour à un moustique', steps: [
+      'Certains parasites du sang deviennent des formes mâles et femelles.',
+      'Un moustique qui pique cette personne les aspire avec le sang.',
+      'Dans son estomac, ils s\'unissent et grandissent sur la paroi de l\'estomac. De nouveaux parasites vont vers ses glandes à salive.',
+      'Sa piqûre suivante peut transmettre le paludisme à une autre personne.'] },
+  },
+  labels: {
+    mosquito: 'moustique', mouth: 'bouche dans la peau', skin: 'peau', vessel: 'petit vaisseau sanguin', parasites: 'parasites du paludisme',
+    liverCells: 'cellules du foie', splits: 'le parasite se divise', channel: 'canal de sang', toBlood: 'vers le sang', noFever: 'pas encore de fièvre',
+    redCell: 'globule rouge', inside: 'parasite dans la cellule', burst: 'la cellule éclate, les déchets sortent',
+    forms: 'formes mâles et femelles', stomach: 'estomac', grow: 'les parasites grandissent ici', glands: 'glandes à salive',
+    bodyBite: 'piqûre', bodyLiver: 'foie', bodyBlood: 'sang', bodyNext: 'moustique suivant', night: 'soir et nuit',
+  },
+  strip: { title: 'température', none: 'pas encore de fièvre', fever: 'fièvre et frissons' },
+  srcBtn: 'Sources', srcHead: 'Sources',
+  pos: { splits: [0, -194, 'middle'] },
+  langNote: 'Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.',
+};
+STRS.es = {
+  title: 'Malaria: de la picadura del mosquito a las oleadas de fiebre',
+  noticeLead: 'Solo con fines educativos.',
+  noticeRest: ' Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+  allPages: 'Todas las páginas', langLabel: 'Idioma',
+  caption: 'Dibujo esquemático, no a escala. El círculo muestra las células mucho más grandes que en la realidad, y el movimiento va más rápido.',
+  aria: 'Una persona con el camino del parásito de la malaria dibujado en el cuerpo, y un gran círculo de lupa que muestra el parásito del tamaño de las células.',
+  stageGroup: 'Etapa de la malaria', play: 'Reproducir', pause: 'Pausa',
+  stages: {
+    bite: { btn: 'Picadura', h: '1. La picadura', steps: [
+      'Un mosquito hembra pica, sobre todo al anochecer y en la noche.',
+      'Si lleva malaria, unos parásitos muy pequeños pasan de su boca al cuerpo.',
+      'Una sola picadura puede bastar.',
+      'La malaria no pasa de una persona a otra como un resfriado.'] },
+    liver: { btn: 'Hígado', h: '2. En el hígado', steps: [
+      'Los parásitos van al hígado y entran en las células del hígado.',
+      'Dentro de una célula del hígado, el parásito crece y se divide en muchos parásitos nuevos.',
+      'Todavía no hay fiebre. La fiebre suele empezar de 10 a 15 días después de la picadura.',
+      'La célula del hígado revienta, y los parásitos nuevos pasan a la sangre.',
+      'En algunos tipos de malaria, unos pocos parásitos duermen en el hígado. Pueden despertar semanas o años después.'] },
+    blood: { btn: 'Glóbulos rojos', h: '3. En los glóbulos rojos', steps: [
+      'Cada parásito nuevo entra en un glóbulo rojo.',
+      'Crece dentro de la célula y deja desechos allí.',
+      'La célula revienta. Los parásitos nuevos entran en más glóbulos rojos.',
+      'Cuando las células revientan, los desechos se riegan en la sangre. El cuerpo responde con fiebre y escalofríos que hacen temblar.',
+      'Por eso la fiebre, los escalofríos y el sudor vuelven una y otra vez.'] },
+    mosquito: { btn: 'Vuelta al mosquito', h: '4. De vuelta a un mosquito', steps: [
+      'Algunos parásitos de la sangre se vuelven formas macho y hembra.',
+      'Un mosquito que pica a esta persona los chupa con la sangre.',
+      'En su estómago se unen y crecen en la pared del estómago. Los parásitos nuevos van a sus glándulas de saliva.',
+      'Su siguiente picadura puede pasar la malaria a otra persona.'] },
+  },
+  labels: {
+    mosquito: 'mosquito', mouth: 'boca en la piel', skin: 'piel', vessel: 'vaso sanguíneo pequeño', parasites: 'parásitos de la malaria',
+    liverCells: 'células del hígado', splits: 'el parásito se divide', channel: 'canal de sangre', toBlood: 'hacia la sangre', noFever: 'todavía sin fiebre',
+    redCell: 'glóbulo rojo', inside: 'parásito dentro de la célula', burst: 'la célula revienta, salen desechos',
+    forms: 'formas macho y hembra', stomach: 'estómago', grow: 'aquí crecen los parásitos', glands: 'glándulas de saliva',
+    bodyBite: 'picadura', bodyLiver: 'hígado', bodyBlood: 'sangre', bodyNext: 'siguiente mosquito', night: 'tarde y noche',
+  },
+  strip: { title: 'temperatura', none: 'todavía sin fiebre', fever: 'fiebre y escalofríos' },
+  srcBtn: 'Fuentes', srcHead: 'Fuentes',
+  pos: { splits: [0, -194, 'middle'] },
+  langNote: 'Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.',
+};
+STRS.sw = {
+  title: 'Malaria: kutoka kuumwa na mbu hadi mawimbi ya homa',
+  noticeLead: 'Kwa madhumuni ya elimu tu.',
+  noticeRest: ' Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+  allPages: 'Kurasa zote', langLabel: 'Lugha',
+  caption: 'Mchoro wa kuelezea, si kwa vipimo halisi. Duara linaonyesha seli zikiwa kubwa mara nyingi kuliko zilivyo, na mwendo umeharakishwa.',
+  aria: 'Mtu mwenye njia ya kimelea cha malaria iliyochorwa mwilini, na duara kubwa la kukuza linaloonyesha kimelea kwa ukubwa wa seli.',
+  stageGroup: 'Hatua ya malaria', play: 'Cheza', pause: 'Simamisha',
+  stages: {
+    bite: { btn: 'Kuumwa', h: '1. Kuumwa na mbu', steps: [
+      'Mbu jike huuma, hasa jioni na usiku.',
+      'Akiwa na malaria, vimelea vidogo sana hupita kutoka mdomoni mwake kuingia mwilini.',
+      'Kuumwa mara moja tu kunaweza kutosha.',
+      'Malaria haipiti kutoka mtu mmoja hadi mwingine kama mafua.'] },
+    liver: { btn: 'Ini', h: '2. Ndani ya ini', steps: [
+      'Vimelea huenda kwenye ini na kuingia ndani ya seli za ini.',
+      'Ndani ya seli ya ini, kimelea hukua na kugawanyika kuwa vimelea vingi vipya.',
+      'Bado hakuna homa. Kwa kawaida homa huanza siku 10 hadi 15 baada ya kuumwa.',
+      'Seli ya ini hupasuka, na vimelea vipya huingia kwenye damu.',
+      'Katika aina fulani za malaria, vimelea vichache hulala ndani ya ini. Vinaweza kuamka baada ya wiki au miaka.'] },
+    blood: { btn: 'Seli nyekundu', h: '3. Ndani ya seli nyekundu za damu', steps: [
+      'Kila kimelea kipya huingia ndani ya seli nyekundu ya damu.',
+      'Hukua ndani ya seli na kuacha uchafu humo.',
+      'Seli hupasuka. Vimelea vipya huingia kwenye seli nyekundu nyingine.',
+      'Seli zinapopasuka, uchafu humwagika kwenye damu. Mwili hujibu kwa homa na baridi kali ya kutetemeka.',
+      'Ndiyo maana homa, baridi na jasho hurudi tena na tena.'] },
+    mosquito: { btn: 'Kurudi kwa mbu', h: '4. Kurudi kwa mbu', steps: [
+      'Baadhi ya vimelea kwenye damu huwa aina za kiume na za kike.',
+      'Mbu anayemuuma mtu huyu huvifyonza pamoja na damu.',
+      'Tumboni mwake vinaungana na kukua kwenye ukuta wa tumbo. Vimelea vipya huhamia kwenye tezi zake za mate.',
+      'Kuuma kwake kunakofuata kunaweza kupitisha malaria kwa mtu mwingine.'] },
+  },
+  labels: {
+    mosquito: 'mbu', mouth: 'mdomo ndani ya ngozi', skin: 'ngozi', vessel: 'mshipa mdogo wa damu', parasites: 'vimelea vya malaria',
+    liverCells: 'seli za ini', splits: 'kimelea kinagawanyika', channel: 'mfereji wa damu', toBlood: 'kuingia kwenye damu', noFever: 'bado hakuna homa',
+    redCell: 'seli nyekundu ya damu', inside: 'kimelea ndani ya seli', burst: 'seli inapasuka, uchafu unatoka',
+    forms: 'aina za kiume na za kike', stomach: 'tumbo', grow: 'vimelea hukua hapa', glands: 'tezi za mate',
+    bodyBite: 'kuumwa', bodyLiver: 'ini', bodyBlood: 'damu', bodyNext: 'mbu anayefuata', night: 'jioni na usiku',
+  },
+  strip: { title: 'joto la mwili', none: 'bado hakuna homa', fever: 'homa na baridi' },
+  srcBtn: 'Vyanzo', srcHead: 'Vyanzo',
+  pos: { splits: [0, -194, 'middle'] },
+  langNote: 'Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri ya ukurasa wa Kiingereza.',
+};
+STRS.hi = {
+  title: 'मलेरिया: मच्छर के काटने से बुखार की लहरों तक',
+  noticeLead: 'केवल शैक्षिक उपयोग के लिए।',
+  noticeRest: ' यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+  allPages: 'सभी पेज', langLabel: 'भाषा',
+  caption: 'सरल चित्र, असली नाप में नहीं। गोले में कोशिकाएँ असल से कई गुना बड़ी दिखाई गई हैं, और हलचल तेज़ कर दी गई है।',
+  aria: 'एक व्यक्ति, जिसके शरीर में मलेरिया परजीवी का रास्ता बना है, और एक बड़ा गोला जो परजीवी को कोशिकाओं के आकार में बड़ा करके दिखाता है।',
+  stageGroup: 'मलेरिया का चरण', play: 'चलाएँ', pause: 'रोकें',
+  stages: {
+    bite: { btn: 'काटना', h: '1. मच्छर का काटना', steps: [
+      'मादा मच्छर काटती है, ज़्यादातर शाम को और रात में।',
+      'अगर उसमें मलेरिया है, तो बहुत छोटे परजीवी उसके मुँह से शरीर के अंदर चले जाते हैं।',
+      'एक बार काटना भी काफ़ी हो सकता है।',
+      'मलेरिया ज़ुकाम की तरह एक इंसान से दूसरे इंसान में नहीं फैलता।'] },
+    liver: { btn: 'लिवर', h: '2. लिवर में', steps: [
+      'परजीवी लिवर में जाते हैं और लिवर की कोशिकाओं में घुस जाते हैं।',
+      'लिवर की एक कोशिका के अंदर परजीवी बढ़ता है और बँटकर बहुत से नए परजीवी बन जाता है।',
+      'अभी बुखार नहीं है। बुखार आमतौर पर काटने के 10 से 15 दिन बाद शुरू होता है।',
+      'लिवर की कोशिका फट जाती है, और नए परजीवी खून में चले जाते हैं।',
+      'कुछ तरह के मलेरिया में, कुछ परजीवी लिवर में सोए रहते हैं। वे हफ़्तों या सालों बाद जाग सकते हैं।'] },
+    blood: { btn: 'लाल कोशिकाएँ', h: '3. खून की लाल कोशिकाओं में', steps: [
+      'हर नया परजीवी खून की एक लाल कोशिका में घुस जाता है।',
+      'वह कोशिका के अंदर बढ़ता है और वहाँ गंदगी छोड़ता है।',
+      'कोशिका फट जाती है। नए परजीवी और लाल कोशिकाओं में घुस जाते हैं।',
+      'जब कोशिकाएँ फटती हैं, तो गंदगी खून में फैल जाती है। शरीर बुखार और कँपकँपी वाली ठंड से जवाब देता है।',
+      'इसीलिए बुखार, ठंड और पसीना बार-बार लौटते हैं।'] },
+    mosquito: { btn: 'वापस मच्छर में', h: '4. वापस एक मच्छर में', steps: [
+      'खून में कुछ परजीवी नर और मादा रूप बन जाते हैं।',
+      'जो मच्छर इस इंसान को काटती है, वह उन्हें खून के साथ चूस लेती है।',
+      'उसके पेट में वे आपस में मिलते हैं और पेट की दीवार पर बढ़ते हैं। नए परजीवी उसकी लार ग्रंथियों में चले जाते हैं।',
+      'उसका अगला काटना किसी दूसरे इंसान को मलेरिया दे सकता है।'] },
+  },
+  labels: {
+    mosquito: 'मच्छर', mouth: 'त्वचा में मुँह', skin: 'त्वचा', vessel: 'खून की छोटी नली', parasites: 'मलेरिया परजीवी',
+    liverCells: 'लिवर की कोशिकाएँ', splits: 'परजीवी बँटता है', channel: 'खून की नली', toBlood: 'खून में', noFever: 'अभी बुखार नहीं',
+    redCell: 'खून की लाल कोशिका', inside: 'कोशिका के अंदर परजीवी', burst: 'कोशिका फटती है, गंदगी निकलती है',
+    forms: 'नर और मादा रूप', stomach: 'पेट', grow: 'परजीवी यहाँ बढ़ते हैं', glands: 'लार ग्रंथियाँ',
+    bodyBite: 'काटना', bodyLiver: 'लिवर', bodyBlood: 'खून', bodyNext: 'अगला मच्छर', night: 'शाम और रात',
+  },
+  strip: { title: 'शरीर की गर्मी', none: 'अभी बुखार नहीं', fever: 'बुखार और ठंड' },
+  srcBtn: 'स्रोत', srcHead: 'स्रोत',
+  pos: { splits: [0, -194, 'middle'] },
+  langNote: 'स्रोत अंग्रेज़ी में हैं; हिन्दी के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+};
+// Each translated step keeps the source numbers of its English sentence; the source list itself stays in English.
+for (const lg of ['fr', 'es', 'sw', 'hi']) { const T = STRS[lg];
+  for (const k in T.stages) T.stages[k].steps = T.stages[k].steps.map((t, i) => ({ t, s: STR.stages[k].steps[i].s }));
+  T.srcNote = STR.srcNote; T.srcList = STR.srcList; T.srcAfter = STR.srcAfter; }
+const LANGS = { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' };
+let LANG = 'en';
+
+// ---------------------------------------------------------------------------------------------
+// Drawing helpers
+// ---------------------------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const f = v => (+v).toFixed(1);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = x => x * x * (3 - 2 * x);
+const lerp = (a, b, t) => a + (b - a) * t;
+function blob(p) { const n = p.length; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+  for (let i = 0; i < n; i++) { const a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+  return d + 'Z'; }
+function open(p) { let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+  for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); }
+  return d; }
+const path = (d, fill, stroke, w, extra) => '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + ' ' + (extra || '') + '/>';
+const circ = (x, y, r, fill, extra) => '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + fill + '" ' + (extra || '') + '/>';
+const ell = (x, y, rx, ry, rot, fill, extra) => '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" transform="rotate(' + f(rot) + ' ' + f(x) + ' ' + f(y) + ')" fill="' + fill + '" ' + (extra || '') + '/>';
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Many points along a smooth open curve, then a point at a share s of its length.
+function dense(p) { const d = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+  for (let k = 1; k <= 10; k++) { const s = k / 10, r = 1 - s; d.push([0, 1].map(j => r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j])); } }
+  const len = [0]; for (let i = 1; i < d.length; i++) len.push(len[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1])); return { d, len }; }
+function along(D, s) { const L = D.len[D.len.length - 1] * clamp(s, 0, 1); let j = 1; while (j < D.d.length - 1 && D.len[j] < L) j++;
+  const t = (L - D.len[j - 1]) / ((D.len[j] - D.len[j - 1]) || 1), a = D.d[j - 1], b = D.d[j]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])]; }
+// A label: a dot on the part, a thin leader line, and the words with a pale halo.
+function label(text, anchor, at, opts) { const o = opts || {}, fs = o.fs || 19, side = o.side || 'start', op = o.op === undefined ? 1 : o.op;
+  const w = o.w || 0, ex = side === 'start' ? at[0] - 4 : side === 'end' ? at[0] + 4 : at[0], ey = at[1] - fs * 0.35;
+  return '<g class="lab" opacity="' + f(op) + '">' + (o.noLine ? '' : path('M' + f(ex) + ',' + f(ey) + 'L' + f(anchor[0]) + ',' + f(anchor[1]), null, o.light ? '#f3ece2' : '#2a221e', 1.3, 'opacity="0.85"') + circ(anchor[0], anchor[1], 3, o.light ? '#f3ece2' : '#2a221e')) +
+    '<text class="lbl' + (o.light ? ' light' : '') + '" x="' + f(at[0]) + '" y="' + f(at[1]) + '" font-size="' + fs + '" stroke-width="' + f(fs * 0.3) + '" text-anchor="' + side + '">' + text + '</text></g>'; }
+
+const lab = (key, anchor, at, opts) => { const o = STR.pos && STR.pos[key]; return label(STR.labels[key], anchor, o ? [o[0], o[1]] : at, o && o[2] ? Object.assign({}, opts, { side: o[2] }) : opts).replace('<g class="lab"', '<g class="lab" data-k="' + key + '"'); };
+// In a translation, a label whose words run past the edge of the magnifier slides back inside it (the English labels were placed by hand).
+function fitLens(root) {
+  if (LANG === 'en' || !root) return;
+  const R = R0 - 7, half = y => Math.sqrt(Math.max(0, R * R - y * y));
+  root.querySelectorAll('g.lab').forEach(g => { const t = g.querySelector('text'); if (!t) return; let b; try { b = t.getBBox(); } catch (e) { return; }
+    if (!b.width) return;
+    const hw = Math.min(half(b.y), half(b.y + b.height)); let dx = 0;
+    if (b.x + b.width > hw) dx = hw - (b.x + b.width);
+    if (b.x + dx < -hw) dx = -hw - b.x;
+    if (Math.abs(dx) < 0.5) return;
+    t.setAttribute('x', f(+t.getAttribute('x') + dx));
+    const p = g.querySelector('path'), m = p && p.getAttribute('d').match(/^M([-\d.]+),([-\d.]+)L(.*)$/);
+    if (m) p.setAttribute('d', 'M' + f(+m[1] + dx) + ',' + m[2] + 'L' + m[3]); });
+}
+// colours of the plate (it stays light in dark mode, as the feeding page's plates do)
+const C = { plate: '#f4ede6', night: '#24304a', skin: '#7b4a2f', skinHi: '#a06a48', skinLo: '#5c3420', skinLine: '#4a2a1a', hair: '#1d1612',
+  cloth1: '#2f4a7a', cloth2: '#d39a2c', liver: '#8e3b2e', heart: '#b8323a', artery: '#b8323f', vein: '#4b5f9e',
+  para: '#5b3fa8', paraHi: '#9a85e0', chrom: '#c0306a', pigment: '#33200f', ink: '#2a221e', rim: '#3a302b' };
+
+// ---------------------------------------------------------------------------------------------
+// Layout: a wide plate for the iPad (body on the left, the magnifier on the right) and a tall one for a phone.
+// ---------------------------------------------------------------------------------------------
+const LAYOUTS = {
+  wide: { W: 1000, H: 780, panel: [6, 6, 352, 768], body: [14, 76, 0.98], lens: [680, 336, 310], strip: [376, 688, 616, 82], sf: 1.1, bodyLabels: true },
+  tall: { W: 700, H: 980, panel: [6, 6, 236, 340], body: [12, 14, 0.47], lens: [350, 664, 312], strip: [254, 60, 440, 220], sf: 1.5, stack: true, bodyLabels: false },
+};
+let L = LAYOUTS.wide;
+const R0 = 290;                       // the lens is drawn on a circle of radius 290 and scaled to fit
+
+// ---------------------------------------------------------------------------------------------
+// The person, in body coordinates (340 by 680): a standing adult seen from the front, skin see-through over the chest and belly.
+// ---------------------------------------------------------------------------------------------
+const mirror = p => p.map(([x, y]) => [340 - x, y]);
+const HEAD = [[170, 16], [198, 22], [214, 48], [216, 84], [207, 110], [190, 127], [170, 132], [150, 127], [133, 110], [124, 84], [126, 48], [142, 22]];
+const HAIR = [[125, 62], [124, 36], [142, 14], [170, 7], [198, 14], [216, 36], [215, 62], [206, 42], [188, 32], [170, 30], [152, 32], [134, 42]];
+const NECK = [[150, 116], [190, 116], [194, 160], [146, 160]];
+const TORSO = [[146, 152], [194, 152], [240, 162], [272, 176], [284, 204], [274, 262], [262, 330], [252, 400], [254, 452], [86, 452], [88, 400], [78, 330], [66, 262], [56, 204], [68, 176], [100, 162]];
+const ARM_L = [[72, 170], [56, 180], [44, 214], [38, 264], [34, 322], [28, 382], [24, 440], [22, 488], [18, 520], [20, 556], [32, 576], [50, 566], [56, 534], [54, 492], [58, 442], [64, 384], [70, 324], [76, 272], [82, 232]];
+const ARM_R = mirror(ARM_L);
+const CLOTH = [[84, 440], [256, 440], [264, 520], [274, 680], [66, 680], [76, 520]];
+const LIVER = [[94, 300], [120, 287], [160, 284], [202, 292], [224, 304], [216, 320], [188, 336], [150, 352], [118, 356], [99, 342], [91, 320]];
+const HEART = [[178, 222], [197, 213], [214, 222], [223, 245], [216, 268], [198, 285], [183, 277], [172, 255], [170, 236]];
+const STOMACH = [[226, 300], [248, 296], [262, 314], [255, 342], [234, 354], [216, 346], [214, 322]];
+const LUNG_L = [[112, 186], [150, 180], [168, 214], [164, 272], [140, 288], [110, 280], [98, 240]];
+const LUNG_R = mirror(LUNG_L).map(([x, y]) => [x + 6, y]);
+const ART = [
+  [[196, 214], [194, 180], [188, 150]], [[180, 222], [140, 196], [96, 190], [70, 204], [58, 262], [52, 330], [44, 420], [36, 520]],
+  [[214, 226], [246, 196], [272, 206], [284, 262], [290, 330], [298, 420], [306, 520]], [[198, 284], [192, 360], [190, 450]], [[192, 300], [168, 316], [150, 320]],
+];
+const ROUTE = {
+  bite: [[318, 398], [300, 398], [292, 330], [284, 252], [270, 206], [244, 192], [214, 228]],
+  liver: [[214, 228], [204, 252], [192, 276], [176, 302], [150, 322]],
+  blood: [[150, 322], [178, 302], [194, 264], [188, 232], [150, 204], [104, 190], [72, 204], [60, 262], [54, 330], [50, 372]],
+  mosquito: [[50, 372], [48, 310], [44, 262], [38, 236]],
+};
+const FOCUS = { bite: [318, 398], liver: [148, 322], blood: [52, 360], mosquito: [36, 232] };
+const ROUTE_D = {}; for (const k in ROUTE) ROUTE_D[k] = dense(ROUTE[k]);
+
+function mosquitoSmall(x, y, s, rot, flip) {
+  const legs = [[-2, 2, -9, 9, -12, 17], [0, 3, 2, 11, 0, 19], [2, 2, 10, 8, 15, 16]].map(l => path('M' + l[0] + ',' + l[1] + 'L' + l[2] + ',' + l[3] + 'L' + l[4] + ',' + l[5], null, '#2b221d', 0.9)).join('');
+  return '<g transform="translate(' + f(x) + ',' + f(y) + ') rotate(' + f(rot) + ') scale(' + (flip ? -s : s) + ',' + s + ')">' + ell(8, -2, 24, 9, -8, '#f3ead8', 'opacity="0.35" filter="url(#soft1)"') + legs +
+    ell(15, -2, 15, 3.8, -8, '#4a3a30') + [6, 11, 16, 21, 26].map(u => path('M' + u + ',-5.5l0.6,7', null, '#6d5a4c', 0.6)).join('') +
+    ell(-1, -1, 6.5, 5.2, 0, '#3b2e27') + circ(-8.5, 1.5, 3.4, '#241c18') + path('M-10.5,3L-25,11', null, '#241c18', 1.3) + path('M-10,1.5L-22,7', null, '#3b2e27', 0.7) +
+    ell(12, -7, 14, 3.4, -14, '#d5dde4', 'opacity="0.65" stroke="#8796a3" stroke-width="0.5"') + [4, 10, 16].map(u => circ(u, -7 - (u - 12) * 0.25, 0.9, '#4a4440', 'opacity="0.7"')).join('') + '</g>'; }
+
+function bodyStatic(stage) {
+  const [bx, by, bs] = L.body, [px, py, pw, ph] = L.panel, nightish = stage === 'bite' || stage === 'mosquito';
+  let s = '<rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" rx="12" fill="' + (nightish ? C.night : '#eadfd2') + '"/>';
+  if (nightish) {               // a small moon and stars: mosquitoes that spread malaria bite mostly in the evening and at night
+    const r = rng(7); for (let i = 0; i < 22; i++) s += circ(px + 10 + r() * (pw - 20), py + 8 + r() * (ph * 0.9), 0.8 + r() * 1.2, '#e9e4d2', 'opacity="' + f(0.35 + r() * 0.5) + '"');
+    const mx = px + pw - 26, my = py + 26; s += circ(mx, my, 13, '#f3e7b8') + circ(mx + 6, my - 4, 11.5, C.night);
+    if (L.bodyLabels) s += '<text class="lbl light" x="' + f(mx - 24) + '" y="' + f(my + 6) + '" font-size="16" stroke-width="4" text-anchor="end">' + STR.labels.night + '</text>';
+  }
+  s += '<g transform="translate(' + bx + ',' + by + ') scale(' + bs + ')">';
+  // arms behind the body, then the body, the cloth wrap, the neck and head
+  const skinG = 'url(#g-skin)';
+  s += path(blob(ARM_L), skinG, C.skinLine, 2) + path(blob(ARM_R), skinG, C.skinLine, 2);
+  s += path(blob(TORSO), skinG, C.skinLine, 2);
+  // see-through window over the chest and belly
+  s += '<clipPath id="clip-torso"><path d="' + blob(TORSO) + '"/></clipPath><g clip-path="url(#clip-torso)">' + ell(170, 300, 96, 150, 0, '#e9c6ae', 'opacity="0.55" filter="url(#soft)"');
+  s += path(blob(LUNG_L), '#e7a9a0', '#c98a84', 1, 'opacity="0.5"') + path(blob(LUNG_R), '#e7a9a0', '#c98a84', 1, 'opacity="0.5"');
+  s += path(blob(STOMACH), '#d99a8a', '#b3705f', 1.2, 'opacity="0.75"') + path(blob(LIVER), 'url(#g-liver)', '#5d2219', 1.6) + path(open([[118, 300], [150, 296], [192, 302]]), null, '#c06a58', 1.2, 'opacity="0.6"');
+  s += path(blob(HEART), 'url(#g-heart)', '#6d1b22', 1.4) + '</g>';
+  s += ART.map(a => path(open(a.map(([x, y]) => [x + 4, y + 2])), null, C.vein, 2.4, 'opacity="0.75"') + path(open(a), null, C.artery, 2.6, 'opacity="0.85"')).join('');
+  s += path(blob(CLOTH), 'url(#p-cloth)', '#1c2c4a', 2) + path(open([[84, 452], [170, 458], [256, 452]]), null, '#e8c06a', 4);
+  s += path(blob(NECK), skinG, C.skinLine, 1.6) + path(blob(HEAD), 'url(#g-face)', C.skinLine, 2);
+  s += ell(123, 82, 7, 12, 0, C.skin, 'stroke="' + C.skinLine + '" stroke-width="1.4"') + ell(217, 82, 7, 12, 0, C.skin, 'stroke="' + C.skinLine + '" stroke-width="1.4"');
+  s += '<clipPath id="clip-hair"><path d="' + blob(HAIR) + '"/></clipPath>' + path(blob(HAIR), C.hair) + '<g clip-path="url(#clip-hair)">' + (() => { const r = rng(3); let h = ''; for (let i = 0; i < 70; i++) h += circ(124 + r() * 92, 6 + r() * 58, 2 + r() * 1.8, 'none', 'stroke="#4a3a30" stroke-width="1.2" opacity="0.7"'); return h; })() + '</g>';
+  s += path(open([[146, 76], [154, 73], [162, 76]]), null, '#2a1810', 2.2) + path(open([[178, 76], [186, 73], [194, 76]]), null, '#2a1810', 2.2);
+  s += ell(154, 84, 5.5, 2.8, 0, '#1e120c') + ell(186, 84, 5.5, 2.8, 0, '#1e120c') + path(open([[166, 90], [163, 104], [170, 107], [177, 104], [174, 90]]), null, '#4b2b1b', 1.6, 'opacity="0.55"');
+  s += path(open([[158, 115], [170, 118], [182, 115]]), null, '#4a2318', 2.2, 'opacity="0.8"');
+  // the whole route of the parasite, faint
+  s += Object.values(ROUTE).map(r => path(open(r), null, C.para, 2.2, 'stroke-dasharray="2 6" opacity="0.55"')).join('');
+  s += path(open(ROUTE[stage]), null, C.para, 3.4, 'stroke-dasharray="6 5"');
+  // mosquitoes: the one that bites at the start, and the next one that takes the parasites back
+  if (stage === 'bite') s += mosquitoSmall(340, 382, 1.7, 30, false);
+  if (stage === 'mosquito') s += mosquitoSmall(30, 212, 1.7, -55, true);
+  const fc = FOCUS[stage]; s += circ(fc[0], fc[1], 20, 'none', 'stroke="#fff6dc" stroke-width="3" stroke-dasharray="5 4"');
+  s += '</g>';
+  if (L.bodyLabels) {
+    const lb = { bite: [STR.labels.bodyBite, [334, 360]], liver: [STR.labels.bodyLiver, [130, 400]], blood: [STR.labels.bodyBlood, [70, 452]], mosquito: [STR.labels.bodyNext, [70, 170]] }[stage];
+    const p = bp(lb[1]); s += label(lb[0], bp(fc), p, { fs: 19, side: stage === 'bite' ? 'end' : 'start', light: nightish, noLine: true });
+  }
+  return s;
+}
+const bp = q => [L.body[0] + q[0] * L.body[2], L.body[1] + q[1] * L.body[2]];
+function bodyDyn(stage, ph) {     // dots moving along the stage's part of the route
+  const D = ROUTE_D[stage]; let s = '';
+  for (let i = 0; i < 5; i++) { const q = along(D, (ph * 2 + i / 5) % 1), p = bp(q); s += circ(p[0], p[1], 4.2 * Math.max(L.body[2], 0.6), C.para, 'stroke="#fff" stroke-width="1"'); }
+  return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The magnifier, in lens coordinates (circle of radius 290 around 0,0)
+// ---------------------------------------------------------------------------------------------
+function lensFrame() {
+  const [cx, cy, r] = L.lens, fc = bp(FOCUS[stage]), dx = fc[0] - cx, dy = fc[1] - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), b = Math.acos(clamp(r / d, -1, 1));
+  const t1 = [cx + r * Math.cos(a + b), cy + r * Math.sin(a + b)], t2 = [cx + r * Math.cos(a - b), cy + r * Math.sin(a - b)];
+  return path('M' + f(fc[0]) + ',' + f(fc[1]) + 'L' + f(t1[0]) + ',' + f(t1[1]) + 'L' + f(t2[0]) + ',' + f(t2[1]) + 'Z', '#5b3fa8', null, 0, 'opacity="0.08"') +
+    path('M' + f(fc[0]) + ',' + f(fc[1]) + 'L' + f(t1[0]) + ',' + f(t1[1]) + 'M' + f(fc[0]) + ',' + f(fc[1]) + 'L' + f(t2[0]) + ',' + f(t2[1]), null, '#5a4a40', 1.3, 'opacity="0.7"');
+}
+const parasiteWorm = (x, y, ang, len, wig) => { const c = Math.cos(ang), s = Math.sin(ang), n = -s, m = c, h = len / 2;
+  const p = [[x - c * h + n * wig, y - s * h + m * wig], [x, y], [x + c * h + n * wig, y + s * h + m * wig]];
+  return path(open(p), null, C.para, 5.5) + path(open(p), null, C.paraHi, 1.8) + circ(x + c * 2, y + s * 2, 2, C.chrom); };
+const merozoite = (x, y, r, op) => circ(x, y, r, C.para, 'opacity="' + f(op === undefined ? 1 : op) + '"') + circ(x + r * 0.35, y - r * 0.3, r * 0.42, C.chrom, 'opacity="' + f(op === undefined ? 1 : op) + '"');
+const rbc = (x, y, rx, ry, rot, extra) => ell(x, y, rx, ry, rot, 'url(#g-rbc)', 'stroke="#8a1f25" stroke-width="1.2" ' + (extra || ''));
+
+// ---------- stage 1: the bite ----------
+const skinTop = x => -58 + 4 * Math.sin(x / 37) + 3 * Math.sin(x / 13), epiBot = x => skinTop(x) + 36 + 5 * Math.sin(x / 23), vesY = x => 84 + 12 * Math.sin((x + 40) / 95);
+const xs = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+function biteStatic() {
+  let s = '<rect x="-300" y="-300" width="600" height="600" fill="url(#g-air)"/>';
+  s += path('M-300,300' + xs(-300, 300, 40).map(x => 'L' + f(x) + ',' + f(skinTop(x))).join('') + 'L300,300Z', 'url(#g-dermis)');
+  const r = rng(11); for (let i = 0; i < 16; i++) { const x0 = -300 + r() * 560, y0 = 10 + r() * 270; s += path(open([[x0, y0], [x0 + 40, y0 - 10 + r() * 20], [x0 + 80, y0 + r() * 16], [x0 + 120, y0 - 8]]), null, '#c99581', 2, 'opacity="0.4"'); }
+  s += path('M-300,' + f(epiBot(-300)) + xs(-300, 300, 40).map(x => 'L' + f(x) + ',' + f(skinTop(x))).join('') + xs(300, -300, 40).map(x => 'L' + f(x) + ',' + f(epiBot(x))).join('') + 'Z', 'url(#g-epi)');
+  s += path(open(xs(-300, 300, 40).map(x => [x, skinTop(x) + 2])), null, '#b07a58', 3);
+  for (let i = 0; i < 30; i++) { const x = -290 + i * 20 + (i % 3) * 4; s += circ(x, (skinTop(x) + epiBot(x)) / 2 + (i % 2 ? 6 : -4), 3, '#4f2c19', 'opacity="0.45"'); }
+  // the small blood vessel: walls, pale fluid inside, cell nuclei along the wall
+  const top = xs(-300, 300, 40).map(x => [x, vesY(x) - 30]), bot = xs(300, -300, 40).map(x => [x, vesY(x) + 30]);
+  s += path('M' + top.map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'L' + bot.map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'Z', 'url(#g-plasma)');
+  s += path(open(top), null, '#b4505a', 6) + path(open(bot.slice().reverse()), null, '#b4505a', 6);
+  for (let x = -280; x < 300; x += 70) s += ell(x, vesY(x) - 30, 9, 3.5, Math.atan(12 / 95 * Math.cos((x + 40) / 95)) * 57, '#7a3a6a', 'opacity="0.7"') + ell(x + 35, vesY(x + 35) + 30, 9, 3.5, 0, '#7a3a6a', 'opacity="0.7"');
+  // the mosquito, standing on the skin, its mouth parts in through the skin to the vessel
+  s += BITE_M.svg;
+  s += path(open(BITE_FASC), null, '#2b221d', 4.5) + path(open(BITE_FASC), null, '#6a5446', 1.2, 'opacity="0.8"');
+  s += lab('mosquito', BITE_M.P(196, 26), [-176, -196]);
+  s += lab('mouth', BITE_FASC[1], [-246, -108]);
+  s += lab('skin', [214, -40], [232, -96], { side: 'middle' });
+  s += lab('vessel', [-226, 58], [-264, 8]);
+  s += lab('parasites', [120, 84], [-50, 208]);
+  return s;
+}
+function biteDyn(ph) {
+  let s = '';
+  for (let i = 0; i < 7; i++) { const x = ((i * 95 + ph * 5 * 46) % 665) - 330, y = vesY(x) + [-10, 8, -4, 12, -12, 4, 0][i]; s += rbc(x, y, 17, 11, Math.atan(12 / 95 * Math.cos((x + 40) / 95)) * 57 + i * 9); }
+  for (let i = 0; i < 8; i++) { const q = (ph + i / 8) % 1; let x, y, a;
+    const tip = BITE_FASC[BITE_FASC.length - 1];
+    if (q < 0.12) { const t = q / 0.12; x = lerp(tip[0] + 14, tip[0] + 24, t); y = lerp(tip[1] - 16, tip[1], t); a = 2.1 - 1.6 * t; }
+    else { const t = (q - 0.12) / 0.88; x = tip[0] + 24 + t * 420; y = vesY(x) + 9 * Math.sin(t * 9 + i); a = Math.atan(12 / 95 * Math.cos((x + 40) / 95)) + 0.25 * Math.sin(t * 14 + i); }
+    s += parasiteWorm(x, y, a, 30, 5 * Math.sin(ph * 30 + i)); }
+  return s;
+}
+
+// ---------- stage 2: the liver ----------
+const CH = [[-330, 178], [-150, 138], [0, 152], [150, 120], [330, 96]], CH_D = dense(CH);
+const distTo = (p, D) => D.d.reduce((m, q) => Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])), 1e9);
+const INF = [14, -46];
+const LIVER_CELLS = (() => { const r = rng(5), out = [];
+  for (let row = -5; row <= 5; row++) for (let col = -5; col <= 5; col++) {
+    const x = col * 86 + (row % 2 ? 43 : 0) + (r() - 0.5) * 14, y = row * 74 + (r() - 0.5) * 12;
+    if (Math.hypot(x, y) > 330 || distTo([x, y], CH_D) < 78 || Math.hypot(x - INF[0], y - INF[1]) < 84) continue;
+    out.push({ x, y, pts: Array.from({ length: 6 }, (_, k) => { const a = k * Math.PI / 3 + Math.PI / 6, rr = 40 + (r() - 0.5) * 8; return [x + rr * Math.cos(a), y + rr * Math.sin(a) * 0.98]; }), n: [x + (r() - 0.5) * 12, y + (r() - 0.5) * 12] }); }
+  return out; })();
+function liverStatic() {
+  let s = '<rect x="-300" y="-300" width="600" height="600" fill="#f1d8cf"/>';
+  s += LIVER_CELLS.map(c => path(blob(c.pts), 'url(#g-hep)', '#9a5646', 1.4) + ell(c.n[0], c.n[1], 11, 9, 20, '#6f3f6a') + circ(c.n[0] - 2, c.n[1] - 2, 3, '#a16fa0')).join('');
+  s += path(open(CH), null, '#d79a8c', 78) + path(open(CH), null, '#f4d7cc', 68);
+  s += lab('liverCells', [-196, -104], [-266, -22]);
+  s += lab('channel', [-170, 142], [-182, 214]);
+  s += lab('toBlood', [232, 108], [40, 238], { side: 'middle' });
+  // "no fever yet" as a pill at the top
+  // in a translation the pill sits a little lower, where the circle is wider, and its words are a little smaller
+  const en = LANG === 'en', pw = en ? 148 : STR.labels.noFever.length * 8.6 + 26, py = en ? -284 : -266;
+  s += '<rect x="' + f(-pw / 2) + '" y="' + py + '" width="' + f(pw) + '" height="' + (en ? 34 : 31) + '" rx="' + (en ? 17 : 15.5) + '" fill="#fffaf0" stroke="#c7b9a8" stroke-width="1.5"/><text x="0" y="' + (en ? -261 : -245) + '" font-size="' + (en ? 18 : 16.5) + '" text-anchor="middle" fill="#3b312b" font-weight="600">' + STR.labels.noFever + '</text>';
+  return s;
+}
+function sunflower(n, R) { return Array.from({ length: n }, (_, i) => { const r = R * Math.sqrt((i + 0.5) / Math.max(n, 1)), a = i * 2.39996; return [r * Math.cos(a), r * Math.sin(a)]; }); }
+function liverDyn(ph) {
+  let s = '';
+  for (let i = 0; i < 6; i++) { const q = along(CH_D, (ph * 1.4 + i / 6) % 1); s += rbc(q[0], q[1] + [-12, 10, -4, 14, -14, 4][i], 17, 11, q[2] * 57 + i * 15); }
+  const [ix, iy] = INF, g = clamp((ph - 0.15) / 0.65, 0, 1), cellR = 56 + 12 * ease(g);
+  if (ph < 0.82) {
+    const pts = Array.from({ length: 6 }, (_, k) => { const a = k * Math.PI / 3 + Math.PI / 6; return [ix + cellR * Math.cos(a) * (1 + 0.04 * Math.sin(k * 3)), iy + cellR * Math.sin(a)]; });
+    s += path(blob(pts), 'url(#g-hep)', '#9a5646', 1.6);
+    s += ell(ix - 26 - 10 * g, iy + 22 + 6 * g, 11, 8, 20, '#6f3f6a');
+    if (ph < 0.15) { const t = ph / 0.15, x = lerp(-110, ix, ease(t)), y = lerp(142, iy, ease(t)); s += parasiteWorm(x, y, -1.0 + 0.2 * Math.sin(t * 9), 30, 4 * Math.sin(t * 20)); }
+    else { const pr = 10 + 34 * ease(g), n = Math.round(1 + 64 * Math.pow(g, 1.4));
+      s += circ(ix + 6, iy - 4, pr, '#b9aee6', 'stroke="#5b3fa8" stroke-width="2" opacity="0.92"');
+      s += sunflower(n, pr - 5).map(([dx, dy]) => merozoite(ix + 6 + dx, iy - 4 + dy, n > 30 ? 3 : 3.8)).join(''); }
+    s += lab('splits', [ix, iy - cellR + 6], [0, -216], { side: 'middle', op: ph < 0.15 ? 0.35 : 1 });
+  } else {
+    const t = (ph - 0.82) / 0.18, burst = clamp(t / 0.35, 0, 1);
+    for (let k = 0; k < 6; k++) { const a0 = k * Math.PI / 3 + 0.2, a1 = a0 + 0.8, rr = cellR + 26 * burst;
+      s += path('M' + f(ix + rr * Math.cos(a0)) + ',' + f(iy + rr * Math.sin(a0)) + 'A' + f(rr) + ',' + f(rr) + ' 0 0 1 ' + f(ix + rr * Math.cos(a1)) + ',' + f(iy + rr * Math.sin(a1)), null, '#9a5646', 3, 'opacity="' + f(1 - t) + '"'); }
+    sunflower(40, 40).forEach(([dx, dy], i) => { const go = clamp((t - 0.25) / 0.75, 0, 1), q = along(CH_D, 0.5 + 0.5 * go * (0.4 + 0.6 * ((i * 7) % 10) / 10));
+      const x = lerp(ix + dx * (1 + burst), q[0] + ((i * 13) % 30) - 15, ease(go)), y = lerp(iy + dy * (1 + burst), q[1] + ((i * 7) % 24) - 12, ease(go)); s += merozoite(x, y, 3.2); });
+    s += lab('splits', [ix, iy], [0, -216], { side: 'middle', op: 0.35 });
+  }
+  return s;
+}
+
+// ---------- stage 3: the red blood cells ----------
+const CELLS = [[-110, -190], [0, -192], [110, -188], [-215, -90], [-105, -92], [5, -88], [115, -92], [220, -88], [-238, 22], [-128, 18], [-18, 22], [92, 18], [200, 22],
+  [-200, 132], [-90, 128], [20, 132], [130, 128], [208, 122], [-60, 232], [50, 230]].map(([x, y], i) => ({ x, y, rot: (i * 37) % 60 - 30, rx: 40 + (i % 3), ry: 35 + (i % 2) }));
+const WAVES = [ { t: [9, 4], from: [[-320, 20], [-320, -90]] },
+  { t: [8, 14, 10, 0, 5], from: [9, 9, 9, 4, 4] },
+  { t: [3, 13, 18, 15, 11, 1, 6, 19, 16], from: [8, 14, 14, 10, 10, 0, 5, 14, 10] } ];
+const WAVE_S = 3.2;                   // seconds of animation per round in the red cells (not real time)
+function bloodStatic() {
+  let s = '<rect x="-300" y="-300" width="600" height="600" fill="url(#g-plasma2)"/>';
+  s += path('M-300,-262 C-150,-282 150,-282 300,-262 L300,-300 L-300,-300Z', '#c46a6a', '#9c3d45', 3) + path('M-300,268 C-150,286 150,286 300,268 L300,300 L-300,300Z', '#c46a6a', '#9c3d45', 3);
+  for (let x = -260; x < 300; x += 80) s += ell(x, -268 + Math.abs(x) * 0.015, 10, 3.5, 0, '#7a3a6a', 'opacity="0.7"') + ell(x + 40, 274 + Math.abs(x) * 0.0, 10, 3.5, 0, '#7a3a6a', 'opacity="0.7"');
+  s += lab('redCell', [205, -100], [0, -232], { side: 'middle' });
+  return s;
+}
+function cellState(i, w, p) {   // what cell i looks like in round w at phase p: 'plain', 'grow' (with a phase), 'burst', 'gone'
+  for (let k = 0; k < 3; k++) { const ix = WAVES[k].t.indexOf(i); if (ix < 0) continue;
+    if (w < k) return { st: 'plain' }; if (w > k) return { st: 'gone' }; return { st: 'grow', p, from: WAVES[k].from[ix] }; }
+  return { st: 'plain' };
+}
+function parasiteIn(x, y, p) {    // ring, then a larger feeding form with dark waste, then many new parasites
+  if (p < 0.18) return '';
+  if (p < 0.4) { const a = p * 20; return circ(x + 4, y - 2, 10, 'none', 'stroke="#5b4ab0" stroke-width="3.2" opacity="0.95"') + circ(x + 4 + 10 * Math.cos(a), y - 2 + 10 * Math.sin(a), 3.4, C.chrom); }
+  if (p < 0.62) { const q = (p - 0.4) / 0.22, r = 12 + 6 * q; return path(blob([[x - r, y], [x - r * 0.3, y - r * 0.9], [x + r * 0.8, y - r * 0.6], [x + r, y + r * 0.3], [x + r * 0.1, y + r * 0.9], [x - r * 0.8, y + r * 0.6]]), '#8a78d0', '#5b3fa8', 1.4, 'opacity="0.92"') +
+    circ(x - 3, y + 1, 4, C.chrom) + [[4, -3], [7, 4], [-6, 6], [1, 8]].slice(0, 1 + Math.floor(q * 4)).map(([dx, dy]) => circ(x + dx, y + dy, 1.8, C.pigment)).join(''); }
+  const q = clamp((p - 0.62) / 0.24, 0, 1), n = 8 + Math.round(8 * q);
+  return circ(x, y, 22, '#c9bdf0', 'opacity="0.55"') + Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2, rr = 16; return merozoite(x + rr * Math.cos(a), y + rr * Math.sin(a) * 0.9, 3.6); }).join('') + circ(x, y, 5, C.pigment);
+}
+function bloodDyn(ph) {
+  const T = ph * 3 * WAVE_S, w = Math.min(2, Math.floor(T / WAVE_S)), p = (T - w * WAVE_S) / WAVE_S;
+  let s = '', grow = null, bursting = null;
+  // waste from the previous burst, fading
+  CELLS.forEach((c, i) => { const st = cellState(i, w, p);
+    if (st.st === 'plain') s += rbc(c.x, c.y, c.rx, c.ry, c.rot);
+    else if (st.st === 'gone') { if (w > 0 && WAVES[w - 1].t.includes(i) && p < 0.3) s += wasteCloud(c.x, c.y, 1 + p / 0.3 * 0.6, 1 - p / 0.3); }
+    else { if (st.p < 0.86) { s += rbc(c.x, c.y, c.rx * (1 + 0.06 * clamp((st.p - 0.4) / 0.46, 0, 1)), c.ry * (1 + 0.06 * clamp((st.p - 0.4) / 0.46, 0, 1)), c.rot, st.p > 0.62 ? 'opacity="0.86"' : '') + parasiteIn(c.x, c.y, st.p); if (!grow) grow = c; }
+      else { const b = (st.p - 0.86) / 0.14; s += burstCell(c, b); if (!bursting) bursting = c; } } });
+  // new parasites on their way to the next cells
+  if (p < 0.2) { const t = ease(p / 0.2);
+    WAVES[w].t.forEach((ti, k) => { const src = WAVES[w].from[k], a = Array.isArray(src) ? src : [CELLS[src].x, CELLS[src].y], b = [CELLS[ti].x, CELLS[ti].y];
+      for (let m = 0; m < 3; m++) { const mx = (a[0] + b[0]) / 2 + (m - 1) * 18, my = (a[1] + b[1]) / 2 - 30 + m * 10, u = clamp(t * 1.1 - m * 0.05, 0, 1);
+        const x = (1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * mx + u * u * (b[0] + (m - 1) * 6), y = (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * my + u * u * (b[1] + (m - 1) * 5); s += merozoite(x, y, 3.8); } }); }
+  if (grow) s += lab('inside', [grow.x, grow.y], [-252, -36], { op: p > 0.18 && p < 0.86 ? 1 : 0.0 });
+  const bc = bursting || (w > 0 && p < 0.25 ? CELLS[WAVES[w - 1].t[0]] : null);
+  if (bc) s += lab('burst', [bc.x, bc.y], [-252, 82]);
+  return s;
+}
+function wasteCloud(x, y, sc, op) { let s = circ(x, y, 34 * sc, '#e8c14a', 'opacity="' + f(0.28 * op) + '" filter="url(#soft)"');
+  for (let k = 0; k < 9; k++) { const a = k * 2.3, r = (10 + (k * 7) % 22) * sc; s += circ(x + r * Math.cos(a), y + r * Math.sin(a), 2.4, C.pigment, 'opacity="' + f(op) + '"'); } return s; }
+function burstCell(c, b) {
+  let s = wasteCloud(c.x, c.y, 0.6 + b * 0.6, 1);
+  for (let k = 0; k < 5; k++) { const a0 = k * 1.256 + 0.3, a1 = a0 + 0.8, rr = c.rx + 22 * b;
+    s += path('M' + f(c.x + rr * Math.cos(a0)) + ',' + f(c.y + rr * Math.sin(a0) * 0.9) + 'A' + f(rr) + ',' + f(rr * 0.9) + ' 0 0 1 ' + f(c.x + rr * Math.cos(a1)) + ',' + f(c.y + rr * Math.sin(a1) * 0.9), null, '#b5363a', 5, 'opacity="' + f(1 - b * 0.8) + '"'); }
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, rr = 16 + 30 * b; s += merozoite(c.x + rr * Math.cos(a), c.y + rr * Math.sin(a), 3.6); }
+  return s;
+}
+
+// ---------- the mosquito, seen from the side ----------
+// Built along its own axis: u runs from the tip of the mouth parts (0) to the end of the abdomen (570); v is across the body,
+// positive towards the belly. tip is where the mouth meets the skin; ang points from the tip towards the tail.
+const mW = t => 4 + 30 * Math.pow(Math.sin(Math.PI * (0.12 + 0.88 * clamp(t, 0, 1))), 0.6);
+function mosquitoSide(o) {
+  const d = [Math.cos(o.ang), Math.sin(o.ang)], n = [-d[1], d[0]], k = o.s;
+  const P = (u, v) => [o.tip[0] + k * (u * d[0] + v * n[0]), o.tip[1] + k * (u * d[1] + v * n[1])];
+  const Pl = list => list.map(([u, v]) => P(u, v)), deg = o.ang * 180 / Math.PI;
+  const ABD = [...Array.from({ length: 12 }, (_, i) => [335 + 235 * i / 11, -5 - mW(i / 11)]), ...Array.from({ length: 12 }, (_, i) => [335 + 235 * (1 - i / 11), -5 + mW(1 - i / 11)])];
+  const GUTP = [...Array.from({ length: 10 }, (_, i) => { const t = 0.06 + 0.88 * i / 9; return [335 + 235 * t, -5 - 0.62 * mW(t)]; }), ...Array.from({ length: 10 }, (_, i) => { const t = 0.94 - 0.88 * i / 9; return [335 + 235 * t, -5 + 0.62 * mW(t)]; })];
+  const THX = [[218, -6], [228, -40], [258, -62], [300, -62], [332, -42], [346, -6], [336, 26], [300, 44], [258, 46], [228, 30]];
+  const WING = [[305, -50], [390, -70], [480, -74], [566, -56], [574, -44], [480, -52], [390, -46], [312, -36]];
+  const leg = (u, kneeDx, kneeUp, footDx, far) => { const S = P(u, 40), K = [S[0] + kneeDx * k, S[1] - kneeUp * k], F = [S[0] + footDx * k, o.skinY];
+    const col = far ? '#6a5a4e' : '#33281f'; return path(open([S, [lerp(S[0], K[0], 0.5), lerp(S[1], K[1], 0.6) - 6 * k], K]), null, col, 3.4 * k) + path(open([K, [lerp(K[0], F[0], 0.5), lerp(K[1], F[1], 0.45)], F]), null, col, 2.6 * k) +
+      [0.25, 0.5, 0.75].map(t => circ(lerp(K[0], F[0], t), lerp(K[1], F[1], t), 1.6 * k, '#cbbfa8', 'opacity="0.8"')).join('') + circ(K[0], K[1], 2.6 * k, col); };
+  let s = '';
+  s += leg(262, -40, 70, -150, true) + leg(300, 70, 80, 150, true);
+  // abdomen: see-through when the stomach is shown, banded otherwise
+  s += path(blob(Pl(ABD)), o.cut ? 'url(#g-shell)' : 'url(#g-chitin)', '#2a201b', 2 * k);
+  for (let i = 1; i < 9; i++) { const t = i / 9; s += path(open([P(335 + 235 * t, -5 - mW(t)), P(335 + 235 * t + 4, -5), P(335 + 235 * t, -5 + mW(t))]), null, o.cut ? '#6d5848' : '#b8a68f', 1.3 * k, 'opacity="0.55"'); }
+  if (o.cut) s += path(blob(Pl(GUTP)), '#f0d2c4', '#a8665a', 2 * k);
+  // thorax with fine scales, then the head with its big eye
+  s += path(blob(Pl(THX)), o.cut ? 'url(#g-shell)' : 'url(#g-chitin)', '#2a201b', 2 * k);
+  for (let i = 0; i < 9; i++) { const u = 240 + i * 11, v = -40 + (i % 3) * 22; const a = P(u, v), b = P(u + 8, v - 3); s += path('M' + f(a[0]) + ',' + f(a[1]) + 'L' + f(b[0]) + ',' + f(b[1]), null, '#a89272', 1.2 * k, 'opacity="0.5"'); }
+  const G = [[238, 14], [250, 26], [234, 30]];
+  if (o.cut) { s += G.map(([u, v]) => { const q = P(u, v); return ell(q[0], q[1], 10 * k, 6.5 * k, deg + 30, '#efdca2', 'stroke="#a88a40" stroke-width="' + f(1.3 * k) + '"'); }).join('');
+    s += path(open(Pl([[236, 22], [210, 8], [180, 4]])), null, '#a88a40', 1.4 * k, 'opacity="0.8"'); }
+  const H = P(194, 2), E = P(196, -3);
+  s += ell(H[0], H[1], 27 * k, 24 * k, deg, 'url(#g-chitin)', 'stroke="#2a201b" stroke-width="' + f(2 * k) + '"') + ell(E[0], E[1], 20 * k, 21 * k, deg, 'url(#g-eye)');
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { if (i * i + j * j > 5) continue; const q = P(196 + i * 7, -3 + j * 7 + (i % 2) * 3); s += circ(q[0], q[1], 2.6 * k, 'none', 'stroke="#55473e" stroke-width="' + f(0.8 * k) + '"'); }
+  // mouth parts and the palps beside them (as long as the mouth parts in this kind of mosquito), feelers with rings of hairs
+  s += path(open(Pl([[174, 4], [90, 2], [0, 0]])), null, '#3b2c22', 7 * k) + path(open(Pl([[174, 4], [90, 2], [6, 0]])), null, '#6e5745', 2 * k, 'opacity="0.8"');
+  s += path(open(Pl([[178, -8], [100, -9], [16, -8]])), null, '#4b3a2e', 3.2 * k);
+  [[[182, -18], [130, -52], [80, -74]], [[184, -14], [140, -40], [96, -52]]].forEach(ant => { s += path(open(Pl(ant)), null, '#3b2e27', 2 * k);
+    const D = dense(Pl(ant)); for (let i = 1; i < 7; i++) { const q = along(D, i / 7), nx = -Math.sin(q[2]), ny = Math.cos(q[2]); s += path('M' + f(q[0] - nx * 6 * k) + ',' + f(q[1] - ny * 6 * k) + 'L' + f(q[0] + nx * 6 * k) + ',' + f(q[1] + ny * 6 * k), null, '#5b4a3e', 0.9 * k); } });
+  s += leg(232, -110, 40, -230, false);
+  // wings, spotted along the front edge, lying over the back
+  s += path(blob(Pl(WING)), '#dfe6ec', '#8796a3', 1.3 * k, 'opacity="0.5"');
+  [360, 410, 460, 510, 552].forEach(u => { const q = P(u, -63 + (u > 500 ? 6 : 0)); s += ell(q[0], q[1], 7 * k, 3 * k, deg, '#3e3834', 'opacity="0.6"'); });
+  return { svg: s, P, gut: Pl(GUTP), glands: G.map(([u, v]) => P(u, v)), oocysts: [[0.25, 1], [0.4, 1], [0.55, 1], [0.7, 1], [0.82, 1], [0.33, -1], [0.62, -1]].map(([t, sd]) => P(335 + 235 * t, -5 + sd * 0.62 * mW(t))),
+    intake: dense(Pl([[0, 0], [90, 2], [172, 3], [206, 4], [250, 8], [300, 6], [350, -5], [420, -5]])) };
+}
+const BITE_M = mosquitoSide({ tip: [-14, -60], ang: -55 * Math.PI / 180, s: 0.64, skinY: -58 });
+const BITE_FASC = (() => { const d = [-Math.cos(-55 * Math.PI / 180), -Math.sin(-55 * Math.PI / 180)]; return [[-14, -60], [-14 + d[0] * 60, -60 + d[1] * 60], [-14 + d[0] * 118 - 6, -60 + d[1] * 118], [-14 + d[0] * 146 - 4, -60 + d[1] * 146]]; })();
+const MOS_M = mosquitoSide({ tip: [-186, 172], ang: -45 * Math.PI / 180, s: 0.8, skinY: 172, cut: true });
+
+// ---------- stage 4: back into a mosquito ----------
+const SKIN_VES = [[-300, 248], [-100, 242], [100, 252], [300, 246]];
+function mosquitoStatic() {
+  let s = '<rect x="-300" y="-300" width="600" height="600" fill="url(#g-air)"/>';
+  s += path('M-300,300 L-300,170' + xs(-300, 300, 30).map(x => 'L' + f(x) + ',' + f(172 + 3 * Math.sin(x / 30))).join('') + 'L300,300Z', 'url(#g-dermis)');
+  s += path('M-300,196' + xs(-300, 300, 30).map(x => 'L' + f(x) + ',' + f(172 + 3 * Math.sin(x / 30))).join('') + xs(300, -300, 30).map(x => 'L' + f(x) + ',' + f(200 + 4 * Math.sin(x / 21))).join('') + 'Z', 'url(#g-epi)');
+  s += path(open(SKIN_VES), null, '#b4505a', 30) + path(open(SKIN_VES), null, '#f3cfc0', 22);
+  // the person's blood holds a few male and female forms
+  [[-250, 247, '#3e8a8a'], [-60, 244, '#6b4fc0'], [150, 250, '#3e8a8a'], [40, 249, '#6b4fc0']].forEach(([x, y, c]) => { s += path(open([[x - 10, y + 3], [x, y - 3], [x + 10, y + 3]]), null, c, 5.5); });
+  [[-180, 246], [-120, 244], [90, 251], [210, 248]].forEach(([x, y], i) => { s += rbc(x, y, 12, 8, i * 20); });
+  s += path(open([[-186, 172], [-196, 214], [-200, 240]]), null, '#2b221d', 3);
+  s += MOS_M.svg;
+  s += lab('forms', [-60, 241], [-236, 124]);
+  s += lab('stomach', MOS_M.P(510, 4), [150, -34]);
+  s += lab('grow', MOS_M.oocysts[2], [40, 112]);
+  s += lab('glands', MOS_M.glands[1], [-252, -16]);
+  s += lab('skin', [0, 186], [110, 226], { noLine: true });
+  return s;
+}
+function mosquitoDyn(ph) {
+  let s = '';
+  const fill = clamp(ph / 0.25, 0, 1), digest = clamp((ph - 0.3) / 0.6, 0, 1), M = MOS_M;
+  s += path(blob(M.gut), '#9e1f2a', null, 0, 'opacity="' + f(fill * (1 - 0.55 * digest) * 0.9) + '"');
+  if (ph < 0.28) for (let i = 0; i < 8; i++) { const q = along(M.intake, clamp(ph / 0.25 - i * 0.08, 0, 1)); s += circ(q[0], q[1], 3.6, '#b5303a', 'stroke="#fff" stroke-width="0.6"'); }
+  // the male and female forms in the fresh blood, crescent shaped
+  const gop = ph < 0.45 ? clamp(fill * 1.2, 0, 1) * (1 - clamp((ph - 0.3) / 0.15, 0, 1)) : 0;
+  if (gop > 0) [[380, -10], [420, 8], [460, -12], [500, 6], [540, -6], [400, 2]].forEach(([u, v], i) => { const p = M.P(u, v);
+    s += path(open([[p[0] - 9, p[1] + 3], [p[0], p[1] - 3], [p[0] + 9, p[1] + 3]]), null, i % 2 ? '#6b4fc0' : '#3e8a8a', 5, 'opacity="' + f(gop) + '"'); });
+  // round growths on the stomach wall swell and burst; new parasites move to the spit glands
+  const g = clamp((ph - 0.35) / 0.35, 0, 1), b = clamp((ph - 0.72) / 0.22, 0, 1);
+  M.oocysts.forEach(o => { if (g <= 0 || b >= 1) return; const r = 4 + 9 * ease(g); s += circ(o[0], o[1], r * (1 - 0.6 * b), '#d7cdf3', 'stroke="#5b3fa8" stroke-width="1.4" opacity="' + f(1 - b) + '"');
+    if (g > 0.4) s += sunflower(Math.round(4 + 8 * g), r - 2.5).map(([dx, dy]) => circ(o[0] + dx, o[1] + dy, 1.3, C.para, 'opacity="' + f(1 - b) + '"')).join(''); });
+  if (b > 0) M.oocysts.forEach((o, i) => { for (let m = 0; m < 2; m++) { const gl = M.glands[(i + m) % 3], u = ease(clamp(b * 1.15 - m * 0.08, 0, 1)), mx = (o[0] + gl[0]) / 2 + 10, my = (o[1] + gl[1]) / 2 - 30;
+    const x = (1 - u) * (1 - u) * o[0] + 2 * (1 - u) * u * mx + u * u * gl[0], y = (1 - u) * (1 - u) * o[1] + 2 * (1 - u) * u * my + u * u * gl[1]; s += parasiteWorm(x, y, -2.4 + m * 0.4, 14, 1.5); } });
+  return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The body-heat line under the magnifier
+// ---------------------------------------------------------------------------------------------
+const heat = s => [-1, 0, 1, 2, 3].reduce((m, k) => m + Math.exp(-(((s - (k + 0.98)) / 0.13) ** 2)), 0);
+const stripOff = k => LANG === 'en' ? 120 * k : Math.max(120 * k, 44 * k + Math.max(STR.strip.title.length, STR.strip.fever.length * 0.85) * 17 * k * 0.56 + 14);
+function stripGeom() { const [x, y, w, h] = L.strip, k = L.sf;
+  return L.stack ? { x, y, w, h, k, gx: x + 24, gw: w - 48, base: y + h - 22, top: y + 96, tx: x + 24, ty: y + 30, lx: x + 70, ly: y + 50 }
+                 : { x, y, w, h, k, gx: x + stripOff(k), gw: w - stripOff(k) - 12 * k, base: y + h - 14 * k, top: y + 12 + 14 * (k - 1), tx: x + 16, ty: y + h / 2 - 22 * k, lx: x + 44 * k, ly: y + h / 2 + 6 * k }; }
+function stripStatic(stage) {
+  const { x, y, w, h, k, gx, gw, base, top, tx, ty, lx, ly } = stripGeom(), fs = 17 * k;
+  let s = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="#fbf7f1" stroke="#d6cabb" stroke-width="1.5"/>';
+  s += '<g transform="translate(' + f(tx) + ',' + f(ty) + ') scale(' + k + ')">' + path('M6,2 a5,5 0 0 1 10,0 v26 a10,10 0 1 1 -10,0z', '#fff', '#7a6a5e', 1.6) + circ(11, 36, 6.5, '#c8323a') + '<rect x="8.5" y="' + (stage === 'blood' ? 8 : 20) + '" width="5" height="' + (stage === 'blood' ? 26 : 14) + '" fill="#c8323a"/></g>';
+  s += '<text x="' + f(lx) + '" y="' + f(ly) + '" font-size="' + fs + '" fill="#3b312b" font-weight="600">' + STR.strip.title + '</text>';
+  s += path('M' + gx + ',' + base + 'L' + (gx + gw) + ',' + base, null, '#c9bcae', 1.2);
+  if (stage === 'bite' || stage === 'liver') s += path('M' + gx + ',' + (base - 3) + 'L' + (gx + gw) + ',' + (base - 3), null, '#8a7a6e', 2.5) + '<text x="' + f(gx + gw / 2) + '" y="' + f(base - 12 * k) + '" font-size="' + fs + '" fill="#5a4c42" text-anchor="middle">' + STR.strip.none + '</text>';
+  else { const pts = []; for (let i = 0; i <= 150; i++) { const sv = i / 150 * 3; pts.push(f(gx + i / 150 * gw) + ',' + f(base - 3 - (base - top - 6) * heat(sv))); }
+    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#c8323a" stroke-width="2.6" stroke-linejoin="round" opacity="' + (stage === 'mosquito' ? 0.4 : 1) + '"/>';
+    if (stage === 'blood' && LANG !== 'en' && !L.stack) s += '<text x="' + f(lx) + '" y="' + f(y + h / 2 + 24 * k) + '" font-size="' + f(14.5 * k) + '" fill="#8f1f27" font-weight="600">' + STR.strip.fever + '</text>';
+    else if (stage === 'blood') s += '<text x="' + f(gx + gw * 0.98 / 3 + 12) + '" y="' + f(L.stack ? top - 14 : top + 12 * k) + '" font-size="' + f(16 * k) + '" fill="#8f1f27" font-weight="600">' + STR.strip.fever + '</text>';
+  }
+  return s;
+}
+function stripDyn(stage, ph) {
+  if (stage !== 'blood') return '';
+  const { gx, gw, base, top } = stripGeom(), sv = ph * 3, cx = gx + ph * gw, cy = base - 3 - (base - top - 6) * heat(sv);
+  return path('M' + f(cx) + ',' + (top - 2) + 'L' + f(cx) + ',' + base, null, '#5b3fa8', 1.5, 'opacity="0.6"') + circ(cx, cy, 5, '#5b3fa8', 'stroke="#fff" stroke-width="1.5"');
+}
+
+// ---------------------------------------------------------------------------------------------
+// Putting it together
+// ---------------------------------------------------------------------------------------------
+const DEFS = '<defs>' +
+  '<linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + C.skinLo + '"/><stop offset="0.45" stop-color="' + C.skinHi + '"/><stop offset="1" stop-color="' + C.skinLo + '"/></linearGradient>' +
+  '<radialGradient id="g-face" cx="0.45" cy="0.42" r="0.65"><stop offset="0" stop-color="#a56d4a"/><stop offset="1" stop-color="' + C.skinLo + '"/></radialGradient>' +
+  '<radialGradient id="g-liver" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#b45a46"/><stop offset="1" stop-color="#7c2f24"/></radialGradient>' +
+  '<radialGradient id="g-heart" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#d64a50"/><stop offset="1" stop-color="#8e1f28"/></radialGradient>' +
+  '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e98b7c"/><stop offset="0.5" stop-color="#d2473f"/><stop offset="0.85" stop-color="#b62f31"/><stop offset="1" stop-color="#9c2429"/></radialGradient>' +
+  '<radialGradient id="g-hep" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#e0a08a"/><stop offset="1" stop-color="#bf7460"/></radialGradient>' +
+  '<linearGradient id="g-air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e3dc"/><stop offset="1" stop-color="#f7efe6"/></linearGradient>' +
+  '<linearGradient id="g-dermis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebc7b2"/><stop offset="1" stop-color="#d9a993"/></linearGradient>' +
+  '<linearGradient id="g-epi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5536"/><stop offset="1" stop-color="#6a3d25"/></linearGradient>' +
+  '<linearGradient id="g-plasma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d0c0"/><stop offset="0.5" stop-color="#f8dccd"/><stop offset="1" stop-color="#efc3b2"/></linearGradient>' +
+  '<radialGradient id="g-plasma2" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#fae3d6"/><stop offset="1" stop-color="#efc6b5"/></radialGradient>' +
+  '<radialGradient id="g-chitin" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#7a6655"/><stop offset="1" stop-color="#3a2d25"/></radialGradient>' +
+  '<radialGradient id="g-chitin-l" cx="0.45" cy="0.4" r="0.75"><stop offset="0" stop-color="#b9a48e" stop-opacity="0.75"/><stop offset="1" stop-color="#6d5848" stop-opacity="0.85"/></radialGradient>' +
+  '<radialGradient id="g-eye" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#5a4a44"/><stop offset="0.5" stop-color="#231b18"/><stop offset="1" stop-color="#120d0b"/></radialGradient>' +
+  '<radialGradient id="g-shell" cx="0.45" cy="0.4" r="0.75"><stop offset="0" stop-color="#d9cbb8" stop-opacity="0.6"/><stop offset="1" stop-color="#8c7461" stop-opacity="0.8"/></radialGradient>' +
+  '<pattern id="p-cloth" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="' + C.cloth1 + '"/><path d="M0,14h28" stroke="' + C.cloth2 + '" stroke-width="4"/><circle cx="7" cy="5" r="2.5" fill="#e9dcc0"/><circle cx="21" cy="23" r="2.5" fill="#e9dcc0"/></pattern>' +
+  '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>' +
+  '<filter id="soft1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>' +
+  '</defs>';
+
+let stage = 'bite', playing = true, tm = 0, last = null;
+const PERIOD = { bite: 5, liver: 7, blood: 3 * WAVE_S, mosquito: 8 };
+const STILL = { bite: 0.45, liver: 0.6, blood: 0.56, mosquito: 0.6 };   // the frame shown when nothing moves
+const svg = $('pic');
+function build() {
+  L = matchMedia('(max-width: 600px)').matches ? LAYOUTS.tall : LAYOUTS.wide;
+  svg.setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H);
+  const [cx, cy, r] = L.lens, k = r / R0, lensStatic = { bite: biteStatic, liver: liverStatic, blood: bloodStatic, mosquito: mosquitoStatic }[stage]();
+  svg.innerHTML = DEFS + '<rect x="0" y="0" width="' + L.W + '" height="' + L.H + '" rx="14" fill="' + C.plate + '"/>' +
+    '<g id="body">' + bodyStatic(stage) + '</g><g id="body-dyn"></g>' + lensFrame() +
+    '<clipPath id="lens-clip"><circle cx="0" cy="0" r="' + R0 + '"/></clipPath>' +
+    circ(cx + 4, cy + 6, r + 4, '#000', 'opacity="0.12" filter="url(#soft)"') +
+    '<g id="lens" transform="translate(' + cx + ',' + cy + ') scale(' + k.toFixed(5) + ')"><g clip-path="url(#lens-clip)">' + lensStatic + '<g id="lens-dyn"></g></g></g>' +
+    '<circle id="rim" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + C.rim + '" stroke-width="5"/>' +
+    '<g id="strip">' + stripStatic(stage) + '</g><g id="strip-dyn"></g>';
+  frame();
+  fitLens($('lens'));
+}
+// labels inside the lens are drawn after the moving parts so they stay on top
+function frame() {
+  const ph = !playing && tm === 0 ? STILL[stage] : (tm % PERIOD[stage]) / PERIOD[stage];
+  const dyn = { bite: biteDyn, liver: liverDyn, blood: bloodDyn, mosquito: mosquitoDyn }[stage](ph);
+  const ld = $('lens-dyn'); if (!ld) return;
+  ld.innerHTML = dyn;
+  // keep the static labels above the moving parts
+  const st = ld.parentNode; st.querySelectorAll(':scope > g.lab, :scope > rect, :scope > text').forEach(n => { if (n.tagName !== 'rect' || n.getAttribute('rx') === '17' || n.getAttribute('rx') === '15.5') st.appendChild(n); });
+  fitLens(ld);
+  $('body-dyn').innerHTML = bodyDyn(stage, ph);
+  $('strip-dyn').innerHTML = stripDyn(stage, ph);
+}
+function setStage(k) {
+  stage = k; tm = 0;
+  document.querySelectorAll('#stages button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k)));
+  renderSteps();
+  $('script').setAttribute('data-case', k);
+  build();
+}
+function renderSteps() {
+  const S = STR.stages[stage];
+  $('case-h').textContent = S.h;
+  $('steps').innerHTML = S.steps.map(st => '<li>' + st.t + '<sup>' + st.s.join(',') + '</sup></li>').join('');
+}
+function applyText() {
+  document.documentElement.lang = LANG;
+  document.title = STR.title; $('title').textContent = STR.title;
+  $('notice').innerHTML = '<strong>' + STR.noticeLead + '</strong>' + STR.noticeRest;
+  $('allpages').textContent = STR.allPages; $('cap').textContent = STR.caption; svg.setAttribute('aria-label', STR.aria);
+  $('src-btn').textContent = STR.srcBtn; $('src-h').textContent = STR.srcHead; $('src-note').textContent = STR.srcNote; $('src-after').textContent = STR.srcAfter;
+  $('src-lang').textContent = STR.langNote || ''; $('src-lang').hidden = !STR.langNote;
+  $('srclist').innerHTML = STR.srcList.map((s, i) => '<li data-n="' + (i + 1) + '">' + s.t + ' <a href="' + s.u + '" target="_blank" rel="noopener">' + s.u + '</a></li>').join('');
+  $('stages').setAttribute('aria-label', STR.stageGroup);
+  document.querySelectorAll('#stages button').forEach(b => { b.lastElementChild.textContent = STR.stages[b.dataset.s].btn; });
+  const ps = $('play').querySelector('span'); if (ps) ps.textContent = playing ? STR.pause : STR.play;
+  $('lang').value = LANG; $('lang').setAttribute('aria-label', LANG === 'en' ? 'Language' : 'Language / ' + STR.langLabel);
+}
+function applyLang(lg) {
+  LANG = STRS[lg] ? lg : 'en'; STR = STRS[LANG];
+  applyText(); renderSteps(); build();
+}
+function startLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q && STRS[q]) return q;
+  try { const st = localStorage.getItem('patient-ed-lang'); if (st) return STRS[st] ? st : 'en'; } catch (e) {}
+  const n = (navigator.language || '').slice(0, 2).toLowerCase();
+  return STRS[n] ? n : 'en';
+}
+function setPlaying(on) {
+  playing = on; const b = $('play'); b.setAttribute('aria-pressed', String(on));
+  b.innerHTML = (on ? '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>' :
+    '<svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3,1L13,7L3,13Z" fill="currentColor"/></svg>') + '<span>' + (on ? STR.pause : STR.play) + '</span>';
+  if (on) last = null;
+  else if (tm === 0) tm = STILL[stage] * PERIOD[stage];
+  frame();
+}
+function loop(now) {
+  if (playing) { if (last !== null) tm += Math.min(0.1, (now - last) / 1000); last = now; frame(); } else last = null;
+  requestAnimationFrame(loop);
+}
+// stage button icons, drawn small
+const ICON = {
+  bite: '<svg viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="18" cy="12" rx="9" ry="2.6" transform="rotate(-30 18 12)" fill="currentColor"/><circle cx="9" cy="17" r="3.4" fill="currentColor"/><path d="M7,19L2,27" stroke="currentColor" stroke-width="1.6"/><ellipse cx="17" cy="9" rx="8" ry="2.2" transform="rotate(-40 17 9)" fill="none" stroke="currentColor" stroke-width="1"/></svg>',
+  liver: '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3,12C6,7 18,6 27,9C28,13 22,19 13,23C7,24 3,19 3,12Z" fill="currentColor"/></svg>',
+  blood: '<svg viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="12" ry="10" fill="currentColor"/><ellipse cx="15" cy="15" rx="5.5" ry="4.5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4" style="mix-blend-mode:difference"/><circle cx="17" cy="13" r="3" fill="none" stroke="#fff" stroke-width="1.6" opacity="0.85"/></svg>',
+  mosquito: '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6,8A10,10 0 1 1 5,21" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3,17L5,22L10,20" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="18" cy="13" rx="6" ry="1.8" transform="rotate(-30 18 13)" fill="currentColor"/><circle cx="12" cy="17" r="2.4" fill="currentColor"/></svg>',
+};
+function init() {
+  $('lang').innerHTML = Object.keys(LANGS).map(k => '<option value="' + k + '" lang="' + k + '">' + LANGS[k] + '</option>').join('');
+  LANG = startLang(); STR = STRS[LANG];
+  $('lang').addEventListener('change', e => { const v = e.target.value; try { localStorage.setItem('patient-ed-lang', v); } catch (err) {} applyLang(v); });
+  const g = $('stages');
+  g.innerHTML = Object.keys(STR.stages).map((k, i) => '<button type="button" data-s="' + k + '" aria-pressed="false"><span class="num">' + (i + 1) + '</span>' + ICON[k] + '<span>' + STR.stages[k].btn + '</span></button>').join('');
+  g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setStage(b.dataset.s)));
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  playing = !reduce; applyText(); setStage('bite'); setPlaying(!reduce);
+  let rt = null; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 120); });
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>
