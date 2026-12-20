@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tooth decay: acid and repair through a day</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/tooth-decay/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md). John's clean style tokens from references/clean-style/clean.css. Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --border: rgba(11,11,11,0.12); --series-1: #2a78d6; --warning: #fab219;
+  --accent: #c2410c; --accent-ink: #ffffff; --hl: rgba(194,65,12,0.11);
+  --plate-a: #f6eee8; --plate-b: #efe2da; --strip-a: #fbf7f1; --strip-b: #f3ebe1;
+  --label: #2a2421; --label-2: #5b514b; --halo: rgba(251,247,243,0.95);
+  --rest: #8b7f76; --acid: #d2412a; --acid-soft: rgba(210,65,42,0.16); --acid-band: rgba(210,65,42,0.07);
+  --repair: #1f8a6b; --repair-soft: rgba(31,138,107,0.20); --now: #2a2421; --lens: #3a3330;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --border: rgba(255,255,255,0.14); --series-1: #3987e5;
+    --accent: #f07a3e; --accent-ink: #160b05; --hl: rgba(240,122,62,0.18);
+    --plate-a: #231d1b; --plate-b: #1a1615; --strip-a: #1d1a18; --strip-b: #161312;
+    --label: #f3ece7; --label-2: #cfc3bb; --halo: rgba(30,24,22,0.92);
+    --rest: #a89c92; --acid: #ff6f55; --acid-soft: rgba(255,111,85,0.22); --acid-band: rgba(255,111,85,0.08);
+    --repair: #4fc79f; --repair-soft: rgba(79,199,159,0.22); --now: #f3ece7; --lens: #d9cfc8;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 352px; grid-template-rows: auto minmax(0, 1fr); gap: 6px 18px;
+}
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+h1 { font-size: 23px; font-weight: 680; margin: 0; line-height: 1.2; flex: 1 1 auto; letter-spacing: -0.01em; }
+h1 .sub { font-weight: 400; color: var(--ink-2); }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 22px; white-space: nowrap; background: var(--surface); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* the picture */
+figure.pic { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; min-width: 0; position: relative; }
+figure.pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--label); font-size: 20px; }
+svg .b { font-weight: 680; }
+svg .s { font-size: 16.5px; fill: var(--label-2); }
+svg .ttl { font-size: 21px; font-weight: 700; }
+svg .halo { paint-order: stroke; stroke: var(--halo); stroke-width: 5px; stroke-linejoin: round; }
+svg .lead { stroke: var(--label); stroke-width: 1.3; fill: none; }
+svg .dot { fill: var(--label); }
+svg .t-acid { fill: var(--acid); font-weight: 680; }
+svg .t-repair { fill: var(--repair); font-weight: 680; }
+svg .t-in { font-size: 16px; font-weight: 650; fill: #fff; }
+.pa { stop-color: var(--plate-a); } .pb { stop-color: var(--plate-b); } .sa { stop-color: var(--strip-a); } .sb { stop-color: var(--strip-b); }
+.c-rest { stroke: var(--rest); } .c-acid { stroke: var(--acid); } .f-acid { fill: var(--acid); } .f-acid-soft { fill: var(--acid-soft); } .f-band { fill: var(--acid-band); }
+.f-repair { fill: var(--repair); } .c-now { stroke: var(--now); } .f-now { fill: var(--now); } .c-lens { stroke: var(--lens); }
+#scrub { cursor: pointer; touch-action: none; }
+
+/* the side panel: controls, then the doctor's script */
+.side { grid-column: 2; grid-row: 2; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.controls { display: flex; flex-direction: column; gap: 8px; }
+.cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cases button { font: inherit; font-size: 15px; line-height: 1.15; color: var(--ink); background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; min-height: 56px; min-width: 44px; padding: 5px 6px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.cases button .ticks { display: flex; gap: 3px; height: 8px; align-items: flex-end; }
+.cases button .ticks i { display: block; width: 4px; border-radius: 2px; background: var(--acid); opacity: 0.75; }
+.cases button .ticks i.m { height: 8px; } .cases button .ticks i.n { height: 5px; }
+.cases button[aria-pressed="true"] { border-color: var(--accent); background: var(--hl); font-weight: 650; box-shadow: inset 0 0 0 1px var(--accent); }
+.row2 { display: flex; gap: 6px; }
+.play { flex: 1 1 auto; font: inherit; font-size: 15.5px; font-weight: 650; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 12px; min-height: 48px; min-width: 44px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.play svg { width: 14px; height: 14px; flex: none; }
+details.sources > summary { list-style: none; cursor: pointer; min-height: 48px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface); white-space: nowrap; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources .srcbody {
+  position: fixed; left: 12px; right: 12px; top: 64px; max-height: 60vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 16px; z-index: 5; font-size: 14px; line-height: 1.38;
+}
+details.sources ol { margin: 6px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 7px; }
+details.sources a { color: inherit; overflow-wrap: anywhere; }
+details.sources p { margin: 6px 0; }
+
+.script { min-height: 0; overflow: hidden; flex: 1 1 auto; display: flex; flex-direction: column; }
+.script h2 { font-size: 17.5px; margin: 2px 0 4px; line-height: 1.25; }
+.script h2 .k { color: var(--accent); }
+.script ol { margin: 0; padding-left: 22px; }
+.script li { margin: 0 0 3px; font-size: 14.8px; line-height: 1.34; border-radius: 6px; padding: 1px 4px; transition: background .3s; }
+.script li.now { background: var(--hl); }
+.script li.chg { font-weight: 560; }
+.script li::marker { font-weight: 700; color: var(--accent); }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.months { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.months svg { flex: 0 1 330px; height: 46px; min-width: 0; }
+.months svg text { font-size: 12.5px; fill: var(--ink-2); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 3px; }
+.notice { font-size: 12px; line-height: 1.3; color: var(--ink-2); padding-left: 8px; border-left: 3px solid var(--warning); }
+.foot .muted { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+
+@media (orientation: portrait) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .side { grid-column: 1; grid-row: 3; gap: 8px; }
+  .controls { flex-direction: row; }
+  .cases { flex: 1 1 auto; }
+  .cases button { font-size: 15.5px; }
+  .row2 { flex: 0 0 auto; }
+  .play { min-width: 150px; }
+  .script { flex: none; }
+  .script ol { columns: 2; column-gap: 26px; }
+  .script li { break-inside: avoid; font-size: 15px; }
+  .foot { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .script li { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Tooth decay <span class="sub">· acid attacks and repair through a day</span></h1>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </header>
+
+  <figure class="pic" id="picwrap" aria-label="A back tooth cut in half, with its enamel surface much enlarged, and the acid in the plaque through a waking day">
+    <svg id="pic" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" data-playing="0">
+      <defs>
+        <linearGradient id="plateG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pa"/><stop offset="1" class="pb"/></linearGradient>
+        <linearGradient id="stripG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sa"/><stop offset="1" class="sb"/></linearGradient>
+        <linearGradient id="enamelG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfcf8"/><stop offset="0.55" stop-color="#f1ece1"/><stop offset="1" stop-color="#ddd5c3"/></linearGradient>
+        <linearGradient id="dentineG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3b8"/><stop offset="1" stop-color="#dcc287"/></linearGradient>
+        <radialGradient id="pulpG" cx="0.5" cy="0.25" r="0.8"><stop offset="0" stop-color="#ef9a98"/><stop offset="0.6" stop-color="#d16a70"/><stop offset="1" stop-color="#a9424f"/></radialGradient>
+        <linearGradient id="gumG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efa9a6"/><stop offset="1" stop-color="#d57a82"/></linearGradient>
+        <linearGradient id="boneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c4"/><stop offset="1" stop-color="#dccaa0"/></linearGradient>
+        <linearGradient id="salivaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f1f6"/><stop offset="1" stop-color="#cfe3ec"/></linearGradient>
+        <linearGradient id="plaqueG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e8bd"/><stop offset="1" stop-color="#e3cf8e"/></linearGradient>
+        <linearGradient id="rodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2d9c6"/><stop offset="0.45" stop-color="#fbf8f0"/><stop offset="1" stop-color="#d9cfba"/></linearGradient>
+        <linearGradient id="chalkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="bacP" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#c3a6dc"/><stop offset="1" stop-color="#7c5a9e"/></radialGradient>
+        <radialGradient id="bacG" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#a9c99a"/><stop offset="1" stop-color="#5f8a57"/></radialGradient>
+        <radialGradient id="bacB" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#d9a98a"/><stop offset="1" stop-color="#9c6446"/></radialGradient>
+        <radialGradient id="lensG" cx="0.5" cy="0.5" r="0.5"><stop offset="0.86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></radialGradient>
+        <clipPath id="toothClip"><rect x="14" y="38" width="424" height="556" rx="16"/></clipPath>
+        <clipPath id="lensClip"><circle cx="712" cy="292" r="262"/></clipPath>
+        <clipPath id="belowLine"><rect x="170" y="712" width="790" height="90"/></clipPath>
+      </defs>
+
+      <!-- the tooth, cut in half -->
+      <g id="toothPlate">
+        <rect x="14" y="38" width="424" height="556" rx="16" fill="url(#plateG)"/>
+        <g clip-path="url(#toothClip)" id="tooth"></g>
+        <text class="ttl" x="20" y="26">A back tooth, cut in half</text>
+      </g>
+      <!-- the cone of light from the spot to the enlarged circle -->
+      <path id="cone" fill="#fffbe8" fill-opacity="0.35" class="c-lens" stroke-width="1.1" stroke-opacity="0.55"/>
+      <circle id="spot" cx="388" cy="220" r="15" fill="none" class="c-lens" stroke-width="2.2"/>
+
+      <!-- the enamel surface, much enlarged -->
+      <g id="lens">
+        <g clip-path="url(#lensClip)">
+          <g id="lensStatic"></g>
+          <g id="lensDyn"></g>
+          <circle cx="712" cy="292" r="262" fill="url(#lensG)"/>
+        </g>
+        <circle cx="712" cy="292" r="262" fill="none" class="c-lens" stroke-width="5"/>
+        <circle cx="712" cy="292" r="257" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
+        <text class="ttl" x="980" y="26" text-anchor="end">Its surface, much enlarged</text>
+      </g>
+      <g id="labels"></g>
+
+      <!-- the waking day -->
+      <g id="strip">
+        <rect x="14" y="604" width="972" height="290" rx="16" fill="url(#stripG)"/>
+        <text class="ttl" x="34" y="634">Acid in the plaque through a waking day</text>
+        <text id="ghostKey" class="s" x="962" y="634" text-anchor="end">dashed line: meals only</text>
+        <rect class="f-band" x="170" y="712" width="790" height="90"/>
+        <line class="c-rest" x1="170" y1="660" x2="960" y2="660" stroke-width="1.4"/>
+        <line class="c-acid" x1="170" y1="712" x2="960" y2="712" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <text class="s" x="160" y="666" text-anchor="end">less acid</text>
+        <text class="t-acid" style="font-size:16.5px" x="160" y="746" text-anchor="end">minerals</text>
+        <text class="t-acid" style="font-size:16.5px" x="160" y="766" text-anchor="end">leave</text>
+        <text class="s" x="160" y="800" text-anchor="end">more acid</text>
+        <path id="ghost" fill="none" class="c-rest" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path id="area" class="f-acid-soft"/>
+        <path id="areaRed" class="f-acid" fill-opacity="0.55" clip-path="url(#belowLine)"/>
+        <path id="curve" fill="none" class="c-acid" stroke-width="3" stroke-linejoin="round"/>
+        <g id="markers"></g>
+        <g id="times"></g>
+        <text class="s" x="160" y="882" text-anchor="end">this day</text>
+        <rect id="barAcid" x="170" y="864" height="26" rx="5" class="f-acid"/>
+        <rect id="barRepair" y="864" height="26" rx="5" class="f-repair"/>
+        <text id="barAcidT" class="t-in" y="882">acid</text>
+        <text id="barRepairT" class="t-in" y="882" text-anchor="end" x="952">time for repair</text>
+        <line id="ph" class="c-now" y1="644" y2="836" stroke-width="2"/>
+        <circle id="phDot" r="7.5" class="f-now" stroke="#fff" stroke-width="2.5"/>
+        <rect id="scrub" x="166" y="640" width="798" height="200" fill="transparent" role="slider" aria-label="Time of day" tabindex="0" aria-valuemin="0" aria-valuemax="900"/>
+      </g>
+    </svg>
+  </figure>
+
+  <aside class="side">
+    <div class="controls">
+      <div class="cases" role="group" aria-label="The day">
+        <button type="button" data-case="meals" aria-pressed="true"><span>Meals only</span><span class="ticks" aria-hidden="true"><i class="m"></i><i class="m"></i><i class="m"></i></span></button>
+        <button type="button" data-case="few" aria-pressed="false"><span>A few snacks</span><span class="ticks" aria-hidden="true"><i class="m"></i><i class="n"></i><i class="m"></i><i class="n"></i><i class="m"></i></span></button>
+        <button type="button" data-case="all" aria-pressed="false"><span>Snacking all day</span><span class="ticks" aria-hidden="true"><i class="m"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="m"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="m"></i><i class="n"></i></span></button>
+      </div>
+      <div class="row2">
+        <button type="button" class="play" id="play"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span id="playTxt">Play the day</span></button>
+        <details class="sources" id="sources">
+          <summary>Sources (7)</summary>
+          <div class="srcbody">
+            <p><b>Sources for every statement on this page.</b> Numbers after a step point to this list. Each source was opened and read on 20 December 2026.</p>
+            <ol id="sourceList">
+              <li>National Institute of Dental and Craniofacial Research (NIDCR, NIH). <i>Tooth Decay.</i> Last reviewed September 2025. <a href="https://www.nidcr.nih.gov/health-info/tooth-decay">www.nidcr.nih.gov/health-info/tooth-decay</a></li>
+              <li>National Institute of Dental and Craniofacial Research (NIDCR, NIH). <i>The Tooth Decay Process: How to Reverse It and Avoid a Cavity.</i> Last reviewed January 2025. <a href="https://www.nidcr.nih.gov/health-info/tooth-decay/more-info/tooth-decay-process">www.nidcr.nih.gov/health-info/tooth-decay/more-info/tooth-decay-process</a></li>
+              <li>Centers for Disease Control and Prevention (CDC). <i>About Cavities (Tooth Decay).</i> 15 May 2024. Overview and risk factors. <a href="https://www.cdc.gov/oral-health/about/cavities-tooth-decay.html">www.cdc.gov/oral-health/about/cavities-tooth-decay.html</a></li>
+              <li>MedlinePlus, U.S. National Library of Medicine (NIH). <i>Tooth Decay</i> (health topic; summary from NIDCR). Last updated 16 November 2022. <a href="https://medlineplus.gov/toothdecay.html">medlineplus.gov/toothdecay.html</a></li>
+              <li>NHS (nhs.uk). <i>Tooth decay.</i> Page last reviewed 13 August 2025. <a href="https://www.nhs.uk/conditions/tooth-decay/">www.nhs.uk/conditions/tooth-decay/</a></li>
+              <li>Department of Health and Social Care, Welsh Government, Department of Health Northern Ireland and NHS England. <i>Delivering better oral health: an evidence-based toolkit for prevention.</i> Chapter 4: dental caries. Updated 10 September 2025. <a href="https://www.gov.uk/government/publications/delivering-better-oral-health-an-evidence-based-toolkit-for-prevention/chapter-4-dental-caries">www.gov.uk/government/publications/delivering-better-oral-health-an-evidence-based-toolkit-for-prevention/chapter-4-dental-caries</a></li>
+              <li>The same toolkit, Chapter 10: healthier eating (the Stephan curve, figure 10.2). Updated 10 September 2025. <a href="https://www.gov.uk/government/publications/delivering-better-oral-health-an-evidence-based-toolkit-for-prevention/chapter-10-healthier-eating">www.gov.uk/government/publications/delivering-better-oral-health-an-evidence-based-toolkit-for-prevention/chapter-10-healthier-eating</a></li>
+            </ol>
+            <p><b>About the picture.</b> A schematic drawing, not to scale. The line on the strip comes from a simple model drawn to agree with source 7: the acid rises within about a minute of sugar and falls back over about half an hour once eating stops. It has no numbers and is not measured from anyone. The meal and snack times, the length of each meal, the dashed line's height, the number of dots and pits in the circle and how fast they come and go are Claude's choices to show the idea.</p>
+            <p>Step 5 for "A few snacks" joins two sourced facts (a new acid attack after every sugar intake, source 7; and repair happening between attacks, sources 2 and 7); no source says it in those words. Not yet reviewed by a clinician.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="script" id="script">
+      <h2 id="caseTitle"></h2>
+      <ol id="steps">
+        <li data-id="plaque">Plaque is a soft, sticky film of bacteria on the teeth.<sup>3,4,5</sup></li>
+        <li data-id="eat">Each time we eat or drink something with sugar or starch, the bacteria in plaque use it to make acid. The acid in plaque rises within a minute.<sup>1,2,7</sup></li>
+        <li data-id="acid">The acid draws minerals out of the enamel, the tooth&rsquo;s hard outer layer.<sup>1,2,4</sup></li>
+        <li data-id="repair">Saliva washes the acid away over 20 to 40 minutes. Minerals from saliva then go back into the enamel and repair it.<sup>2,3,7</sup></li>
+        <li data-id="calm" class="chg" id="caseStep"></li>
+        <li data-id="spot">When, day after day, more minerals leave than come back, the enamel weakens. A white spot can be the first sign, and at this stage decay can be stopped or reversed.<sup>1,2,6</sup></li>
+        <li data-id="cavity">If the loss goes on, the enamel breaks down and a hole forms: a cavity. A cavity is permanent damage.<sup>1,2,6</sup></li>
+      </ol>
+      <div class="months" aria-label="Over many days: whole enamel, a white spot, a cavity">
+        <svg viewBox="0 0 330 46" aria-hidden="true">
+          <defs><linearGradient id="miniE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfbf6"/><stop offset="1" stop-color="#e2d9c6"/></linearGradient></defs>
+          <g id="mini"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="foot">
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+      <p class="muted">Schematic, not to scale; the acid line has no numbers. Not yet reviewed by a clinician.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+'use strict';
+const f = v => (+v).toFixed(1);
+const $ = id => document.getElementById(id);
+// A smooth curve through points (Catmull-Rom as cubic Beziers).
+const seg = p => { let d = ''; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; };
+const open = p => 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p);
+const shape = (...parts) => parts.map((p, i) => (i ? 'L' : 'M') + f(p[0][0]) + ',' + f(p[0][1]) + (p.length > 1 ? seg(p) : '')).join('') + 'Z';
+const blob = p => { const q = [p[p.length - 1], ...p, p[0], p[1]]; let d = 'M' + f(p[0][0]) + ',' + f(p[0][1]); for (let i = 1; i <= p.length; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+  d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; };
+const tr = (p, dx, dy) => p.map(q => [q[0] + dx, q[1] + dy]);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------------- the tooth, cut lengthwise (local units; placed at 130,70) ----------------
+const TX = 130, TY = 70;
+const CROWN = [[14,190],[5,150],[2,105],[12,60],[33,22],[57,4],[78,2],[98,14],[115,36],[130,42],[145,36],[162,14],[184,2],[206,4],[229,24],[249,62],[258,108],[256,152],[246,190]];
+const DEJ = [[22,190],[25,150],[27,110],[37,74],[55,46],[72,34],[88,38],[103,54],[118,68],[130,70],[142,68],[156,54],[172,38],[189,34],[206,46],[224,74],[233,110],[235,150],[238,190]];
+const ROOT = [[246,190],[244,240],[236,300],[224,370],[212,430],[199,466],[186,470],[177,440],[168,380],[156,320],[130,292],[104,320],[92,380],[83,440],[74,470],[61,466],[48,430],[36,370],[24,300],[16,240],[14,190]];
+const PULP = [[80,196],[76,162],[78,132],[86,112],[96,126],[112,136],[130,138],[148,136],[164,126],[174,112],[182,132],[184,162],[180,196],[186,250],[190,330],[188,410],[186,452],[182,452],[178,410],[174,330],[164,270],[148,248],[130,242],[112,248],[96,270],[86,330],[82,410],[78,452],[74,452],[72,410],[70,330],[74,250]];
+const GUM_L = [[-125,236],[-90,226],[-52,210],[-22,190],[-2,174],[8,170],[14,186],[17,226],[20,264],[-8,284],[-60,294],[-125,296]];
+const GUM_R = [[244,190],[248,174],[256,170],[276,186],[302,208],[330,222],[332,296],[282,290],[242,266]];
+const BONE = [[-125,286],[-60,280],[-14,266],[18,278],[70,300],[130,318],[190,300],[244,276],[274,264],[330,282],[330,540],[-125,540]];
+
+function drawTooth() {
+  const T = p => tr(p, TX, TY), R = rng(11);
+  let s = '';
+  // bone around the roots, with spongy texture
+  s += '<path d="' + shape(T(BONE)) + '" fill="url(#boneG)"/>';
+  for (let i = 0; i < 140; i++) { const x = TX - 125 + R() * 455, y = TY + 262 + R() * 270, rx = 3 + R() * 7, ry = 2 + R() * 4;
+    s += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" transform="rotate(' + f(R() * 180) + ' ' + f(x) + ' ' + f(y) + ')" fill="#cdb98c" fill-opacity="' + f(0.35 + R() * 0.35) + '"/>'; }
+  // gum, both sides
+  s += '<path d="' + blob(T(GUM_L)) + '" fill="url(#gumG)" stroke="#c0636d" stroke-width="1.2"/>';
+  s += '<path d="' + blob(T(GUM_R)) + '" fill="url(#gumG)" stroke="#c0636d" stroke-width="1.2"/>';
+  // whole tooth (enamel colour), then dentine over it, then pulp
+  s += '<path d="' + shape(T(CROWN), T(ROOT).slice(1)) + '" fill="url(#enamelG)" stroke="#a89474" stroke-width="2.2"/>';
+  s += '<path d="' + shape(T(DEJ), T(ROOT).slice(1, -1), [[TX + 22, TY + 190]]) + '" fill="url(#dentineG)" stroke="#c7ab73" stroke-width="1"/>';
+  // dentine tubules: fine curved lines running from the pulp outward
+  for (let i = 0; i < 26; i++) { const a = -Math.PI * (0.08 + 0.84 * i / 25), cx = TX + 130, cy = TY + 150;
+    const p0 = [cx + 70 * Math.cos(a), cy + 58 * Math.sin(a)], p1 = [cx + 98 * Math.cos(a) + 4, cy + 100 * Math.sin(a) + 2], p2 = [cx + 108 * Math.cos(a), cy + 128 * Math.sin(a)];
+    s += '<path d="' + open([p0, p1, p2]) + '" fill="none" stroke="#c9aa6a" stroke-opacity="0.32" stroke-width="1"/>'; }
+  s += '<path d="' + blob(T(PULP)) + '" fill="url(#pulpG)" stroke="#9a3b47" stroke-width="1.2"/>';
+  // small vessels in the pulp
+  for (const [p, c] of [[[[75,446],[76,360],[86,276],[102,232],[104,190],[94,140]], '#8e2f3d'], [[[78,446],[80,360],[92,280],[114,228],[120,180],[108,146]], '#5b4b8a'], [[[184,446],[182,360],[172,276],[156,232],[154,190],[166,140]], '#8e2f3d'], [[[181,446],[178,360],[168,280],[146,228],[140,180],[152,146]], '#5b4b8a']])
+    s += '<path d="' + open(T(p)) + '" fill="none" stroke="' + c + '" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/>';
+  // enamel sheen
+  s += '<path d="' + open(T([[24,140],[22,100],[34,66],[52,40]])) + '" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>';
+  // plaque film along the gum line on the right side of the crown
+  s += '<path d="' + open(T([[262,104],[264,140],[260,170],[252,186]])) + '" fill="none" stroke="#dcc56c" stroke-opacity="0.95" stroke-width="6" stroke-linecap="round"/>';
+  $('tooth').innerHTML = s;
+}
+
+// ---------------- the enlarged surface ----------------
+const LX = 712, LY = 292, LR = 262;
+const inLens = (x, y, m) => (x - LX) ** 2 + (y - LY) ** 2 < (LR - m) ** 2;
+const ROD_W = 36, RODS = []; for (let x = 442; x < 980; x += ROD_W) RODS.push({ x, top: 338 + 3 * Math.sin(x * 0.047) });
+const SURF = 346;
+function drawLensStatic() {
+  const R = rng(7); let s = '';
+  s += '<rect x="440" y="20" width="550" height="360" fill="url(#salivaG)"/>';
+  // faint saliva texture
+  for (let i = 0; i < 9; i++) { const y = 60 + i * 16; s += '<path d="M440,' + y + ' q 40,-6 80,0 t 80,0 t 80,0 t 80,0 t 80,0 t 80,0 t 80,0" fill="none" stroke="#9cc3d6" stroke-opacity="0.22" stroke-width="1.2"/>'; }
+  // plaque matrix with an uneven top
+  const top = []; for (let x = 440; x <= 990; x += 22) top.push([x, 196 + 10 * Math.sin(x / 37) + 6 * Math.sin(x / 13)]);
+  s += '<path d="' + open(top) + 'L990,360L440,360Z" fill="url(#plaqueG)"/>';
+  s += '<path d="' + open(top) + '" fill="none" stroke="#cfb66a" stroke-width="1.5"/>';
+  for (let i = 0; i < 26; i++) { const x = 450 + R() * 530, y = 214 + R() * 112; s += '<path d="M' + f(x) + ',' + f(y) + ' q 14,' + f(-8 + R() * 16) + ' 28,0 t 28,0" fill="none" stroke="#b99a4c" stroke-opacity="0.3" stroke-width="1.1"/>'; }
+  // enamel rods (prisms) of mineral, seen side-on
+  for (const r of RODS) {
+    const x = r.x, t = r.top;
+    s += '<path d="M' + f(x + 1) + ',620L' + f(x + 1) + ',' + f(t + 12) + 'C' + f(x + 1) + ',' + f(t - 3) + ' ' + f(x + ROD_W - 1) + ',' + f(t - 3) + ' ' + f(x + ROD_W - 1) + ',' + f(t + 12) + 'L' + f(x + ROD_W - 1) + ',620Z" fill="url(#rodG)" stroke="#c8b998" stroke-width="1"/>';
+    for (let y = t + 24; y < 600; y += 13) s += '<path d="M' + f(x + 7) + ',' + f(y) + 'l' + f(ROD_W - 14) + ',-5" stroke="#a8977a" stroke-opacity="0.2" stroke-width="1"/>';
+  }
+  // bacteria in the film: round ones in chains and rod-shaped ones
+  const fills = ['url(#bacP)', 'url(#bacG)', 'url(#bacB)'];
+  let placed = 0, tries = 0; const bac = [];
+  while (placed < 44 && tries < 900) { tries++;
+    const x = 450 + R() * 530, y = 224 + R() * 98; if (!inLens(x, y, 14)) continue; if (bac.some(b => Math.hypot(b[0] - x, b[1] - y) < 26)) continue;
+    bac.push([x, y]); placed++;
+    const kind = R(), fill = fills[Math.floor(R() * 3)];
+    if (kind < 0.5) { const n = 2 + Math.floor(R() * 3), a = R() * Math.PI, r = 6.5 + R() * 2;
+      for (let k = 0; k < n; k++) { const cx = x + Math.cos(a) * k * r * 1.9, cy = y + Math.sin(a) * k * r * 1.9;
+        s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + fill + '" stroke="#5b4766" stroke-opacity="0.35"/><circle cx="' + f(cx - r * 0.35) + '" cy="' + f(cy - r * 0.35) + '" r="' + f(r * 0.3) + '" fill="#fff" fill-opacity="0.35"/>'; } }
+    else { const a = R() * 180, rx = 12 + R() * 5;
+      s += '<g transform="rotate(' + f(a) + ' ' + f(x) + ' ' + f(y) + ')"><rect x="' + f(x - rx) + '" y="' + f(y - 5.5) + '" width="' + f(2 * rx) + '" height="11" rx="5.5" fill="' + fill + '" stroke="#4d5a3e" stroke-opacity="0.35"/><rect x="' + f(x - rx + 4) + '" y="' + f(y - 3.5) + '" width="' + f(rx) + '" height="2.5" rx="1.2" fill="#fff" fill-opacity="0.35"/></g>'; }
+  }
+  $('lensStatic').innerHTML = s;
+}
+// particle slots, fixed for the page
+const PR = rng(23);
+const pick = (x0, x1, y0, y1, m) => { for (let k = 0; k < 200; k++) { const x = x0 + PR() * (x1 - x0), y = y0 + PR() * (y1 - y0); if (inLens(x, y, m)) return [x, y]; } return [LX, LY]; };
+const SUGAR = Array.from({ length: 16 }, () => { const p = pick(520, 720, 60, 60, 0); return { x: 520 + PR() * 200, ph: PR(), rot: PR() * 40 }; });
+const ACID = [{ x: 610, y: 268, ph: 0 }].concat(Array.from({ length: 33 }, () => { const p = pick(450, 980, 214, 336, 16); return { x: p[0], y: p[1], ph: PR() * 6.28 }; }));
+const IONS = Array.from({ length: 18 }, () => { const p = pick(470, 950, 300, 300, 30); return { x: 560 + PR() * 300, ph: PR(), sw: PR() * 6.28 }; });
+const PITS = Array.from({ length: 80 }, () => { const r = RODS[Math.floor(PR() * RODS.length)]; return { x: r.x + 6 + PR() * (ROD_W - 12), d: PR(), rx: 2.5 + PR() * 2.5, ry: 1.6 + PR() * 1.6 }; }).sort((a, b) => a.d - b.d);
+
+// ---------------- the day: events and the toy model ----------------
+// Minutes from the start of the waking day (morning) to bedtime. A sip is one minute of sugar.
+const DAY = 900, THR = 0.4;
+const MEALS = [{ t: 30, d: 20, k: 'meal' }, { t: 330, d: 25, k: 'meal' }, { t: 690, d: 30, k: 'meal' }];
+const sips = []; for (let t = 540; t < 600; t += 8) sips.push({ t, d: 1, k: 'sip' });
+const CASES = {
+  meals: { title: 'Meals only', events: MEALS.slice(),
+    step: 'With sugar only at meals, the acid attacks are hours apart, so there is good time for repair between them.<sup>7</sup>' },
+  few: { title: 'A few snacks', events: MEALS.concat([{ t: 210, d: 10, k: 'snack' }, { t: 510, d: 10, k: 'snack' }]),
+    step: 'Every snack with sugar starts a new acid attack, so each one adds time when minerals leave and leaves less time for repair.<sup>2,3,7</sup>' },
+  all: { title: 'Snacking all day', events: MEALS.concat([{ t: 105, d: 10, k: 'snack' }, { t: 180, d: 10, k: 'snack' }, { t: 250, d: 10, k: 'snack' }, { t: 420, d: 10, k: 'snack' }, { t: 480, d: 10, k: 'snack' }], sips, [{ t: 810, d: 10, k: 'snack' }]),
+    step: 'With sugar again and again, the acid stays high for long stretches, and the gaps between attacks are too short for repair.<sup>3,7</sup>' },
+};
+for (const c of Object.values(CASES)) {
+  const A = new Float32Array(DAY + 1), D = new Float32Array(DAY + 1), E = new Uint8Array(DAY + 1);
+  let a = 0, d = 0;
+  for (let m = 0; m <= DAY; m++) {
+    const eating = c.events.some(e => m >= e.t && m < e.t + e.d);
+    E[m] = eating ? 1 : 0; A[m] = a; D[m] = d;
+    for (let s = 0; s < 4; s++) { const dt = 0.25;
+      a += eating ? (1 - a) * (1 - Math.exp(-dt / 0.7)) : -a * (1 - Math.exp(-dt / 9));
+      if (a > THR) d += 0.0095 * (a - THR) / (1 - THR) * dt; else d -= 0.008 * d * (1 - a / THR) * dt;
+      d = Math.min(1, Math.max(0, d)); }
+  }
+  c.A = A; c.D = D; c.E = E;
+  let below = 0; for (let m = 0; m < DAY; m++) if (A[m] > THR) below++;
+  c.acidFrac = below / DAY;
+  const ph = m => E[m] ? 'eat' : A[m] > THR ? 'acid' : D[m] > 0.05 ? 'repair' : 'calm';
+  c.phaseAt = ph;
+  // key moments: one per stretch of each phase
+  const keys = []; let st = 0;
+  for (let m = 1; m <= DAY; m++) if (m === DAY || ph(m) !== ph(st)) { const p = ph(st), len = m - st;
+    keys.push(Math.min(DAY - 1, st + (p === 'eat' ? Math.min(3, len - 1) : p === 'acid' ? Math.min(4, len - 1) : p === 'repair' ? Math.round(len * 0.3) : Math.round(len * 0.5)))); st = m; }
+  c.keys = keys;
+}
+
+const X0 = 170, X1 = 960, YREST = 660, YSPAN = 130;
+const sx = t => X0 + (X1 - X0) * t / DAY, sy = a => YREST + a * YSPAN;
+const curveD = c => { let d = ''; for (let m = 0; m <= DAY; m += 2) d += (m ? 'L' : 'M') + f(sx(m)) + ',' + f(sy(c.A[m])); return d; };
+function drawMarkers(c) {
+  let s = ''; const y = 816;
+  const drawn = new Set();
+  for (const e of c.events) {
+    const x = sx(e.t + e.d / 2);
+    if (e.k === 'meal') s += '<ellipse cx="' + f(x) + '" cy="' + (y + 4) + '" rx="17" ry="6.5" fill="#fbfaf6" stroke="#8b7f76" stroke-width="1.3"/><ellipse cx="' + f(x) + '" cy="' + (y + 2) + '" rx="10" ry="3.6" fill="#e9b26a"/><circle cx="' + f(x - 4) + '" cy="' + y + '" r="2.6" fill="#7aa35b"/>';
+    else if (e.k === 'snack') s += '<circle cx="' + f(x) + '" cy="' + (y + 2) + '" r="7.5" fill="#d9a35c" stroke="#9c6b2f" stroke-width="1.2"/><circle cx="' + f(x - 2.5) + '" cy="' + y + '" r="1.3" fill="#6b4421"/><circle cx="' + f(x + 2.5) + '" cy="' + (y + 4) + '" r="1.3" fill="#6b4421"/>';
+    else if (e.k === 'sip' && !drawn.has('sip')) { drawn.add('sip'); const xa = sx(540), xb = sx(600);
+      s += '<path d="M' + f(xa) + ',' + (y + 12) + 'L' + f(xb) + ',' + (y + 12) + '" stroke="#8b7f76" stroke-width="1.3"/><path d="M' + f(xa + 4) + ',' + (y - 8) + 'l3,17h8l3,-17z" fill="#e6f1f6" stroke="#5f8aa0" stroke-width="1.3"/><rect x="' + f(xa + 5.5) + '" y="' + (y - 3) + '" width="11" height="9" fill="#d07a4a" fill-opacity="0.7"/>'; }
+  }
+  $('markers').innerHTML = s;
+}
+function drawTimes() {
+  const T = [['morning', 30, 'start'], ['midday', 300, 'middle'], ['afternoon', 510, 'middle'], ['evening', 690, 'middle'], ['bedtime', 900, 'end']];
+  $('times').innerHTML = T.map(([w, t, a]) => '<text class="s" x="' + f(t === 30 ? X0 : sx(t)) + '" y="852" text-anchor="' + a + '">' + w + '</text>').join('');
+}
+function drawMini() {
+  // three small crowns: whole, a white spot, a cavity (over many days)
+  const crown = (x, y) => { const P = [[0,28],[-2,18],[-1,8],[4,3],[9,1],[13,5],[15,7],[17,5],[21,1],[26,3],[31,8],[32,18],[30,28]].map(q => [x + q[0], y + q[1]]); return shape(P); };
+  let s = '<text x="0" y="11">Over many days, if loss outruns repair:</text>';
+  const xs = [4, 108, 236], lab = ['whole', 'white spot', 'cavity'];
+  xs.forEach((x, i) => {
+    s += '<path d="' + crown(x, 16) + '" fill="url(#miniE)" stroke="#a89474" stroke-width="1.2"/>';
+    if (i === 1) s += '<ellipse cx="' + (x + 26) + '" cy="27" rx="3.6" ry="6" fill="#ffffff" stroke="#cbbfa7" stroke-width="0.8"/>';
+    if (i === 2) s += '<path d="M' + (x + 31) + ',20 C' + (x + 22) + ',22 ' + (x + 21) + ',32 ' + (x + 31) + ',37 Z" fill="#5a3f2b"/>';
+    s += '<text x="' + (x + 38) + '" y="35">' + lab[i] + '</text>';
+    if (i < 2) { const ax = i === 0 ? x + 82 : x + 104; s += '<path d="M' + ax + ',31 l12,0 m-4,-4 l4,4 l-4,4" fill="none" stroke="#8b7f76" stroke-width="1.4"/>'; }
+  });
+  $('mini').innerHTML = s;
+}
+
+// ---------------- labels on the picture (thin leader lines) ----------------
+const LAB = [
+  // tooth
+  { id: 'L-enamel', x: 22, y: 112, t: 'enamel', b: 1, to: [154, 136], from: [92, 106] },
+  { id: 'L-dentine', x: 22, y: 206, t: 'dentine', b: 1, to: [172, 214], from: [98, 200] },
+  { id: 'L-gum', x: 22, y: 300, t: 'gum', b: 1, to: [118, 286], from: [64, 294] },
+  { id: 'L-pulp', x: 22, y: 392, t: 'pulp', b: 1, to: [199, 410], from: [70, 386], sub: 'soft centre' },
+  // lens
+  { id: 'L-saliva', x: 548, y: 108, t: 'saliva', b: 1 },
+  { id: 'L-plaque', x: 708, y: 146, t: 'plaque', b: 1, to: [790, 246], from: [800, 184], sub: 'a sticky film of bacteria' },
+  { id: 'L-enamelZ', x: 712, y: 506, t: 'enamel', b: 1, anchor: 'middle', sub: 'mineral, the hard outer layer' },
+  { id: 'L-sugar', x: 532, y: 170, t: 'sugar', b: 1, dyn: 1 },
+  { id: 'L-acid', x: 536, y: 252, t: 'acid', b: 1, cls: 't-acid', to: [606, 266], from: [580, 248], dyn: 1 },
+  { id: 'L-min', x: 712, y: 454, t: '', b: 1, anchor: 'middle', dyn: 1 },
+  { id: 'L-now', x: 712, y: 588, t: '', b: 1, anchor: 'middle', dyn: 1, size: 19 },
+];
+function drawLabels() {
+  let s = '';
+  for (const L of LAB) {
+    s += '<g id="' + L.id + '">';
+    if (L.to) s += '<path class="lead" d="M' + L.from[0] + ',' + L.from[1] + 'L' + L.to[0] + ',' + L.to[1] + '"/><circle class="dot" cx="' + L.to[0] + '" cy="' + L.to[1] + '" r="2.6"/>';
+    s += '<text class="halo ' + (L.b ? 'b ' : '') + (L.cls || '') + '" x="' + L.x + '" y="' + L.y + '"' + (L.anchor ? ' text-anchor="' + L.anchor + '"' : '') + (L.size ? ' style="font-size:' + L.size + 'px"' : '') + '>' + L.t + '</text>';
+    if (L.sub) s += '<text class="halo s" x="' + L.x + '" y="' + (L.y + 20) + '"' + (L.anchor ? ' text-anchor="' + L.anchor + '"' : '') + '>' + L.sub + '</text>';
+    s += '</g>';
+  }
+  $('labels').innerHTML = s;
+}
+
+// the cone joining the spot on the tooth to the enlarged circle (outer tangents of two circles)
+function drawCone() {
+  const x1 = 388, y1 = 220, r1 = 15, dx = LX - x1, dy = LY - y1, L = Math.hypot(dx, dy), g = Math.atan2(dy, dx), b = Math.acos((r1 - LR) / L);
+  const P = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const a1 = P(x1, y1, r1, g + b), a2 = P(LX, LY, LR, g + b), b1 = P(x1, y1, r1, g - b), b2 = P(LX, LY, LR, g - b);
+  $('cone').setAttribute('d', 'M' + f(a1[0]) + ',' + f(a1[1]) + 'L' + f(a2[0]) + ',' + f(a2[1]) + 'L' + f(b2[0]) + ',' + f(b2[1]) + 'L' + f(b1[0]) + ',' + f(b1[1]) + 'Z');
+}
+
+// ---------------- state, drawing each moment ----------------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let caseKey = 'meals', t = 358, clock = 0, playing = false, last = 0, raf = 0;
+const C = () => CASES[caseKey];
+const at = m => Math.max(0, Math.min(DAY, Math.round(m)));
+const PHASE_STEP = { eat: 'eat', acid: 'acid', repair: 'repair', calm: 'calm' };
+const NOW = { eat: 'Now: sugar arrives, and the bacteria make acid', acid: 'Now: an acid attack; minerals leave the enamel', repair: 'Now: saliva washes the acid away; minerals go back in', calm: 'Now: little acid; the enamel is kept whole' };
+
+function drawCase() {
+  const c = C();
+  $('curve').setAttribute('d', curveD(c));
+  const area = curveD(c) + 'L' + X1 + ',' + YREST + 'L' + X0 + ',' + YREST + 'Z';
+  $('area').setAttribute('d', area); $('areaRed').setAttribute('d', area);
+  const ghostOn = caseKey !== 'meals';
+  $('ghost').setAttribute('d', ghostOn ? curveD(CASES.meals) : '');
+  $('ghostKey').setAttribute('opacity', ghostOn ? 1 : 0);
+  drawMarkers(c);
+  const wA = Math.max(10, (X1 - X0) * c.acidFrac);
+  $('barAcid').setAttribute('width', f(wA)); $('barRepair').setAttribute('x', f(X0 + wA + 3)); $('barRepair').setAttribute('width', f(X1 - X0 - wA - 3));
+  $('barAcidT').setAttribute('x', f(X0 + 8)); $('barAcidT').textContent = wA > 150 ? 'acid: minerals leave' : 'acid';
+  $('caseTitle').innerHTML = '<span class="k">' + c.title + '</span> · the waking day';
+  $('caseStep').innerHTML = c.step;
+  document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', b.dataset.case === caseKey ? 'true' : 'false'));
+}
+
+function drawMoment() {
+  const c = C(), m = at(t), A = c.A[m], D = c.D[m], phase = c.phaseAt(m), k = clock;
+  // playhead
+  const x = sx(t); $('ph').setAttribute('x1', f(x)); $('ph').setAttribute('x2', f(x));
+  $('phDot').setAttribute('cx', f(x)); $('phDot').setAttribute('cy', f(sy(A)));
+  $('scrub').setAttribute('aria-valuenow', String(m));
+  let s = '';
+  // mineral loss: a chalky zone under the surface, and pits in the rod tops
+  if (D > 0.01) {
+    s += '<rect x="440" y="' + f(SURF - 6) + '" width="550" height="' + f(20 + 150 * D) + '" fill="url(#chalkG)" opacity="' + f(Math.min(0.85, 0.15 + 0.8 * D)) + '"/>';
+    for (const p of PITS) { if (p.d > D * 1.1) break; const y = SURF + 4 + p.d * 120; s += '<ellipse cx="' + f(p.x) + '" cy="' + f(y) + '" rx="' + f(p.rx) + '" ry="' + f(p.ry) + '" fill="#8a7458" fill-opacity="0.45"/>'; }
+  }
+  // saliva moving across, stronger while it repairs
+  const wash = phase === 'repair' ? 0.75 : phase === 'calm' ? 0.35 : 0.12;
+  for (let i = 0; i < 3; i++) { const y = 70 + i * 34, off = ((k * 60 + i * 47) % 160);
+    s += '<path d="M' + f(440 - 160 + off) + ',' + y + ' q 40,-10 80,0 t 80,0 t 80,0 t 80,0 t 80,0 t 80,0 t 80,0 t 80,0" fill="none" stroke="#3f8fb5" stroke-opacity="' + f(wash) + '" stroke-width="2.4" stroke-linecap="round"/>'; }
+  // sugar falling into the plaque while eating
+  if (c.E[m]) for (const g of SUGAR) { const u = (k * 0.45 + g.ph) % 1, y = 60 + u * 170, x = g.x + 8 * Math.sin(u * 6 + g.ph * 6);
+    s += '<rect x="' + f(x - 5) + '" y="' + f(y - 5) + '" width="10" height="10" rx="2" fill="#ffffff" stroke="#b49a92" stroke-width="1.1" transform="rotate(' + f(g.rot + u * 90) + ' ' + f(x) + ' ' + f(y) + ')"/>'; }
+  // acid in the plaque
+  const nA = Math.round(A * ACID.length);
+  for (let i = 0; i < nA; i++) { const a = ACID[i], x = a.x + 2.5 * Math.sin(k * 2.2 + a.ph), y = a.y + 2.5 * Math.cos(k * 1.7 + a.ph);
+    s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="5" fill="#e8432a" stroke="#9e2412" stroke-width="0.9"/>'; }
+  // minerals leaving (acid past the line) or going back in (saliva repairing)
+  const hex = (x, y) => { let d = ''; for (let j = 0; j < 6; j++) { const a = Math.PI / 3 * j; d += (j ? 'L' : 'M') + f(x + 6 * Math.cos(a)) + ',' + f(y + 6 * Math.sin(a)); } return '<path d="' + d + 'Z" fill="#6a62c9" stroke="#ffffff" stroke-width="1.2"/>'; };
+  let minTxt = '', minCls = '';
+  if (A > THR) { const n = Math.max(4, Math.round(IONS.length * Math.min(1, (A - THR) / (1 - THR))));
+    for (let i = 0; i < n; i++) { const o = IONS[i], u = (k * 0.22 + o.ph) % 1; s += hex(o.x + 7 * Math.sin(u * 7 + o.sw), SURF + 30 - u * 270); }
+    minTxt = 'minerals leave the enamel'; minCls = 't-acid'; }
+  else if (phase === 'repair') { const n = Math.max(3, Math.round(14 * Math.min(1, D * 3)));
+    for (let i = 0; i < n; i++) { const o = IONS[i], u = (k * 0.16 + o.ph) % 1; s += hex(o.x + 7 * Math.sin(u * 7 + o.sw), 110 + u * 260); }
+    minTxt = 'minerals go back in'; minCls = 't-repair'; }
+  $('lensDyn').innerHTML = s;
+  // labels that follow the moment
+  const setL = (id, on, txt, cls) => { const g = $(id); g.setAttribute('opacity', on ? 1 : 0); if (txt !== undefined) { const tx = g.querySelector('text'); tx.textContent = txt; if (cls !== undefined) tx.setAttribute('class', 'halo b ' + cls); } };
+  setL('L-sugar', !!c.E[m]);
+  setL('L-acid', A > 0.12);
+  setL('L-min', !!minTxt, minTxt, minCls);
+  setL('L-now', true, NOW[phase], phase === 'eat' || phase === 'acid' ? 't-acid' : phase === 'repair' ? 't-repair' : '');
+  // the doctor's step for this moment
+  document.querySelectorAll('#steps li').forEach(li => li.classList.toggle('now', li.dataset.id === PHASE_STEP[phase]));
+}
+
+function render() { drawCase(); drawMoment(); }
+
+// ---------------- controls ----------------
+const setPlayUI = () => {
+  $('pic').setAttribute('data-playing', playing ? '1' : '0');
+  if (reduce.matches) { $('playTxt').textContent = 'Next moment'; $('playIcon').setAttribute('d', 'M1 1.5v11l6-5.5zM7 1.5v11l6-5.5z'); }
+  else if (playing) { $('playTxt').textContent = 'Pause'; $('playIcon').setAttribute('d', 'M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z'); }
+  else { $('playTxt').textContent = 'Play the day'; $('playIcon').setAttribute('d', 'M3 1.5v11l9-5.5z'); }
+};
+function frame(now) {
+  if (!playing) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  clock += dt; t += dt * 25; if (t > DAY) t -= DAY;
+  drawMoment();
+  raf = requestAnimationFrame(frame);
+}
+function play() { if (reduce.matches) return; playing = true; last = performance.now(); setPlayUI(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+function pause() { playing = false; cancelAnimationFrame(raf); setPlayUI(); }
+function nextMoment() { const ks = C().keys, m = at(t); const n = ks.find(v => v > m + 0.5); t = n === undefined ? ks[0] : n; clock += 0.37; drawMoment(); }
+$('play').addEventListener('click', () => { if (reduce.matches) nextMoment(); else if (playing) pause(); else play(); });
+document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => { caseKey = b.dataset.case; render(); }));
+// the strip is the time control
+const scrub = $('scrub');
+const toT = ev => { const r = scrub.getBoundingClientRect(), u = (ev.clientX - r.left) / r.width; const sv = $('pic').viewBox.baseVal; const vx = 166 + u * 798; t = Math.max(0, Math.min(DAY, (vx - X0) / (X1 - X0) * DAY)); drawMoment(); };
+let dragging = false;
+scrub.addEventListener('pointerdown', ev => { dragging = true; if (playing) pause(); try { scrub.setPointerCapture(ev.pointerId); } catch (e) {} toT(ev); });
+scrub.addEventListener('pointermove', ev => { if (dragging) toT(ev); });
+scrub.addEventListener('pointerup', () => { dragging = false; });
+scrub.addEventListener('pointercancel', () => { dragging = false; });
+scrub.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { if (playing) pause(); t = Math.max(0, Math.min(DAY, t + (ev.key === 'ArrowRight' ? 10 : -10))); drawMoment(); ev.preventDefault(); } });
+reduce.addEventListener('change', () => { if (reduce.matches) pause(); setPlayUI(); });
+// the sources panel opens beside its own button (below it in landscape, above it in portrait), so the button stays free to close it
+const srcs = $('sources'), srcBody = srcs.querySelector('.srcbody');
+const placeSources = () => { const r = srcs.querySelector('summary').getBoundingClientRect();
+  if (r.top > innerHeight / 2) { srcBody.style.top = 'auto'; srcBody.style.bottom = f(innerHeight - r.top + 8) + 'px'; srcBody.style.maxHeight = f(r.top - 8 - 12) + 'px'; }
+  else { srcBody.style.bottom = 'auto'; srcBody.style.top = f(r.bottom + 8) + 'px'; srcBody.style.maxHeight = f(innerHeight - r.bottom - 8 - 12) + 'px'; } };
+srcs.querySelector('summary').addEventListener('click', placeSources); srcs.addEventListener('toggle', placeSources); addEventListener('resize', placeSources); placeSources();
+
+// test hooks
+window.__state = () => { const c = C(), m = at(t); return { t, case: caseKey, A: c.A[m], D: c.D[m], phase: c.phaseAt(m), acidFrac: c.acidFrac, playing }; };
+window.__setT = v => { t = v; drawMoment(); };
+window.__maxD = k => Math.max(...CASES[k].D);
+
+drawTooth(); drawLensStatic(); drawLabels(); drawCone(); drawTimes(); drawMini();
+render(); setPlayUI();
+if (!reduce.matches) play();
+})();
+</script>
+</body>
+</html>
