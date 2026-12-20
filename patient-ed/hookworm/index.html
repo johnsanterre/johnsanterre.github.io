@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hookworm: a worm from the soil that takes blood</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/hookworm/"}' async src="https://gc.zgo.at/count.js"></script>
+<style>
+/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
+  --series-1: #2a78d6; --series-2: #eb6834; --bad-text: #b42323;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --grid: #2c2c2a; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
+    --series-1: #3987e5; --series-2: #d95926; --bad-text: #e66767;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font: 16px/1.4 system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent;
+}
+main {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; position: relative;
+  padding: 10px 16px 8px; display: grid; gap: 8px 18px;
+  grid-template-columns: minmax(0, 1fr) 318px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "head head" "stages side" "plate side";
+}
+header { grid-area: head; padding-right: 290px; min-height: 44px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0 0 2px; line-height: 1.2; }
+.notice { margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); }
+.topnav { position: absolute; top: 8px; right: 16px; display: flex; gap: 8px; align-items: center; }
+.lang {
+  min-height: 44px; height: 44px; padding: 0 8px; font: inherit; font-size: 15px; color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; max-width: 130px;
+}
+.lang:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.allpages {
+  min-height: 44px; min-width: 44px; padding: 0 14px;
+  display: inline-flex; align-items: center; font-size: 15px; color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+}
+.stages { grid-area: stages; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.plate { grid-area: plate; position: relative; min-height: 0; min-width: 0; }
+.plate svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.btn {
+  font: inherit; font-size: 15px; line-height: 1.15; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; min-height: 52px; padding: 5px 8px; cursor: pointer; text-align: left;
+  touch-action: manipulation; display: flex; align-items: center; gap: 7px; min-width: 0;
+}
+.btn .n {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 650; background: var(--wash); border: 1px solid var(--border);
+}
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn[aria-pressed="true"] .n { background: var(--series-2); color: #fff; border-color: transparent; }
+.btn.motion { width: 100%; min-height: 48px; }
+.btn.motion .ico { width: 22px; height: 22px; flex: none; }
+.btn:focus-visible, .allpages:focus-visible, summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.script { flex: 1 1 auto; min-height: 0; border-top: 3px solid var(--series-2); padding-top: 6px; }
+.script h2 { margin: 0 0 5px; font-size: 19px; font-weight: 650; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { margin: 0 0 7px; font-size: 16.5px; line-height: 1.38; }
+.note { margin: 0; font-size: 12px; line-height: 1.3; color: var(--muted); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+.foot details { flex: none; }
+details.sources > summary {
+  cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; list-style: none; white-space: nowrap;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--ink-2); background: var(--surface);
+}
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources .srcbody {
+  position: fixed; z-index: 5; left: 16px; right: 16px; top: 70px; bottom: 70px; max-width: 1100px; margin: 0 auto;
+  overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.25); padding: 14px 18px; font-size: 14px;
+}
+details.sources ol { margin: 6px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 8px; line-height: 1.38; }
+details.sources a { color: inherit; overflow-wrap: anywhere; }
+details.sources h3 { margin: 0 0 4px; font-size: 16px; }
+details.sources p { margin: 6px 0; }
+.close { float: right; }
+svg text { font-family: system-ui, "Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI", -apple-system, "Segoe UI", sans-serif; }
+:lang(hi) h1 { line-height: 1.4; }
+:lang(hi) .btn { line-height: 1.35; }
+:lang(hi) .notice, :lang(hi) .note { line-height: 1.5; }
+:lang(hi) .script h2 { line-height: 1.45; }
+:lang(hi) .script li { line-height: 1.55; }
+
+/* Portrait iPad: the stage buttons above the picture, the doctor's steps under it. */
+@media (max-aspect-ratio: 1/1) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "head" "stages" "plate" "side";
+  }
+  .plate { aspect-ratio: 900 / 660; width: 100%; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto auto 1fr; grid-template-areas: "script motion" "script note" "script foot"; gap: 10px 16px; align-items: start; align-content: start; }
+  .script { grid-area: script; }
+  .motionwrap { grid-area: motion; }
+  .note { grid-area: note; }
+  .foot { grid-area: foot; flex-direction: column; align-items: flex-start; }
+}
+/* Phone: the page may scroll down, never sideways. */
+@media (max-width: 560px) {
+  body { height: auto; overflow-x: hidden; overflow-y: auto; }
+  main { height: auto; min-height: 100dvh; padding: 8px 10px 14px; gap: 8px; }
+  header { padding-right: 132px; }
+  h1 { font-size: 19px; }
+  .topnav { top: 6px; right: 10px; flex-direction: column; align-items: stretch; gap: 6px; width: 124px; }
+  .lang { max-width: none; width: 100%; font-size: 14px; }
+  .allpages { padding: 0 8px; font-size: 14px; justify-content: center; }
+  .stages { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .stages .btn { flex-direction: column; justify-content: center; text-align: center; font-size: 12px; padding: 4px 2px; min-height: 64px; gap: 3px; overflow-wrap: anywhere; }
+  .plate { aspect-ratio: 900 / 660; width: 100%; }
+  .side { display: flex; flex-direction: column; }
+  .script li { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title"></h1>
+    <p class="notice" id="notice"></p>
+  </header>
+  <nav class="topnav">
+    <select class="lang" id="lang" aria-label="Language"></select>
+    <a class="allpages" id="allpages" href="../index.html"></a>
+  </nav>
+  <div class="stages" id="stages" role="group"></div>
+  <div class="plate" id="plate" role="img"></div>
+  <div class="side">
+    <div class="motionwrap"><button class="btn motion" id="motion" type="button" aria-pressed="true"><svg class="ico" viewBox="0 0 22 22" aria-hidden="true"><g id="motionIco"></g></svg><span id="motionText"></span></button></div>
+    <section class="script" id="script" aria-live="polite">
+      <h2 id="phase"></h2>
+      <ol id="steps"></ol>
+    </section>
+    <p class="note" id="schem"></p>
+    <div class="foot">
+      <details class="sources" id="sources">
+        <summary id="srcSummary"></summary>
+        <div class="srcbody">
+          <button class="btn close" id="srcClose" type="button"></button>
+          <p id="srcLangNote" hidden></p>
+          <h3 id="srcHead"></h3>
+          <p id="srcIntro"></p>
+          <ol id="sourceList"></ol>
+          <p id="srcDrawing"></p>
+        </div>
+      </details>
+      <span id="review"></span>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // ---------------- Every visible string, in one place, so the page can be translated without touching the drawing code ----------------
+  var S = {
+    title: 'Hookworm: a worm from the soil that takes blood',
+    notice: 'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.',
+    allPages: 'All pages',
+    stagesLabel: 'Which part of the worm’s journey to show',
+    stages: { soil: 'In the soil', skin: 'Into the skin', body: 'Through the body', gut: 'On the gut wall', blood: 'Blood and iron' },
+    motionStop: 'Stop the movement',
+    motionShow: 'Show the movement (sped up)',
+    schem: 'Schematic drawing, not to scale: eggs, larvae and worms are drawn far larger than real, and the numbers of worms and blood cells are not counts. The movement is sped up. The sizes and times are from the CDC.',
+    srcSummary: 'Sources (6)',
+    srcClose: 'Close',
+    srcHead: 'Sources for every statement on this page',
+    srcIntro: 'Each was opened and read. The claim-by-claim list is in SOURCES.md beside this page.',
+    srcDrawing: 'The drawings are Claude’s, from the CDC life cycle and standard anatomy. No source draws these scenes. Not reviewed by a clinician yet.',
+    review: 'Not reviewed by a clinician yet.',
+    plateLabel: {
+      soil: 'The ground in the shade beside stool left on the soil, with a round magnified view of the soil showing worm eggs, a tiny worm (larva) hatching, and larvae moving in the soil.',
+      skin: 'A bare foot standing on soil, with a round magnified view of the skin of the sole cut open: a larva pushes in from the soil through the outer and inner skin into a small blood vessel.',
+      body: 'A see-through body from the front with a path drawn from the foot, in the blood to the heart, into the lungs, up to the throat, down the food pipe and into the small intestine.',
+      gut: 'The wall of the small intestine, greatly magnified, with adult hookworms holding on to it by their mouths, blood going into the worm, blood leaking into the gut, and eggs leaving with the stool.',
+      blood: 'Two magnified views of blood in a small vessel: on the left many red blood cells carrying oxygen, on the right fewer red cells after long blood loss, with a person standing strong under the first and a tired person sitting under the second.'
+    },
+    labels: {
+      stool: 'stool on the ground', shade: 'warm, damp, shady soil', egg: 'egg', ready: 'larva inside an egg', hatch: 'larva hatching', larva: 'larva', surface: 'top of the soil',
+      rash: 'itchy rash', fat: 'fat', inner: 'inner skin', vessel: 'small blood vessel', outer: 'outer skin', soilB: 'soil', goingIn: 'larva pushing in', inBlood: 'larva in the blood',
+      magSkin: 'skin of the sole, cut open', magSoil: 'soil, magnified',
+      r1: '1  in through the skin of the foot', r2: '2  in the blood to the heart', r3: '3  into the lungs', r4: '4  up to the throat, swallowed', r5: '5  grows into a worm in the gut', path: 'path of the larva',
+      wall: 'gut wall', worm: 'adult worm, 0.5 to 1.5 cm', mouth: 'mouth holds on here', teeth: 'sharp teeth bite\nthe gut lining', taken: 'blood taken in', leak: 'blood leaking into the gut', eggs: 'eggs leave in the stool', here: 'small intestine',
+      healthy: 'Healthy blood', after: 'After long blood loss', cell: 'red cell, carries oxygen', fewer: 'fewer red cells, less oxygen', strong: 'enough oxygen', tired: 'tired, weak,\nshort of breath', oxygen: 'oxygen'
+    },
+    script: {
+      soil: { h: 'Eggs hatch in the soil', steps: [
+        'A person with hookworm passes the worm’s eggs in their stool.',
+        'Where stool is left on the ground, the eggs get into the soil.',
+        'In warm, damp, shady soil, a tiny worm called a larva comes out of each egg in 1 to 2 days.',
+        'A larva is very small, about half a millimetre long.',
+        'Larvae can stay alive in the soil for 3 to 4 weeks.'] },
+      skin: { h: 'A larva goes in through bare skin', steps: [
+        'Larvae live in the soil where the eggs hatched.',
+        'When bare skin touches that soil, often a bare foot, a larva pushes through the skin.',
+        'The skin may itch, with a rash where larvae went in.',
+        'Under the skin, the larva gets into a small blood vessel.'] },
+      body: { h: 'The blood carries it to the gut', steps: [
+        'The blood carries the larva to the heart, and then to the lungs.',
+        'From the lungs it climbs up the windpipe to the throat.',
+        'There it is swallowed.',
+        'It reaches the small intestine, part of the gut, and grows into an adult worm.'] },
+      gut: { h: 'The worm holds on and takes blood', steps: [
+        'An adult worm is 0.5 to 1.5 cm long. Most live 1 to 2 years, some longer.',
+        'Its mouth has sharp teeth or cutting plates. With them it holds on to the gut wall.',
+        'It feeds on blood, and blood is lost from the gut wall where it holds on.',
+        'Many people with worms feel well. Some have stomach pain, feel sick, or do not want to eat.',
+        'The worms’ eggs leave the body in the stool, and the circle can start again.'] },
+      blood: { h: 'Losing blood means losing iron', steps: [
+        'When blood is lost, iron is lost with it. Many worms can cause a lot of blood loss over time.',
+        'The body needs iron to make red blood cells.',
+        'Red blood cells carry oxygen from the lungs to the rest of the body.',
+        'With too few red cells (anaemia), the body does not get enough oxygen. This can make a person tired and weak, or short of breath.',
+        'Hookworm can slow a child’s growth in body and mind. In pregnancy, the blood loss adds to anaemia and raises the danger for mother and baby.'] }
+    },
+    sources: [
+      { t: 'Centers for Disease Control and Prevention (CDC), DPDx: Laboratory Identification of Parasites of Public Health Concern. <i>Hookworm (Intestinal)</i>. Last reviewed 17 September 2019. Causal agents, life cycle, clinical presentation, sizes of eggs, larvae and adults, mouth parts.', u: 'https://www.cdc.gov/dpdx/hookworm/index.html' },
+      { t: 'CDC. <i>About Hookworm</i> (Soil-Transmitted Helminths). Last updated 13 June 2024. How people get it, itching and rash, blood loss, children’s growth.', u: 'https://www.cdc.gov/sth/about/hookworm.html' },
+      { t: 'World Health Organization. <i>Soil-transmitted helminth infections</i> (fact sheet). 18 January 2023. Transmission, chronic blood loss, iron and protein loss, anaemia in pregnancy.', u: 'https://www.who.int/news-room/fact-sheets/detail/soil-transmitted-helminth-infections' },
+      { t: 'National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>Anemia: What Is Anemia?</i> Last updated 24 March 2022. Too little oxygen-rich blood; tired, weak, short of breath.', u: 'https://www.nhlbi.nih.gov/health/anemia' },
+      { t: 'NHLBI, NIH. <i>Anemia: Iron-Deficiency Anemia</i>. Last updated 24 March 2022. Iron to make red blood cells; blood loss and iron loss.', u: 'https://www.nhlbi.nih.gov/health/anemia/iron-deficiency-anemia' },
+      { t: 'MedlinePlus (National Library of Medicine, NIH). <i>Hemoglobin Test</i> (lab test page). Last updated 27 October 2024. Hemoglobin, an iron-rich protein in red cells, carries oxygen from the lungs to the rest of the body.', u: 'https://medlineplus.gov/lab-tests/hemoglobin-test/' }
+    ]
+  };
+
+  // ---------------- drawing helpers ----------------
+  var W = 900, H = 660;
+  var f = function (v) { return (Math.round(v * 10) / 10).toString(); };
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // Smooth curves through points (Catmull-Rom as cubic Beziers).
+  function seg(p) { var d = ''; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d; }
+  function open(p) { return 'M' + f(p[0][0]) + ',' + f(p[0][1]) + seg(p); }
+  function blob(p) { var q = [p[p.length - 1]].concat(p, [p[0], p[1]]), d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 1; i <= p.length; i++) { var a = q[i - 1], b = q[i], c = q[i + 1], e = q[i + 2];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]); } return d + 'Z'; }
+  function P(d, fill, stroke, w, extra) { return '<path d="' + d + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 2) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + (extra ? ' ' + extra : '') + '/>'; }
+  function dense(p) { var d = [p[0]]; for (var i = 0; i < p.length - 1; i++) { var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    var c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    for (var k = 1; k <= 10; k++) { var s = k / 10, r = 1 - s; d.push([0, 1].map(function (j) { return r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j]; })); } } return d; }
+  function lengths(d) { var L = [0]; for (var i = 1; i < d.length; i++) L.push(L[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1])); return L; }
+  function at(d, L, s) { s = Math.max(0, Math.min(L[L.length - 1], s)); var j = 1; while (j < L.length - 1 && L[j] < s) j++; var k = (s - L[j - 1]) / ((L[j] - L[j - 1]) || 1);
+    return [d[j - 1][0] + (d[j][0] - d[j - 1][0]) * k, d[j - 1][1] + (d[j][1] - d[j - 1][1]) * k, Math.atan2(d[j][1] - d[j - 1][1], d[j][0] - d[j - 1][0])]; }
+  function resample(p, n) { var d = dense(p), L = lengths(d), out = []; for (var k = 0; k < n; k++) out.push(at(d, L, L[L.length - 1] * k / (n - 1))); return out; }
+  // A tube along a centre line: width w(s) for s from 0 (head) to 1 (tail), a rounded head and a pointed tail.
+  function tube(center, w, n) { n = n || 30; var q = resample(center, n), left = [], right = [];
+    q.forEach(function (p, i) { var s = i / (n - 1), a = p[2], h = w(s) / 2; left.push([p[0] + Math.sin(a) * h, p[1] - Math.cos(a) * h]); right.push([p[0] - Math.sin(a) * h, p[1] + Math.cos(a) * h]); });
+    var a0 = q[0][2], h0 = w(0) / 2, head = [q[0][0] - Math.cos(a0) * h0 * 0.9, q[0][1] - Math.sin(a0) * h0 * 0.9];
+    var t = q[n - 1], tail = [t[0] + Math.cos(t[2]) * 3, t[1] + Math.sin(t[2]) * 3];
+    return blob([head].concat(left.slice(0, n - 1), [tail], right.slice(0, n - 1).reverse())); }
+  // A larva: a slender worm with a pointed tail, swimming with a wave that runs down its body.
+  function larvaLine(x, y, ang, len, ph, amp) { var pts = []; for (var k = 0; k <= 10; k++) { var s = k / 10, off = amp * Math.sin(ph - s * 7) * (0.35 + 0.65 * s), ax = s * len;
+    pts.push([x + Math.cos(ang) * ax - Math.sin(ang) * off, y + Math.sin(ang) * ax + Math.cos(ang) * off]); } return pts; }
+  function larva(pts, wmax, extra) { return P(tube(pts, function (s) { return wmax * (s < 0.12 ? 0.75 + 2 * s : 1 - 0.95 * Math.pow(Math.max(0, s - 0.45) / 0.55, 1.4)); }, 26), 'url(#g-larva)', '#8a7350', 1.4, extra) +
+    P(open(resample(pts, 12).slice(1, 8).map(function (p) { return [p[0], p[1]]; })), null, '#c9b48d', Math.max(1, wmax * 0.22), 'opacity="0.8"'); }
+  // A label: a dot on the drawing, a thin leader line, and short words with a light halo.
+  var K = 1;   // labels grow on a phone, where the picture is drawn small
+  function lbl(t, a, p, anchor, opt) { opt = opt || {}; var lines = t.split('\n'), fs = (opt.fs || 22) * K, lh = fs * (LANG === 'hi' ? 1.32 : 1.12);
+    var s = '<g class="lbl">';
+    if (a) { var tx = anchor === 'end' ? p[0] + 6 : anchor === 'middle' ? p[0] : p[0] - 6, ty = anchor === 'middle' ? p[1] + (a[1] > p[1] ? 6 : -fs - 2) : p[1] - fs * 0.36;
+      s += '<line x1="' + f(a[0]) + '" y1="' + f(a[1]) + '" x2="' + f(tx) + '" y2="' + f(ty) + '" stroke="#2a211c" stroke-width="1.6" opacity="0.85"/><circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="4" fill="#2a211c" stroke="#fbf6ef" stroke-width="1.5"/>'; }
+    s += '<text x="' + f(p[0]) + '" y="' + f(p[1]) + '" text-anchor="' + (anchor || 'start') + '" font-size="' + fs + '" font-weight="' + (opt.fw || 600) + '" fill="' + (opt.fill || '#2a211c') + '" stroke="' + (opt.halo || '#fbf6ef') + '" stroke-width="6" stroke-linejoin="round" paint-order="stroke">';
+    lines.forEach(function (l, i) { s += '<tspan x="' + f(p[0]) + '" dy="' + (i ? f(lh) : 0) + '">' + esc(l) + '</tspan>'; });
+    return s + '</text></g>'; }
+  // On a phone the labels are larger, so a long one-line label is broken at the space nearest its middle.
+  function wrap2(t) { if (K === 1 || t.indexOf('\n') >= 0 || t.length < 17) return t; var m = t.length / 2, best = -1;
+    for (var i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - m) < Math.abs(best - m))) best = i;
+    return best < 0 ? t : t.slice(0, best) + '\n' + t.slice(best + 1); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  // A magnifier: a small ring on the drawing joined to a large round view.
+  function magLines(a, r, c, R) { var dx = c[0] - a[0], dy = c[1] - a[1], d = Math.hypot(dx, dy), base = Math.atan2(dy, dx), k = Math.asin((R - r) / d), s = '';
+    [1, -1].forEach(function (sg) { var th = base + sg * (Math.PI / 2 + k); s += '<line x1="' + f(a[0] + r * Math.cos(th)) + '" y1="' + f(a[1] + r * Math.sin(th)) + '" x2="' + f(c[0] + R * Math.cos(th)) + '" y2="' + f(c[1] + R * Math.sin(th)) + '" stroke="#5a4a3c" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.75"/>'; });
+    return s + '<circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="' + r + '" fill="none" stroke="#fbf6ef" stroke-width="4"/><circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="' + r + '" fill="none" stroke="#3b2f26" stroke-width="2"/>'; }
+  function ring(c, R) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + R + '" fill="none" stroke="#fbf6ef" stroke-width="7"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + R + '" fill="none" stroke="#3b2f26" stroke-width="2.5"/>'; }
+  function clipCircle(id, c, R) { return '<clipPath id="' + id + '"><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + R + '"/></clipPath>'; }
+  // Soil grains: rounded, uneven stones, placed so that they leave room for the eggs and larvae.
+  function grains(seed, box, n, avoid, cols) { var r = rng(seed), out = [], s = '';
+    for (var tries = 0; out.length < n && tries < n * 40; tries++) { var g = [box[0] + r() * (box[2] - box[0]), box[1] + r() * (box[3] - box[1]), 14 + r() * (box[4] || 26)];
+      if (out.some(function (o) { return Math.hypot(o[0] - g[0], o[1] - g[1]) < (o[2] + g[2]) * 0.92; })) continue;
+      if ((avoid || []).some(function (a) { return Math.hypot(a[0] - g[0], a[1] - g[1]) < a[2] + g[2]; })) continue; out.push(g); }
+    out.forEach(function (g, i) { var pts = []; for (var k = 0; k < 7; k++) { var a = k / 7 * Math.PI * 2 + r() * 0.4, rr = g[2] * (0.78 + r() * 0.3); pts.push([g[0] + Math.cos(a) * rr * 1.08, g[1] + Math.sin(a) * rr * 0.9]); }
+      var c = cols[i % cols.length]; s += P(blob(pts), c[0], c[1], 1.3) + '<ellipse cx="' + f(g[0] - g[2] * 0.28) + '" cy="' + f(g[1] - g[2] * 0.3) + '" rx="' + f(g[2] * 0.38) + '" ry="' + f(g[2] * 0.22) + '" fill="#fff" opacity="0.22"/>'; });
+    return s; }
+  function egg(x, y, rot, inner) { var s = '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(rot) + ')"><ellipse rx="31" ry="19" fill="url(#g-egg)" stroke="#a39c86" stroke-width="1.6"/>';
+    if (inner === 'cells') { [[-12, -5], [-2, -8], [8, -4], [-8, 6], [3, 5], [12, 4]].forEach(function (c) { s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="6.5" fill="#e6dcc0" stroke="#b7aa86" stroke-width="1"/>'; }); }
+    if (inner === 'larva') { s += P(open([[18, 4], [10, 10], [-6, 11], [-20, 4], [-20, -6], [-8, -11], [8, -9], [16, -3], [10, 2], [-4, 2]]), null, '#c7b48d', 6) + P(open([[18, 4], [10, 10], [-6, 11], [-20, 4], [-20, -6], [-8, -11], [8, -9], [16, -3], [10, 2], [-4, 2]]), null, '#ece2c8', 3.4); }
+    return s + '</g>'; }
+
+  // ---------------- the five scenes ----------------
+  // Each scene has a still part, drawn once when the stage is chosen, and a moving part, drawn each frame from the time t (seconds).
+  var SCENES = {};
+  var L = S.labels;
+
+  // ---------------- The same strings in French, Spanish, Swahili and Hindi (John, 2026-12-20; TRANSLATE-RURAL.md) ----------------
+  // Written by a model without a native speaker; not yet checked. The source list stays in English.
+  var EN = S;
+  var NAMES = { en: 'English', fr: 'Français', es: 'Español', sw: 'Kiswahili', hi: 'हिन्दी' };
+  var TR = {
+    fr: {
+      title: 'L’ankylostome : un ver du sol qui prend le sang',
+      notice: 'À des fins éducatives uniquement. Cette page explique le fonctionnement du corps sur une image simplifiée. Ce n\'est pas un avis médical ; posez vos questions sur vos propres soins à votre médecin.',
+      allPages: 'Toutes les pages',
+      stagesLabel: 'Quelle partie du trajet du ver montrer',
+      stages: { soil: 'Dans le sol', skin: 'Dans la peau', body: 'Dans le corps', gut: 'Sur la paroi de l’intestin', blood: 'Sang et fer' },
+      motionStop: 'Arrêter le mouvement',
+      motionShow: 'Montrer le mouvement (accéléré)',
+      schem: 'Dessin schématique, pas à l’échelle : les œufs, les larves et les vers sont dessinés bien plus grands qu’en réalité, et le nombre de vers et de globules n’est pas un vrai compte. Le mouvement est accéléré. Les tailles et les durées viennent du CDC.',
+      srcSummary: 'Sources (6)', srcClose: 'Fermer', srcHead: 'Sources de chaque phrase de cette page',
+      srcLangNote: 'Les sources sont en anglais ; les phrases en français sont des traductions de la page anglaise.',
+      review: 'Pas encore relu par un professionnel de santé.',
+      plateLabel: {
+        soil: 'Le sol à l’ombre près de selles laissées par terre, avec une vue ronde agrandie du sol : des œufs de ver, une petite larve qui sort de son œuf, et des larves qui bougent dans le sol.',
+        skin: 'Un pied nu posé sur le sol, avec une vue ronde agrandie de la peau de la plante du pied, coupée : une larve entre depuis le sol à travers la peau jusqu’à un petit vaisseau sanguin.',
+        body: 'Un corps transparent vu de face, avec le chemin de la larve : depuis le pied, dans le sang jusqu’au cœur, dans les poumons, jusqu’à la gorge, puis par l’œsophage jusqu’à l’intestin grêle.',
+        gut: 'La paroi de l’intestin grêle, très agrandie, avec des ankylostomes adultes accrochés par la bouche, du sang qui entre dans le ver, du sang qui coule dans l’intestin, et des œufs qui sortent avec les selles.',
+        blood: 'Deux vues agrandies du sang dans un petit vaisseau : à gauche beaucoup de globules rouges qui portent l’oxygène, à droite moins de globules rouges après une longue perte de sang, avec une femme debout et forte sous la première et un homme fatigué assis sous la seconde.'
+      },
+      labels: {
+        stool: 'selles par terre', shade: 'sol chaud, humide, à l’ombre', egg: 'œuf', ready: 'larve dans un œuf', hatch: 'larve qui sort', larva: 'larve', surface: 'surface du sol',
+        rash: 'éruption qui gratte', fat: 'graisse', inner: 'peau profonde', vessel: 'petit vaisseau sanguin', outer: 'peau externe', soilB: 'sol', goingIn: 'larve qui entre', inBlood: 'larve dans le sang',
+        magSkin: 'peau de la plante du pied, coupée', magSoil: 'sol, agrandi',
+        r1: '1  entre par la peau du pied', r2: '2  dans le sang jusqu’au cœur', r3: '3  dans les poumons', r4: '4  monte à la gorge, avalée', r5: '5  devient un ver dans l’intestin', path: 'chemin de la larve',
+        wall: 'paroi de l’intestin', worm: 'ver adulte, 0,5 à 1,5 cm', mouth: 'la bouche s’accroche ici', teeth: 'des dents pointues\nmordent la paroi', taken: 'sang aspiré', leak: 'sang qui coule\ndans l’intestin', eggs: 'les œufs sortent dans les selles', here: 'intestin grêle',
+        healthy: 'Sang en bonne santé', after: 'Après une longue perte de sang', cell: 'globule rouge, porte l’oxygène', fewer: 'moins de globules rouges,\nmoins d’oxygène', strong: 'assez d’oxygène', tired: 'fatigué, faible,\nessoufflé', oxygen: 'oxygène'
+      },
+      script: {
+        soil: { h: 'Les œufs éclosent dans le sol', steps: [
+          'Une personne qui a l’ankylostome rejette les œufs du ver dans ses selles.',
+          'Là où les selles restent par terre, les œufs entrent dans le sol.',
+          'Dans un sol chaud, humide et à l’ombre, un tout petit ver appelé larve sort de chaque œuf en 1 à 2 jours.',
+          'Une larve est très petite, environ un demi-millimètre de long.',
+          'Les larves peuvent rester en vie dans le sol pendant 3 à 4 semaines.'] },
+        skin: { h: 'Une larve entre par la peau nue', steps: [
+          'Les larves vivent dans le sol où les œufs ont éclos.',
+          'Quand la peau nue touche ce sol, souvent un pied nu, une larve passe à travers la peau.',
+          'La peau peut gratter, avec une éruption là où les larves sont entrées.',
+          'Sous la peau, la larve entre dans un petit vaisseau sanguin.'] },
+        body: { h: 'Le sang l’emmène jusqu’à l’intestin', steps: [
+          'Le sang emmène la larve jusqu’au cœur, puis jusqu’aux poumons.',
+          'Des poumons, elle monte par la trachée jusqu’à la gorge.',
+          'Là, elle est avalée.',
+          'Elle arrive dans l’intestin grêle, une partie de l’intestin, et devient un ver adulte.'] },
+        gut: { h: 'Le ver s’accroche et prend du sang', steps: [
+          'Un ver adulte mesure 0,5 à 1,5 cm. La plupart vivent 1 à 2 ans, certains plus longtemps.',
+          'Sa bouche a des dents pointues ou des lames coupantes. Avec elles, il s’accroche à la paroi de l’intestin.',
+          'Il se nourrit de sang, et du sang est perdu par la paroi de l’intestin là où il s’accroche.',
+          'Beaucoup de personnes qui ont des vers se sentent bien. Certaines ont mal au ventre, ont la nausée ou n’ont pas envie de manger.',
+          'Les œufs des vers sortent du corps dans les selles, et le cycle peut recommencer.'] },
+        blood: { h: 'Perdre du sang, c’est perdre du fer', steps: [
+          'Quand on perd du sang, on perd aussi du fer. Beaucoup de vers peuvent faire perdre beaucoup de sang avec le temps.',
+          'Le corps a besoin de fer pour fabriquer les globules rouges.',
+          'Les globules rouges portent l’oxygène des poumons vers le reste du corps.',
+          'Avec trop peu de globules rouges (anémie), le corps ne reçoit pas assez d’oxygène. La personne peut se sentir fatiguée et faible, ou être essoufflée.',
+          'L’ankylostome peut ralentir la croissance du corps et de l’esprit chez l’enfant. Pendant la grossesse, la perte de sang aggrave l’anémie et augmente le danger pour la mère et le bébé.'] }
+      }
+    },
+    es: {
+      title: 'Anquilostoma: gusano del suelo que toma sangre',
+      notice: 'Solo con fines educativos. Esta página explica cómo funciona el cuerpo con una imagen simplificada. No es un consejo médico; pregunte a su médico sobre su propia atención.',
+      allPages: 'Todas las páginas',
+      stagesLabel: 'Qué parte del recorrido del gusano mostrar',
+      stages: { soil: 'En la tierra', skin: 'Entra por la piel', body: 'Por el cuerpo', gut: 'En la pared del intestino', blood: 'Sangre y hierro' },
+      motionStop: 'Detener el movimiento',
+      motionShow: 'Mostrar el movimiento (acelerado)',
+      schem: 'Dibujo esquemático, no a escala: los huevos, las larvas y los gusanos están dibujados mucho más grandes que en la realidad, y la cantidad de gusanos y de glóbulos no es un conteo real. El movimiento está acelerado. Los tamaños y los tiempos son de los CDC.',
+      srcSummary: 'Fuentes (6)', srcClose: 'Cerrar', srcHead: 'Fuentes de cada frase de esta página',
+      srcLangNote: 'Las fuentes están en inglés; las frases en español son traducciones de la página en inglés.',
+      review: 'Aún no revisado por un profesional de salud.',
+      plateLabel: {
+        soil: 'La tierra a la sombra junto a heces dejadas en el suelo, con una vista redonda aumentada de la tierra: huevos del gusano, una larva pequeña que sale de su huevo y larvas que se mueven en la tierra.',
+        skin: 'Un pie descalzo sobre la tierra, con una vista redonda aumentada de la piel de la planta del pie, cortada: una larva entra desde la tierra a través de la piel hasta un vaso sanguíneo pequeño.',
+        body: 'Un cuerpo transparente visto de frente, con el recorrido de la larva: desde el pie, por la sangre al corazón, a los pulmones, hasta la garganta, y luego por el esófago hasta el intestino delgado.',
+        gut: 'La pared del intestino delgado, muy aumentada, con anquilostomas adultos agarrados con la boca, sangre que entra al gusano, sangre que sale al intestino y huevos que salen con las heces.',
+        blood: 'Dos vistas aumentadas de la sangre en un vaso pequeño: a la izquierda muchos glóbulos rojos que llevan oxígeno, a la derecha menos glóbulos rojos después de perder sangre mucho tiempo, con una mujer de pie y fuerte debajo de la primera y un hombre cansado sentado debajo de la segunda.'
+      },
+      labels: {
+        stool: 'heces en el suelo', shade: 'tierra tibia, húmeda, a la sombra', egg: 'huevo', ready: 'larva dentro de un huevo', hatch: 'larva que sale', larva: 'larva', surface: 'superficie de la tierra',
+        rash: 'sarpullido que pica', fat: 'grasa', inner: 'piel profunda', vessel: 'vaso sanguíneo pequeño', outer: 'piel de afuera', soilB: 'tierra', goingIn: 'larva entrando', inBlood: 'larva en la sangre',
+        magSkin: 'piel de la planta del pie, cortada', magSoil: 'tierra, aumentada',
+        r1: '1  entra por la piel del pie', r2: '2  por la sangre al corazón', r3: '3  a los pulmones', r4: '4  sube a la garganta, se traga', r5: '5  se vuelve gusano en el intestino', path: 'recorrido de la larva',
+        wall: 'pared del intestino', worm: 'gusano adulto, 0,5 a 1,5 cm', mouth: 'la boca se agarra aquí', teeth: 'dientes filosos\nmuerden la pared', taken: 'sangre que toma', leak: 'sangre que sale\nal intestino', eggs: 'los huevos salen en las heces', here: 'intestino delgado',
+        healthy: 'Sangre sana', after: 'Tras perder sangre mucho tiempo', cell: 'glóbulo rojo, lleva oxígeno', fewer: 'menos glóbulos rojos,\nmenos oxígeno', strong: 'suficiente oxígeno', tired: 'cansado, débil,\nle falta el aire', oxygen: 'oxígeno'
+      },
+      script: {
+        soil: { h: 'Los huevos se abren en la tierra', steps: [
+          'Una persona con anquilostoma elimina los huevos del gusano en sus heces.',
+          'Donde las heces quedan en el suelo, los huevos llegan a la tierra.',
+          'En tierra tibia, húmeda y a la sombra, de cada huevo sale en 1 a 2 días un gusano muy pequeño llamado larva.',
+          'Una larva es muy pequeña, de más o menos medio milímetro de largo.',
+          'Las larvas pueden vivir en la tierra de 3 a 4 semanas.'] },
+        skin: { h: 'Una larva entra por la piel descubierta', steps: [
+          'Las larvas viven en la tierra donde salieron de los huevos.',
+          'Cuando la piel descubierta toca esa tierra, muchas veces un pie descalzo, una larva atraviesa la piel.',
+          'La piel puede picar, con un sarpullido donde entraron las larvas.',
+          'Debajo de la piel, la larva entra en un vaso sanguíneo pequeño.'] },
+        body: { h: 'La sangre la lleva al intestino', steps: [
+          'La sangre lleva la larva al corazón y luego a los pulmones.',
+          'Desde los pulmones sube por la tráquea hasta la garganta.',
+          'Ahí se traga.',
+          'Llega al intestino delgado, una parte del intestino, y se vuelve un gusano adulto.'] },
+        gut: { h: 'El gusano se agarra y toma sangre', steps: [
+          'Un gusano adulto mide de 0,5 a 1,5 cm. La mayoría vive de 1 a 2 años, algunos más.',
+          'Su boca tiene dientes filosos o placas cortantes. Con ellos se agarra a la pared del intestino.',
+          'Se alimenta de sangre, y se pierde sangre de la pared del intestino donde se agarra.',
+          'Muchas personas con gusanos se sienten bien. Algunas tienen dolor de estómago, náuseas o no tienen ganas de comer.',
+          'Los huevos de los gusanos salen del cuerpo en las heces, y el ciclo puede empezar de nuevo.'] },
+        blood: { h: 'Perder sangre es perder hierro', steps: [
+          'Cuando se pierde sangre, también se pierde hierro. Muchos gusanos pueden causar una gran pérdida de sangre con el tiempo.',
+          'El cuerpo necesita hierro para fabricar glóbulos rojos.',
+          'Los glóbulos rojos llevan el oxígeno de los pulmones al resto del cuerpo.',
+          'Con muy pocos glóbulos rojos (anemia), el cuerpo no recibe suficiente oxígeno. Esto puede hacer que una persona se sienta cansada y débil, o que le falte el aire.',
+          'El anquilostoma puede frenar el crecimiento del cuerpo y de la mente de un niño. En el embarazo, la pérdida de sangre empeora la anemia y aumenta el peligro para la madre y el bebé.'] }
+      }
+    },
+    sw: {
+      title: 'Minyoo safura: kutoka udongoni, hufyonza damu',
+      notice: 'Kwa madhumuni ya elimu tu. Ukurasa huu unaeleza jinsi mwili unavyofanya kazi kwa picha iliyorahisishwa. Si ushauri wa kitabibu; muulize daktari wako kuhusu matibabu yako mwenyewe.',
+      allPages: 'Kurasa zote',
+      stagesLabel: 'Sehemu gani ya safari ya mnyoo ionyeshwe',
+      stages: { soil: 'Udongoni', skin: 'Kuingia ngozini', body: 'Ndani ya mwili', gut: 'Ukutani mwa utumbo', blood: 'Damu na madini ya chuma' },
+      motionStop: 'Simamisha mwendo',
+      motionShow: 'Onyesha mwendo (umeharakishwa)',
+      schem: 'Mchoro wa kuelezea, si kwa vipimo halisi: mayai, viluwiluwi na minyoo vimechorwa vikubwa zaidi kuliko halisi, na idadi ya minyoo na chembe za damu si hesabu halisi. Mwendo umeharakishwa. Ukubwa na muda vimetoka CDC.',
+      srcSummary: 'Vyanzo (6)', srcClose: 'Funga', srcHead: 'Vyanzo vya kila sentensi kwenye ukurasa huu',
+      srcLangNote: 'Vyanzo viko kwa Kiingereza; sentensi za Kiswahili ni tafsiri ya ukurasa wa Kiingereza.',
+      review: 'Bado haujakaguliwa na mtaalamu wa afya.',
+      plateLabel: {
+        soil: 'Udongo kivulini karibu na kinyesi kilichoachwa ardhini, pamoja na mduara unaokuza udongo: mayai ya mnyoo, kiluwiluwi kidogo kikitoka kwenye yai lake, na viluwiluwi vikitembea udongoni.',
+        skin: 'Mguu usio na kiatu juu ya udongo, pamoja na mduara unaokuza ngozi ya unyayo iliyokatwa: kiluwiluwi kinaingia kutoka udongoni kupitia ngozi hadi kwenye mshipa mdogo wa damu.',
+        body: 'Mwili unaoonekana ndani kwa mbele, pamoja na njia ya kiluwiluwi: kutoka mguuni, kwenye damu hadi moyoni, kwenye mapafu, hadi kooni, kisha kupitia umio hadi utumbo mdogo.',
+        gut: 'Ukuta wa utumbo mdogo, umekuzwa sana, na minyoo safura wazima wakiwa wameshika kwa midomo yao, damu ikiingia ndani ya mnyoo, damu ikivuja utumboni, na mayai yakitoka na kinyesi.',
+        blood: 'Picha mbili zilizokuzwa za damu ndani ya mshipa mdogo: kushoto chembe nyekundu nyingi zinazobeba oksijeni, kulia chembe nyekundu chache baada ya kupoteza damu muda mrefu, na mwanamke amesimama akiwa na nguvu chini ya ya kwanza na mwanaume aliyechoka ameketi chini ya ya pili.'
+      },
+      labels: {
+        stool: 'kinyesi ardhini', shade: 'udongo wa joto, unyevu, kivulini', egg: 'yai', ready: 'kiluwiluwi ndani ya yai', hatch: 'kiluwiluwi kinatoka', larva: 'kiluwiluwi', surface: 'juu ya udongo',
+        rash: 'vipele vinavyowasha', fat: 'mafuta', inner: 'ngozi ya ndani', vessel: 'mshipa mdogo wa damu', outer: 'ngozi ya nje', soilB: 'udongo', goingIn: 'kiluwiluwi kinaingia', inBlood: 'kiluwiluwi ndani ya damu',
+        magSkin: 'ngozi ya unyayo, imekatwa', magSoil: 'udongo, umekuzwa',
+        r1: '1  kupitia ngozi ya mguu', r2: '2  kwenye damu hadi moyoni', r3: '3  kwenye mapafu', r4: '4  hadi kooni, kinamezwa', r5: '5  kinakua mnyoo utumboni', path: 'njia ya kiluwiluwi',
+        wall: 'ukuta wa utumbo', worm: 'mnyoo mzima, 0.5 hadi 1.5 cm', mouth: 'mdomo unashika hapa', teeth: 'meno makali yanauma\nukuta wa utumbo', taken: 'damu inafyonzwa', leak: 'damu inavuja\nutumboni', eggs: 'mayai yanatoka na kinyesi', here: 'utumbo mdogo',
+        healthy: 'Damu yenye afya', after: 'Baada ya kupoteza damu muda mrefu', cell: 'chembe nyekundu, hubeba oksijeni', fewer: 'chembe nyekundu chache,\noksijeni kidogo', strong: 'oksijeni ya kutosha', tired: 'amechoka, dhaifu,\nanakosa pumzi', oxygen: 'oksijeni'
+      },
+      script: {
+        soil: { h: 'Mayai huanguliwa udongoni', steps: [
+          'Mtu mwenye minyoo safura hutoa mayai ya mnyoo kwenye kinyesi chake.',
+          'Kinyesi kikiachwa ardhini, mayai huingia kwenye udongo.',
+          'Kwenye udongo wenye joto, unyevu na kivuli, mdudu mdogo sana anayeitwa kiluwiluwi hutoka katika kila yai baada ya siku 1 hadi 2.',
+          'Kiluwiluwi ni kidogo sana, urefu wake ni karibu nusu milimita.',
+          'Viluwiluwi vinaweza kuishi udongoni kwa wiki 3 hadi 4.'] },
+        skin: { h: 'Kiluwiluwi huingia kupitia ngozi iliyo wazi', steps: [
+          'Viluwiluwi huishi kwenye udongo ambapo mayai yalianguliwa.',
+          'Ngozi iliyo wazi ikigusa udongo huo, mara nyingi mguu usio na kiatu, kiluwiluwi hupenya ngozi.',
+          'Ngozi inaweza kuwasha, na vipele mahali viluwiluwi vilipoingia.',
+          'Chini ya ngozi, kiluwiluwi huingia kwenye mshipa mdogo wa damu.'] },
+        body: { h: 'Damu hukipeleka hadi utumboni', steps: [
+          'Damu hubeba kiluwiluwi hadi moyoni, kisha hadi kwenye mapafu.',
+          'Kutoka kwenye mapafu, kinapanda kupitia koromeo hadi kooni.',
+          'Hapo kinamezwa.',
+          'Kinafika kwenye utumbo mdogo, sehemu ya utumbo, na kinakua kuwa mnyoo mzima.'] },
+        gut: { h: 'Mnyoo hushika na kufyonza damu', steps: [
+          'Mnyoo mzima ana urefu wa 0.5 hadi 1.5 cm. Wengi huishi miaka 1 hadi 2, wengine zaidi.',
+          'Mdomo wake una meno makali au vipande vya kukata. Kwa hivyo hushikilia ukuta wa utumbo.',
+          'Hula damu, na damu hupotea kutoka kwenye ukuta wa utumbo pale unaposhika.',
+          'Watu wengi wenye minyoo hujisikia vizuri. Wengine huumwa tumbo, huhisi kichefuchefu, au hawataki kula.',
+          'Mayai ya minyoo hutoka mwilini pamoja na kinyesi, na mzunguko unaweza kuanza tena.'] },
+        blood: { h: 'Kupoteza damu ni kupoteza madini ya chuma', steps: [
+          'Damu ikipotea, madini ya chuma hupotea nayo. Minyoo wengi wanaweza kusababisha kupoteza damu nyingi kwa muda.',
+          'Mwili unahitaji madini ya chuma kutengeneza chembe nyekundu za damu.',
+          'Chembe nyekundu hubeba oksijeni kutoka mapafuni hadi mwili mzima.',
+          'Chembe nyekundu zikiwa chache mno (upungufu wa damu), mwili haupati oksijeni ya kutosha. Mtu anaweza kuchoka, kuwa dhaifu, au kukosa pumzi.',
+          'Minyoo safura inaweza kupunguza ukuaji wa mwili na akili wa mtoto. Wakati wa ujauzito, kupoteza damu huzidisha upungufu wa damu na hatari kwa mama na mtoto.'] }
+      }
+    },
+    hi: {
+      title: 'हुकवर्म: मिट्टी से आने वाला कीड़ा जो खून पीता है',
+      notice: 'केवल शैक्षिक उपयोग के लिए। यह पेज एक सरल चित्र के ज़रिए बताता है कि शरीर कैसे काम करता है। यह चिकित्सीय सलाह नहीं है; अपनी देखभाल के बारे में अपने डॉक्टर से पूछें।',
+      allPages: 'सभी पेज',
+      stagesLabel: 'कीड़े के सफ़र का कौन सा हिस्सा दिखाएँ',
+      stages: { soil: 'मिट्टी में', skin: 'त्वचा में', body: 'शरीर के अंदर', gut: 'आंत की दीवार पर', blood: 'खून और आयरन' },
+      motionStop: 'हलचल रोकें',
+      motionShow: 'हलचल दिखाएँ (तेज़ की गई)',
+      schem: 'सरल चित्र, असली नाप में नहीं: अंडे, लार्वा और कीड़े असल से बहुत बड़े बनाए गए हैं, और कीड़ों और खून की कोशिकाओं की संख्या असली गिनती नहीं है। हलचल तेज़ की गई है। नाप और समय CDC से लिए गए हैं।',
+      srcSummary: 'स्रोत (6)', srcClose: 'बंद करें', srcHead: 'इस पेज के हर वाक्य के स्रोत',
+      srcLangNote: 'स्रोत अंग्रेज़ी में हैं; हिंदी के वाक्य अंग्रेज़ी पेज का अनुवाद हैं।',
+      review: 'अभी किसी स्वास्थ्य विशेषज्ञ ने इसकी जाँच नहीं की है।',
+      plateLabel: {
+        soil: 'ज़मीन पर छोड़े गए मल के पास छाँव वाली मिट्टी, और मिट्टी का एक गोल बड़ा किया हुआ हिस्सा: कीड़े के अंडे, अंडे से निकलता एक छोटा लार्वा, और मिट्टी में हिलते लार्वा।', skin: 'मिट्टी पर खड़ा एक नंगा पैर, और तलवे की कटी हुई त्वचा का गोल बड़ा किया हुआ हिस्सा: एक लार्वा मिट्टी से त्वचा को पार करके खून की एक छोटी नली तक जाता है।', body: 'सामने से दिखता एक पारदर्शी शरीर, जिसमें लार्वा का रास्ता बना है: पैर से, खून के साथ दिल तक, फेफड़ों में, गले तक, फिर खाने की नली से छोटी आंत तक।', gut: 'छोटी आंत की दीवार, बहुत बड़ी करके दिखाई गई, जिस पर बड़े हुकवर्म मुँह से चिपके हैं, कीड़े के अंदर जाता खून, आंत में रिसता खून, और मल के साथ बाहर जाते अंडे।', blood: 'एक छोटी नली में खून के दो बड़े किए हुए दृश्य: बाईं ओर ऑक्सीजन ले जाती बहुत सी लाल कोशिकाएँ, दाईं ओर लंबे समय तक खून जाने के बाद कम लाल कोशिकाएँ; पहले के नीचे एक मज़बूत खड़ी औरत और दूसरे के नीचे एक थका हुआ बैठा आदमी।'
+      },
+      labels: {
+        stool: 'ज़मीन पर मल', shade: 'गर्म, नम, छायादार मिट्टी', egg: 'अंडा', ready: 'अंडे के अंदर लार्वा', hatch: 'अंडे से निकलता लार्वा', larva: 'लार्वा', surface: 'मिट्टी की ऊपरी सतह',
+        rash: 'खुजली वाले दाने', fat: 'चर्बी', inner: 'अंदर की त्वचा', vessel: 'खून की छोटी नली', outer: 'बाहर की त्वचा', soilB: 'मिट्टी', goingIn: 'अंदर घुसता लार्वा', inBlood: 'खून में लार्वा',
+        magSkin: 'तलवे की त्वचा, काटकर दिखाई गई', magSoil: 'मिट्टी, बड़ी करके',
+        r1: '1  पैर की त्वचा से अंदर', r2: '2  खून के साथ दिल तक', r3: '3  फेफड़ों में', r4: '4  गले तक, फिर निगला गया', r5: '5  आंत में बड़ा कीड़ा बनता है', path: 'लार्वा का रास्ता',
+        wall: 'आंत की दीवार', worm: 'बड़ा कीड़ा, 0.5 से 1.5 cm', mouth: 'मुँह यहाँ पकड़ता है', teeth: 'नुकीले दाँत आंत की\nदीवार में गड़ते हैं', taken: 'अंदर खींचा गया खून', leak: 'आंत में रिसता खून', eggs: 'अंडे मल के साथ बाहर', here: 'छोटी आंत',
+        healthy: 'स्वस्थ खून', after: 'लंबे समय तक खून जाने के बाद', cell: 'लाल कोशिका, ऑक्सीजन ले जाती है', fewer: 'कम लाल कोशिकाएँ,\nकम ऑक्सीजन', strong: 'पूरी ऑक्सीजन', tired: 'थका हुआ, कमज़ोर,\nसाँस फूलती है', oxygen: 'ऑक्सीजन'
+      },
+      script: {
+        soil: { h: 'अंडे मिट्टी में फूटते हैं', steps: [
+          'जिस व्यक्ति को हुकवर्म है, उसके मल में कीड़े के अंडे निकलते हैं।',
+          'जहाँ मल ज़मीन पर छोड़ा जाता है, वहाँ अंडे मिट्टी में मिल जाते हैं।',
+          'गर्म, नम और छायादार मिट्टी में, 1 से 2 दिन में हर अंडे से एक बहुत छोटा कीड़ा निकलता है, जिसे लार्वा कहते हैं।',
+          'लार्वा बहुत छोटा होता है, लगभग आधा मिलीमीटर लंबा।',
+          'लार्वा मिट्टी में 3 से 4 हफ़्ते तक ज़िंदा रह सकते हैं।'] },
+        skin: { h: 'लार्वा नंगी त्वचा से अंदर जाता है', steps: [
+          'लार्वा उसी मिट्टी में रहते हैं जहाँ अंडे फूटे थे।',
+          'जब नंगी त्वचा, अक्सर नंगा पैर, उस मिट्टी को छूती है, तो एक लार्वा त्वचा में घुस जाता है।',
+          'त्वचा में खुजली हो सकती है, और जहाँ से लार्वा घुसे वहाँ दाने हो सकते हैं।',
+          'त्वचा के नीचे लार्वा खून की एक छोटी नली में चला जाता है।'] },
+        body: { h: 'खून उसे आंत तक ले जाता है', steps: [
+          'खून लार्वा को दिल तक, और फिर फेफड़ों तक ले जाता है।',
+          'फेफड़ों से वह साँस की नली से ऊपर चढ़कर गले तक आता है।',
+          'वहाँ उसे निगल लिया जाता है।',
+          'वह छोटी आंत में पहुँचता है, जो आंत का एक हिस्सा है, और वहाँ बड़ा कीड़ा बन जाता है।'] },
+        gut: { h: 'कीड़ा चिपककर खून पीता है', steps: [
+          'बड़ा कीड़ा 0.5 से 1.5 cm लंबा होता है। ज़्यादातर 1 से 2 साल जीते हैं, कुछ इससे ज़्यादा।',
+          'उसके मुँह में नुकीले दाँत या काटने वाली प्लेटें होती हैं। इनसे वह आंत की दीवार को पकड़ लेता है।',
+          'वह खून पीता है, और जहाँ वह चिपका होता है वहाँ आंत की दीवार से खून बहता है।',
+          'कीड़े वाले बहुत से लोग ठीक महसूस करते हैं। कुछ लोगों को पेट दर्द होता है, जी मिचलाता है, या खाने का मन नहीं करता।',
+          'कीड़ों के अंडे मल के साथ शरीर से बाहर निकलते हैं, और यह चक्र फिर से शुरू हो सकता है।'] },
+        blood: { h: 'खून जाने का मतलब आयरन जाना', steps: [
+          'जब खून जाता है, तो उसके साथ आयरन भी जाता है। बहुत सारे कीड़े समय के साथ बहुत खून बहा सकते हैं।',
+          'शरीर को लाल रक्त कोशिकाएँ बनाने के लिए आयरन चाहिए।',
+          'लाल रक्त कोशिकाएँ फेफड़ों से ऑक्सीजन बाकी शरीर तक ले जाती हैं।',
+          'जब लाल रक्त कोशिकाएँ बहुत कम हों (एनीमिया), तो शरीर को पूरी ऑक्सीजन नहीं मिलती। इससे व्यक्ति थका हुआ और कमज़ोर महसूस कर सकता है, या उसकी साँस फूल सकती है।',
+          'हुकवर्म बच्चे के शरीर और दिमाग की बढ़त को धीमा कर सकता है। गर्भावस्था में खून जाने से एनीमिया बढ़ता है और माँ और बच्चे के लिए खतरा बढ़ जाता है।'] }
+      }
+    }
+  };
+
+  var LANGS = ['en', 'fr', 'es', 'sw', 'hi'], LANG = 'en';
+  function strings(lang) { if (lang === 'en') return EN; var t = TR[lang], o = {}; Object.keys(EN).forEach(function (k) { o[k] = t[k] !== undefined ? t[k] : EN[k]; }); Object.keys(t).forEach(function (k) { if (!(k in o)) o[k] = t[k]; }); return o; }
+
+  // 1. In the soil
+  SCENES.soil = (function () {
+    var C = [612, 410], R = 212, SURF = [[-10, 238], [70, 233], [150, 239], [240, 231], [330, 237], [420, 233], [520, 239], [640, 232], [760, 237], [910, 233]];
+    var IN_SURF = [[390, 292], [450, 286], [520, 294], [600, 284], [680, 292], [760, 286], [840, 292]];
+    var items = { egg1: [500, 470], egg2: [560, 560], hatch: [690, 500], l1: [742, 420], l2: [575, 350], l3: [470, 380] };
+    function still() {
+      var s = '<rect width="900" height="660" fill="url(#g-sky)"/>';
+      s += '<ellipse cx="190" cy="238" rx="230" ry="22" fill="url(#g-shade)" opacity="0.5"/>';
+      s += P(open(SURF) + 'L910,670L-10,670Z', 'url(#g-soil)', '#4a2d1a', 2);
+      var r = rng(7); for (var i = 0; i < 150; i++) { var x = r() * 900, y = 250 + r() * 410; if (Math.hypot(x - C[0], y - C[1]) < R + 4) continue;
+        s += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(2 + r() * 5) + '" ry="' + f(1.5 + r() * 3) + '" fill="' + ['#a77a52', '#4b2e1c', '#8a6646', '#6b4a33'][i % 4] + '" opacity="0.7"/>'; }
+      // A broad-leafed plant gives the shade.
+      [[[60, 236], [40, 170], [20, 100], [8, 40]], [[70, 236], [96, 160], [150, 96], [210, 64]], [[64, 236], [60, 160], [80, 90], [120, 30]]].forEach(function (st, i) {
+        var tip = st[3], b = st[0], mid = st[2]; var w = [26, 30, 24][i];
+        var leaf = blob([[b[0], b[1] - 40], [mid[0] - w, mid[1] + 10], [tip[0], tip[1]], [mid[0] + w, mid[1] - 6]]);
+        s += P(leaf, 'url(#g-leaf)', '#2f5a2a', 1.6) + P(open([[b[0], b[1] - 36], [st[1][0], st[1][1]], mid, tip]), null, '#cfe0a8', 2, 'opacity="0.7"'); });
+      s += P(open([[60, 240], [64, 200], [68, 160]]), null, '#5b7a35', 7);
+      // Grass on the top of the soil.
+      [[330, 236], [372, 236], [858, 234], [884, 235]].forEach(function (g, i) { for (var k = -2; k <= 2; k++) s += P(open([[g[0] + k * 3, g[1]], [g[0] + k * 6, g[1] - 14], [g[0] + k * 9 + (i % 2 ? 3 : -3), g[1] - 26 - Math.abs(k) * -2]]), null, '#6f8f3a', 2.2); });
+      // Stool left on the ground.
+      s += P(blob([[150, 238], [158, 218], [180, 204], [208, 199], [236, 207], [256, 222], [258, 238], [205, 244]]), 'url(#g-stool)', '#3b2512', 1.8);
+      s += P(open([[176, 214], [206, 208], [234, 216]]), null, '#8a6040', 3, 'opacity="0.55"');
+      s += magLines([292, 258], 22, C, R);
+      // The magnified soil: grains with damp gaps between them.
+      s += clipCircle('c-soil', C, R) + '<g clip-path="url(#c-soil)">';
+      s += '<rect x="390" y="190" width="450" height="440" fill="url(#g-sky)"/>';
+      s += P(open(IN_SURF) + 'L850,640L380,640Z', '#3f2617');
+      s += P(open(IN_SURF) + 'L850,640L380,640Z', 'url(#g-damp)');
+      var avoid = [[items.egg1[0], items.egg1[1], 36], [items.egg2[0], items.egg2[1], 36], [items.hatch[0], items.hatch[1], 44], [items.l1[0] + 10, items.l1[1] - 60, 50], [items.l1[0] - 4, items.l1[1] - 10, 30],
+        [items.l2[0], items.l2[1] - 40, 34], [items.l2[0] + 4, items.l2[1] + 4, 24], [items.l3[0] + 40, items.l3[1], 42], [items.l3[0], items.l3[1], 26]];
+      s += grains(11, [395, 300, 835, 630, 26], 70, avoid, [['#c9a372', '#8c6a43'], ['#b8875c', '#7d5a36'], ['#d6bb8f', '#9a7c54'], ['#a98f74', '#6e5a45'], ['#8d6c52', '#5c4330']]);
+      s += egg(items.egg1[0], items.egg1[1], -18, 'cells') + egg(items.egg2[0], items.egg2[1], 12, 'larva');
+      // The empty, split shell a larva has left.
+      s += '<g transform="translate(' + items.hatch[0] + ' ' + items.hatch[1] + ') rotate(-25)">' + P('M-30,2A31,19 0 0 0 0,19L4,6L-4,0L2,-8L-2,-19A31,19 0 0 0 -30,2Z', 'url(#g-egg)', '#a39c86', 1.6) +
+        P('M8,19A31,19 0 0 0 31,0A31,19 0 0 0 8,-19L12,-8L6,0L12,8Z', 'url(#g-egg)', '#a39c86', 1.6, 'transform="translate(10 -4) rotate(-14)"') + '</g>';
+      s += '</g>' + ring(C, R);
+      return s;
+    }
+    function moving(t) {
+      var s = '<g clip-path="url(#c-soil)">';
+      // The new larva pulls itself out of the shell; the others wriggle in the damp spaces.
+      var ph = t * 5;
+      s += larva(larvaLine(items.hatch[0] + 4, items.hatch[1] - 112, 1.42, 112, ph, 5), 13);
+      s += larva(larvaLine(items.l1[0], items.l1[1], -1.45 + 0.08 * Math.sin(t * 0.7), 150, ph + 1.3, 7), 14);
+      s += larva(larvaLine(items.l2[0], items.l2[1] - 54, 1.62, 132, ph + 2.1, 6), 13);
+      s += larva(larvaLine(items.l3[0], items.l3[1], 0.12, 140, ph + 0.6, 7), 14);
+      s += '</g>';
+      s += lbl(L.stool, [204, 204], [250, 150]) + lbl(L.shade, null, [24, 300], 'start', { fill: '#fbf6ef', halo: '#3a2414' });
+      s += lbl(L.egg, [items.egg1[0] - 28, items.egg1[1]], [372, 446], 'end', { fill: '#fbf6ef', halo: '#3a2414' });
+      s += lbl(L.hatch, [items.hatch[0] - 6, items.hatch[1] + 12], [372, 526], 'end', { fill: '#fbf6ef', halo: '#3a2414' });
+      s += lbl(L.ready, [items.egg2[0] - 26, items.egg2[1] + 6], [372, 606], 'end', { fill: '#fbf6ef', halo: '#3a2414' });
+      s += lbl(L.larva, [items.l3[0] + 24, items.l3[1] + 2], [372, 384], 'end', { fill: '#fbf6ef', halo: '#3a2414' });
+      s += lbl(L.surface, [700, 290], [612, 180], 'middle');
+      s += lbl(L.magSoil, null, [612, 650], 'middle', { fs: 18, fw: 500 });
+      return s;
+    }
+    return { still: still, moving: moving };
+  })();
+
+  // 2. Into the skin
+  SCENES.skin = (function () {
+    var C = [655, 362], R = 232;
+    var FOOT = [[352, 250], [356, 330], [350, 398], [346, 444], [356, 484], [372, 516], [369, 545], [348, 560], [290, 562], [236, 555], [184, 556], [124, 561], [82, 560], [52, 555], [41, 542], [50, 529], [80, 524], [112, 517], [150, 500], [188, 474], [220, 446], [240, 414], [250, 360], [252, 250]];
+    // The larva's way in: from the soil, through the outer and inner skin, to the blood vessel.
+    var WAY = [[612, 640], [606, 590], [612, 540], [622, 480], [634, 420], [650, 360], [664, 316], [690, 300], [740, 300]];
+    var wayD = dense(WAY), wayL = lengths(wayD);
+    function still() {
+      var s = '<rect width="900" height="660" fill="url(#g-sky)"/>';
+      // Ground under the foot.
+      s += P(open([[-10, 560], [120, 562], [260, 560], [400, 563], [910, 561]]) + 'L910,670L-10,670Z', 'url(#g-soil)', '#4a2d1a', 2);
+      var r = rng(3); for (var i = 0; i < 70; i++) { var x = r() * 420, y = 570 + r() * 90; s += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(2 + r() * 4) + '" ry="' + f(1.5 + r() * 2.5) + '" fill="' + ['#a77a52', '#4b2e1c', '#8a6646'][i % 3] + '" opacity="0.7"/>'; }
+      s += '<ellipse cx="215" cy="562" rx="175" ry="9" fill="url(#g-shade)" opacity="0.8"/>';
+      // The foot and lower leg, dark skin, lit from the left.
+      s += P(blob(FOOT), 'url(#g-skinD)', '#2e1c12', 2.2);
+      // Light on the shin and the top of the foot, the ankle bone, the heel cord, the paler sole and the arch.
+      s += P(open([[262, 300], [262, 380], [250, 430], [214, 468], [160, 500], [110, 520]]), null, '#a57351', 12, 'opacity="0.22"');
+      s += '<ellipse cx="318" cy="438" rx="17" ry="13" fill="url(#g-tan)"/>' + P(open([[318, 426], [328, 436], [324, 450]]), null, '#2e1c12', 1.3, 'opacity="0.45"');
+      s += P(open([[344, 380], [342, 440], [352, 480]]), null, '#2e1c12', 1.6, 'opacity="0.35"');
+      s += P(open([[346, 558], [290, 560], [236, 553], [184, 554], [124, 559], [82, 558], [54, 553]]), null, '#c49a7c', 5, 'opacity="0.8"');
+      s += P(open([[300, 556], [250, 546], [200, 544], [160, 550]]), null, '#2e1c12', 1.3, 'opacity="0.35"');
+      // The big toe with its nail, and the next toes just showing behind it.
+      s += P(open([[76, 526], [86, 516], [100, 514], [110, 518]]), null, '#2e1c12', 1.4, 'opacity="0.55"') + P(open([[94, 516], [104, 508], [118, 508], [126, 514]]), null, '#2e1c12', 1.3, 'opacity="0.45"');
+      s += P(blob([[46, 533], [56, 528], [70, 528], [72, 535], [58, 538]]), '#c9a48c', '#7a5440', 1.2);
+      s += P(open([[86, 528], [92, 544], [90, 556]]), null, '#2e1c12', 1.3, 'opacity="0.5"');
+      // A long wrapped cloth over the leg, its hem at the shin.
+      s += P(open([[136, 304], [180, 296], [226, 306], [272, 298], [318, 308], [364, 298], [410, 306], [452, 298]]) + 'L446,190L432,-10L156,-10L142,190Z', 'url(#g-cloth)', '#1d2f55', 1.8);
+      [190, 250, 310, 370, 420].forEach(function (x) { s += P(open([[x - 6, -10], [x - 2, 140], [x + 2, 296]]), null, '#16244a', 2, 'opacity="0.45"'); });
+      var cr = rng(77); for (var c = 0; c < 26; c++) { var px = 160 + cr() * 280, py = 10 + cr() * 270; s += '<circle cx="' + f(px) + '" cy="' + f(py) + '" r="9" fill="none" stroke="#e0a43a" stroke-width="3" opacity="0.85"/><circle cx="' + f(px) + '" cy="' + f(py) + '" r="3" fill="#e0a43a" opacity="0.85"/>'; }
+      s += P(open([[136, 296], [180, 288], [226, 298], [272, 290], [318, 300], [364, 290], [410, 298], [452, 290]]), null, '#e0a43a', 4);
+      // The rash: small raised bumps where larvae went in.
+      var rr = rng(21); for (var k = 0; k < 16; k++) { var bx = 96 + rr() * 70, by = 522 - (bx - 90) * 0.32 + rr() * 22; s += '<circle cx="' + f(bx) + '" cy="' + f(by) + '" r="' + f(2.6 + rr() * 2.6) + '" fill="#2a120c" stroke="#7a3d2e" stroke-width="1.4" opacity="0.9"/>'; }
+      s += magLines([132, 553], 20, C, R);
+      // The skin of the sole, cut open: fat, inner skin with a small blood vessel, the dark pigment layer, the thick outer skin, and the soil.
+      s += clipCircle('c-skin', C, R) + '<g clip-path="url(#c-skin)">';
+      s += '<rect x="410" y="120" width="500" height="130" fill="#f2d79b"/>';
+      var fr = rng(5); for (var j = 0; j < 30; j++) { var fx = 420 + fr() * 480, fy = 120 + fr() * 120, fw = 26 + fr() * 20, pts = []; for (var a = 0; a < 6; a++) pts.push([fx + Math.cos(a / 6 * 6.283) * fw * (0.8 + fr() * 0.3), fy + Math.sin(a / 6 * 6.283) * fw * 0.7 * (0.8 + fr() * 0.3)]); s += P(blob(pts), 'url(#g-fat)', '#d3ad62', 1.3); }
+      s += P(open([[410, 240], [500, 234], [600, 244], [700, 236], [800, 244], [910, 238]]) + 'L910,420L410,420Z', 'url(#g-derm)', '#c5867a', 1.5);
+      var dr = rng(9); for (var m = 0; m < 34; m++) { var x0 = 420 + dr() * 470, y0 = 255 + dr() * 140; s += P(open([[x0, y0], [x0 + 20, y0 + 6 * (dr() - 0.5) * 2], [x0 + 44, y0 + 8 * (dr() - 0.5)]]), null, '#c98476', 1.6, 'opacity="0.55"'); }
+      // The small blood vessel, crossing the inner skin.
+      s += P(open([[410, 286], [520, 282], [640, 290], [760, 284], [910, 290]]) + 'L910,326' + seg([[910, 326], [760, 320], [640, 328], [520, 320], [410, 324]]).replace(/^C/, 'C') + 'Z', '#a72d24', '#7c1b15', 2);
+      s += P(open([[410, 292], [520, 288], [640, 296], [760, 290], [910, 296]]) + 'L910,320' + seg([[910, 320], [760, 314], [640, 322], [520, 314], [410, 318]]) + 'Z', 'url(#g-lumen)');
+      // The pigment layer at the base of the outer skin, in ridges.
+      var ridge = []; for (var x = 400; x <= 920; x += 20) ridge.push([x, 404 + ((x / 20) % 2 ? 10 : -6)]);
+      s += P(open(ridge) + 'L920,520L400,520Z', 'url(#g-epi)', '#7a4a30', 1);
+      s += P(open(ridge), null, '#6b3f27', 7, 'opacity="0.85"');
+      for (var yy = 452; yy < 506; yy += 8) s += P(open([[400, yy], [520, yy + 3], [660, yy - 2], [800, yy + 2], [920, yy]]), null, '#b38a6c', 1.3, 'opacity="0.7"');
+      // The sole's surface, and the damp soil under it.
+      s += P(open([[400, 506], [520, 510], [660, 504], [800, 510], [920, 506]]) + 'L920,610L400,610Z', '#3f2617');
+      s += grains(17, [410, 518, 900, 600, 20], 40, [[608, 570, 26], [600, 610, 26]], [['#c9a372', '#8c6a43'], ['#b8875c', '#7d5a36'], ['#a98f74', '#6e5a45'], ['#8d6c52', '#5c4330']]);
+      s += P(open([[400, 506], [520, 510], [660, 504], [800, 510], [920, 506]]), null, '#e8cdb4', 3);
+      s += '</g>' + ring(C, R);
+      return s;
+    }
+    function moving(t) {
+      var s = '<g clip-path="url(#c-skin)">';
+      // Red cells drift along the vessel.
+      for (var k = 0; k < 9; k++) { var x = 400 + ((k * 64 + t * 40) % 540); s += '<ellipse cx="' + f(x) + '" cy="' + f(305 + ((k % 3) - 1) * 4) + '" rx="10" ry="6" fill="#d9483d" stroke="#8f1d17" stroke-width="1"/>'; }
+      // One larva works its way in along the path; it takes about eight seconds, then the next follows.
+      var u = ((t / 8) % 1), head = 60 + u * (wayL[wayL.length - 1] - 60), len = 130, pts = [];
+      for (var i = 0; i <= 10; i++) { var p = at(wayD, wayL, head - i / 10 * len), w = 5 * Math.sin(t * 6 - i * 0.7) * (0.3 + 0.07 * i); pts.push([p[0] - Math.sin(p[2]) * w, p[1] + Math.cos(p[2]) * w]); }
+      s += larva(pts, 12);
+      // A larva already in the blood, carried along.
+      var bx = 640 + ((t * 30) % 200);
+      s += larva(larvaLine(bx, 306, Math.PI, 120, t * 6, 3), 11);
+      s += '</g>';
+      s += lbl(L.fat, null, [512, 196], 'start') + lbl(L.vessel, null, [500, 274], 'start') + lbl(L.inner, null, [446, 372], 'start') + lbl(L.outer, null, [440, 474], 'start') + lbl(L.soilB, null, [470, 572], 'start', { fill: '#fbf6ef', halo: '#3a2414' });
+      // The label points at the part of the larva that is still in the outer skin; once all of it has passed into the inner skin, the label goes.
+      var low = pts.filter(function (q) { return q[1] >= 430; });
+      if (low.length) s += lbl(L.goingIn, low.reduce(function (b, q) { return Math.abs(q[1] - 465) < Math.abs(b[1] - 465) ? q : b; }), [700, 470], 'start');
+      s += lbl(wrap2(L.inBlood), [bx - 46, 312], [790, 362], 'middle');
+      s += lbl(L.rash, [128, 520], [34, 470], 'start');
+      s += lbl(L.magSkin, null, [655, 112], 'middle', { fs: 18, fw: 500 });
+      return s;
+    }
+    return { still: still, moving: moving };
+  })();
+
+  // 3. Through the body
+  SCENES.body = (function () {
+    var cx = 300;
+    var HALF = [[0, 18], [26, 22], [40, 40], [43, 62], [40, 86], [32, 102], [19, 112], [16, 122], [18, 134], [44, 142], [72, 148], [90, 162], [97, 190], [101, 236], [105, 285], [110, 335], [113, 372], [116, 396], [108, 412], [97, 406], [93, 374], [86, 324], [80, 274], [74, 226], [67, 206],
+      [64, 250], [60, 298], [63, 346], [70, 388], [71, 424], [67, 474], [62, 532], [57, 590], [55, 614], [62, 630], [70, 642], [52, 648], [32, 646], [28, 630], [26, 592], [21, 532], [15, 474], [7, 436], [0, 430]];
+    var OUT = HALF.map(function (p) { return [cx + p[0], p[1]]; }).concat(HALF.slice(1, -1).reverse().map(function (p) { return [cx - p[0], p[1]]; }));
+    var ROUTE = [[262, 632], [264, 580], [268, 520], [274, 470], [286, 430], [294, 390], [298, 340], [304, 290], [314, 250], [300, 236], [276, 226], [258, 216], [266, 200], [282, 190], [298, 178], [299, 150], [300, 126], [306, 114], [318, 124], [320, 170], [320, 220], [320, 266], [328, 292], [340, 304], [326, 330], [300, 346], [290, 364]];
+    var rd = dense(ROUTE), rl = lengths(rd);
+    var MARK = { m1: [262, 630], m2: [318, 246], m3: [256, 214], m4: [303, 114], m5: [292, 366] };
+    function still() {
+      var s = '<rect width="900" height="660" fill="#f4ede4"/>';
+      s += '<ellipse cx="' + cx + '" cy="648" rx="110" ry="9" fill="url(#g-shade)" opacity="0.45"/>';
+      s += P(blob(OUT), 'url(#g-skinM)', '#5e3a26', 2.2, 'opacity="0.92"');
+      s += P(blob(OUT), '#fbf3ea', null, 0, 'opacity="0.16"');
+      s += '<ellipse cx="' + cx + '" cy="62" rx="40" ry="44" fill="none"/>';
+      // The lungs, the heart, the windpipe and the food pipe, the stomach and the small intestine.
+      s += P(blob([[290, 152], [276, 150], [258, 164], [246, 196], [240, 236], [244, 270], [262, 280], [284, 274], [292, 246], [294, 196]]), 'url(#g-lung)', '#b0626a', 1.6);
+      s += P(blob([[312, 152], [326, 150], [344, 164], [356, 196], [360, 236], [356, 270], [338, 280], [326, 272], [336, 250], [314, 226], [308, 190]]), 'url(#g-lung)', '#b0626a', 1.6);
+      s += P(open([[306, 112], [318, 124], [320, 170], [320, 226], [320, 266], [326, 286]]), null, '#c98a6a', 9) + P(open([[306, 112], [318, 124], [320, 170], [320, 226], [320, 266], [326, 286]]), null, '#e6b394', 5.5);
+      s += P(open([[300, 112], [300, 180]]), null, '#b8a08e', 11) + P(open([[300, 112], [300, 180]]), null, '#efe3d6', 7);
+      for (var y = 122; y < 178; y += 8) s += '<line x1="295" y1="' + y + '" x2="305" y2="' + y + '" stroke="#b8a08e" stroke-width="1.4"/>';
+      s += P(open([[300, 178], [286, 190], [270, 202]]), null, '#b8a08e', 7) + P(open([[300, 178], [314, 190], [330, 202]]), null, '#b8a08e', 7);
+      s += P(blob([[318, 222], [334, 224], [342, 240], [336, 262], [320, 276], [306, 262], [302, 242], [306, 228]]), 'url(#g-heart)', '#7d231d', 1.6);
+      s += P(blob([[318, 282], [344, 280], [358, 296], [352, 318], [330, 326], [316, 312]]), 'url(#g-stomach)', '#b0705a', 1.6);
+      var coil = [[268, 338], [320, 336], [332, 350], [270, 356], [262, 370], [330, 372], [334, 388], [270, 392], [266, 404], [322, 406]];
+      s += P(open(coil), null, '#a8604d', 12) + P(open(coil), null, '#eab29c', 8);
+      // The vein of the leg, up to the heart.
+      s += P(open([[262, 628], [264, 560], [268, 500], [276, 456], [288, 424], [296, 380], [300, 330], [306, 280], [314, 252]]), null, '#4f6fa8', 4, 'opacity="0.6"');
+      // The larva's path.
+      s += P(open(ROUTE), null, '#fbf6ef', 9, 'opacity="0.9"') + P(open(ROUTE), null, '#d35400', 4, 'stroke-dasharray="10 6"');
+      [0.12, 0.3, 0.47, 0.6, 0.72, 0.86].forEach(function (u) { var p = at(rd, rl, u * rl[rl.length - 1]); s += '<path d="M-7,-6L4,0L-7,6Z" fill="#d35400" transform="translate(' + f(p[0]) + ' ' + f(p[1]) + ') rotate(' + f(p[2] * 180 / Math.PI) + ')"/>'; });
+      Object.keys(MARK).forEach(function (k, i) { var m = MARK[k]; s += '<circle cx="' + m[0] + '" cy="' + m[1] + '" r="13" fill="#d35400" stroke="#fbf6ef" stroke-width="2.5"/><text x="' + m[0] + '" y="' + (m[1] + 6) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">' + (i + 1) + '</text>'; });
+      // The legend.
+      s += '<line x1="560" y1="520" x2="610" y2="520" stroke="#d35400" stroke-width="4" stroke-dasharray="10 6"/>';
+      return s;
+    }
+    function moving(t) {
+      var u = (t / 10) % 1, head = u * rl[rl.length - 1], pts = [];
+      for (var i = 0; i <= 8; i++) { var p = at(rd, rl, head - i * 4), w = 2 * Math.sin(t * 8 - i); pts.push([p[0] - Math.sin(p[2]) * w, p[1] + Math.cos(p[2]) * w]); }
+      var s = '<circle cx="' + f(pts[0][0]) + '" cy="' + f(pts[0][1]) + '" r="16" fill="#fff6c8" opacity="0.85"/>' + larva(pts, 7);
+      s += lbl(L.r4, [MARK.m4[0] + 14, MARK.m4[1]], [470, 110]) + lbl(L.r3, [MARK.m3[0] - 2, MARK.m3[1] - 14], [470, 200]) + lbl(L.r2, [MARK.m2[0] + 14, MARK.m2[1]], [470, 272]);
+      s += lbl(L.r5, [MARK.m5[0] + 14, MARK.m5[1]], [470, 380]) + lbl(L.r1, [MARK.m1[0] + 14, MARK.m1[1]], [470, 618]);
+      s += lbl(L.path, null, [622, 528], 'start', { fs: 20, fw: 500 });
+      return s;
+    }
+    return { still: still, moving: moving };
+  })();
+
+  // 4. On the gut wall
+  SCENES.gut = (function () {
+    var VIL = []; (function () { var r = rng(31); for (var i = 0; i < 18; i++) VIL.push([-14 + i * 54 + r() * 8, 432 + r() * 30, (r() - 0.5) * 8, 21 + r() * 4]); })();
+    var WA = [[486, 458], [480, 420], [490, 384], [520, 358], [570, 348], [626, 362], [668, 392], [712, 410], [762, 402], [806, 376], [836, 386]];
+    var WB = [[222, 462], [216, 426], [200, 394], [170, 372], [130, 366], [94, 378], [70, 404], [64, 434]];
+    var MC = [404, 150], MR = 116;
+    var wormW = function (wmax) { return function (x) { return wmax * (x < 0.2 ? 0.62 + 1.9 * x : x > 0.88 ? 1 - (x - 0.88) * 2.4 : 1); }; };
+    function worm(c, wmax, light) {
+      var s = P(tube(c, wormW(wmax), 44), light ? '#efe4d2' : 'url(#g-worm)', '#8f7656', 1.8), q = resample(c, 44), w = wormW(wmax);
+      // Fine rings across the body, as on a worm's skin.
+      for (var i = 3; i < 41; i += 2) { var p = q[i], h = w(i / 43) * 0.42; s += '<line x1="' + f(p[0] + Math.sin(p[2]) * h) + '" y1="' + f(p[1] - Math.cos(p[2]) * h) + '" x2="' + f(p[0] - Math.sin(p[2]) * h) + '" y2="' + f(p[1] + Math.cos(p[2]) * h) + '" stroke="#b49b78" stroke-width="1" opacity="0.4"/>'; }
+      // Its gut, dark with the blood it has taken.
+      s += P(open(q.slice(1, 38).map(function (p, i) { return [p[0] - Math.sin(p[2]) * 1.5 * Math.sin(i * 0.9), p[1] + Math.cos(p[2]) * 1.5 * Math.sin(i * 0.9)]; })), null, '#7e231c', wmax * 0.2, 'opacity="0.85"');
+      return s; }
+    function mouth(c, w) { var a = Math.atan2(c[0][1] - c[1][1], c[0][0] - c[1][0]) * 180 / Math.PI;
+      return '<g transform="translate(' + f(c[0][0]) + ' ' + f(c[0][1]) + ') rotate(' + f(a) + ')">' + P('M-6,' + (-w * 0.5) + 'C8,' + (-w * 0.56) + ' 14,' + (-w * 0.34) + ' 14,0C14,' + (w * 0.34) + ' 8,' + (w * 0.56) + ' -6,' + (w * 0.5) + 'Z', '#d9c39d', '#7a5d3c', 1.4) + '</g>'; }
+    function torso() { var h = [[0, 28], [12, 28], [14, 40], [48, 50], [78, 60], [92, 90], [88, 200], [64, 200], [62, 150], [58, 110], [60, 80], [56, 120], [52, 160], [58, 200]], pts = h.map(function (p) { return [104 + p[0], p[1]]; }).concat(h.slice(0, -1).reverse().map(function (p) { return [104 - p[0], p[1]]; }).slice(0));
+      return '<ellipse cx="104" cy="8" rx="20" ry="24" fill="#5a3826" stroke="#2e1c12" stroke-width="1.6"/>' + P(blob(pts), 'url(#g-skinD2)', '#2e1c12', 1.6); }
+    function still() {
+      var s = '<rect width="900" height="660" fill="url(#g-lumen2)"/>';
+      var r = rng(41); for (var i = 0; i < 40; i++) s += '<ellipse cx="' + f(r() * 900) + '" cy="' + f(20 + r() * 390) + '" rx="' + f(3 + r() * 9) + '" ry="' + f(2 + r() * 5) + '" fill="#cdbb8a" opacity="0.45"/>';
+      // The wall: muscle at the bottom, then the layer under the lining, then the villi, the lining's fingers.
+      s += '<rect x="0" y="618" width="900" height="42" fill="url(#g-muscle)"/>';
+      for (var k = 0; k < 10; k++) s += P(open([[0, 624 + k * 4], [300, 626 + k * 4], [600, 622 + k * 4], [900, 625 + k * 4]]), null, '#a35548', 1, 'opacity="0.45"');
+      s += '<rect x="0" y="584" width="900" height="36" fill="#efc7b8"/>';
+      VIL.forEach(function (v) { var x = v[0], tp = v[1], lean = v[2], w = v[3];
+        s += P(blob([[x - w - 2, 600], [x - w, 540], [x - w + 3 + lean * 0.3, 490], [x - w + 9 + lean * 0.7, tp + 12], [x + lean, tp], [x + w - 9 + lean * 0.7, tp + 12], [x + w - 3 + lean * 0.3, 490], [x + w, 540], [x + w + 2, 600]]), 'url(#g-villus)', '#b8675f', 1.4);
+        s += P(open([[x - 8, 598], [x - 8, 520], [x - 6 + lean * 0.6, tp + 22], [x + lean, tp + 14], [x + 6 + lean * 0.6, tp + 22], [x + 8, 520], [x + 8, 598]]), null, '#c0392b', 2, 'opacity="0.6"');
+        s += P(open([[x, 598], [x + lean * 0.6, tp + 30]]), null, '#fbeadf', 3.5, 'opacity="0.8"'); });
+      s += P(open([[0, 588], [900, 588]]), null, '#c98d7f', 1.2);
+      // Where the worms hold on: a bleeding spot on the lining.
+      [[WA[0][0] + 2, WA[0][1] + 8], [WB[0][0] + 2, WB[0][1] + 8]].forEach(function (b) { s += '<ellipse cx="' + f(b[0]) + '" cy="' + f(b[1]) + '" rx="22" ry="13" fill="url(#g-bleed)"/>'; });
+      s += '<g opacity="0.92">' + worm(WB, 24, true) + mouth(WB, 24) + '</g>';
+      s += worm(WA, 32) + mouth(WA, 32);
+      // Where this is: a small body with the small intestine marked.
+      s += '<circle cx="104" cy="108" r="88" fill="#f6efe6" stroke="#3b2f26" stroke-width="2"/>';
+      s += '<g clip-path="url(#c-inset)">' + torso() + '<ellipse cx="104" cy="148" rx="2.5" ry="3.5" fill="#2e1c12"/>';
+      var coil = [[78, 112], [130, 108], [134, 122], [76, 128], [74, 142], [134, 144], [136, 158], [78, 162]];
+      s += P(open(coil), null, '#a8604d', 9) + P(open(coil), null, '#eab29c', 5.5) + '</g>';
+      s += '<circle cx="106" cy="134" r="20" fill="none" stroke="#fbf6ef" stroke-width="4"/><circle cx="106" cy="134" r="20" fill="none" stroke="#3b2f26" stroke-width="2"/>';
+      // The mouth, magnified: the head of the worm with its mouth closed on a plug of the lining, teeth biting in.
+      s += magLines([WA[0][0], WA[0][1] - 6], 22, MC, MR);
+      s += clipCircle('c-mouth', MC, MR) + '<g clip-path="url(#c-mouth)"><rect x="280" y="30" width="250" height="250" fill="url(#g-lumen2)"/>';
+      s += P(open([[280, 214], [330, 206], [370, 212], [404, 216], [440, 212], [480, 206], [530, 212]]) + 'L530,280L280,280Z', 'url(#g-lining)', '#b8675f', 1.6);
+      s += '<ellipse cx="404" cy="218" rx="40" ry="12" fill="url(#g-bleed)"/>';
+      s += '<g transform="translate(404 206) rotate(-24)">';
+      s += P(tube([[0, -40], [4, -110], [12, -180], [26, -250]], function () { return 104; }, 20), 'url(#g-worm)', '#8f7656', 2);
+      for (var j = 0; j < 7; j++) s += P(open([[-50 + j * 2, -70 - j * 26], [2 + j * 2, -64 - j * 26], [54 + j * 2, -70 - j * 26]]), null, '#b49b78', 1.2, 'opacity="0.45"');
+      s += P(blob([[-30, 34], [-20, 8], [-15, -16], [0, -26], [15, -16], [20, 8], [30, 34]]), '#e48f86', '#b8675f', 1.5);
+      s += P('M-50,24C-56,-34 -32,-62 0,-64C32,-62 56,-34 50,24L36,24C38,-18 22,-44 0,-46C-22,-44 -38,-18 -36,24Z', '#d4b98e', '#6f5434', 2);
+      s += P('M-36,4Q-20,2 -12,14M36,4Q20,2 12,14M-34,-18Q-18,-20 -12,-8M34,-18Q18,-20 12,-8', null, '#4b3520', 4.5);
+      s += P('M-36,4Q-20,2 -12,14M36,4Q20,2 12,14M-34,-18Q-18,-20 -12,-8M34,-18Q18,-20 12,-8', null, '#a98c62', 1.4);
+      s += '</g></g>' + ring(MC, MR);
+      return s;
+    }
+    function moving(t) {
+      var s = '';
+      // Blood is drawn into the worm in pulses: bright beads run back along its gut.
+      [[WA, 32], [WB, 24]].forEach(function (w) { var q = resample(w[0], 40); for (var k = 0; k < 5; k++) { var u = ((t * 0.5 + k / 5) % 1) * 0.8; var p = q[Math.floor(u * 39)];
+        s += '<ellipse cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" rx="' + f(w[1] * 0.2) + '" ry="' + f(w[1] * 0.13) + '" transform="rotate(' + f(p[2] * 180 / Math.PI) + ' ' + f(p[0]) + ' ' + f(p[1]) + ')" fill="#e0372b" opacity="' + f(1 - u) + '"/>'; } });
+      // In the close-up, the blood runs from the bitten plug up into the worm.
+      s += '<g clip-path="url(#c-mouth)"><g transform="translate(404 206) rotate(-24)">';
+      for (var k2 = 0; k2 < 4; k2++) { var v = (t * 0.45 + k2 / 4) % 1; s += '<ellipse cx="' + f(2 + v * 8) + '" cy="' + f(-20 - v * 160) + '" rx="8" ry="12" fill="#d5322a" opacity="' + f(1 - v * 0.8) + '"/>'; }
+      s += '</g></g>';
+      // Blood leaks from the bite into the gut.
+      [[WA[0][0] - 18, WA[0][1] + 2], [WB[0][0] + 18, WB[0][1] + 4]].forEach(function (b, j) { for (var k = 0; k < 4; k++) { var u = (t * 0.22 + k / 4 + j * 0.13) % 1;
+        s += '<circle cx="' + f(b[0] + (j ? 1 : -1) * u * 60 + 6 * Math.sin(t + k)) + '" cy="' + f(b[1] - u * 120) + '" r="' + f(7 - 3 * u) + '" fill="#c8281e" opacity="' + f(0.95 * (1 - u)) + '"/>'; } });
+      // Eggs float away along the gut, out with the stool.
+      for (var e = 0; e < 6; e++) { var x = 560 + ((e * 62 + t * 20) % 372), y = 96 + 22 * Math.sin(e * 1.7) + 6 * Math.sin(t * 0.8 + e);
+        s += '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="12" ry="7.5" transform="rotate(' + f(e * 25) + ' ' + f(x) + ' ' + f(y) + ')" fill="url(#g-egg)" stroke="#8d866f" stroke-width="1.3" opacity="' + f(Math.min(1, (900 - x) / 40)) + '"/>'; }
+      s += '<path d="M800,160L868,160M854,148L870,160L854,172" fill="none" stroke="#3b2f26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += lbl(L.eggs, null, [880, 200], 'end');
+      s += lbl(L.here, null, [104, 222], 'middle', { fs: 18, fw: 500 });
+      s += lbl(L.teeth, [376, 188], [268, 262], 'end');
+      s += lbl(L.worm, [620, 360], [600, 296], 'start');
+      s += lbl(L.taken, [538, 352], [560, 420], 'start', { fs: 21 });
+      s += lbl(L.leak, [462, 410], [432, 352], 'end');
+      s += lbl(L.mouth, [484, 470], [252, 530], 'end');
+      s += lbl(L.wall, [330, 556], [24, 650], 'start');
+      return s;
+    }
+    return { still: still, moving: moving };
+  })();
+
+  // 5. Blood and iron
+  SCENES.blood = (function () {
+    var CL = [225, 252], CR = [675, 252], R = 176;
+    var cells = []; (function () { var r = rng(53); for (var i = 0; i < 32; i++) cells.push({ x: (i % 8) * 66 + r() * 30, y: 140 + Math.floor(i / 8) * 64 + r() * 34, tilt: r(), rot: r() * 180, keep: [1, 4, 9, 12, 15, 19, 22, 26, 29, 31].indexOf(i) >= 0 }); })();
+    function vessel(c, id) { var s = clipCircle(id, c, R) + '<g clip-path="url(#' + id + ')">';
+      s += '<rect x="' + (c[0] - R) + '" y="' + (c[1] - R) + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="url(#g-plasma)"/>';
+      s += P(open([[c[0] - R, c[1] - 140], [c[0], c[1] - 148], [c[0] + R, c[1] - 140]]) + 'L' + (c[0] + R) + ',' + (c[1] - R - 4) + 'L' + (c[0] - R) + ',' + (c[1] - R - 4) + 'Z', '#e9a99a', '#b8675f', 2);
+      s += P(open([[c[0] - R, c[1] + 140], [c[0], c[1] + 148], [c[0] + R, c[1] + 140]]) + 'L' + (c[0] + R) + ',' + (c[1] + R + 4) + 'L' + (c[0] - R) + ',' + (c[1] + R + 4) + 'Z', '#e9a99a', '#b8675f', 2);
+      return s + '</g>'; }
+    function rbc(x, y, tilt, rot) { var ry = 24 * (0.45 + 0.55 * tilt);
+      return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(rot) + ')"><ellipse rx="24" ry="' + f(ry) + '" fill="url(#g-rbc)" stroke="#8f1d17" stroke-width="1.3"/><ellipse rx="11" ry="' + f(ry * 0.45) + '" fill="#e77d72" opacity="0.8"/>' +
+        '<circle cx="10" cy="' + f(-ry * 0.55) + '" r="3.6" fill="#2a78d6" stroke="#fff" stroke-width="1"/><circle cx="-12" cy="' + f(ry * 0.4) + '" r="3.6" fill="#2a78d6" stroke="#fff" stroke-width="1"/></g>'; }
+    function limb(pts, w, col, edge) { return P(open(pts), null, edge || '#24160e', w + 2.5) + P(open(pts), null, col, w); }
+    // A woman standing straight, a water pot held on her head.
+    function standing(x, skin, cloth) { var s = '<ellipse cx="' + x + '" cy="650" rx="42" ry="5" fill="#3b2f26" opacity="0.2"/>';
+      s += limb([[x - 8, 612], [x - 9, 632], [x - 10, 646]], 9, skin) + limb([[x + 8, 612], [x + 9, 632], [x + 10, 646]], 9, skin);
+      s += '<ellipse cx="' + (x - 13) + '" cy="648" rx="9" ry="3.5" fill="' + skin + '"/><ellipse cx="' + (x + 13) + '" cy="648" rx="9" ry="3.5" fill="' + skin + '"/>';
+      s += limb([[x - 17, 540], [x - 22, 566], [x - 21, 594]], 8, skin);
+      s += P(blob([[x - 16, 534], [x, 530], [x + 16, 534], [x + 22, 570], [x + 28, 616], [x, 620], [x - 28, 616], [x - 22, 570]]), cloth, '#1f2a26', 1.4);
+      s += P(open([[x - 24, 590], [x, 594], [x + 25, 590]]), null, '#e0a43a', 3);
+      s += limb([[x + 15, 538], [x + 26, 518], [x + 20, 492]], 8, skin);
+      s += '<rect x="' + (x - 5) + '" y="520" width="10" height="14" fill="' + skin + '"/>' + '<ellipse cx="' + x + '" cy="510" rx="12" ry="14" fill="' + skin + '" stroke="#1f140d" stroke-width="1"/>';
+      s += '<ellipse cx="' + x + '" cy="497" rx="13" ry="4" fill="#3b2f26"/>' + P(blob([[x - 22, 488], [x - 18, 470], [x, 462], [x + 18, 470], [x + 22, 488], [x, 494]]), '#b5613a', '#6e3418', 1.4) + '<rect x="' + (x - 7) + '" y="454" width="14" height="10" rx="2" fill="#a4552f" stroke="#6e3418"/>';
+      return s; }
+    // A man sitting on a low stool, bent forward, elbows on his knees, his head resting on his hand.
+    function sitting(x, skin, cloth) { var s = '<ellipse cx="' + (x + 8) + '" cy="650" rx="64" ry="6" fill="#3b2f26" opacity="0.2"/>';
+      s += P('M' + (x - 40) + ',612h44v6h-44z', '#8a6440', '#5a3f26', 1.2) + limb([[x - 34, 618], [x - 36, 646]], 5, '#8a6440', '#5a3f26') + limb([[x - 2, 618], [x, 646]], 5, '#8a6440', '#5a3f26');
+      s += limb([[x + 34, 604], [x + 37, 626], [x + 39, 642]], 10, skin) + '<ellipse cx="' + (x + 47) + '" cy="645" rx="11" ry="4" fill="' + skin + '"/>';
+      s += limb([[x - 20, 604], [x + 8, 600], [x + 36, 602]], 17, '#3d4b5c', '#1f2a36');
+      s += P(blob([[x - 32, 606], [x - 28, 584], [x - 14, 562], [x + 4, 548], [x + 18, 554], [x + 10, 576], [x - 4, 600], [x - 10, 610]]), cloth, '#3a1d12', 1.4);
+      s += limb([[x + 8, 556], [x + 22, 578], [x + 34, 596]], 8, skin) + limb([[x + 34, 596], [x + 42, 584], [x + 42, 570]], 7, skin);
+      s += '<rect x="' + (x + 12) + '" y="546" width="10" height="10" fill="' + skin + '" transform="rotate(40 ' + (x + 17) + ' 551)"/>';
+      s += '<ellipse cx="' + (x + 34) + '" cy="558" rx="12" ry="14" fill="' + skin + '" stroke="#1f140d" stroke-width="1" transform="rotate(-35 ' + (x + 34) + ' 558)"/>';
+      s += P('M' + (x + 26) + ',548q10,-8 20,2', null, '#1f140d', 4);
+      return s; }
+    function still() {
+      var s = '<rect width="900" height="660" fill="#f4ede4"/>';
+      s += vessel(CL, 'c-bl') + vessel(CR, 'c-br');
+      s += standing(78, '#5b3a26', '#2f7d6d') + sitting(560, '#a06a48', '#9b4a2c');
+      s += '<circle cx="450" cy="244" r="6" fill="#2a78d6" stroke="#fff" stroke-width="1.2"/>';
+      return s;
+    }
+    function moving(t) {
+      var s = '', anchor = null;
+      [[CL, 'c-bl', false], [CR, 'c-br', true]].forEach(function (v) { var c = v[0]; s += '<g clip-path="url(#' + v[1] + ')">';
+        cells.forEach(function (k, i) { if (v[2] && !k.keep) return; var x = c[0] - R - 40 + ((k.x + t * 26) % 528), y = c[1] - 128 + (k.y - 140) * 0.86 + 3 * Math.sin(t * 1.3 + i);
+          if (!v[2] && !anchor && Math.hypot(x - c[0] + 20, y - c[1] - 60) < 80) anchor = [x, y + 8];
+          s += rbc(x, y, k.tilt, k.rot + t * 8); });
+        s += '</g>' + ring(c, R); });
+      // On a phone a long heading takes two lines, so both headings start higher.
+      var after = wrap2(L.after), hy = after.indexOf('\n') > 0 ? 34 : 58;
+      s += lbl(L.healthy, null, [CL[0], hy], 'middle', { fs: 24, fw: 700 }) + lbl(after, null, [CR[0] - 60, hy], 'middle', { fs: 24, fw: 700 });
+      // The key for the blue dots sits between the two views, which it serves.
+      s += lbl(L.oxygen, null, [450, 274], 'middle', { fs: 19, fw: 500 });
+      s += lbl(wrap2(L.cell), anchor || [CL[0], CL[1] + 80], [CL[0] + 62, 462], 'middle');
+      s += lbl(L.fewer, null, [CR[0], 462], 'middle');
+      s += lbl(L.strong, null, [128, 570], 'start');
+      s += lbl(L.tired, null, [628, 556], 'start', { fs: 21 });
+      return s;
+    }
+    return { still: still, moving: moving };
+  })();
+
+  var DEFS = '<defs>' +
+    '<radialGradient id="g-shade"><stop offset="0" stop-color="#1d120a" stop-opacity="0.6"/><stop offset="1" stop-color="#1d120a" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-bleed"><stop offset="0" stop-color="#b3241b" stop-opacity="0.9"/><stop offset="0.6" stop-color="#b3241b" stop-opacity="0.6"/><stop offset="1" stop-color="#b3241b" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-tan"><stop offset="0" stop-color="#8c5c3e" stop-opacity="0.8"/><stop offset="1" stop-color="#8c5c3e" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4ebe6"/><stop offset="1" stop-color="#f3eadc"/></linearGradient>' +
+    '<linearGradient id="g-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5d3b"/><stop offset="0.3" stop-color="#6e4629"/><stop offset="1" stop-color="#4c2f1d"/></linearGradient>' +
+    '<linearGradient id="g-damp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3d26" stop-opacity="0.4"/><stop offset="1" stop-color="#2a1a10" stop-opacity="0.5"/></linearGradient>' +
+    '<linearGradient id="g-leaf" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0" stop-color="#3f7a34"/><stop offset="1" stop-color="#7fae52"/></linearGradient>' +
+    '<radialGradient id="g-stool" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#7a5230"/><stop offset="1" stop-color="#4a2e16"/></radialGradient>' +
+    '<radialGradient id="g-egg" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#dcd6c0"/></radialGradient>' +
+    '<linearGradient id="g-larva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf4e2"/><stop offset="1" stop-color="#d9c8a2"/></linearGradient>' +
+    '<linearGradient id="g-skinD" x1="0" y1="0" x2="1" y2="0.3"><stop offset="0" stop-color="#7d5036"/><stop offset="0.6" stop-color="#5a3622"/><stop offset="1" stop-color="#3e2416"/></linearGradient>' +
+    '<linearGradient id="g-skinD2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f3020"/><stop offset="0.5" stop-color="#6f4630"/><stop offset="1" stop-color="#46291a"/></linearGradient>' +
+    '<linearGradient id="g-skinM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a3c"/><stop offset="0.5" stop-color="#b07a54"/><stop offset="1" stop-color="#835437"/></linearGradient>' +
+    '<linearGradient id="g-cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34508a"/><stop offset="1" stop-color="#22365f"/></linearGradient>' +
+    '<radialGradient id="g-fat" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#fbeac0"/><stop offset="1" stop-color="#eccd85"/></radialGradient>' +
+    '<linearGradient id="g-derm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eebcae"/><stop offset="1" stop-color="#dc9d8e"/></linearGradient>' +
+    '<linearGradient id="g-epi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98664"/><stop offset="0.35" stop-color="#d8b393"/><stop offset="1" stop-color="#e6cdb4"/></linearGradient>' +
+    '<linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2574b"/><stop offset="1" stop-color="#b52e24"/></linearGradient>' +
+    '<radialGradient id="g-lung" cx="0.45" cy="0.4" r="0.7"><stop offset="0" stop-color="#f6c3c4"/><stop offset="1" stop-color="#e08f95"/></radialGradient>' +
+    '<radialGradient id="g-heart" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#d9564b"/><stop offset="1" stop-color="#9c2b23"/></radialGradient>' +
+    '<radialGradient id="g-stomach" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#f3c1a6"/><stop offset="1" stop-color="#d99677"/></radialGradient>' +
+    '<radialGradient id="g-lumen2" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#f4ecd2"/><stop offset="1" stop-color="#e3d6ac"/></radialGradient>' +
+    '<linearGradient id="g-muscle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d48a7b"/><stop offset="1" stop-color="#b4645a"/></linearGradient>' +
+    '<linearGradient id="g-villus" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7867c"/><stop offset="0.45" stop-color="#f3bcb1"/><stop offset="1" stop-color="#cf7a70"/></linearGradient>' +
+    '<linearGradient id="g-worm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3e4"/><stop offset="0.6" stop-color="#eadbc2"/><stop offset="1" stop-color="#d2bc98"/></linearGradient>' +
+    '<radialGradient id="g-plasma" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#fbedc4"/><stop offset="1" stop-color="#f1d898"/></radialGradient>' +
+    '<radialGradient id="g-rbc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ec8c82"/><stop offset="0.55" stop-color="#d6463b"/><stop offset="0.9" stop-color="#bf342a"/><stop offset="1" stop-color="#9a221a"/></radialGradient>' +
+    '<linearGradient id="g-lining" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0aca1"/><stop offset="1" stop-color="#cf7a70"/></linearGradient>' +
+    '<clipPath id="c-inset"><circle cx="104" cy="108" r="87"/></clipPath>' +
+    '<clipPath id="c-plate"><rect width="900" height="660" rx="14"/></clipPath>' +
+    '</defs>';
+
+  // ---------------- state, drawing and controls ----------------
+  var ORDER = ['soil', 'skin', 'body', 'gut', 'blood'];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var state = { name: 'soil', motion: !reduce, frame: 0, t: 1.7 };
+  var plate = document.getElementById('plate'), still = null, dyn = null;
+
+  function build() {
+    plate.innerHTML = '<svg viewBox="0 0 900 660" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' + DEFS + '<g clip-path="url(#c-plate)"><g id="still"></g><g id="dyn"></g></g><rect width="900" height="660" rx="14" fill="none" stroke="rgba(11,11,11,0.18)"/></svg>';
+    still = document.getElementById('still'); dyn = document.getElementById('dyn');
+  }
+  function drawStill() { still.innerHTML = SCENES[state.name].still(); }
+  function drawDyn() { dyn.innerHTML = SCENES[state.name].moving(state.t); keepIn(); }
+  // Keep every label inside the picture: a label that would run past an edge slides back in, and its leader line follows.
+  function keepIn() {
+    var gs = dyn.querySelectorAll('g.lbl');
+    for (var i = 0; i < gs.length; i++) { var tx = gs[i].querySelector('text'), b = tx.getBBox(), dx = 0;
+      if (b.x < 6) dx = 6 - b.x; else if (b.x + b.width > W - 6) dx = W - 6 - b.x - b.width;
+      if (!dx) continue;
+      [tx].concat([].slice.call(tx.querySelectorAll('tspan'))).forEach(function (n) { n.setAttribute('x', f(+n.getAttribute('x') + dx)); });
+      var ln = gs[i].querySelector('line'); if (ln) ln.setAttribute('x2', f(+ln.getAttribute('x2') + dx)); }
+  }
+  function sizeLabels() { var k = plate.clientWidth && plate.clientWidth < 560 ? 1.3 : 1; if (k !== K) { K = k; if (dyn) drawDyn(); } }
+  function setText() {
+    var sc = S.script[state.name], i = ORDER.indexOf(state.name) + 1;
+    document.getElementById('phase').textContent = i + '. ' + sc.h;
+    var ol = document.getElementById('steps'); ol.innerHTML = '';
+    sc.steps.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+    plate.setAttribute('aria-label', S.plateLabel[state.name]);
+    ORDER.forEach(function (k) { document.getElementById('b-' + k).setAttribute('aria-pressed', String(k === state.name)); });
+  }
+  function choose(name) { state.name = name; state.t = 1.7; drawStill(); drawDyn(); setText(); }
+  function motionUI() {
+    var b = document.getElementById('motion');
+    b.setAttribute('aria-pressed', String(state.motion));
+    document.getElementById('motionText').textContent = state.motion ? S.motionStop : S.motionShow;
+    document.getElementById('motionIco').innerHTML = state.motion ? '<rect x="5" y="4" width="4" height="14" rx="1" fill="currentColor"/><rect x="13" y="4" width="4" height="14" rx="1" fill="currentColor"/>' : '<path d="M6,4L18,11L6,18Z" fill="currentColor"/>';
+  }
+  var last = null;
+  function tick(ts) {
+    if (!state.motion) { last = null; return; }
+    if (last === null) last = ts;
+    else if (ts - last >= 30) { state.t += Math.min(0.06, (ts - last) / 1000); state.frame++; drawDyn(); last = ts; }
+    requestAnimationFrame(tick);
+  }
+
+  // Fill the page's words from S. Called again whenever the language changes.
+  var st = document.getElementById('stages');
+  ORDER.forEach(function (k, i) { var b = document.createElement('button'); b.className = 'btn'; b.id = 'b-' + k; b.type = 'button'; b.setAttribute('data-state', k);
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="w"></span>';
+    b.addEventListener('click', function () { choose(k); }); st.appendChild(b); });
+  var sel = document.getElementById('lang');
+  LANGS.forEach(function (l) { var o = document.createElement('option'); o.value = l; o.textContent = NAMES[l]; o.lang = l; sel.appendChild(o); });
+  function fill() {
+    document.documentElement.lang = LANG; sel.value = LANG;
+    document.title = S.title;
+    document.getElementById('title').textContent = S.title;
+    document.getElementById('notice').textContent = S.notice;
+    document.getElementById('allpages').textContent = S.allPages;
+    document.getElementById('schem').textContent = S.schem;
+    document.getElementById('srcSummary').textContent = S.srcSummary;
+    document.getElementById('srcClose').textContent = S.srcClose;
+    document.getElementById('srcHead').textContent = S.srcHead;
+    var note = document.getElementById('srcLangNote'); note.hidden = LANG === 'en'; note.textContent = LANG === 'en' ? '' : S.srcLangNote;
+    ['srcIntro', 'srcDrawing'].forEach(function (id) { var e = document.getElementById(id); e.textContent = EN[id]; e.lang = 'en'; });
+    document.getElementById('review').textContent = S.review;
+    var sl = document.getElementById('sourceList'); sl.lang = 'en';
+    sl.innerHTML = EN.sources.map(function (x) { return '<li>' + x.t + ' <a href="' + x.u + '">' + x.u.replace(/^https:\/\//, '') + '</a></li>'; }).join('');
+    st.setAttribute('aria-label', S.stagesLabel);
+    ORDER.forEach(function (k) { document.querySelector('#b-' + k + ' .w').textContent = S.stages[k]; });
+  }
+  function applyLang(lang) { LANG = LANGS.indexOf(lang) >= 0 ? lang : 'en'; S = strings(LANG); L = S.labels; fill(); if (dyn) { setText(); drawDyn(); motionUI(); } }
+  // Which language to open in: ?lang=, then the choice stored by any patient page, then the browser's language, then English.
+  function startLang() {
+    var q = (location.search.match(/[?&]lang=([a-z]{2})/) || [])[1];
+    if (q) return LANGS.indexOf(q) >= 0 ? q : 'en';
+    var stored = null; try { stored = localStorage.getItem('patient-ed-lang'); } catch (e) {}
+    if (stored) return LANGS.indexOf(stored) >= 0 ? stored : 'en';
+    var nav = String(navigator.language || 'en').slice(0, 2).toLowerCase();
+    return LANGS.indexOf(nav) >= 0 ? nav : 'en';
+  }
+  sel.addEventListener('change', function () { try { localStorage.setItem('patient-ed-lang', sel.value); } catch (e) {} applyLang(sel.value); });
+  applyLang(startLang());
+  document.getElementById('motion').addEventListener('click', function () { state.motion = !state.motion; motionUI(); if (state.motion) requestAnimationFrame(tick); });
+  document.getElementById('srcClose').addEventListener('click', function () { document.getElementById('sources').open = false; });
+
+  build(); K = plate.clientWidth && plate.clientWidth < 560 ? 1.3 : 1; choose('soil'); motionUI();
+  window.addEventListener('resize', sizeLabels);
+  if (state.motion) requestAnimationFrame(tick);
+  window.__state = function () { return { name: state.name, motion: state.motion, frame: state.frame }; };
+  // For the test: draw the moving layer as it is at time t, so every moment of a cycle can be checked (the running movement carries on from there).
+  window.__drawAt = function (t) { state.t = t; drawDyn(); };
+})();
+</script>
+</body>
+</html>
