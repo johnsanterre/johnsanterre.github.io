@@ -45,6 +45,19 @@ button { font: inherit; color: inherit; }
 .head .titles { flex: 1 1 auto; min-width: 0; }
 h1 { font-size: 24px; line-height: 1.15; font-weight: 680; margin: 4px 0 4px; }
 .sub { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.3; }
+.head { flex-wrap: wrap; row-gap: 6px; }
+.head .titles { flex: 1 1 100%; }
+.topnav { flex: 0 0 auto; order: -1; margin-left: auto; display: flex; gap: 8px; align-items: flex-start; }
+#lang {
+  min-height: 44px; min-width: 44px; padding: 0 30px 0 12px; font: inherit; font-size: 15px; color: var(--ink);
+  border: 1px solid var(--border); border-radius: 8px; background-color: var(--surface); cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236f6d68' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+#lang:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.de-only { display: none; }
+html[lang="de"] .sources p.de-only { display: block; }
 .allpages {
   flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
   padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface);
@@ -98,6 +111,14 @@ h1 { font-size: 24px; line-height: 1.15; font-weight: 680; margin: 4px 0 4px; }
 .sources p { margin: 6px 0; color: var(--ink-2); }
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 9; }
 .scrim[hidden] { display: none; }
+/* German runs about a third longer: in landscape the side column is a little wider (the picture shrinks under 5 percent)
+   and the type a little smaller (no more than 10 percent under the English sizes). */
+html[lang="de"] .app { grid-template-columns: minmax(0, 1fr) 396px; }
+html[lang="de"] h1 { font-size: 22px; }
+html[lang="de"] .sub { font-size: 13.5px; }
+html[lang="de"] .script li { font-size: 14.5px; line-height: 1.3; padding-top: 3px; padding-bottom: 3px; }
+html[lang="de"] .script ol { gap: 2px; }
+html[lang="de"] .cases button { font-size: 14.5px; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* ---------- portrait: the picture across the top, the controls and the steps side by side under it ---------- */
 @media (orientation: portrait) {
@@ -107,12 +128,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
     grid-template-areas: "head head" "pic pic" "ctl script" "foot foot";
     gap: 10px 22px;
   }
-  .head { align-items: center; }
+  .head { align-items: center; flex-wrap: nowrap; }
+  .head .titles { flex: 1 1 auto; }
+  .topnav { order: 0; margin-left: 0; }
   .ctl { gap: 10px; }
   .cases { grid-template-columns: 1fr; }
   .cases button { border-right: 0; border-bottom: 1px solid var(--border); min-height: 48px; }
   .cases button:last-child { border-bottom: 0; }
   .script li { font-size: 16.5px; }
+  html[lang="de"] .app { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
+  html[lang="de"] h1 { font-size: 24px; }
+  html[lang="de"] .script li { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -164,7 +190,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
       <h1>COPD: why air gets trapped</h1>
       <p class="sub">One small airway and its air sacs during a breath. A drawing, greatly enlarged, not to scale.</p>
     </div>
-    <a class="allpages" id="allPages" href="../index.html">All pages</a>
+    <div class="topnav">
+      <select id="lang" aria-label="Language / Sprache"><option value="en">English</option><option value="de">Deutsch</option></select>
+      <a class="allpages" id="allPages" href="../index.html">All pages</a>
+    </div>
   </header>
 
   <section class="ctl" aria-label="Controls">
@@ -202,15 +231,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 <div class="scrim" id="scrim" hidden></div>
 <div class="sources" id="sources" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
   <div class="top"><h2 id="srcTitle">Sources</h2><button type="button" class="btn" id="srcClose">Close</button></div>
-  <p>Every sentence and label on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-  <ol id="sourceList">
+  <p class="de-only" lang="de">Die Quellen sind englischsprachig; die deutschen Sätze sind Übersetzungen der englischen Seite.</p>
+  <p lang="en">Every sentence and label on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
+  <ol id="sourceList" lang="en">
     <li>Global Initiative for Chronic Obstructive Lung Disease (GOLD). <i>Global Strategy for the Diagnosis, Management, and Prevention of Chronic Obstructive Pulmonary Disease, 2027 Report</i> (v1.1, 20 November 2026). Chapter 1, Pathophysiology, "Airflow obstruction and gas trapping" (p. 19) and "Hyperinflation" (p. 20); Chapter 3, "Lung volume reduction surgery" (p. 96); Appendix 5, "Bronchodilators" (p. 164). <a href="https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf">goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf</a></li>
     <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>COPD: What Is COPD?</i> Last updated 8 November 2024. Emphysema and chronic bronchitis paragraphs. <a href="https://www.nhlbi.nih.gov/health/copd">www.nhlbi.nih.gov/health/copd</a></li>
     <li>NHLBI, NIH. <i>COPD: Treatment</i>. Last updated 6 October 2024. "Medicines" (bronchodilators) and the surgery paragraph (bullae). <a href="https://www.nhlbi.nih.gov/health/copd/treatment">www.nhlbi.nih.gov/health/copd/treatment</a></li>
     <li>NHLBI, NIH. <i>How the Lungs Work: The Respiratory System</i>. Last updated 24 March 2022. Airways, air sacs (alveoli) and capillaries. <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system">www.nhlbi.nih.gov/health/lungs/respiratory-system</a></li>
     <li>NHLBI, NIH. <i>How the Lungs Work: How Your Body Controls Breathing</i>. Last updated 24 March 2022. "The muscles used for breathing". <a href="https://www.nhlbi.nih.gov/health/lungs/body-controls-breathing">www.nhlbi.nih.gov/health/lungs/body-controls-breathing</a></li>
   </ol>
-  <p>The drawing is a simplified schematic and gives no measurements. The size of the air sacs, the width of the airway, how far the sacs stretch, how much air stays trapped and the timing of the breath are drawn to show the idea. The dashed outline marks the healthy cluster's size at the end of a breath out, drawn for comparison.</p>
+  <p lang="en">The drawing is a simplified schematic and gives no measurements. The size of the air sacs, the width of the airway, how far the sacs stretch, how much air stays trapped and the timing of the breath are drawn to show the idea. The dashed outline marks the healthy cluster's size at the end of a breath out, drawn for comparison.</p>
 </div>
 
 <script>
@@ -219,6 +249,71 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
   var NS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
   var f = function (v) { return v.toFixed(1); };
+
+  // ---------- German (Deutsch): every visible English string and its German ----------
+  // Written by Claude without a native speaker; a German-speaking clinician has not checked it.
+  // In picture labels "\n" breaks the line; the German keeps the label's place and breaks where it fits.
+  var LANG_KEY = 'patient-ed-lang', lang = 'en';
+  var DE = {
+    'COPD: why air gets trapped': 'COPD: warum Luft gefangen bleibt',
+    'One small airway and its air sacs during a breath. A drawing, greatly enlarged, not to scale.': 'Ein kleiner Atemweg und seine Lungenbläschen bei einem Atemzug. Eine Zeichnung, stark vergrößert, nicht maßstabsgetreu.',
+    'All pages': 'Alle Seiten',
+    'Controls': 'Bedienung',
+    'Which lung to show': 'Welche Lunge gezeigt wird',
+    'Healthy lung': 'Gesunde Lunge',
+    'COPD': 'COPD',
+    'COPD with a bronchodilator': 'COPD mit Bronchien\u00aderweiterer',
+    'Pause': 'Anhalten',
+    'Play': 'Abspielen',
+    'Pause the breath': 'Atemzug anhalten',
+    'Play the breath': 'Atemzug abspielen',
+    'Next moment': 'Nächster Moment',
+    'breathing in': 'Einatmen',
+    'breathing out': 'Ausatmen',
+    'Breathing in': 'Einatmen',
+    'Lungs full': 'Lunge gefüllt',
+    'Breathing out': 'Ausatmen',
+    'End of the breath out': 'Ende des Ausatmens',
+    'What the doctor can say': 'Was die Ärztin oder der Arzt sagen kann',
+    'For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.': 'Nur zu Bildungszwecken. Diese Seite erklärt auf einem vereinfachten Bild, wie der Körper funktioniert. Sie ist keine medizinische Beratung; fragen Sie Ihre Ärztin oder Ihren Arzt nach Ihrer eigenen Behandlung.',
+    'Sources (5)': 'Quellen (5)',
+    'Not reviewed by a clinician yet.': 'Noch nicht ärztlich geprüft.',
+    'Sources': 'Quellen',
+    'Close': 'Schließen',
+    'Drawing, greatly enlarged: one small airway cut open lengthwise, ending in a cluster of air sacs, during a breath.': 'Zeichnung, stark vergrößert: ein kleiner Atemweg, der Länge nach aufgeschnitten, der in einer Gruppe von Lungenbläschen endet, während eines Atemzugs.',
+    // the doctor's words
+    'This is the end of one small airway, where it opens into a cluster of tiny air sacs (alveoli). Tiny blood vessels run in the sac walls.': 'Hier mündet ein kleiner Atemweg in eine Gruppe winziger Lungenbläschen (Alveolen). In ihren Wänden verlaufen winzige Blutgefäße.',
+    'Breathing in: air travels down the airway, and each air sac fills up, like a small balloon.': 'Einatmen: Die Luft strömt den Atemweg hinunter, und jedes Bläschen füllt sich wie ein kleiner Ballon.',
+    'Breathing out: the breathing muscles relax, and the stretchy air sacs shrink back on their own and push the air out.': 'Ausatmen: Die Atemmuskeln entspannen sich, und die dehnbaren Bläschen ziehen sich von selbst zusammen und drücken die Luft hinaus.',
+    'The air sac walls attached around the airway help hold it open. The air goes out, and the sacs are back at the dashed line.': 'Die Bläschenwände, die rund um den Atemweg ansetzen, helfen, ihn offen zu halten. Die Luft geht hinaus, und die Bläschen sind wieder an der gestrichelten Linie.',
+    'Many walls between the air sacs are damaged. The sacs left are fewer and larger, and have lost much of their spring.': 'Viele Wände zwischen den Bläschen sind geschädigt. Die übrigen Bläschen sind weniger und größer und haben viel Spannkraft verloren.',
+    'The airway wall is swollen, thick mucus forms inside, and the muscle around it is tight. The airway is narrow.': 'Die Atemwegswand ist geschwollen, innen bildet sich zäher Schleim, und der Muskel darum ist angespannt. Der Atemweg ist eng.',
+    'Breathing out: less spring pushes the air out, and fewer walls hold the airway open. It narrows and can close, so air leaves slowly.': 'Ausatmen: Weniger Spannkraft drückt die Luft hinaus, und weniger Wände halten den Atemweg offen. Er wird enger und kann sich schließen; die Luft entweicht langsam.',
+    'The breath out ends with air still in the sacs, outside the dashed line. This trapped air keeps the lung over-full, so the next breath is harder, more so in exercise, when there is less time to breathe out.': 'Am Ende des Ausatmens ist noch Luft in den Bläschen, außerhalb der gestrichelten Linie. Diese gefangene Luft hält die Lunge überfüllt; der nächste Atemzug fällt schwerer, erst recht bei Belastung, wenn weniger Zeit zum Ausatmen bleibt.',
+    'A bronchodilator relaxes the muscle around the airway, so the airway opens wider.': 'Ein Bronchienerweiterer entspannt den Muskel um den Atemweg, sodass er sich weiter öffnet.',
+    'The damaged air sacs still have less spring. The medicine widens the airway; it does not give the sacs back their spring.': 'Die geschädigten Bläschen haben weiterhin weniger Spannkraft. Das Medikament weitet den Atemweg; es gibt den Bläschen ihre Spannkraft nicht zurück.',
+    'Breathing out: the wider airway lets air out more easily.': 'Ausatmen: Durch den weiteren Atemweg kommt die Luft leichter hinaus.',
+    'Less air tends to be trapped than without the medicine, but some still is.': 'Meist bleibt weniger Luft gefangen als ohne das Medikament, aber etwas bleibt trotzdem gefangen.',
+    // labels on the picture
+    'small airway': 'kleiner Atemweg',
+    'muscle around the airway': 'Muskel um den Atemweg',
+    'air sac walls attached\nto the airway hold it open': 'Bläschenwände, am Atemweg\nbefestigt, halten ihn offen',
+    'air sacs (alveoli)': 'Lungenbläschen (Alveolen)',
+    'tiny blood vessels\nin the sac walls': 'winzige Blutgefäße\nin den Bläschenwänden',
+    'dashed line: size after\nbreathing out': 'gestrichelte Linie: Größe\nnach dem Ausatmen',
+    'swollen airway wall': 'geschwollene\nAtemwegswand',
+    'mucus': 'Schleim',
+    'relaxed muscle': 'entspannter Muskel',
+    'tight muscle': 'angespannter Muskel',
+    'fewer walls left\nto hold it open': 'weniger Wände\nübrig, die ihn\noffen halten',
+    'airway wider': 'Atemweg weiter',
+    'airway narrows\non the breath out': 'Atemweg wird beim\nAusatmen enger',
+    'damaged air sacs:\nfewer, larger, less spring': 'geschädigte Lungenbläschen:\nweniger, größer,\nweniger Spannkraft',
+    'less trapped air': 'weniger gefangene Luft',
+    'trapped air': 'gefangene Luft',
+    'dashed line: healthy size\nafter breathing out': 'gestrichelte Linie: gesunde\nGröße nach dem Ausatmen'
+  };
+  function tr(s) { return lang === 'de' && Object.prototype.hasOwnProperty.call(DE, s) ? DE[s] : s; }
 
   // ---------- small geometry helpers ----------
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -554,16 +649,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
   // ---------- labels with thin leader lines ----------
   function label(text, at, pos, anchor) {
-    var lines = text.split('\n'), x = pos[0], y = pos[1];
+    var lines = tr(text).split('\n'), x = pos[0], y = pos[1];
     // the leader leaves from the end of the text nearer the part it names
     var wide = Math.max.apply(null, lines.map(function (l) { return l.length; })) * 10.4, left = anchor === 'end' ? x - wide : x, right = left + wide;
     var lx = at[0] > right ? right + 6 : at[0] < left ? left - 6 : at[0];
     var ly = (at[0] >= left && at[0] <= right) ? (at[1] > y ? y + (lines.length - 1) * 24 + 8 : y - 22) : y - 6 + (lines.length > 1 && at[1] > y + 12 ? 12 : 0);
-    var s = '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(lx) + '" y2="' + f(ly) + '" stroke="#26211f" stroke-width="1.4"/>' +
+    var s = '<g class="lab"><line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(lx) + '" y2="' + f(ly) + '" stroke="#26211f" stroke-width="1.4"/>' +
       '<circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="#26211f" stroke="#fffaf6" stroke-width="1.2"/>';
     s += '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'start') + '" font-size="21" font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif" fill="#26211f" stroke="#fffaf6" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round">';
     lines.forEach(function (l, i) { s += '<tspan x="' + x + '" dy="' + (i ? '1.15em' : '0') + '">' + l + '</tspan>'; });
-    return s + '</text>';
+    return s + '</text></g>';
   }
   var inCluster = function (p, k) { return [C[0] + (p[0] - C[0]) * k, C[1] + (p[1] - C[1]) * k]; };
   function nearestCell(cells, target, filter) {
@@ -618,18 +713,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
     var ph = phaseOf(S.t);
     $('marker').style.left = (S.t / T * 100).toFixed(2) + '%';
     if (ph !== S.lastPhase || S.kaseShown !== S.kase) {
-      $('phaseName').textContent = PHASE_NAME[ph];
+      $('phaseName').textContent = tr(PHASE_NAME[ph]);
       var sc = SCRIPT[S.kase], now = sc.at[ph];
       [].forEach.call($('steps').children, function (li, i) { li.classList.toggle('now', i === now); });
-      if (!S.playing) $('phaseLive').textContent = PHASE_NAME[ph];
+      if (!S.playing) $('phaseLive').textContent = tr(PHASE_NAME[ph]);
       S.lastPhase = ph; S.kaseShown = S.kase;
     }
   }
   function setScript() {
     var sc = SCRIPT[S.kase];
-    $('scriptTitle').textContent = sc.title;
+    $('scriptTitle').textContent = tr(sc.title);
     var ol = $('steps'); ol.textContent = '';
-    sc.steps.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; ol.appendChild(li); });
+    sc.steps.forEach(function (s) { var li = document.createElement('li'); li.textContent = tr(s); ol.appendChild(li); });
     S.kaseShown = null;
   }
 
@@ -646,12 +741,15 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
     raf = requestAnimationFrame(tick);
   }
   var playBtn = $('play'), stepBtn = $('step');
-  var ICON_PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span>';
-  var ICON_PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2 L12.5 7 L3 12.8 Z"/></svg><span>Play</span>';
+  var ICON_PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2 L12.5 7 L3 12.8 Z"/></svg>';
+  function playLabel() {
+    playBtn.innerHTML = S.playing ? ICON_PAUSE + '<span>' + tr('Pause') + '</span>' : ICON_PLAY + '<span>' + tr('Play') + '</span>';
+    playBtn.setAttribute('aria-label', tr(S.playing ? 'Pause the breath' : 'Play the breath'));
+  }
   function setPlaying(on) {
     S.playing = on && !reduce.matches;
-    playBtn.innerHTML = S.playing ? ICON_PAUSE : ICON_PLAY;
-    playBtn.setAttribute('aria-label', S.playing ? 'Pause the breath' : 'Play the breath');
+    playLabel();
     playBtn.setAttribute('aria-pressed', String(S.playing));
     playBtn.hidden = !!reduce.matches;
     if (S.playing && !raf) { last = 0; raf = requestAnimationFrame(tick); }
@@ -684,9 +782,47 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
   window.addEventListener('resize', function () { fitView(); });
   if (window.ResizeObserver) new ResizeObserver(function () { fitView(); }).observe($('pic'));
+  // ---------- the language switch ----------
+  // Collect every fixed text node and aria-label once, in English; the parts the script rewrites are left out.
+  var DYN = { play: 1, phaseName: 1, phaseLive: 1, scriptTitle: 1, steps: 1, labels: 1 };
+  var STATIC = [], ATTRS = [], EN_TITLE = document.title;
+  (function collect(n) {
+    if (n.nodeType === 1) {
+      if (/^(SCRIPT|STYLE|SELECT)$/i.test(n.nodeName) || n.getAttribute('lang') || DYN[n.id]) return;
+      if (n.hasAttribute('aria-label')) ATTRS.push([n, 'aria-label', n.getAttribute('aria-label')]);
+      for (var c = n.firstChild; c; c = c.nextSibling) collect(c);
+    } else if (n.nodeType === 3 && n.nodeValue.trim()) STATIC.push([n, n.nodeValue]);
+  })(document.body);
+  var langSel = $('lang');
+  function applyLang(l) {
+    lang = l === 'de' ? 'de' : 'en';
+    document.documentElement.lang = lang;
+    langSel.value = lang;
+    document.title = tr(EN_TITLE);
+    STATIC.forEach(function (s) {
+      var m = s[1].match(/^(\s*)([\s\S]*?)(\s*)$/);
+      s[0].nodeValue = lang === 'de' ? m[1] + tr(m[2]) + m[3] : s[1];
+    });
+    ATTRS.forEach(function (a) { a[0].setAttribute(a[1], tr(a[2])); });
+    playLabel();
+    setScript(); S.lastPhase = ''; render();
+  }
+  function pickLang() {
+    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'de' || q === 'en') return q; } catch (e) {}
+    try { var st = localStorage.getItem(LANG_KEY); if (st === 'de' || st === 'en') return st; } catch (e) {}
+    return /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  }
+  langSel.addEventListener('change', function () {
+    try { localStorage.setItem(LANG_KEY, langSel.value); } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', langSel.value); history.replaceState(null, '', u.href); } } catch (e) {}
+    applyLang(langSel.value);
+  });
+  lang = pickLang();
+
   fitView();
   setScript();
   if (reduce.matches) { S.t = MOMENTS[0]; setPlaying(false); } else setPlaying(true);
+  applyLang(lang);
   // exposed for the page's own test
   window.__copd = { state: S, render: render };
 })();
