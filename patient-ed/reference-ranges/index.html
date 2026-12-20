@@ -6,377 +6,450 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Normal ranges on a lab report</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/reference-ranges/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md, REBUILD-BRIEF.md). John's clean style tokens from references/clean-style/clean.css. Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. -->
 <style>
-/* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
-  --plate: #f4f1ea;
+  --border: rgba(11,11,11,0.12); --series-1: #2a78d6; --series-2: #eb6834; --warning: #fab219;
+  --wall-1: #efe9e1; --wall-2: #e4dbcf; --base: #cbbfae; --floor-1: #d9cdbb; --floor-2: #efe6d8; --tile: rgba(110,90,60,0.10);
+  --ruler: #fbf7ee; --ruler-edge: #b8a98f; --tick: #6d6252; --label: #2c2722; --label-2: #5b534a; --halo: rgba(250,246,239,0.94);
+  --band: rgba(42,120,214,0.13); --band-line: #2a6fc4; --old-line: #6d6252; --out: #d4602a; --hl: #173f73;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
-    --plate: #e9e5dc;
+    --border: rgba(255,255,255,0.12); --series-1: #3987e5; --series-2: #d95926; --warning: #fab219;
+    --wall-1: #2a2724; --wall-2: #23201d; --base: #3b3530; --floor-1: #3a332b; --floor-2: #2b2621; --tile: rgba(255,240,220,0.06);
+    --ruler: #e9e2d3; --ruler-edge: #8d806b; --tick: #5a4f40; --label: #f0ebe3; --label-2: #c9c0b4; --halo: rgba(26,24,22,0.92);
+    --band: rgba(80,150,235,0.20); --band-line: #6aa8f0; --old-line: #d9cfbf; --out: #f08a55; --hl: #9cc6ff;
   }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-tap-highlight-color: transparent;
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 20px;
 }
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 20px 10px; display: flex; flex-direction: column; gap: 8px;
-}
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.top { display: flex; align-items: flex-start; gap: 14px; }
-.top .titles { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.allpages { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 14px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; margin-top: -4px; }
-.allpages:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; position: relative; }
-.panel.pb::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
-.pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.schem { margin: 0; font-size: 13px; color: var(--muted); }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 16px; }
-svg .ptitle { fill: var(--ink); font-size: 20px; font-weight: 650; }
-svg .lab-dark { fill: #2a2723; font-size: 16px; }
-svg .range-lab { fill: #1d4f8f; font-size: 17px; font-weight: 650; }
-svg .range-sub { fill: #1d4f8f; font-size: 15px; }
-svg .out-lab { fill: #8a3a12; font-size: 15px; font-weight: 650; }
-svg .small-dark { fill: #4a4640; font-size: 14px; }
-.lead-dark { stroke: #3a3631; stroke-width: 1.2; fill: none; }
-.plate { fill: var(--plate); }
-.person { transition: transform 0.35s ease-out, opacity 0.35s ease-out; }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 5.5em; }
-.cap b { font-weight: 650; }
-.cap.a { --c: var(--series-1); }
-.cap.b { --c: var(--series-3); }
-.ctl { padding-top: 6px; border-top: 1px solid var(--grid); }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--grid), #9db8d9); }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--series-1); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t1 { left: 50%; transform: translateX(-50%); color: var(--muted); }
-.ticks .t2 { right: 0; }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+h1 .sub { font-weight: 400; color: var(--ink-2); }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* the toolbar over the picture */
+.toolbar { grid-column: 1; display: flex; gap: 10px; align-items: stretch; }
+.seg { flex: 1 1 auto; display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg button { flex: 1 1 0; font: inherit; font-size: 15.5px; line-height: 1.15; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); min-height: 50px; padding: 4px 10px; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.play { flex: none; font: inherit; font-size: 15.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-height: 50px; min-width: 168px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.play svg { width: 14px; height: 14px; flex: none; }
+
+/* the picture */
+figure.pic { grid-column: 1; margin: 0; min-height: 0; min-width: 0; position: relative; border-radius: 12px; overflow: hidden; }
+figure.pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--label); font-size: 19px; }
+svg .t-title { font-size: 27px; font-weight: 700; }
+svg .t-sub { font-size: 18px; fill: var(--label-2); }
+svg .t-count { font-size: 19px; font-weight: 650; fill: var(--band-line); }
+svg .t-bold { font-weight: 650; }
+svg .t-out { font-weight: 650; fill: var(--out); }
+svg .t-hl { font-weight: 650; fill: var(--hl); }
+svg .t-small { font-size: 17px; fill: var(--label-2); }
+svg .halo { paint-order: stroke; stroke: var(--halo); stroke-width: 6px; stroke-linejoin: round; }
+svg .lead { stroke: var(--label); stroke-width: 1.4; fill: none; }
+svg .lead-out { stroke: var(--out); stroke-width: 1.6; fill: none; }
+svg .lead-hl { stroke: var(--hl); stroke-width: 1.6; fill: none; }
+.wall-1 { stop-color: var(--wall-1); } .wall-2 { stop-color: var(--wall-2); }
+.floor-1 { stop-color: var(--floor-1); } .floor-2 { stop-color: var(--floor-2); }
+.f-base { fill: var(--base); } .s-tile { stroke: var(--tile); }
+.f-ruler { fill: var(--ruler); stroke: var(--ruler-edge); } .s-tick { stroke: var(--tick); }
+.f-band { fill: var(--band); } .s-band { stroke: var(--band-line); } .s-old { stroke: var(--old-line); }
+.s-out { stroke: var(--out); } .s-hl { stroke: var(--hl); }
+/* people: placed by transform; the build drops each one in */
+.pp { transition: transform 1s cubic-bezier(.45,.05,.3,1); }
+.pp .body { transition: opacity .35s ease, transform .35s ease; }
+.pp:not(.in) .body { opacity: 0; transform: translateY(-34px); }
+.fade { transition: opacity .5s ease; }
+#scene.building .after { opacity: 0; }
+.mv { transition: transform 1s cubic-bezier(.45,.05,.3,1), opacity .5s ease; }
+
+/* the doctor's script */
+.side { grid-column: 2; grid-row: 2 / 4; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--series-1); padding-top: 8px; }
+.script h2 { font-size: 19px; margin: 0 0 6px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { margin: 0 0 8px; font-size: 16px; line-height: 1.38; border-radius: 6px; transition: background .3s; }
+.script li.now { background: rgba(42,120,214,0.12); }
+.script li::marker { font-weight: 650; }
+.script sup { font-size: 10.5px; color: var(--muted); margin-left: 1px; }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 12px; }
+.foot .muted { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+details.sources > summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface); white-space: nowrap; }
 details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
 details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 58px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
+  position: fixed; left: 12px; right: 12px; bottom: 66px; max-height: 70vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 16px; z-index: 5; font-size: 14px; line-height: 1.38;
 }
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
+details.sources ol { margin: 6px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 8px; }
 details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-@media (max-width: 900px) { main { padding: 12px 16px 10px; } }
-/* Portrait: the two labs stack, each with its words beside it. */
+details.sources p { margin: 6px 0; }
+
 @media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
-  .pic { height: 100%; }
-  .panel.pb::before { left: 0; right: 0; top: -8px; bottom: auto; width: auto; height: 2px; }
-  .cap { font-size: 18px; min-height: 0; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .side { grid-column: 1; grid-row: 4; }
+  .script ol { columns: 2; column-gap: 26px; }
+  .script li { break-inside: avoid; }
 }
+/* Guide mode (index.html?guide): only the label-free crowd and room, written as the guide for the painting tool. */
+body.guide .app > *:not(.pic), body.guide #labels, body.guide .ranges, body.guide .ring, body.guide #ruler, body.guide #tube { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <div class="titles">
-      <h1>Normal ranges on a lab report: where they come from</h1>
-      <span class="sub">Slide to test more healthy people. Watch the range take shape.</span>
+<div class="app">
+  <header>
+    <div>
+      <h1>Normal ranges on a lab report <span class="sub">&middot; where the range comes from, and why labs differ</span></h1>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
     </div>
     <a class="allpages" id="allpages" href="../index.html">All pages</a>
-  </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+  </header>
 
-  <p class="phase" id="phase" aria-live="polite"></p>
-
-  <div class="panels" id="panels">
-    <section class="panel pa">
-      <div class="pic">
-        <svg id="svgA" viewBox="0 0 520 422" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleA">
-          <title id="titleA">Schematic chart: each figure is one healthy person tested by Lab A, placed from a lower result on the left to a higher result on the right.</title>
-          <defs>
-            <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0.15"/><stop offset="0.8" stop-color="#000000" stop-opacity="0.05"/><stop offset="1" stop-color="#000000" stop-opacity="0.18"/>
-            </linearGradient>
-            <linearGradient id="gBlood" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#7d1218"/><stop offset="0.35" stop-color="#a51e24"/><stop offset="1" stop-color="#5c0c10"/>
-            </linearGradient>
-            <linearGradient id="gRack" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#d9dde2"/><stop offset="1" stop-color="#a7aeb6"/>
-            </linearGradient>
-            <radialGradient id="pN" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#b3bcc6"/><stop offset="1" stop-color="#5f6b78"/></radialGradient>
-            <radialGradient id="pIn" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#8db7ea"/><stop offset="1" stop-color="#1f5fae"/></radialGradient>
-            <radialGradient id="pOut" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6ae86"/><stop offset="1" stop-color="#c24e1c"/></radialGradient>
-            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#2a2723" flood-opacity="0.25"/>
-            </filter>
-            <g id="rack">
-              <!-- a rack of blood sample tubes, front view -->
-              <rect x="0" y="40" width="84" height="12" rx="3" fill="url(#gRack)" stroke="#7b838c" stroke-width="1"/>
-              <g id="tubes"></g>
-              <rect x="0" y="52" width="84" height="16" rx="3" fill="url(#gRack)" stroke="#7b838c" stroke-width="1"/>
-              <rect x="4" y="68" width="6" height="4" fill="#8e959d"/><rect x="74" y="68" width="6" height="4" fill="#8e959d"/>
-            </g>
-          </defs>
-          <text class="ptitle" x="12" y="26">Lab A: testing method 1</text>
-          <rect class="plate" x="6" y="36" width="508" height="380" rx="10"/>
-          <g class="band" id="bandA"></g>
-          <g class="axis">
-            <line x1="24" y1="344" x2="496" y2="344" stroke="#6f6a5e" stroke-width="2"/>
-            <path d="M24,344 l9,-5 v10 z M496,344 l-9,-5 v10 z" fill="#6f6a5e"/>
-            <text class="small-dark" x="22" y="406">&larr; Lower result</text>
-            <text class="small-dark" x="498" y="406" text-anchor="end">Higher result &rarr;</text>
-            <text class="small-dark" x="260" y="406" text-anchor="middle">One blood test, no numbers</text>
-          </g>
-          <use href="#rack" x="420" y="42" class="rackuse" style="display:none"/>
-          <image class="rackimg" href="data:image/jpeg;base64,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" x="417" y="40" width="90" height="75" preserveAspectRatio="xMidYMid meet"/>
-          <text class="small-dark rackcap" x="462" y="130" text-anchor="middle">Blood samples</text>
-          <g id="peopleA" filter="url(#soft)"></g>
-          <g id="labelsA"></g>
-        </svg>
-      </div>
-      <p class="cap a" id="capA"></p>
-    </section>
-    <section class="panel pb">
-      <div class="pic">
-        <svg id="svgB" viewBox="0 0 520 422" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleB">
-          <title id="titleB">Schematic chart: each figure is one healthy person tested by Lab B, which uses a different testing method, placed from a lower result to a higher result.</title>
-          <text class="ptitle" x="12" y="26">Lab B: testing method 2</text>
-          <rect class="plate" x="6" y="36" width="508" height="380" rx="10"/>
-          <g class="band" id="bandB"></g>
-          <g class="axis">
-            <line x1="24" y1="344" x2="496" y2="344" stroke="#6f6a5e" stroke-width="2"/>
-            <path d="M24,344 l9,-5 v10 z M496,344 l-9,-5 v10 z" fill="#6f6a5e"/>
-            <text class="small-dark" x="22" y="406">&larr; Lower result</text>
-            <text class="small-dark" x="498" y="406" text-anchor="end">Higher result &rarr;</text>
-            <text class="small-dark" x="260" y="406" text-anchor="middle">Same test, another method</text>
-          </g>
-          <image class="rackimg" href="data:image/jpeg;base64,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" x="417" y="40" width="90" height="75" preserveAspectRatio="xMidYMid meet"/>
-          <text class="small-dark rackcap" x="462" y="130" text-anchor="middle">Blood samples</text>
-          <g id="peopleB" filter="url(#soft)"></g>
-          <g id="labelsB"></g>
-        </svg>
-      </div>
-      <p class="cap b" id="capB"></p>
-    </section>
-  </div>
-  <p class="schem">Schematic drawing, not to scale. Each figure is one healthy person; a real lab tests a much larger group. The spread, the shapes and the gap between the two labs are drawn to show the idea, not measured.</p>
-
-  <div class="ctl">
-    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="How many healthy people each lab has tested" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="">
-      <div class="track"></div>
-      <div class="thumb" id="thumb"></div>
+  <div class="toolbar">
+    <div class="seg cases" role="group" aria-label="Choose the case to show">
+      <button type="button" data-case="A" aria-pressed="true">One lab&rsquo;s range</button>
+      <button type="button" data-case="B" aria-pressed="false">Another lab</button>
+      <button type="button" data-case="C" aria-pressed="false">Standardised test</button>
     </div>
-    <div class="ticks" aria-hidden="true"><span class="t0">&larr; A few people</span><span class="t1">Healthy people tested by each lab</span><span class="t2">The whole group &rarr;</span></div>
+    <button type="button" class="play" id="play" aria-label="Test the group">
+      <svg id="playIco" viewBox="0 0 14 14" aria-hidden="true"><path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg>
+      <span id="playTxt">Test the group</span>
+    </button>
   </div>
 
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (4) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li>MedlinePlus Medical Tests (National Library of Medicine, NIH). <i>How to Understand Your Lab Results</i>. Last updated 4 September 2025. "What is a laboratory test?", "What is a reference range?" <a href="https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/">medlineplus.gov/lab-tests/how-to-understand-your-lab-results/</a></li>
-          <li>MedlinePlus Health Topics (NLM, NIH). <i>Laboratory Tests</i>. Last updated 12 September 2025. "Summary". <a href="https://medlineplus.gov/laboratorytests.html">medlineplus.gov/laboratorytests.html</a></li>
-          <li>National Cancer Institute (NIH). <i>NCI Dictionary of Cancer Terms: reference range</i> (also "reference interval"). Read 19 December 2026. <a href="https://www.cancer.gov/publications/dictionaries/cancer-terms/def/reference-range">www.cancer.gov/publications/dictionaries/cancer-terms/def/reference-range</a></li>
-          <li>National Cancer Institute (NIH). <i>Tests and Procedures Used to Diagnose Cancer</i> (How Cancer Is Diagnosed). Updated 17 January 2023. "Lab tests". <a href="https://www.cancer.gov/about-cancer/diagnosis-staging/understanding-lab-tests-fact-sheet">www.cancer.gov/about-cancer/diagnosis-staging/understanding-lab-tests-fact-sheet</a></li>
-        </ol>
-        <p>The drawing is a schematic. The number of figures, where each one sits, the shape of each pile and the gap between Lab A and Lab B are drawn to show the idea and are not measurements. The one number on the page, 95 in 100, is quoted from the National Cancer Institute.</p>
-      </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
-</main>
+  <figure class="pic" id="picwrap">
+    <svg id="pic" viewBox="0 0 1000 790" preserveAspectRatio="xMidYMid meet" role="img" data-case="A" data-playing="0" data-tested="100"
+         aria-label="Schematic: 100 healthy people standing on a floor, lined up by their result on one blood test from lower on the left to higher on the right. People with about the same result stand one behind the other, so the crowd piles up where most results fall. The lab's normal range is painted on the floor around 95 of them; 5 healthy people stand outside it.">
+      <defs>
+        <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="wall-1"/><stop offset="1" class="wall-2"/></linearGradient>
+        <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="floor-1"/><stop offset="1" class="floor-2"/></linearGradient>
+        <radialGradient id="glow" cx="0.5" cy="0.15" r="0.75"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="shadowG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3b2a18" stop-opacity="0.38"/><stop offset="1" stop-color="#3b2a18" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.20"/><stop offset="0.38" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.7" stop-color="#000" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0.30"/>
+        </linearGradient>
+        <linearGradient id="legShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.18"/><stop offset="0.25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>
+        <radialGradient id="headShade" cx="0.36" cy="0.3" r="0.75"><stop offset="0" stop-color="#fff" stop-opacity="0.30"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.28"/></radialGradient>
+        <radialGradient id="hairShine" cx="0.35" cy="0.25" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/><stop offset="0.35" stop-color="#eef3f6" stop-opacity="0.5"/><stop offset="1" stop-color="#b9c7cf" stop-opacity="0.7"/></linearGradient>
+        <linearGradient id="refLiquid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9c46a"/><stop offset="1" stop-color="#b98a2a"/></linearGradient>
+        <clipPath id="plateClip"><rect x="0" y="0" width="1000" height="790"/></clipPath>
+      </defs>
+      <g id="scene" clip-path="url(#plateClip)">
+        <g id="room"></g>
+        <g id="ranges" class="ranges"></g>
+        <g id="ruler"></g>
+        <g id="tube" class="mv" opacity="0"></g>
+        <g id="crowd"></g>
+        <g id="labels"></g>
+      </g>
+    </svg>
+  </figure>
+
+  <aside class="side">
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="caseTitle"></h2>
+      <ol id="steps"></ol>
+    </div>
+    <div class="foot">
+      <details class="sources" id="sources">
+        <summary>Sources (7)</summary>
+        <div class="srcbody">
+          <p><b>Sources for every statement on this page.</b> Numbers after a step point to this list. Each source was opened and read.</p>
+          <ol id="sourceList">
+            <li>MedlinePlus, U.S. National Library of Medicine (NIH). <i>How to Understand Your Lab Results.</i> Last updated 4 September 2025. &ldquo;What is a laboratory test?&rdquo; and &ldquo;What is a reference range?&rdquo; <a href="https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/">medlineplus.gov/lab-tests/how-to-understand-your-lab-results/</a></li>
+            <li>MedlinePlus, U.S. National Library of Medicine (NIH). <i>Laboratory Tests</i> (health topic). Last updated 12 September 2025. &ldquo;Summary&rdquo;. <a href="https://medlineplus.gov/laboratorytests.html">medlineplus.gov/laboratorytests.html</a></li>
+            <li>National Cancer Institute (NIH). <i>NCI Dictionary of Cancer Terms: reference range.</i> Read 19 December 2026. <a href="https://www.cancer.gov/publications/dictionaries/cancer-terms/def/reference-range">www.cancer.gov/publications/dictionaries/cancer-terms/def/reference-range</a></li>
+            <li>National Cancer Institute (NIH). <i>Tests and Procedures Used to Diagnose Cancer</i> (How Cancer Is Diagnosed). Updated 17 January 2023. &ldquo;Lab tests&rdquo;. <a href="https://www.cancer.gov/about-cancer/diagnosis-staging/understanding-lab-tests-fact-sheet">www.cancer.gov/about-cancer/diagnosis-staging/understanding-lab-tests-fact-sheet</a></li>
+            <li>Centers for Disease Control and Prevention (CDC). <i>About Clinical Standardization Programs.</i> 24 April 2024. <a href="https://www.cdc.gov/clinical-standardization-programs/about/index.html">www.cdc.gov/clinical-standardization-programs/about/index.html</a></li>
+            <li>Centers for Disease Control and Prevention (CDC). <i>What is Laboratory Test Standardization?</i> 24 April 2024. <a href="https://www.cdc.gov/clinical-standardization-programs/about/what-is-standardization.html">www.cdc.gov/clinical-standardization-programs/about/what-is-standardization.html</a></li>
+            <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIH). <i>The A1C Test &amp; Diabetes.</i> Last reviewed April 2018. &ldquo;How is the A1C test used to diagnose type 2 diabetes and prediabetes?&rdquo; (the NGSP paragraph). <a href="https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test">www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test</a></li>
+          </ol>
+          <p><b>About the picture.</b> A schematic drawing, not to scale. Each figure is one healthy person; a real lab tests a much larger group. The ruler has no numbers and stands for no particular test. Where each person stands, the shape of the crowd, which end the five outside people fall at, and how far Lab B&rsquo;s method moves the results are drawn to show the idea, not measured. The page gives no real test&rsquo;s range or cut-off and does not read anyone&rsquo;s result.</p>
+          <p>Not yet reviewed by a clinician.</p>
+        </div>
+      </details>
+      <p class="muted">Schematic: each figure is one healthy person. Not yet reviewed by a clinician.</p>
+    </div>
+  </aside>
+</div>
 
 <script>
-(function () {
+(() => {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg';
-  var S = { t: 0 };            // slider position, 0 = a few people tested, 1 = the whole group
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (/[?&]guide\b/.test(location.search)) document.body.classList.add('guide');
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
+  // ---------- the floor and the ruler: bins of one result each, rows going back ----------
+  const X0 = -100, BW = 52, NB = 21, FRONT = 640, DX = 9, DY = 21, PS = 1.28, HORIZON = 248;
+  const edge = b => X0 + BW * b, mid = b => X0 + BW * (b + 0.5);
+  const at = (x, d) => [x + DX * d, FRONT - DY * d];          // a point d rows back from the front row's feet
+  const f = v => (+v).toFixed(1);
+
+  // Lab A: 100 healthy people. 95 stand in bins 4 to 12 (the range), 2 below it in bin 3 and 3 above it in bins 13 and 14.
+  const COUNTS = { 3: 2, 4: 4, 5: 8, 6: 12, 7: 15, 8: 17, 9: 15, 10: 12, 11: 8, 12: 4, 13: 2, 14: 1 };
+  const RANGE = { A: [4, 12], B: [6, 14], C: [4, 12] };       // bins inside each lab's range
+  const SHIFT = { A: 0, B: 2, C: 0 };                          // Lab B's method reads every person 2 ticks higher (drawn, not measured)
+  const HL = { bin: 11, row: 0 };                              // the one person followed between labs
+
+  // A small seeded random source, so the crowd looks the same on every visit.
+  let seed = 20261220; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const SKIN = ['#f3cfb3', '#e8b892', '#d9a27a', '#c48a60', '#a96f47', '#8a5636', '#6b4029', '#f0c3a0', '#dcae8c'];
+  const HAIR = ['#2a211d', '#3b2a20', '#5a3d27', '#7a5434', '#a8814f', '#d3bb8e', '#8e8984', '#c9c6c0', '#1b1816'];
+  const SHIRT = ['#5b7fa6', '#7c9c78', '#b8644d', '#8a6d9f', '#4f8a87', '#d58b69', '#6d7b8b', '#8f9a6a', '#b37c9b', '#e3d7c3', '#3f5f7d', '#9fb7c9', '#c5534f', '#5e6e5a', '#a0522d'];
+  const LEGS = ['#353b4a', '#2e3a46', '#584c42', '#6c6861', '#34485c', '#4a3a33', '#7c8796', '#3c3c3c'];
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+
+  const people = [];
+  for (const b of Object.keys(COUNTS).map(Number)) for (let r = 0; r < COUNTS[b]; r++) {
+    const hl = b === HL.bin && r === HL.row;
+    people.push({ bin: b, row: r, hl, jx: (rnd() - 0.5) * 6, jy: (rnd() - 0.5) * 3,
+      skin: pick(SKIN), hair: pick(HAIR), shirt: hl ? '#ffd21f' : pick(SHIRT), legs: pick(LEGS), style: Math.floor(rnd() * 6), dress: rnd() < 0.22,
+      bw: 0.9 + rnd() * 0.22, hf: 0.93 + rnd() * 0.13 });
   }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
+
+  // ---------- one person, drawn standing with their feet at (0, 0), about 80 units tall ----------
+  function personSVG(p) {
+    const w = p.bw, s = p.skin, sd = mix(s, '#3a2214', 0.25), sh = p.shirt, shd = mix(sh, '#1b1410', 0.28), lg = p.legs, lgd = mix(lg, '#000000', 0.25), hr = p.hair;
+    const torso = `M${f(-12 * w)},-59 C${f(-12.6 * w)},-52 ${f(-10.2 * w)},-46 ${f(-9 * w)},-39 L${f(9 * w)},-39 C${f(10.2 * w)},-46 ${f(12.6 * w)},-52 ${f(12 * w)},-59 C${f(7 * w)},-63.6 ${f(-7 * w)},-63.6 ${f(-12 * w)},-59 Z`;
+    const armL = `M${f(-11.6 * w)},-59 C${f(-15.2 * w)},-53 ${f(-15.4 * w)},-45 ${f(-14.2 * w)},-37.5 L${f(-11.2 * w)},-37.5 C${f(-11.8 * w)},-44 ${f(-11.6 * w)},-51 ${f(-9 * w)},-56 Z`;
+    const armR = armL.replace(/(-?)(\d+\.\d)(,)/g, (m, sg, n, c) => (sg ? '' : '-') + n + c);
+    let o = '';
+    // feet and legs
+    if (p.dress) {
+      o += `<path d="M-6.2,-17 L-6.4,-3 L-3,-3 L-2.6,-17 Z M2.6,-17 L3,-3 L6.4,-3 L6.2,-17 Z" fill="${sd}"/>`;
+      o += `<path d="M${f(-9 * w)},-41 L${f(9 * w)},-41 C${f(11 * w)},-32 ${f(12.5 * w)},-24 ${f(13 * w)},-16 C${f(5 * w)},-14 ${f(-5 * w)},-14 ${f(-13 * w)},-16 C${f(-12.5 * w)},-24 ${f(-11 * w)},-32 ${f(-9 * w)},-41 Z" fill="${shd}"/>`;
+      o += `<path d="M${f(-9 * w)},-41 L${f(9 * w)},-41 C${f(11 * w)},-32 ${f(12.5 * w)},-24 ${f(13 * w)},-16 C${f(5 * w)},-14 ${f(-5 * w)},-14 ${f(-13 * w)},-16 C${f(-12.5 * w)},-24 ${f(-11 * w)},-32 ${f(-9 * w)},-41 Z" fill="url(#bodyShade)"/>`;
+    } else {
+      o += `<path d="M${f(-8.6 * w)},-40 L-0.8,-40 L-1.6,-3 L${f(-7.4 * w)},-3 Z" fill="${lg}"/><path d="M0.8,-40 L${f(8.6 * w)},-40 L${f(7.4 * w)},-3 L1.6,-3 Z" fill="${lgd}"/>`;
+      o += `<path d="M${f(-8.6 * w)},-40 L${f(8.6 * w)},-40 L${f(7.4 * w)},-3 L${f(-7.4 * w)},-3 Z" fill="url(#legShade)"/>`;
+    }
+    o += `<ellipse cx="-4.9" cy="-2" rx="4.4" ry="2.4" fill="#2b2521"/><ellipse cx="4.9" cy="-2" rx="4.4" ry="2.4" fill="#231e1b"/>`;
+    // long hair falls behind the shoulders
+    if (p.style === 1) o += `<path d="M-8.4,-75 C-9.6,-86 9.6,-86 8.4,-75 L9.4,-57 C5,-54.5 -5,-54.5 -9.4,-57 Z" fill="${mix(hr, '#000000', 0.15)}"/>`;
+    if (p.style === 4) o += `<ellipse cx="0" cy="-76.5" rx="10" ry="9.6" fill="${hr}"/><ellipse cx="0" cy="-76.5" rx="10" ry="9.6" fill="url(#hairShine)"/>`;
+    // body and arms
+    o += `<path d="${armL}" fill="${shd}"/><path d="${armR}" fill="${shd}"/>`;
+    o += `<path d="${torso}" fill="${sh}"/><path d="${torso}" fill="url(#bodyShade)"/>`;
+    o += `<circle cx="${f(-12.7 * w)}" cy="-35.6" r="2.5" fill="${sd}"/><circle cx="${f(12.7 * w)}" cy="-35.6" r="2.5" fill="${sd}"/>`;
+    // neck, collar and head
+    o += `<path d="M-2.9,-67 L2.9,-67 L3.2,-60.5 L-3.2,-60.5 Z" fill="${sd}"/><path d="M-4.6,-61.8 Q0,-57.6 4.6,-61.8" fill="none" stroke="${shd}" stroke-width="1.1"/>`;
+    o += `<ellipse cx="0" cy="-73.5" rx="7.1" ry="8.4" fill="${s}"/><ellipse cx="0" cy="-73.5" rx="7.1" ry="8.4" fill="url(#headShade)"/>`;
+    o += `<ellipse cx="-7" cy="-72.5" rx="1.3" ry="2.1" fill="${sd}"/><ellipse cx="7" cy="-72.5" rx="1.3" ry="2.1" fill="${sd}"/>`;
+    // hair on top
+    const cap = 'M-7.5,-73.5 C-8,-81.5 -4.2,-84.2 0,-84.2 C4.6,-84.2 8,-81.2 7.5,-73.5 C6.4,-77.6 3.4,-79.6 0,-79.4 C-3.2,-79.6 -6.2,-77.8 -7.5,-73.5 Z';
+    if (p.style === 0 || p.style === 1 || p.style === 2 || p.style === 5) o += `<path d="${cap}" fill="${hr}"/><path d="${cap}" fill="url(#hairShine)"/>`;
+    if (p.style === 2) o += `<circle cx="0" cy="-85.4" r="3.6" fill="${hr}"/>`;
+    if (p.style === 3) o += `<path d="M-7.3,-71.5 C-7.6,-76 -6.4,-78.4 -4.8,-79 L-5.4,-71.5 Z M7.3,-71.5 C7.6,-76 6.4,-78.4 4.8,-79 L5.4,-71.5 Z" fill="${mix(hr, '#ffffff', 0.35)}"/>`;
+    return o;
   }
-  function clamp(x) { return Math.max(0, Math.min(1, x)); }
 
-  // ---------- the rack of blood sample tubes (drawn once, used in both pictures) ----------
-  var CAPS = ['#7b4fa6', '#c8362f', '#e0b23a', '#5aa9d6', '#7b4fa6'];
-  var gT = document.getElementById('tubes');
-  for (var i = 0; i < 5; i++) {
-    var x = 8 + i * 15;
-    el('rect', { x: x, y: 8, width: 11, height: 52, rx: 5.5, fill: '#f3f4f5', stroke: '#9aa1a8', 'stroke-width': 0.8 }, gT);
-    var top = 20 + (i % 3) * 3;   // flat blood surface, rounded tube bottom
-    el('path', { d: 'M' + (x + 0.8) + ',' + top + ' H' + (x + 10.2) + ' V54.5 A4.7,4.7 0 0 1 ' + (x + 0.8) + ',54.5 Z', fill: 'url(#gBlood)' }, gT);
-    el('rect', { x: x + 0.8, y: top, width: 9.4, height: 1.2, fill: '#c9575b', opacity: 0.8 }, gT);
-    el('rect', { x: x, y: 8, width: 11, height: 52, rx: 5.5, fill: 'url(#gGlass)' }, gT);
-    el('rect', { x: x - 1, y: 0, width: 13, height: 11, rx: 2.5, fill: CAPS[i], stroke: 'rgba(0,0,0,0.35)', 'stroke-width': 0.8 }, gT);
-    el('rect', { x: x + 1, y: 1.5, width: 3, height: 8, rx: 1.5, fill: '#ffffff', opacity: 0.35 }, gT);
+  // ---------- build the room, the ruler and the crowd once ----------
+  const el = (tag, attrs, parent, html) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+  const $ = id => document.getElementById(id);
+  const room = $('room'), rangesG = $('ranges'), rulerG = $('ruler'), crowd = $('crowd'), labels = $('labels'), tubeG = $('tube');
+
+  el('rect', { id: 'plate', x: 0, y: 0, width: 1000, height: 790, fill: 'none' }, room);
+  el('rect', { x: 0, y: 0, width: 1000, height: HORIZON, fill: 'url(#wallG)' }, room);
+  el('rect', { x: 0, y: 0, width: 1000, height: HORIZON, fill: 'url(#glow)' }, room);
+  el('rect', { x: 0, y: HORIZON - 10, width: 1000, height: 12, class: 'f-base' }, room);
+  el('rect', { x: 0, y: HORIZON + 2, width: 1000, height: 790 - HORIZON, fill: 'url(#floorG)' }, room);
+  let tiles = '';
+  for (let b = -6; b <= NB + 2; b += 2) { const [x1, y1] = at(edge(b), -8.5), [x2, y2] = at(edge(b), (FRONT - HORIZON - 2) / DY); tiles += `M${f(x1)},${f(y1)} L${f(x2)},${f(y2)} `; }
+  for (let d = -6; d <= 18.6; d += 3) { const y = FRONT - DY * d; tiles += `M0,${f(y)} L1000,${f(y)} `; }
+  el('path', { d: tiles, class: 's-tile', 'stroke-width': 1.2, fill: 'none' }, room);
+
+  // The ruler painted along the front of the floor: one tick per result step, no numbers.
+  { const d0 = -0.9, d1 = -2.1, [ax, ay] = at(edge(2) - 26, d0), [bx] = at(edge(20) + 22, d0), [cx, cy] = at(edge(20) + 22, d1), [dx2] = at(edge(2) - 26, d1);
+    el('path', { d: `M${f(ax)},${f(ay)} L${f(bx)},${f(ay)} L${f(cx)},${f(cy)} L${f(dx2)},${f(cy)} Z`, class: 'f-ruler', 'stroke-width': 1.2 }, rulerG);
+    let t = ''; for (let b = 2; b <= 20; b++) { const [x, y] = at(edge(b), d0); t += `M${f(x)},${f(y)} l${f(-DX * 0.55)},${f(DY * 0.55)} `; }
+    el('path', { d: t, class: 's-tick', 'stroke-width': 1.6, fill: 'none' }, rulerG); }
+
+  // People: drawn from the back row to the front, so those in front hide the legs of those behind.
+  const byRow = people.map((p, i) => i).sort((a, b) => people[b].row - people[a].row || people[a].bin - people[b].bin);
+  for (const i of byRow) {
+    const p = people[i], s = PS * (1 - 0.021 * p.row) * p.hf;
+    const g = el('g', { class: 'pp', 'data-i': i }, crowd);
+    const body = el('g', { class: 'body' }, g);
+    el('ellipse', { cx: 2, cy: 0, rx: 15 * s, ry: 4.2 * s, fill: 'url(#shadowG)' }, body);
+    p.ring = el('ellipse', { class: 'ring after fade', cx: 0, cy: 0, rx: 17 * s, ry: 5.2 * s, fill: 'none', 'stroke-width': 2.6, opacity: 0 }, body);
+    el('g', { transform: `scale(${f(s)})` }, body, personSVG(p));
+    p.g = g;
   }
+  const xy = (p, c) => [mid(p.bin + SHIFT[c]) + DX * p.row + p.jx, FRONT - DY * p.row + p.jy];
 
-  // ---------- the healthy people ----------
-  // 40 healthy people per lab, in 11 columns from a lower to a higher result.
-  // 38 of 40 (95 in 100) fall inside the range; one at each end falls outside.
-  var COUNTS = [1, 2, 3, 5, 6, 6, 6, 5, 3, 2, 1];
-  var N = 40, START = 3;
-  function colX(bin) { return 45 + bin * 30; }
-  function rowY(row) { return 340 - row * 31; }      // bottom of each figure
-
-  // A fixed pseudo-random arrival order, so the picture is the same every time.
-  var seed = 11;
-  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-  var slots = [];
-  COUNTS.forEach(function (c, col) { for (var k = 0; k < c; k++) slots.push(col); });
-  for (var s = slots.length - 1; s > 0; s--) { var j = Math.floor(rnd() * (s + 1)), tmp = slots[s]; slots[s] = slots[j]; slots[j] = tmp; }
-
-  function bust(parent) {
-    var g = el('g', { 'class': 'person' }, parent);
-    el('path', { d: 'M-11,0 C-11,-9 -6.5,-12.5 0,-12.5 C6.5,-12.5 11,-9 11,0 Z', 'class': 'body' }, g);
-    el('circle', { cx: 0, cy: -19, r: 6.5, 'class': 'head' }, g);
+  // The ranges on the floor: the current lab's (solid) and Lab A's (dashed, shown beside Lab B).
+  function rangeShape(lo, hi, dashed) {
+    const [a1, ay1] = at(edge(lo), -1.2), [a2, ay2] = at(edge(lo), 17.6), [b1] = at(edge(hi + 1), -1.2), [b2] = at(edge(hi + 1), 17.6);
+    const g = el('g', { class: 'mv' }, rangesG);
+    if (!dashed) el('path', { d: `M${f(a1)},${f(ay1)} L${f(b1)},${f(ay1)} L${f(b2)},${f(ay2)} L${f(a2)},${f(ay2)} Z`, class: 'f-band' }, g);
+    el('path', { d: `M${f(a1)},${f(ay1)} L${f(a2)},${f(ay2)} M${f(b1)},${f(ay1)} L${f(b2)},${f(ay2)}`, class: dashed ? 's-old' : 's-band', 'stroke-width': dashed ? 2.6 : 3.4, 'stroke-dasharray': dashed ? '9 7' : 'none', fill: 'none' }, g);
     return g;
   }
+  const oldRange = rangeShape(RANGE.A[0], RANGE.A[1], true), curRange = rangeShape(RANGE.A[0], RANGE.A[1], false);
 
-  function makeLab(id, offset) {
-    var gP = document.getElementById(id), people = [], filled = {};
-    slots.forEach(function (col, k) {
-      var row = filled[col] || 0; filled[col] = row + 1;
-      var g = bust(gP);
-      var outside = col === 0 || col === COUNTS.length - 1;
-      people.push({ g: g, x: colX(col + offset), y: rowY(row), outside: outside, shown: false });
+  // The shared reference sample (standardised test): a tube standing on the ruler at its known value.
+  const TUBE_BIN = 18;
+  { const x = mid(TUBE_BIN) + DX * 0.2, y = FRONT - 2;
+    tubeG.innerHTML = `<ellipse cx="${f(x + 2)}" cy="${f(y)}" rx="13" ry="3.6" fill="url(#shadowG)"/>
+      <path d="M${f(x - 7)},${f(y - 64)} L${f(x - 7)},${f(y - 8)} A7,7 0 0 0 ${f(x + 7)},${f(y - 8)} L${f(x + 7)},${f(y - 64)} Z" fill="url(#glassG)" stroke="#8b9aa3" stroke-width="1.2"/>
+      <path d="M${f(x - 5.6)},${f(y - 40)} L${f(x - 5.6)},${f(y - 8)} A5.6,5.6 0 0 0 ${f(x + 5.6)},${f(y - 8)} L${f(x + 5.6)},${f(y - 40)} Z" fill="url(#refLiquid)"/>
+      <rect x="${f(x - 8.5)}" y="${f(y - 76)}" width="17" height="13" rx="2.5" fill="#c99a2e" stroke="#8d6a1c" stroke-width="1"/>
+      <path d="M${f(x - 4)},${f(y - 60)} L${f(x - 4)},${f(y - 14)}" stroke="#fff" stroke-opacity="0.55" stroke-width="1.6"/>`;
+    const [mx, my] = at(mid(TUBE_BIN), -1.5);
+    el('path', { d: `M${f(mx - 9)},${f(my + 12)} L${f(mx + 9)},${f(my + 12)} L${f(mx)},${f(my + 1)} Z`, fill: '#c99a2e', stroke: '#8d6a1c', 'stroke-width': 1 }, tubeG); }
+
+  // ---------- names on the picture ----------
+  const T = (x, y, cls, txt, anchor) => el('text', { x, y, class: 'halo ' + (cls || ''), 'text-anchor': anchor || 'start' }, labels, txt);
+  const L = (cls) => el('path', { class: cls, d: '' }, labels);
+  const title = T(30, 46, 't-title', ''), sub = T(30, 76, 't-sub', 'Each figure is one healthy person, standing at their own result'), count = T(30, 106, 't-count', '');
+  const lowTxt = T(0, 0, 't-out after fade', '', 'middle'), highTxt = T(0, 0, 't-out after fade', '', 'start');
+  const lowLead = L('lead-out after fade'), highLead = L('lead-out after fade');
+  const hlTxt = T(0, 0, 't-hl after fade', ''), hlLead = L('lead-hl after fade');
+  const lowerTxt = T(22, 778, 't-small', '← lower result'), higherTxt = T(978, 778, 't-small', 'higher result →', 'end');
+  const curBr = L('s-band after fade'), curTxt = T(0, 734, 't-bold after fade', '', 'middle');
+  const oldBr = L('s-old fade'), oldTxt = T(0, 774, 't-small fade', '', 'middle');
+  const tubeTxt = T(mid(TUBE_BIN) + 4, 400, 't-bold fade', '', 'middle'), tubeLead = L('lead fade');
+  curBr.setAttribute('fill', 'none'); curBr.setAttribute('stroke-width', '2.6'); oldBr.setAttribute('fill', 'none'); oldBr.setAttribute('stroke-width', '2.2'); oldBr.setAttribute('stroke-dasharray', '7 5');
+  const lines = (t, arr, x) => { t.innerHTML = arr.map((s, i) => `<tspan x="${f(x)}" dy="${i ? '1.18em' : 0}">${s}</tspan>`).join(''); };
+  const bracket = (lo, hi, y) => { const a = edge(lo) - DX * 2.3, b = edge(hi + 1) - DX * 2.3; return `M${f(a)},${f(y - 9)} L${f(a)},${f(y)} L${f(b)},${f(y)} L${f(b)},${f(y - 9)}`; };
+
+  // ---------- the doctor's script for each case ----------
+  const CASES = {
+    A: { title: 'One lab makes its range', lab: 'Lab A · testing method 1', steps: [
+      ['To make a normal range (a reference range), a lab tests blood from a large group of healthy people.', '1,4'],
+      ['Healthy people do not all get the same result. What is normal differs from person to person, for example with age and sex, food and drink, and medicines.', '2,4'],
+      ['In the picture each figure is one healthy person, standing at their own result. A real lab tests a much larger group.', '1'],
+      ['The range is based on the results of 95 in 100 healthy people.', '3'],
+      ['So 5 in 100 healthy people fall outside it. A result outside the range may or may not be a sign of a health problem, and one inside it is not a guarantee of good health.', '1,3,4']] },
+    B: { title: 'Another lab, another method', lab: 'Lab B · testing method 2', steps: [
+      ['Labs often use different testing methods, so they often use different normal ranges.', '1'],
+      ['For some tests, the same blood sample tested in different labs has given different results.', '5'],
+      ['Here Lab B tests the same 100 healthy people. Its method reads each of them higher, so everyone stands further right, and Lab B’s range has moved with them.', ''],
+      ['The person in yellow is inside Lab B’s range but outside Lab A’s (dashed).', ''],
+      ['Unless a test is standardised, results from different labs may not match. So a result is read against the range printed on its own report, not a range from somewhere else.', '1,5']] },
+    C: { title: 'A standardised test', lab: 'Lab B · method 2, standardised', steps: [
+      ['Some tests are standardised. Each lab checks its test against a shared reference sample with a known value and adjusts it, like checking a scale with a known weight.', '6'],
+      ['The aim is that different labs give the same result on the same sample.', '6'],
+      ['Tests for cholesterol and glucose are standardised this way. For the A1C test, a program (the NGSP) certifies that test makers give results that are consistent and comparable.', '6,7'],
+      ['Here Lab B’s results line up with Lab A’s, so each person stands in the same place in both labs, and comparing results between them is simpler.', '5'],
+      ['The range still comes from healthy people, so 5 in 100 healthy people still fall outside it.', '3']] },
+  };
+
+  // ---------- state, drawing and controls ----------
+  const pic = $('pic'), scene = $('scene'), playBtn = $('play'), playTxt = $('playTxt'), playIco = $('playIco');
+  // The order of testing: people come in at random, and each joins the back of the line for their own result, so the pile grows from the front.
+  const shuffled = people.map((p, i) => i); for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+  const nextRow = {}, order = shuffled.map(i => { const b = people[i].bin, r = nextRow[b] = (nextRow[b] ?? -1) + 1; return people.findIndex(p => p.bin === b && p.row === r); });
+  const S = { c: 'A', tested: reduce ? 100 : 0, playing: false };
+  let timer = null;
+
+  function draw() {
+    const c = S.c, [lo, hi] = RANGE[c], shift = SHIFT[c], done = S.tested >= 100;
+    pic.dataset.case = c; pic.dataset.tested = S.tested; pic.dataset.playing = S.playing ? '1' : '0';
+    scene.classList.toggle('building', !done);
+    const inSet = new Set(order.slice(0, S.tested));
+    people.forEach((p, i) => {
+      const [x, y] = xy(p, c); p.g.style.transform = `translate(${f(x)}px, ${f(y)}px)`;
+      p.g.classList.toggle('in', inSet.has(i));
+      const b = p.bin + shift, out = b < lo || b > hi;
+      p.ring.setAttribute('class', 'ring after fade ' + (p.hl ? 's-hl' : out ? 's-out' : ''));
+      p.ring.setAttribute('opacity', p.hl || out ? 1 : 0);
     });
-    return { people: people, offset: offset };
-  }
-  var labA = makeLab('peopleA', 0), labB = makeLab('peopleB', 2);
-
-  function count(t) { return Math.round(START + clamp(t / 0.85) * (N - START)); }
-  function stage(n) { return n <= 12 ? 0 : n < N ? 1 : 2; }
-
-  function placePeople(lab, n, st) {
-    lab.people.forEach(function (p, k) {
-      var on = k < n;
-      var fill = st === 2 ? (p.outside ? 'url(#pOut)' : 'url(#pIn)') : 'url(#pN)';
-      p.g.querySelector('.body').setAttribute('fill', fill);
-      p.g.querySelector('.head').setAttribute('fill', fill);
-      p.g.setAttribute('data-on', on ? '1' : '0');
-      p.g.setAttribute('data-inside', p.outside ? '0' : '1');
-      p.g.style.opacity = on ? '1' : '0';
-      p.g.style.transform = 'translate(' + p.x + 'px,' + (on ? p.y : p.y - 70) + 'px)';
-    });
-  }
-
-  function drawBand(gid, lab, st, ghost) {
-    var g = document.getElementById(gid); g.textContent = '';
-    if (st !== 2) { g.setAttribute('data-range', '0'); return; }
-    g.setAttribute('data-range', '1');
-    if (ghost) {
-      // Lab A's range, drawn faintly in Lab B's picture for comparison
-      var gx0 = colX(1) - 15, gx1 = colX(COUNTS.length - 2) + 15;
-      el('rect', { x: gx0, y: 100, width: gx1 - gx0, height: 242, fill: 'none', stroke: '#6f6a5e', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, g);
-      txt(g, gx0 + 2, 94, ["Lab A's range"], 'small-dark');
+    // ranges on the floor
+    curRange.style.transform = `translateX(${f(BW * (lo - RANGE.A[0]))}px)`; curRange.style.opacity = done ? 1 : 0;
+    oldRange.style.opacity = done && c !== 'A' ? 1 : 0;
+    // names
+    title.textContent = CASES[c].lab;
+    count.textContent = done ? `${people.length} healthy people tested` : `Testing healthy people: ${S.tested} of ${people.length}`;
+    const lab = c === 'A' ? 'Lab A' : 'Lab B';
+    curBr.setAttribute('d', bracket(lo, hi, 712)); curTxt.setAttribute('x', f((edge(lo) + edge(hi + 1)) / 2 - DX * 2.3)); curTxt.textContent = `${lab}’s normal range: 95 in 100 healthy people`;
+    oldBr.setAttribute('d', bracket(RANGE.A[0], RANGE.A[1], 752)); oldBr.style.opacity = done && c !== 'A' ? 1 : 0;
+    oldTxt.setAttribute('x', f((edge(RANGE.A[0]) + edge(RANGE.A[1] + 1)) / 2 - DX * 2.3)); oldTxt.style.opacity = done && c !== 'A' ? 1 : 0;
+    oldTxt.textContent = c === 'C' ? 'Lab A’s range (dashed): the same place' : 'Lab A’s range (dashed)';
+    // the five outside: a name over the low group and beside the high group
+    const outs = people.filter(p => { const b = p.bin + shift; return b < lo || b > hi; });
+    const low = outs.filter(p => p.bin + shift < lo), high = outs.filter(p => p.bin + shift > hi);
+    const lx = mid(low[0].bin + shift) + 3, ly = 420; lines(lowTxt, ['healthy, but', 'outside the range'], lx); lowTxt.setAttribute('y', ly);
+    const lt = low.reduce((m, p) => xy(p, c)[1] < xy(m, c)[1] ? p : m, low[0]), [ltx, lty] = xy(lt, c);
+    lowLead.setAttribute('d', `M${f(lx)},${ly + 30} L${f(ltx)},${f(lty - 116)}`);
+    const hr = high.reduce((m, p) => xy(p, c)[0] > xy(m, c)[0] ? p : m, high[0]), [hx, hy] = xy(hr, c);
+    if (hx + 40 + 165 < 995) {          // room to the right of the group: name it there
+      const htx = hx + 40; highTxt.setAttribute('text-anchor', 'start'); lines(highTxt, ['healthy, but', 'outside the range'], htx); highTxt.setAttribute('y', 520);
+      highLead.setAttribute('d', `M${f(htx - 6)},532 L${f(hx + 14)},${f(hy - 80)}`);
+    } else {                             // otherwise above it
+      const ht = high.reduce((m, p) => xy(p, c)[1] < xy(m, c)[1] ? p : m, high[0]), [tx0, ty0] = xy(ht, c), cx0 = Math.min(915, high.reduce((a, p) => a + xy(p, c)[0], 0) / high.length + 70);
+      highTxt.setAttribute('text-anchor', 'middle'); lines(highTxt, ['healthy, but', 'outside the range'], cx0); highTxt.setAttribute('y', 400);
+      highLead.setAttribute('d', `M${f(cx0)},430 L${f(tx0)},${f(ty0 - 116)}`);
     }
-    var x0 = colX(1 + lab.offset) - 15, x1 = colX(COUNTS.length - 2 + lab.offset) + 15;
-    el('rect', { x: x0, y: 120, width: x1 - x0, height: 222, fill: '#2a78d6', 'fill-opacity': 0.13 }, g);
-    el('line', { x1: x0, y1: 112, x2: x0, y2: 344, stroke: '#1d4f8f', 'stroke-width': 2.5 }, g);
-    el('line', { x1: x1, y1: 112, x2: x1, y2: 344, stroke: '#1d4f8f', 'stroke-width': 2.5 }, g);
-    el('path', { d: 'M' + x0 + ',112 L' + x1 + ',112', stroke: '#1d4f8f', 'stroke-width': 2.5 }, g);
-    txt(g, (x0 + x1) / 2, 72, ['Normal range'], 'range-lab', 'middle');
-    txt(g, (x0 + x1) / 2, 94, ['95 in 100 healthy people'], 'range-sub', 'middle');
+    // the one person followed between labs
+    const hp = people.find(p => p.hl), [px, py] = xy(hp, c), inA = hp.bin + shift >= RANGE.A[0] && hp.bin + shift <= RANGE.A[1];
+    const hlLines = c === 'A' ? ['one healthy person,', 'inside Lab A’s range'] : c === 'B' ? ['the same person:', 'inside Lab B’s range,', 'outside Lab A’s'] : ['the same person,', 'in the same place', 'in both labs'];
+    const tx = 770, ty = 150; lines(hlTxt, hlLines, tx); hlTxt.setAttribute('y', ty);
+    hlLead.setAttribute('d', `M${f(tx - 8)},${ty + 4} L${f(px + 2)},${f(py - 116)}`);
+    hp.inA = inA;
+    // the reference sample, shown for the standardised test
+    tubeG.setAttribute('opacity', c === 'C' ? 1 : 0); tubeTxt.style.opacity = c === 'C' ? 1 : 0; tubeLead.style.opacity = c === 'C' ? 1 : 0;
+    lines(tubeTxt, ['shared reference', 'sample with a', 'known value'], mid(TUBE_BIN) + 4);
+    tubeLead.setAttribute('d', `M${f(mid(TUBE_BIN) + 4)},${400 + 52} L${f(mid(TUBE_BIN) + 2)},${FRONT - 84}`);
+    // the script
+    $('caseTitle').textContent = CASES[c].title;
+    const now = done ? -1 : 0;
+    $('steps').innerHTML = CASES[c].steps.map((s, i) => `<li${i === now ? ' class="now"' : ''}>${s[0]}${s[1] ? `<sup>${s[1]}</sup>` : ''}</li>`).join('');
+    document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === c)));
+    // the play button
+    const label = S.playing ? 'Pause' : (done ? 'Test the group' : 'Go on testing');
+    playTxt.textContent = label; playBtn.setAttribute('aria-label', label);
+    playIco.innerHTML = S.playing ? '<path d="M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z" fill="currentColor"/>' : '<path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/>';
   }
-
-  function drawLabels(gid, lab, st) {
-    var g = document.getElementById(gid); g.textContent = '';
-    if (st !== 2) return;
-    var lo = colX(lab.offset), hi = colX(COUNTS.length - 1 + lab.offset);
-    // one healthy person outside at each end
-    txt(g, Math.max(lo, 52), 364, ['Healthy,', 'but outside'], 'out-lab', 'middle');
-    txt(g, hi, 364, ['Healthy,', 'but outside'], 'out-lab', 'middle');
+  function stop() { S.playing = false; clearTimeout(timer); timer = null; }
+  function tick() {
+    if (!S.playing) return;
+    S.tested = Math.min(100, S.tested + 1);
+    if (S.tested >= 100) stop();
+    draw();
+    if (S.playing) timer = setTimeout(tick, 75);
   }
-
-  // ---------- words ----------
-  var PHASE = ['Step 1: a lab tests healthy people', 'Step 2: healthy results spread out', 'Step 3: the range covers 95 in 100 healthy people'];
-  var CAP_A = [
-    'To set a normal range (a <i>reference range</i>), a lab tests blood from a large group of healthy people. Each figure is one healthy person&rsquo;s result.',
-    'Healthy people do not all get the same result. What is normal differs from person to person, for example with age and sex, what a person eats and drinks, and medicines.',
-    'The range is drawn around the results of 95 in 100 healthy people, so 5 in 100 healthy people fall outside it. A result inside the range is not a promise of good health, and one outside it is not always a sign of a problem.'
-  ];
-  var CAP_B = [
-    'A second lab sets its own range. It tests a group of healthy people too, but with a different testing method.',
-    'Its healthy results spread out as well. A test can also have separate ranges for different groups of people, such as children and adults.',
-    'Lab B&rsquo;s range sits in a different place. Labs often use different methods, so they often use different ranges. That is why each lab report lists its own range, and results from different labs can&rsquo;t be compared side by side.'
-  ];
-
-  var phaseEl = document.getElementById('phase'), capA = document.getElementById('capA'), capB = document.getElementById('capB');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb');
-
-  function render() {
-    var n = count(S.t), st = stage(n);
-    placePeople(labA, n, st); placePeople(labB, n, st);
-    drawBand('bandA', labA, st, false); drawBand('bandB', labB, st, true);
-    drawLabels('labelsA', labA, st); drawLabels('labelsB', labB, st);
-    phaseEl.textContent = PHASE[st];
-    capA.innerHTML = '<b>Lab A:</b> ' + CAP_A[st];
-    capB.innerHTML = '<b>Lab B:</b> ' + CAP_B[st];
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.t.toFixed(4) + ')';
-    slider.setAttribute('aria-valuenow', Math.round(S.t * 100));
-    slider.setAttribute('aria-valuetext', n + ' of ' + N + ' healthy people tested by each lab. ' + PHASE[st]);
-    var panels = document.getElementById('panels');
-    panels.setAttribute('data-stage', st); panels.setAttribute('data-count', n);
-  }
-
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.t = clamp((clientX - x0) / w);
-    render();
-  }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
+  function play() { S.playing = true; draw(); clearTimeout(timer); timer = setTimeout(tick, 75); }
+  playBtn.addEventListener('click', () => {
+    if (S.playing) { stop(); draw(); return; }
+    if (S.tested >= 100) S.tested = 0;
+    play();
   });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.025, ArrowUp: 0.025, ArrowLeft: -0.025, ArrowDown: -0.025, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.t = 0; else if (e.key === 'End') S.t = 1; else if (step) S.t = clamp(S.t + step); else return;
-    e.preventDefault(); render();
-  });
+  document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => {
+    if (S.tested < 100) { stop(); S.tested = 100; }
+    S.c = b.dataset.case; draw();
+  }));
 
-  render();
+  window.__state = () => {
+    const [lo, hi] = RANGE[S.c], shift = SHIFT[S.c], bins = people.map(p => p.bin + shift), hp = people.find(p => p.hl), hb = hp.bin + shift;
+    return { c: S.c, tested: S.tested, playing: S.playing, total: people.length, inside: bins.filter(b => b >= lo && b <= hi).length, outside: bins.filter(b => b < lo || b > hi).length,
+      hlInsideCurrent: hb >= lo && hb <= hi, hlInsideA: hb >= RANGE.A[0] && hb <= RANGE.A[1] };
+  };
+  draw();
+  if (!reduce && !document.body.classList.contains('guide')) setTimeout(play, 400);
+  else if (document.body.classList.contains('guide')) { S.tested = 100; draw(); }
 })();
 </script>
 </body>
