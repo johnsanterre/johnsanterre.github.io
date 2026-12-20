@@ -4,468 +4,691 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>COPD and trapped air</title>
+<title>COPD: why air gets trapped</title>
 <script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/copd-trapped-air/"}' async src="https://gc.zgo.at/count.js"></script>
 <style>
 /* John's clean style: the parts of references/clean-style/clean.css this page uses, plus the page's own rules. */
 :root {
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.04);
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --warning: #fab219;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.12); --wash: rgba(11,11,11,0.05);
+  --accent: #2a78d6; --warm: #c4553a; --warning: #fab219;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
-    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.12); --wash: rgba(255,255,255,0.05);
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --warning: #fab219;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.14); --wash: rgba(255,255,255,0.06);
+    --accent: #3987e5; --warm: #e0785c; --warning: #fab219;
   }
-}
-:root {
-  --air: color-mix(in srgb, var(--series-1) 18%, var(--surface));
-  --air-gauge: color-mix(in srgb, var(--series-1) 55%, var(--surface));
-  --tissue: color-mix(in srgb, var(--series-2) 26%, var(--surface));
-  --tissue-line: color-mix(in srgb, var(--series-2) 55%, var(--ink));
-  --swollen: color-mix(in srgb, var(--series-2) 62%, var(--surface));
-  --mucus: color-mix(in srgb, var(--warning) 70%, var(--series-3));
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; height: 100%; }
 body {
-  margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--ink);
-  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink);
+  font: 17px/1.38 system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
-main {
-  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
-  padding: 12px 20px 10px; display: flex; flex-direction: column; gap: 8px;
+button { font: inherit; color: inherit; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 12px 14px 10px;
+  display: grid; gap: 10px 18px;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "pic head" "pic ctl" "pic script" "pic foot";
 }
-h1 { font-size: 26px; font-weight: 650; margin: 0; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.sub { color: var(--ink-2); font-size: 15px; }
-.banner { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--wash); font-size: 14px; line-height: 1.35; }
-.phase { margin: 0; font-size: 20px; font-weight: 650; }
-.panels { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
-.panel { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; position: relative; }
-.panel.pc::before { content: ""; position: absolute; left: -15px; top: 0; bottom: 0; width: 2px; background: var(--grid); }
-.pic { flex: 1 1 auto; min-height: 0; position: relative; }
-.schem { margin: 0; font-size: 13px; color: var(--muted); }
+/* ---------- the picture ---------- */
+.pic { grid-area: pic; position: relative; min-height: 0; border-radius: 14px; overflow: hidden; background: #ead3cc; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
 .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-size: 16px; }
-svg .ptitle { fill: var(--ink); font-size: 21px; font-weight: 650; }
-svg .note { fill: var(--muted); font-size: 14px; }
-svg .glabel { fill: var(--ink-2); font-size: 14px; }
-svg .trap-label { fill: var(--series-2); font-size: 15px; font-weight: 650; }
-.lead { stroke: var(--muted); stroke-width: 1; fill: none; }
-.wall { fill: var(--tissue); stroke: var(--tissue-line); stroke-width: 1.5; }
-.wall.swollen { fill: var(--swollen); }
-.lumen { fill: var(--air); stroke: none; }
-.muscle { fill: var(--ink-2); }
-.mucus { fill: var(--mucus); stroke: color-mix(in srgb, var(--mucus) 70%, var(--ink)); stroke-width: 1; }
-.tether { stroke: var(--tissue-line); stroke-width: 2.5; stroke-linecap: round; fill: none; }
-.tether-end { fill: var(--tissue-line); }
-.sac-fill { fill: var(--air); stroke: none; }
-.sac-wall { fill: none; stroke: var(--tissue-line); stroke-width: 4; }
-.sac-wall.damaged { stroke-width: 2; stroke-dasharray: 26 9 14 12; }
-.stub { stroke: var(--tissue-line); stroke-width: 2; stroke-linecap: round; }
-.flow { stroke: var(--series-1); stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.flowhead { fill: var(--series-1); }
-.gauge-box { fill: var(--surface); stroke: var(--baseline); stroke-width: 1.5; }
-.gauge-fill { fill: var(--air-gauge); }
-.gauge-start { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
-.gauge-trap { fill: url(#hatch); stroke: var(--series-2); stroke-width: 2; }
-.hatch-line { stroke: var(--series-2); stroke-width: 3; }
-.divider { stroke: var(--grid); stroke-width: 2; }
-.cap { margin: 0; font-size: 16px; line-height: 1.35; border-top: 3px solid var(--c); padding-top: 4px; min-height: 4.1em; }
-.cap b { font-weight: 650; }
-.cap.h { --c: var(--series-1); }
-.cap.c { --c: var(--series-2); }
-.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 22px; align-items: center; padding-top: 6px; border-top: 1px solid var(--grid); }
-.sliderwrap { min-width: 0; }
-.slider { position: relative; height: 52px; touch-action: none; cursor: pointer; outline: none; }
-.slider .track { position: absolute; left: 26px; right: 26px; top: 21px; height: 10px; border-radius: 5px; background: var(--grid); }
-.slider .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--series-1); }
-.slider .mid { position: absolute; top: -6px; width: 2px; height: 22px; background: var(--baseline); left: 45%; }
-.slider .thumb { position: absolute; top: 0; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: var(--surface); border: 3px solid var(--series-1); box-shadow: 0 1px 6px rgba(0,0,0,0.18); }
-.slider:focus-visible .thumb { outline: 3px solid var(--series-1); outline-offset: 2px; }
-.ticks { position: relative; height: 20px; margin: 0 26px; font-size: 14px; color: var(--ink-2); }
-.ticks span { position: absolute; top: 0; white-space: nowrap; }
-.ticks .t0 { left: 0; }
-.ticks .t1 { left: 45%; transform: translateX(-50%); }
-.ticks .t2 { right: 0; }
-.lever { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.lever-label { font-size: 14px; color: var(--ink-2); }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.seg button { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); min-height: 48px; padding: 6px 14px; cursor: pointer; }
-.seg button:last-child { border-right: 0; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-.seg button:focus-visible { outline: 3px solid var(--series-1); outline-offset: -3px; }
-details.sources { font-size: 14px; color: var(--ink-2); }
-details.sources > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
-details.sources > summary::-webkit-details-marker { display: none; }
-details.sources > summary::before { content: "\25B8"; }
-details.sources[open] > summary::before { content: "\25BE"; }
-details.sources .srcbody {
-  position: fixed; left: 12px; right: 12px; bottom: 58px; max-height: 62vh; overflow: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 14px; z-index: 5;
+/* ---------- the side panel ---------- */
+.head { grid-area: head; display: flex; align-items: flex-start; gap: 10px; }
+.head .titles { flex: 1 1 auto; min-width: 0; }
+h1 { font-size: 24px; line-height: 1.15; font-weight: 680; margin: 4px 0 4px; }
+.sub { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.3; }
+.allpages {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
+  padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 15px; background: var(--surface);
 }
-details.sources ol { margin: 4px 0; padding-left: 22px; }
-details.sources li { margin: 0 0 8px; line-height: 1.35; }
-details.sources a { color: inherit; overflow-wrap: anywhere; }
-details.sources p { margin: 4px 0; }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
-.foot .muted { color: var(--muted); font-size: 13px; }
-@media (max-width: 900px) {
-  main { padding: 12px 16px 10px; }
-  .ctl { grid-template-columns: 1fr; }
+.ctl { grid-area: ctl; display: flex; flex-direction: column; gap: 8px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr 1.35fr; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.cases button { border: 0; border-right: 1px solid var(--border); background: transparent; min-height: 52px; padding: 4px 8px; font-size: 15.5px; line-height: 1.15; cursor: pointer; }
+.cases button:last-child { border-right: 0; }
+.cases button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.breath { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px; align-items: center; }
+.btn { min-height: 46px; min-width: 46px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn svg { width: 14px; height: 14px; fill: currentColor; }
+.btn[hidden] { display: none; }
+.clock { min-width: 0; }
+.clock .phase { font-size: 17px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock .bar { position: relative; height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin-top: 3px; }
+.clock .bar i { display: block; height: 100%; }
+.clock .bar .bin { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); flex: 0 0 40%; }
+.clock .bar .bout { background: color-mix(in srgb, var(--warm) 45%, var(--surface)); flex: 1 1 auto; }
+.clock .marker { position: absolute; top: -3px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.clock .ticks { display: grid; grid-template-columns: 40% 60%; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.clock .barwrap { position: relative; }
+.script { grid-area: script; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.script h2 { font-size: 18px; margin: 2px 0 6px; font-weight: 680; }
+.script h2 small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.script ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 4px; }
+.script li { counter-increment: step; position: relative; padding: 4px 8px 4px 38px; border-radius: 8px; font-size: 16px; line-height: 1.33; transition: background-color 0.25s; }
+.script li::before {
+  content: counter(step); position: absolute; left: 6px; top: 5px; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--baseline); color: var(--ink-2); font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: center;
 }
-/* Portrait: the two sides stack, each with its words beside the drawing. */
+.script li.now { background: var(--wash); }
+.script li.now::before { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.foot { grid-area: foot; display: flex; flex-direction: column; gap: 2px; }
+.notice { margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); border-left: 3px solid var(--warning); padding: 1px 0 1px 8px; }
+.footrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.linkbtn { background: none; border: 0; padding: 0 2px; min-height: 44px; min-width: 44px; font-size: 14px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.footrow .muted { font-size: 12.5px; color: var(--muted); }
+/* ---------- sources, behind one link ---------- */
+.sources {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(760px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 40px));
+  overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  padding: 12px 18px 14px; z-index: 10; font-size: 14.5px; line-height: 1.38;
+}
+.sources[hidden] { display: none; }
+.sources .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sources h2 { font-size: 18px; margin: 0; }
+.sources ol { padding-left: 22px; margin: 6px 0; }
+.sources li { margin: 0 0 7px; }
+.sources a { color: inherit; overflow-wrap: anywhere; }
+.sources p { margin: 6px 0; color: var(--ink-2); }
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 9; }
+.scrim[hidden] { display: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* ---------- portrait: the picture across the top, the controls and the steps side by side under it ---------- */
 @media (orientation: portrait) {
-  .panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 0; }
-  .panel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 18px; align-items: center; }
-  .pic { height: 100%; }
-  .panel.pc::before { left: 0; right: 0; top: -8px; bottom: auto; width: auto; height: 2px; }
-  .cap { font-size: 18px; min-height: 0; }
+  .app {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-rows: auto minmax(0, 1fr) 342px auto;
+    grid-template-areas: "head head" "pic pic" "ctl script" "foot foot";
+    gap: 10px 22px;
+  }
+  .head { align-items: center; }
+  .ctl { gap: 10px; }
+  .cases { grid-template-columns: 1fr; }
+  .cases button { border-right: 0; border-bottom: 1px solid var(--border); min-height: 48px; }
+  .cases button:last-child { border-bottom: 0; }
+  .script li { font-size: 16.5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1>COPD and trapped air</h1>
-    <span class="sub">Slide through one breath. Watch where air gets stuck.</span>
+<div class="app">
+  <div class="pic" id="pic">
+    <svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 800" role="img" aria-labelledby="artTitle">
+      <title id="artTitle">Drawing, greatly enlarged: one small airway cut open lengthwise, ending in a cluster of air sacs, during a breath.</title>
+      <defs>
+        <radialGradient id="g-sac" cx="0.45" cy="0.42" r="0.62">
+          <stop id="sacCore" offset="0" stop-color="#f4f1f2"/>
+          <stop offset="0.72" stop-color="#f1e6e7"/>
+          <stop offset="1" stop-color="#e2bfbf"/>
+        </radialGradient>
+        <linearGradient id="g-wall" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#e9b6a8"/><stop offset="1" stop-color="#d48f80"/>
+        </linearGradient>
+        <linearGradient id="g-wall-sw" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#e59a8a"/><stop offset="1" stop-color="#c46a5c"/>
+        </linearGradient>
+        <linearGradient id="g-lumen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e6eff7"/><stop offset="1" stop-color="#d3e2f0"/>
+        </linearGradient>
+        <radialGradient id="g-muscle" cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stop-color="#cf6b62"/><stop offset="1" stop-color="#93332f"/>
+        </radialGradient>
+        <radialGradient id="g-mucus" cx="0.38" cy="0.32" r="0.75">
+          <stop offset="0" stop-color="#f3eeb0"/><stop offset="0.6" stop-color="#d9cf72"/><stop offset="1" stop-color="#b0a64a"/>
+        </radialGradient>
+        <radialGradient id="g-vignette" cx="0.5" cy="0.5" r="0.75">
+          <stop offset="0.55" stop-color="#7a3d33" stop-opacity="0"/><stop offset="1" stop-color="#7a3d33" stop-opacity="0.22"/>
+        </radialGradient>
+      </defs>
+      <rect id="plate" x="-400" y="-400" width="1700" height="1600" fill="#ead3cc"/>
+      <g id="bg"></g>
+      <g id="tethers"></g>
+      <g id="cluster"></g>
+      <path id="band" fill="#3d7fc4" fill-rule="evenodd" opacity="0"/>
+      <g id="airway"></g>
+      <path id="restLine" fill="none" stroke="#2f3b48" stroke-width="2.6" stroke-dasharray="10 7" stroke-linecap="round"/>
+      <rect id="vignette" x="-400" y="-400" width="1700" height="1600" fill="url(#g-vignette)" pointer-events="none"/>
+      <g id="labels"></g>
+    </svg>
   </div>
-  <p class="banner" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
 
-  <p class="phase" id="phase" aria-live="polite">Start: ready to breathe in</p>
-
-  <div class="panels" id="panels">
-    <section class="panel ph">
-      <div class="pic">
-        <svg id="svgH" viewBox="0 0 500 446" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleH">
-          <title id="titleH">Schematic drawing of a healthy small airway and its air sacs, with a bar showing how much air is in the lungs.</title>
-          <g id="panelH"></g>
-        </svg>
-      </div>
-      <p class="cap h" id="capH"></p>
-    </section>
-    <section class="panel pc">
-      <div class="pic">
-        <svg id="svgC" viewBox="0 0 500 446" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="titleC">
-          <title id="titleC">Schematic drawing of a small airway and air sacs with COPD, with a bar showing how much air is in the lungs.</title>
-          <defs>
-            <pattern id="hatch" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
-              <line class="hatch-line" x1="0" y1="0" x2="0" y2="10"/>
-            </pattern>
-          </defs>
-          <g id="panelC"></g>
-        </svg>
-      </div>
-      <p class="cap c" id="capC"></p>
-    </section>
-  </div>
-  <p class="schem">Schematic drawing, not to scale. The air bar shows more or less air, not a measured amount.</p>
-
-  <div class="ctl">
-    <div class="sliderwrap">
-      <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Move through one breath" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Start of the breath">
-        <div class="track"><div class="done" id="done"></div><div class="mid"></div></div>
-        <div class="thumb" id="thumb"></div>
-      </div>
-      <div class="ticks" aria-hidden="true"><span class="t0">Start: breathe in &rarr;</span><span class="t1">Full</span><span class="t2">&rarr; breathe out: end</span></div>
+  <header class="head">
+    <div class="titles">
+      <h1>COPD: why air gets trapped</h1>
+      <p class="sub">One small airway and its air sacs during a breath. A drawing, greatly enlarged, not to scale.</p>
     </div>
-    <div class="lever">
-      <span class="lever-label">COPD side: a bronchodilator (a medicine that relaxes the airway muscle)</span>
-      <div class="seg" role="group" aria-label="Bronchodilator on the COPD side">
-        <button type="button" id="medOff" aria-pressed="true">Without it</button>
-        <button type="button" id="medOn" aria-pressed="false">With it</button>
-      </div>
-    </div>
-  </div>
+    <a class="allpages" id="allPages" href="../index.html">All pages</a>
+  </header>
 
-  <div class="foot">
-    <details class="sources" id="sources">
-      <summary>Sources (5) for every statement on this page</summary>
-      <div class="srcbody">
-        <p><b>Sources.</b> Each statement on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
-        <ol id="sourceList">
-          <li data-src="gold">Global Initiative for Chronic Obstructive Lung Disease (GOLD). <i>Global Strategy for the Diagnosis, Management, and Prevention of Chronic Obstructive Pulmonary Disease, 2027 Report</i> (v1.1, 20 November 2026). Chapter 1, Pathophysiology: "Airflow obstruction and gas trapping" (p. 19) and "Hyperinflation" (p. 20); Chapter 3, "Lung volume reduction surgery" (p. 96); Appendix 5, Overview of the evidence: pharmacotherapy, "Bronchodilators" (p. 164). <a href="https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf">goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf</a></li>
-          <li data-src="nhlbi-copd">National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>COPD: What Is COPD?</i> Last updated 8 November 2024. Emphysema and chronic bronchitis paragraphs. <a href="https://www.nhlbi.nih.gov/health/copd">www.nhlbi.nih.gov/health/copd</a></li>
-          <li data-src="nhlbi-tx">NHLBI, NIH. <i>COPD: Treatment</i>. Last updated 6 October 2024. "Medicines" section (bronchodilators). <a href="https://www.nhlbi.nih.gov/health/copd/treatment">www.nhlbi.nih.gov/health/copd/treatment</a></li>
-          <li data-src="nhlbi-rs">NHLBI, NIH. <i>How the Lungs Work: The Respiratory System</i>. Last updated 24 March 2022. Airways and air sacs (alveoli). <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system">www.nhlbi.nih.gov/health/lungs/respiratory-system</a></li>
-          <li data-src="nhlbi-br">NHLBI, NIH. <i>How the Lungs Work: How Your Body Controls Breathing</i>. Last updated 24 March 2022. "The muscles used for breathing". <a href="https://www.nhlbi.nih.gov/health/lungs/body-controls-breathing">www.nhlbi.nih.gov/health/lungs/body-controls-breathing</a></li>
-        </ol>
-        <p>The drawing is a schematic. Sizes, widths and the air bar are drawn to show the idea and are not measurements.</p>
-      </div>
-    </details>
-    <span class="muted">Not reviewed by a clinician yet.</span>
-  </div>
-</main>
+  <section class="ctl" aria-label="Controls">
+    <div class="cases" role="group" aria-label="Which lung to show">
+      <button type="button" data-case="healthy" aria-pressed="true">Healthy lung</button>
+      <button type="button" data-case="copd" aria-pressed="false">COPD</button>
+      <button type="button" data-case="bd" aria-pressed="false">COPD with a bronchodilator</button>
+    </div>
+    <div class="breath">
+      <button type="button" class="btn" id="play" aria-label="Pause the breath"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span></button>
+      <button type="button" class="btn" id="step">Next moment</button>
+    </div>
+    <div class="clock" aria-hidden="true">
+      <div class="phase" id="phaseName">Breathing in</div>
+      <div class="barwrap"><div class="bar"><i class="bin"></i><i class="bout"></i></div><div class="marker" id="marker"></div></div>
+      <div class="ticks"><span>breathing in</span><span>breathing out</span></div>
+    </div>
+    <p class="phase" id="phaseLive" aria-live="polite" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"></p>
+  </section>
+
+  <section class="script" aria-label="What the doctor can say">
+    <h2 id="scriptTitle">Healthy lung</h2>
+    <ol id="steps"></ol>
+  </section>
+
+  <footer class="foot">
+    <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    <div class="footrow">
+      <button type="button" class="linkbtn" id="srcBtn" aria-haspopup="dialog" aria-controls="sources">Sources (5)</button>
+      <span class="muted">Not reviewed by a clinician yet.</span>
+    </div>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sources" id="sources" role="dialog" aria-modal="true" aria-labelledby="srcTitle" hidden>
+  <div class="top"><h2 id="srcTitle">Sources</h2><button type="button" class="btn" id="srcClose">Close</button></div>
+  <p>Every sentence and label on this page comes from one of these. The claim-by-claim list is in SOURCES.md beside this page.</p>
+  <ol id="sourceList">
+    <li>Global Initiative for Chronic Obstructive Lung Disease (GOLD). <i>Global Strategy for the Diagnosis, Management, and Prevention of Chronic Obstructive Pulmonary Disease, 2027 Report</i> (v1.1, 20 November 2026). Chapter 1, Pathophysiology, "Airflow obstruction and gas trapping" (p. 19) and "Hyperinflation" (p. 20); Chapter 3, "Lung volume reduction surgery" (p. 96); Appendix 5, "Bronchodilators" (p. 164). <a href="https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf">goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf</a></li>
+    <li>National Heart, Lung, and Blood Institute (NHLBI, NIH). <i>COPD: What Is COPD?</i> Last updated 8 November 2024. Emphysema and chronic bronchitis paragraphs. <a href="https://www.nhlbi.nih.gov/health/copd">www.nhlbi.nih.gov/health/copd</a></li>
+    <li>NHLBI, NIH. <i>COPD: Treatment</i>. Last updated 6 October 2024. "Medicines" (bronchodilators) and the surgery paragraph (bullae). <a href="https://www.nhlbi.nih.gov/health/copd/treatment">www.nhlbi.nih.gov/health/copd/treatment</a></li>
+    <li>NHLBI, NIH. <i>How the Lungs Work: The Respiratory System</i>. Last updated 24 March 2022. Airways, air sacs (alveoli) and capillaries. <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system">www.nhlbi.nih.gov/health/lungs/respiratory-system</a></li>
+    <li>NHLBI, NIH. <i>How the Lungs Work: How Your Body Controls Breathing</i>. Last updated 24 March 2022. "The muscles used for breathing". <a href="https://www.nhlbi.nih.gov/health/lungs/body-controls-breathing">www.nhlbi.nih.gov/health/lungs/body-controls-breathing</a></li>
+  </ol>
+  <p>The drawing is a simplified schematic and gives no measurements. The size of the air sacs, the width of the airway, how far the sacs stretch, how much air stays trapped and the timing of the breath are drawn to show the idea. The dashed outline marks the healthy cluster's size at the end of a breath out, drawn for comparison.</p>
+</div>
 
 <script>
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var S = { p: 0, med: false };
-  var PIN = 0.45;            // share of the slider spent breathing in
-  var V0 = 0.30, VT = 0.36;  // schematic air levels (0 to 1 on the bar), not measurements
+  var $ = function (id) { return document.getElementById(id); };
+  var f = function (v) { return v.toFixed(1); };
 
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
+  // ---------- small geometry helpers ----------
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var smooth = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  var ease = function (t) { return 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  function mixHex(a, b, t) { return '#' + [1, 3, 5].map(function (i) { return Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0'); }).join(''); }
+  // A smooth closed curve through points (Catmull-Rom as cubic Beziers).
+  function blob(p) {
+    var n = p.length, d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 0; i < n; i++) {
+      var a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]);
+    }
+    return d + 'Z';
   }
-  function txt(parent, x, y, lines, cls, anchor) {
-    var t = el('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'start' }, parent);
-    lines.forEach(function (s, i) { var ts = el('tspan', { x: x, dy: i ? '1.15em' : 0 }, t); ts.textContent = s; });
-    return t;
+  function openCurve(p) {
+    var d = 'M' + f(p[0][0]) + ',' + f(p[0][1]);
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ',' + f(b[1] + (c[1] - a[1]) / 6) + ' ' + f(c[0] - (e[0] - b[0]) / 6) + ',' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ',' + f(c[1]);
+    }
+    return d;
   }
-  var ease = function (t) { return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t))); };
+  // Evenly spaced points along a smooth curve through p.
+  function resample(p, n) {
+    var d = [p[0]];
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+      var c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+      for (var k = 1; k <= 10; k++) { var s = k / 10, r = 1 - s; d.push([0, 1].map(function (j) { return r * r * r * b[j] + 3 * r * r * s * c1[j] + 3 * r * s * s * c2[j] + s * s * s * c[j]; })); }
+    }
+    var len = [0]; for (i = 1; i < d.length; i++) len.push(len[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]));
+    var out = [], j = 1;
+    for (k = 0; k < n; k++) {
+      var want = len[len.length - 1] * k / (n - 1);
+      while (j < d.length - 1 && len[j] < want) j++;
+      var t = (want - len[j - 1]) / ((len[j] - len[j - 1]) || 1);
+      out.push([d[j - 1][0] + (d[j][0] - d[j - 1][0]) * t, d[j - 1][1] + (d[j][1] - d[j - 1][1]) * t]);
+    }
+    return out;
+  }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function centroid(p) { var x = 0, y = 0; p.forEach(function (q) { x += q[0]; y += q[1]; }); return [x / p.length, y / p.length]; }
+  function area(p) { var s = 0; for (var i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
 
-  // Air in the lungs (0..1 on the bar) at slider position p, for 'h' (healthy) or 'c' (COPD).
-  function trapShare(kind) { return kind === 'h' ? 0 : (S.med ? 0.17 : 0.33); }
-  function vol(kind, p) {
-    if (p <= PIN) return V0 + VT * ease(p / PIN);
-    var t = (p - PIN) / (1 - PIN), top = V0 + VT, end = V0 + VT * trapShare(kind);
-    var k = kind === 'h' ? 4.5 : (S.med ? 2.2 : 1.3);            // how quickly the air leaves
-    var left = 1 - (1 - Math.exp(-k * t)) / (1 - Math.exp(-k));
-    return end + (top - end) * left;
+  // Keep the part of a polygon nearer to seed a than to seed b.
+  function clipHalf(poly, a, b) {
+    var nx = b[0] - a[0], ny = b[1] - a[1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, out = [];
+    var side = function (p) { return (p[0] - mx) * nx + (p[1] - my) * ny; };
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length], fp = side(p), fq = side(q);
+      if (fp <= 0) out.push(p);
+      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { var t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    return out;
   }
-  function flow(kind, p) { var d = 0.01; return (vol(kind, Math.min(1, p + d)) - vol(kind, Math.max(0, p - d))) / (2 * d); }
-  function stage(p) { return p < 0.03 ? 'start' : p < PIN - 0.04 ? 'in' : p < PIN + 0.06 ? 'full' : p < 0.97 ? 'out' : 'end'; }
+  // Scatter seeds no closer than a spacing that may vary from place to place.
+  function scatter(rand, box, tries, spacing, inside) {
+    var pts = [], cell = 140, grid = {};
+    var key = function (x, y) { return Math.floor(x / cell) + ',' + Math.floor(y / cell); };
+    for (var i = 0; i < tries; i++) {
+      var p = [box[0] + rand() * (box[2] - box[0]), box[1] + rand() * (box[3] - box[1])];
+      if (inside && !inside(p)) continue;
+      var d = spacing(p), ok = true, gx = Math.floor(p[0] / cell), gy = Math.floor(p[1] / cell);
+      for (var dx = -1; dx <= 1 && ok; dx++) for (var dy = -1; dy <= 1 && ok; dy++) {
+        var list = grid[(gx + dx) + ',' + (gy + dy)]; if (!list) continue;
+        for (var m = 0; m < list.length; m++) { var q = list[m]; if (Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < (d + q.d) / 2) { ok = false; break; } }
+      }
+      if (!ok) continue;
+      var s = { p: p, d: d }; pts.push(s); (grid[key(p[0], p[1])] = grid[key(p[0], p[1])] || []).push(s);
+    }
+    return pts.map(function (s) { return s.p; });
+  }
+  // Voronoi cells: each seed's region, cut by every near neighbour.
+  function cells(seeds, start, reach) {
+    return seeds.map(function (a) {
+      var poly = start(a);
+      seeds.forEach(function (b) { if (b !== a && Math.abs(b[0] - a[0]) < reach && Math.abs(b[1] - a[1]) < reach && poly.length) poly = clipHalf(poly, a, b); });
+      return poly;
+    }).map(function (poly, i) { return { seed: seeds[i], poly: poly.filter(function (p, j) { var q = poly[(j + 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5; }) }; })
+      .filter(function (c) { return c.poly.length >= 3; });
+  }
+  // A rounded cell: points a quarter and three quarters along each edge, joined smoothly,
+  // so neighbours share their walls and the corners round off.
+  function roundCell(poly) {
+    var pts = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(0.3, 9 / Math.max(len, 1));
+      pts.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)], [lerp(a[0], b[0], 1 - t), lerp(a[1], b[1], 1 - t)]);
+    }
+    return blob(pts);
+  }
+  // Broken walls inside a damaged sac: short tapered stubs from its corners toward its middle.
+  function stubs(rand, c, count) {
+    var m = centroid(c.poly), d = '';
+    for (var q = 0; q < count; q++) {
+      var v = c.poly[Math.floor(rand() * c.poly.length)], dx = m[0] - v[0], dy = m[1] - v[1], L = Math.hypot(dx, dy) || 1;
+      var len = Math.min(26, L * (0.12 + 0.12 * rand())), bend = (rand() - 0.5) * 0.5, ux = dx / L, uy = dy / L;
+      d += 'M' + f(v[0]) + ',' + f(v[1]) + 'L' + f(v[0] + (ux + bend * uy) * len) + ',' + f(v[1] + (uy - bend * ux) * len);
+    }
+    return d;
+  }
+
+  // ---------- the tissue: built once for healthy and once for damaged lung ----------
+  var C = [600, 505], R = 205;
+  var Rb = function (th) { return R * (1 + 0.05 * Math.sin(3 * th + 0.7) + 0.035 * Math.sin(5 * th + 2.1)); };
+  var rim = function (grow, scale) { var out = []; for (var i = 0; i < 90; i++) { var th = i / 90 * 2 * Math.PI, r = (Rb(th) + grow) * scale; out.push([C[0] + r * Math.cos(th), C[1] + r * Math.sin(th)]); } return out; };
+  var thE = Math.PI + 0.47;
+  var E0 = [C[0] + Rb(thE) * Math.cos(thE), C[1] + Rb(thE) * Math.sin(thE)];
+  var noise = function (p) { return clamp(0.5 + 0.3 * Math.sin(p[0] * 0.021 + 1.3) + 0.3 * Math.sin(p[1] * 0.017 + 0.4) * Math.cos(p[0] * 0.011), 0, 1); };
+  // The alveolar ducts: the air passages that run on from the airway into the cluster (in the cluster's own coordinates).
+  // The airway's centre line, from off the left edge to the mouth of the cluster.
+  var AIR = [[-70, 246], [80, 258], [220, 298], [330, 356]];
+  var ROW_N = 12, ROW_S0 = 0.05, ROW_S1 = 0.76, PINCH_S = 0.58;
+
+  function buildTissue(damaged) {
+    var rand = rng(damaged ? 9031 : 4127);
+    // Background: the neighbouring air sacs, a faint lace around everything.
+    var bgSpacing = damaged ? function (p) { return 52 + 70 * noise(p); } : function (p) { return 38 + 18 * noise([p[1] * 1.7, p[0] * 1.3]); };
+    var bgSeeds = scatter(rand, [-420, -360, 1320, 1160], damaged ? 9000 : 16000, bgSpacing);
+    var bgCells = cells(bgSeeds, function (a) { var r = 120; return [[a[0] - r, a[1] - r], [a[0] + r, a[1] - r], [a[0] + r, a[1] + r], [a[0] - r, a[1] + r]]; }, 240);
+    var bgD = '', bgStub = '';
+    bgCells.forEach(function (c) {
+      bgD += roundCell(c.poly);
+      if (damaged && area(c.poly) > 4200) bgStub += stubs(rand, c, 1 + (rand() < 0.5 ? 1 : 0));
+    });
+    // The cluster at the end of this airway.
+    var spacing = damaged ? function (p) { return 66 + 74 * noise([p[0] * 1.3, p[1] * 1.1]); } : function () { return 50; };
+    var inRim = function (p) { var th = Math.atan2(p[1] - C[1], p[0] - C[0]); return Math.hypot(p[0] - C[0], p[1] - C[1]) < Rb(th) - 12; };
+    var seeds = scatter(rand, [C[0] - 260, C[1] - 260, C[0] + 260, C[1] + 260], 6000, spacing, inRim);
+    var boundary = rim(0, 1);
+    var cl = cells(seeds, function () { return boundary.slice(); }, 2000);
+    cl.forEach(function (c) { c.d = roundCell(c.poly); c.area = area(c.poly); c.mid = centroid(c.poly); });
+    var stubD = '';
+    if (damaged) cl.forEach(function (c) { if (c.area > 5200) stubD += stubs(rand, c, c.area > 9000 ? 3 : 2); });
+    // The row of air sacs along each side of the airway. Their side walls join the outside of the airway:
+    // these are the attachments that hold it open. Damaged lung keeps only a few of them.
+    var row = {};
+    [1, -1].forEach(function (side) {
+      var list = [];
+      for (var j = 0; j < ROW_N; j++) {
+        var s = ROW_S0 + j * (ROW_S1 - ROW_S0) / (ROW_N - 1);
+        var keep = j === 0 || j === ROW_N - 1 || !damaged || (s < 0.48 && rand() < 0.5);
+        list.push({ s: s + (j && j < ROW_N - 1 ? (rand() - 0.5) * 0.02 : 0), keep: keep, depth: 44 + 28 * rand(), tilt: (rand() - 0.5) * 26 });
+      }
+      row[side] = list;
+    });
+    return { bgD: bgD, bgStub: bgStub, cells: cl, stubD: stubD, row: row, damaged: damaged };
+  }
+  var TISSUE = { healthy: null, damaged: null };
+  function tissue(damaged) { var k = damaged ? 'damaged' : 'healthy'; return TISSUE[k] || (TISSUE[k] = buildTissue(damaged)); }
+
+  // ---------- the three cases ----------
+  // kLow and kHigh: how far the cluster is stretched at the end of a breath out and when full (1 = the healthy resting size).
+  // decay: how quickly the air leaves (higher is quicker). All are drawing values, not measurements.
+  var CASES = {
+    healthy: { damaged: false, kLow: 1.0, kHigh: 1.22, decay: 5.5, lumen: 34, wall: 17, muscle: 7, pinch: 0, mucus: false, swollen: false },
+    copd:    { damaged: true, kLow: 1.15, kHigh: 1.33, decay: 0.7, lumen: 20, wall: 30, muscle: 13, pinch: 0.78, mucus: true, swollen: true },
+    bd:      { damaged: true, kLow: 1.08, kHigh: 1.29, decay: 1.6, lumen: 28, wall: 30, muscle: 6.5, pinch: 0.32, mucus: true, swollen: true }
+  };
+
+  // ---------- the breath: one cycle of T seconds ----------
+  var T = 6.0, T_IN = 2.0, T_FULL = 2.4, T_END = 5.2;
+  function stretch(cs, t) {
+    if (t < T_IN) return cs.kLow + (cs.kHigh - cs.kLow) * ease(t / T_IN);
+    if (t < T_FULL) return cs.kHigh;
+    var u = (t - T_FULL) / (T - T_FULL), a = cs.decay;
+    return cs.kLow + (cs.kHigh - cs.kLow) * (Math.exp(-a * u) - Math.exp(-a)) / (1 - Math.exp(-a));
+  }
+  function closing(t) {            // how far the weak airway has narrowed: rises as the breath out starts, eases off as the next breath comes in
+    if (t < T_IN) return 1 - smooth(t / 0.7);
+    if (t < T_FULL) return 0;
+    return smooth((t - T_FULL) / 1.2);
+  }
+  function phaseOf(t) { return t < T_IN ? 'in' : t < T_FULL ? 'full' : t < T_END ? 'out' : 'end'; }
+  var PHASE_NAME = { 'in': 'Breathing in', full: 'Lungs full', out: 'Breathing out', end: 'End of the breath out' };
+
+  // ---------- the doctor's words ----------
+  var SCRIPT = {
+    healthy: { title: 'Healthy lung', steps: [
+      'This is the end of one small airway, where it opens into a cluster of tiny air sacs (alveoli). Tiny blood vessels run in the sac walls.',
+      'Breathing in: air travels down the airway, and each air sac fills up, like a small balloon.',
+      'Breathing out: the breathing muscles relax, and the stretchy air sacs shrink back on their own and push the air out.',
+      'The air sac walls attached around the airway help hold it open. The air goes out, and the sacs are back at the dashed line.'
+    ], at: { 'in': 1, full: 0, out: 2, end: 3 } },
+    copd: { title: 'COPD', steps: [
+      'Many walls between the air sacs are damaged. The sacs left are fewer and larger, and have lost much of their spring.',
+      'The airway wall is swollen, thick mucus forms inside, and the muscle around it is tight. The airway is narrow.',
+      'Breathing out: less spring pushes the air out, and fewer walls hold the airway open. It narrows and can close, so air leaves slowly.',
+      'The breath out ends with air still in the sacs, outside the dashed line. This trapped air keeps the lung over-full, so the next breath is harder, more so in exercise, when there is less time to breathe out.'
+    ], at: { 'in': 1, full: 0, out: 2, end: 3 } },
+    bd: { title: 'COPD with a bronchodilator', steps: [
+      'A bronchodilator relaxes the muscle around the airway, so the airway opens wider.',
+      'The damaged air sacs still have less spring. The medicine widens the airway; it does not give the sacs back their spring.',
+      'Breathing out: the wider airway lets air out more easily.',
+      'Less air tends to be trapped than without the medicine, but some still is.'
+    ], at: { 'in': 0, full: 1, out: 2, end: 3 } }
+  };
+
+  // ---------- state ----------
+  var S = { kase: 'healthy', t: 0, playing: false, flowPhase: 0, lastPhase: '' };
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   // ---------- drawing ----------
-  var CX = 215, YT = 52, YB = 258, GX = 378, GW = 40, GT = 66, GB = 436;
-  var MUSCLE_Y = [86, 132, 178, 224], TETHER_Y = [150, 190, 230];
-  var CCX = CX + 30;   // the COPD air sacs sit a little right of the airway, clear of the labels
-  function buildPanel(g, kind) {
-    var P = { kind: kind, g: g };
-    txt(g, 18, 30, [kind === 'h' ? 'Healthy lung' : 'Lung with COPD'], 'ptitle');
-    P.tethers = el('g', {}, g);
-    P.wall = el('path', { 'class': 'wall' + (kind === 'c' ? ' swollen' : '') }, g);
-    P.muscle = el('g', {}, g);
-    P.lumen = el('path', { 'class': 'lumen' }, g);
-    P.mucus = el('g', {}, g);
-    P.sacs = el('g', {}, g);
-    P.flow = el('g', {}, g);
-    // the air bar
-    txt(g, GX + GW / 2, 44, ['Air in', 'the lungs'], 'glabel', 'middle').setAttribute('y', 22);
-    el('rect', { 'class': 'gauge-box', x: GX, y: GT, width: GW, height: GB - GT, rx: 4 }, g);
-    P.gfill = el('rect', { 'class': 'gauge-fill', x: GX + 1, width: GW - 2, rx: 3 }, g);
-    P.gtrap = el('rect', { 'class': 'gauge-trap', x: GX, width: GW }, g);
-    var ys = GB - (GB - GT) * V0;
-    el('line', { 'class': 'gauge-start', x1: GX - 6, x2: GX + GW + 6, y1: ys, y2: ys }, g);
-    txt(g, GX + GW + 8, ys + 5, ['start'], 'glabel');
-    P.trapLabel = txt(g, GX + GW + 8, 0, ['Trapped', 'air'], 'trap-label');
-    P.labels = el('g', {}, g);
-    return P;
-  }
-  var PH = buildPanel(document.getElementById('panelH'), 'h');
-  var PC = buildPanel(document.getElementById('panelC'), 'c');
+  var art = $('art'), gBg = $('bg'), gTeth = $('tethers'), gAir = $('airway'), gCl = $('cluster'), gLab = $('labels'), restLine = $('restLine'), sacCore = $('sacCore');
+  var drawnTissue = null, clusterParts = null;
 
-  // Airway shape: lumen width at height y, given a squeeze amount (0..1) centred low in the airway.
-  function shapeOf(kind, p) {
-    var base = kind === 'h' ? 34 : (S.med ? 24 : 17);
-    var wall = kind === 'h' ? 9 : 15;
-    var squeeze = 0;
-    if (kind === 'c' && p > PIN) squeeze = Math.min(1, (p - PIN) / (1 - PIN) * 1.6) * (S.med ? 0.30 : 0.82);
-    return { base: base, wall: wall, squeeze: squeeze };
-  }
-  function widthAt(sh, y) { var b = Math.exp(-Math.pow((y - 205) / 32, 2)); return sh.base * (1 - sh.squeeze * b); }
-  function tubePath(sh, extra) {
-    var L = [], R = [];
-    for (var y = YT; y <= YB; y += 4) { var w = widthAt(sh, y) / 2 + extra; L.push((CX - w).toFixed(1) + ',' + y); R.unshift((CX + w).toFixed(1) + ',' + y); }
-    return 'M' + L.join(' L') + ' L' + R.join(' L') + ' Z';
+  function fitView() {
+    var r = $('pic').getBoundingClientRect(), W = 900, H = 800;
+    if (!r.width || !r.height) return;
+    var a = r.width / r.height, vb;
+    if (a < W / H) { var h = W / a; vb = [0, -(h - H) / 2, W, h]; } else { var w = H * a; vb = [-(w - W) / 2, 0, w, H]; }
+    art.setAttribute('viewBox', vb.map(f).join(' '));
   }
 
-  function drawPanel(P, p) {
-    var kind = P.kind, sh = shapeOf(kind, p), v = vol(kind, p);
-    P.wall.setAttribute('d', tubePath(sh, sh.wall));
-    P.lumen.setAttribute('d', tubePath(sh, 0));
-
-    // muscle bands around the airway (thicker when tight)
-    P.muscle.textContent = '';
-    // drawn as bands across the wall, under the open middle of the airway
-    var mh = kind === 'h' ? 5 : (S.med ? 5 : 10);
-    MUSCLE_Y.forEach(function (y) {
-      var half = widthAt(sh, y) / 2 + sh.wall + 3;
-      el('rect', { 'class': 'muscle', x: CX - half, y: y - mh / 2, width: 2 * half, height: mh, rx: 2 }, P.muscle);
+  function drawTissue(tis) {
+    gBg.textContent = ''; gCl.textContent = '';
+    el('path', { d: tis.bgD, fill: '#f4ebe9', stroke: '#dfb5ac', 'stroke-width': 2.4, opacity: 0.62 }, gBg);
+    if (tis.bgStub) el('path', { d: tis.bgStub, fill: 'none', stroke: '#dfb5ac', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0.62 }, gBg);
+    // the cluster: a rim, the sacs, the blood vessels in their walls, the broken stubs, then the ducts
+    var under = el('g', {}, gCl), sacs = el('g', {}, gCl);
+    tis.cells.forEach(function (c) {
+      el('path', { d: c.d, fill: '#d99b92', stroke: '#b8706a', 'stroke-width': 17, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, under);
     });
+    tis.cells.forEach(function (c) {
+      el('path', { d: c.d, fill: 'url(#g-sac)', stroke: '#d79a92', 'stroke-width': 7, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, sacs);
+    });
+    var cap = el('g', { opacity: 0.75 }, gCl);
+    tis.cells.forEach(function (c) {
+      el('path', { d: c.d, fill: 'none', stroke: '#b53a36', 'stroke-width': 2, 'stroke-dasharray': '4 5', 'vector-effect': 'non-scaling-stroke' }, cap);
+    });
+    if (tis.stubD) el('path', { d: tis.stubD, fill: 'none', stroke: '#d0928a', 'stroke-width': 6.5, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }, gCl);
+    restLine.setAttribute('d', blob(rim(8, 1)));
+    drawnTissue = tis;
+  }
 
-    // mucus inside the COPD airway
-    P.mucus.textContent = '';
-    if (kind === 'c') {
-      [[118, -1, 5, 11], [168, 1, 5, 13], [232, -1, 4, 9]].forEach(function (m) {
-        var half = widthAt(sh, m[0]) / 2;
-        el('ellipse', { 'class': 'mucus', cx: CX + m[1] * (half - m[2] * 0.6), cy: m[0], rx: m[2], ry: m[3] }, P.mucus);
-      });
+  // The airway, rebuilt each frame: its centre line ends where the cluster's mouth has moved to.
+  function airwayGeometry(cs, k, t) {
+    var E = [C[0] + (E0[0] - C[0]) * k * 0.985, C[1] + (E0[1] - C[1]) * k * 0.985], Ein = [C[0] + (E0[0] - C[0]) * k * 0.8, C[1] + (E0[1] - C[1]) * k * 0.8];
+    var pts = resample(AIR.concat([E, Ein]), 80), n = pts.length, close = cs.pinch * closing(t), out = [];
+    for (var i = 0; i < n; i++) {
+      var a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)], tx = b[0] - a[0], ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1, s = i / (n - 1);
+      var bump = Math.exp(-Math.pow((s - PINCH_S) / 0.07, 2));
+      var end = 1 - 0.4 * smooth((s - 0.7) / 0.3);
+      var w = cs.lumen * (1 - close * bump) * end;
+      w = lerp(w, 15 * k, smooth((s - 0.8) / 0.18));     // opens into the cluster
+      var wt = Math.max(1.5, cs.wall * (1 - smooth((s - 0.74) / 0.24)));
+      out.push({ p: pts[i], n: [-ty / L, tx / L], tan: [tx / L, ty / L], w: w, wt: wt, s: s });
     }
-
-    // strands from the air sac walls that pull the airway open
-    P.tethers.textContent = '';
-    TETHER_Y.forEach(function (y, i) {
-      [-1, 1].forEach(function (s) {
-        var x0 = CX + s * (widthAt(sh, y) / 2 + sh.wall), x1 = x0 + s * 62, y1 = y - 22;
-        var intact = kind === 'h' || i === 1;
-        if (intact) {
-          el('path', { 'class': 'tether', d: 'M' + x0 + ',' + y + ' L' + x1 + ',' + y1 }, P.tethers);
-          el('circle', { 'class': 'tether-end', cx: x1, cy: y1, r: 3.5 }, P.tethers);
+    return out;
+  }
+  var off = function (g, d) { return [g.p[0] + g.n[0] * d, g.p[1] + g.n[1] * d]; };
+  function band(G, inner, outer) {      // a closed outline between two offsets on both sides of the centre line
+    var top = G.map(function (g) { return off(g, outer(g)); }), bot = G.map(function (g) { return off(g, -outer(g)); }).reverse();
+    return openCurve(top) + 'L' + openCurve(bot).slice(1) + 'Z';
+  }
+  function drawAirway(cs, k, t) {
+    var G = airwayGeometry(cs, k, t);
+    gAir.textContent = ''; gTeth.textContent = '';
+    // the row of air sacs along each side; their side walls are attached to the outside of the airway
+    var tis = drawnTissue, T1 = [], n = G.length, cellsD = '', wallsD = '', stubD2 = '';
+    [1, -1].forEach(function (side) {
+      var list = tis.row[side], kept = list.filter(function (r) { return r.keep; });
+      var idx = function (r) { return Math.round(r.s * (n - 1)); };
+      var inner = function (m) { var g = G[m]; return off(g, side * (g.w + g.wt - 2)); };
+      var depthAt = function (m) {      // the row's outer edge, smooth between the radial walls
+        for (var q = 0; q < list.length - 1; q++) { var a = idx(list[q]), b = idx(list[q + 1]); if (m <= b) return lerp(list[q].depth, list[q + 1].depth, smooth((m - a) / Math.max(1, b - a))); }
+        return list[list.length - 1].depth;
+      };
+      var outer = function (m, tilt) { var g = G[m], d = g.w + g.wt + depthAt(m), t = tilt || 0; return [g.p[0] + g.n[0] * side * d + g.tan[0] * t, g.p[1] + g.n[1] * side * d + g.tan[1] * t]; };
+      for (var q = 0; q < kept.length - 1; q++) {
+        var a = idx(kept[q]), b = idx(kept[q + 1]), poly = [];
+        for (var m = a; m <= b; m += 2) poly.push(inner(m));
+        if ((b - a) % 2) poly.push(inner(b));
+        poly.push(outer(b, kept[q + 1].tilt));
+        for (m = b - 2; m > a; m -= 2) poly.push(outer(m));
+        poly.push(outer(a, kept[q].tilt));
+        cellsD += roundCell(poly);
+      }
+      list.forEach(function (r) {
+        var m = idx(r), pi = inner(m), po = outer(m, r.tilt);
+        if (r.keep) {
+          wallsD += 'M' + f(pi[0]) + ',' + f(pi[1]) + 'L' + f(po[0]) + ',' + f(po[1]);
+          T1.push({ side: side, s: r.s, mid: [lerp(pi[0], po[0], 0.6), lerp(pi[1], po[1], 0.6)] });
         } else {
-          el('path', { 'class': 'tether', d: 'M' + x0 + ',' + y + ' L' + (x0 + s * 16) + ',' + (y - 6) }, P.tethers);
-          el('path', { 'class': 'tether', d: 'M' + (x1 - s * 18) + ',' + (y1 + 6) + ' L' + x1 + ',' + y1 }, P.tethers);
+          var dx = po[0] - pi[0], dy = po[1] - pi[1], L = Math.hypot(dx, dy) || 1;
+          stubD2 += 'M' + f(pi[0]) + ',' + f(pi[1]) + 'l' + f(dx / L * 11) + ',' + f(dy / L * 11) + 'M' + f(po[0]) + ',' + f(po[1]) + 'l' + f(-dx / L * 9 + 3) + ',' + f(-dy / L * 9);
         }
       });
     });
-
-    // air sacs: healthy = many small springy sacs; COPD = fewer, larger sacs with damaged walls
-    P.sacs.textContent = '';
-    var cs = [], r, cyc = 352;
-    if (kind === 'h') {
-      r = 20 + 18 * v; var d = 2 * r * 0.9;
-      cs.push([CX, cyc]);
-      for (var k = 0; k < 6; k++) { var a = Math.PI / 6 + k * Math.PI / 3; cs.push([CX + d * Math.cos(a), cyc + d * Math.sin(a)]); }
-      cs = cs.map(function (c) { return [c[0], c[1], r]; });
-    } else {
-      r = 32 + 26 * v;
-      cs = [[CCX - 0.85 * r, cyc - 0.05 * r, r], [CCX + 0.85 * r, cyc - 0.05 * r, r * 0.95], [CCX, cyc + 0.95 * r, r * 0.8]];
-    }
-    var top = cyc - (kind === 'h' ? 2 * r * 0.9 + r : r * 1.05);
-    var nh = widthAt(sh, YB) / 2;
-    if (kind === 'h') {
-      // many small sacs, each with its own wall
-      cs.forEach(function (c) { el('circle', { 'class': 'sac-fill', cx: c[0], cy: c[1], r: c[2] }, P.sacs); });
-      el('rect', { 'class': 'lumen', x: CX - nh, y: YB - 2, width: 2 * nh, height: Math.max(0, top - YB + 14) }, P.sacs);
-      cs.forEach(function (c) { el('circle', { 'class': 'sac-wall', cx: c[0], cy: c[1], r: c[2] }, P.sacs); });
-    } else {
-      // the walls between sacs are gone: only the thin outer outline is left, as one larger space
-      cs.forEach(function (c) { el('circle', { 'class': 'sac-wall damaged', cx: c[0], cy: c[1], r: c[2] }, P.sacs); });
-      cs.forEach(function (c) { el('circle', { 'class': 'sac-fill', cx: c[0], cy: c[1], r: c[2] - 1.2 }, P.sacs); });
-      el('rect', { 'class': 'lumen', x: CX - nh, y: YB - 2, width: 2 * nh, height: Math.max(0, top - YB + 14) }, P.sacs);
-    }
-    if (kind === 'c') {
-      // stubs of broken walls inside the merged sacs
-      [[-0.5, 0.15, 0.25], [0.45, 0.35, -0.2], [0.05, 0.6, 0.3]].forEach(function (s) {
-        var x = CCX + s[0] * r, y = cyc + s[1] * r;
-        el('line', { 'class': 'stub', x1: x, y1: y, x2: x + s[2] * r, y2: y + 0.22 * r }, P.sacs);
+    el('path', { d: cellsD, fill: 'url(#g-sac)', stroke: '#d29389', 'stroke-width': 6, 'stroke-linejoin': 'round' }, gTeth);
+    el('path', { d: cellsD, fill: 'none', stroke: '#b53a36', 'stroke-width': 1.8, 'stroke-dasharray': '4 5', opacity: 0.6 }, gTeth);
+    if (stubD2) el('path', { d: stubD2, fill: 'none', stroke: '#c98a80', 'stroke-width': 5, 'stroke-linecap': 'round' }, gTeth);
+    el('path', { d: wallsD, fill: 'none', stroke: '#bb7268', 'stroke-width': 6.5, 'stroke-linecap': 'round' }, gTeth);
+    // the wall, its lining, its muscle and the open passage
+    el('path', { d: band(G, null, function (g) { return g.w + g.wt; }), fill: cs.swollen ? 'url(#g-wall-sw)' : 'url(#g-wall)', stroke: cs.swollen ? '#a5544a' : '#b77568', 'stroke-width': 2 }, gAir);
+    el('path', { d: band(G, null, function (g) { return g.w + g.wt * 0.36; }), fill: cs.swollen ? '#eaa597' : '#f2c9c1', stroke: 'none' }, gAir);
+    var mus = '';
+    G.forEach(function (g, i) {
+      if (i % 3 || g.s > 0.78) return;
+      [1, -1].forEach(function (side) {
+        var c = off(g, side * (g.w + g.wt * 0.64)), ang = Math.atan2(g.tan[1], g.tan[0]) * 180 / Math.PI;
+        mus += '<ellipse cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" rx="' + f(Math.max(5, Math.min(9, g.wt * 0.4))) + '" ry="' + f(cs.muscle / 2) + '" transform="rotate(' + f(ang) + ' ' + f(c[0]) + ' ' + f(c[1]) + ')"/>';
+      });
+    });
+    var mg = el('g', { fill: 'url(#g-muscle)', stroke: '#7d2a27', 'stroke-width': 0.8 }, gAir); mg.innerHTML = mus;
+    var lumenD = band(G, null, function (g) { return g.w; });
+    el('path', { d: lumenD, fill: 'url(#g-lumen)', stroke: '#c98f86', 'stroke-width': 1.4 }, gAir);
+    // fine hairs along the lining
+    var cil = '';
+    G.forEach(function (g, i) { if (g.s > 0.84) return; [1, -1].forEach(function (side) { var a = off(g, side * g.w), b = off(g, side * Math.max(0, g.w - 4.5)); cil += 'M' + f(a[0]) + ',' + f(a[1]) + 'L' + f(b[0] + g.tan[0] * 1.5) + ',' + f(b[1] + g.tan[1] * 1.5); }); });
+    el('path', { d: cil, stroke: '#c48b84', 'stroke-width': 1, opacity: 0.6, fill: 'none' }, gAir);
+    // mucus on the lining
+    var mucus = [];
+    if (cs.mucus) {
+      [[0.2, 1, 1.0], [0.38, -1, 1.15], [0.68, 1, 0.75]].forEach(function (m) {
+        var g = G[Math.round(m[0] * (G.length - 1))], ry = Math.max(4, Math.min(g.w * 0.62, 9)) * m[2], rx = ry * 2.1, c = off(g, m[1] * (g.w - ry * 0.55)), ang = Math.atan2(g.tan[1], g.tan[0]) * 180 / Math.PI;
+        el('ellipse', { cx: f(c[0]), cy: f(c[1]), rx: f(rx), ry: f(ry), transform: 'rotate(' + f(ang) + ' ' + f(c[0]) + ' ' + f(c[1]) + ')', fill: 'url(#g-mucus)', stroke: '#968f3a', 'stroke-width': 1 }, gAir);
+        mucus.push(c);
       });
     }
-
-    // air-flow arrow in the airway
-    P.flow.textContent = '';
-    var f = flow(kind, p), mag = Math.min(1, Math.abs(f) / 1.6);
-    if (mag > 0.04 && p > 0.005 && p < 0.995 && stage(p) !== 'full') {
-      var len = 18 + 52 * mag, yc = 112, dir = f > 0 ? 1 : -1, y0 = yc - dir * len / 2, y1 = yc + dir * len / 2;
-      el('path', { 'class': 'flow', d: 'M' + CX + ',' + y0 + ' L' + CX + ',' + (y1 - dir * 8) }, P.flow);
-      el('path', { 'class': 'flowhead', d: 'M' + (CX - 9) + ',' + (y1 - dir * 12) + ' L' + (CX + 9) + ',' + (y1 - dir * 12) + ' L' + CX + ',' + (y1 + dir * 2) + ' Z' }, P.flow);
+    // dots of air, moving with the flow
+    var dots = '';
+    for (var j = 0; j < 22; j++) {
+      var s = ((j * 0.6180339 + S.flowPhase) % 1 + 1) % 1, g = G[Math.round(s * (G.length - 1))], lat = ((j * 0.371) % 1 - 0.5) * 1.3, c = off(g, lat * g.w), op = Math.min(1, s / 0.08, (1 - s) / 0.1);
+      if (op > 0.05) dots += '<circle cx="' + f(c[0]) + '" cy="' + f(c[1]) + '" r="3.6" opacity="' + op.toFixed(2) + '"/>';
     }
+    var dg = el('g', { fill: '#4d86c2', stroke: '#ffffff', 'stroke-width': 1.2 }, gAir); dg.innerHTML = dots;
+    return { G: G, teth: T1, mucus: mucus };
+  }
 
-    // the air bar
-    var H = GB - GT, yv = GB - H * v, ys = GB - H * V0;
-    P.gfill.setAttribute('y', yv); P.gfill.setAttribute('height', GB - yv - 1);
-    var showTrap = kind === 'c' && p >= 0.97;
-    P.gtrap.style.display = showTrap ? '' : 'none';
-    P.trapLabel.style.display = showTrap ? '' : 'none';
-    if (showTrap) {
-      P.gtrap.setAttribute('y', yv); P.gtrap.setAttribute('height', Math.max(0, ys - yv));
-      var ly = Math.min((yv + ys) / 2 - 6, ys - 30);   // keep clear of the "start" label
-      P.trapLabel.setAttribute('y', ly);
-      P.trapLabel.querySelectorAll('tspan')[0].setAttribute('y', ly);
-    }
-
-    // labels with leader lines
-    P.labels.textContent = '';
-    function lab(lines, ly, tx, ty) {
-      txt(P.labels, 14, ly, lines, '');
-      el('path', { 'class': 'lead', d: 'M' + (14 + 7.6 * Math.max.apply(null, lines.map(function (s) { return s.length; })) + 4) + ',' + (ly - 5) + ' L' + tx + ',' + ty }, P.labels);
-    }
-    var wl = function (y) { return CX - widthAt(sh, y) / 2 - sh.wall; };
-    if (kind === 'h') {
-      lab(['Small airway'], 66, wl(62) - 2, 62);
-      lab(['Muscle'], 112, wl(132) - 4, 132);
-      lab(['Air sac walls', 'hold it open'], 196, CX - 62, 178);
-      lab(['Air sacs'], 300, CX - 2 * r * 0.9 * Math.cos(Math.PI / 6) - r * 0.6, 330);
+  // ---------- labels with thin leader lines ----------
+  function label(text, at, pos, anchor) {
+    var lines = text.split('\n'), x = pos[0], y = pos[1];
+    // the leader leaves from the end of the text nearer the part it names
+    var wide = Math.max.apply(null, lines.map(function (l) { return l.length; })) * 10.4, left = anchor === 'end' ? x - wide : x, right = left + wide;
+    var lx = at[0] > right ? right + 6 : at[0] < left ? left - 6 : at[0];
+    var ly = (at[0] >= left && at[0] <= right) ? (at[1] > y ? y + (lines.length - 1) * 24 + 8 : y - 22) : y - 6 + (lines.length > 1 && at[1] > y + 12 ? 12 : 0);
+    var s = '<line x1="' + f(at[0]) + '" y1="' + f(at[1]) + '" x2="' + f(lx) + '" y2="' + f(ly) + '" stroke="#26211f" stroke-width="1.4"/>' +
+      '<circle cx="' + f(at[0]) + '" cy="' + f(at[1]) + '" r="3.6" fill="#26211f" stroke="#fffaf6" stroke-width="1.2"/>';
+    s += '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'start') + '" font-size="21" font-family="system-ui, -apple-system, Helvetica Neue, Arial, sans-serif" fill="#26211f" stroke="#fffaf6" stroke-width="5.5" paint-order="stroke" stroke-linejoin="round">';
+    lines.forEach(function (l, i) { s += '<tspan x="' + x + '" dy="' + (i ? '1.15em' : '0') + '">' + l + '</tspan>'; });
+    return s + '</text>';
+  }
+  var inCluster = function (p, k) { return [C[0] + (p[0] - C[0]) * k, C[1] + (p[1] - C[1]) * k]; };
+  function nearestCell(cells, target, filter) {
+    var best = null, bd = 1e9;
+    cells.forEach(function (c) { if (filter && !filter(c)) return; var d = Math.hypot(c.mid[0] - target[0], c.mid[1] - target[1]); if (d < bd) { bd = d; best = c; } });
+    return best;
+  }
+  function drawLabels(cs, k, A) {
+    var G = A.G, at = function (s) { return G[Math.round(s * (G.length - 1))]; }, tis = drawnTissue, out = '';
+    var gapPoint = function (th) { var r = Rb(th) + 8, rr = (r + (Rb(th) + 8) * k) / 2; return [C[0] + rr * Math.cos(th), C[1] + rr * Math.sin(th)]; };
+    var restPoint = function (th) { var r = Rb(th) + 8; return [C[0] + r * Math.cos(th), C[1] + r * Math.sin(th)]; };
+    var lowTeth = A.teth.filter(function (x) { return x.side === 1 && x.s > 0.08; }).sort(function (a, b) { return Math.abs(a.s - 0.36) - Math.abs(b.s - 0.36); })[0];
+    var topCell = nearestCell(tis.cells, [C[0] + 40, C[1] - 150]);
+    var vessel = nearestCell(tis.cells, [C[0] + 150, C[1] - 40]);
+    var up = function (g, frac) { return off(g, -(g.w + g.wt * frac)); }, down = function (g, frac) { return off(g, g.w + g.wt * frac); };
+    if (S.kase === 'healthy') {
+      out += label('small airway', off(at(0.3), 0), [22, 44]);
+      out += label('muscle around the airway', up(at(0.4), 0.64), [250, 60]);
+      if (lowTeth) out += label('air sac walls attached\nto the airway hold it open', lowTeth.mid, [22, 440]);
+      out += label('air sacs (alveoli)', inCluster(topCell.mid, k), [600, 140]);
+      var vp = inCluster(vessel.poly[0], k);
+      out += label('tiny blood vessels\nin the sac walls', vp, [882, 236], 'end');
+      out += label('dashed line: size after\nbreathing out', restPoint(2.35), [22, 742]);
     } else {
-      lab(['Swollen wall'], 66, wl(62) - 2, 62);
-      lab([S.med ? 'Relaxed muscle' : 'Tight muscle'], 100, wl(86) - 4, 86);
-      lab(['Mucus'], 134, CX - widthAt(sh, 118) / 2 + 2, 118);
-      lab(['Fewer walls', 'hold it open'], 196, CX - widthAt(sh, 190) / 2 - sh.wall - 30, 180);
-      lab(['Damaged air', 'sacs, less spring'], 300, CCX - 1.7 * r, cyc - 0.2 * r);
+      out += label('swollen airway wall', up(at(0.22), 0.85), [22, 44]);
+      if (A.mucus.length) out += label('mucus', A.mucus[1], [268, 44]);
+      out += label(S.kase === 'bd' ? 'relaxed muscle' : 'tight muscle', up(at(0.56), 0.64), [380, 92]);
+      if (lowTeth) out += label('fewer walls left\nto hold it open', lowTeth.mid, [22, 452]);
+      var pg = at(PINCH_S);
+      out += label(S.kase === 'bd' ? 'airway wider' : 'airway narrows\non the breath out', down(pg, 1), [22, 540]);
+      var big = nearestCell(tis.cells, [C[0] + 10, C[1] - 95], function (c) { return c.area > 6000; }) || nearestCell(tis.cells, [C[0] + 10, C[1] - 95]);
+      out += label('damaged air sacs:\nfewer, larger, less spring', inCluster(big.mid, k), [600, 140]);
+      if (Number($('band').getAttribute('opacity')) > 0.05) out += label(S.kase === 'bd' ? 'less trapped air' : 'trapped air', gapPoint(2.75), [22, 640]);
+      out += label('dashed line: healthy size\nafter breathing out', restPoint(2.25), [22, 742]);
+    }
+    gLab.innerHTML = out;
+  }
+
+  // ---------- one frame ----------
+  function render() {
+    var cs = CASES[S.kase], tis = tissue(cs.damaged);
+    if (drawnTissue !== tis) drawTissue(tis);
+    var k = stretch(cs, S.t);
+    gCl.setAttribute('transform', 'matrix(' + k.toFixed(4) + ' 0 0 ' + k.toFixed(4) + ' ' + f(C[0] * (1 - k)) + ' ' + f(C[1] * (1 - k)) + ')');
+    sacCore.setAttribute('stop-color', mixHex('#f6f2f2', '#c6dcf2', clamp((k - 1) / 0.33, 0, 1)));
+    // the band between the healthy resting outline and the sacs: air still in them as the breath out ends
+    var bandOp = S.t >= T_IN ? smooth((S.t - 4.4) / 0.8) : 1 - smooth(S.t / 0.5);
+    $('band').setAttribute('d', blob(rim(8, 1)) + blob(rim(8, k)));
+    $('band').setAttribute('opacity', (k > 1.01 ? 0.2 * bandOp : 0).toFixed(3));
+    var A = drawAirway(cs, k, S.t);
+    drawLabels(cs, k, A);
+    var ph = phaseOf(S.t);
+    $('marker').style.left = (S.t / T * 100).toFixed(2) + '%';
+    if (ph !== S.lastPhase || S.kaseShown !== S.kase) {
+      $('phaseName').textContent = PHASE_NAME[ph];
+      var sc = SCRIPT[S.kase], now = sc.at[ph];
+      [].forEach.call($('steps').children, function (li, i) { li.classList.toggle('now', i === now); });
+      if (!S.playing) $('phaseLive').textContent = PHASE_NAME[ph];
+      S.lastPhase = ph; S.kaseShown = S.kase;
     }
   }
-
-  // ---------- words ----------
-  var PHASE = { start: 'Start: ready to breathe in', 'in': 'Breathing in', full: 'Lungs full', out: 'Breathing out', end: 'End of the breath out' };
-  var CAP_H = {
-    start: 'The airway is open. The air sacs are springy, like small balloons.',
-    'in': 'Air flows down the open airway, and the air sacs fill up.',
-    full: 'The air sacs are full and stretched.',
-    out: 'The springy air sacs shrink back on their own and push the air out. The airway stays open.',
-    end: 'The air is out. The lung is back where it started, ready for the next breath.'
-  };
-  var CAP_C = {
-    start: 'The airway wall is swollen, with mucus inside and a tight muscle around it. Many air sac walls are damaged.',
-    'in': 'Air has to squeeze through the narrow airway to get in.',
-    full: 'The damaged air sacs are full, but they have lost much of their spring.',
-    out: 'There is less spring to push air out and less pull to hold the airway open. The airway narrows and can close, so air leaves slowly.',
-    end: 'Some air is trapped. The lung stays over-full (hyperinflation), so the next breath is harder, more so during exercise, when there is less time to breathe out.'
-  };
-  var CAP_CM = {
-    start: 'A bronchodilator relaxes the muscle around the airway, so the airway is wider. The wall is still swollen and the air sacs are still damaged.',
-    'in': 'Air flows in through the wider airway.',
-    full: 'The damaged air sacs are full. The medicine does not give them back their spring.',
-    out: 'The wider airway lets air out more easily, though the air sacs still have less spring to push it.',
-    end: 'Less air tends to be trapped than without the medicine, but some still is.'
-  };
-
-  var phaseEl = document.getElementById('phase'), capH = document.getElementById('capH'), capC = document.getElementById('capC');
-  var slider = document.getElementById('slider'), thumb = document.getElementById('thumb'), done = document.getElementById('done');
-
-  function render() {
-    var st = stage(S.p);
-    drawPanel(PH, S.p); drawPanel(PC, S.p);
-    phaseEl.textContent = PHASE[st];
-    capH.innerHTML = '<b>Healthy:</b> ' + CAP_H[st];
-    capC.innerHTML = '<b>COPD' + (S.med ? ' with a bronchodilator' : '') + ':</b> ' + (S.med ? CAP_CM : CAP_C)[st];
-    var pct = S.p * 100;
-    thumb.style.left = 'calc(26px + (100% - 52px) * ' + S.p.toFixed(4) + ')';
-    done.style.width = pct.toFixed(2) + '%';
-    slider.setAttribute('aria-valuenow', Math.round(pct));
-    slider.setAttribute('aria-valuetext', PHASE[st]);
+  function setScript() {
+    var sc = SCRIPT[S.kase];
+    $('scriptTitle').textContent = sc.title;
+    var ol = $('steps'); ol.textContent = '';
+    sc.steps.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; ol.appendChild(li); });
+    S.kaseShown = null;
   }
 
-  // ---------- the slider: one finger drag (pointer events), plus arrow keys ----------
-  function setFromX(clientX) {
-    var r = slider.getBoundingClientRect(), x0 = r.left + 26, w = r.width - 52;
-    S.p = Math.max(0, Math.min(1, (clientX - x0) / w));
+  // ---------- the animation ----------
+  var last = 0, raf = 0;
+  function tick(now) {
+    if (!S.playing) { raf = 0; return; }
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    var cs = CASES[S.kase], k0 = stretch(cs, S.t);
+    S.t = (S.t + dt) % T;
+    var k1 = stretch(cs, S.t);
+    if (Math.abs(k1 - k0) < 0.2) S.flowPhase += (k1 - k0) * 3.2;     // air moves in as the sacs grow and out as they shrink
+    render();
+    raf = requestAnimationFrame(tick);
+  }
+  var playBtn = $('play'), stepBtn = $('step');
+  var ICON_PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg><span>Pause</span>';
+  var ICON_PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2 L12.5 7 L3 12.8 Z"/></svg><span>Play</span>';
+  function setPlaying(on) {
+    S.playing = on && !reduce.matches;
+    playBtn.innerHTML = S.playing ? ICON_PAUSE : ICON_PLAY;
+    playBtn.setAttribute('aria-label', S.playing ? 'Pause the breath' : 'Play the breath');
+    playBtn.setAttribute('aria-pressed', String(S.playing));
+    playBtn.hidden = !!reduce.matches;
+    if (S.playing && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+    S.lastPhase = '';
     render();
   }
-  var dragging = null;
-  slider.addEventListener('pointerdown', function (e) {
-    dragging = e.pointerId; try { slider.setPointerCapture(e.pointerId); } catch (_) {}
-    setFromX(e.clientX); e.preventDefault();
+  playBtn.addEventListener('click', function () { setPlaying(!S.playing); });
+  var MOMENTS = [0.9, 2.2, 3.7, 5.7];
+  stepBtn.addEventListener('click', function () {
+    var next = MOMENTS.filter(function (m) { return m > S.t + 0.05; })[0];
+    S.t = next === undefined ? MOMENTS[0] : next;
+    setPlaying(false);
   });
-  slider.addEventListener('pointermove', function (e) { if (dragging === e.pointerId) setFromX(e.clientX); });
-  function stop(e) { if (dragging === e.pointerId) dragging = null; }
-  slider.addEventListener('pointerup', stop);
-  slider.addEventListener('pointercancel', stop);
-  slider.addEventListener('keydown', function (e) {
-    var step = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02, PageUp: 0.1, PageDown: -0.1 }[e.key];
-    if (e.key === 'Home') S.p = 0; else if (e.key === 'End') S.p = 1; else if (step) S.p = Math.max(0, Math.min(1, S.p + step)); else return;
-    e.preventDefault(); render();
+  [].forEach.call(document.querySelectorAll('.cases button'), function (b) {
+    b.addEventListener('click', function () {
+      S.kase = b.getAttribute('data-case');
+      [].forEach.call(document.querySelectorAll('.cases button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      setScript(); render();
+    });
   });
+  if (reduce.addEventListener) reduce.addEventListener('change', function () { setPlaying(!reduce.matches && S.playing); });
 
-  // ---------- the medicine switch (COPD side only) ----------
-  var medOff = document.getElementById('medOff'), medOn = document.getElementById('medOn');
-  function setMed(on) { S.med = on; medOn.setAttribute('aria-pressed', String(on)); medOff.setAttribute('aria-pressed', String(!on)); render(); }
-  medOff.addEventListener('click', function () { setMed(false); });
-  medOn.addEventListener('click', function () { setMed(true); });
+  // ---------- sources ----------
+  var src = $('sources'), scrim = $('scrim');
+  function showSources(on) { src.hidden = !on; scrim.hidden = !on; if (on) $('srcClose').focus(); else $('srcBtn').focus(); }
+  $('srcBtn').addEventListener('click', function () { showSources(true); });
+  $('srcClose').addEventListener('click', function () { showSources(false); });
+  scrim.addEventListener('click', function () { showSources(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !src.hidden) showSources(false); });
 
-  window.addEventListener('resize', render);
-  render();
+  window.addEventListener('resize', function () { fitView(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { fitView(); }).observe($('pic'));
+  fitView();
+  setScript();
+  if (reduce.matches) { S.t = MOMENTS[0]; setPlaying(false); } else setPlaying(true);
+  // exposed for the page's own test
+  window.__copd = { state: S, render: render };
 })();
 </script>
 </body>
