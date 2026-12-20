@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measuring liquid medicine</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/liquid-medicine-measuring/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md). John's clean style tokens from references/clean-style/clean.css. Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. Schematic drawing; no amount on this page is a dose of any medicine. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --border: rgba(11,11,11,0.12); --accent: #b8651b; --warning: #fab219;
+  --table-1: #efe7db; --table-2: #d6c9b6; --pool: rgba(255,251,242,0.75); --vig: rgba(70,50,30,0.20); --grain: 0.07;
+  --label: #2a241e; --label-2: #5b5148; --halo: rgba(246,240,231,0.94); --lead: #3b332b; --eye: #2f5f8f;
+  --lens-1: #fbf7f0; --lens-2: #e9e0d2; --btn-on: #2a241e; --btn-on-ink: #fbf7f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --border: rgba(255,255,255,0.14); --accent: #e39a4f; --warning: #fab219;
+    --table-1: #3a332c; --table-2: #1f1b17; --pool: rgba(255,226,180,0.16); --vig: rgba(0,0,0,0.45); --grain: 0.10;
+    --label: #f3ece2; --label-2: #cfc4b6; --halo: rgba(24,21,18,0.92); --lead: #e6dccf; --eye: #8fc0f0;
+    --lens-1: #e9e2d6; --lens-2: #cfc4b3; --btn-on: #f0e6d8; --btn-on-ink: #1a1714;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "pic top" "pic notice" "pic cases" "pic script" "pic foot";
+  column-gap: 0;
+}
+.app > :not(.pic) { margin-left: 20px; margin-right: 16px; }
+.top { grid-area: top; display: flex; align-items: flex-start; gap: 10px; padding-top: 12px; }
+h1 { font-size: 21px; font-weight: 680; margin: 6px 0 0; line-height: 1.2; flex: 1 1 auto; }
+h1 .sub { display: block; font-size: 15.5px; font-weight: 400; color: var(--ink-2); margin-top: 3px; }
+.allpages { flex: none; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+.notice { grid-area: notice; font-size: 12.5px; line-height: 1.32; color: var(--ink-2); margin-top: 8px; padding-left: 8px; border-left: 3px solid var(--warning); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the three cases: a stack of tactile tabs */
+.cases { grid-area: cases; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.cases button {
+  font: inherit; font-size: 16px; line-height: 1.2; text-align: left; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; min-height: 50px; padding: 5px 14px 5px 12px; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+}
+.cases button .k { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; border: 1.5px solid var(--accent); color: var(--accent); }
+.cases button .d { display: block; font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+.cases button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-ink); border-color: var(--btn-on); }
+.cases button[aria-pressed="true"] .d { color: inherit; opacity: 0.8; }
+.cases button[aria-pressed="true"] .k { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* the picture: full-bleed, no card */
+figure.pic { grid-area: pic; margin: 0; min-height: 0; min-width: 0; position: relative; overflow: hidden; background: linear-gradient(135deg, var(--table-1), var(--table-2)); }
+figure.pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--label); font-size: 21px; }
+svg .t-title { font-size: 30px; font-weight: 700; }
+svg .t-sub { font-size: 20px; fill: var(--label-2); }
+svg .t-bold { font-weight: 650; }
+svg .t-acc { font-weight: 700; fill: var(--accent); }
+svg .t-small { font-size: 17px; fill: var(--label-2); }
+svg .halo { paint-order: stroke; stroke: var(--halo); stroke-width: 6px; stroke-linejoin: round; }
+svg .ink { fill: #1f3348; font-size: 14px; font-weight: 600; }
+svg .lead { stroke: var(--lead); stroke-width: 1.4; fill: none; }
+svg .dot { fill: var(--lead); }
+svg .eyeline { stroke: var(--eye); stroke-width: 2; stroke-dasharray: 8 6; fill: none; }
+.st-t1 { stop-color: var(--table-1); } .st-t2 { stop-color: var(--table-2); }
+.st-pool { stop-color: var(--pool); } .st-vig { stop-color: var(--vig); }
+.st-l1 { stop-color: var(--lens-1); } .st-l2 { stop-color: var(--lens-2); }
+#grain { opacity: var(--grain); }
+.case { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.case.on { opacity: 1; }
+
+/* the doctor's script */
+.script { grid-area: script; min-height: 0; overflow: hidden; margin-top: 16px; border-top: 3px solid var(--accent); padding-top: 10px; }
+.script h2 { font-size: 19px; margin: 0 0 8px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 24px; }
+.script li { margin: 0 0 8px; font-size: 16px; line-height: 1.34; }
+.script li::marker { font-weight: 700; color: var(--accent); }
+.script sup { font-size: 10.5px; color: var(--muted); margin-left: 1px; }
+.foot { grid-area: foot; display: flex; align-items: center; gap: 12px; padding: 8px 0 12px; }
+.foot .muted { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+details.sources > summary { list-style: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface); white-space: nowrap; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources .srcbody {
+  position: fixed; left: 12px; right: 12px; bottom: 68px; max-height: 72vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.25); padding: 10px 16px; z-index: 5; font-size: 14px; line-height: 1.38;
+}
+details.sources ol { margin: 6px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 8px; }
+details.sources a { color: inherit; overflow-wrap: anywhere; }
+details.sources p { margin: 6px 0; }
+
+@media (orientation: portrait) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "top" "notice" "pic" "cases" "script" "foot";
+  }
+  .app > :not(.pic) { margin-left: 18px; margin-right: 18px; }
+  .top { padding-top: 10px; }
+  h1 { margin-top: 4px; }
+  h1 .sub { display: inline; margin-left: 6px; }
+  .notice { margin-top: 6px; margin-bottom: 10px; }
+  .cases { flex-direction: row; margin-top: 12px; }
+  .cases button { flex: 1 1 0; }
+  .script { margin-top: 12px; }
+  .script ol { columns: 2; column-gap: 28px; }
+  .script li { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <figure class="pic" id="pic" data-case="A" aria-label="Drawing of an oral syringe, kitchen spoons and marked dosing cups on a counter">
+    <svg id="scene" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="caseTitle">
+      <defs>
+        <linearGradient id="gTable" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="st-t1"/><stop offset="1" class="st-t2"/></linearGradient>
+        <radialGradient id="gPool" cx="0.16" cy="0.08" r="0.85"><stop offset="0" class="st-pool"/><stop offset="1" class="st-pool" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gVig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" class="st-vig" stop-opacity="0"/><stop offset="1" class="st-vig"/></radialGradient>
+        <filter id="fGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 1.6 -0.4"/></filter>
+        <filter id="fSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="fSoft2" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        <!-- steel -->
+        <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#737a81"/><stop offset="0.28" stop-color="#d7dce0"/><stop offset="0.42" stop-color="#fafbfc"/><stop offset="0.62" stop-color="#b3bac0"/><stop offset="0.86" stop-color="#7d848b"/><stop offset="1" stop-color="#9ea5ab"/></linearGradient>
+        <radialGradient id="gBowlIn" cx="0.40" cy="0.30" r="0.80"><stop offset="0" stop-color="#f4f6f7"/><stop offset="0.35" stop-color="#cdd2d6"/><stop offset="0.75" stop-color="#8d949a"/><stop offset="1" stop-color="#6b7279"/></radialGradient>
+        <linearGradient id="gBowlOut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ced3"/><stop offset="0.45" stop-color="#868d94"/><stop offset="0.8" stop-color="#5d646b"/><stop offset="1" stop-color="#8f969c"/></linearGradient>
+        <!-- liquid: a translucent amber syrup -->
+        <radialGradient id="gSurf" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#f8c878"/><stop offset="0.45" stop-color="#e29a36"/><stop offset="1" stop-color="#b4651a"/></radialGradient>
+        <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a545"/><stop offset="0.55" stop-color="#cc7c22"/><stop offset="1" stop-color="#9a5313"/></linearGradient>
+        <linearGradient id="gBodyH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a95f17" stop-opacity="0.9"/><stop offset="0.3" stop-color="#e5a043" stop-opacity="0.92"/><stop offset="0.7" stop-color="#d1842a" stop-opacity="0.92"/><stop offset="1" stop-color="#9a5313" stop-opacity="0.9"/></linearGradient>
+        <linearGradient id="gSyrLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b85f"/><stop offset="0.3" stop-color="#df922f"/><stop offset="0.78" stop-color="#b8691b"/><stop offset="1" stop-color="#8c4b10"/></linearGradient>
+        <!-- clear plastic -->
+        <linearGradient id="gBarrel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.62"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.72" stop-color="#dfe8ee" stop-opacity="0.20"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/></linearGradient>
+        <linearGradient id="gCupWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="0.2" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0.04"/><stop offset="0.86" stop-color="#ffffff" stop-opacity="0.32"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/></linearGradient>
+        <linearGradient id="gRubber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a7078"/><stop offset="0.45" stop-color="#2c3036"/><stop offset="1" stop-color="#4b5056"/></linearGradient>
+        <linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="0.5" stop-color="#ddd9d1"/><stop offset="1" stop-color="#f1eee8"/></linearGradient>
+        <linearGradient id="gFlange" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7f9" stop-opacity="0.95"/><stop offset="1" stop-color="#c9d3da" stop-opacity="0.9"/></linearGradient>
+        <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset="0.45" stop-color="#8a9197"/><stop offset="0.7" stop-color="#d8dce0"/><stop offset="1" stop-color="#6f767c"/></linearGradient>
+        <radialGradient id="gLens" cx="0.35" cy="0.3" r="0.9"><stop offset="0" class="st-l1"/><stop offset="1" class="st-l2"/></radialGradient>
+      </defs>
+      <g id="table"></g>
+      <g id="caseA" class="case on" data-case="A"></g>
+      <g id="caseB" class="case" data-case="B"></g>
+      <g id="caseC" class="case" data-case="C"></g>
+    </svg>
+  </figure>
+
+  <div class="top">
+    <h1>Measuring liquid medicine <span class="sub">why the measuring tool matters</span></h1>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </div>
+  <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+
+  <div class="cases" role="group" aria-label="What the picture shows">
+    <button type="button" data-case="A" aria-pressed="true"><span class="k">1</span><span>Kitchen spoons<span class="d">one amount, three spoons</span></span></button>
+    <button type="button" data-case="B" aria-pressed="false"><span class="k">2</span><span>Teaspoons and mL<span class="d">tsp, TBSP and mL</span></span></button>
+    <button type="button" data-case="C" aria-pressed="false"><span class="k">3</span><span>Made for medicine<span class="d">marked syringe and cup</span></span></button>
+  </div>
+
+  <div class="script" aria-live="polite">
+    <h2 id="caseTitle"></h2>
+    <ol id="steps"></ol>
+  </div>
+
+  <div class="foot">
+    <details class="sources" id="sources">
+      <summary>Sources (6)</summary>
+      <div class="srcbody">
+        <p><strong>Sources.</strong> Every sentence on this page comes from one of these, opened and read on 2026-12-20. The numbers in the steps point here.</p>
+        <ol id="sourceList">
+          <li>U.S. Food and Drug Administration. <em>Medicines in My Home</em> (adult booklet), "How to measure liquid medicine", page 3, 2010. <a href="https://www.fda.gov/media/78537/download">https://www.fda.gov/media/78537/download</a></li>
+          <li>U.S. Food and Drug Administration, CDER. <em>Guidance for Industry: Dosage Delivery Devices for Orally Ingested OTC Liquid Drug Products</em>, May 2011, sections II (Background) and III.B (Recommendations). <a href="https://www.fda.gov/files/drugs/published/Dosage-Delivery-Devices-for-Orally-Ingested-OTC-Liquid-Drug-Products.pdf">https://www.fda.gov/files/drugs/published/Dosage-Delivery-Devices-for-Orally-Ingested-OTC-Liquid-Drug-Products.pdf</a></li>
+          <li>Centers for Disease Control and Prevention, Division of Healthcare Quality Promotion. "Spoons are for soup / Milliliters (mL) are for medicine" (flyer), 2018. CDC Stacks. <a href="https://stacks.cdc.gov/view/cdc/56558">https://stacks.cdc.gov/view/cdc/56558</a></li>
+          <li>Centers for Disease Control and Prevention. "About the PROTECT Initiative", Medication Safety, last reviewed 4 December 2026. <a href="https://www.cdc.gov/medication-safety/protect/index.html">https://www.cdc.gov/medication-safety/protect/index.html</a></li>
+          <li>National Institutes of Health, NICHD. "Spoon measurements contribute to many child drug-dosing errors", news release, 29 August 2014. <a href="https://www.nichd.nih.gov/newsroom/releases/082914-podcast-pediatric-med-dosing">https://www.nichd.nih.gov/newsroom/releases/082914-podcast-pediatric-med-dosing</a></li>
+          <li>NHS Tayside, Controlled Drug Governance Team. <em>Safe and Secure Handling of Medicines</em>, Section 8.5.5.1 "Measuring oral liquid CDs", issue 3, 9 June 2026. <a href="https://www.nhstaysideadtc.scot.nhs.uk/SSHM/Section%208%20-%20Controlled%20Drugs/Section%208.5%20CD%20Stock%20in%20Wards-Depts%20incl%20oral%20liquid%20CDs.pdf">https://www.nhstaysideadtc.scot.nhs.uk/SSHM/Section%208%20-%20Controlled%20Drugs/Section%208.5%20CD%20Stock%20in%20Wards-Depts%20incl%20oral%20liquid%20CDs.pdf</a></li>
+        </ol>
+        <p>The drawing is a schematic, not to scale. The amounts drawn are examples, not a dose of any medicine; the kitchen spoons were not measured. Not yet reviewed by a clinician.</p>
+      </div>
+    </details>
+    <p class="muted">Schematic. No amount here is a dose. Not yet reviewed by a clinician.</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ---------- the doctor's script, one per case (sources in SOURCES.md) ----------
+const SCRIPT = {
+  A: { title: 'Kitchen spoons are not one size', steps: [
+    'Spoons come in all shapes and sizes.<sup>3</sup>',
+    'In this picture the syringe and each spoon hold the same amount. It spills over the small spoon and sits low in the soup spoon.',
+    'Kitchen spoons vary greatly in size and shape, which makes a dose of medicine hard to measure accurately.<sup>5</sup>',
+    'Spoons made for eating and cooking may hold the wrong amount of medicine.<sup>1</sup>',
+    'FDA counts household spoons as a less accurate way to measure, one that can lead to too little or too much medicine.<sup>2</sup>' ] },
+  B: { title: 'Teaspoon, tablespoon and mL', steps: [
+    'Most liquid medicines are measured in teaspoons (tsp) and milliliters (mL).<sup>1</sup>',
+    '5 mL is 1 teaspoon. 15 mL is 3 teaspoons, which is 1 tablespoon (TBSP).<sup>1</sup>',
+    'So a tablespoon in place of a teaspoon can mean 3 times too much medicine.<sup>3</sup>',
+    'Mixing up milliliters and teaspoons can mean five times too much or too little.<sup>5</sup>',
+    'Using mL on medicine labels and on dosing devices, such as oral syringes and dosing cups, helps reduce errors.<sup>4</sup>' ] },
+  C: { title: 'A measuring tool made for medicine', steps: [
+    'The measuring spoon, cup or syringe that comes with a medicine gives the most exact dose.<sup>1</sup>',
+    'An oral syringe is considered the most accurate tool; errors are much less likely with syringes and droppers.<sup>5</sup>',
+    'FDA asks that a device’s marks use the label’s units and stay clearly visible with liquid inside.<sup>2</sup>',
+    'On a marked measure the surface curves up at the wall. The accurate reading is the bottom of the curve, seen at eye level.<sup>6</sup>',
+    'A pharmacy can supply a measuring tool if a medicine comes without one.<sup>1,3</sup>' ] },
+};
+
+// ---------- drawing helpers ----------
+const f = v => (+v).toFixed(1);
+const pts = a => a.map(p => f(p[0]) + ',' + f(p[1])).join(' ');
+const poly = (a, attrs) => '<polygon points="' + pts(a) + '" ' + attrs + '/>';
+const pline = (a, attrs) => '<polyline points="' + pts(a) + '" fill="none" ' + attrs + '/>';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let uid = 0;
+const solve = (fn, target, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (fn(m) < target) lo = m; else hi = m; } return (lo + hi) / 2; };
+// A name on the picture: text lines, a thin leader from the part (from) to the text (to), and a dot on the part.
+function label(lines, x, y, anchor, from, to, cls) {
+  let s = '<g class="lab">';
+  if (from) s += '<line class="lead" x1="' + f(from[0]) + '" y1="' + f(from[1]) + '" x2="' + f(to[0]) + '" y2="' + f(to[1]) + '"/><circle class="dot" cx="' + f(from[0]) + '" cy="' + f(from[1]) + '" r="3.6"/>';
+  lines.forEach((t, i) => { s += '<text class="lab halo ' + (cls || '') + (i === 0 && lines.length > 1 && !cls ? ' t-bold' : '') + '" x="' + f(x) + '" y="' + f(y + i * 25) + '" text-anchor="' + anchor + '">' + t + '</text>'; });
+  return s + '</g>';
+}
+const heading = (t, sub) => '<text class="t-title halo" x="38" y="54">' + t + '</text><text class="t-sub halo" x="38" y="84">' + sub + '</text>';
+const footnote = H => '<text class="t-small halo" x="38" y="' + f(H - 20) + '">Schematic, not to scale. Example amounts only, not a dose of any medicine.</text>';
+
+// ---------- the oral syringe, lying on the counter ----------
+// x0: tip of the nozzle; y: axis; len: barrel length; r: barrel radius; fill: fraction of the barrel holding liquid.
+function syringe(x0, y, len, r, fill) {
+  const nz = r * 0.3, nzl = r * 1.25, xb = x0 + nzl + r * 0.6, xe = xb + len, xs = xb + fill * len, sealW = r * 0.8, rodOut = len * 0.3, xr = xe + rodOut;
+  const outline = [[xb, y - r], [xb - r * 0.6, y - nz * 1.35], [x0 + nzl, y - nz], [x0, y - nz], [x0, y + nz], [x0 + nzl, y + nz], [xb - r * 0.6, y + nz * 1.35], [xb, y + r], [xe, y + r], [xe, y - r]];
+  let s = '<g class="syringe" data-fill="' + fill + '">';
+  // soft shadow cast away from the window (lower right)
+  s += '<rect x="' + f(x0 + 16) + '" y="' + f(y + r * 0.5) + '" width="' + f(xr - x0) + '" height="' + f(r * 1.0) + '" rx="' + f(r * 0.5) + '" fill="rgba(55,40,25,0.32)" filter="url(#fSoft)"/>';
+  s += '<ellipse cx="' + f(xe + 10) + '" cy="' + f(y + r * 1.6) + '" rx="' + f(r * 0.5) + '" ry="' + f(r * 0.45) + '" fill="rgba(55,40,25,0.25)" filter="url(#fSoft)"/>';
+  // the back of the clear barrel
+  s += poly(outline, 'fill="rgba(232,240,246,0.30)"');
+  // the plunger rod, seen through the plastic inside and bare outside
+  s += '<rect x="' + f(xs + sealW - 2) + '" y="' + f(y - r * 0.5) + '" width="' + f(xr - xs - sealW) + '" height="' + f(r) + '" rx="3" fill="url(#gRod)" stroke="rgba(120,115,105,0.45)" stroke-width="1"/>';
+  s += '<line x1="' + f(xs + sealW) + '" y1="' + f(y) + '" x2="' + f(xr - 4) + '" y2="' + f(y) + '" stroke="rgba(150,145,135,0.55)" stroke-width="2"/>';
+  s += '<ellipse cx="' + f(xr) + '" cy="' + f(y) + '" rx="' + f(r * 0.28) + '" ry="' + f(r * 1.2) + '" fill="url(#gRod)" stroke="rgba(120,115,105,0.6)" stroke-width="1.2"/>';
+  // the liquid, from the tip to the rubber seal
+  const liq = [[xs, y - r + 3], [xb, y - r + 3], [xb - r * 0.6, y - nz * 1.35 + 2], [x0 + nzl, y - nz + 2], [x0 + 3, y - nz + 2], [x0 + 3, y + nz - 2], [x0 + nzl, y + nz - 2], [xb - r * 0.6, y + nz * 1.35 - 2], [xb, y + r - 3], [xs, y + r - 3]];
+  s += poly(liq, 'class="liquid" fill="url(#gSyrLiq)"');
+  s += '<line x1="' + f(xb + 2) + '" y1="' + f(y - r + 6) + '" x2="' + f(xs - 2) + '" y2="' + f(y - r + 6) + '" stroke="rgba(255,232,185,0.75)" stroke-width="2.2"/>';
+  s += '<ellipse cx="' + f(xb + (xs - xb) * 0.35) + '" cy="' + f(y + r * 0.35) + '" rx="' + f((xs - xb) * 0.28) + '" ry="' + f(r * 0.18) + '" fill="rgba(255,214,140,0.35)" filter="url(#fSoft2)"/>';
+  // the rubber seal with two ribs
+  s += '<rect x="' + f(xs) + '" y="' + f(y - r + 2.5) + '" width="' + f(sealW) + '" height="' + f(2 * r - 5) + '" rx="5" fill="url(#gRubber)"/>';
+  [0.22, 0.62].forEach(u => { s += '<rect x="' + f(xs + sealW * u) + '" y="' + f(y - r + 3) + '" width="' + f(sealW * 0.16) + '" height="' + f(2 * r - 6) + '" rx="2" fill="rgba(255,255,255,0.16)"/>'; });
+  // the finger flange
+  s += '<ellipse cx="' + f(xe + 2) + '" cy="' + f(y) + '" rx="' + f(r * 0.32) + '" ry="' + f(r * 1.85) + '" fill="url(#gFlange)" stroke="rgba(80,95,110,0.55)" stroke-width="1.2"/>';
+  s += '<rect x="' + f(xe + 2) + '" y="' + f(y - r * 0.5) + '" width="' + f(r * 0.6) + '" height="' + f(r) + '" fill="url(#gRod)"/>';
+  // the front of the barrel: clear plastic, edges and highlights
+  s += poly(outline, 'fill="url(#gBarrel)" stroke="rgba(70,86,100,0.55)" stroke-width="1.3"');
+  s += '<ellipse cx="' + f(xe) + '" cy="' + f(y) + '" rx="' + f(r * 0.22) + '" ry="' + f(r) + '" fill="none" stroke="rgba(70,86,100,0.45)" stroke-width="1.2"/>';
+  s += '<rect x="' + f(xb + 8) + '" y="' + f(y - r * 0.66) + '" width="' + f(len - 18) + '" height="' + f(r * 0.17) + '" rx="' + f(r * 0.08) + '" fill="rgba(255,255,255,0.85)"/>';
+  s += '<rect x="' + f(xb + 20) + '" y="' + f(y + r * 0.62) + '" width="' + f(len - 50) + '" height="' + f(r * 0.1) + '" rx="2" fill="rgba(255,255,255,0.38)"/>';
+  // printed marks (no numbers: the amount is an example, not a dose)
+  const n = 40, a0 = xb + len * 0.05, a1 = xe - len * 0.06;
+  let ticks = '';
+  for (let i = 0; i <= n; i++) { const x = a0 + (a1 - a0) * i / n, maj = i % 5 === 0; ticks += '<line x1="' + f(x) + '" y1="' + f(y + r * 0.05) + '" x2="' + f(x) + '" y2="' + f(y + r * (maj ? 0.58 : 0.32)) + '" stroke-width="' + (maj ? 2.1 : 1.3) + '"/>'; }
+  s += '<g class="marks" stroke="#1f3348" stroke-opacity="0.85">' + ticks + '</g>';
+  s += '<text class="ink" x="' + f(a1) + '" y="' + f(y - r * 0.16) + '" text-anchor="end">mL</text>';
+  return { svg: s + '</g>', liquidAt: [xb + (xs - xb) * 0.5, y], barrelTop: [xe - len * 0.15, y - r], ticksAt: [xb + (xs - xb) * 0.42, y + r * 0.32], x0, xe, xr, top: y - r * 1.85, bottom: y + r * 1.85 };
+}
+
+// ---------- a kitchen spoon: the bowl is half an ellipsoid (semi-axes a long, b wide, c deep) seen from a little above ----------
+const bowlCap = (a, b, c) => 2 / 3 * Math.PI * a * b * c;
+const bowlVol = (a, b, c, h) => Math.PI * a * b * (h - (c ** 3 - (c - h) ** 3) / (3 * c * c));
+function spoon(cx, cy, a, b, c, k, L, amount, name) {
+  const id = 'sp' + (uid++), rx = b * k, ry = a * k * 0.42, d = c * k * 0.95, cap = bowlCap(a, b, c);
+  const sOf = z => Math.sqrt(Math.max(0, 1 - ((c - z) / c) ** 2)), yOf = z => cy + (c - z) / c * d;
+  // the outside of the bowl: the lower envelope of its cross-sections
+  const env = [];
+  for (let i = 0; i <= 48; i++) {
+    const X = -rx + 2 * rx * i / 48; let m = cy + ry * Math.sqrt(Math.max(0, 1 - (X / rx) ** 2));
+    for (let j = 0; j <= 40; j++) { const z = c * j / 40, s = sOf(z); if (s <= 0 || Math.abs(X) >= rx * s) continue; m = Math.max(m, yOf(z) + ry * s * Math.sqrt(1 - (X / (rx * s)) ** 2)); }
+    env.push([cx + X, m]);
+  }
+  const bottom = Math.max(...env.map(p => p[1]));
+  const rimFront = []; for (let i = 48; i >= 0; i--) { const X = -rx + 2 * rx * i / 48; rimFront.push([cx + X, cy + ry * Math.sqrt(Math.max(0, 1 - (X / rx) ** 2))]); }
+  // the handle comes toward the viewer, down and to the right, widening to a rounded end
+  const sl = 0.3, nx0 = cx, ny0 = cy + ry - 3, ex = cx + sl * L, ey = cy + ry + L, len = Math.hypot(ex - nx0, ey - ny0), ux = (ex - nx0) / len, uy = (ey - ny0) / len, px = -uy, py = ux;
+  const w0 = Math.max(7, rx * 0.17), w1 = Math.max(16, rx * 0.36), left = [], right = [];
+  for (let i = 0; i <= 24; i++) { const u = i / 24, w = w0 + (w1 - w0) * u ** 1.5, x = nx0 + (ex - nx0) * u, yy = ny0 + (ey - ny0) * u; left.push([x + px * w / 2, yy + py * w / 2]); right.push([x - px * w / 2, yy - py * w / 2]); }
+  const capPts = []; for (let i = 1; i < 12; i++) { const t = Math.PI * i / 12, ca = Math.cos(t), sa = Math.sin(t); capPts.push([ex + (px * ca + ux * sa) * w1 / 2, ey + (py * ca + uy * sa) * w1 / 2]); }
+  const handle = [...left, ...capPts, ...right.reverse()];
+  let s = '<g class="spoon" data-name="' + name + '" data-amount="' + f(amount) + '" data-capacity="' + f(cap) + '"';
+  const over = amount >= cap;
+  let h = c; if (!over) h = solve(z => bowlVol(a, b, c, z), amount, 0, c);
+  s += ' data-fill="' + (over ? 1 : f(bowlVol(a, b, c, h) / cap)) + '" data-overflow="' + (over ? 1 : 0) + '">';
+  // shadows
+  s += poly(handle.map(p => [p[0] + 16, p[1] + 9]), 'fill="rgba(55,40,25,0.26)" filter="url(#fSoft)"');
+  s += '<ellipse cx="' + f(cx + 14) + '" cy="' + f(bottom - ry * 0.15) + '" rx="' + f(rx * 1.02) + '" ry="' + f(ry * 0.42) + '" fill="rgba(55,40,25,0.38)" filter="url(#fSoft)"/>';
+  // spilled liquid on the counter, under the drip
+  if (over) {
+    const px0 = cx - rx * 0.78, py0 = bottom + 4;
+    s += '<ellipse cx="' + f(px0) + '" cy="' + f(py0) + '" rx="' + f(rx * 0.62) + '" ry="' + f(rx * 0.16) + '" fill="url(#gSurf)" stroke="rgba(150,80,20,0.55)" stroke-width="1"/>';
+    s += '<ellipse cx="' + f(px0 - rx * 0.15) + '" cy="' + f(py0 - rx * 0.05) + '" rx="' + f(rx * 0.25) + '" ry="' + f(rx * 0.04) + '" fill="rgba(255,240,210,0.7)"/>';
+  }
+  // the outside of the bowl
+  s += poly([...env, ...rimFront], 'fill="url(#gBowlOut)"');
+  s += pline(env.slice(8, 30), 'stroke="rgba(255,255,255,0.45)" stroke-width="2"');
+  // the handle
+  s += poly(handle, 'fill="url(#gSteel)" stroke="rgba(70,76,82,0.55)" stroke-width="1"');
+  s += pline(left.slice(3).map((p, i) => [p[0] - px * 3, p[1] - py * 3]), 'stroke="rgba(255,255,255,0.7)" stroke-width="1.8"');
+  // the inside of the bowl
+  s += '<clipPath id="' + id + '"><ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx - 1) + '" ry="' + f(ry - 1) + '"/></clipPath>';
+  s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="url(#gBowlIn)"/>';
+  s += '<ellipse cx="' + f(cx - rx * 0.28) + '" cy="' + f(cy - ry * 0.42) + '" rx="' + f(rx * 0.3) + '" ry="' + f(ry * 0.16) + '" fill="rgba(255,255,255,0.8)" filter="url(#fSoft2)"/>';
+  // the liquid
+  if (over) {
+    s += '<path class="liquid" d="M' + f(cx - rx * 0.6) + ',' + f(cy + ry * 0.78) + ' C' + f(cx - rx * 0.66) + ',' + f(cy + ry * 1.1) + ' ' + f(cx - rx * 0.72) + ',' + f(bottom - 10) + ' ' + f(cx - rx * 0.76) + ',' + f(bottom + 2) + '" stroke="#d48a2c" stroke-width="' + f(Math.max(5, rx * 0.11)) + '" stroke-linecap="round" fill="none" opacity="0.95"/>';
+    s += '<ellipse class="liquid" cx="' + f(cx) + '" cy="' + f(cy - 2.5) + '" rx="' + f(rx + 1.2) + '" ry="' + f(ry + 1) + '" fill="url(#gSurf)" stroke="rgba(255,226,170,0.85)" stroke-width="2"/>';
+    s += '<ellipse cx="' + f(cx - rx * 0.3) + '" cy="' + f(cy - ry * 0.4) + '" rx="' + f(rx * 0.34) + '" ry="' + f(ry * 0.14) + '" fill="rgba(255,248,230,0.7)"/>';
+  } else {
+    const sh = sOf(h), ly = yOf(h);
+    s += '<g clip-path="url(#' + id + ')"><ellipse class="liquid" cx="' + f(cx) + '" cy="' + f(ly) + '" rx="' + f(rx * sh) + '" ry="' + f(ry * sh) + '" fill="url(#gSurf)" stroke="rgba(255,226,170,0.85)" stroke-width="2"/>';
+    s += '<ellipse cx="' + f(cx - rx * sh * 0.3) + '" cy="' + f(ly - ry * sh * 0.38) + '" rx="' + f(rx * sh * 0.3) + '" ry="' + f(ry * sh * 0.12) + '" fill="rgba(255,248,230,0.65)"/></g>';
+  }
+  // the rolled rim
+  s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx + 1.2) + '" ry="' + f(ry + 1) + '" fill="none" stroke="rgba(60,66,72,0.55)" stroke-width="1.2"/>';
+  s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx - 0.5) + '" ry="' + f(ry - 0.5) + '" fill="none" stroke="rgba(250,252,253,0.9)" stroke-width="2.4"/>';
+  return { svg: s + '</g>', bottom, handleEnd: [ex, ey + w1 / 2], tip: cy - ry, rx, surface: over ? [cx, cy] : [cx, yOf(h)] };
+}
+
+// ---------- a clear dosing cup, slightly tapered, marked by volume ----------
+function cup(cx, topY, H0, rT, rB, ml, opt) {
+  const e = 0.3, zFull = 0.86 * H0, rOf = z => rB + (rT - rB) * z / H0, yOf = z => topY + H0 - z;
+  const vol = z => Math.PI * (rB * rB * z + rB * (rT - rB) * z * z / H0 + (rT - rB) ** 2 * z ** 3 / (3 * H0 * H0));
+  const zOf = m => solve(vol, vol(zFull) * m / 30, 0, H0);
+  const arc = (z, t0, t1, n) => { const r = rOf(z), y = yOf(z), o = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; o.push([cx + r * Math.sin(t), y + r * e * Math.cos(t)]); } return o; };
+  const backArc = []; for (let i = 0; i <= 40; i++) { const t = Math.PI / 2 + Math.PI * i / 40; backArc.push([cx + rT * Math.sin(t), topY + rT * e * Math.cos(t)]); }
+  const body = [[cx - rT, topY], ...arc(0, -Math.PI / 2, Math.PI / 2, 40).map(p => p), [cx + rT, topY], ...backArc];
+  let s = '<g class="cup" data-ml="' + ml + '">';
+  s += '<ellipse cx="' + f(cx + 22) + '" cy="' + f(topY + H0 + 6) + '" rx="' + f(rB * 1.2) + '" ry="' + f(rB * e * 1.3) + '" fill="rgba(55,40,25,0.34)" filter="url(#fSoft)"/>';
+  s += poly(body, 'fill="rgba(226,236,243,0.30)"');
+  s += '<ellipse cx="' + f(cx) + '" cy="' + f(topY + H0) + '" rx="' + f(rB) + '" ry="' + f(rB * e) + '" fill="rgba(255,255,255,0.20)" stroke="rgba(80,95,110,0.35)" stroke-width="1"/>';
+  let level = null;
+  if (ml > 0) {
+    const zl = zOf(ml), rl = rOf(zl), yl = yOf(zl); level = { x: cx, y: yl, r: rl };
+    const liq = [[cx - rl, yl], ...arc(0, -Math.PI / 2, Math.PI / 2, 40), ...arc(zl, Math.PI / 2, -Math.PI / 2, 40)];
+    s += poly(liq, 'class="liquid" fill="url(#gBodyH)"');
+    s += '<ellipse class="liquid" cx="' + f(cx) + '" cy="' + f(yl) + '" rx="' + f(rl - 1) + '" ry="' + f(rl * e - 0.5) + '" fill="url(#gSurf)"/>';
+    // the meniscus: the surface climbs a little where it meets the wall, so its edge shows as a bright band
+    s += '<ellipse cx="' + f(cx) + '" cy="' + f(yl - 1.5) + '" rx="' + f(rl - 1.5) + '" ry="' + f(rl * e - 1) + '" fill="none" stroke="rgba(255,232,190,0.95)" stroke-width="3"/>';
+    s += '<ellipse cx="' + f(cx - rl * 0.3) + '" cy="' + f(yl - rl * e * 0.35) + '" rx="' + f(rl * 0.32) + '" ry="' + f(rl * e * 0.16) + '" fill="rgba(255,250,235,0.6)"/>';
+    if (opt.bands) [5, 10].forEach(m => { s += pline(arc(zOf(m), -1.2, 1.2, 30), 'stroke="rgba(255,244,225,0.85)" stroke-width="1.8" stroke-dasharray="6 5"'); });
+  }
+  // the front wall: clear plastic with two vertical glints
+  s += poly(body, 'fill="url(#gCupWall)" stroke="rgba(80,95,110,0.5)" stroke-width="1.2"');
+  s += poly([[cx - rT * 0.8, topY + rT * e * 0.62], [cx - rT * 0.7, topY + rT * e * 0.72], [cx - rB * 0.7, topY + H0 + rB * e * 0.72], [cx - rB * 0.8, topY + H0 + rB * e * 0.62]], 'fill="rgba(255,255,255,0.55)"');
+  s += poly([[cx + rT * 0.86, topY + rT * e * 0.5], [cx + rT * 0.9, topY + rT * e * 0.44], [cx + rB * 0.9, topY + H0 + rB * e * 0.44], [cx + rB * 0.86, topY + H0 + rB * e * 0.5]], 'fill="rgba(255,255,255,0.35)"');
+  // printed graduations, placed by volume
+  let g = '';
+  for (let m = 5; m <= 30; m += 5) {
+    const z = zOf(m), big = m === 5 || m === 15;
+    g += pline(arc(z, 0.1, big ? 0.4 : 0.3, 10), 'stroke="#1f3348" stroke-opacity="0.85" stroke-width="' + (big ? 2.3 : 1.6) + '"');
+    if (opt.numbers && big) { const r = rOf(z), t = 0.44; g += '<text class="ink" x="' + f(cx + r * Math.sin(t) + 5) + '" y="' + f(yOf(z) + r * e * Math.cos(t) + 5) + '">' + m + ' mL</text>'; }
+    if (opt.words && big) { g += pline(arc(z, -0.1, -0.32, 10), 'stroke="#1f3348" stroke-opacity="0.85" stroke-width="2.3"'); const r = rOf(z), t = -0.36; g += '<text class="ink" x="' + f(cx + r * Math.sin(t) - 5) + '" y="' + f(yOf(z) + r * e * Math.cos(t) + 5) + '" text-anchor="end">' + (m === 5 ? '1 tsp' : '1 TBSP') + '</text>'; }
+  }
+  if (!opt.numbers) { const z = zOf(30), r = rOf(z), q = 0.4; g += '<text class="ink" x="' + f(cx + r * Math.sin(q) + 6) + '" y="' + f(yOf(z) + r * e * Math.cos(q) + 5) + '">mL</text>'; }
+  s += g;
+  // the thick rim
+  s += '<ellipse cx="' + f(cx) + '" cy="' + f(topY) + '" rx="' + f(rT) + '" ry="' + f(rT * e) + '" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="3.6"/>';
+  s += '<ellipse cx="' + f(cx) + '" cy="' + f(topY) + '" rx="' + f(rT + 2) + '" ry="' + f(rT * e + 2) + '" fill="none" stroke="rgba(80,95,110,0.5)" stroke-width="1.2"/>';
+  return { svg: s + '</g>', level, bottom: topY + H0 + rB * e, zOf, rOf, yOf, e };
+}
+
+// ---------- the loupe: the cup's wall magnified, cut through ----------
+function loupe(lx, ly, R, target) {
+  const id = 'lp' + (uid++), wx = lx - R * 0.22, wt = R * 0.13, s0 = ly + R * 0.12, m = R * 0.22, w = R * 0.12, inner = wx + wt;
+  const phi = Math.atan2(target[1] - ly, target[0] - lx);
+  let s = '<g class="loupe">';
+  [0.42, -0.42].forEach(dp => { s += '<line x1="' + f(target[0]) + '" y1="' + f(target[1]) + '" x2="' + f(lx + R * Math.cos(phi + dp)) + '" y2="' + f(ly + R * Math.sin(phi + dp)) + '" stroke="rgba(60,55,50,0.38)" stroke-width="1.3"/>'; });
+  s += '<ellipse cx="' + f(target[0]) + '" cy="' + f(target[1]) + '" rx="12" ry="9" fill="none" stroke="rgba(60,55,50,0.6)" stroke-width="1.4"/>';
+  s += '<circle cx="' + f(lx + 10) + '" cy="' + f(ly + 14) + '" r="' + f(R + 4) + '" fill="rgba(55,40,25,0.32)" filter="url(#fSoft)"/>';
+  s += '<clipPath id="' + id + '"><circle cx="' + f(lx) + '" cy="' + f(ly) + '" r="' + f(R) + '"/></clipPath><g clip-path="url(#' + id + ')">';
+  s += '<rect x="' + f(lx - R) + '" y="' + f(ly - R) + '" width="' + f(2 * R) + '" height="' + f(2 * R) + '" fill="url(#gLens)"/>';
+  // the liquid inside the cup, its surface climbing the wall
+  const surf = []; for (let i = 0; i <= 40; i++) { const x = inner + (lx + R - inner) * i / 40; surf.push([x, s0 - m * Math.exp(-(x - inner) / w)]); }
+  s += poly([...surf, [lx + R, ly + R], [inner, ly + R]], 'class="liquid" fill="url(#gBody)"');
+  s += pline(surf, 'stroke="rgba(255,232,190,0.95)" stroke-width="3"');
+  // the clear wall, cut through
+  s += '<rect x="' + f(wx) + '" y="' + f(ly - R) + '" width="' + f(wt) + '" height="' + f(2 * R) + '" fill="rgba(208,222,233,0.85)" stroke="rgba(80,95,110,0.55)" stroke-width="1.2"/>';
+  s += '<rect x="' + f(wx + wt * 0.2) + '" y="' + f(ly - R) + '" width="' + f(wt * 0.16) + '" height="' + f(2 * R) + '" fill="rgba(255,255,255,0.7)"/>';
+  // the printed mark on the outside of the wall, at the bottom of the curve
+  s += '<rect x="' + f(wx - R * 0.2) + '" y="' + f(s0 - 2.2) + '" width="' + f(R * 0.2 + 2) + '" height="4.4" fill="#1f3348"/>';
+  // the eye line
+  s += '<line class="eyeline" x1="' + f(lx - R) + '" y1="' + f(s0) + '" x2="' + f(lx + R) + '" y2="' + f(s0) + '"/>';
+  s += '</g>';
+  // the steel ring and a glare on the glass
+  s += '<circle cx="' + f(lx) + '" cy="' + f(ly) + '" r="' + f(R) + '" fill="none" stroke="url(#gRing)" stroke-width="' + f(R * 0.085) + '"/>';
+  s += '<circle cx="' + f(lx) + '" cy="' + f(ly) + '" r="' + f(R * 0.955) + '" fill="none" stroke="rgba(40,45,50,0.45)" stroke-width="1"/>';
+  s += '<path d="M' + f(lx - R * 0.72) + ',' + f(ly - R * 0.35) + ' A' + f(R * 0.8) + ',' + f(R * 0.8) + ' 0 0 1 ' + f(lx - R * 0.2) + ',' + f(ly - R * 0.76) + '" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="' + f(R * 0.06) + '" stroke-linecap="round"/>';
+  // an eye at the level of the bottom of the curve
+  const ex = lx - R - 58, ey = s0;
+  s += '<line class="eyeline" x1="' + f(ex + 26) + '" y1="' + f(ey) + '" x2="' + f(lx - R - 2) + '" y2="' + f(ey) + '"/>';
+  s += '<path d="M' + f(ex - 24) + ',' + f(ey) + ' Q' + f(ex) + ',' + f(ey - 18) + ' ' + f(ex + 24) + ',' + f(ey) + ' Q' + f(ex) + ',' + f(ey + 18) + ' ' + f(ex - 24) + ',' + f(ey) + 'Z" fill="#fbf8f3" stroke="var(--lead)" stroke-width="1.6"/>';
+  s += '<circle cx="' + f(ex + 2) + '" cy="' + f(ey) + '" r="8" fill="#4d7298"/><circle cx="' + f(ex + 2) + '" cy="' + f(ey) + '" r="3.6" fill="#141414"/><circle cx="' + f(ex + 4.5) + '" cy="' + f(ey - 3) + '" r="1.8" fill="#fff"/>';
+  return { svg: s + '</g>', curveTop: [inner + 2, s0 - m * 0.86], bottomOfCurve: [inner + w * 3.2, s0], eye: [ex, ey], top: ly - R, bottom: ly + R };
+}
+
+// ---------- the three pictures, laid out to the box (width 1000, height H) ----------
+function build(H) {
+  uid = 0;
+  const t = clamp((H - 730) / 290, 0, 1);
+  const out = {}, state = {};
+  // the counter
+  document.getElementById('table').innerHTML =
+    '<rect x="0" y="0" width="1000" height="' + f(H) + '" fill="url(#gTable)"/>' +
+    '<rect id="grain" x="0" y="0" width="1000" height="' + f(H) + '" filter="url(#fGrain)"/>' +
+    '<rect x="0" y="0" width="1000" height="' + f(H) + '" fill="url(#gPool)"/>' +
+    '<rect x="0" y="0" width="1000" height="' + f(H) + '" fill="url(#gVig)"/>';
+
+  // 1. one amount, three kitchen spoons
+  {
+    const k = 2.2 + 0.8 * t, L = 130 + 113 * t, sy = 172 + 70 * t, r = 24 + 4 * t;
+    const sp = [{ cx: 175, a: 34, b: 22, c: 9, name: 'small teaspoon' }, { cx: 495, a: 42, b: 27, c: 10.5, name: 'larger teaspoon' }, { cx: 815, a: 64, b: 42, c: 16, name: 'soup spoon' }];
+    const amount = 1.25 * bowlCap(34, 22, 9);
+    const rimY = sy + 160 + 90 * t;
+    const syr = syringe(190, sy, 560, r, 0.5);
+    let s = heading('One amount in three kitchen spoons', 'The syringe and each spoon hold the same amount') + syr.svg;
+    const drawn = sp.map(o => spoon(o.cx, rimY, o.a, o.b, o.c, k, L, amount, o.name));
+    drawn.forEach(d => { s += d.svg; });
+    const ly = sy - r * 1.85 - 16;
+    s += label(['one amount: an example, not a dose'], 150, ly, 'start', syr.liquidAt, [250, ly + 6]);
+    s += label(['oral syringe, marked in mL'], 960, ly, 'end', syr.barrelTop, [860, ly + 6]);
+    const capY = Math.max(...drawn.map(d => d.handleEnd[1])) + 34;
+    const caps = [['small teaspoon:', 'it spills over'], ['larger teaspoon:', 'nearly full'], ['soup spoon:', 'it sits low in the bowl']];
+    drawn.forEach((d, i) => { s += label(caps[i], sp[i].cx, capY, 'middle', d.handleEnd, [sp[i].cx + (d.handleEnd[0] > sp[i].cx + 20 ? 30 : 0), capY - 22]); });
+    s += footnote(H);
+    out.A = s;
+    state.A = { amount: +f(amount), spoons: drawn.map((d, i) => ({ name: sp[i].name, capacity: +f(bowlCap(sp[i].a, sp[i].b, sp[i].c)) })) };
+  }
+
+  // 2. teaspoon and tablespoon in the same marked cup
+  {
+    const topY = 200 + 40 * t, h = 300 + 170 * t, rT = 104 + 14 * t, rB = 86 + 12 * t;
+    const c1 = cup(290, topY, h, rT, rB, 5, { numbers: true, words: true }), c2 = cup(710, topY, h, rT, rB, 15, { numbers: true, words: true, bands: true });
+    let s = heading('A teaspoon and a tablespoon, in the same marked cup', 'Unit conversions only, not a dose of any medicine') + c1.svg + c2.svg;
+    // "3 times as much" between the cups
+    const my = (c1.level.y + c2.level.y) / 2 + 20;
+    s += '<text class="t-acc halo" x="500" y="' + f(my - 16) + '" text-anchor="middle" font-size="24">3 times</text><text class="t-acc halo" x="500" y="' + f(my + 12) + '" text-anchor="middle" font-size="24">as much</text>';
+    s += '<path d="M450,' + f(my + 32) + ' L545,' + f(my + 32) + ' M533,' + f(my + 24) + ' L547,' + f(my + 32) + ' L533,' + f(my + 40) + '" stroke="var(--accent)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    const capY = c1.bottom + 46;
+    s += label(['1 teaspoon (tsp)', '= 5 mL'], 290, capY, 'middle', [290, c1.level.y + c1.level.r * c1.e], [290, capY - 22]);
+    s += label(['1 tablespoon (TBSP)', '= 3 teaspoons = 15 mL'], 710, capY, 'middle', [710, c2.level.y + c2.level.r * c2.e], [710, capY - 22]);
+    const bz = c2.zOf(7.5), bandAt = [710 + c2.rOf(bz) * Math.sin(1.0), c2.yOf(bz) + c2.rOf(bz) * c2.e * Math.cos(1.0)];
+    s += label(['three teaspoons’', 'worth'], 960, topY - 52, 'end', [bandAt[0], bandAt[1] - 6], [900, topY - 38]);
+    s += footnote(H);
+    out.B = s;
+    state.B = { cups: [5, 15] };
+  }
+
+  // 3. made for measuring medicine
+  {
+    const r = 30 + 4 * t, sy = 196 + 46 * t;
+    const syr = syringe(140, sy, 560, r, 0.45);
+    const topY = sy + 132 + 90 * t, h = 210 + 140 * t, rT = 96 + 10 * t, rB = 80 + 8 * t, ccx = 790;
+    const cp = cup(ccx, topY, h, rT, rB, 10, { numbers: false, words: false });
+    const target = [ccx - cp.level.r + 4, cp.level.y];
+    const R = 120 + 60 * t, lx = 370, lyy = topY + h * 0.5 + 6;
+    const lp = loupe(lx, lyy, R, target);
+    let s = heading('Made for measuring medicine', 'An oral syringe and a dosing cup; the cup’s wall magnified') + syr.svg + cp.svg + lp.svg;
+    const ly = sy - r * 1.85 - 16;
+    s += label(['marks visible over the liquid'], 140, ly, 'start', syr.ticksAt, [230, ly + 6]);
+    s += label(['oral syringe: marks in mL'], 960, ly, 'end', syr.barrelTop, [860, ly + 6]);
+    s += label(['dosing cup, marked in mL'], ccx, cp.bottom + 40, 'middle', [ccx + rB * 0.3, cp.bottom - 14], [ccx, cp.bottom + 18]);
+    s += label(['the surface curves up at the wall'], lx - 10, lp.top - 22, 'middle', lp.curveTop, [lx - 10, lp.top - 16]);
+    s += label(['bottom of the curve:', 'the accurate reading'], lx + R * 0.12, lp.bottom + 40, 'start', lp.bottomOfCurve, [lx + R * 0.3, lp.bottom + 20]);
+    s += label(['eye level', 'with it'], lp.eye[0], lp.eye[1] + 48, 'middle', [lp.eye[0], lp.eye[1] + 16], [lp.eye[0], lp.eye[1] + 30]);
+    s += footnote(H);
+    out.C = s;
+    state.C = { cupMl: 10 };
+  }
+  for (const c of ['A', 'B', 'C']) document.getElementById('case' + c).innerHTML = out[c];
+  return state;
+}
+
+// ---------- state, controls and layout ----------
+let current = 'A', layoutState = null, lastH = 0;
+function fit() {
+  const box = document.getElementById('pic').getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const H = Math.round(clamp(1000 * box.height / box.width, 680, 1100));
+  if (H === lastH) return;
+  lastH = H;
+  document.getElementById('scene').setAttribute('viewBox', '0 0 1000 ' + H);
+  layoutState = build(H);
+}
+function show(c) {
+  current = c;
+  document.getElementById('pic').setAttribute('data-case', c);
+  document.querySelectorAll('.case').forEach(g => g.classList.toggle('on', g.dataset.case === c));
+  document.querySelectorAll('.cases button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === c)));
+  const sc = SCRIPT[c];
+  document.getElementById('caseTitle').textContent = sc.title;
+  document.getElementById('steps').innerHTML = sc.steps.map(x => '<li>' + x + '</li>').join('');
+}
+document.querySelectorAll('.cases button').forEach(b => b.addEventListener('click', () => show(b.dataset.case)));
+show('A');
+fit();
+if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('pic')); else window.addEventListener('resize', fit);
+// For the test: what the picture holds now.
+window.__state = () => {
+  const g = document.getElementById('case' + current);
+  return { case: current, H: lastH, layout: layoutState,
+    spoons: [...document.querySelectorAll('#caseA .spoon')].map(s => ({ name: s.dataset.name, amount: +s.dataset.amount, capacity: +s.dataset.capacity, fill: +s.dataset.fill, overflow: s.dataset.overflow === '1' })),
+    syringeFill: +document.querySelector('#caseA .syringe').dataset.fill,
+    cups: [...document.querySelectorAll('#caseB .cup')].map(s => +s.dataset.ml),
+    visibleLabels: [...g.querySelectorAll('text.lab')].map(x => x.textContent) };
+};
+</script>
+</body>
+</html>
