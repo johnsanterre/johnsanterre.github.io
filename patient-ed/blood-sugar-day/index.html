@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blood sugar through a day</title>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path": "/patient-ed/blood-sugar-day/"}' async src="https://gc.zgo.at/count.js"></script>
+<!-- Patient-education page (patient-ed/README.md, DESIGN.md). John's clean style tokens from references/clean-style/clean.css. Every sentence is listed with its source in SOURCES.md; the design reasoning is in DESIGN-NOTES.md. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6f6d68;
+  --border: rgba(11,11,11,0.12); --series-1: #2a78d6; --series-2: #eb6834; --warning: #fab219;
+  --plate-1: #eef2f5; --plate-2: #e2e8ee; --label: #23272c; --label-2: #4f5660; --halo: rgba(244,247,250,0.94);
+  --sky-0: #fbe1cc; --sky-1: #e4eff8; --sky-2: #d9e9f6; --sky-3: #e8dcef; --sky-4: #5d6290; --sky-5: #2c3354;
+  --curve: #d4561f; --ghost: #4f5660; --lane: rgba(255,255,255,0.45); --walk: rgba(27,175,122,0.22); --walk-line: #13865c;
+  --now: #23272c; --hl: rgba(235,104,52,0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29b;
+    --border: rgba(255,255,255,0.12); --series-1: #3987e5; --series-2: #d95926;
+    --plate-1: #1b2027; --plate-2: #151a20; --label: #eef1f4; --label-2: #c2c8d0; --halo: rgba(22,26,32,0.92);
+    --sky-0: #4a3529; --sky-1: #1e3142; --sky-2: #1b2e40; --sky-3: #33284a; --sky-4: #1c1f3a; --sky-5: #0e1124;
+    --curve: #ff8a52; --ghost: #c2c8d0; --lane: rgba(255,255,255,0.06); --walk: rgba(60,210,150,0.20); --walk-line: #5fd3a3;
+    --now: #eef1f4; --hl: rgba(255,138,82,0.18);
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+p { margin: 0; }
+.app {
+  height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 8px 16px 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 326px; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px 18px;
+}
+header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+h1 { font-size: 22px; font-weight: 650; margin: 0; line-height: 1.25; }
+h1 .sub { font-weight: 400; color: var(--ink-2); }
+.notice { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; padding-left: 8px; border-left: 3px solid var(--warning); }
+.allpages { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap; background: var(--surface); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+#scrub:focus { outline: none; }
+
+/* the picture */
+figure.pic { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; min-width: 0; position: relative; }
+figure.pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--label); font-size: 17px; }
+svg .t-b { font-weight: 650; }
+svg .t-s { font-size: 15px; fill: var(--label-2); }
+svg .t-cap { font-size: 19px; font-weight: 650; }
+svg .t-moment { font-size: 19px; fill: var(--curve); font-weight: 650; }
+svg .halo { paint-order: stroke; stroke: var(--halo); stroke-width: 5px; stroke-linejoin: round; }
+svg .lead { stroke: var(--label); stroke-width: 1.3; fill: none; }
+svg .dot { fill: var(--label); }
+.sky-0 { stop-color: var(--sky-0); } .sky-1 { stop-color: var(--sky-1); } .sky-2 { stop-color: var(--sky-2); } .sky-3 { stop-color: var(--sky-3); } .sky-4 { stop-color: var(--sky-4); } .sky-5 { stop-color: var(--sky-5); }
+.pl-1 { stop-color: var(--plate-1); } .pl-2 { stop-color: var(--plate-2); }
+.c-curve { stroke: var(--curve); } .f-curve { fill: var(--curve); } .c-ghost { stroke: var(--ghost); } .f-lane { fill: var(--lane); }
+.f-walk { fill: var(--walk); } .c-walk { stroke: var(--walk-line); } .t-walk { fill: var(--walk-line) !important; font-weight: 650; }
+.c-now { stroke: var(--now); } .t-night { fill: #f3f1ff !important; }
+
+/* the doctor's script */
+.side { grid-column: 2; grid-row: 2; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.script { min-height: 0; overflow: hidden; border-top: 3px solid var(--series-2); padding-top: 7px; }
+.script h2 { font-size: 18px; margin: 0 0 5px; line-height: 1.25; }
+.script ol { margin: 0; padding-left: 23px; }
+.script li { margin: 0 0 6px; font-size: 15px; line-height: 1.36; border-radius: 6px; padding: 1px 4px; transition: background .3s; }
+.script li.now { background: var(--hl); }
+.script li.chg { font-weight: 560; }
+.script li::marker { font-weight: 650; }
+.script sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
+.side .muted { margin-top: auto; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+
+/* the dock of controls along the bottom */
+.dock { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: flex-end; gap: 12px; }
+.grp { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grp .lbl { font-size: 12.5px; color: var(--ink-2); line-height: 1.2; padding-left: 2px; white-space: nowrap; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg button { flex: 1 1 auto; font: inherit; font-size: 15.5px; line-height: 1.15; color: var(--ink); background: transparent; border: 0; border-right: 1px solid var(--border); min-height: 48px; min-width: 100px; padding: 4px 13px; cursor: pointer; white-space: nowrap; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.play { flex: none; font: inherit; font-size: 15.5px; color: var(--surface); background: var(--series-2); border: 0; border-radius: 10px; min-height: 48px; min-width: 150px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-weight: 600; }
+.play svg { width: 14px; height: 14px; flex: none; }
+.dock .spacer { flex: 1 1 0; }
+details.sources > summary { list-style: none; cursor: pointer; min-height: 48px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface); white-space: nowrap; }
+details.sources > summary::-webkit-details-marker { display: none; }
+details.sources .srcbody {
+  position: fixed; left: 12px; right: 12px; bottom: 76px; max-height: 70vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22); padding: 10px 16px; z-index: 5; font-size: 14px; line-height: 1.38;
+}
+details.sources ol { margin: 6px 0; padding-left: 22px; }
+details.sources li { margin: 0 0 7px; }
+details.sources a { color: inherit; overflow-wrap: anywhere; }
+details.sources p { margin: 6px 0; }
+
+@media (orientation: portrait) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .side { grid-column: 1; grid-row: 3; }
+  .script ol { columns: 2; column-gap: 24px; }
+  .script li { break-inside: avoid; }
+  .dock { grid-row: 4; flex-wrap: wrap; row-gap: 8px; }
+  .dock .grp { flex: 1 1 0; }
+  .dock .grp .seg button { min-width: 0; }
+  .dock .spacer { display: none; }
+  .dock .playgrp { order: 2; flex: 0 0 auto; }
+  .dock .srcgrp { order: 3; margin-left: auto; }
+  .dock .cgrp { order: 1; flex: 1 1 100%; display: flex; gap: 10px; }
+}
+@media (orientation: landscape) { .dock .cgrp { display: flex; gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Blood sugar through a day <span class="sub">&middot; how meals and a walk move the level</span></h1>
+      <p class="notice" id="notice">For educational use only. This page explains how the body works on a simplified picture. It is not medical advice; ask your doctor about your own care.</p>
+    </div>
+    <a class="allpages" id="allpages" href="../index.html">All pages</a>
+  </header>
+
+  <figure class="pic" id="picwrap">
+    <svg id="pic" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid meet" role="img" data-playing="0"
+         aria-label="Schematic. Top: a strip coloured like the sky from morning to night, with the level of sugar in the blood as a line that rises after each meal and falls again, and plates for the meals. Below: a cutaway of the gut, a blood vessel, the pancreas and a muscle. Glucose crosses from the food in the gut into the blood, the pancreas sends insulin into the blood, and glucose leaves the blood into the muscle. A small person shows whether the body is sitting, eating or walking.">
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" class="sky-0"/><stop offset="0.14" class="sky-1"/><stop offset="0.55" class="sky-2"/><stop offset="0.74" class="sky-3"/><stop offset="0.86" class="sky-4"/><stop offset="1" class="sky-5"/>
+        </linearGradient>
+        <linearGradient id="plateG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-1"/><stop offset="1" class="pl-2"/></linearGradient>
+        <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eb6834" stop-opacity="0.42"/><stop offset="1" stop-color="#eb6834" stop-opacity="0.04"/></linearGradient>
+        <linearGradient id="chymeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eadbb0"/><stop offset="1" stop-color="#d9c38c"/></linearGradient>
+        <linearGradient id="villusG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c2b6"/><stop offset="0.5" stop-color="#eea193"/><stop offset="1" stop-color="#d9786b"/></linearGradient>
+        <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeb0a2"/><stop offset="1" stop-color="#dc8c7e"/></linearGradient>
+        <linearGradient id="wallTopG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7564d"/><stop offset="0.7" stop-color="#d9776c"/><stop offset="1" stop-color="#f1b2a5"/></linearGradient>
+        <linearGradient id="wallBotG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1b2a5"/><stop offset="0.3" stop-color="#d9776c"/><stop offset="1" stop-color="#b9483f"/></linearGradient>
+        <linearGradient id="plasmaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e8c2"/><stop offset="0.5" stop-color="#fbefd2"/><stop offset="1" stop-color="#f3dcaa"/></linearGradient>
+        <radialGradient id="rbcG" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#e2574f"/><stop offset="0.7" stop-color="#b8282a"/><stop offset="1" stop-color="#8f1c20"/></radialGradient>
+        <radialGradient id="hexG" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffc39e"/><stop offset="0.55" stop-color="#f07a45"/><stop offset="1" stop-color="#c94f22"/></radialGradient>
+        <linearGradient id="keyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7db4f2"/><stop offset="0.5" stop-color="#2f7fdc"/><stop offset="1" stop-color="#1b56a3"/></linearGradient>
+        <linearGradient id="pancG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d6b8"/><stop offset="1" stop-color="#e3b48d"/></linearGradient>
+        <radialGradient id="isletG" cx="0.45" cy="0.4" r="0.6"><stop offset="0" stop-color="#fff4e2"/><stop offset="1" stop-color="#f6dcc0"/></radialGradient>
+        <linearGradient id="fibreG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf5b52"/><stop offset="0.45" stop-color="#b13c37"/><stop offset="1" stop-color="#7f2427"/></linearGradient>
+        <linearGradient id="sheathG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d9cf"/><stop offset="1" stop-color="#e2bfb2"/></linearGradient>
+        <radialGradient id="glowG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd35a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd35a" stop-opacity="0"/></radialGradient>
+        <pattern id="striae" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="none"/><rect x="0" y="0" width="2.2" height="10" fill="#ffffff" fill-opacity="0.13"/><rect x="4" y="0" width="1" height="10" fill="#000000" fill-opacity="0.10"/></pattern>
+        <path id="hexP" d="M8,0 L4,6.93 L-4,6.93 L-8,0 L-4,-6.93 L4,-6.93 Z"/>
+        <g id="hex"><use href="#hexP" fill="url(#hexG)" stroke="#a63e17" stroke-width="1.3" stroke-linejoin="round"/><circle r="2.6" fill="#fff3ea" fill-opacity="0.85"/></g>
+        <g id="key"><path d="M-14,-5a6,6 0 1,0 0,10a6,6 0 1,0 0,-10Z M-14,-2a2.4,2.4 0 1,1 0,4a2.4,2.4 0 1,1 0,-4Z M-8,-2.2h20v4.4h-20Z M6,2.2h3.2v4h-3.2Z M10.5,2.2h2.8v3h-2.8Z" fill="url(#keyG)" stroke="#123f7c" stroke-width="1" fill-rule="evenodd" transform="translate(1,0)"/></g>
+        <g id="rbc"><ellipse rx="15" ry="9" fill="url(#rbcG)"/><ellipse rx="7" ry="3.6" fill="#8f1c20" fill-opacity="0.45"/></g>
+        <clipPath id="gutClip"><path d="M20,310 L400,310 Q412,310 412,322 L412,512 L20,512 Z"/></clipPath>
+        <clipPath id="pancClip"><path id="pancShape" d="M452,336 C470,310 520,306 560,312 C610,306 660,308 694,324 C724,340 722,378 702,398 C690,424 660,434 630,442 L612,446 C570,452 520,446 488,430 C456,416 440,390 446,362 Z"/></clipPath>
+        <clipPath id="vesselClip"><rect x="0" y="520" width="1000" height="126"/></clipPath>
+        <clipPath id="muscleClip"><path id="muscleShape" d="M440,668 C600,654 840,654 990,664 L990,812 C840,820 600,820 440,810 Z"/></clipPath>
+        <clipPath id="stripClip"><rect x="20" y="6" width="960" height="262" rx="14"/></clipPath>
+      </defs>
+      <rect id="plate" x="0" y="0" width="1000" height="820" fill="none"/>
+      <!-- the tissue plate behind the cutaway -->
+      <rect x="0" y="278" width="1000" height="542" rx="14" fill="url(#plateG)"/>
+      <!-- ===== the day strip ===== -->
+      <g id="strip">
+        <rect x="20" y="6" width="960" height="262" rx="14" fill="url(#skyG)"/>
+        <g clip-path="url(#stripClip)">
+          <rect x="150" y="204" width="830" height="34" class="f-lane"/>
+          <g id="walkBand"></g>
+          <path id="ghostArea" d="" fill="none"/>
+          <path id="area" d="" fill="url(#areaG)"/>
+          <path id="ghost" d="" fill="none" class="c-ghost" stroke-width="2.2" stroke-dasharray="7 6"/>
+          <path id="curve" d="" fill="none" class="c-curve" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <g id="plates"></g>
+          <g id="playhead"></g>
+        </g>
+        <text class="t-b" transform="translate(44,137) rotate(-90)" text-anchor="middle">sugar in the blood</text>
+        <text class="t-s" x="64" y="64">more</text>
+        <text class="t-s" x="64" y="196">less</text>
+        <path d="M128,52 L128,196" class="lead"/>
+        <path d="M123,60 L128,50 L133,60" class="lead"/>
+        <g id="ghostKey" opacity="0"><path d="M58,226 L86,226" class="c-ghost" stroke-width="2.2" stroke-dasharray="7 4"/><text class="t-s" x="92" y="231" font-size="14">before</text><text class="t-s" x="58" y="252" font-size="14">the change</text></g>
+        <g id="timeWords"></g>
+        <rect id="scrub" x="150" y="12" width="830" height="252" fill="transparent" tabindex="0" role="slider" aria-label="Time of day. Tap or drag along the strip to move through the day." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="cursor:pointer"/>
+      </g>
+      <!-- ===== the tissues ===== -->
+      <g id="tissue">
+        <!-- gut -->
+        <g clip-path="url(#gutClip)">
+          <rect x="20" y="310" width="392" height="202" fill="url(#baseG)"/>
+          <rect x="20" y="310" width="392" height="110" fill="url(#chymeG)"/>
+          <g id="food"></g>
+          <g id="villi"></g>
+        </g>
+        <path d="M20,310 L400,310 Q412,310 412,322 L412,512" fill="none" stroke="#b9877a" stroke-width="1.2" opacity="0.6"/>
+        <!-- pancreas -->
+        <g id="pancreas"></g>
+        <!-- vessel -->
+        <g clip-path="url(#vesselClip)">
+          <rect x="0" y="520" width="1000" height="20" fill="url(#wallTopG)"/>
+          <rect x="0" y="540" width="1000" height="86" fill="url(#plasmaG)"/>
+          <rect x="0" y="626" width="1000" height="20" fill="url(#wallBotG)"/>
+          <g id="wallCells"></g>
+          <g id="cells"></g>
+        </g>
+        <!-- muscle -->
+        <g id="muscle"></g>
+        <!-- moving glucose and insulin -->
+        <g id="flow"></g>
+        <!-- the person -->
+        <g id="person" transform="translate(16,654)"></g>
+      </g>
+      <g id="labels"></g>
+    </svg>
+  </figure>
+
+  <aside class="side">
+    <div class="script" id="script" aria-live="polite">
+      <h2 id="caseTitle"></h2>
+      <ol id="steps"></ol>
+    </div>
+    <p class="muted">Schematic drawing, not to scale. The line has no numbers: it shows the idea, not anyone&rsquo;s result. Not yet reviewed by a clinician.</p>
+  </aside>
+
+  <div class="dock">
+    <div class="grp playgrp">
+      <span class="lbl">The day</span>
+      <button type="button" class="play" id="play" aria-label="Play the day">
+        <svg id="playIco" viewBox="0 0 14 14" aria-hidden="true"><path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/></svg>
+        <span id="playTxt">Play the day</span>
+      </button>
+    </div>
+    <div class="cgrp">
+      <div class="grp"><span class="lbl">Lunch: size and carbohydrate</span>
+        <div class="seg" role="group" aria-label="Lunch"><button type="button" data-k="big" data-v="0" aria-pressed="true">Smaller</button><button type="button" data-k="big" data-v="1" aria-pressed="false">Larger</button></div></div>
+      <div class="grp"><span class="lbl">Meals</span>
+        <div class="seg" role="group" aria-label="Meals"><button type="button" data-k="close" data-v="0" aria-pressed="true">Spread out</button><button type="button" data-k="close" data-v="1" aria-pressed="false">Close together</button></div></div>
+      <div class="grp"><span class="lbl">After lunch</span>
+        <div class="seg" role="group" aria-label="After lunch"><button type="button" data-k="walk" data-v="0" aria-pressed="true">No walk</button><button type="button" data-k="walk" data-v="1" aria-pressed="false">A walk</button></div></div>
+    </div>
+    <span class="spacer"></span>
+    <div class="grp srcgrp">
+      <details class="sources" id="sources">
+        <summary>Sources (10)</summary>
+        <div class="srcbody">
+          <p><b>Sources for every statement on this page.</b> Numbers after a step point to this list. Each source was opened and read on 20 December 2026.</p>
+          <ol id="sourceList">
+            <li>Centers for Disease Control and Prevention (CDC). <i>Diabetes Basics.</i> 2 January 2026. <a href="https://www.cdc.gov/diabetes/about/index.html">www.cdc.gov/diabetes/about/index.html</a></li>
+            <li>Centers for Disease Control and Prevention (CDC). <i>About Insulin Resistance and Type 2 Diabetes.</i> 15 May 2024. <a href="https://www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html">www.cdc.gov/diabetes/about/insulin-resistance-type-2-diabetes.html</a></li>
+            <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>What Is Diabetes?</i> Last reviewed April 2023. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes">www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes</a></li>
+            <li>MedlinePlus, U.S. National Library of Medicine (NIH). <i>Blood Glucose</i> (health topic). Last updated 6 March 2024. Summary, and &ldquo;When and how should I check my blood glucose?&rdquo; <a href="https://medlineplus.gov/bloodglucose.html">medlineplus.gov/bloodglucose.html</a></li>
+            <li>Cambridge University Hospitals NHS Foundation Trust, Nutrition and Dietetics. <i>Carbohydrate awareness and glycaemic index: for people with diabetes.</i> Version 3, approved 10 March 2025. <a href="https://www.cuh.nhs.uk/patient-information/carbohydrate-awareness-and-glycaemic-index-for-people-with-diabetes/">www.cuh.nhs.uk/patient-information/carbohydrate-awareness-and-glycaemic-index-for-people-with-diabetes/</a></li>
+            <li>Centers for Disease Control and Prevention (CDC). <i>Carb Counting.</i> 15 May 2024. <a href="https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html">www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html</a></li>
+            <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK, NIH). <i>Healthy Living with Diabetes.</i> Last reviewed October 2023. Physical activity. <a href="https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes">www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes</a></li>
+            <li>Colberg S. <i>Prescribing Exercise for Almost Anyone.</i> NIDDK Diabetes Discoveries &amp; Practice blog (NIH), 20 June 2018. <a href="https://www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/prescribing-exercise-for-almost-anyone">www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/prescribing-exercise-for-almost-anyone</a></li>
+            <li>Centers for Disease Control and Prevention (CDC). <i>Get Active.</i> 15 May 2024. <a href="https://www.cdc.gov/diabetes/living-with/physical-activity.html">www.cdc.gov/diabetes/living-with/physical-activity.html</a></li>
+            <li>Eunice Kennedy Shriver National Institute of Child Health and Human Development (NICHD, NIH). <i>NIH Study Shows How Insulin Stimulates Fat Cells to Take in Glucose.</i> News release, 7 September 2010. <a href="https://www.nichd.nih.gov/news/releases/Pages/090710-insulin-stimulates-fat-cells.aspx">www.nichd.nih.gov/news/releases/Pages/090710-insulin-stimulates-fat-cells.aspx</a></li>
+          </ol>
+          <p><b>About the picture.</b> A schematic drawing, not to scale. The line on the strip comes from a simple model drawn to show the idea (glucose in from each meal, out through insulin and through working muscle); it is not measured from anyone and has no numbers. The meal times, the length of the walk, the number of glucose rings and keys, and how far each change moves the line are drawn, not measured. The page gives no target, range or number and does not read anyone&rsquo;s result.</p>
+          <p>Step 5, in both its forms, describes what the drawing shows when a meal comes before or after the level has come back down; it follows from steps 2 and 3, and no source above states it in those words. Not yet reviewed by a clinician.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const f = v => (+v).toFixed(1);
+  const el = (tag, attrs, parent, html) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const frac = v => v - Math.floor(v);
+  let seed = 20261220; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+  // ---------- the model: glucose in from meals, out through insulin and working muscle (a drawing, not a measurement) ----------
+  const NSTEP = 600, TAU = 0.03, WALK = [0.405, 0.465];
+  function meals(c) {
+    return [{ t: 0.07, s: 0.6, n: 'breakfast' }, { t: 0.38, s: c.big ? 1.35 : 0.6, n: 'lunch' }, { t: c.close ? 0.47 : 0.70, s: 0.75, n: c.close ? 'the next meal' : 'dinner' }];
+  }
+  function simulate(c) {
+    const M = meals(c), out = [], key = [c.big, c.close, c.walk].join('');
+    const A = t => M.reduce((s, m) => { const x = (t - m.t) / TAU; return s + (x > 0 ? m.s * x * Math.exp(1 - x) : 0); }, 0);
+    const W = t => { if (!c.walk) return 0; const e = 0.008, a = clamp((t - WALK[0]) / e, 0, 1), b = clamp((WALK[1] - t) / e, 0, 1); return Math.min(a, b); };
+    let L = 1, I = 0;
+    for (let i = 0; i <= NSTEP; i++) {
+      const t = i / NSTEP, a = A(t), w = W(t), up = 9 * I * (L - 0.55) + 14 * w * (L - 0.55);
+      out.push({ L, I, a, w, up });
+      L += (16 * a - up - 2 * (L - 1)) / NSTEP; I += ((Math.max(L - 1, 0) - I) / 0.025) / NSTEP; if (L < 0.8) L = 0.8;
+    }
+    return { pts: out, meals: M, key };
+  }
+  const LMIN = 0.75, LMAX = 2.1;
+
+  // ---------- the strip ----------
+  const X0 = 150, X1 = 980, YT = 46, YB = 198;
+  const X = t => X0 + (X1 - X0) * t, Y = L => YB - (YB - YT) * (L - LMIN) / (LMAX - LMIN);
+  const curvePath = pts => pts.map((p, i) => (i ? 'L' : 'M') + f(X(i / NSTEP)) + ',' + f(Y(p.L))).join('');
+  { const tw = $('timeWords'); [['morning', 0.04], ['midday', 0.36], ['evening', 0.68], ['night', 0.93]].forEach(([w, t]) => el('text', { x: f(X(t)), y: 259, 'text-anchor': 'middle', class: 't-s' + (t > 0.85 ? ' t-night' : '') }, tw, w)); }
+
+  function plateSVG(x, s, y) {   // a plate seen from the side and a little above, with food heaped by the meal's size
+    const r = 13 + 9 * s, h = 4 + 9 * s;
+    return `<ellipse cx="${f(x)}" cy="${f(y + 2)}" rx="${f(r + 3)}" ry="4" fill="#000" fill-opacity="0.12"/>` +
+      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * 0.32)}" fill="#fbfbf8" stroke="#a9a59c" stroke-width="1"/>` +
+      `<path d="M${f(x - r * 0.62)},${f(y - 1)} Q${f(x - r * 0.3)},${f(y - h)} ${f(x)},${f(y - h * 1.05)} Q${f(x + r * 0.35)},${f(y - h)} ${f(x + r * 0.62)},${f(y - 1)} Z" fill="#e0b25c" stroke="#a87a2c" stroke-width="0.8"/>` +
+      `<ellipse cx="${f(x + r * 0.2)}" cy="${f(y - h * 0.45)}" rx="${f(3 + 2 * s)}" ry="${f(2 + s)}" fill="#6fa04a"/><ellipse cx="${f(x - r * 0.25)}" cy="${f(y - h * 0.5)}" rx="${f(2.5 + 2 * s)}" ry="${f(1.8 + s)}" fill="#c4562f"/>`;
+  }
+  function walkerSVG(x, y) {     // a small walking figure as the walk's mark
+    return `<g transform="translate(${f(x)},${f(y)})" fill="none" stroke-linecap="round" class="c-walk"><circle cx="0" cy="-17" r="3.6" fill="currentColor" stroke="none" style="fill:var(--walk-line)"/>` +
+      `<path d="M0,-13 L-1,-3 M-1,-3 L-6,6 M-1,-3 L4,6 M0,-11 L-5,-5 M0,-11 L5,-6" stroke-width="2.6"/></g>`;
+  }
+
+  // ---------- the gut: food in the lumen, finger-like folds of the lining ----------
+  const VILLI = [52, 104, 156, 208, 260, 312, 364];
+  { const vg = $('villi'); let o = '';
+    VILLI.forEach((x, i) => {
+      const top = 378 + (i % 3) * 7, w = 19;
+      const d = `M${x - w},512 L${x - w},${top + 24} C${x - w},${top - 4} ${x + w},${top - 4} ${x + w},${top + 24} L${x + w},512 Z`;
+      o += `<path d="${d}" fill="url(#villusG)" stroke="#b6594d" stroke-width="1.2"/>`;
+      o += `<path d="M${x - w + 2.5},${top + 24} C${x - w + 2.5},${top + 1} ${x + w - 2.5},${top + 1} ${x + w - 2.5},${top + 24}" fill="none" stroke="#fff2ea" stroke-width="2" stroke-opacity="0.7" stroke-dasharray="1.5 2"/>`;
+      o += `<path d="M${x - 6},512 L${x - 6},${top + 22} C${x - 6},${top + 12} ${x + 6},${top + 12} ${x + 6},${top + 22} L${x + 6},512" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-opacity="0.55"/>`;
+    });
+    // the layer under the folds, with small vessels running down to the main one
+    o += `<rect x="20" y="486" width="392" height="26" fill="#e59a8b" fill-opacity="0.55"/>`;
+    for (let i = 0; i < 26; i++) o += `<ellipse cx="${f(28 + rnd() * 376)}" cy="${f(490 + rnd() * 18)}" rx="${f(2 + rnd() * 3)}" ry="1.4" fill="#b8665a" fill-opacity="0.35"/>`;
+    vg.innerHTML = o; }
+  const foodBits = []; for (let i = 0; i < 26; i++) foodBits.push({ x: 30 + rnd() * 372, y: 310 + rnd() * 62, r: 4 + rnd() * 6, c: ['#c79a52', '#a7b55e', '#d6a85b', '#b77a46', '#e2c27a', '#8fae5b'][i % 6], ph: rnd() * 6.28 });
+
+  // ---------- the pancreas, with one islet sending insulin into a small vessel ----------
+  { const pg = $('pancreas'); let o = '';
+    o += `<path d="M612,440 L612,470 L630,470 L630,436" fill="#e3b48d" stroke="#b98a64" stroke-width="1.2"/>`;
+    o += `<use href="#pancShape" fill="url(#pancG)" stroke="#b98a64" stroke-width="1.4"/><g clip-path="url(#pancClip)">`;
+    for (let i = 0; i < 70; i++) { const x = 444 + rnd() * 284, y = 306 + rnd() * 146; if (Math.hypot(x - 600, y - 376) < 42) continue; o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(6 + rnd() * 5)}" fill="#efc7a3" stroke="#c99a74" stroke-width="0.9" fill-opacity="0.85"/>`; }
+    o += `</g>`;
+    o += `<circle cx="600" cy="376" r="36" fill="url(#isletG)" stroke="#d8a77d" stroke-width="1.4"/>`;
+    for (let i = 0; i < 14; i++) { const a = i * 2.4, rr = 8 + (i % 4) * 6; o += `<circle cx="${f(600 + Math.cos(a) * rr)}" cy="${f(376 + Math.sin(a) * rr)}" r="5.2" fill="#fbe9d4" stroke="#d9b08b" stroke-width="0.8"/><circle cx="${f(600 + Math.cos(a) * rr)}" cy="${f(376 + Math.sin(a) * rr)}" r="1.6" fill="#9b6b8a"/>`; }
+    o += `<path d="M612,410 L612,524 M630,404 L630,524" stroke="#b9483f" stroke-width="2"/><rect x="613" y="408" width="16" height="116" fill="#f8e3bd"/>`;
+    pg.innerHTML = o; }
+
+  // ---------- the vessel wall ----------
+  { const wc = $('wallCells'); let o = '';
+    for (let x = 10; x < 1000; x += 64) { o += `<ellipse cx="${x}" cy="537" rx="20" ry="3" fill="#a8423b" fill-opacity="0.45"/><ellipse cx="${x + 32}" cy="629" rx="20" ry="3" fill="#a8423b" fill-opacity="0.45"/>`; }
+    wc.innerHTML = o; }
+  const rbcs = []; for (let i = 0; i < 11; i++) rbcs.push({ x: rnd(), y: 556 + rnd() * 54, a: (rnd() - 0.5) * 40, sp: 0.8 + rnd() * 0.4 });
+  const gluc = []; for (let i = 0; i < 30; i++) gluc.push({ x: rnd(), y: 551 + rnd() * 66, a: rnd() * 60, sp: 0.7 + rnd() * 0.6 });
+  // place the glucose rings evenly, so the count reads clearly
+  gluc.forEach((g, i) => { g.x = frac(i * 0.618034 + 0.13); });
+  const keys = []; for (let i = 0; i < 8; i++) keys.push({ x: frac(i * 0.381966 + 0.71), y: 556 + rnd() * 54, a: (rnd() - 0.5) * 70, sp: 0.9 + rnd() * 0.3 });
+
+  // ---------- the muscle: a bundle of striped fibres under the vessel ----------
+  // the bundle is a spindle: thin at its tendon on the left, full where it runs off the picture on the right
+  const MC = 734, MX0 = 448, MX1 = 1000, NF = 5;
+  const halfH = x => { const u = clamp((x - MX0) / 170, 0, 1); return 6 + 70 * Math.pow(u, 0.75) * (2 - u); };
+  const mTop = x => MC - Math.min(76, halfH(x)), mBot = x => MC + Math.min(76, halfH(x));
+  const band = (k, x) => mTop(x) + (mBot(x) - mTop(x)) * k / NF;
+  { const mg = $('muscle'); let o = '';
+    const xs = []; for (let x = MX0; x <= MX1; x += 8) xs.push(x);
+    const outline = 'M' + xs.map(x => f(x) + ',' + f(mTop(x) - 3)).join(' L') + ' L' + xs.slice().reverse().map(x => f(x) + ',' + f(mBot(x) + 3)).join(' L') + 'Z';
+    o += `<path d="M396,${MC - 5} C420,${MC - 6} 436,${MC - 8} ${MX0 + 4},${MC - 9} L${MX0 + 4},${MC + 9} C436,${MC + 8} 420,${MC + 6} 396,${MC + 5} Z" fill="#f3ece2" stroke="#cbbba6" stroke-width="1.2"/>`;
+    o += `<path d="${outline}" fill="url(#sheathG)" stroke="#c69e90" stroke-width="1.3"/>`;
+    o += `<g id="fibres">`;
+    for (let k = 0; k < NF; k++) {
+      const d = 'M' + xs.map(x => f(x) + ',' + f(band(k, x) + 1.3)).join(' L') + ' L' + xs.slice().reverse().map(x => f(x) + ',' + f(band(k + 1, x) - 1.3)).join(' L') + 'Z';
+      o += `<path d="${d}" fill="url(#fibreG)"/><path d="${d}" fill="url(#striae)"/>`;
+      for (let j = 0; j < 4; j++) { const x = 560 + j * 120 + k * 23; o += `<ellipse cx="${f(x)}" cy="${f(band(k, x) + 4)}" rx="10" ry="2.6" fill="#6d2a5a" fill-opacity="0.5"/>`; }
+    }
+    o += `</g><rect id="muscleGlow" x="440" y="654" width="560" height="166" fill="url(#glowG)" opacity="0"/>`;
+    [560, 690, 820, 940].forEach((x, i) => { const yb = band(1 + (i % 3), x + 14); o += `<path d="M${x},646 C${x + 4},654 ${x - 4},${f(mTop(x) - 2)} ${x + 6},${f(mTop(x) + 4)} L${x + 14},${f(yb)} L${x + 80},${f(band(1 + (i % 3), x + 80))}" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-opacity="0.65" stroke-linecap="round" stroke-linejoin="round"/>`; });
+    mg.innerHTML = o; }
+
+  // ---------- the person, drawn side on with simple rounded limbs ----------
+  const SKIN = '#c98f6a', SKIN2 = '#ad7552', HAIR = '#3b2a20', SHIRT = '#3f7f86', SHIRT2 = '#2f6168', TROU = '#3a4256', TROU2 = '#2a3142', SHOE = '#2b2521';
+  const limb = (pts, w, c) => `<path d="M${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const leg = (hip, a1, a2, c, shoe) => { const k = [hip[0] + 33 * Math.sin(a1), hip[1] + 33 * Math.cos(a1)], ft = [k[0] + 31 * Math.sin(a2), k[1] + 31 * Math.cos(a2)];
+    return limb([hip, k, ft], 13, c) + `<ellipse cx="${f(ft[0] + 5)}" cy="${f(ft[1] + 2)}" rx="9" ry="4.4" fill="${shoe}"/>`; };
+  const arm = (sh, a1, a2, c, sk) => { const e = [sh[0] + 26 * Math.sin(a1), sh[1] + 26 * Math.cos(a1)], h = [e[0] + 24 * Math.sin(a2), e[1] + 24 * Math.cos(a2)];
+    return limb([sh, e], 10, c) + limb([e, h], 8.5, sk) + `<circle cx="${f(h[0])}" cy="${f(h[1])}" r="4.6" fill="${sk}"/>`; };
+  const head = (x, y) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="11.5" ry="12.5" fill="${SKIN}"/><path d="M${f(x - 12)},${f(y - 1)} C${f(x - 13)},${f(y - 16)} ${f(x + 6)},${f(y - 18)} ${f(x + 11)},${f(y - 6)} C${f(x + 4)},${f(y - 9)} ${f(x - 3)},${f(y - 8)} ${f(x - 5)},${f(y - 3)} C${f(x - 7)},${f(y + 2)} ${f(x - 9)},${f(y + 4)} ${f(x - 12)},${f(y - 1)} Z" fill="${HAIR}"/><ellipse cx="${f(x + 11)}" cy="${f(y + 1)}" rx="2.2" ry="3" fill="${SKIN}"/><circle cx="${f(x + 5)}" cy="${f(y - 2)}" r="1.3" fill="#2b2521"/>`;
+  const torso = (hip, sh) => { const dx = sh[0] - hip[0], dy = sh[1] - hip[1], n = Math.hypot(dx, dy), px = -dy / n, py = dx / n;
+    const P = (p, s, k) => [p[0] + px * s + dx / n * k, p[1] + py * s + dy / n * k];
+    const a = P(hip, -12, 0), b = P(sh, -11, 4), c = P(sh, 12, 4), d = P(hip, 13, 0);
+    return `<path d="M${f(a[0])},${f(a[1])} L${f(b[0])},${f(b[1])} Q${f(sh[0])},${f(sh[1] - 6)} ${f(c[0])},${f(c[1])} L${f(d[0])},${f(d[1])} Z" fill="${SHIRT}"/><path d="M${f(a[0])},${f(a[1])} L${f(d[0])},${f(d[1])}" stroke="${TROU}" stroke-width="7"/>`; };
+  function personSVG(pose, ph, s) {
+    let o = `<path d="M0,150 L384,150" stroke="var(--label-2)" stroke-width="1.4" opacity="0.5"/>`;
+    if (pose === 'walk') {
+      const sw = 0.5 * Math.sin(ph), hip = [190, 86 - 2 * Math.abs(Math.cos(ph))], sh = [194, 40 + hip[1] - 86];
+      const kneeB = q => Math.max(0, -Math.sin(q)) * 0.9;
+      o += arm(sh, -sw * 0.9, -sw * 0.9 + 0.5, SHIRT2, SKIN2) + leg(hip, -sw, -sw + kneeB(ph) * -1 + 0.05, TROU2, SHOE);
+      o += torso(hip, sh) + head(sh[0] + 3, sh[1] - 19);
+      o += leg(hip, sw, sw - kneeB(ph + Math.PI) + 0.05, TROU, SHOE) + arm(sh, sw * 0.9, sw * 0.9 + 0.5, SHIRT, SKIN);
+      o += `<path d="M120,74 L146,74 M112,92 L142,92 M124,110 L148,110" stroke="var(--label-2)" stroke-width="2" stroke-linecap="round" opacity="0.45"/>`;
+    } else {
+      const eat = pose === 'eat', hip = [150, 100], sh = [146, 54];
+      // chair
+      o += `<path d="M118,48 C114,70 116,92 120,104 L172,104 L172,110 L120,110 L120,150 M168,110 L168,150 M118,48 L126,48 L128,100" fill="none" stroke="#8b6a4e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      // table
+      o += `<path d="M196,96 L330,96" stroke="#8b6a4e" stroke-width="7" stroke-linecap="round"/><path d="M206,99 L206,150 M320,99 L320,150" stroke="#7a5b41" stroke-width="5"/>`;
+      if (eat) o += plateSVG(244, s, 90);
+      else o += `<path d="M262,92 L262,74 Q262,70 266,70 L278,70 Q282,70 282,74 L282,92 Z" fill="#e8eef2" stroke="#9aa6ad" stroke-width="1"/><path d="M282,76 C290,76 290,86 282,86" fill="none" stroke="#9aa6ad" stroke-width="2"/>`;
+      o += arm(sh, 1.05, eat ? 1.55 : 1.45, SHIRT2, SKIN2);
+      o += limb([hip, [184, 100], [186, 146]], 13, TROU2) + `<ellipse cx="191" cy="148" rx="9" ry="4.4" fill="${SHOE}"/>`;
+      o += torso(hip, sh) + head(sh[0] + 4, sh[1] - 19);
+      o += limb([[hip[0] + 2, hip[1] - 1], [188, 101], [192, 146]], 13, TROU) + `<ellipse cx="197" cy="148" rx="9" ry="4.4" fill="${SHOE}"/>`;
+      o += eat ? arm(sh, 0.95 + 0.12 * Math.sin(ph * 0.5), 1.95 + 0.25 * Math.sin(ph * 0.5), SHIRT, SKIN) + `<path d="M${f(sh[0] + 26 * Math.sin(0.95) + 24 * Math.sin(1.95) - 2)},${f(sh[1] + 26 * Math.cos(0.95) + 24 * Math.cos(1.95) + 2)} l12,-4" stroke="#9aa6ad" stroke-width="2.2" stroke-linecap="round"/>` : arm(sh, 0.9, 1.75, SHIRT, SKIN);
+    }
+    return o;
+  }
+
+  // ---------- names on the picture ----------
+  const labels = $('labels');
+  const T = (x, y, cls, txt, anchor) => el('text', { x, y, class: 'halo ' + (cls || ''), 'text-anchor': anchor || 'start' }, labels, txt);
+  const lead = (d, dots) => { el('path', { class: 'lead', d }, labels); (dots || []).forEach(([x, y]) => el('circle', { class: 'dot', cx: x, cy: y, r: 2.6 }, labels)); };
+  const moment = T(30, 300, 't-moment', '');
+  T(34, 338, 't-b', 'food in the gut,'); T(34, 358, '', 'broken down into glucose');
+  T(426, 398, 't-b', 'gut lining', 'start'); lead('M424,404 L384,436', [[384, 436]]);
+  T(462, 322, 't-b', 'pancreas'); T(462, 342, 't-s', 'releases insulin');
+  lead('M560,348 L588,366', [[588, 366]]); T(540, 474, 't-s', 'islet', 'end'); lead('M544,468 L568,392', [[568, 392]]);
+  T(990, 560, 't-b', 'blood vessel', 'end'); T(990, 580, 't-s', 'glucose in the blood', 'end');
+  T(990, 704, 't-b', 'muscle', 'end'); T(990, 724, 't-s', 'takes in glucose', 'end'); T(990, 744, 't-s', 'and uses it for energy', 'end');
+  const personTxt = T(30, 676, 't-b', '');
+  // legend
+  { const lg = el('g', { transform: 'translate(762,312)' }, labels);
+    el('use', { href: '#hex', x: 10, y: 0 }, lg); el('text', { x: 30, y: 6, class: 'halo' }, lg, 'glucose (sugar)');
+    el('use', { href: '#key', x: 12, y: 34 }, lg); el('text', { x: 30, y: 40, class: 'halo' }, lg, 'insulin');
+    el('use', { href: '#rbc', x: 12, y: 68 }, lg); el('text', { x: 34, y: 74, class: 'halo' }, lg, 'red blood cell'); }
+
+  // ---------- the doctor's script ----------
+  const SCRIPT = {
+    s1: ['The body breaks down most food into glucose (sugar), its main source of energy.', '1,3'],
+    s2: ['In the gut, glucose is absorbed into the blood, so after a meal the level in the blood rises.', '5,10'],
+    s3: ['The rise signals the pancreas to release insulin. Insulin acts like a key that lets glucose into cells such as muscle, where it is used for energy, and the level comes back down.', '1,2,10'],
+    big: [['The more carbohydrate a meal has, the higher the level rises, so this smaller lunch gives a smaller rise.', '5'],
+          ['This larger lunch has more carbohydrate, so the level rises higher. Sugars and starches raise blood sugar; fibre does not.', '5,6']],
+    close: [['With meals spread out, each rise comes back down before the next meal.', ''],
+            ['Here the next meal comes before the level has come back down, so its rise starts from higher up.', '']],
+    walk: [['With no walk, the level comes down as insulin moves glucose into cells.', '2'],
+           ['During a walk, working muscles take glucose straight out of the blood, apart from insulin. Physical activity often lowers the level, and it is often lower after a walk than before.', '8,7,9']],
+    s7: ['The level goes up and down like this through the day and night.', '4'],
+  };
+
+  // ---------- state ----------
+  const S = { big: 0, close: 0, walk: 0, t: reduce ? 0.415 : 0.02, playing: false, ph: 0.22 };
+  let SIM = simulate(S), PREV = null;   // PREV: the day as it was before the last button press, drawn dashed
+  const at = t => SIM.pts[clamp(Math.round(t * NSTEP), 0, NSTEP)];
+  function phase(t) {
+    const p = at(t), M = SIM.meals;
+    const eating = M.find(m => t >= m.t - 0.006 && t <= m.t + 0.02);
+    const walking = p.w > 0.5;
+    const slope = at(Math.min(1, t + 0.004)).L - p.L;
+    let key, txt;
+    if (walking) { key = 'walk'; txt = 'walking: working muscle takes glucose from the blood'; }
+    else if (eating) { key = 'eat'; txt = 'eating ' + eating.n + ': glucose starts to enter the blood'; }
+    else if (p.a > 0.12 && slope > 0) { key = 'rise'; txt = 'after a meal: glucose enters the blood, the level rises'; }
+    else if (p.I > 0.06) { key = 'fall'; txt = 'insulin moves glucose into muscle: the level falls'; }
+    else { key = 'calm'; txt = t > 0.86 ? 'night: the level stays steady' : 'between meals: the level stays steady'; }
+    return { key, txt, eating, walking, p };
+  }
+  const KEY_TIMES = () => { const M = SIM.meals, out = [0.02]; M.forEach(m => out.push(m.t + 0.004, m.t + 0.045, m.t + 0.12)); if (S.walk) out.push((WALK[0] + WALK[1]) / 2); out.push(0.9); return [...new Set(out.map(v => +v.toFixed(3)))].sort((a, b) => a - b); };
+
+  function drawStrip() {
+    $('curve').setAttribute('d', curvePath(SIM.pts));
+    $('area').setAttribute('d', curvePath(SIM.pts) + `L${X1},${YB + 6}L${X0},${YB + 6}Z`);
+    $('ghost').setAttribute('d', PREV ? curvePath(PREV.pts) : '');
+    $('ghostKey').setAttribute('opacity', PREV ? 1 : 0);
+    $('plates').innerHTML = SIM.meals.map(m => plateSVG(X(m.t), m.s, 226)).join('');
+    $('walkBand').innerHTML = S.walk ? `<rect x="${f(X(WALK[0]))}" y="40" width="${f(X(WALK[1]) - X(WALK[0]))}" height="198" class="f-walk"/>` + walkerSVG((X(WALK[0]) + X(WALK[1])) / 2, 232) : '';
+  }
+  function drawMoment() {
+    const t = S.t, ph = S.ph, P = phase(t), p = P.p;
+    const x = X(t), y = Y(p.L);
+    $('playhead').innerHTML = `<path d="M${f(x)},30 L${f(x)},240" class="c-now" stroke-width="1.6" stroke-dasharray="3 3"/>` +
+      `<circle cx="${f(x)}" cy="${f(y)}" r="8.5" fill="#fff" class="c-curve" stroke-width="4"/>` +
+      `<text x="${f(clamp(x, 172, 958))}" y="27" text-anchor="middle" class="halo t-b" font-size="15">now</text>`;
+    $('scrub').setAttribute('aria-valuenow', Math.round(t * 100));
+    moment.textContent = 'Inside the body now · ' + P.txt;
+    const pose = P.walking ? 'walk' : P.eating ? 'eat' : 'sit';
+    $('person').innerHTML = personSVG(pose, ph * 7, P.eating ? P.eating.s : 0.6);
+    personTxt.textContent = P.walking ? 'walking' : P.eating ? 'eating ' + P.eating.n : t > 0.86 ? 'resting at night' : 'sitting';
+
+    // the moving glucose and insulin
+    let o = '';
+    const nB = clamp(Math.round(3 + 21 * (p.L - 0.8) / (LMAX - 0.8)), 3, 26);
+    gluc.slice(0, nB).forEach(g => { const gx = frac(g.x + ph * 0.012 * g.sp) * 1040 - 20; o += `<use href="#hex" x="${f(gx)}" y="${f(g.y)}"/>`; });
+    // food in the gut while a meal is being taken in
+    const food = clamp(p.a / 1.1, 0, 1), nf = Math.round(food * foodBits.length);
+    let fo = ''; foodBits.slice(0, nf).forEach(b => { fo += `<ellipse cx="${f(b.x + 2 * Math.sin(ph * 0.6 + b.ph))}" cy="${f(b.y)}" rx="${f(b.r)}" ry="${f(b.r * 0.7)}" fill="${b.c}" stroke="#7d5f32" stroke-width="0.6" stroke-opacity="0.5"/>`; });
+    $('food').innerHTML = fo;
+    // glucose crossing the gut lining into the vessel
+    const nC = p.a > 0.04 ? clamp(Math.round(1 + 6 * p.a / 1.2), 1, 7) : 0;
+    for (let i = 0; i < nC; i++) {
+      const q = frac(ph * 0.09 + i / nC), vx = VILLI[(i * 3 + 1) % VILLI.length], top = 380;
+      let gx = vx, gy;
+      if (q < 0.15) { gy = 352 + q / 0.15 * (top - 352 + 10); gx = vx + 10 * (1 - q / 0.15); } else if (q < 0.8) gy = top + 10 + (q - 0.15) / 0.65 * (512 - top - 10); else { gy = 512 + (q - 0.8) / 0.2 * 44; gx = vx + (q - 0.8) * 60; }
+      o += `<use href="#hex" x="${f(gx)}" y="${f(gy)}"/>`;
+    }
+    // insulin: keys leave the islet down its small vessel, and travel in the blood
+    const nK = clamp(Math.round(8 * p.I / 0.7), 0, 8);
+    keys.slice(0, nK).forEach(k => { const kx = frac(k.x + ph * 0.014 * k.sp) * 1040 - 20; o += `<use href="#key" transform="translate(${f(kx)},${f(k.y)}) rotate(${f(k.a)}) scale(0.9)"/>`; });
+    const nI = p.I > 0.04 ? clamp(Math.round(1 + 3 * p.I / 0.6), 1, 4) : 0;
+    for (let i = 0; i < nI; i++) { const q = frac(ph * 0.11 + i / nI); o += `<use href="#key" transform="translate(621,${f(396 + q * 140)}) rotate(90) scale(0.72)"/>`; }
+    // glucose leaving the blood into the muscle
+    const nL = p.up > 0.06 ? clamp(Math.round(1 + 6 * p.up / 7), 1, 8) : 0;
+    for (let i = 0; i < nL; i++) {
+      const q = frac(ph * 0.1 + i / nL + 0.37), mx = 590 + ((i * 137) % 380), fy = band((i % NF) + 0.5, mx + 18);
+      const gy = 596 + q * (fy - 596), op = q > 0.8 ? (1 - q) / 0.2 : 1;
+      o += `<use href="#hex" x="${f(mx + q * 18)}" y="${f(gy)}" opacity="${f(op)}"/>`;
+      if (q > 0.7) o += `<circle cx="${f(mx + 18)}" cy="${f(fy)}" r="${f(6 + 10 * (q - 0.7))}" fill="url(#glowG)"/>`;
+    }
+    $('flow').innerHTML = o;
+    // red cells drift along the vessel
+    $('cells').innerHTML = rbcs.map(r => `<use href="#rbc" transform="translate(${f(frac(r.x + ph * 0.015 * r.sp) * 1060 - 30)},${f(r.y)}) rotate(${f(r.a)})"/>`).join('');
+    // working muscle: the fibres shorten and widen a little with each step, and glow
+    const work = P.walking ? 1 : 0;
+    $('fibres').setAttribute('transform', work ? `translate(${f(715 * 0.03 * (0.5 + 0.5 * Math.sin(ph * 7)))},0) scale(${f(1 - 0.03 * (0.5 + 0.5 * Math.sin(ph * 7)))},1)` : '');
+    $('muscleGlow').setAttribute('opacity', work ? f(0.55 + 0.25 * Math.sin(ph * 7)) : 0);
+
+    // the script: the step for this moment is marked
+    const mark = { eat: 's2', rise: 's2', fall: 's3', walk: 'walk', calm: t > 0.86 ? 's7' : '' }[P.key];
+    document.querySelectorAll('#steps li').forEach(li => li.classList.toggle('now', li.dataset.id === mark));
+    const pic = $('pic'); pic.dataset.t = t.toFixed(3); pic.dataset.phase = P.key; pic.dataset.blood = nB; pic.dataset.playing = S.playing ? '1' : '0';
+  }
+  function drawScript() {
+    const sel = (k) => SCRIPT[k][S[k]];
+    const items = [['s1', SCRIPT.s1], ['s2', SCRIPT.s2], ['s3', SCRIPT.s3], ['big', sel('big')], ['close', sel('close')], ['walk', sel('walk')], ['s7', SCRIPT.s7]];
+    $('steps').innerHTML = items.map(([id, s]) => `<li data-id="${id}" class="${['big', 'close', 'walk'].includes(id) ? 'chg' : ''}">${s[0]}${s[1] ? `<sup>${s[1]}</sup>` : ''}</li>`).join('');
+    $('caseTitle').textContent = (S.big ? 'Larger lunch' : 'Smaller lunch') + ', meals ' + (S.close ? 'close together' : 'spread out') + ', ' + (S.walk ? 'a walk after lunch' : 'no walk');
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.k] === +b.dataset.v)));
+  }
+  function drawPlay() {
+    const label = reduce ? 'Next moment' : S.playing ? 'Pause' : 'Play the day';
+    $('playTxt').textContent = label; $('play').setAttribute('aria-label', label);
+    $('playIco').innerHTML = !reduce && S.playing ? '<path d="M2,1 H5.5 V13 H2 Z M8.5,1 H12 V13 H8.5 Z" fill="currentColor"/>' : reduce ? '<path d="M1,1 L8,7 L1,13 Z M7,1 L14,7 L7,13 Z" fill="currentColor"/>' : '<path d="M2,1 L13,7 L2,13 Z" fill="currentColor"/>';
+    $('pic').dataset.playing = S.playing ? '1' : '0';
+  }
+  function redraw() { SIM = simulate(S); if (PREV && PREV.key === SIM.key) PREV = null; drawStrip(); drawScript(); drawMoment(); drawPlay(); }
+
+  // ---------- the clock ----------
+  const DAY_S = 32;
+  let last = 0, raf = 0;
+  function frame(now) {
+    if (!S.playing) { raf = 0; return; }
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+    S.ph += dt; S.t += dt / DAY_S; if (S.t > 1) S.t -= 1;
+    drawMoment(); raf = requestAnimationFrame(frame);
+  }
+  function play() { if (reduce) return; S.playing = true; last = 0; drawPlay(); if (!raf) raf = requestAnimationFrame(frame); }
+  function pause() { S.playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; drawPlay(); drawMoment(); }
+  $('play').addEventListener('click', () => {
+    if (reduce) { const ks = KEY_TIMES(), nxt = ks.find(k => k > S.t + 0.001); S.t = nxt == null ? ks[0] : nxt; drawMoment(); return; }
+    S.playing ? pause() : play();
+  });
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { if (S[b.dataset.k] === +b.dataset.v) return; PREV = SIM; S[b.dataset.k] = +b.dataset.v; redraw(); }));
+
+  // ---------- the strip as a time control: tap or drag to go to a moment ----------
+  const scrub = $('scrub'), pic = $('pic');
+  const toT = ev => { const pt = pic.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(pic.getScreenCTM().inverse()); return clamp((q.x - X0) / (X1 - X0), 0, 1); };
+  let dragging = false;
+  scrub.addEventListener('pointerdown', ev => { dragging = true; scrub.setPointerCapture(ev.pointerId); if (S.playing) pause(); S.t = toT(ev); drawMoment(); });
+  scrub.addEventListener('pointermove', ev => { if (!dragging) return; S.t = toT(ev); drawMoment(); });
+  const end = () => { dragging = false; };
+  scrub.addEventListener('pointerup', end); scrub.addEventListener('pointercancel', end);
+  scrub.addEventListener('keydown', ev => { const d = ev.key === 'ArrowRight' ? 0.02 : ev.key === 'ArrowLeft' ? -0.02 : 0; if (!d) return; ev.preventDefault(); if (S.playing) pause(); S.t = clamp(S.t + d, 0, 1); drawMoment(); });
+
+  window.__state = () => { const P = phase(S.t); return { t: S.t, big: S.big, close: S.close, walk: S.walk, playing: S.playing, phase: P.key, level: P.p.L, blood: +pic.dataset.blood, peakLunch: Math.max(...SIM.pts.slice(Math.round(0.38 * NSTEP), Math.round(0.47 * NSTEP)).map(p => p.L)), walkLevel: at(0.5).L }; };
+  window.__setT = t => { if (S.playing) pause(); S.t = t; drawMoment(); };
+  redraw();
+  if (!reduce) setTimeout(play, 400);
+})();
+</script>
+</body>
+</html>
