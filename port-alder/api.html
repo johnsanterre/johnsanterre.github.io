@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API | Port Alder</title><meta name="description" content="Query fifteen years of city records from your own program. No key."><link rel="stylesheet" href="clean.css"><link rel="stylesheet" href="site.css"></head><body><nav class="nav" aria-label="Port Alder"><b>City of Port Alder</b><a href="index.html">Map</a><a href="letter/index.html">The Harbor Letter</a><a href="records.html">Records</a><a href="sensors.html">Monitoring</a><a href="people.html">People</a><a href="api.html" aria-current=page>API</a><a href="real.html">Research elsewhere</a><a href="about.html">About</a></nav>
+<main><div class="top"><h1>API</h1><span class="sub">Ask the city's records a question and get data back. It is free and needs no key.</span></div>
+<h2>Try it here</h2>
+<div class="form" id="ex"></div>
+<textarea id="q" aria-label="SQL query" spellcheck="false" rows="8" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--surface);border:1px solid var(--baseline);border-radius:6px;padding:10px;box-sizing:border-box"></textarea>
+<div class="form"><button class="main" id="run">Run</button><a id="link" href="#">This query as a web address</a><a id="csv" href="#">As CSV</a></div><div id="res" aria-live="polite"></div>
+<h2>Address</h2><pre>https://port-alder-api-513106182080.us-central1.run.app</pre>
+<p>Everything is a plain web request. Paste any address below after that one, in a browser, in curl or in a program.</p>
+<table class="t"><tbody>
+<tr><td><code>/v1/datasets</code></td><td>Every dataset. Add <code>?search=tide</code> to narrow the list.</td></tr>
+<tr><td><code>/v1/datasets/harbor/tide_gauges</code></td><td>One dataset: its columns and units, who keeps it, and what they say about it.</td></tr>
+<tr><td><code>/v1/datasets/harbor/tide_gauges/rows</code></td><td>Rows, with <code>start</code>, <code>end</code>, <code>select</code>, <code>order</code>, <code>limit</code>, <code>offset</code> and <code>format</code> (json, arrays or csv).</td></tr>
+<tr><td><code>/v1/sql?q=select ...</code></td><td>One SELECT statement in DuckDB SQL. Tables are named <code>group.dataset</code>. Long queries can be sent by POST.</td></tr>
+<tr><td><code>/v1/monitors</code></td><td>The monitoring systems, and the dataset that holds each one's readings.</td></tr>
+<tr><td><code>/v1/letters?search=heron</code></td><td>Search The Harbor Letter. <code>/v1/letters/2018-07</code> returns one issue.</td></tr>
+<tr><td><code>/openapi.json</code></td><td>The machine description, for tools that read one.</td></tr></tbody></table>
+<h2>Filters</h2><p>Any column can be a filter. Write the column and the value, or add an ending to the column name.</p>
+<pre>neighborhood=Low Quay        equal
+level_m__gte=4               __gt  __gte  __lt  __lte  __not
+name__contains=cafe          part of the text, any case
+device_id__in=TG-01,TG-03    one of a list</pre>
+<h2>From a program</h2><pre>curl "https://port-alder-api-513106182080.us-central1.run.app/v1/datasets/base/days/rows?start=2018-10-20&amp;end=2018-10-23&amp;format=csv"</pre>
+<pre># Python
+import requests
+q = "select month, avg(rent) as rent from base.neighborhood_month group by month order by month"
+rows = requests.get("https://port-alder-api-513106182080.us-central1.run.app/v1/sql", params={"q": q}).json()["rows"]</pre>
+<pre>// JavaScript
+const r = await fetch("https://port-alder-api-513106182080.us-central1.run.app/v1/letters/2018-07").then(r => r.json())</pre>
+<p>The Python helper wraps both the API and the files. <a href="api/portalder.py">portalder.py</a> has <code>records()</code>, <code>columns()</code>, <code>get()</code> and <code>sql()</code>.</p>
+<h2>Working with an AI coding tool</h2><p>Give your tool this address. It is a short text that tells it what the city has and how to ask.</p><pre>https://santerre.ai/port-alder/llms.txt</pre>
+<h2>Limits</h2><p>An answer holds at most 50,000 rows, and a query may run for 20 seconds. For more than that, page with <code>offset</code>, narrow the dates, or take the whole file from <a href="records.html">Records</a>. The records are read only. The first request after a quiet spell can take several seconds.</p></main>
+<script type="module">
+const A="https://port-alder-api-513106182080.us-central1.run.app",EX=[["The wettest months", "select substr(date,1,7) as month, round(sum(rain)) as rain_mm\nfrom base.days\ngroup by month\norder by rain_mm desc\nlimit 10"], ["Rent, first and last year", "select neighborhood,\n  round(avg(rent) filter (where month like '2011%')) as rent_2011,\n  round(avg(rent) filter (where month like '2025%')) as rent_2025\nfrom base.neighborhood_month\ngroup by neighborhood\norder by rent_2025 desc"], ["Highest water at each gauge", "select device_id, max(level_m) as highest_m, arg_max(time, level_m) as at\nfrom harbor.tide_gauges\ngroup by device_id\norder by device_id"], ["Every mention of the heron", "select month, title\nfrom news.letters\nwhere text ilike '%heron%'\norder by month"], ["Every dataset and column", "select table_schema, table_name, column_name, data_type\nfrom information_schema.columns\norder by 1, 2, ordinal_position"]],$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=f=>A+'/v1/sql?q='+encodeURIComponent($('q').value)+(f?'&format='+f:'');const links=()=>{$('link').href=url();$('csv').href=url('csv')};
+$('ex').innerHTML=EX.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join('');
+$('ex').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value=EX[b.dataset.i][1];links();go()}};$('q').oninput=links;$('q').value=EX[1][1];links();
+async function go(){$('res').innerHTML='<p class="muted">Asking…</p>';try{const r=await fetch(A+'/v1/sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:$('q').value,limit:1000,format:'arrays'})}),j=await r.json();
+if(!r.ok){$('res').innerHTML='<p><b>The query did not run.</b></p><pre style="white-space:pre-wrap">'+esc(j.error||JSON.stringify(j.detail))+'</pre>';return}
+$('res').innerHTML=`<p><b>${j.count.toLocaleString('en-US')} rows${j.more?', and there are more':''}.</b> <span class="muted">${j.seconds} seconds.</span></p><div class="wrap" style="max-height:420px"><table class="t" style="width:auto"><thead><tr>${j.columns.map((c,i)=>`<th${j.rows.some(x=>typeof x[i]==='number')?' style="text-align:right"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${j.rows.map(x=>'<tr>'+x.map(v=>`<td class="${typeof v==='number'?'n':''}">${esc(v)}</td>`).join('')+'</tr>').join('')}</tbody></table></div>`}catch(e){$('res').innerHTML='<p>The city\'s server did not answer. Try again in a moment.</p>'}}
+$('run').onclick=go;$('q').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();go()}};
+</script>
+<footer class="f">City of Port Alder Open Data. Port Alder is an invented city, made for teaching. Its people, businesses and records are made up.</footer>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path":"/port-alder/api"}' async src="https://gc.zgo.at/count.js"></script></body></html>

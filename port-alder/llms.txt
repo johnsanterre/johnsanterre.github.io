@@ -1,0 +1,23 @@
+# City of Port Alder Open Data
+
+> Fifteen years of records (January 2011 to December 2025) of the City of Port Alder, an invented island city of about 180,000 people. Free, no key, read only.
+
+Query API: https://port-alder-api-513106182080.us-central1.run.app
+Machine description: https://port-alder-api-513106182080.us-central1.run.app/openapi.json
+
+## How to use the API
+- GET /v1/datasets?search=words lists datasets with id, rows, dates and keeper.
+- GET /v1/datasets/GROUP/NAME gives every column with its meaning and unit, and the keeper's notes. Read the notes before using a dataset.
+- GET /v1/datasets/GROUP/NAME/rows?start=2019-06&end=2019-08&select=a,b&order=-a&limit=1000&offset=0&format=json|arrays|csv returns rows. Any column is a filter: neighborhood=Low Quay, or with an ending: __gt __gte __lt __lte __not __contains __in. The answer has "more" and "next" for paging.
+- GET /v1/sql?q=SELECT... or POST /v1/sql with {"q": "...", "limit": 1000} runs one SELECT in DuckDB SQL. Tables are group.name, for example harbor.tide_gauges. At most 50,000 rows, 20 seconds and 24 MB an answer.
+- GET /v1/monitors lists the monitoring systems and where their readings are.
+- GET /v1/letters?search=words searches the monthly newsletter. GET /v1/letters/2018-07 returns one issue. In SQL it is news.letters.
+
+## Good to know
+- Dates and times are ISO text, so they compare and sort as text. Use substr(time,1,7) for the month.
+- Ids join everywhere: biz_id (B0514), person ids, household ids, building ids, neighborhood names.
+- base.* describes the whole city each day or month. The household panel follows one home in ten.
+- Readings are as received. Devices fail, move and are replaced, offices change their categories, and two offices may disagree about the same day.
+- Whole files (Parquet) and the full catalog: https://santerre.ai/port-alder/api/index.json
+- Python helper: https://santerre.ai/port-alder/api/portalder.py
+- The 2025 files as the offices sent them, untidied: listed under close_up_2025 in the catalog.
