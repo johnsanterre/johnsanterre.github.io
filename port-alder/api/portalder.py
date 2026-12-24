@@ -4,8 +4,9 @@
     pa.columns("base/days")                      what each column means
     pa.get("base/days", start="2019-06", end="2019-08", columns=["date","visitors"], where={"storm": "Magnus"})
     pa.sql("select neighborhood, avg(rent) from base.neighborhood_month group by 1")    a question answered by the city's server
+sql() needs a key in an environment variable called PORT_ALDER_KEY. The rest needs none.
 Dates may be a year, a month or a day. `where` keeps rows whose column equals the value, or contains it when it is text."""
-import io
+import io, os
 import pandas as pd, pyarrow.parquet as pq, pyarrow.compute as pc, requests
 BASE = "https://santerre.ai/port-alder/"
 API = "https://port-alder-api-513106182080.us-central1.run.app"
@@ -48,7 +49,7 @@ def get(record, start=None, end=None, columns=None, where=None):
     return d[columns].reset_index(drop=True) if columns else d.reset_index(drop=True)
 def sql(q, limit=50000):
     "One SELECT statement in DuckDB SQL. Tables are named group.dataset, for example harbor.tide_gauges."
-    r = requests.post(API + "/v1/sql", json={"q": q, "limit": limit, "format": "arrays"}, timeout=90); j = r.json()
+    r = requests.post(API + "/v1/sql", json={"q": q, "limit": limit, "format": "arrays"}, headers={"X-API-Key": os.environ.get("PORT_ALDER_KEY", "")}, timeout=90); j = r.json()
     if r.status_code != 200: raise ValueError(j.get("error", j))
     if j["more"]: print(f"Only the first {limit} rows were returned.")
     return pd.DataFrame(j["rows"], columns=j["columns"])
