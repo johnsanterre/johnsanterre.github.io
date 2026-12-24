@@ -1,12 +1,12 @@
 # City of Port Alder Open Data
 
-> Fifteen years of records (January 2011 to December 2025) of the City of Port Alder, an invented island city of about 180,000 people. Read only.
+> Fifteen years of records (January 2011 to December 2025) of the City of Port Alder, an invented island city of about 180,000 people. The records are read only.
 
 Query API: https://port-alder-api-513106182080.us-central1.run.app
 Machine description: https://port-alder-api-513106182080.us-central1.run.app/openapi.json
 
 ## Key
-Rows and SQL need a key in the header X-API-Key. Read it from the environment variable PORT_ALDER_KEY. Never write the key into code, a notebook, a log or a commit. If the variable is missing, ask the person to set it. Dataset lists, descriptions, monitors and the newsletter need no key.
+Rows and SQL need a key in the header X-API-Key. Read it from the environment variable PORT_ALDER_KEY. Never write the key into code, a notebook, a log or a commit. If the variable is missing, ask the person to set it. They can request their own key at https://santerre.ai/port-alder/key.html, and it works once it is approved. Never request one for them. Queries are recorded by key. Dataset lists, descriptions, monitors and the newsletter need no key.
 
 ## How to use the API
 - GET /v1/datasets?search=words lists datasets with id, rows, dates and keeper.
@@ -15,6 +15,8 @@ Rows and SQL need a key in the header X-API-Key. Read it from the environment va
 - GET /v1/sql?q=SELECT... or POST /v1/sql with {"q": "...", "limit": 1000} runs one SELECT in DuckDB SQL. Tables are group.name, for example harbor.tide_gauges. At most 50,000 rows, 20 seconds and 24 MB an answer.
 - GET /v1/monitors lists the monitoring systems and where their readings are.
 - GET /v1/letters?search=words searches the monthly newsletter. GET /v1/letters/2018-07 returns one issue. In SQL it is news.letters.
+
+- POST /v1/questions with {"question": "...", "about": "place, person or dataset"} sends the town a question its records do not answer. It needs the key. A person reads it later, so no answer comes back. Search the datasets and the newsletter first, and send a question only when the person you are working for asks you to.
 
 ## Good to know
 - Dates and times are ISO text, so they compare and sort as text. Use substr(time,1,7) for the month.

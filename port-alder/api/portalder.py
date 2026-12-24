@@ -4,7 +4,9 @@
     pa.columns("base/days")                      what each column means
     pa.get("base/days", start="2019-06", end="2019-08", columns=["date","visitors"], where={"storm": "Magnus"})
     pa.sql("select neighborhood, avg(rent) from base.neighborhood_month group by 1")    a question answered by the city's server
-sql() needs a key in an environment variable called PORT_ALDER_KEY. The rest needs none.
+    pa.ask("Who paid for the ferry shelter?", about="Low Quay")    a question the records do not answer, for a person to read
+sql() and ask() need a key in an environment variable called PORT_ALDER_KEY. The rest needs none.
+Request a key at https://santerre.ai/port-alder/key.html. It works once it is approved.
 Dates may be a year, a month or a day. `where` keeps rows whose column equals the value, or contains it when it is text."""
 import io, os
 import pandas as pd, pyarrow.parquet as pq, pyarrow.compute as pc, requests
@@ -53,3 +55,8 @@ def sql(q, limit=50000):
     if r.status_code != 200: raise ValueError(j.get("error", j))
     if j["more"]: print(f"Only the first {limit} rows were returned.")
     return pd.DataFrame(j["rows"], columns=j["columns"])
+def ask(question, about=""):
+    "Send a question the records do not answer yet. A person reads it and decides what to add to the town."
+    r = requests.post(API + "/v1/questions", json={"question": question, "about": about}, headers={"X-API-Key": os.environ.get("PORT_ALDER_KEY", "")}, timeout=60); j = r.json()
+    if r.status_code != 201: raise ValueError(j.get("error", j))
+    return j["id"]

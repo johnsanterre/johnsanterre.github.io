@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Get a key | Port Alder</title><meta name="description" content="Request your own key to the Port Alder API."><link rel="stylesheet" href="clean.css"><link rel="stylesheet" href="site.css"></head><body><nav class="nav" aria-label="Port Alder"><b>City of Port Alder</b><a href="index.html">Map</a><a href="town.html">The town</a><a href="letter/index.html">The Harbor Letter</a><a href="records.html">Records</a><a href="sensors.html">Monitoring</a><a href="people.html">People</a><a href="api.html">API</a><a href="ask.html">Ask</a><a href="key.html" aria-current=page>Get a key</a><a href="real.html">Research elsewhere</a><a href="about.html">About</a></nav>
+<style>main{max-width:760px}.f label{display:block;margin:14px 0 0;font-weight:600}.f input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:15px/1.5 system-ui;color:var(--ink);background:var(--surface);border:1px solid var(--baseline);border-radius:6px;padding:9px}.f button{margin-top:16px}#k{font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}</style>
+<main><div class="top"><h1>Get a key</h1><span class="sub">Each person has their own key to the city's records.</span></div>
+<div id="have" hidden><h2>Your key</h2><pre id="k"></pre><button id="copy">Copy</button><p id="st" role="status"></p>
+<p>Save the key somewhere safe now, because it cannot be shown again on another computer. In your code, keep it in an environment variable called <code>PORT_ALDER_KEY</code>. Never put it in the code, in a public repository or in a prompt. This browser remembers it, so the <a href="api.html">API</a> and <a href="ask.html">Ask</a> pages will already have it.</p>
+<p><button id="again">Request another key</button></p></div>
+<form class="f" id="f"><label>Email<input id="email" type="email" maxlength="120" autocomplete="email" required></label><p class="sub">Students, use your university email.</p>
+<label>Name<input id="name" maxlength="80" autocomplete="name" required></label>
+<button class="main" id="go">Request an API key</button>
+<p>You will see your key straight away. It starts to work when your instructor approves it.</p>
+<p>The town keeps your name and email with your key, and a record of the queries and questions you send with it. Your instructor can see them. They are not published.</p></form><p id="res" role="status"></p></main>
+<script>
+const A="https://port-alder-api-513106182080.us-central1.run.app",$=i=>document.getElementById(i),N='port-alder-key';let k='',tm=0;try{k=localStorage.getItem(N)||''}catch(e){}
+const SAY={approved:'Your key is approved and works now.',waiting:'Your key is waiting for approval. This page checks again by itself.',off:'This key is not active. Ask your instructor.',unknown:'The city does not know this key. Check it, or request another.'};
+async function check(){clearTimeout(tm);if(!k)return;let s='';try{s=(await(await fetch(A+'/v1/keys/me',{headers:{'X-API-Key':k}})).json()).status;$('st').textContent=SAY[s]||''}catch(e){$('st').textContent="The city's server did not answer. This page will try again."}if(s==='waiting'||!s)tm=setTimeout(check,15000)}
+function show(){$('have').hidden=!k;$('f').hidden=!!k;$('k').textContent=k;check()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(k);$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('k'))}};
+$('again').onclick=()=>{$('f').hidden=false;$('email').focus()};
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('res').textContent='Sending…';
+try{const r=await fetch(A+'/v1/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,name:$('name').value})}),j=await r.json();
+if(r.ok){k=j.key;try{localStorage.setItem(N,k)}catch(e){}$('res').textContent='';$('copy').textContent='Copy';show()}else $('res').textContent=j.error||'The request was not saved.'}
+catch(e){$('res').textContent="The city's server did not answer. Try again in a moment."}$('go').disabled=false};show();
+</script>
+<footer class="f">City of Port Alder Open Data. Port Alder is an invented city, made for teaching. Its people, businesses and records are made up.</footer>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path":"/port-alder/key"}' async src="https://gc.zgo.at/count.js"></script></body></html>

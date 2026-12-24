@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API | Port Alder</title><meta name="description" content="Query fifteen years of city records from your own program."><link rel="stylesheet" href="clean.css"><link rel="stylesheet" href="site.css"></head><body><nav class="nav" aria-label="Port Alder"><b>City of Port Alder</b><a href="index.html">Map</a><a href="town.html">The town</a><a href="letter/index.html">The Harbor Letter</a><a href="records.html">Records</a><a href="sensors.html">Monitoring</a><a href="people.html">People</a><a href="api.html" aria-current=page>API</a><a href="real.html">Research elsewhere</a><a href="about.html">About</a></nav>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API | Port Alder</title><meta name="description" content="Query fifteen years of city records from your own program."><link rel="stylesheet" href="clean.css"><link rel="stylesheet" href="site.css"></head><body><nav class="nav" aria-label="Port Alder"><b>City of Port Alder</b><a href="index.html">Map</a><a href="town.html">The town</a><a href="letter/index.html">The Harbor Letter</a><a href="records.html">Records</a><a href="sensors.html">Monitoring</a><a href="people.html">People</a><a href="api.html" aria-current=page>API</a><a href="ask.html">Ask</a><a href="key.html">Get a key</a><a href="real.html">Research elsewhere</a><a href="about.html">About</a></nav>
 <main><style>#ref code{overflow-wrap:anywhere}</style><div class="top"><h1>API</h1><span class="sub">Ask the city's records a question and get data back. Queries need a key.</span></div>
-<h2>Your key</h2><p>DS 7335 students get the key from their instructor. Looking through the list of datasets and reading the newsletter need no key, and neither do the whole files on the <a href="records.html">Records</a> page.</p>
-<div class="form"><label>Key<input type="text" id="key" size="28" autocomplete="off" spellcheck="false"></label></div><p class="sub">The key is kept in this browser only. In your own code, keep it in an environment variable called <code>PORT_ALDER_KEY</code>. Never put it in the code, in a public repository or in a prompt.</p>
+<h2>Your key</h2><p><a href="key.html">Request a key</a> with your email. It starts to work when your instructor approves it. Looking through the list of datasets and reading the newsletter need no key, and neither do the whole files on the <a href="records.html">Records</a> page.</p>
+<div class="form"><label>Key<input type="text" id="key" size="28" autocomplete="off" spellcheck="false"></label></div><p class="sub">The key is yours alone, and the town keeps a record of the queries made with it. It is kept in this browser only. In your own code, keep it in an environment variable called <code>PORT_ALDER_KEY</code>. Never put it in the code, in a public repository or in a prompt.</p>
 <h2>Try it here</h2>
 <div class="form" id="ex"></div>
 <textarea id="q" aria-label="SQL query" spellcheck="false" rows="8" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--surface);border:1px solid var(--baseline);border-radius:6px;padding:10px;box-sizing:border-box"></textarea>
@@ -16,6 +16,7 @@
 <tr><td><code>/v1/sql?q=select ...</code></td><td>One SELECT statement in DuckDB SQL. Tables are named <code>group.dataset</code>. Long queries can be sent by POST.</td></tr>
 <tr><td><code>/v1/monitors</code></td><td>The monitoring systems, and the dataset that holds each one's readings.</td></tr>
 <tr><td><code>/v1/letters?search=heron</code></td><td>Search The Harbor Letter. <code>/v1/letters/2018-07</code> returns one issue.</td></tr>
+<tr><td><code>/v1/questions</code></td><td>Send a question the records do not answer yet, by POST with your key: <code>{"question": "...", "about": "..."}</code>. The <a href="ask.html">Ask page</a> does the same.</td></tr>
 <tr><td><code>/openapi.json</code></td><td>The machine description, for tools that read one.</td></tr></tbody></table>
 <h2>Filters</h2><p>Any column can be a filter. Write the column and the value, or add an ending to the column name.</p>
 <pre>neighborhood=Low Quay        equal
@@ -31,7 +32,7 @@ q = "select month, avg(rent) as rent from base.neighborhood_month group by month
 rows = requests.get("https://port-alder-api-513106182080.us-central1.run.app/v1/sql", params={"q": q}, headers=key).json()["rows"]</pre>
 <pre>// JavaScript
 const r = await fetch("https://port-alder-api-513106182080.us-central1.run.app/v1/letters/2018-07").then(r => r.json())</pre>
-<p>The Python helper wraps both the API and the files. <a href="api/portalder.py">portalder.py</a> has <code>records()</code>, <code>columns()</code>, <code>get()</code> and <code>sql()</code>.</p>
+<p>The Python helper wraps both the API and the files. <a href="api/portalder.py">portalder.py</a> has <code>records()</code>, <code>columns()</code>, <code>get()</code>, <code>sql()</code> and <code>ask()</code>.</p>
 <h2>Working with an AI coding tool</h2><p>Give your tool this address. It is a short text that tells it what the city has and how to ask.</p><pre>https://santerre.ai/port-alder/llms.txt</pre>
 <h2>Limits</h2><p>An answer holds at most 50,000 rows, and a query may run for 20 seconds. For more than that, page with <code>offset</code>, narrow the dates, or take the whole file from <a href="records.html">Records</a>. The records are read only. The first request after a quiet spell can take several seconds.</p></main>
 <script type="module">

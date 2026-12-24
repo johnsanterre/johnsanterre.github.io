@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask the town | Port Alder</title><meta name="description" content="Send Port Alder a question its records do not answer yet."><link rel="stylesheet" href="clean.css"><link rel="stylesheet" href="site.css"></head><body><nav class="nav" aria-label="Port Alder"><b>City of Port Alder</b><a href="index.html">Map</a><a href="town.html">The town</a><a href="letter/index.html">The Harbor Letter</a><a href="records.html">Records</a><a href="sensors.html">Monitoring</a><a href="people.html">People</a><a href="api.html">API</a><a href="ask.html">Ask</a><a href="key.html">Get a key</a><a href="real.html">Research elsewhere</a><a href="about.html">About</a></nav>
+<style>main{max-width:760px}.f label{display:block;margin:14px 0 0;font-weight:600}.f input,.f textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:15px/1.5 system-ui;color:var(--ink);background:var(--surface);border:1px solid var(--baseline);border-radius:6px;padding:9px}.f button{margin-top:16px}</style>
+<main><div class="top"><h1>Ask the town</h1><span class="sub">What do you want to know that the records do not tell you?</span></div>
+<p>Port Alder is still growing. If you went looking for something and could not find it, ask for it here. A person reads every question and decides which ones the town will answer next, with new records, a new story in The Harbor Letter or more about someone who lives here.</p>
+<p>You will not get a reply on this page. To see what is already there, try the <a href="records.html">Records</a> and search <a href="letter/index.html">The Harbor Letter</a> first.</p>
+<form class="f" id="f"><label>Your question<textarea id="question" rows="5" maxlength="1500" minlength="8" required></textarea></label>
+<label>A place, a person or a dataset it is about (optional)<input id="about" maxlength="200"></label>
+<label>Key<input id="key" autocomplete="off" spellcheck="false" required></label><p class="sub">No key yet? <a href="key.html">Request a key</a> with your email. It starts to work when your instructor approves it.</p>
+<button class="main" id="go">Send</button></form><p id="res" role="status"></p></main>
+<script>
+const A="https://port-alder-api-513106182080.us-central1.run.app",$=i=>document.getElementById(i),K=$('key');try{K.value=localStorage.getItem('port-alder-key')||''}catch(e){}
+K.oninput=()=>{try{localStorage.setItem('port-alder-key',K.value.trim())}catch(e){}};
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('res').textContent='Sending…';
+try{const r=await fetch(A+'/v1/questions',{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':K.value.trim()},body:JSON.stringify({question:$('question').value,about:$('about').value})}),j=await r.json();
+if(r.ok){$('res').textContent='Your question is saved. Thank you.';$('question').value='';$('about').value=''}else $('res').textContent=j.error||'Your question was not saved.'}
+catch(e){$('res').textContent="The city's server did not answer. Your question was not saved. Try again in a moment."}$('go').disabled=false};
+</script>
+<footer class="f">City of Port Alder Open Data. Port Alder is an invented city, made for teaching. Its people, businesses and records are made up.</footer>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" data-goatcounter-settings='{"path":"/port-alder/ask"}' async src="https://gc.zgo.at/count.js"></script></body></html>
