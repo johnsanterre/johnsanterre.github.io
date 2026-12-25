@@ -7,8 +7,9 @@ import kidneyFilter from './demos/kidney-filter.js';
 import copdTrappedAir from './demos/copd-trapped-air.js';
 import oxygenIntoBlood from './demos/oxygen-into-blood.js';
 import glaucoma from './demos/glaucoma.js';
+import cataract from './demos/cataract.js';
 import kneeArthritis from './demos/knee-arthritis.js';
 import antibioticsViruses from './demos/antibiotics-viruses.js';
 import insulinKey from './demos/insulin-key.js';
 
-start([afibClots, plaqueStatins, pcsk9, kidneyFilter, copdTrappedAir, oxygenIntoBlood, glaucoma, kneeArthritis, antibioticsViruses, insulinKey]);
+start([afibClots, plaqueStatins, pcsk9, kidneyFilter, copdTrappedAir, oxygenIntoBlood, glaucoma, cataract, kneeArthritis, antibioticsViruses, insulinKey]);
