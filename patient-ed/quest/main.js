@@ -11,5 +11,10 @@ import cataract from './demos/cataract.js';
 import kneeArthritis from './demos/knee-arthritis.js';
 import antibioticsViruses from './demos/antibiotics-viruses.js';
 import insulinKey from './demos/insulin-key.js';
+import slippedDisc from './demos/slipped-disc-sciatica.js';
+import carpalTunnel from './demos/carpal-tunnel.js';
+import epidural from './demos/epidural.js';
+import kidneyStones from './demos/kidney-stones.js';
+import scansCompared from './demos/scans-compared.js';
 
-start([afibClots, plaqueStatins, pcsk9, kidneyFilter, copdTrappedAir, oxygenIntoBlood, glaucoma, cataract, kneeArthritis, antibioticsViruses, insulinKey]);
+start([afibClots, plaqueStatins, pcsk9, kidneyFilter, kidneyStones, copdTrappedAir, oxygenIntoBlood, glaucoma, cataract, kneeArthritis, slippedDisc, carpalTunnel, epidural, antibioticsViruses, insulinKey, scansCompared]);
