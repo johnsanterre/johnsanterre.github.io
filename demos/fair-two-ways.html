@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Fair by one rule, unfair by another</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Fair by one rule, unfair by another</h1>
+<p>A bank approves everyone to the right of a line. The score works equally well in both groups, but in group B a smaller share of people would repay. Drag the two lines, or let a button place them so that one rule of fairness holds.</p>
+<div class="wrap"><div><canvas id="ca" aria-label="Scores of group A, split into those who would repay and those who would not, with a movable approval line"></canvas><canvas id="cb" aria-label="Scores of group B, split into those who would repay and those who would not, with a movable approval line"></canvas><p style="margin:6px 0 0;font-size:13px">Blue with a solid edge: people who would repay. Gray with a dashed edge: people who would not.</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">A</th><th scope="col">B</th></tr><tr><th scope="row">Approved, of everyone</th><td id="a0"></td><td id="b0"></td></tr><tr><th scope="row">Approved, of those who would repay</th><td id="a1"></td><td id="b1"></td></tr><tr><th scope="row">Approved, of those who would not</th><td id="a2"></td><td id="b2"></td></tr></table><p id="t1" style="margin-top:8px"></p><p id="t2"></p></div></div></div>
+<p class="try"><b>Try this</b>Look for two lines that make all three rows of the table equal without approving almost everyone or almost no one. Then move the last slider until you can. What had to change?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var B1=62,B0=40,SD=14,pA=.7,pB=.35,t=[50,50],J={},L=[];
+function cdf(z){var s=z,k=z,n=1;if(z<-7)return 0;if(z>7)return 1;while(Math.abs(k)>1e-14&&n<200){k*=z*z/(2*n+1);s+=k;n++}return .5+s*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)}
+function up(m,t){return 1-cdf((t-m)/SD)}function rates(p,t){var a=up(B1,t),b=up(B0,t);return[p*a+(1-p)*b,a,b]}
+function find(p,v){var a=-60,b=160,k,m;for(k=0;k<60;k++){m=(a+b)/2;if(rates(p,m)[0]>v)a=m;else b=m}return m}
+D.buttons('ui',['Same line','Equal approval'],function(k){t[1]=k?Math.max(0,Math.min(100,find(pB,rates(pA,t[0])[0]))):t[0];L[1].set(t[1]);draw()});
+L[0]=D.slider('ui',{id:'ta',label:'Line for A',min:0,max:100,step:.5,value:50,show:function(v){return D.fmt(v,1)},on:function(v){t[0]=v;draw()}});L[1]=D.slider('ui',{id:'tb',label:'Line for B',min:0,max:100,step:.5,value:50,show:function(v){return D.fmt(v,1)},on:function(v){t[1]=v;draw()}});
+D.slider('ui',{id:'pb',label:'Repay in B',min:.1,max:.9,step:.05,value:pB,show:D.pct,on:function(v){pB=v;draw()}});
+var P=['ca','cb'].map(function(c,g){var p=D.plot(c,{x:[0,100],y:[0,1.12],ratio:.4,pad:[12,12,8,26]});p.drag({points:function(){var a=[];for(var y=0;y<=1.1;y+=.1)a.push([t[g],y]);return a},move:function(i,x){t[g]=Math.round(x*2)/2;L[g].set(t[g]);draw()}});return p});
+function draw(){var R=[rates(pA,t[0]),rates(pB,t[1])];P.forEach(function(q,g){var p=g?pB:pA,h=function(m,w){return function(x){return w*Math.exp(-(x-m)*(x-m)/2/SD/SD)}},one=h(B1,p),no=h(B0,1-p);q.begin();
+ [[no,'rgba(90,90,80,.16)',D.gray,[6,4]],[one,'rgba(42,120,214,.22)',D.blue,[]]].forEach(function(d){var a=[[0,0]];for(var x=0;x<=100;x++)a.push([x,d[0](x)]);q.path(a.concat([[100,0]]),null,0,d[1]);q.path(a.slice(1),d[2],2.5,null,d[3])});
+ q.line([0,0],[100,0],D.line,1);q.rect(0,0,t[g],1.12,'rgba(255,255,255,.55)');q.line([t[g],0],[t[g],1.12],D.ink,3).dot(t[g],1.02,D.ink,8);
+ q.text('group '+'AB'[g]+': '+D.pct(p)+' would repay',0,0,D.ink,'left',13,0,14,1).text('higher score \u2192',100,0,D.ink2,'right',12,0,14)});
+ J={t:t.slice(),R:R,pB:pB};[0,1,2].forEach(function(k){D.$('a'+k).textContent=D.pct(R[0][k]);D.$('b'+k).textContent=D.pct(R[1][k])});
+ var g=[0,1,2].map(function(k){return Math.abs(R[0][k]-R[1][k])}),ap=g[0]<.01,er=g[1]<.01&&g[2]<.01,ends=Math.min(R[0][0],R[1][0])>.95||Math.max(R[0][0],R[1][0])<.05;J.ap=ap;J.er=er;
+ D.say('t1',(ap?'The rule of equal approval holds.':'The rule of equal approval fails, by '+D.fmt(100*g[0],0)+' points.')+' '+(er?'The rule of equal treatment for equal outcomes holds: both groups of people who would repay, and both who would not, are approved at the same rate.':'The rule of equal treatment for equal outcomes fails, by up to '+D.fmt(100*Math.max(g[1],g[2]),0)+' points.'));
+ D.say('t2',ap&&er?(ends?'Both hold only because the bank approves almost '+(R[0][0]>.5?'everyone.':'no one.'):'Both hold because the same share of each group would repay.'):er?'With different shares of people who would repay, equal treatment for equal outcomes gives unequal approval.':ap?(R[1][1]>R[0][1]?'Group B is':'Group A is')+' approved more often than the other at the same outcome. That is the price of equal approval here.':'')}
+D.ready(draw);window.T={state:function(){return J},rates:rates};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

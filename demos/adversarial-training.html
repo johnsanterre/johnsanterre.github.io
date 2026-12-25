@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Train on the attack</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Train on the attack</h1>
+<p>A model separates two kinds of apples with a straight line. An attacker may move every apple by up to the reach you set, along both axes, in the direction that hurts most. The gray box shows that reach for one apple. Compare a model trained on the clean points with one trained on the attacked points.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two classes of points, their positions after the attack, and the boundary of the chosen model"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">Clean points</th><th scope="col">Attacked points</th></tr><tr><th scope="row">Trained on clean</th><td id="cc"></td><td id="ca"></td></tr><tr><th scope="row">Trained on attacked</th><td id="rc"></td><td id="ra"></td></tr></table><p id="a" style="margin-top:8px"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Set the reach to 0.5 and switch between the two models. One model relies on sugar and the other on size. Why does the attack hurt one of them so much more than the other, and what does the safer one cost on clean points?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(5),X=[],eps=.5,M=0,cache={},i;
+for(i=0;i<80;i++){var y=i%2?1:-1;X.push([Math.max(-3.4,Math.min(3.4,y*1.45+r.n()*.85)),y*.32+Math.max(-2,Math.min(2,r.n()))*.12,y])}
+// Logistic loss at the worst point inside the box. For a straight line that worst point is known: the margin drops by e*(|w1|+|w2|).
+var LAM=.002,TAU=1e-4;function ab(v){return Math.sqrt(v*v+TAU*TAU)}
+function loss(w,e){var s=0;X.forEach(function(p){var m=p[2]*(w[0]*p[0]+w[1]*p[1]+w[2])-e*(ab(w[0])+ab(w[1]));s+=m>30?Math.exp(-m):Math.log(1+Math.exp(-m))});return s/X.length+LAM/2*(w[0]*w[0]+w[1]*w[1])}
+function solve(A,b){var n=b.length,i,j,k;for(i=0;i<n;i++){var p=i;for(j=i;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;var t=A[i];A[i]=A[p];A[p]=t;t=b[i];b[i]=b[p];b[p]=t;for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}for(i=n-1;i>=0;i--){for(k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+function newton(w,e,tau){TAU=tau;for(var it=0;it<60;it++){var g=[LAM*w[0],LAM*w[1],0],H=[[LAM,0,0],[0,LAM,0],[0,0,1e-9]],n=X.length,d=[w[0]/ab(w[0]),w[1]/ab(w[1])],sp=0;X.forEach(function(p){var u=[p[2]*p[0]-e*d[0],p[2]*p[1]-e*d[1],p[2]],m=p[2]*(w[0]*p[0]+w[1]*p[1]+w[2])-e*(ab(w[0])+ab(w[1])),q=1/(1+Math.exp(m));sp+=q/n;for(var a=0;a<3;a++){g[a]-=q*u[a]/n;for(var b=0;b<3;b++)H[a][b]+=q*(1-q)*u[a]*u[b]/n}});
+ for(var a=0;a<2;a++)H[a][a]+=sp*e*tau*tau/Math.pow(ab(w[a]),3);var s=solve(H,g.slice()),t=1,L=loss(w,e),sl=g[0]*s[0]+g[1]*s[1]+g[2]*s[2];if(sl<1e-13)break;while(t>1e-9){var v=w.map(function(x,k){return x-t*s[k]});if(loss(v,e)<=L-1e-4*t*sl){w=v;break}t/=2}if(t<=1e-9)break}return w}
+function train(e){e=Math.round(e*100)/100;if(!cache[e]){var w=[.1,.1,0];[1e-1,1e-2,1e-3,1e-4].forEach(function(t){w=newton(w,e,t)});cache[e]=w}return cache[e]}
+function acc(w,e){return X.filter(function(p){return p[2]*(w[0]*p[0]+w[1]*p[1]+w[2])-e*(Math.abs(w[0])+Math.abs(w[1]))>0}).length/X.length}
+var P=D.plot('cv',{x:[-4,4],y:[-2,2],ratio:.58,pad:[12,12,12,30],equal:true}),J={};
+D.buttons('ui',['Trained on clean','Trained on attacked'],function(k){M=k;draw()},{pick:0,label:'Model'});D.slider('ui',{id:'eps',label:'Reach',min:0,max:1.2,step:.05,value:eps,on:function(v){eps=v;draw()}});
+function draw(){var C=train(0),R=train(eps),w=M?R:C,sg=[Math.abs(w[0])<1e-3?0:Math.sign(w[0]),Math.abs(w[1])<1e-3?0:Math.sign(w[1])];P.begin();
+ // color the side of each class, then the boundary
+ var B=[[-4,-2],[4,-2],[4,2],[-4,2]],f=function(p){return w[0]*p[0]+w[1]*p[1]+w[2]};[1,-1].forEach(function(s){var a=[];B.forEach(function(p,i){var q=B[(i+1)%4],u=s*f(p),v=s*f(q);if(u>=0)a.push(p);if(u*v<0){var t=u/(u-v);a.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}});if(a.length>2)P.path(a,null,0,s>0?'rgba(194,87,26,.09)':'rgba(42,120,214,.09)')});
+ X.forEach(function(p){var c=p[2]>0?D.orange:D.blue,q=[p[0]-eps*p[2]*sg[0],p[1]-eps*p[2]*sg[1]];if(eps){P.line(p,q,'rgba(90,90,80,.35)',1);P.dot(p[0],p[1],p[2]>0?'rgba(194,87,26,.3)':'rgba(42,120,214,.3)',3.5,p[2]>0?'s':'o')}P.dot(q[0],q[1],c,5,p[2]>0?'s':'o')});
+ var k=Math.hypot(w[0],w[1]);if(k>1e-6){var o=[-w[2]*w[0]/k/k,-w[2]*w[1]/k/k],d=[-w[1]/k,w[0]/k];P.clip();P.line([o[0]-9*d[0],o[1]-9*d[1]],[o[0]+9*d[0],o[1]+9*d[1]],D.ink,3);P.g.restore()}
+ if(eps){var z=X.reduce(function(a,p){return p[0]<a[0]?p:a});P.rect(z[0]-eps,z[1]-eps,z[0]+eps,z[1]+eps,'rgba(90,90,80,.1)',D.ink2,1.5)}
+ P.text('size',4,-2,D.ink2,'right',12,-4,14).text('sugar',-4,2,D.ink2,'left',12,6,12).text('solid marks: after the attack',-4,-2,D.ink2,'left',12,0,14);
+ var a=[acc(C,0),acc(C,eps),acc(R,0),acc(R,eps)];J={acc:a,C:C,R:R,eps:eps,X:X,M:M};['cc','ca','rc','ra'].forEach(function(i,j){D.$(i).textContent=D.pct(a[j])});
+ var h=Math.abs(w[0])/(Math.abs(w[0])+Math.abs(w[1]));D.say('a','The model in the picture puts '+D.pct(h)+' of its weight on size and '+D.pct(1-h)+' on sugar.');
+ var u=a[3]-a[1],z=a[0]-a[2],n=function(v){return D.fmt(100*Math.abs(v),1)+' points'};
+ D.say('b',!eps?'With no attack, the two models are the same.':'Against this attack, training on attacked points '+(Math.abs(u)<1e-9?'makes no difference':(u>0?'gains ':'loses ')+n(u)+' of accuracy')+'. On clean points it '+(Math.abs(z)<1e-9?'costs nothing.':(z>0?'costs ':'gains ')+n(z)+'.'))}
+D.ready(draw);window.T={state:function(){return J},loss:function(w,e){TAU=1e-9;return loss(w,e)},train:train};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

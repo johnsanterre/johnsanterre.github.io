@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A graph and its matrix</title><link rel="stylesheet" href="demo.css"><style>.m{width:100%;table-layout:fixed;margin-bottom:4px}.m td,.m th{padding:1px;border:0;text-align:center}.m button{width:100%;min-height:40px;padding:0;border-radius:3px}.m .z{color:#77756d}.m .dg{background:#f0efe9}.m .on{outline:3px solid #0b0b0b;outline-offset:-3px;font-weight:650}</style></head><body><main>
+<h1>A graph and its matrix</h1>
+<p>Click an entry of the matrix to switch that link on or off, or drag from one node to another in the picture. Then choose walks of 2 or 3 links, and click an entry to see the walks it counts.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Six nodes, A to F, joined by the links that are switched on"></canvas></div>
+<div><div id="ui"></div><table id="mx" class="m"></table><div class="say" aria-live="polite"><p id="s"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Switch to walks of 2 links. What do the numbers on the diagonal count? Then switch to walks of 3 links, and remove one link so that the whole diagonal becomes zero. What was that link part of?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N='ABCDEF'.split(''),A,k=1,sel=[0,1],pick=null,to=null,pos=N.map(function(_,i){var t=Math.PI*(2/3-i/3);return[Math.cos(t),Math.sin(t)]}),B=[];
+A=N.map(function(){return[0,0,0,0,0,0]});[[0,1],[1,2],[0,2],[2,3],[3,4],[4,5]].forEach(function(e){A[e[0]][e[1]]=A[e[1]][e[0]]=1});
+var P=D.plot('cv',{x:[-1.35,1.35],y:[-1.2,1.2],ratio:.86,equal:true});
+D.buttons('ui',['The links','Walks of 2','Walks of 3'],function(i){k=i+1;draw()},{pick:0,label:'What the entries count'});
+var h=document.createElement('tr');h.innerHTML='<td></td>'+N.map(function(n){return'<th scope="col">'+n+'</th>'}).join('');D.$('mx').appendChild(h);
+N.forEach(function(n,i){var r=document.createElement('tr');r.innerHTML='<th scope="row">'+n+'</th>';B.push(N.map(function(_,j){var d=document.createElement('td'),b=document.createElement('button');b.type='button';b.onclick=function(){sel=[i,j];if(k==1&&i!=j)flip(i,j);else draw()};d.appendChild(b);r.appendChild(d);return b}));D.$('mx').appendChild(r)});
+function flip(i,j){A[i][j]=A[j][i]=1-A[i][j];sel=[i,j];draw()}
+function mul(X,Y){return X.map(function(r){return Y[0].map(function(_,j){return r.reduce(function(s,v,q){return s+v*Y[q][j]},0)})})}
+function power(){var M=A;for(var i=1;i<k;i++)M=mul(M,A);return M}
+// list the walks one by one, which is a separate count from the matrix product
+function walks(i,j,n){var o=[];(function go(p){var u=p[p.length-1];if(p.length==n+1){if(u==j)o.push(p);return}A[u].forEach(function(v,q){if(v)go(p.concat(q))})})([i]);return o}
+function draw(){var M=power(),i=sel[0],j=sel[1],W=k>1?walks(i,j,k):[],on={},a,b;W.forEach(function(w){for(var q=0;q<k;q++)on[Math.min(w[q],w[q+1])+'-'+Math.max(w[q],w[q+1])]=1});
+ P.begin();for(a=0;a<6;a++)for(b=a+1;b<6;b++){var s=k==1&&i!=j&&a==Math.min(i,j)&&b==Math.max(i,j);if(A[a][b])P.line(pos[a],pos[b],s?D.orange:on[a+'-'+b]?D.green:D.gray,s||on[a+'-'+b]?5:2.5);else if(s)P.line(pos[a],pos[b],D.orange,2,[5,6])}
+ if(pick!=null&&to)P.line(pos[pick],to,D.blue,2,[4,4]);
+ N.forEach(function(n,q){var e=q==i||q==j;P.dot(pos[q][0],pos[q][1],e?D.ink:'#fff',17,'o',pick==q?D.blue:D.ink);P.text(n,pos[q][0],pos[q][1],e?'#fff':D.ink,'center',15,0,1,1)});
+ B.forEach(function(r,a){r.forEach(function(e,b){var c='';e.textContent=M[a][b];e.setAttribute('aria-label','row '+N[a]+', column '+N[b]+', '+M[a][b]);if((a==i&&b==j)||(a==j&&b==i))c='on';if(a==b)c+=' dg';if(!M[a][b])c+=' z';e.className=c})});
+ var L=0,T=0;A.forEach(function(r){r.forEach(function(v){L+=v/2})});M.forEach(function(r){r.forEach(function(v){T+=v})});
+ var x=N[i],y=N[j],m=M[i][j];
+ if(k==1){D.say('s',i==j?'Row '+x+' meets column '+x+' here. No node in this graph has a link to itself, so this entry stays 0.':'The link between '+x+' and '+y+' is '+(m?'on':'off')+', so two entries are '+m+': row '+x+', column '+y+', and row '+y+', column '+x+'.');
+  D.say('c',L?'The graph has '+L+(L==1?' link':' links')+', and the entries add up to '+T+'. Each link is written twice.':'The graph has no links, so every entry is 0.')}
+ else{D.say('s','Row '+x+', column '+y+' is '+m+'. '+(m?'There '+(m==1?'is one walk':'are '+m+' walks')+' of '+k+' links from '+x+' to '+y+': '+W.slice(0,4).map(function(w){return w.map(function(q){return N[q]}).join(' to ')}).join('; ')+(m>4?'; and '+(m-4)+' more.':'.'):'No walk of exactly '+k+' links goes from '+x+' to '+y+'.'));
+  D.say('c','This is the matrix multiplied by itself, with '+k+' copies in the product. A walk may use the same link twice.')}
+ window.T={state:function(){return{A:A,M:M,k:k,sel:sel,walks:W.length,L:L}}}}
+var moved=false,first=null;
+P.drag({points:function(){return pos},move:function(i,x,y){pick=i;to=[x,y];moved=true;draw()},done:function(i){var q=null;if(moved&&to)pos.forEach(function(p,j){if(j!=i&&Math.hypot(P.X(p[0])-P.X(to[0]),P.Y(p[1])-P.Y(to[1]))<30)q=j});pick=null;to=null;moved=false;if(q!=null)flip(i,q);else draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

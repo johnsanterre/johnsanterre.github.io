@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One mistake at a time</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>One mistake at a time</h1>
+<p>The perceptron checks the points one by one and changes nothing while it is right. When it finds a point on the wrong side, it corrects the line with that one point and moves on. Press Step to go to the next mistake.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Circles and squares divided by the perceptron's line, with the last corrected point ringed"></canvas><canvas id="er" aria-label="Number of points on the wrong side after each correction"></canvas></div>
+<div><div id="set"></div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Run it on the separate classes until it settles, and then on the overlapping ones. Does the number of wrong points always go down after a correction? What would have to be true of the points for it to stop?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var CAP=300,B=2,sets=[[[-0.2,1.8],[1.2,0.2],[2.3,0.2],[-1.3,2.6],[0.7,1.1],[3.3,2.3],[-2.2,2.7],[0.8,2.9],[-1.3,0.8],[0.7,-2.2],[-3.1,2.1],[-2.8,-0.5],[2.6,-2.8],[-3.4,-2.1],[-2.1,-2.2],[0,-0.4]],[[-0.2,1.8],[1.2,0.2],[0.7,-2.2],[-1.4,0.7],[0.7,1.1],[3.3,2.3],[-2.2,2.7],[0.8,2.9],[-1.1,2.5],[2.3,0.4],[-3.1,2.1],[-2.8,-0.5],[2.6,-2.8],[-3.4,-2.1],[-2.1,-2.2],[0,-0.4]]];
+var Y=[1,1,1,1,1,1,1,1,-1,-1,-1,-1,-1,-1,-1,-1],order=[8,1,11,4,14,0,9,6,13,3,10,5,15,2,12,7],which=0,X,w,old,last,at,n,done,H,part;
+var P=D.plot('cv',{x:[-4,4],y:[-3.6,3.6],ratio:.9,equal:true}),Q=D.plot('er',{x:[0,20],y:[0,12],ratio:.35,pad:[30,14,28,36]});
+function sc(w,p){return w[0]*p[0]+w[1]*p[1]+w[2]*B}
+function bad(w,i){return Y[i]*sc(w,X[i])<=0}
+function wrong(){return X.filter(function(p,i){return bad(w,i)}).length}
+function reset(){run.stop();X=sets[which].map(function(p){return p.slice()});w=[-.8,1.6,.4];fresh();draw()}
+function fresh(){old=null;last=null;at=0;n=0;done=false;H=[wrong()]}
+// go on from the next point in the fixed order until one is on the wrong side; a full round without one ends the run
+function step(){if(done||n>=CAP)return false;for(var k=0;k<X.length;k++){var i=order[at];at=(at+1)%X.length;if(bad(w,i)){old=w;w=[w[0]+Y[i]*X[i][0],w[1]+Y[i]*X[i][1],w[2]+Y[i]*B];last=i;n++;H.push(wrong());draw();return n<CAP}}done=true;draw();return false}
+var run=D.play(step,220);
+D.buttons('set',['Separate','Overlapping'],function(k){which=k;reset()},{pick:0,label:'Points'});
+D.buttons('ui',['Step','Run','Start over'],function(k){run.stop();if(k==0)step();else if(k==1){if(n>=CAP)fresh();run.start()}else reset()});
+function half(w,s){var c=[[-4.5,-4],[4.5,-4],[4.5,4],[-4.5,4]],o=[];c.forEach(function(a,i){var b=c[(i+1)%4],u=s*sc(w,a),v=s*sc(w,b);if(u>=0)o.push(a);if(u*v<0){var t=u/(u-v);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}});return o}
+function ln(w,col,wd,dash){var q=w[0]*w[0]+w[1]*w[1];if(q<1e-12)return;var c=[-w[0]*w[2]*B/q,-w[1]*w[2]*B/q],r=Math.sqrt(q),d=[-w[1]/r*12,w[0]/r*12];P.line([c[0]-d[0],c[1]-d[1]],[c[0]+d[0],c[1]+d[1]],col,wd,dash)}
+function draw(){P.begin();[[1,'rgba(42,120,214,.12)'],[-1,'rgba(194,87,26,.12)']].forEach(function(h){var p=half(w,h[0]);if(p.length>2)P.path(p,null,0,h[1])});if(old)ln(old,D.gray,2,[7,5]);ln(w,D.ink,3);
+ X.forEach(function(p,i){P.dot(p[0],p[1],Y[i]>0?D.blue:D.orange,7,Y[i]>0?'o':'s',bad(w,i));if(i===last){P.g.strokeStyle=D.purple;P.g.lineWidth=3;P.g.beginPath();P.g.arc(P.X(p[0]),P.Y(p[1]),14,0,7);P.g.stroke()}});
+ var m=Math.max(20,n);Q.o.x[1]=m;Q.begin().axes([0,m/4,m/2,3*m/4,m].map(Math.round),[0,6,12],'corrections','').text('points on the wrong side',0,12,D.ink2,'left',12,-22,-15).path(H.map(function(h,i){return[i,h]}),D.purple,2);if(n<=40)H.forEach(function(h,i){Q.dot(i,h,D.purple,3)});
+ var r=H[H.length-1],now=(r==1?'1 point is':r+' points are')+' on the wrong side now';
+ D.say('s',done?(n?'After '+n+(n==1?' correction':' corrections')+', a full round found no mistake. The line will not move again.':'A full round found no mistake, so there is nothing to correct.'):n>=CAP?'After '+CAP+' corrections it is still finding mistakes. '+now+', and the smallest number so far was '+Math.min.apply(0,H)+'.':last==null?now+', drawn with a dark edge. Press Step to correct the line with the first one it meets.':'Correction '+n+' used the '+(Y[last]>0?'circle':'square')+' in the purple ring. '+(bad(w,last)?'The line moved toward it, but not far enough.':'That point is on its correct side now.')+' '+now+'.');
+ D.say('c',last==null?'The blue side is where the line answers circle.':'The dashed line is where it was before. The point was '+(Y[last]>0?'added to':'taken away from')+' the weights, and nothing else was used.');
+ window.T={state:function(){return{w:w,old:old,last:last,n:n,done:done,H:H,X:X,Y:Y}},step:step}}
+P.drag({points:function(){return X},move:function(i,x,y){run.stop();X[i]=[x,y];fresh();draw()}});D.ready(function(){if(!X)reset();else draw()});
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

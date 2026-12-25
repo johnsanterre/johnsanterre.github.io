@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Predicting a number from neighbors</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Predicting a number from neighbors</h1>
+<p>Each square is a flat, with its size and its monthly rent. To predict the rent for a new size, take the k flats nearest in size and average their rents. Drag the triangle to a new size and move k.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Rent against size for forty flats, with the nearest neighbor prediction line, the hidden curve and a movable new size"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="p"></p><p id="n"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Set k to 15 and compare the blue line with the dashed one at the far left and at the far right. In which direction is it wrong at each end, and why? Then find the k with the smallest average miss.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(17),X=[],n=40,k=1,q=31,i;function f(x){return 250+14*x+130*Math.sin(x/8)}
+for(i=0;i<n;i++){var x=20+100*(i+.1+.8*r())/n;X.push([x,f(x)+r.n()*110])}
+var P=D.plot('cv',{x:[15,125],y:[200,2300],ratio:.82,pad:[50,12,34,36]});
+D.slider('ui',{id:'k',label:'k',min:1,max:n,step:1,value:k,on:function(v){k=v;draw()}});var sq=D.slider('ui',{id:'q',label:'New size',min:20,max:120,step:.5,value:q,on:function(v){q=v;draw()}});
+function near(x,k){return X.slice().sort(function(a,b){return Math.abs(a[0]-x)-Math.abs(b[0]-x)}).slice(0,k)}
+function pred(x,k){return near(x,k).reduce(function(s,p){return s+p[1]},0)/k}
+function money(v){return'$'+D.fmt(v,0)}
+function draw(){var N=near(q,k),y=pred(q,k),L=[],miss=0,j,a=Math.min.apply(0,N.map(function(p){return p[0]})),b=Math.max.apply(0,N.map(function(p){return p[0]}));for(j=0;j<=200;j++){var x=20+j/2,v=pred(x,k);L.push([x,v]);miss+=Math.abs(v-f(x))/201}
+ P.begin().axes([20,40,60,80,100,120],[500,1000,1500,2000],'size in square meters','',null,function(v){return money(v)});P.rect(Math.min(a,q)-.6,200,Math.max(b,q)+.6,2300,'rgba(194,87,26,.09)');
+ var H=[];for(j=0;j<=100;j++)H.push([20+j,f(20+j)]);P.path(H,D.green,2.5,null,[7,5]).path(L,D.blue,3);X.forEach(function(p){P.dot(p[0],p[1],N.indexOf(p)>=0?D.orange:D.gray,N.indexOf(p)>=0?5.5:4.5,'s','#fff')});
+ P.line([q,200],[q,y],D.ink,1.5,[4,4]).dot(q,y,D.blue,8,'o','#fff').dot(q,270,D.ink,12,'t','#fff');P.text('blue: prediction',15,2300,D.blue,'left',13,-40,-18,1).text('dashed: hidden curve',125,2300,D.green,'right',13,4,-18,1);
+ var lo=N.filter(function(p){return p[0]<q}).length,hi=k-lo;
+ D.say('p','For '+D.fmt(q,1)+' square meters, '+(k==1?'the nearest flat rents for ':'the '+k+' nearest flats rent for an average of ')+money(y)+'. The hidden curve is at '+money(f(q))+'.');
+ D.say('n',k==1?'With one neighbor, the prediction copies one flat, with all of its luck. The line jumps from flat to flat.':k==n?'All 40 flats are averaged for every size, so the prediction is one flat line.':!lo||!hi?'All '+k+' neighbors are '+(lo?'smaller':'larger')+' than the new flat, so the average is pulled toward '+(lo?'smaller':'larger')+' flats.':lo+(lo==1?' neighbor is':' neighbors are')+' smaller than the new flat and '+hi+(hi==1?' is':' are')+' larger.');
+ D.say('m','Over all sizes, the prediction misses the hidden curve by '+money(miss)+' on average.');T.s={k:k,q:q,y:y,lo:lo,hi:hi,miss:miss,L:L}}
+P.drag({points:function(){for(var a=[],y=200;y<=2300;y+=60)a.push([q,y]);return a},move:function(i,x){q=Math.max(20,Math.min(120,Math.round(x*2)/2));sq.set(q);draw()}});var T=window.T={state:function(){return T.s},X:X,f:f};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

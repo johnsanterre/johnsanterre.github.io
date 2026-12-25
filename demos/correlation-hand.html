@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Draw a correlation</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Draw a correlation</h1>
+<p>Drag the points, or click an empty spot to add one. The number r says how close the points come to one straight line. Three of the patterns below have exactly the same r. The ringed point is the one that r depends on most, and the orange square is the point that the sliders move.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points that can be dragged and added, with their best straight line and their correlation"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="r" style="font-size:22px;font-weight:650"></p><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Compare the line, the curve and the far point. Which of them does the number describe well? Then clear the picture and draw a pattern of your own that anyone can see, but whose r is close to zero.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[],sel=0,rn=D.rng(12),E=[],i;for(i=0;i<14;i++)E.push([rn.n(),rn.n()]);
+function corr(a){var n=a.length;if(n<2)return NaN;var mx=0,my=0,xx=0,yy=0,xy=0;a.forEach(function(p){mx+=p[0]/n;my+=p[1]/n});a.forEach(function(p){xx+=(p[0]-mx)*(p[0]-mx);yy+=(p[1]-my)*(p[1]-my);xy+=(p[0]-mx)*(p[1]-my)});return xx<1e-9||yy<1e-9?NaN:Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy)))}
+// each pattern has one free number, found by halving, that makes its r exactly 0.8
+function solve(f,a,b){var up=corr(f(b))>corr(f(a)),k,m;for(k=0;k<50;k++){m=(a+b)/2;if((corr(f(m))<.8)===up)a=m;else b=m}return f(m)}
+var ex=E.map(function(e,i){return .8+8.4*i/13});
+var pat=[function(){return solve(function(t){return ex.map(function(x,i){return[x,1.6+.68*x+t*E[i][1]]})},0,4)},
+function(){return solve(function(v){var m=Math.max(v-.8,9.2-v);return ex.map(function(x){return[x,9-8*Math.pow((x-v)/m,2)]})},5,9.2)},
+function(){return solve(function(t){return E.slice(0,13).map(function(e){return[2.3+.62*e[0],2.6+.62*e[1]]}).concat([[t,t]])},2.5,9.5)},
+function(){return ex.map(function(x){return[x,9-8*Math.pow((x-5)/4.2,2)]})}];
+D.buttons('ui',['Line','Curve','Far point','Arch','Clear'],function(k){X=k<4?pat[k]():[];sel=X.length-1;draw()});
+var P=D.plot('cv',{x:[0,10],y:[0,10],ratio:.92,equal:true,pad:[10,10,10,10]});
+var a=D.slider('ui',{id:'px',label:'Square, x',min:0,max:10,step:.1,value:5,on:function(v){if(X[sel]){X[sel][0]=v;draw()}}}),b=D.slider('ui',{id:'py',label:'Square, y',min:0,max:10,step:.1,value:5,on:function(v){if(X[sel]){X[sel][1]=v;draw()}}});
+function key(){var r=corr(X),k=-1,m=-1,q;if(isNaN(r)||X.length<4)return null;X.forEach(function(p,i){var c=corr(X.filter(function(z,j){return j!=i})),d=isNaN(c)?9:Math.abs(c-r);if(d>m+1e-12){m=d;k=i;q=c}});return{i:k,r:q}}
+function f2(v){return v.toFixed(2).replace(/^-0\.00$/,'0.00')}
+function draw(){P.begin();if(P.W<60)return;var i,r=corr(X),k=key();for(i=0;i<=10;i+=2)P.line([i,0],[i,10],D.grid,1).line([0,i],[10,i],D.grid,1);
+ if(!isNaN(r)){var n=X.length,mx=X.reduce(function(s,p){return s+p[0]},0)/n,my=X.reduce(function(s,p){return s+p[1]},0)/n,sl=X.reduce(function(s,p){return s+(p[0]-mx)*(p[1]-my)},0)/X.reduce(function(s,p){return s+(p[0]-mx)*(p[0]-mx)},0);P.fn(function(x){return my+sl*(x-mx)},D.green,2,[7,5])}
+ X.forEach(function(p,i){P.dot(p[0],p[1],i==sel?D.orange:D.blue,i==sel?8:7,i==sel?'s':'o','#fff')});if(k){var g=P.g;g.beginPath();g.arc(P.X(X[k.i][0]),P.Y(X[k.i][1]),14,0,7);g.strokeStyle=D.ink;g.lineWidth=2;g.stroke()}
+ if(X[sel]){a.set(X[sel][0]);b.set(X[sel][1])}
+ var v=Math.abs(r);D.say('r',isNaN(r)?'r is not defined':'r = '+f2(r));
+ D.say('s',X.length<2?'Click the picture to add points. A correlation needs at least two.':isNaN(r)?'All the points share the same x or the same y, so there is nothing to compare.':X.length==2?'Two points always lie on one line, so r says nothing here.':v>=.995?'The points lie on one straight line, or very nearly.':v<.1?'There is almost no straight-line trend. There may still be another pattern.':'The straight-line trend goes '+(r>0?'up':'down')+' and is '+(v<.4?'weak':v<.7?'moderate':'strong')+'.');
+ D.say('w',!k?'':isNaN(k.r)?'Without the ringed point, r would not be defined.':'Without the ringed point, r would be '+f2(k.r)+(Math.abs(k.r-r)>.3?'. One point changes this number a great deal.':'. No single point decides it.'))}
+P.drag({points:function(){return X},move:function(i,x,y){sel=i;X[i]=[x,y];draw()},press:function(x,y){if(X.length<40&&x>=0&&x<=10&&y>=0&&y<=10){X.push([x,y]);sel=X.length-1;draw()}}});
+X=pat[2]();sel=13;D.ready(draw);window.T={P:P,state:function(){var k=key();return{X:X,r:corr(X),k:k&&k.i,without:k&&k.r,sel:sel}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

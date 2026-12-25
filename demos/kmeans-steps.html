@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Assign, move, repeat</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Assign, move, repeat</h1>
+<p>K-means repeats two steps. Each point joins its nearest center, and then each center moves to the middle of its points. Drag the three centers to choose where they start, and then step.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points in three groups, with three movable cluster centers"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a starting position that ends with a larger total than the best one you have seen. The steps never make the total larger, so why can they still stop in a worse place?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(11),X=[],C,G,phase,n,best=1e9,last,done,col=[D.blue,D.orange,D.green],sh=['o','s','t'];[[-2.2,1.4],[2.1,1.7],[.3,-1.9]].forEach(function(m){for(var i=0;i<24;i++)X.push([m[0]+r.n()*.75,m[1]+r.n()*.62])});
+var P=D.plot('cv',{x:[-4.4,4.4],y:[-3.8,3.8],ratio:.86,equal:true});
+function near(p){var b=0,d=1e9;C.forEach(function(c,j){var e=Math.hypot(p[0]-c[0],p[1]-c[1]);if(e<d-1e-12){d=e;b=j}});return b}
+function total(){return X.reduce(function(s,p,i){var c=C[G[i]];return s+Math.pow(p[0]-c[0],2)+Math.pow(p[1]-c[1],2)},0)}
+function start(c){run.stop();C=c;G=null;phase=0;n=0;done=false;last=null;draw()}
+function step(){if(done)return false;if(!phase){var g=X.map(near);if(G&&g.every(function(v,i){return v===G[i]}))done=true;G=g;phase=1;n++}else{C=C.map(function(c,j){var m=X.filter(function(p,i){return G[i]==j});return m.length?[0,1].map(function(k){return m.reduce(function(s,p){return s+p[k]},0)/m.length}):c});phase=0}last=total();if(done)best=Math.min(best,last);draw();return!done}
+var run=D.play(step,550),k=0,A=[[[-3.6,-3],[-3,-3.2],[-2.4,-3.4]],[[-3,3],[-1.6,3],[3,0]],[[-2,1],[2,1],[0,-2]]];
+D.buttons('ui',['Step','Run','New start'],function(b){if(b==0){run.stop();step()}else if(b==1)run.start();else{k++;start(k<3?A[k].map(function(c){return c.slice()}):[0,1,2].map(function(){return[r()*7-3.5,r()*6-3]}))}});
+function draw(){P.begin();if(G)X.forEach(function(p,i){P.line(p,C[G[i]],'rgba(90,90,80,.16)',1)});X.forEach(function(p,i){P.dot(p[0],p[1],G?col[G[i]]:D.gray,5,G?sh[G[i]]:'o')});C.forEach(function(c,j){P.dot(c[0],c[1],col[j],12,sh[j],true)});
+ D.say('s',!n?'No point has a center yet. Press Step to assign them.':done?'Round '+n+' changed nothing, so k-means has stopped.':phase?'Round '+n+': every point joined its nearest center. Next, the centers move.':'Round '+n+': every center moved to the middle of its points. Next, the points choose again.');
+ D.say('c',last==null?'':'The total squared distance is '+D.fmt(last,1)+'.'+(best<1e9?' The best result so far is '+D.fmt(best,1)+'.':''))}
+P.drag({points:function(){return C},move:function(i,x,y){C[i]=[x,y];if(n){run.stop();G=null;n=0;phase=0;done=false;last=null}draw()}});C=A[0].map(function(c){return c.slice()});phase=0;n=0;D.ready(draw);window.T={state:function(){return{C:C,G:G,n:n,done:done,total:last,best:best}},step:step};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

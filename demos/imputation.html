@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Filling the blanks</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Filling the blanks</h1>
+<p>These are 60 apartments. The size is known for all of them, but some rents are blank. Choose why they are blank and how to fill them. The gray crosses show the true rents, which nobody would see in real life, and the orange squares are the values that were filled in.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Sixty apartments by size and rent, with the blank rents and the values that replace them"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"></table><p id="s" style="margin-top:8px"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a reason and a filling method that leave the mean almost right. Then look at the spread in the same setting. Which reason for the blanks can none of the methods repair, and why not?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(3),n=60,A=[],why=0,how=1,sh=.35,i;for(i=0;i<n;i++){var x=30+90*r(),y=350+13*x+r.n()*190;A.push({x:x,y:Math.max(400,Math.min(2400,y)),u:r(),e:r.n()})}
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m)},0)/(a.length-1))}
+function median(a){a=a.slice().sort(function(p,q){return p-q});var h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2}
+var mx=mean(A.map(function(a){return a.x})),sx=sd(A.map(function(a){return a.x})),my=mean(A.map(function(a){return a.y})),sy=sd(A.map(function(a){return a.y}));
+// the order in which rents go blank: by a random number, by size, or by the rent itself, the last two with some luck mixed in
+var key=[function(a){return a.u},function(a){return(a.x-mx)/sx+.35*a.e},function(a){return(a.y-my)/sy+.35*a.e}];
+D.buttons('ui',['By chance','Large apartments','High rents'],function(k){why=k;draw()},{pick:0,label:'Which rents are blank'});
+D.buttons('ui',['Drop the rows','Mean','Median','Line from size'],function(k){how=k;draw()},{pick:1,label:'How to fill'});
+D.slider('ui',{id:'m',label:'Share blank',min:0,max:.7,step:.05,value:sh,show:function(v){return D.pct(v)},on:function(v){sh=v;draw()}});
+var P=D.plot('cv',{x:[25,125],y:[200,2600],ratio:.8,pad:[44,10,12,36]});
+function work(){var o=A.map(function(a,i){return i}).sort(function(p,q){return key[why](A[q])-key[why](A[p])}),k=Math.round(sh*n),B=o.slice(0,k),K=o.slice(k),ys=K.map(function(i){return A[i].y}),xs=K.map(function(i){return A[i].x}),ax=mean(xs),ay=mean(ys),b=K.reduce(function(s,i){return s+(A[i].x-ax)*(A[i].y-ay)},0)/K.reduce(function(s,i){return s+(A[i].x-ax)*(A[i].x-ax)},0),f=[null,function(){return ay},function(){return median(ys)},function(x){return ay+b*(x-ax)}][how],F=f?B.map(function(i){return f(A[i].x)}):[],all=ys.concat(F);return{B:B,K:K,F:F,f:f,all:all,mean:mean(all),sd:sd(all)}}
+function draw(){var W=work();P.begin();if(P.W<60)return;P.axes([40,60,80,100,120],[500,1000,1500,2000,2500],'size in square meters','rent in dollars',null,function(v){return D.fmt(v,0)});
+ if(W.f&&W.B.length)P.fn(W.f,'rgba(194,87,26,.35)',2);
+ W.B.forEach(function(i,j){var a=A[i];if(W.f)P.line([a.x,a.y],[a.x,W.F[j]],'rgba(90,90,80,.22)',1);P.dot(a.x,a.y,'#a9a79c',4,'x')});W.K.forEach(function(i){P.dot(A[i].x,A[i].y,D.blue,5)});if(W.f)W.B.forEach(function(i,j){P.dot(A[i].x,W.F[j],D.orange,5.5,'s','#fff')});
+ var tm=my,ts=sy,dm=W.mean/tm-1,ds=W.sd/ts-1;D.$('tab').innerHTML='<tr><th></th><th>Mean rent</th><th>Standard deviation</th></tr><tr><th style="text-align:left">Truth</th><td>$'+D.fmt(tm,0)+'</td><td>$'+D.fmt(ts,0)+'</td></tr><tr><th style="text-align:left">Your data</th><td>$'+D.fmt(W.mean,0)+'</td><td>$'+D.fmt(W.sd,0)+'</td></tr>';
+ function off(v){var q=Math.round(100*v);return!q?'within 1% of the truth':Math.abs(q)+'% too '+(q>0?'high':'low')}
+ if(!W.B.length){D.say('s','No rent is blank, so there is nothing to repair.');D.say('w','');return}
+ D.say('s',W.B.length+' of 60 rents are blank. '+(how?'After filling, the':'With those rows dropped, the')+' mean is '+off(dm)+' and the standard deviation is '+off(ds)+'.');
+ D.say('w',['The rows that remain describe only the apartments whose rent was written down.','Every blank gets the same rent, so the filled apartments add nothing to the spread, and size stops mattering for them.','Every blank gets the same middle rent, so the filled apartments add almost nothing to the spread, and size stops mattering for them.','Every filled rent sits exactly on the line, as if size decided the rent with no luck at all.'][how])}
+D.ready(draw);window.T={work:work,state:function(){var w=work();return{A:A,B:w.B,F:w.F,mean:w.mean,sd:w.sd,my:my,sy:sy}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

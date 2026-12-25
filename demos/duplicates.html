@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What duplicate rows do</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>What duplicate rows do</h1>
+<p>A file lists 24 people by age and hours of sleep, and says whether a coin they tossed fell heads (circle) or tails (square). Nobody can predict that. Then some rows get copied by mistake. Click a person to add a copy, or use the slider. A small black number counts the rows of a person who has more than one. The model gives each test row the answer of the nearest training row.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Twenty-four people by age and hours of sleep, with the number of rows that each one has"></canvas><canvas id="g" aria-label="The rows sorted into training and test, with a mark on each test row that has a copy in training"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Raise the copies until the model seems to predict coin tosses. Then get back to an honest score in two different ways. After that, use clicks to move the average age by three years without adding a single new person.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(29),n=24,X=[],i,E,sp=1,mode=0,seq=[];for(i=0;i<n;i++)X.push({a:0,h:0,c:0});
+// ages and sleep are spread out so that no two people cover each other
+(function(){var k=0,t=0;while(k<n&&t++<9000){var a=Math.round(20+r()*60),h=Math.round((4.6+r()*5)*10)/10;if(X.slice(0,k).every(function(p){return Math.hypot((p.a-a)/60*330,(p.h-h)/5*190)>37})){X[k].a=a;X[k].h=h;k++}}var c=r.shuffle(X.map(function(p,i){return i%2}));X.forEach(function(p,i){p.c=c[i]})})();for(i=0;i<48;i++)seq.push(r.i(n));E=seq.slice(0,24);
+function sd(k){var m=X.reduce(function(s,p){return s+p[k]},0)/n;return Math.sqrt(X.reduce(function(s,p){return s+(p[k]-m)*(p[k]-m)},0)/(n-1))}
+var sa=sd('a'),sh=sd('h'),near=X.map(function(p){return X.map(function(q,j){return[Math.hypot((p.a-q.a)/sa,(p.h-q.h)/sh),j]}).sort(function(u,v){return u[0]-v[0]||u[1]-v[1]}).map(function(u){return u[1]})});
+function rows(){return X.map(function(p,i){return i}).concat(E)}
+// 70 percent of the rows, or of the people, go to training
+function split(seed,toss){var C=toss||X.map(function(p){return p.c}),q=D.rng(seed*7919+13),R=rows(),tr,te;if(!mode){R=q.shuffle(R);var k=Math.round(.7*R.length);tr=R.slice(0,k);te=R.slice(k)}else{var ids=q.shuffle(X.map(function(p,i){return i})),on={};ids.slice(0,17).forEach(function(i){on[i]=1});tr=R.filter(function(i){return on[i]});te=R.filter(function(i){return!on[i]})}
+ var has={};tr.forEach(function(i){has[i]=1});var good=te.filter(function(i){for(var j=0;j<n;j++)if(has[near[i][j]])return C[near[i][j]]===C[i]}).length;return{tr:tr,te:te,has:has,leak:te.filter(function(i){return has[i]}).length,acc:good/te.length,good:good}}
+var S=D.slider('ui',{id:'c',label:'Copies',min:0,max:48,step:1,value:24,on:function(v){E=seq.slice(0,v);draw()}});
+D.buttons('ui',['Split the rows','Split the people'],function(k){mode=k;draw()},{pick:0,label:'How to split'});D.buttons('ui',['New split','Remove duplicates'],function(k){if(k){E=[];S.set(0)}else sp++;draw()});
+var P=D.plot('cv',{x:[16,84],y:[4,10.2],ratio:.62,pad:[34,12,10,36]}),Q=D.plot('g',{x:[0,1],y:[0,1],ratio:.4});
+// new coin tosses in every repeat, so that one lucky or unlucky set of tosses does not decide the score
+function avg(){var s=0,q=D.rng(77);for(var i=1;i<=200;i++)s+=split(i,X.map(function(){return q()<.5?1:0})).acc;return s/200}
+function draw(){P.begin();if(P.W<60)return;var t=split(sp),R=rows(),cnt=X.map(function(){return 0});R.forEach(function(i){cnt[i]++});P.axes([20,40,60,80],[4,6,8,10],'age','hours of sleep');
+ X.forEach(function(p,i){P.dot(p.a,p.h,p.c?D.orange:D.blue,9,p.c?'s':'o');P.text(String(i+1),p.a,p.h,'#fff','center',11,0,.5,1);if(cnt[i]>1){var bx=P.X(p.a)+10,by=P.Y(p.h)-9,c=P.g;c.beginPath();c.arc(bx,by,6.5,0,7);c.fillStyle=D.ink;c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();P.text(String(cnt[i]),p.a,p.h,'#fff','center',10,10,-8.5,1)}});
+ var qw=Q.c.clientWidth,w=Math.max(16,Math.min(19,(qw-84)/18)),per=Math.floor((qw-84)/w);Q.o.ratio=(46+(Math.ceil(72/per)+1)*w)/qw;Q.begin();var g=Q.g,y=8;[['training',t.tr],['test',t.te]].forEach(function(s,j){g.font='650 13px system-ui,-apple-system,"Segoe UI",sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillStyle=D.ink;g.fillText(s[0],8,y+w/2);s[1].slice().sort(function(a,b){return a-b}).forEach(function(i,k){var x=74+(k%per)*w,yy=y+Math.floor(k/per)*w,bad=j&&t.has[i];g.fillStyle=bad?D.ink:j?'#fff':'#efeee9';g.fillRect(x,yy,w-2,w-2);g.strokeStyle=bad?D.ink:D.line;g.lineWidth=1;g.strokeRect(x+.5,yy+.5,w-3,w-3);g.fillStyle=bad?'#fff':D.ink;g.font='10px system-ui,-apple-system,"Segoe UI",sans-serif';g.textAlign='center';g.fillText(String(i+1),x+w/2-1,yy+w/2-.5)});y+=Math.ceil(s[1].length/per)*w+10});
+ g.font='12px system-ui,-apple-system,"Segoe UI",sans-serif';g.textAlign='left';g.fillStyle=D.ink2;g.fillText('Black: the same person is also in training',8,y+6);
+ var a0=X.reduce(function(s,p){return s+p.a},0)/n,a1=R.reduce(function(s,i){return s+X[i].a},0)/R.length;
+ D.say('s',t.leak+' of the '+t.te.length+' test rows '+(t.leak==1?'has':'have')+' a copy in training. '+(t.leak?'For those the model already holds the answer.':'The model has to answer for people it has never seen.'));
+ var q=avg();D.say('w','It gets '+t.good+' of '+t.te.length+' right in this split, and '+D.pct(q)+' on average over 200 splits with new tosses. Guessing gets about 50%.');
+ D.say('m',E.length?'The '+E.length+' copied '+(E.length==1?'row moves':'rows move')+' the average age from '+D.fmt(a0,1)+' to '+D.fmt(a1,1)+'.':'With each person listed once, the average age is '+D.fmt(a0,1)+'.')}
+P.drag({press:function(x,y){var b=22,k=-1;X.forEach(function(p,i){var d=Math.hypot((p.a-x)*P.sx,(p.h-y)*P.sy);if(d<b){b=d;k=i}});if(k<0||E.length>=48)return;E.push(k);S.set(E.length);draw()}});D.$('cv').style.cursor='pointer';
+D.ready(draw);window.T={P:P,state:function(){var t=split(sp);return{X:X,E:E,tr:t.tr,te:t.te,leak:t.leak,acc:t.acc,avg:avg()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

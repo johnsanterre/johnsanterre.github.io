@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What is an average the answer to?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>What is an average the answer to?</h1>
+<p>Drag the points along the line. The marker below them is the one number that would make the chosen loss as small as possible, and the curve is that loss for every other number you could have picked.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points on a number line, with the loss curve for every possible prediction above them and its lowest point marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="best"></p><p id="why"></p></div></div></div>
+<p class="try"><b>Try this</b>Drag the point on the far right as far as it goes under each loss. Which prediction follows it, which one ignores it, and which one follows it half way?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[1,2,2.6,3.4,7],L=0,N=['Squared error','Absolute error','Largest error'],P=D.plot('cv',{x:[0,10],y:[-.45,1.15],ratio:.8,pad:[12,12,10,12]});
+var f=[function(p){return X.reduce(function(s,v){return s+(v-p)*(v-p)},0)/X.length},function(p){return X.reduce(function(s,v){return s+Math.abs(v-p)},0)/X.length},function(p){return Math.max.apply(0,X.map(function(v){return Math.abs(v-p)}))}];
+function best(){var s=X.slice().sort(function(a,b){return a-b});return[X.reduce(function(a,b){return a+b},0)/X.length,s[2],(s[0]+s[4])/2][L]}
+D.buttons('ui',N,function(k){L=k;draw()},{pick:0,label:'Loss'});
+function draw(){var b=best(),m=Math.max(f[L](0),f[L](10));P.begin().line([0,0],[10,0],D.line,1);P.fn(function(p){return f[L](p)/m},D.blue,3);
+ for(var i=0;i<=10;i+=2)P.text(String(i),i,-.38,D.ink2,'center',12);P.line([0,-.25],[10,-.25],D.line,2);
+ P.line([b,-.25],[b,f[L](b)/m],D.green,2,[6,5]).dot(b,f[L](b)/m,D.green,7);P.text('lowest loss',b,f[L](b)/m,D.green,b>7?'right':'left',13,b>7?-10:10,16,1);
+ X.forEach(function(v){P.dot(v,-.25,D.orange,10,'o','#fff')});P.dot(b,-.25,D.green,7,'t');
+ D.say('best','The best single prediction is '+D.fmt(b)+', with a loss of '+D.fmt(f[L](b))+'.');
+ D.say('why',['That is the mean. Squaring makes one large miss cost more than many small ones, so a far point pulls hard.','That is the median. Each point pulls with the same strength however far away it is, so only the order of the points matters.','That is the point half way between the smallest and the largest value. Only the two end points count.'][L])}
+P.drag({points:function(){return X.map(function(v){return[v,-.25]})},move:function(i,x){X[i]=Math.round(x*10)/10;draw()}});D.ready(draw);window.T={state:function(){return{X:X.slice(),L:L,best:best(),loss:f[L]}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

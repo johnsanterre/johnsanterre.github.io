@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The ellipse behind PCA</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The ellipse behind PCA</h1>
+<p>Drag the end of either axis to stretch, squeeze and turn the cloud, or set its spread and correlation with the sliders. The ellipse is drawn two standard deviations out. Its two axes are the eigenvectors of the covariance matrix.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A cloud of points with its covariance ellipse and the two axes of the ellipse, whose ends can be dragged"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table style="margin-bottom:10px" id="tab"></table><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the two spreads equal and move only the correlation. What happens to the direction of the long axis, and what happens to its length? Then turn the axis without touching the correlation.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=140,r=D.rng(21),Z=[],S={x:1.6,y:.9,r:.6},P=D.plot('cv',{x:[-5,5],y:[-4.6,4.6],ratio:.9,equal:true}),R,lead=null;function z1(){var v;do v=r.n();while(Math.abs(v)>2.3);return v}for(var i=0;i<N;i++)Z.push([z1(),z1()]);
+// adjust the random numbers once, so that their covariance is exactly the identity; the cloud then has exactly the covariance on the sliders
+(function(){var m=[0,1].map(function(k){return Z.reduce(function(s,z){return s+z[k]},0)/N}),c=function(i,j){return Z.reduce(function(s,z){return s+z[i]*z[j]},0)/(N-1)};Z=Z.map(function(z){return[z[0]-m[0],z[1]-m[1]]});var a=Math.sqrt(c(0,0)),b=c(0,1)/a,d=Math.sqrt(c(1,1)-b*b);Z=Z.map(function(z){var u=z[0]/a;return[u,(z[1]-b*u)/d]})})();
+function eig(a,b,d){var m=(a+d)/2,q=Math.hypot((a-d)/2,b),t=.5*Math.atan2(2*b,a-d);return{round:q<1e-9,l:[m+q,Math.max(0,m-q)],t:q<1e-9?0:t}}
+var K=[['x','Spread, x',.3,2,.05],['y','Spread, y',.3,2,.05],['r','Correlation',-.95,.95,.05]],L={};K.forEach(function(q){L[q[0]]=D.slider('ui',{id:'s'+q[0],label:q[1],min:q[2],max:q[3],step:q[4],value:S[q[0]],on:function(v){S[q[0]]=v;draw()}})});
+D.buttons('ui',['Round','Tilted','Along the axes'],function(k){S=[{x:1.2,y:1.2,r:0},{x:1.6,y:.9,r:.6},{x:1.8,y:.7,r:0}][k];sync();draw()});
+function sync(){['x','y','r'].forEach(function(k){L[k].set(S[k])})}
+function draw(){var a=S.x*S.x,d=S.y*S.y,b=S.r*S.x*S.y,e=eig(a,b,d),u=[Math.cos(e.t),Math.sin(e.t)],v=[-u[1],u[0]],s=e.l.map(Math.sqrt),q=Math.sqrt(1-S.r*S.r),E=[],i,t;
+ var X=Z.map(function(z){return[S.x*z[0],S.y*(S.r*z[0]+q*z[1])]}),A=[[2*s[0]*u[0],2*s[0]*u[1]],[2*s[1]*v[0],2*s[1]*v[1]]];R={e:e,A:A,X:X,C:[a,b,d],u:u,v:v};
+ P.begin().line([-5,0],[5,0],D.grid,1.5).line([0,-4.6],[0,4.6],D.grid,1.5);X.forEach(function(p){P.dot(p[0],p[1],'rgba(90,88,80,.5)',3.2)});
+ for(i=0;i<=90;i++){t=i*Math.PI/45;E.push([0,1].map(function(k){return 2*(s[0]*Math.cos(t)*u[k]+s[1]*Math.sin(t)*v[k])}))}P.path(E,D.ink,2,'rgba(42,120,214,.07)');
+ P.line([-A[0][0],-A[0][1]],A[0],D.blue,3.5).line([-A[1][0],-A[1][1]],A[1],D.orange,3.5);[1,-1].forEach(function(g){P.dot(g*A[0][0],g*A[0][1],D.blue,9,'o','#fff').dot(g*A[1][0],g*A[1][1],D.orange,9,'s','#fff')});
+ var f=function(z){return z.toFixed(2)};D.$('tab').innerHTML='<tr><th style="text-align:left">Covariance</th><th scope="col">x</th><th scope="col">y</th></tr><tr><th scope="row" style="text-align:left">x</th><td>'+f(a)+'</td><td>'+f(b)+'</td></tr><tr><th scope="row" style="text-align:left">y</th><td>'+f(b)+'</td><td>'+f(d)+'</td></tr>';
+ var deg=e.t*180/Math.PI,h=e.l[0]/(a+d);if(deg<-89.95)deg=90;
+ if(e.round){D.say('a','The two eigenvalues are both '+D.fmt(e.l[0])+', so the ellipse is a circle.');D.say('b','No direction has more variance than another. Any two directions at right angles would do as axes, and PCA has nothing to choose.')}
+ else{D.say('a','The eigenvalues are '+D.fmt(e.l[0])+' and '+D.fmt(e.l[1])+'. They are the variances along the blue and the orange axis, and they add up to '+D.fmt(a+d)+', the same as the square of one spread plus the square of the other.');
+ D.say('b','The long axis '+(Math.abs(deg)<.05?'lies flat':Math.abs(Math.abs(deg)-90)<.05?'stands straight up':(deg>0?'rises ':'falls ')+D.fmt(Math.abs(deg),0)+' degrees from the horizontal')+' and holds '+D.pct(h)+' of the variance. '+(h>.9?'One number per point would keep most of this cloud.':h<.65?'Dropping the short axis would lose a lot.':'PCA would keep this axis first.'))}}
+// a dragged axis keeps its new direction and length, the other axis keeps its length and stays at a right angle
+P.drag({points:function(){return R.A.concat(R.A.map(function(q){return[-q[0],-q[1]]}))},done:function(){lead=null},move:function(i,x,y){var h=Math.hypot(x,y);if(h<.3)return;if(lead==null)lead=Math.sqrt(R.e.l[1-i%2]);var o=lead,m=h/2,c=x/h,s=y/h,a=m*m*c*c+o*o*s*s,d=m*m*s*s+o*o*c*c,b=(m*m-o*o)*c*s,sx=Math.sqrt(a),sy=Math.sqrt(d),cl=function(v,p,q){return Math.max(p,Math.min(q,v))};S={x:cl(sx,.3,2),y:cl(sy,.3,2),r:cl(b/sx/sy,-.95,.95)};sync();draw()}});
+D.ready(draw);window.T={state:function(){return{S:S,C:R.C,l:R.e.l,round:R.e.round,A:R.A,u:R.u,X:R.X}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

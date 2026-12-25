@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The four points one line cannot split</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The four points one line cannot split</h1>
+<p>A lamp on the stairs has two switches, and it is lit when exactly one of them is up. Orange squares are the lit cases and gray circles are the dark ones. Drag the handles of the line so that the shaded side holds the lit cases and nothing else.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The four switch settings in a plane, with movable lines and the shaded area that the network calls lit"></canvas></div>
+<div><div id="ui"></div><canvas id="q" aria-label="Where the four points land after the first layer"></canvas><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Convince yourself that one line gets at most three cases right. Then add the hidden layer and place its two lines so that all four are right. In the small picture, which two points had to land on the same spot?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[[0,0,0],[0,1,1],[1,0,1],[1,1,0]],L=[[0,0],[90,0]],two=0,sel=0,out,col=[D.blue,D.purple];
+var P=D.plot('cv',{x:[-.62,1.62],y:[-.62,1.62],ratio:1,equal:true,pad:[0,0,0,0]}),Q=D.plot('q',{x:[-.75,2.05],y:[-.42,1.42],ratio:.62,equal:true});
+var mode=D.buttons('ui',['One line','Hidden layer of two'],function(k){two=k;if(!k)sel=0;sync();draw()},{pick:0,label:'Network'}),pick=D.buttons('ui',['Line 1','Line 2'],function(k){sel=k;sync();draw()},{pick:0,label:'Line to move'});
+var sa=D.slider('ui',{id:'ang',label:'Direction',min:-180,max:180,step:5,value:0,show:function(v){return D.fmt(v,0)+'°'},on:function(v){L[sel][0]=v;draw()}}),so=D.slider('ui',{id:'off',label:'Shift',min:-1,max:1,step:.05,value:0,on:function(v){L[sel][1]=v;draw()}});
+function sync(){pick.set(sel);pick.el[1].disabled=!two;pick.el[1].style.opacity=two?1:.4;sa.set(L[sel][0]);so.set(L[sel][1])}
+// a line is the direction it faces and its distance from the middle of the square; a unit gives 1 on the side it faces
+function nor(l){var a=l[0]*Math.PI/180;return[Math.cos(a),Math.sin(a)]}
+function unit(l,x,y){var u=nor(l);return u[0]*(x-.5)+u[1]*(y-.5)-l[1]>1e-9?1:0}
+function hands(l){var u=nor(l),c=[.5+l[1]*u[0],.5+l[1]*u[1]];return[[c[0]-.72*u[1],c[1]+.72*u[0]],[c[0]+.72*u[1],c[1]-.72*u[0]]]}
+// two inputs of 0 or 1 allow only a few different output lines, so all of them are tried and the best is kept
+function best(){var b=null;[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1],[0,0]].forEach(function(w){[-.5,.5,-1.5,1.5].forEach(function(c){var n=X.filter(function(p){return(w[0]*unit(L[0],p[0],p[1])+w[1]*unit(L[1],p[0],p[1])+c>0?1:0)==p[2]}).length;if(!b||n>b.n)b={w:w,c:c,n:n}})});return b}
+function net(x,y){return two?(out.w[0]*unit(L[0],x,y)+out.w[1]*unit(L[1],x,y)+out.c>0?1:0):unit(L[0],x,y)}
+function mark(R,x,y,p,r){R.dot(x,y,p[2]?D.orange:D.gray,r,p[2]?'s':'o','#fff')}
+function draw(){out=two?best():{n:X.filter(function(p){return unit(L[0],p[0],p[1])==p[2]}).length};var i,j,m=110,g=P.begin().g,w=P.W/m;g.fillStyle='#fbe3d5';for(i=0;i<m;i++)for(j=0;j<m;j++){var v=P.inv((i+.5)*w,(j+.5)*w);if(net(v[0],v[1]))g.fillRect(i*w,j*w,w+.6,w+.6)}
+ P.path([[0,0],[1,0],[1,1],[0,1],[0,0]],D.line,1);for(i=0;i<=two;i++){var h=hands(L[i]),u=nor(L[i]),d=[h[0][0]-h[1][0],h[0][1]-h[1][1]];P.line([h[1][0]-3*d[0],h[1][1]-3*d[1]],[h[0][0]+3*d[0],h[0][1]+3*d[1]],col[i],i==sel?3.5:2.5);var c=[(h[0][0]+h[1][0])/2,(h[0][1]+h[1][1])/2],e=[c[0]+.17*u[0],c[1]+.17*u[1]];P.line(c,e,col[i],2.5).dot(e[0],e[1],col[i],4);h.forEach(function(q){P.dot(q[0],q[1],col[i],8,'o','#fff')})}
+ X.forEach(function(p){mark(P,p[0],p[1],p,11);if(net(p[0],p[1])!=p[2])P.dot(p[0],p[1],D.ink,6,'x')});P.text('both down',0,0,D.ink2,'center',12,0,24).text('both up',1,1,D.ink2,'center',12,0,-24).text('left up',1,0,D.ink2,'center',12,0,24).text('right up',0,1,D.ink2,'center',12,0,-24);
+ Q.begin();var seen={};if(two){Q.path([[0,0],[1,0],[1,1],[0,1],[0,0]],D.line,1);var W=out.w,k=W[0]*W[0]+W[1]*W[1];if(k){var c0=[-out.c*W[0]/k,-out.c*W[1]/k];Q.g.save();Q.g.beginPath();Q.g.rect(Q.X(-.3),Q.Y(1.3),1.58*Q.sx,1.42*Q.sy);Q.g.clip();Q.line([c0[0]-3*W[1],c0[1]+3*W[0]],[c0[0]+3*W[1],c0[1]-3*W[0]],D.green,2.5,[7,5]);Q.g.restore()}Q.text('line 1 says 0',0,0,D.ink2,'center',11,0,24).text('line 1 says 1',1,0,D.ink2,'center',11,0,24).text('line 2 says 0',2.05,0,D.ink2,'right',11,-4).text('line 2 says 1',2.05,1,D.ink2,'right',11,-4)}else{Q.line([0,.5],[1,.5],D.line,1).text('the line says 0',0,.5,D.ink2,'center',12,0,-30).text('the line says 1',1,.5,D.ink2,'center',12,0,-30)}
+ X.forEach(function(p){var a=unit(L[0],p[0],p[1]),b=two?unit(L[1],p[0],p[1]):.5,q=a+','+b,s=seen[q]=(seen[q]||0)+1;mark(Q,a+(s-1)*18/Q.sx,b,p,7)});
+ D.say('s',out.n==4?'All four cases are right.':out.n+' of the 4 cases '+(out.n==1?'is':'are')+' right. A cross marks each wrong one.');
+ var H=X.map(function(p){return unit(L[0],p[0],p[1])+''+unit(L[1],p[0],p[1])});
+ D.say('w',!two?'The small picture shows what the line makes of the four points. The short pin points to its shaded side.':out.n==4?(H[0]==H[3]||H[1]==H[2]?'The two hidden lines moved '+(H[0]==H[3]?'the two dark cases':'the two lit cases')+' to the same spot, and now the dashed output line can split them.':'The dashed output line can split the points where they land.'):'The small picture shows where the hidden lines put the points. The dashed output line is the best one for these places, and it still cannot split them.')}
+P.drag({points:function(){return two?hands(L[0]).concat(hands(L[1])):hands(L[0])},move:function(i,x,y){var k=i>>1,h=hands(L[k]);h[i%2]=[x,y];var a=h[0],b=h[1],dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy);if(l<.05)return;var u=[dy/l,-dx/l],o=u[0]*(b[0]-.5)+u[1]*(b[1]-.5);L[k]=[Math.atan2(u[1],u[0])*180/Math.PI,Math.max(-1,Math.min(1,o))];sel=k;sync();draw()}});
+sync();window.T={state:function(){return{L:L,two:two,out:out,hands:L.map(hands),net:X.map(function(p){return net(p[0],p[1])})}},put:function(a,b,t){L=[a,b];two=t;draw()}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

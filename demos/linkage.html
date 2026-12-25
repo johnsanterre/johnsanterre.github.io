@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Which two groups merge next?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Which two groups merge next?</h1>
+<p>Hierarchical clustering starts with every point alone and keeps merging the two closest groups. The three rules differ only in how they measure the distance between groups. Drag the red line up and down the tree to undo or allow merges, or drag the points. Dashed lines show the distances that decide the next merge.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Lettered points joined into groups, with a dashed line for the next merge"></canvas></div>
+<div><canvas id="tree" aria-label="The merge tree, with a movable line at the cut height"></canvas><div id="ui" style="margin-top:12px"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Cut each tree so that two groups are left. Which rule follows the row of points from end to end, and which rule breaks it? Then drag one point of the row away and see which tree changes most.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X0=[[.8,4.6],[1.75,4.75],[2.75,4.5],[3.8,4.7],[4.9,4.55],[6.05,4.75],[7.25,4.6],[1.2,1.5],[2.0,1.0],[1.5,2.2],[2.55,1.9]],X=X0.map(function(p){return p.slice()}),n=X.length,L=0,h=1.3,T,ord,CO=[D.blue,D.orange,D.green,D.purple,'#a8780a'],sh=['o','s','t'],nm=['Single','Complete','Average'],TOP=9.5;
+function dist(a,b){return Math.hypot(X[a][0]-X[b][0],X[a][1]-X[b][1])}
+// distance between two groups, and the pair of points that decides it
+function gap(A,B){var m=L===0?1e9:-1,s=0,w;A.forEach(function(a){B.forEach(function(b){var d=dist(a,b);s+=d;if(L===0?d<m:d>m){m=d;w=[a,b]}})});return{d:L===2?s/A.length/B.length:m,w:w}}
+function build(){var g=X.map(function(_,i){return{m:[i],h:0}});T=[];while(g.length>1){var b=null,i,j;for(i=0;i<g.length;i++)for(j=i+1;j<g.length;j++){var q=gap(g[i].m,g[j].m);if(!b||q.d<b.q.d-1e-12)b={q:q,i:i,j:j}}var N={m:g[b.i].m.concat(g[b.j].m),h:b.q.d,l:g[b.i],r:g[b.j],w:b.q.w};T.push(N);g.splice(b.j,1);g.splice(b.i,1,N)}
+ ord=T[n-2].m;T.forEach(function(t){t.x=null});(function pos(t){t.x=t.l?(pos(t.l)+pos(t.r))/2:ord.indexOf(t.m[0]);return t.x})(T[n-2])}
+var P=D.plot('cv',{x:[0,8],y:[0,6],ratio:.75,equal:true}),Q=D.plot('tree',{x:[-.6,n-.4],y:[0,TOP],ratio:.72,pad:[30,8,10,24]});
+D.buttons('ui',nm,function(k){L=k;build();draw()},{pick:0,label:'Linkage'});var S=D.slider('ui',{id:'h',label:'Cut height',min:0,max:TOP,step:.05,value:h,on:function(v){h=v;draw()}});
+D.buttons('ui',['Put the points back'],function(){X=X0.map(function(p){return p.slice()});build();draw()});
+function groups(){var g=[];(function go(t){if(t.h<=h)g.push(t.m);else{go(t.l);go(t.r)}})(T[n-2]);return g.sort(function(a,b){return Math.min.apply(0,a)-Math.min.apply(0,b)})}
+function A(i){return String.fromCharCode(65+i)}
+function names(m){return m.slice().sort(function(a,b){return a-b}).map(A).join('')}
+function draw(){var G=groups(),of=[],big=G.filter(function(m){return m.length>1}),nx=T.filter(function(t){return t.h>h})[0];G.forEach(function(m){m.forEach(function(i){of[i]=m.length>1?big.indexOf(m):-1})});
+ P.begin();T.forEach(function(t){if(t.h<=h)P.line(X[t.w[0]],X[t.w[1]],CO[of[t.w[0]]%5],L?1.5:4)});
+ if(nx){if(L===2)nx.l.m.forEach(function(a){nx.r.m.forEach(function(b){P.line(X[a],X[b],'rgba(11,11,11,.35)',1,[4,4])})});else P.line(X[nx.w[0]],X[nx.w[1]],D.ink,2.5,[6,5])}
+ X.forEach(function(p,i){var k=of[i];P.dot(p[0],p[1],k<0?D.gray:CO[k%5],k%3==2?14:11,k<0?'o':sh[k%3],'#fff');P.text(A(i),p[0],p[1],'#fff','center',12,0,k%3==2?3:.5,1)});
+ Q.begin().axes([],[0,2,4,6,8],'','distance');T.forEach(function(t){var on=t.h<=h,c=on?CO[of[t.m[0]]%5]:D.gray,y=Math.min(t.h,TOP);Q.line([t.l.x,t.l.h],[t.l.x,y],c,2).line([t.r.x,t.r.h],[t.r.x,y],c,2).line([t.l.x,y],[t.r.x,y],c,2)});
+ ord.forEach(function(i,j){Q.text(A(i),j,0,D.ink,'center',12,0,12,1)});Q.line([-.6,h],[n-.4,h],'#b3261e',2.5).dot(n-.6,h,'#b3261e',8);
+ D.say('a','Cut at '+D.fmt(h)+', the tree gives '+G.length+(G.length===1?' group':' groups')+': '+G.map(names).join(', ')+'.');
+ D.say('b',nx?'The next merge joins '+names(nx.l.m)+' and '+names(nx.r.m)+' at '+D.fmt(nx.h)+'. '+['That is the distance between their two closest points, '+A(nx.w[0])+' and '+A(nx.w[1])+'.','That is the distance between their two farthest points, '+A(nx.w[0])+' and '+A(nx.w[1])+'.','That is the average over all '+nx.l.m.length*nx.r.m.length+' pairs with one point in each group.'][L]:'Everything has merged. The last merge was at '+D.fmt(T[n-2].h)+'.')}
+P.drag({points:function(){return X},move:function(i,x,y){X[i]=[Math.max(.3,Math.min(7.7,x)),Math.max(.3,Math.min(5.7,y))];build();draw()}});
+Q.drag({points:function(){var a=[];for(var i=-.5;i<n;i+=.5)a.push([i,h]);return a},move:function(i,x,y){h=Math.round(y*20)/20;S.set(h);draw()}});
+build();D.ready(draw);window.T={state:function(){return{X:X,L:L,h:h,G:groups(),H:T.map(function(t){return t.h}),n:n}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

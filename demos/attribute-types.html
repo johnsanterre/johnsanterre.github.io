@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Which summary survives a relabeling?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Which summary survives a relabeling?</h1>
+<p>Seven numbers stand on the upper line. A change of units or labels moves each one to the lower line. A summary survives when the two ways to get it agree: move the old summary down (hollow mark), or compute it again from the moved numbers (solid mark). Drag the upper points.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Seven values on an upper line, joined to their new values on a lower line, with the old and new mode, median and mean compared below"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><style>#tab td,#tab th{padding:4px 5px}</style><table id="tab"></table><p id="s" style="margin-top:8px"></p></div></div></div>
+<p class="try"><b>Try this</b>For each of the four changes, find out which summaries can be broken by dragging the points and which cannot. Then name an attribute from daily life that allows each kind of change.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[2,3,3,4,6,8,9],K=3,perm=[0,7,3,10,1,8,5,2,9,4,6];
+var F=[{n:'Shuffle codes',f:function(x){return perm[x]},t:'The codes are only names, as in a list of colors, so any code may replace any other. This is a nominal attribute, and only the mode is safe.'},
+{n:'Bend',f:function(x){return x*x/5},t:'Only the order is kept, as with ratings from poor to excellent. This is an ordinal attribute. The mode and the median are safe, and the mean is not.'},
+{n:'Multiply and add',f:function(x){return 1.2*x+7},t:'The zero moves, as it does from Celsius to Fahrenheit. This is an interval attribute. The mean is safe as well, but "twice as much" has no meaning.'},
+{n:'Multiply',f:function(x){return 2*x},t:'The zero stays, as it does from miles to kilometers. This is a ratio attribute, and all four summaries are safe.'}];
+D.buttons('ui',F.map(function(f){return f.n}),function(k){K=k;draw()},{pick:1,label:'Change'});K=1;
+var P=D.plot('cv',{x:[0,20.5],y:[-4.4,5.7],ratio:.84,pad:[62,14,6,6]});
+var S=D.slider('ui',{id:'big',label:'Last point',min:1,max:10,step:1,value:9,on:function(v){X[6]=v;draw()}});
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+function median(a){return a.slice().sort(function(p,q){return p-q})[3]}
+function modes(a){var c={},m=0;a.forEach(function(v){c[v]=(c[v]||0)+1;m=Math.max(m,c[v])});return m<2?[]:Object.keys(c).filter(function(v){return c[v]==m}).map(Number).sort(function(p,q){return p-q})}
+// the change applied to a summary: a shuffle has no value between two codes
+function move(v){return K?F[K].f(v):Number.isInteger(v)?perm[v]:null}
+function work(){var f=F[K].f,Y=X.map(f),lo=Math.min.apply(0,X),hi=Math.max.apply(0,X),il=X.indexOf(lo),ih=X.indexOf(hi),a=[modes(X),[median(X)],[mean(X)]],b=[modes(Y),[median(Y)],[mean(Y)]],c=a.map(function(s){return s.map(move).sort(function(p,q){return p-q})});return{Y:Y,a:a,b:b,c:c,same:a.map(function(s,i){return c[i].every(function(v,j){return v!=null&&Math.abs(v-b[i][j])<1e-9})}).concat(Math.abs(hi/lo-Y[ih]/Y[il])<1e-9),r:[hi/lo,Y[ih]/Y[il]]}}
+var nm=['Mode','Median','Mean'],col=[D.green,D.purple,D.orange],shp=['s','t','o'];
+function draw(){P.begin();if(P.W<60)return;var w=work(),i,seen={};
+ P.line([0,4],[20,4],D.line,2).line([0,.6],[20,.6],D.line,2);for(i=0;i<=20;i+=5){P.text(String(i),i,.6,D.ink2,'center',12,0,15);if(i<=10)P.text(String(i),i,4,D.ink2,'center',12,0,-32)}P.text('before',0,4,D.ink,'right',13,-10,0).text('after',0,.6,D.ink,'right',13,-10,0);
+ X.forEach(function(x,i){P.line([x,4],[w.Y[i],.6],'rgba(42,120,214,.45)',1.5)});
+ X.forEach(function(x,i){seen[x]=(seen[x]||0)+1;P.dot(x+(seen[x]-1)*0,4+(seen[x]-1)*.32,D.blue,7,'o','#fff');P.dot(w.Y[i],.6+(seen[x]-1)*.32,D.blue,5.5,'o','#fff')});
+ nm.forEach(function(n,i){var y=-1.3-i*1.1,g=P.g;P.line([0,y],[20,y],D.grid,1).text(n,0,y,col[i],'right',13,-10,0,1);w.c[i].forEach(function(v,j){if(v!=null&&!w.same[i])P.line([v,y],[w.b[i][j],y],col[i],2,[3,3])});w.b[i].forEach(function(v){P.dot(v,y,col[i],5,shp[i])});w.c[i].forEach(function(v){if(v==null)return;P.dot(v,y,'rgba(255,255,255,0)',10,shp[i],col[i])})});
+ function L(a){return a.length?a.map(function(v){return v==null?'none':D.fmt(v)}).join(', '):'none'}
+ D.$('tab').innerHTML='<tr><th></th><th>Before</th><th>Moved</th><th>Again</th><th></th></tr>'+nm.map(function(n,i){return'<tr><th style="text-align:left">'+n+'</th><td>'+L(w.a[i])+'</td><td>'+L(w.c[i])+'</td><td>'+L(w.b[i])+'</td><td>'+(w.a[i].length?w.same[i]?'agrees':'<b>differs</b>':'')+'</td></tr>'}).join('')+'<tr><th style="text-align:left">Max / min</th><td>'+D.fmt(w.r[0])+'</td><td>'+D.fmt(w.r[0])+'</td><td>'+D.fmt(w.r[1])+'</td><td>'+(w.same[3]?'agrees':'<b>differs</b>')+'</td></tr>';
+ D.say('s',F[K].t)}
+P.drag({points:function(){var c={};return X.map(function(x){c[x]=(c[x]||0)+1;return[x,4+(c[x]-1)*.32]})},move:function(i,x){X[i]=Math.max(1,Math.min(10,Math.round(x)));if(i==6)S.set(X[6]);draw()}});
+D.ready(draw);window.T={P:P,state:function(){var w=work();return{X:X.slice(),K:K,Y:w.Y,same:w.same,b:w.b,c:w.c,r:w.r}},put:function(a){X=a;draw()}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

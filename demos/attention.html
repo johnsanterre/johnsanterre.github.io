@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Which words matter to this one?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Which words matter to this one?</h1>
+<p>In a transformer, each word asks a question, called its query, and each word shows a label, called its key. A word pays most attention to the words whose keys point the way its query points. Choose a word that asks. Then drag its query or any key.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The query arrow of the chosen word and the keys of all five words in a plane"></canvas></div>
+<div><div id="ui"></div><canvas id="q" aria-label="Bars for the share of attention that the chosen word gives to each word"></canvas><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Make "it" look at "ball" by moving only the query. Next, make "it" look at "ball" by moving only one key. Then choose "bored" as the word that asks. Did your two changes both carry over to it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['dog','chased','ball','it','bored'],K=[[2.1,1.5],[-1.5,1.9],[2,-1.3],[.4,-2.2],[-2,-.7]],Qs=[[-1.2,1.7],[1.9,.5],[-.7,2],[1.6,1.1],[1.4,1.9]],who=3,mv=0,W,Sc;
+var P=D.plot('cv',{x:[-3,3],y:[-3,3],ratio:.92,equal:true}),B=D.plot('q',{x:[0,5],y:[0,1.12],ratio:.42,pad:[4,4,4,24]});
+D.$('ui').insertAdjacentHTML('beforeend','<p style="margin:0 0 8px;color:var(--ink)">The dog chased the ball because it was bored.</p>');
+var ask=D.buttons('ui',N,function(k){who=k;sync();draw()},{pick:3,label:'The word that asks'});
+D.$('ui').insertAdjacentHTML('beforeend','<label class="pick"><span>Arrow to move</span><select id="mv"></select></label>');D.$('mv').innerHTML='<option>query of the chosen word</option>'+N.map(function(v){return'<option>key of '+v+'</option>'}).join('');D.$('mv').onchange=function(){mv=this.selectedIndex;sync();draw()};
+var sx=D.slider('ui',{id:'sx',label:'Sideways',min:-2.5,max:2.5,step:.1,value:0,on:function(v){cur()[0]=v;draw()}}),sy=D.slider('ui',{id:'sy',label:'Up',min:-2.5,max:2.5,step:.1,value:0,on:function(v){cur()[1]=v;draw()}});
+function cur(){return mv?K[mv-1]:Qs[who]}function sync(){D.$('mv').selectedIndex=mv;sx.set(cur()[0]);sy.set(cur()[1])}
+function calc(){var q=Qs[who];Sc=K.map(function(k){return(q[0]*k[0]+q[1]*k[1])/Math.SQRT2});var m=Math.max.apply(0,Sc),e=Sc.map(function(s){return Math.exp(s-m)}),t=e.reduce(function(a,b){return a+b},0);W=e.map(function(v){return v/t})}
+function draw(){calc();var q=Qs[who],i,l=Math.hypot(q[0],q[1]);P.begin();for(i=-2;i<=2;i++)P.line([i,-3],[i,3],i?D.grid:D.line,1).line([-3,i],[3,i],i?D.grid:D.line,1);
+ K.forEach(function(k,i){P.line([0,0],k,'rgba(42,120,214,'+(.18+.8*W[i])+')',1.5+6*W[i])});K.forEach(function(k,i){P.dot(k[0],k[1],D.blue,8,'s',mv==i+1?D.ink:'#fff')});
+ P.line([0,0],q,D.orange,4).dot(q[0],q[1],D.orange,9,'o',mv?'#fff':D.ink);
+ K.forEach(function(k,i){P.text(N[i],k[0],k[1],D.blue,'center',14,0,k[1]<0?20:-20,1)});P.text('query of '+N[who],q[0],q[1],D.orange,q[0]>1?'right':q[0]<-1?'left':'center',14,0,Math.min.apply(0,K.map(function(k){return Math.hypot((k[0]-q[0])*P.sx,(k[1]-q[1])*P.sy+22)}))<34===(q[1]>=0)?22:-22,1);
+ B.begin().line([0,0],[5,0],D.line,1);W.forEach(function(w,i){B.rect(i+.15,0,i+.85,w,D.blue);B.text(D.pct(w),i+.5,w,D.ink,'center',13,0,-10,1).text(N[i],i+.5,0,i==who?D.orange:D.ink2,'center',13,0,13,i==who)});
+ var m=Math.max.apply(0,W),top=N.filter(function(_,i){return m-W[i]<.0005});
+ D.say('s',l<1e-9?'A query of zero asks for nothing, so all five words get the same share, 20%.':top.length==5?'All five words get the same share, 20%.':top.length>1?'"'+N[who]+'" gives its largest share, '+D.pct(m)+', equally to '+top.map(function(t){return'"'+t+'"'}).join(' and ')+'.':'"'+N[who]+'" gives most of its attention, '+D.pct(m)+', to "'+top[0]+'".');
+ if(m<=.5&&l>1e-9&&top.length==1)D.say('s','"'+N[who]+'" gives its largest share, '+D.pct(m)+', to "'+top[0]+'".');
+ D.say('w','The five shares always add up to 100%, so one word can gain only when others lose. These arrows were set by hand for five of the nine words. A trained model learns them.')}
+P.drag({points:function(){return[Qs[who]].concat(K)},move:function(i,x,y){mv=i;var c=cur();c[0]=Math.max(-2.5,Math.min(2.5,Math.round(x*20)/20));c[1]=Math.max(-2.5,Math.min(2.5,Math.round(y*20)/20));sync();draw()}});
+sync();window.T={state:function(){return{K:K,Q:Qs,who:who,W:W}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Why lasso reaches zero</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7.4em 1fr 3em}</style></head><body><main>
+<h1>Why lasso reaches zero</h1>
+<p>The green point is the pair of weights with the lowest loss, and the loss grows from one oval to the next. The weights must stay inside the blue budget shape. The answer is where the smallest oval touches that shape. Drag the green point.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The plane of two weights, with ovals of equal loss around a movable center and a budget shape around zero"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="z"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>With lasso, move the green point around inside the shaded area and then just outside it. Then switch to ridge and look for a place where one weight is exactly zero. Why is it so much harder to find?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var A=[[1,.5],[.5,.7]],c=[2.1,1.3],t=1,R=0,LIM=3.2,dt=A[0][0]*A[1][1]-A[0][1]*A[0][1],P=D.plot('cv',{x:[-LIM,LIM],y:[-LIM,LIM],ratio:.98,equal:true,pad:[4,4,24,24]});
+function loss(w){var a=w[0]-c[0],b=w[1]-c[1];return A[0][0]*a*a+2*A[0][1]*a*b+A[1][1]*b*b}function inv(g){return[(A[1][1]*g[0]-A[0][1]*g[1])/dt,(A[0][0]*g[1]-A[0][1]*g[0])/dt]}
+function size(w){return R?Math.hypot(w[0],w[1]):Math.abs(w[0])+Math.abs(w[1])}
+function lasso(){var K=[[t,0],[0,t],[-t,0],[0,-t]],b=null;K.forEach(function(p,i){var q=K[(i+1)%4],d=[q[0]-p[0],q[1]-p[1]],e=[c[0]-p[0],c[1]-p[1]],Ad=[A[0][0]*d[0]+A[0][1]*d[1],A[0][1]*d[0]+A[1][1]*d[1]],dd=d[0]*Ad[0]+d[1]*Ad[1],s=dd?Math.max(0,Math.min(1,(e[0]*Ad[0]+e[1]*Ad[1])/dd)):0,w=s===0?p:s===1?q:[p[0]+s*d[0],p[1]+s*d[1]];if(!b||loss(w)<loss(b)-1e-12)b=w});return b}
+// ridge: raise the penalty until the answer has the size of the budget
+function ridge(){if(!t)return[0,0];var v=[A[0][0]*c[0]+A[0][1]*c[1],A[0][1]*c[0]+A[1][1]*c[1]],f=function(l){var a=A[0][0]+l,d=A[1][1]+l,q=a*d-A[0][1]*A[0][1];return[(d*v[0]-A[0][1]*v[1])/q,(a*v[1]-A[0][1]*v[0])/q]},lo=0,hi=1;while(size(f(hi))>t)hi*=2;for(var i=0;i<70;i++){var m=(lo+hi)/2;if(size(f(m))>t)lo=m;else hi=m}return f(hi)}
+function calc(){var free=size(c)<=t+1e-12,w=free?c.slice():R?ridge():lasso();return{c:c.slice(),t:t,R:R,free:free,w:w,loss:loss(w),A:A,zero:w.map(function(v){return Math.abs(v)<1e-9})}}
+D.buttons('ui',['Lasso','Ridge'],function(k){R=k;draw()},{pick:0,label:'Penalty'});D.slider('ui',{id:'t',label:'Budget',min:0,max:3,step:.05,value:t,on:function(v){t=v;draw()}});
+var s1=D.slider('ui',{id:'c1',label:'Center, first',min:-3,max:3,step:.05,value:c[0],on:function(v){c[0]=v;draw()}}),s2=D.slider('ui',{id:'c2',label:'Center, second',min:-3,max:3,step:.05,value:c[1],on:function(v){c[1]=v;draw()}});
+function oval(L,col,w,dash){var l=Math.sqrt(A[0][0]),m=A[0][1]/l,q=Math.sqrt(A[1][1]-m*m),a=[];for(var i=0;i<=90;i++){var h=2*Math.PI*i/90,v=Math.sin(h)/q,u=(Math.cos(h)-m*v)/l;a.push([c[0]+L*u,c[1]+L*v])}P.path(a,col,w,null,dash)}
+function halo(s,p,col,dx,dy){var g=P.g;g.font='650 13px system-ui,-apple-system,"Segoe UI",sans-serif';var r=P.X(p[0])+dx+g.measureText(s).width>P.W-4,l=r?'right':'left',x=P.X(p[0])+(r?-dx:dx),y=P.Y(p[1])+dy;g.textAlign=l;g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#fff';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+function draw(){var s=calc(),w=s.w,i,q=Math.sqrt(s.loss),a=[];P.begin().clip();
+ if(!R&&t>0)[[1,0],[0,1],[-1,0],[0,-1]].forEach(function(e){var k=[t*e[0],t*e[1]],g=inv([e[0]+e[1],e[1]+e[0]]),h=inv([e[0]-e[1],e[1]-e[0]]);P.path([k,[k[0]+30*g[0],k[1]+30*g[1]],[k[0]+30*h[0],k[1]+30*h[1]]],null,0,'rgba(194,87,26,.12)')});
+ P.line([-LIM,0],[LIM,0],D.line,1.5).line([0,-LIM],[0,LIM],D.line,1.5);if(R)for(i=0;i<=72;i++)a.push([t*Math.cos(i*Math.PI/36),t*Math.sin(i*Math.PI/36)]);else a=[[t,0],[0,t],[-t,0],[0,-t],[t,0]];P.path(a,D.blue,2.5,'rgba(42,120,214,.2)');
+ [.35,.7,1.3,1.6].forEach(function(f){oval(Math.max(q,.25)*f,'#b9cfc1',1.5)});if(!s.free)oval(q,D.green,2.5);P.g.restore();
+ P.text('up and down: second weight',0,LIM,D.ink2,'center',12,0,-11).text('left and right: first weight',0,-LIM,D.ink2,'center',12,0,12);
+ P.dot(c[0],c[1],D.green,9,'t','#fff').dot(w[0],w[1],D.orange,8,'s','#fff');halo('lowest loss',c,D.green,13,-12);if(!s.free)halo('answer',w,D.orange,12,16);s1.set(c[0]);s2.set(c[1]);
+ var z=s.zero[0]+s.zero[1],N=['first','second'],f=function(v){return(v<-.005?'minus ':'')+D.fmt(Math.abs(v))};
+ D.say('a',(R?'Ridge':'Lasso')+' gives a first weight of '+f(w[0])+' and a second weight of '+f(w[1])+'.');
+ D.say('z',t===0?'With no budget, both weights must be zero.':s.free?'The lowest loss is already inside the budget, so the penalty changes nothing.':z?'The '+N[s.zero[0]?0:1]+' weight is exactly zero'+(R?'. That needs one exact direction, and the smallest move of the green point ends it.':', because the oval touches the budget at a corner.'):'Neither weight is zero. The oval touches the '+(R?'circle on its round side.':'diamond along an edge.'));
+ D.say('w',R?'The circle has no corners, so there is no area of green points that gives a zero.':t===0?'Raise the budget to see the diamond.':'Any green point in the shaded area gives a weight of exactly zero.')}
+P.drag({points:function(){return[c]},move:function(i,x,y){c=[x,y].map(function(v){return Math.round(Math.max(-3,Math.min(3,v))*20)/20});draw()}});window.T={state:calc};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

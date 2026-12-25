@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Find the best split</title><link rel="stylesheet" href="demo.css"><style>.leg{font-size:13px;margin:0}#tab td,#tab th{padding:3px 6px;font-size:14px}</style></head><body><main>
+<h1>Find the best split</h1>
+<p>Each mark is an avocado, placed by the days since it was picked. Circles were good to eat and squares were not. Slide the cut along the line. The curve below fills in as you go, and shows how much each cut would gain. Click a mark to change its answer.</p>
+<div class="wrap"><div><canvas id="cv" style="touch-action:pan-y" aria-label="Avocados along a line of days, good or bad, with a movable cut"></canvas><canvas id="g" style="cursor:default;touch-action:auto" aria-label="The gain of every cut you have tried so far"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"><tr><th></th><th scope="col">Good</th><th scope="col">Bad</th><th scope="col" id="nm">Gini</th></tr><tr><th scope="row">Left</th><td></td><td></td><td></td></tr><tr><th scope="row">Right</th><td></td><td></td><td></td></tr><tr><th scope="row">Before</th><td></td><td></td><td></td></tr></table><p id="a" style="margin-top:8px"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the best cut before you ask for the whole curve. Choose the avocados that are good only midway. Why can no single cut gain much there, and what would a tree do next? Last, choose the mixed ones and switch between Gini and entropy. What does each measure like about its own favorite cut?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[.9,2,2.8,4.1,5,5.9,7.2,8,9.1,10.2,10.9,12,13.1,13.8,15.2,16,17.1,18,18.9,19.6],n=X.length,S=['11111111011010000000','00000011111111000000','11111110110111000101'],Y,cut=3.4,seen,L=0;
+function load(k){Y=S[k].split('').map(Number);seen={};mark(cut)}
+function idx(c){return X.filter(function(x){return x<c}).length}
+function mark(c){var a=idx(cut),b=idx(c);for(var i=Math.min(a,b);i<=Math.max(a,b);i++)seen[i]=1;cut=c}
+function imp(a,b){var t=a+b;if(!t)return 0;a/=t;b/=t;return L?-(a?a*Math.log(a)/Math.LN2:0)-(b?b*Math.log(b)/Math.LN2:0):1-a*a-b*b}
+function at(k){var a=0,T=0;Y.forEach(function(y,i){T+=y;if(i<k)a+=y});var l=[a,k-a],r=[T-a,n-k-T+a],p=imp(T,n-T),il=imp(l[0],l[1]),ir=imp(r[0],r[1]);return{l:l,r:r,t:[T,n-T],il:il,ir:ir,p:p,g:Math.max(0,p-k/n*il-(n-k)/n*ir)}}
+var P=D.plot('cv',{x:[0,20.5],y:[0,1],ratio:.25,pad:[38,12,4,20]}),Q=D.plot('g',{x:[0,20.5],y:[0,.5],ratio:.52,pad:[38,12,12,38]});
+D.buttons('ui',['Gini','Entropy'],function(k){L=k;draw()},{pick:0,label:'Measure of mixing'});
+var sl=D.slider('ui',{id:'cut',label:'Cut at day',min:0,max:20.5,step:.1,value:cut,show:function(v){return D.fmt(v,1)},on:function(v){mark(v);draw()}});
+D.buttons('ui',['Good early','Good midway','Mixed'],function(k){load(k);draw()},{pick:0,label:'Avocados'});
+D.buttons('ui',['Show the whole curve'],function(){for(var i=0;i<=n;i++)seen[i]=1;draw()});
+function ends(k){return[k?X[k-1]:0,k<n?X[k]:20.5]}
+function draw(){var k=idx(cut),c=at(k),i,b=[],m=-1,all=true;P.o.ratio=Math.max(.25,96/P.c.clientWidth);P.begin().rect(0,0,cut,1,'rgba(42,120,214,.07)').line([0,.2],[20.5,.2],D.line,1).line([cut,0],[cut,1],D.blue,3).dot(cut,.88,D.blue,9);X.forEach(function(x,i){P.dot(x,.2,Y[i]?D.green:D.orange,Math.min(7,P.sx*.42),Y[i]?'o':'s','#fff')});[0,5,10,15,20].forEach(function(v){P.text(String(v),v,0,D.ink2,'center',12,0,10)});
+ var top=Math.max(.1,Math.ceil(Math.max.apply(0,X.map(function(_,i){return at(i).g}))*10+.3)/10);Q.o.y=[0,top];Q.begin().axes([0,5,10,15,20],[0,top/2,top],'days since picked','gain').line([cut,0],[cut,c.g],D.blue,2,[5,4]);
+ for(i=0;i<=n;i++){if(!seen[i]){all=false;continue}var g=at(i).g,e=ends(i);if(g>m+1e-9){m=g;b=[i]}else if(g>m-1e-9)b.push(i);Q.line([e[0],g],[e[1],g],D.ink,3);if(i&&seen[i-1])Q.line([e[0],at(i-1).g],[e[0],g],D.ink,1)}
+ if(m>1e-9)b.forEach(function(i){var e=ends(i);Q.dot((e[0]+e[1])/2,m,D.purple,7,'t')});Q.dot(cut,c.g,D.blue,7,'o','#fff');
+ D.say('nm',L?'Entropy':'Gini');[[c.l,c.il],[c.r,c.ir],[c.t,c.p]].forEach(function(r,j){var t=D.$('tab').rows[j+1].cells;t[1].textContent=r[0][0];t[2].textContent=r[0][1];t[3].textContent=r[0][0]+r[0][1]?r[1].toFixed(3):'empty'});
+ D.say('a',!k||k==n?'Every avocado is on one side, so nothing is split and the gain is 0.':'The two sides, weighted by their '+k+' and '+(n-k)+' avocados, average '+(c.p-c.g).toFixed(3)+'. That is a gain of '+c.g.toFixed(3)+'.');
+ D.say('b',m<1e-9?(all?'No cut gains anything.':'No cut you have tried gains anything.'):(all?'Of all the cuts, the best gain is ':'The best gain so far is ')+m.toFixed(3)+', with the cut '+b.map(function(i){var e=ends(i);return'between day '+D.fmt(e[0],1)+' and day '+D.fmt(e[1],1)}).join(', or ')+'.'+(all?'':' You have tried '+Object.keys(seen).filter(function(i){return i>0&&i<n}).length+' of the '+(n-1)+' places to cut.'))}
+P.drag({points:function(){return[[cut,.88],[cut,.6]]},move:function(i,x){mark(Math.round(x*10)/10);sl.set(cut);draw()},press:function(x,y){var j=-1,d=14/P.sx;X.forEach(function(v,i){if(Math.abs(v-x)<d){d=Math.abs(v-x);j=i}});if(j>=0&&y<.45){Y[j]=1-Y[j];draw()}}});
+load(0);D.ready(draw);window.T={state:function(){return{X:X,Y:Y.slice(),cut:cut,k:idx(cut),c:at(idx(cut)),seen:Object.keys(seen).length,g:X.concat(0).map(function(_,i){return at(i).g})}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

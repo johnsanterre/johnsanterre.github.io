@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Four fits to the same points</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Four fits to the same points</h1>
+<p>The ten blue points are yours to drag up and down. Each method draws its best fit to them. The gray crosses are forty new points from the same source, and no method has seen them.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Ten movable points, forty new points and the chosen fit"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">Your points</th><th scope="col">New points</th></tr><tbody id="tb"></tbody></table><p style="margin-top:6px;color:var(--ink2)">Each number is the average squared miss.</p><p id="s"></p></div></div></div>
+<p class="try"><b>Try this</b>Raise the power of the curve until it misses none of your points. What happens to its error on the new points? Then lower the power again and drag one point far away. Which fit goes furthest to reach it, and which one hardly moves?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(23),NM=['Average','Line','One bend','Curve'],m=3,bend=4,deg=6,g=function(x){return 1.5+6*(1-Math.exp(-x/2.4))},X=[],Y=[],Q=[],i;for(i=0;i<10;i++){X.push(i+.5);Y.push(Math.round(10*(g(i+.5)+r.n()*.85))/10)}for(i=0;i<40;i++){var q=.3+9.4*r();Q.push([q,g(q)+r.n()*.85])}
+var P=D.plot('cv',{x:[0,10],y:[0,10],ratio:.84,pad:[30,10,10,24]});
+D.buttons('ui',NM,function(k){m=k;draw()},{pick:3,label:'Method'});
+var sb=D.slider('ui',{id:'bend',label:'Bend at',min:2,max:8,step:.5,value:bend,on:function(v){bend=v;draw()}}),sd=D.slider('ui',{id:'deg',label:'Highest power',min:2,max:9,step:1,value:deg,on:function(v){deg=v;draw()}});
+// the columns each method may add up; powers are written as Chebyshev polynomials, which span the same curves and keep the arithmetic exact
+function basis(k){if(k<3)return[function(){return 1},function(x){return(x-5)/5},function(x){return Math.max(0,x-bend)/5}].slice(0,k+1);var b=[];for(var d=0;d<=deg;d++)(function(d){b.push(function(x){return Math.cos(d*Math.acos(Math.max(-1,Math.min(1,(x-5)/5))))})})(d);return b}
+function fit(k){var b=basis(k),n=b.length,V=X.map(function(x){return b.map(function(f){return f(x)})}),M=b.map(function(_,i){return b.map(function(_,j){return V.reduce(function(s,v){return s+v[i]*v[j]},0)}).concat(V.reduce(function(s,v,q){return s+v[i]*Y[q]},0))}),c,i,j,w;
+ for(c=0;c<n;c++){w=c;for(i=c;i<n;i++)if(Math.abs(M[i][c])>Math.abs(M[w][c]))w=i;j=M[c];M[c]=M[w];M[w]=j;for(i=0;i<n;i++)if(i!=c){var t=M[i][c]/M[c][c];for(j=c;j<=n;j++)M[i][j]-=t*M[c][j]}}
+ var a=M.map(function(v,i){return v[n]/v[i]});return function(x){return b.reduce(function(s,f,i){return s+a[i]*f(x)},0)}}
+var LN=['average','line','line with one bend','curve'];
+function low(e){var m=Math.min.apply(0,e),o=LN.filter(function(_,i){return e[i]<m+5e-4});return o.length>1?'the '+o.slice(0,-1).join(', the ')+' and the '+o[o.length-1]+' share the smallest miss':'the '+o[0]+' misses least'}
+function draw(){var F=[0,1,2,3].map(fit),a=F.map(function(f){return X.reduce(function(s,x,i){return s+Math.pow(Y[i]-f(x),2)},0)/10}),b=F.map(function(f){return Q.reduce(function(s,q){return s+Math.pow(q[1]-f(q[0]),2)},0)/40});
+ sb.label.style.display=m==2?'':'none';sd.label.style.display=m==3?'':'none';
+ P.begin().axes([0,2,4,6,8,10],[0,2,4,6,8,10]);Q.forEach(function(q){P.g.globalAlpha=.55;P.dot(q[0],q[1],D.gray,3.5,'x');P.g.globalAlpha=1});
+ P.clip();X.forEach(function(x,i){P.line([x,Y[i]],[x,F[m](x)],'rgba(42,120,214,.35)',2)});P.g.restore();P.fn(F[m],D.orange,3);X.forEach(function(x,i){P.dot(x,Y[i],D.blue,8,'o','#fff')});
+ D.$('tb').innerHTML=NM.map(function(n,i){return'<tr'+(i==m?' style="background:#efeee9"':'')+'><th scope="row">'+n+'</th><td>'+a[i].toFixed(2)+'</td><td>'+b[i].toFixed(2)+'</td></tr>'}).join('');
+ D.say('s','On your points, '+low(a)+'. On the new points, '+low(b)+'.');
+ window.T={state:function(){return{X:X,Y:Y,Q:Q,train:a,fresh:b,m:m,bend:bend,deg:deg,at:X.map(F[m]),fq:Q.map(function(q){return F[m](q[0])})}}}}
+P.drag({points:function(){return X.map(function(x,i){return[x,Y[i]]})},move:function(i,x,y){Y[i]=Math.round(y*10)/10;draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

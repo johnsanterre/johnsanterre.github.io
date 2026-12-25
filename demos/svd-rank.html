@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A picture from a few layers</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A picture from a few layers</h1>
+<p>Any grid of numbers is a sum of simple layers, each made of one column times one row. The singular value decomposition puts the most important layer first. Add layers one at a time, or draw on the left picture and see what your line costs.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The picture you can draw on, and the picture rebuilt from the chosen number of layers"></canvas><canvas id="sv" aria-label="The size of each singular value, with the layers in use filled in"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Press Blank and draw one straight line across, and then one slanted line. Which one needs more layers, and why? Then find the number of layers after which storing the layers costs more than storing the picture.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=32,k=3,A,U,V,S,PR=['House','Plaid','Slanted line','Random dots','Blank'],rank;
+function make(q){var r=D.rng(4),a=[],i,j,v;for(i=0;i<N;i++){a.push([]);for(j=0;j<N;j++){v=0;if(q===0){v=i>26?.35:.05;if(Math.hypot(i-6,j-25)<3.6)v=1;if(i>=14&&i<=27&&j>=6&&j<=21)v=.55;if(i>=6&&i<14&&Math.abs(j-13.5)<=(i-5)*1.1)v=.9;if(i>=19&&i<=27&&j>=12&&j<=15)v=1;if(i>=17&&i<=20&&(j===8||j===9||j===18||j===19))v=.1}
+ else if(q===1)v=((j%8)<3?.5:0)+((i%10)<4?.5:0);else if(q===2)v=i===j?1:0;else if(q===3)v=r()<.4?1:0;a[i].push(v)}}return a}
+// one-sided Jacobi: turn pairs of columns until all are at right angles; their lengths are the singular values
+function svd(){var W=[],Q=[],p,q,i,s;for(p=0;p<N;p++){W.push(A.map(function(r){return r[p]}));Q.push(W[p].map(function(_,i){return i===p?1:0}))}
+ for(s=0;s<30;s++){var hit=0;for(p=0;p<N;p++)for(q=p+1;q<N;q++){var a=0,b=0,c=0,x=W[p],y=W[q];for(i=0;i<N;i++){a+=x[i]*x[i];b+=y[i]*y[i];c+=x[i]*y[i]}if(Math.abs(c)<1e-13||c*c<1e-24*a*b)continue;hit=1;var h=(b-a)/(2*c),t=(h<0?-1:1)/(Math.abs(h)+Math.sqrt(h*h+1)),g=1/Math.sqrt(1+t*t),d=g*t,X=Q[p],Y=Q[q],u;for(i=0;i<N;i++){u=x[i];x[i]=g*u-d*y[i];y[i]=d*u+g*y[i];u=X[i];X[i]=g*u-d*Y[i];Y[i]=d*u+g*Y[i]}}if(!hit)break}
+ var o=W.map(function(w,j){return[Math.sqrt(w.reduce(function(s,v){return s+v*v},0)),j]}).sort(function(a,b){return b[0]-a[0]});S=o.map(function(v){return v[0]});U=o.map(function(v){return W[v[1]].map(function(z){return v[0]>1e-9?z/v[0]:0})});V=o.map(function(v){return Q[v[1]]});rank=S.filter(function(v){return v>1e-6*Math.max(1,S[0])}).length}
+function build(){var B=A.map(function(r){return r.map(function(){return 0})});for(var l=0;l<k;l++)for(var i=0;i<N;i++){var z=S[l]*U[l][i];if(z)for(var j=0;j<N;j++)B[i][j]+=z*V[l][j]}return B}
+var P=D.plot('cv',{x:[0,67],y:[-5,33],ratio:.57,equal:true}),Q=D.plot('sv',{x:[0,32.6],y:[0,1.08],ratio:.4,pad:[12,10,12,34]});
+var K=D.slider('ui',{id:'k',label:'Layers',min:0,max:N,step:1,value:k,on:function(v){k=v;draw()}});
+var B=D.buttons('ui',PR,function(q){A=make(q);svd();draw()},{pick:0,label:'Picture'});
+function paint(M,x0){var g=P.g,s=P.sx,x=P.X(x0),y=P.Y(N);for(var i=0;i<N;i++)for(var j=0;j<N;j++){var v=Math.round(255-225*Math.max(0,Math.min(1,M[i][j])));g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(Math.floor(x+j*s),Math.floor(y+i*s),Math.ceil(s)+.5,Math.ceil(s)+.5)}P.rect(x0,0,x0+N,N,null,D.line,1)}
+function draw(){var M=build(),tot=0,left=0,e=0,cost=k*(2*N+1),full=N*N,i;S.forEach(function(v,i){tot+=v*v;if(i>=k)left+=v*v});P.begin();paint(A,0.5);paint(M,34.5);P.text('draw here',16.5,-2.4,D.ink2,'center',13).text(k===1?'from 1 layer':'from '+k+' layers',50.5,-2.4,D.ink2,'center',13);
+ Q.begin();S.forEach(function(v,i){var h=S[0]>0?v/S[0]:0;Q.rect(i+.6,0,i+1.4,Math.max(h,.004),i<k?D.blue:'#dcdad1')});Q.line([.4,0],[32.6,0],D.line,1);[1,8,16,24,32].forEach(function(v){Q.text(String(v),v,0,D.ink2,'center',12,0,10)});Q.text('layer',32.6,0,D.ink2,'right',12,0,25).text('size of each layer (singular value)',32.6,1.08,D.ink2,'right',12,-4,8);
+ var kept=tot>0?1-left/tot:0;window.T={state:function(){return{A:A,B:M,S:S,U:U,V:V,k:k,rank:rank,kept:kept,cost:cost}},time:function(){var t=performance.now();svd();draw();return performance.now()-t}};
+ D.say('a',!(tot>0)?'The picture is empty, so there is nothing to rebuild.':'With '+k+(k===1?' layer':' layers')+', the rebuilt picture holds '+(k<rank&&kept>.999?'more than 99.9%':D.pct(kept,1))+' of the sum of squares of the original.');
+ D.say('b','Storing '+(k===1?'this layer':'these layers')+' takes '+D.fmt(cost,0)+' numbers, against '+D.fmt(full,0)+' for the whole picture. '+(cost<full?'That is '+D.pct(cost/full)+' of the space.':'That is more than the picture itself.'));
+ D.say('c',!rank?'':k>=rank?'The picture has rank '+rank+', so these layers rebuild it exactly.':'The picture has rank '+rank+', so an exact copy needs '+rank+(rank===1?' layer.':' layers.'))}
+(function(){var c=P.c,on=null;c.style.cursor='crosshair';function at(e){var r=c.getBoundingClientRect(),v=P.inv(e.clientX-r.left,e.clientY-r.top);return[Math.floor(N-v[1]),Math.floor(v[0]-.5)]}
+ function mark(a,b){var n=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),1),d=0;for(var i=0;i<=n;i++){var y=Math.round(a[0]+(b[0]-a[0])*i/n),x=Math.round(a[1]+(b[1]-a[1])*i/n);if(y>=0&&y<N&&x>=0&&x<N&&A[y][x]!==1){A[y][x]=1;d=1}}if(d){B.set(-1);svd();draw()}}
+ c.addEventListener('pointerdown',function(e){var q=at(e);if(q[0]<0||q[0]>=N||q[1]<0||q[1]>=N)return;on=q;c.setPointerCapture(e.pointerId);mark(q,q)});c.addEventListener('pointermove',function(e){if(!on)return;var q=at(e);mark(on,q);on=q});['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){on=null})})})();
+Q.c.style.cursor='default';A=make(0);svd();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Words known by their neighbors</title><link rel="stylesheet" href="demo.css"><style>#txt{font-size:13px;line-height:1.6;margin:10px 0 0;max-width:none;color:var(--ink2)}#txt b{font-weight:650;background:#0b0b0b;color:#fff;border-radius:3px;padding:0 3px}#txt i{font-style:normal;background:#f3dccd;color:#0b0b0b;border-radius:3px;padding:0 2px}#txt span{color:#77756d}</style></head><body><main>
+<h1>Words known by their neighbors</h1>
+<p>The computer reads twelve sentences and knows nothing else. For each word it counts which words stand within the window, and two words are close when they keep the same company. Move the window, and click a word on the map to see its neighbors in the text.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A map of ten words, where words with similar neighbors lie close together"></canvas><p id="txt"></p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p></div>
+<p style="font-size:13px">Squares are people, circles are things and triangles are places. Orange belongs to the kitchen and blue to the harbor. The computer is not told any of this. This page counts neighbors and compares the counts. Word2Vec learns its vectors by predicting neighbors, but it uses the same idea and the same window.</p></div></div>
+<p class="try"><b>Try this</b>Find the window where the chef is closest to the sailor, and the window where the chef is closest to the kitchen. What does each window teach the computer about a word?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var TX='The chef carries old pots through the busy kitchen.|The baker cleans small spoons in the quiet kitchen.|The chef counts small spoons in the busy kitchen.|The baker carries old pots across the quiet kitchen.|The sailor carries old nets through the busy harbor.|The captain cleans small ropes in the quiet harbor.|The sailor counts small ropes in the busy harbor.|The captain carries old nets across the quiet harbor.|The chef cleans old pots in the quiet kitchen.|The baker counts small spoons in the busy kitchen.|The sailor cleans old nets in the quiet harbor.|The captain counts small ropes in the busy harbor.'.split('|').map(function(s){return s.replace('.','').split(' ')});
+var skip={the:1,through:1,'in':1,across:1},W=['chef','baker','pots','spoons','kitchen','sailor','captain','nets','ropes','harbor'],role=[0,0,1,1,2,0,0,1,1,2],win=1,pick=0,maps={},J={};
+var SENT=TX.map(function(s){return s.map(function(w){return w.toLowerCase()}).filter(function(w){return!skip[w]})}),V=[];SENT.forEach(function(s){s.forEach(function(w){if(V.indexOf(w)<0)V.push(w)})});
+// Counts inside the window, then positive pointwise mutual information, then the cosine between rows.
+function counts(w){var C=V.map(function(){return V.map(function(){return 0})});SENT.forEach(function(s){s.forEach(function(a,i){s.forEach(function(b,j){if(i!=j&&Math.abs(i-j)<=w)C[V.indexOf(a)][V.indexOf(b)]++})})});return C}
+function sims(w){var C=counts(w),r=C.map(function(a){return a.reduce(function(x,y){return x+y},0)}),n=r.reduce(function(x,y){return x+y},0),U=W.map(function(a){var i=V.indexOf(a),v=C[i].map(function(c,j){return c?Math.max(0,Math.log(c*n/r[i]/r[j])):0}),k=Math.sqrt(v.reduce(function(s,x){return s+x*x},0))||1;return v.map(function(x){return x/k})});return U.map(function(a){return U.map(function(b){return a.reduce(function(s,x,i){return s+x*b[i]},0)})})}
+// Eigenvectors of a symmetric matrix by Jacobi rotations
+function eig(A){A=A.map(function(r){return r.slice()});var n=A.length,E=A.map(function(r,i){return r.map(function(v,j){return i==j?1:0})});for(var t=0;t<40;t++)for(var p=0;p<n;p++)for(var q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-13)continue;var h=(A[q][q]-A[p][p])/2/A[p][q],u=(h<0?-1:1)/(Math.abs(h)+Math.sqrt(h*h+1)),c=1/Math.sqrt(u*u+1),s=u*c,k,x,y;for(k=0;k<n;k++){x=A[k][p];y=A[k][q];A[k][p]=c*x-s*y;A[k][q]=s*x+c*y}for(k=0;k<n;k++){x=A[p][k];y=A[q][k];A[p][k]=c*x-s*y;A[q][k]=s*x+c*y}for(k=0;k<n;k++){x=E[k][p];y=E[k][q];E[k][p]=c*x-s*y;E[k][q]=s*x+c*y}}return A.map(function(r,i){return{l:r[i],v:E.map(function(e){return e[i]})}}).sort(function(a,b){return b.l-a.l})}
+function map(w){if(maps[w])return maps[w];var S=sims(w),n=W.length,m=S.map(function(r){return r.reduce(function(a,b){return a+b},0)/n}),g=m.reduce(function(a,b){return a+b},0)/n,e=eig(S.map(function(r,i){return r.map(function(v,j){return v-m[i]-m[j]+g})})),X=W.map(function(_,i){return[0,1].map(function(k){return e[k].v[i]*Math.sqrt(Math.max(0,e[k].l))})}),tot=e.reduce(function(a,b){return a+Math.max(0,b.l)},0);
+ if(w>1){var Y=map(w-1).X,best=null;[1,-1].forEach(function(f){var a=0,b=0;X.forEach(function(p,i){a+=p[0]*Y[i][0]+f*p[1]*Y[i][1];b+=p[0]*Y[i][1]-f*p[1]*Y[i][0]});var h=Math.hypot(a,b);if(!best||h>best.h+1e-9)best={h:h,c:h?a/h:1,s:h?b/h:0,f:f}});X=X.map(function(p){var y=best.f*p[1];return[best.c*p[0]-best.s*y,best.s*p[0]+best.c*y]})}
+ return maps[w]={S:S,X:X,keep:(e[0].l+e[1].l)/tot}}
+var P=D.plot('cv',{x:[-1.05,1.05],y:[-.85,.85],ratio:.74,equal:true,pad:[8,8,8,8]});
+D.slider('ui',{id:'win',label:'Window',min:1,max:5,step:1,value:win,on:function(v){win=v;draw()}});
+var lb=document.createElement('label'),se=document.createElement('select');lb.className='pick';lb.innerHTML='<span>Word</span>';se.id='word';W.forEach(function(w,i){var o=document.createElement('option');o.value=i;o.textContent=w;se.appendChild(o)});se.addEventListener('change',function(){pick=+se.value;draw()});lb.appendChild(se);D.$('ui').appendChild(lb);
+function draw(){var M=map(win),X=M.X,g=P.g,taken=[];P.begin();
+ // Words can share one place exactly, so the marks fan out sideways a little and the labels look for free room.
+ var px=X.map(function(p){return[P.X(p[0]),P.Y(p[1])]}),z=[];px.forEach(function(p,i){var q=p.slice(),t=0;while(z.some(function(o){return Math.hypot(o[0]-q[0],o[1]-q[1])<17})&&t<60){t++;var a=t*2.4,r=5+t*1.6;q=[p[0]+r*Math.cos(a),p[1]+r*Math.sin(a)]}z.push(q)});
+ z.forEach(function(q){taken.push([q[0]-9,q[1]-9,q[0]+9,q[1]+9])});
+ z.forEach(function(q,i){var c=i<5?D.orange:D.blue;P.dot(P.inv(q[0],q[1])[0],P.inv(q[0],q[1])[1],c,8,['s','o','t'][role[i]],i==pick)});
+ z.forEach(function(q,i){g.font=(i==pick?'650 ':'')+'13px system-ui,-apple-system,"Segoe UI",sans-serif';var w=g.measureText(W[i]).width+4,b,ok=false,c=i<5?D.orange:D.blue;for(var r=13;r<90&&!ok;r+=7)for(var k=0;k<12&&!ok;k++){var a=k*Math.PI/6,x=q[0]+Math.cos(a)*(r+w/2),y=q[1]+Math.sin(a)*(r+4);b=[x-w/2,y-8,x+w/2,y+8];ok=b[0]>3&&b[2]<P.W-3&&b[1]>3&&b[3]<P.H-3&&!taken.some(function(t){return b[0]<t[2]&&b[2]>t[0]&&b[1]<t[3]&&b[3]>t[1]})}
+  taken.push(b);var v=P.inv((b[0]+b[2])/2,(b[1]+b[3])/2);P.text(W[i],v[0],v[1],i==pick?D.ink:c,'center',13,0,0,i==pick)});
+ J={win:win,pick:pick,S:M.S,X:X,W:W,V:V,counts:counts(win),pos:z};var o=W.map(function(w,i){return i}).filter(function(i){return i!=pick}).sort(function(a,b){return M.S[pick][b]-M.S[pick][a]||a-b}).slice(0,3);J.near=o;
+ D.say('t1','The words closest to '+W[pick]+' are '+o.map(function(i){return W[i]+' ('+M.S[pick][i].toFixed(2)+')'}).join(', ').replace(/, ([^,]*)$/,' and $1')+'. A similarity of 1 means exactly the same company.');
+ var a=[0,0],b=[0,0];W.forEach(function(_,i){for(var j=i+1;j<10;j++){var t=(i<5)==(j<5);if(role[i]==role[j]&&!t){a[0]+=M.S[i][j];a[1]++}if(role[i]!=role[j]&&t){b[0]+=M.S[i][j];b[1]++}}});J.job=a[0]/a[1];J.topic=b[0]/b[1];
+ D.say('t2','Words with the same job in a different setting, such as chef and sailor, have an average similarity of '+D.fmt(J.job)+'. Words from the same setting with different jobs, such as chef and kitchen, have '+D.fmt(J.topic)+'.');
+ D.say('t3','The flat map keeps '+D.pct(M.keep)+' of the differences between the words, so trust the numbers more than the picture.');se.value=pick;
+ D.$('txt').innerHTML=TX.map(function(s){var k=[],n=0,at=[];s.forEach(function(w,i){if(!skip[w.toLowerCase()]){k[i]=n;if(w==W[pick])at.push(n);n++}});return s.map(function(w,i){if(k[i]==null)return'<span>'+w+'</span>';var d=at.length?Math.abs(k[i]-at[0]):99;return d==0?'<b>'+w+'</b>':d<=win?'<i>'+w+'</i>':w}).join(' ')+'.'}).join(' ')}
+P.c.addEventListener('pointerdown',function(e){var r=P.c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=30,k=-1;J.pos.forEach(function(p,i){var d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;k=i}});if(k>=0){pick=k;draw()}});P.c.style.cursor='pointer';
+D.ready(draw);window.T={state:function(){return J}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

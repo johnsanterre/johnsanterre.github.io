@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Which coin explains the flips?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Which coin explains the flips?</h1>
+<p>You see the flips but not the coin. For every possible chance of heads, the curve shows how well that coin explains what you saw. Drag the marker to try a coin.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The likelihood of every chance of heads, given the flips so far"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="d"></p><p id="s"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Press 90 more a few times. The share of heads settles, so what keeps changing? Then start over and add three heads and no tail. Which coin does the curve choose, and would you bet on it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var F=[1,1,0,1,1,0,1,1,1,0],p=.5,r=D.rng(4),HID=.62,P=D.plot('cv',{x:[0,1],y:[0,1.08],ratio:.78,pad:[14,14,58,36]});
+var sp=D.slider('ui',{id:'p',label:'Try a coin',min:0,max:1,step:.01,value:p,show:function(v){return D.fmt(v)},on:function(v){p=v;draw()}});
+D.buttons('ui',['Add a head','Add a tail','90 more','Start over'],function(k){if(k==3)F=[];else if(k<2)F.push(1-k);else for(var i=0;i<90;i++)F.push(r()<HID?1:0);if(F.length>1000)F=F.slice(0,1000);draw()});
+function count(){return F.reduce(function(a,b){return a+b},0)}
+// logarithm of the chance of exactly these flips, in this order; 0 times log 0 counts as 0
+function ll(p){var h=count(),t=F.length-h;return(h?h*Math.log(p):0)+(t?t*Math.log(1-p):0)}
+function odds(l){if(l===-1/0)return'impossible';var e=-l/Math.LN10;if(e<1e-12)return'certain';return e<6?'about 1 in '+D.fmt(Math.pow(10,e),e<1?1:0):'about 1 in 10 to the power '+D.fmt(e,0)}
+function range(){var n=F.length,b=count()/n,L=ll(b)-Math.log(10);function f(a,c){for(var i=0;i<50;i++){var m=(a+c)/2;if(ll(m)>=L)a=m;else c=m}return a}return[ll(0)>=L?0:f(b,0),ll(1)>=L?1:f(b,1)]}
+function draw(){var n=F.length,h=count(),b=n?h/n:null,top=n?ll(b):0,rel=function(q){return Math.exp(ll(q)-top)},R=n?range():[0,1],i;
+ P.begin().rect(R[0],0,R[1],1,'#eef3ea').axes([0,.25,.5,.75,1],[],'chance of heads');
+ P.text(n>24?'the last 24 of '+n+' flips':n?'the flips':'no flips yet',0,1.08,D.ink2,'left',12,0,-44);var w=Math.min(20,(P.W-28)/24);F.slice(-24).forEach(function(v,i){var x=P.X(0)+w*(i+.5),y=30,g=P.g;g.beginPath();g.arc(x,y,w*.42,0,7);g.fillStyle=v?D.orange:'#fff';g.fill();g.strokeStyle=v?D.orange:D.gray;g.lineWidth=1.5;g.stroke();g.font='650 '+Math.round(w*.55)+'px system-ui';g.fillStyle=v?'#fff':D.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(v?'H':'T',x,y+.5)});
+ var a=[];for(i=0;i<=400;i++)a.push([i/400,rel(i/400)]);if(n){a.push([b,1]);a.sort(function(x,y){return x[0]-y[0]})}P.path([[0,0]].concat(a,[[1,0]]),null,0,'rgba(42,120,214,.12)').path(a,D.blue,3);
+ if(n)P.line([b,0],[b,1],D.green,2,[6,5]).dot(b,1,D.green,8,'t');P.line([p,0],[p,rel(p)],D.ink,2).dot(p,rel(p),D.ink,9,'o','#fff');
+ D.say('d',n?'You have seen '+h+(h==1?' head':' heads')+' in '+n+(n==1?' flip.':' flips.'):'You have seen no flips, so every coin explains them equally well and there is no best one.');
+ D.say('s',n?'With a chance of '+D.fmt(p)+', this exact row of flips is '+odds(ll(p))+'. The best coin has a chance of '+D.fmt(b,3)+', which is the share of heads, and for it the row is '+odds(top)+'.':'');
+ D.say('b',n?'Coins from '+D.fmt(R[0])+' to '+D.fmt(R[1])+' are at least a tenth as good as the best one. That is the green band.':'');
+ window.T={state:function(){return{n:n,h:h,p:p,best:b,R:R,rel:rel(p),l:Math.exp(ll(p)),F:F}},rel:rel}}
+P.drag({points:function(){var a=[],i,y=T.rel(p);for(i=0;i<=20;i++)a.push([p,y*i/20]);return a},move:function(i,x){p=Math.round(x*100)/100;sp.set(p);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

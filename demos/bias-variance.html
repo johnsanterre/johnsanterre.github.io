@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Too stiff, too loose</title><link rel="stylesheet" href="demo.css"><style>.leg{font-size:13px;margin:4px 0 8px}</style></head><body><main>
+<h1>Too stiff, too loose</h1>
+<p>A gardener reads the temperature in a greenhouse 13 times in one day and fits a polynomial to the readings. The readings carry errors, so another day like it would give another curve. The faint curves are fits to earlier days. Set the degree, redraw the day, or drag a reading up and down.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Today's readings, today's fitted curve, earlier fitted curves and the true temperature"></canvas><p class="leg">Dashed: the true temperature. <span style="color:#c2571a">Thick orange</span>: today's fit.</p><canvas id="e" style="cursor:pointer;touch-action:manipulation" aria-label="Bias, spread and total miss for each degree from 0 to 9"></canvas><p class="leg"><span style="color:#783ca0">■</span> shared miss (bias) &nbsp; <span style="color:#2a78d6">●</span> scatter (square root of variance) &nbsp; <span style="color:#0b0b0b">▲</span> both together</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Draw 25 days at degree 1 and at degree 9. In which case do the curves agree with each other and still miss the truth? Then make the readings less noisy. Does the best degree go up or down, and why?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=13,G=73,K=10,deg=1,sd=2,Z=[],r=D.rng(5),x=[],g=[],q=[],h=[],i,j,k;
+function f(t){var u=2*Math.PI*(t-9)/24;return 18+6*Math.sin(u)+1.6*Math.sin(2*u+.8)}
+for(i=0;i<N;i++)x.push(2*i);for(i=0;i<G;i++)g.push(i/3);
+// polynomials made perpendicular on the 13 hours, one degree at a time, so that a fit is a sum of separate terms
+for(k=0;k<K;k++){var a=k?q[k-1].map(function(v,i){return v*(x[i]/12-1)}):x.map(function(){return 1}),b=k?h[k-1].map(function(v,i){return v*(g[i]/12-1)}):g.map(function(){return 1});for(var w=0;w<2;w++)for(j=0;j<k;j++){var c=a.reduce(function(s,v,i){return s+v*q[j][i]},0);a=a.map(function(v,i){return v-c*q[j][i]});b=b.map(function(v,i){return v-c*h[j][i]})}c=Math.sqrt(a.reduce(function(s,v){return s+v*v},0));q.push(a.map(function(v){return v/c}));h.push(b.map(function(v){return v/c}))}
+function fit(y,d){var o=g.map(function(){return 0});for(var k=0;k<=d;k++){var c=0,i;for(i=0;i<N;i++)c+=q[k][i]*y[i];for(i=0;i<G;i++)o[i]+=c*h[k][i]}return o}
+var T=g.map(f),Fx=x.map(f);
+// exact values over all possible days, averaged over the day: no sampling is needed because a fit is linear in the readings
+function parts(d){var m=fit(Fx,d),b=0,v=0;for(var i=0;i<G;i++){b+=Math.pow(m[i]-T[i],2)/G;for(var k=0;k<=d;k++)v+=sd*sd*h[k][i]*h[k][i]/G}return{b:Math.sqrt(b),v:Math.sqrt(v),t:Math.sqrt(b+v)}}
+function day(){var a=[];for(var i=0;i<N;i++)a.push({z:r.n(),s:0});Z.unshift(a);if(Z.length>26)Z.pop()}
+function read(a){return a.map(function(p,i){return Fx[i]+sd*p.z+p.s})}
+for(i=0;i<9;i++)day();
+var P=D.plot('cv',{x:[-.6,24.6],y:[4,32],ratio:.6,pad:[34,12,10,36]}),Q=D.plot('e',{x:[-.5,9.5],y:[0,5],ratio:.42,pad:[34,12,10,36]});
+var sl=D.slider('ui',{id:'d',label:'Degree',min:0,max:9,step:1,value:deg,show:function(v){return D.fmt(v,0)},on:function(v){deg=v;draw()}});
+D.slider('ui',{id:'sd',label:'Noise',min:0,max:4,step:.25,value:sd,on:function(v){sd=v;draw()}});
+D.buttons('ui',['Redraw the day','Draw 25 days'],function(b){for(var i=0;i<(b?25:1);i++)day();draw()});
+function pts(o){return o.map(function(v,i){return[g[i],v]})}
+function draw(){P.begin().axes([0,6,12,18,24],[10,20,30],'hour of the day','',null,function(v){return v+'°'});P.clip();for(var i=Z.length-1;i>0;i--)P.path(pts(fit(read(Z[i]),deg)),'rgba(42,120,214,.28)',1.5);P.path(pts(T),D.ink,2,null,[6,5]).path(pts(fit(read(Z[0]),deg)),D.orange,3.5);read(Z[0]).forEach(function(v,i){P.dot(x[i],v,D.ink,5,'o','#fff')});P.g.restore();
+ var S=[],d;for(d=0;d<K;d++)S.push(parts(d));var m=S.reduce(function(a,s,i){return s.t<S[a].t-1e-9?i:a},0),s=S[deg];Q.begin().rect(deg-.45,0,deg+.45,5,'#eeeee9').axes([],[0,2.5,5],'degree of the polynomial','',null,function(v){return D.fmt(v,1)+'°'});for(d=0;d<K;d++)Q.text(String(d),d,0,D.ink2,'center',12,0,10);
+ [['t',D.ink,'t'],['b',D.purple,'s'],['v',D.blue,'o']].forEach(function(l){Q.path(S.map(function(s,i){return[i,s[l[0]]]}),l[1],2);S.forEach(function(s,i){Q.dot(i,s[l[0]],l[1],i==deg?6:4,l[2])})});
+ var n=function(v){return v.toFixed(1)+'°'};D.say('a','Averaged over all possible days, a degree '+deg+' fit still misses the truth by about '+n(s.b)+'. That shared miss is the bias. Single days scatter around that average by about '+n(s.v)+'.');
+ D.say('b',s.b<.05&&s.v<.05?'Neither one matters here.':Math.abs(s.b-s.v)<.15?'The two are about equal, so a typical fit is wrong by about '+n(s.t)+'.':s.b>s.v?'The shared miss is larger. The curve is too stiff, and more days like this one would not change that. A typical fit is wrong by about '+n(s.t)+'.':'The scatter is larger. The curve bends toward the errors of its own day. A typical fit is wrong by about '+n(s.t)+'.');
+ D.say('c',deg==m?'With this much noise, no other degree from 0 to 9 has a smaller typical miss.':'With this much noise, a '+(m>deg?'higher':'lower')+' degree would have a smaller typical miss.')}
+P.drag({points:function(){return read(Z[0]).map(function(v,i){return[x[i],v]})},move:function(i,_,y){Z[0][i].s=y-Fx[i]-sd*Z[0][i].z;draw()}});
+Q.c.addEventListener('click',function(e){var b=Q.c.getBoundingClientRect();deg=Math.max(0,Math.min(9,Math.round(Q.inv(e.clientX-b.left,0)[0])));sl.set(deg);draw()});
+D.ready(draw);window.T={state:function(){return{deg:deg,sd:sd,days:Z.length,y:read(Z[0]),fit:fit(read(Z[0]),deg),x:x,g:g,truth:T,Fx:Fx,S:Array.from({length:K},function(_,d){return parts(d)})}},time:function(){var t=performance.now();draw();return performance.now()-t}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

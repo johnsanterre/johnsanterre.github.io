@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Is this branch worth keeping?</title><link rel="stylesheet" href="demo.css"><style>#tab td,#tab th{padding:4px 7px;font-size:14px}</style></head><body><main>
+<h1>Is this branch worth keeping?</h1>
+<p>This tree guesses which shoe orders come back to the shop. Squares came back and circles were kept, and the number under a leaf counts its mistakes in training. A pessimistic judge adds a penalty for every leaf. Click a question in the tree to put its branch on trial.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:pointer;touch-action:manipulation" aria-label="A decision tree for returned shoe orders, with counts in every box and the branch on trial outlined"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="h" class="k"></p><table id="tab"><tr><th></th><th scope="col">Mistakes</th><th scope="col">Leaves</th><th scope="col">With penalty</th></tr><tr><th scope="row">Keep the branch</th><td></td><td></td><td></td></tr><tr><th scope="row">Cut to one leaf</th><td></td><td></td><td></td></tr></table><p id="a" style="margin-top:8px"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>One branch makes exactly as many mistakes as the single leaf that would replace it. Find it. Then raise the penalty and prune from the bottom each time. Which question is the last to go, and why?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// each node: question, [came back, kept], yes branch, no branch. The counts are made up.
+function n(q,c,y,z){return{q:q,c:c,k:y?[y,z]:null,cut:false}}
+var root=n('online?',[30,50],n('tried on?',[24,16],n('',[6,12]),n('black?',[18,4],n('',[9,2]),n('',[9,2]))),n('by card?',[6,34],n('weekday?',[2,26],n('',[0,25]),n('',[2,1])),n('gift?',[4,8],n('',[3,1]),n('',[1,7])))),pen=.5,I=[],sel;
+(function g(v,d,up){v.d=d;v.up=up;if(v.k){I.push(v);v.k.forEach(function(w){g(w,d+1,v)})}})(root,0,null);sel=I[4];
+function err(v){return Math.min(v.c[0],v.c[1])}
+function sub(v){if(!v.k||v.cut)return[err(v),1];var a=sub(v.k[0]),b=sub(v.k[1]);return[a[0]+b[0],a[1]+b[1]]}
+function branch(v){var a=sub(v.k[0]),b=sub(v.k[1]);return[a[0]+b[0],a[1]+b[1]]}
+function live(v){for(v=v.up;v;v=v.up)if(v.cut)return false;return true}
+function prune(){I.forEach(function(v){v.cut=false});I.slice().reverse().forEach(function(v){var s=branch(v);if(err(v)+pen<=s[0]+pen*s[1]+1e-9)v.cut=true})}
+var B=D.buttons('ui',['Cut this branch','Next branch'],function(k){if(k){var i=I.indexOf(sel);do{i=(i+1)%I.length}while(!live(I[i]));sel=I[i]}else sel.cut=!sel.cut;draw()});
+D.slider('ui',{id:'pen',label:'Penalty',min:0,max:8,step:.5,value:pen,show:function(v){return D.fmt(v,1)},on:function(v){pen=v;draw()}});
+D.buttons('ui',['Prune from the bottom','Put everything back'],function(k){if(k)I.forEach(function(v){v.cut=false});else prune();while(!live(sel))sel=sel.up;draw()});
+var P=D.plot('cv',{x:[0,7],y:[0,1],ratio:.8}),Y=function(v){return 32+v.d*108};
+(function(){var k=0;(function g(v){if(v.k){v.k.forEach(g);v.x=(v.k[0].x+v.k[1].x)/2}else v.x=k+++.5})(root)})();
+function draw(){P.o.ratio=418/P.c.clientWidth;P.o.y=[418,0];P.begin();var g=P.g;(function link(v){if(!v.k)return;v.k.forEach(function(w,i){g.globalAlpha=live(w)?1:.22;P.line([v.x,Y(v)+37],[w.x,Y(w)-33],D.line,1.5);P.text(i?'no':'yes',w.x,Y(w)-28,D.ink2,'center',12);link(w)})})(root);
+ (function box(v){var leaf=!v.k||v.cut,u=6/P.sx,x=P.X(v.x),y=Y(v);g.globalAlpha=live(v)?1:.22;g.fillStyle=leaf?(v.c[0]>v.c[1]?'#f6e3d8':'#dfeafa'):'#fff';g.fillRect(x-20,y-19,40,38);g.strokeStyle=v===sel?D.ink:D.gray;g.lineWidth=v===sel?3.5:1;g.strokeRect(x-20,y-19,40,38);
+  P.dot(v.x-u*1.6,y-9,D.orange,4.5,'s').text(String(v.c[0]),v.x+u,y-9,D.ink,'center',13,0,1).dot(v.x-u*1.6,y+9,D.blue,4.5).text(String(v.c[1]),v.x+u,y+9,D.ink,'center',13,0,1);P.text(leaf?String(err(v)):v.q,v.x,y+29,leaf?D.purple:D.ink,'center',leaf?14:12,0,0,1);if(v.k)v.k.forEach(box);g.globalAlpha=1})(root);
+ var b=branch(sel),e=err(sel),A=b[0]+pen*b[1],C=e+pen,t=D.$('tab').rows,w=sub(root),f=function(v){return D.fmt(v,1)};B.el[0].textContent=sel.cut?'Grow it back':'Cut this branch';
+ [[b[0],b[1],f(A)],[e,1,f(C)]].forEach(function(r,i){r.forEach(function(v,j){t[i+1].cells[j+1].textContent=v})});
+ D.say('h','On trial: '+sel.q);D.say('a','The branch saves '+(e-b[0])+(e-b[0]==1?' mistake':' mistakes')+' and costs '+(b[1]-1)+' extra '+(b[1]==2?'leaf':'leaves')+'. '+(Math.abs(A-C)<1e-9?'The two totals tie, and a tie goes to the smaller tree, so cut it.':A<C?'Its total is lower, so it is worth keeping.':'The single leaf has the lower total, so cut it.'));
+ D.say('b','The whole tree now makes '+w[0]+' mistakes on 80 training orders with '+w[1]+(w[1]==1?' leaf':' leaves')+'. Its pessimistic error is ('+w[0]+' + '+f(pen)+' × '+w[1]+') / 80, or '+D.pct((w[0]+pen*w[1])/80,1)+'.')}
+P.c.addEventListener('click',function(e){var r=P.c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=40,k=null;I.forEach(function(v){var d=Math.hypot(P.X(v.x)-x,Y(v)+6-y);if(live(v)&&d<b){b=d;k=v}});if(k){sel=k;draw()}});
+D.ready(draw);window.T={state:function(){return{pen:pen,sel:sel.q,tree:JSON.parse(JSON.stringify(root,function(k,v){return k==='up'?undefined:v})),whole:sub(root),cuts:I.filter(function(v){return v.cut&&live(v)}).map(function(v){return v.q}),pos:I.map(function(v){return[v.q,P.X(v.x),Y(v)]})}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

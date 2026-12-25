@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One example, a few, or all of them</title><link rel="stylesheet" href="demo.css">
+<style>label{grid-template-columns:7.6em 1fr 3em}</style></head><body><main>
+<h1>One example, a few, or all of them</h1>
+<p>Three learners fit the same line to the same 200 examples. One changes its weights after every example, one after every 20, and one only after reading all 200. Drag the marker on the lower chart, or press Run, to let them read.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Map of slope and intercept with the path of each learner toward the lowest loss"></canvas><canvas id="ls" aria-label="Loss of each learner against the number of examples read"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="t"></p><p id="u"></p></div></div></div>
+<p class="try"><b>Try this</b>After one pass over the data, who is closest to the bottom? Now read all five passes and look at the last part of each path. Which learner never quite stands still, and what does a smaller learning rate do about it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=200,E=5,r=D.rng(5),X=[],Y=[],B=[1,20,200],col=[D.orange,D.blue,D.green],sh=['s','o','t'],lr=.06,at=200,pick=0,i;for(i=0;i<N;i++){X.push(r()*4-1);Y.push(.6+1.1*X[i]+.9*r.n())}
+var ord=[];for(i=0;i<E;i++){var o=[];for(var j=0;j<N;j++)o.push(j);ord=ord.concat(D.rng(31+i).shuffle(o))}
+function mean(f){for(var s=0,i=0;i<N;i++)s+=f(X[i],Y[i]);return s/N}
+var mx=mean(function(x){return x}),my=mean(function(x,y){return y}),v=mean(function(x){return(x-mx)*(x-mx)}),W=[mean(function(x,y){return(x-mx)*(y-my)})/v];W[1]=my-W[0]*mx;
+var least=mean(function(x,y){var e=W[0]*x+W[1]-y;return e*e/2});
+function loss(w){var a=w[0]-W[0],b=w[1]-W[1]+mx*a;return least+(v*a*a+b*b)/2}
+// a real run: every update uses the mean gradient of its own batch, and each pass is shuffled anew
+function go(b){var w=[-.6,3],p=[w],k,q,g,e;for(k=0;k<N*E;k+=b){g=[0,0];for(q=k;q<k+b;q++){e=w[0]*X[ord[q]]+w[1]-Y[ord[q]];g[0]+=e*X[ord[q]]/b;g[1]+=e/b}w=[w[0]-lr*g[0],w[1]-lr*g[1]];p.push(w)}return p}
+var R,P=D.plot('cv',{x:[-1,2],y:[-.4,3.4],ratio:.62,pad:[34,14,26,36]}),Q=D.plot('ls',{x:[0,1000],y:[0,3],ratio:.4,pad:[34,18,26,36]});
+D.buttons('ui',['Every 1','Every 20','All 200'],function(k){pick=k;draw()},{pick:0,label:'Update after'});
+var sa=D.slider('ui',{id:'at',label:'Examples read',min:0,max:1000,step:20,value:at,show:function(v){return D.fmt(v,0)},on:function(v){run.stop();at=v;draw()}});D.slider('ui',{id:'lr',label:'Learning rate',min:.01,max:.2,step:.01,value:lr,on:function(v){lr=v;all();draw()}});
+var run=D.play(function(){if(at>=1000)return false;at+=20;draw();return at<1000},90);D.buttons('ui',['Run','Back to start'],function(k){run.stop();if(k||at>=1000)at=0;draw();if(!k)run.start()});
+function all(){R=B.map(go)}
+function ring(l){var o=[],s=Math.sqrt(2*l);for(var i=0;i<=80;i++){var t=i/80*2*Math.PI,a=s*Math.cos(t)/Math.sqrt(v);o.push([W[0]+a,W[1]-mx*a+s*Math.sin(t)])}return o}
+function draw(){sa.set(at);P.begin().axes([-1,0,1,2],[0,1,2,3],'slope','').text('intercept',-1,3.4,D.ink2,'left',12,-26,-13);P.clip();[.03,.12,.3,.6,1.1,1.8,2.8,4].forEach(function(l){P.path(ring(l),D.line,1)});
+ var ks=[0,1,2].filter(function(k){return k!=pick}).concat([pick]);ks.forEach(function(k){P.g.globalAlpha=k==pick?1:.35;var p=R[k].slice(0,Math.floor(at/B[k])+1);P.path(p,col[k],k==pick?2:1.5);if(k&&k==pick)p.forEach(function(q){P.dot(q[0],q[1],col[k],3)});P.g.globalAlpha=1});P.g.restore();P.dot(W[0],W[1],D.ink,7,'x');ks.forEach(function(k){var q=R[k][Math.floor(at/B[k])];P.dot(q[0],q[1],col[k],k==pick?9:6,sh[k],'#fff')});
+ Q.begin().axes([0,200,400,600,800,1000],[0,1,2,3],'examples read','').text('loss on all 200',0,3,D.ink2,'left',12,-26,-13);Q.line([0,least],[1000,least],D.ink2,1.5,[4,4]);Q.line([at,0],[at,3],D.ink,1.5);
+ ks.forEach(function(k){var p=[],b=B[k],n=Math.floor(at/b);for(var i=0;i<=n;i++){if(i&&b>1)p.push([i*b,loss(R[k][i-1])]);p.push([i*b,loss(R[k][i])])}if(n*b<at)p.push([at,loss(R[k][n])]);Q.clip();Q.path(p,col[k],k==pick?3:1.8);Q.g.restore();Q.dot(at,loss(R[k][n]),col[k],k==pick?7:5,sh[k],'#fff')});Q.dot(at,2.8,'#fff',7,'o',true);
+ var L=B.map(function(b,k){return loss(R[k][Math.floor(at/b)])}),n=at/B[pick];
+ n=Math.floor(n);D.say('s',!at?'Nobody has read anything yet. All three start from the same weights.':'After '+D.fmt(at,0)+' examples, the learner that updates '+['after every example','after every 20 examples','after all 200 examples'][pick]+' has made '+D.fmt(n,0)+(n==1?' update':' updates')+'. Its loss is '+D.fmt(L[pick])+', and the lowest possible is '+D.fmt(least)+'.');
+ D.say('t','Loss now: '+D.fmt(L[0],3)+' for every 1 (square), '+D.fmt(L[1],3)+' for every 20 (circle), '+D.fmt(L[2],3)+' for all 200 (triangle).');
+ D.say('u',['One example is a poor guide to all 200, so this path shakes even when it is close.','Twenty examples together give a fair idea of the slope, so this path is steadier.','All 200 give the exact slope, so this path never shakes, but each update costs a whole pass.'][pick]+' The loss here is half of the mean squared miss.');
+ window.T={state:function(){return{X:X,Y:Y,ord:ord,W:W,least:least,L:L,at:at,lr:lr,R:R,pick:pick,start:loss([-.6,3])}}}}
+Q.drag({points:function(){var a=[];for(var y=0;y<=3;y+=.25)a.push([at,y]);return a},move:function(i,x){run.stop();at=Math.round(x/20)*20;draw()},press:function(x){run.stop();at=Math.max(0,Math.min(1000,Math.round(x/20)*20));draw()}});all();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

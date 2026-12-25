@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Shapes that k-means cuts wrong</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Shapes that k-means cuts wrong</h1>
+<p>The shape of a mark shows the group it truly came from. The color shows the cluster that k-means put it in, and the shaded regions show where each center rules. Choose a data set, change the number of clusters, or drag a center and let go.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points from known groups, colored by k-means cluster, with movable centers and straight borders between their regions"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>K-means reached a smaller total than the true groups have, so it did its job well. What is wrong with the job? Then raise the number of clusters on the rings. What do the extra centers do?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(4),i,SETS=[[],[],[],[]],CO=['#2a78d6','#c2571a','#2f7d4f','#783ca0','#8a887f','#a8780a'],BG=[[42,120,214],[194,87,26],[47,125,79],[120,60,160],[138,136,127],[200,150,20]],sh=['o','s','t'];
+for(i=0;i<130;i++){var t=2*Math.PI*r(),R=i<45?.75+r.n()*.16:2.75+r.n()*.17;SETS[0].push([R*Math.cos(t),R*Math.sin(t),i<45?0:1])}
+for(i=0;i<130;i++){var u=Math.PI*r(),a=i<65;SETS[1].push([(a?-.9:.9)+1.9*Math.cos(u)+r.n()*.13,(a?-.55:.55)+(a?1:-1)*1.9*Math.sin(u)+r.n()*.13,a?0:1])}
+for(i=0;i<150;i++)SETS[2].push(i<110?[-1.1+r.n()*1.02,r.n()*1.02,0]:i<130?[2.55+r.n()*.2,1.1+r.n()*.2,1]:[2.55+r.n()*.2,-1.1+r.n()*.2,2]);
+SETS[2]=SETS[2].filter(function(p){return Math.abs(p[0])<3.6&&Math.abs(p[1])<3.2});
+[[-2.1,1.3],[2.1,1.3],[0,-1.8]].forEach(function(m,j){for(var i=0;i<45;i++)SETS[3].push([m[0]+r.n()*.5,m[1]+r.n()*.5,j])});
+var names=['Rings','Moons','Uneven blobs','Round blobs'],K0=[2,2,3,3],d=0,k=2,X,C,G,tot,truth,best={};
+var P=D.plot('cv',{x:[-3.8,3.8],y:[-3.4,3.4],ratio:.89,equal:true});
+function near(p,C){var b=0,m=1e9;C.forEach(function(c,j){var e=(p[0]-c[0])*(p[0]-c[0])+(p[1]-c[1])*(p[1]-c[1]);if(e<m-1e-12){m=e;b=j}});return b}
+function run(C){var g,o=null,t;for(t=0;t<200;t++){g=X.map(function(p){return near(p,C)});if(o&&g.every(function(v,i){return v===o[i]}))break;o=g;C=C.map(function(c,j){var s=[0,0,0];X.forEach(function(p,i){if(g[i]===j){s[0]+=p[0];s[1]+=p[1];s[2]++}});return s[2]?[s[0]/s[2],s[1]/s[2]]:c})}return{C:C,G:g,t:X.reduce(function(s,p,i){return s+Math.pow(p[0]-C[g[i]][0],2)+Math.pow(p[1]-C[g[i]][1],2)},0)}}
+function use(o){C=o.C.map(function(c){return c.slice()});G=o.G;tot=o.t}
+// the best of 15 random starts, remembered for each data set and number of clusters
+function solve(){X=SETS[d];var key=d+'/'+k;if(!best[key]){var q=D.rng(9),b=null;for(var s=0;s<15;s++){var idx=q.shuffle(X.map(function(_,i){return i})).slice(0,k),o=run(idx.map(function(i){return[X[i][0],X[i][1]]}));if(!b||o.t<b.t)b=o}best[key]=b}use(best[key]);
+ truth=0;[0,1,2].forEach(function(c){var m=X.filter(function(p){return p[2]===c});if(!m.length)return;var a=m.reduce(function(s,p){return s+p[0]},0)/m.length,b=m.reduce(function(s,p){return s+p[1]},0)/m.length;truth+=m.reduce(function(s,p){return s+Math.pow(p[0]-a,2)+Math.pow(p[1]-b,2)},0)})}
+function rand(){var n=X.length,c2=function(v){return v*(v-1)/2},T={},A={},B={},s=0,a=0,b=0,q;X.forEach(function(p,i){T[p[2]+'_'+G[i]]=(T[p[2]+'_'+G[i]]||0)+1;A[p[2]]=(A[p[2]]||0)+1;B[G[i]]=(B[G[i]]||0)+1});for(q in T)s+=c2(T[q]);for(q in A)a+=c2(A[q]);for(q in B)b+=c2(B[q]);var e=a*b/c2(n);return(s-e)/((a+b)/2-e)}
+var S;D.buttons('ui',names,function(j){d=j;k=K0[j];S.set(k);solve();draw()},{pick:0,label:'Data set'});
+S=D.slider('ui',{id:'k',label:'Clusters',min:2,max:6,step:1,value:2,on:function(v){k=v;solve();draw()}});D.buttons('ui',['Best of 15 starts'],function(){solve();draw()});
+function draw(){P.begin();var g=P.g,st=3,x,y;for(x=0;x<P.W;x+=st)for(y=0;y<P.H;y+=st){var q=BG[near(P.inv(x+st/2,y+st/2),C)];g.fillStyle='rgba('+q+',.13)';g.fillRect(x,y,st,st)}
+ X.forEach(function(p,i){P.dot(p[0],p[1],CO[G[i]],4.5,sh[p[2]])});C.forEach(function(c,j){P.dot(c[0],c[1],CO[j],11,'o','#fff');P.dot(c[0],c[1],'#fff',4,'x')});
+ var A=rand(),nt=d<2?2:3;D.say('a','The total squared distance is '+D.fmt(tot,0)+' with '+k+' clusters. The '+nt+' true groups, each with its own center, would give '+D.fmt(truth,0)+'.');
+ D.say('b','Agreement with the true groups is '+D.fmt(A)+' on a scale where 1 is a perfect match and 0 is what chance gives.');
+ D.say('c',A>.95?'Here the groups are round, similar in size and well apart, so the nearest center is also the right one.':['Both rings have the same middle, and every border between two centers is a straight line. A ring inside a ring cannot be separated by one.','Each moon curls around the end of the other, so a straight border has to cut through both.','A center cares about distance, not about how many points a group has or how wide it is. '+(k===3?'The wide group is easily cut or loses its edge to a small neighbor.':'The wide group pulls centers toward it.'),'With the wrong number of clusters, or a poor start, even round groups are split or joined.'][d])}
+P.drag({points:function(){return C},move:function(i,x,y){C[i]=[x,y];G=X.map(function(p){return near(p,C)});tot=X.reduce(function(s,p,i){return s+Math.pow(p[0]-C[G[i]][0],2)+Math.pow(p[1]-C[G[i]][1],2)},0);draw()},done:function(){use(run(C));draw()}});
+solve();D.ready(draw);window.T={state:function(){return{d:d,k:k,X:X,C:C,G:G,tot:tot,truth:truth,A:rand()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

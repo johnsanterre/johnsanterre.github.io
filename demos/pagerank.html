@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A random reader ranks the pages</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A random reader ranks the pages</h1>
+<p>A reader starts on a random page and keeps following random links. Now and then the reader jumps to any page at all. A page ranks high when the reader is often there. Press one page and then another to add or remove a link from the first to the second.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Six pages, A to F, with arrows for the links between them. Bigger circles have a higher rank."></canvas></div>
+<div><div id="ui"></div><canvas id="q" aria-label="Bars for the long-run rank of each page, with a diamond for the share of visits so far"></canvas><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Page A has only one link pointing to it at the start, and yet it ranks second. Find out why by removing one link. Then set the jump to zero and build a small trap that the reader can never leave.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N='ABCDEF'.split(''),n=6,A=[],jump=.15,sel=-1,at,vis,total,r=D.rng(3),R,i;for(i=0;i<n;i++)A.push([0,0,0,0,0,0]);
+[[0,1],[0,2],[1,2],[2,0],[3,2],[4,3],[4,5],[5,4]].forEach(function(e){A[e[0]][e[1]]=1});
+var XY=N.map(function(_,i){var a=Math.PI*(2/3-i/3);return[1.55*Math.cos(a),1.2*Math.sin(a)]}),P=D.plot('cv',{x:[-2.05,2.05],y:[-1.6,1.6],ratio:.8,equal:true}),Q=D.plot('q',{x:[0,6],y:[0,1],ratio:.46,pad:[40,6,12,24]});
+function out(i){return A[i].reduce(function(a,b){return a+b},0)}
+function chain(j){return A.map(function(a,i){var o=out(i);return a.map(function(l){return o?j/n+(1-j)*l/o:1/n})})}
+// The long-run share of visits. Half of the time the chain stands still, which leaves the shares as they are and stops them from swinging back and forth. Squaring 40 times is about a trillion steps.
+function rank(){var M=chain(jump).map(function(a,i){return a.map(function(v,j){return v/2+(i==j?.5:0)})});for(var t=0;t<40;t++){M=M.map(function(a){return N.map(function(_,j){return a.reduce(function(s,v,k){return s+v*M[k][j]},0)})});M=M.map(function(a){var s=a.reduce(function(x,y){return x+y},0);return a.map(function(v){return v/s})})}
+ R=N.map(function(_,j){return M.reduce(function(s,a){return s+a[j]},0)/n});R.many=M.some(function(a){return a.some(function(v,j){return Math.abs(v-M[0][j])>1e-6})})}
+function restart(){run.stop();at=r.i(n);vis=[0,0,0,0,0,0];vis[at]=1;total=1}
+function step(){var o=out(at);if(!o||r()<jump)at=r.i(n);else{var k=r.i(o);for(var j=0;j<n;j++)if(A[at][j]&&k--==0){at=j;break}}vis[at]++;total++}
+var left=0,run=D.play(function(){step();draw();return --left>0},450);
+function flip(a,b){if(a!=b){A[a][b]=1-A[a][b];rank();restart()}sel=-1;draw()}
+D.slider('ui',{id:'jump',label:'Jump',min:0,max:1,step:.05,value:jump,show:function(v){return D.pct(v)},on:function(v){jump=v;rank();restart();draw()}});
+D.buttons('ui',['Walk 10 steps','Walk 1,000 steps','Start again'],function(k){run.stop();if(k==0){left=10;run.start()}else if(k==1){for(var i=0;i<1000;i++)step();draw()}else{restart();draw()}});
+D.$('ui').insertAdjacentHTML('beforeend','<div class="row" style="align-items:center"><select id="from" aria-label="Link from page"></select><span>to</span><select id="to" aria-label="Link to page"></select></div>');['from','to'].forEach(function(s,k){D.$(s).innerHTML=N.map(function(v){return'<option>'+v+'</option>'}).join('');D.$(s).selectedIndex=k});
+D.$('ui').lastChild.id='pick';D.buttons('pick',['Add or remove link'],function(){flip(D.$('from').selectedIndex,D.$('to').selectedIndex)}).el[0].parentNode.style.margin=0;
+function rad(i){return 15+30*Math.sqrt(R[i])}
+function draw(){var g=P.begin().g,i,j;
+ for(i=0;i<n;i++)for(j=0;j<n;j++)if(A[i][j]){var a=[P.X(XY[i][0]),P.Y(XY[i][1])],b=[P.X(XY[j][0]),P.Y(XY[j][1])],d=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/d,(b[1]-a[1])/d],o=A[j][i]?7:0,ra=rad(i)+3,rb=rad(j)+5,x0=a[0]+u[0]*ra-u[1]*o,y0=a[1]+u[1]*ra+u[0]*o,x1=b[0]-u[0]*rb-u[1]*o,y1=b[1]-u[1]*rb+u[0]*o;
+  g.strokeStyle=g.fillStyle=i==at?D.orange:D.gray;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-u[0]*7,y1-u[1]*7);g.stroke();g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-u[0]*11-u[1]*5.5,y1-u[1]*11+u[0]*5.5);g.lineTo(x1-u[0]*11+u[1]*5.5,y1-u[1]*11-u[0]*5.5);g.fill()}
+ for(i=0;i<n;i++){P.dot(XY[i][0],XY[i][1],D.blue,rad(i),'o',i==sel?D.ink:i==at?D.orange:'#fff');P.text(N[i],XY[i][0],XY[i][1],'#fff','center',15,0,1,1)}
+ var top=Math.max.apply(0,R.concat(vis.map(function(v){return v/total})))>.5?1:.5,h=function(v){return v/top};Q.begin().axes([],[0,.5,1],'','',null,function(v){return D.pct(v*top)});for(i=0;i<n;i++){Q.rect(i+.2,0,i+.8,h(R[i]),'rgba(42,120,214,.55)');Q.text(N[i],i+.5,0,D.ink,'center',13,0,14,1);if(!vis[i])continue;var x=Q.X(i+.5),y=Q.Y(h(vis[i]/total));Q.g.save();Q.g.translate(x,y);Q.g.rotate(Math.PI/4);Q.g.fillStyle=D.orange;Q.g.strokeStyle='#fff';Q.g.lineWidth=1.5;Q.g.fillRect(-5,-5,10,10);Q.g.strokeRect(-5,-5,10,10);Q.g.restore()}
+ var m=Math.max.apply(0,R),w=N.filter(function(_,i){return m-R[i]<1e-6});
+ D.say('s','Blue bars are the long-run ranks. '+(w.length==n?'All six pages rank equally.':w.length>1?'Pages '+w.slice(0,-1).join(', ')+' and '+w[w.length-1]+' share the top rank, with '+D.pct(m)+' each.':'Page '+w[0]+' ranks first, with '+D.pct(m)+' of all visits.')+' Orange diamonds are the shares after '+D.fmt(total,0)+(total==1?' visit.':' visits.'));
+ var z=N.filter(function(_,i){return R[i]<1e-6}),de=N.filter(function(_,i){return !out(i)});
+ D.say('w',jump==1?'The reader always jumps, so the links do not matter.':jump==0&&R.many?'Without jumps the reader can be trapped in different places, so the visits depend on the first page. The bars are an average over all six starts.':jump==0&&z.length?'Without jumps the reader ends up in a part of the web that has no way out. '+(z.length>1?'Pages ':'Page ')+z.join(', ')+(z.length>1?' are':' is')+' never seen again, and the rank falls to 0%.':de.length?(de.length>1?'Pages ':'Page ')+de.join(', ')+(de.length>1?' have':' has')+' no links out, so from there the reader jumps to any page.':'The reader is on page '+N[at]+(sel<0?'.':'. Now press the page that '+N[sel]+' should link to.'))}
+P.drag({press:function(x,y){var b=-1,m=.55;XY.forEach(function(p,i){var d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;b=i}});if(b<0||b==sel){sel=-1;draw()}else if(sel<0){sel=b;draw()}else flip(sel,b)}});P.c.style.cursor='pointer';
+rank();restart();window.T={state:function(){return{A:A,R:R.slice(),many:R.many,jump:jump,vis:vis,total:total,at:at,XY:XY}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

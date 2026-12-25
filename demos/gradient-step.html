@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How far to go in one step</title><link rel="stylesheet" href="demo.css">
+<style>label{grid-template-columns:7em 1fr 3em}</style></head><body><main>
+<h1>How far to go in one step</h1>
+<p>The curve is the loss for each value of one weight. Gradient descent reads the slope where it stands and moves against it by the learning rate times that slope. Change the learning rate, or drag the hollow circle to start somewhere else.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A loss curve with the path of gradient descent on it"></canvas><canvas id="ls" aria-label="The loss after each step"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="r"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the learning rate that reaches the bottom in a single step. Then find the one at which the path never gets closer and never gets farther away. How are the two numbers related?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var lr=.12,w0=-3,n=8,K=1.25,B=3,F=1,CAP=40;
+function J(w){return K/2*(w-B)*(w-B)+F}function G(w){return K*(w-B)}
+function path(){var a=[w0],w=w0;while(a.length<=n&&w>=-4&&w<=10){w=w-lr*G(w);a.push(w)}return a}
+var P=D.plot('cv',{x:[-4,10],y:[0,32],ratio:.64,pad:[36,14,26,36]}),Q=D.plot('ls',{x:[0,10],y:[0,32],ratio:.4,pad:[36,14,26,36]});
+var a=D.slider('ui',{id:'lr',label:'Learning rate',min:.02,max:2,step:.02,value:lr,on:function(v){lr=v;n=Math.max(n,1);draw()}}),z=D.slider('ui',{id:'w0',label:'Start',min:-4,max:10,step:.1,value:w0,on:function(v){w0=v;draw()}});
+function over(){var a=path(),w=a[a.length-1];return a.length<=n||w<-4||w>10||Math.abs(G(w))<.01||n>=CAP}
+function step(){if(over())return false;n++;draw();return!over()}
+var run=D.play(step,300);D.buttons('ui',['Step','Run','Back to start'],function(k){run.stop();if(k==0)step();else if(k==1){if(over())n=0;draw();run.start()}else{n=0;draw()}});
+function draw(){var p=path(),m=p.length-1,w=p[m],out=w<-4||w>10,g=G(w),q=lr*K,t;z.set(w0);
+ P.begin().axes([-4,-2,0,2,4,6,8,10],[0,10,20,30],'weight','').text('loss',-4,32,D.ink2,'left',12,-28,-13);P.fn(J,D.blue,3);P.clip();P.path(p.map(function(v){return[v,J(v)]}),D.orange,2);if(!out)P.line([w-1.6,J(w)-1.6*g],[w+1.6,J(w)+1.6*g],D.green,2.5,[6,4]);P.g.restore();
+ p.forEach(function(v,i){if(i&&v>=-4&&v<=10)P.dot(v,J(v),D.orange,i==m?8:4)});P.dot(w0,J(w0),'#fff',8,'o',true);
+ Q.o.x[1]=Math.max(10,m);Q.begin().axes(Q.o.x[1]>20?[0,10,20,30,40].filter(function(v){return v<=Q.o.x[1]}):Q.o.x[1]>10?[0,5,10,15,20].filter(function(v){return v<=Q.o.x[1]}):[0,2,4,6,8,10],[0,15,30],'steps taken','').text('loss',0,32,D.ink2,'left',12,-28,-13);Q.clip();Q.path(p.map(function(v,i){return[i,J(v)]}),D.orange,2);Q.g.restore();p.forEach(function(v,i){if(J(v)<=32)Q.dot(i,J(v),D.orange,3.5)});
+ D.say('s',!m?'No step has been taken. The slope here is '+D.fmt(g)+', so the first step will be '+D.fmt(lr)+' times '+D.fmt(Math.abs(g))+', which is '+D.fmt(Math.abs(lr*g))+(Math.abs(g)<1e-9?'.':g>0?' to the left.':' to the right.'):out?'Step '+m+' left the picture. The weight is now '+D.fmt(w)+' and the loss is '+D.fmt(J(w))+'.':'After '+m+(m==1?' step':' steps')+' the weight is '+D.fmt(w,3)+' and the loss is '+D.fmt(J(w),3)+'. The lowest loss on the curve is '+D.fmt(F)+'.');
+ if(Math.abs(w0-B)<1e-9)t='The slope is zero at the start, so no learning rate can move the weight.';else if(Math.abs(q-1)<1e-9)t='This rate takes the weight to the bottom in one step.';else if(q<1)t='Each step removes '+D.pct(q,1)+' of the distance to the bottom, always from the same side.'+(q<.2?' That is slow.':'');else if(q<2-1e-9)t='Each step jumps over the bottom, and lands closer than before. '+D.pct(q-1,1)+' of the distance is left each time.';else if(q<2+1e-9)t='Each step jumps over the bottom and lands exactly as far away on the other side, forever.';else t='Each step jumps over the bottom and lands farther away, at '+D.fmt(q-1)+' times the distance. The slope there is steeper, so the next step is longer still.';D.say('r',t);
+ window.T={state:function(){return{p:p,lr:lr,out:out,m:m,J:p.map(J)}}}}
+P.drag({points:function(){return[[w0,J(w0)]]},move:function(i,x){run.stop();w0=Math.round(x*10)/10;draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

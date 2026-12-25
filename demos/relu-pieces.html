@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Bends build a curve</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Bends build a curve</h1>
+<p>A ReLU unit is flat up to one point and rises or falls in a straight line after it. Add a few of them to a straight line and you get a line with bends. In the lower picture each numbered handle is one unit. Drag it sideways to move its bend, and up or down to change how sharply the line turns there.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Customers in a cafe by hour of the day, with the line that the units build"></canvas><canvas id="q" aria-label="One handle for each unit: its place is the bend, and its height is the change in slope"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Fit the points as well as you can by hand with three units. Then press the button that fits the slopes and see how much was left. How many units does it take before one more hardly helps, and where would you put the next bend?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(12),X=[],T,A,sel=0,B,E,i;for(i=6;i<=22;i+=.5)X.push([i,10+34*Math.exp(-Math.pow((i-9.2)/2,2))+44*Math.exp(-Math.pow((i-17.6)/2.4,2))+r.n()*1.6]);T=[8.5,12,17];A=[-14,16,-13];
+var P=D.plot('cv',{x:[6,22],y:[-10,70],ratio:.58,pad:[34,12,10,36]}),Q=D.plot('q',{x:[6,22],y:[-40,40],ratio:.4,pad:[34,12,10,36]});
+function relu(z){return z>0?z:0}
+function solve(M,y){var n=y.length,a=M.map(function(m,i){return m.concat(y[i])});for(var i=0;i<n;i++){var p=i;for(var j=i;j<n;j++)if(Math.abs(a[j][i])>Math.abs(a[p][i]))p=j;var t=a[i];a[i]=a[p];a[p]=t;for(j=0;j<n;j++)if(j!=i){var m=a[j][i]/a[i][i];for(var k=i;k<=n;k++)a[j][k]-=m*a[i][k]}}return a.map(function(v,i){return v[n]/v[i]})}
+function ls(F,y,pen){var n=F[0].length,M=[],b=[];for(var i=0;i<n;i++){M.push([]);for(var j=0;j<n;j++)M[i].push(F.reduce(function(s,f){return s+f[i]*f[j]},0)+(i==j?pen[i]:0));b.push(F.reduce(function(s,f,k){return s+f[i]*y[k]},0))}return solve(M,b)}
+// the straight line under the units is always the least squares choice for the units as they stand
+function base(){B=ls(X.map(function(p){return[1,p[0]-14]}),X.map(function(p){return p[1]-units(p[0])}),[0,0]);E=Math.sqrt(X.reduce(function(s,p){return s+Math.pow(p[1]-f(p[0]),2)},0)/X.length)}
+function units(x){return T.reduce(function(s,t,j){return s+A[j]*relu(x-t)},0)}
+function f(x){return B[0]+B[1]*(x-14)+units(x)}
+// least squares for all slopes at once; the tiny penalty keeps the answer finite when two bends meet
+function fit(){var w=ls(X.map(function(p){return[1,p[0]-14].concat(T.map(function(t){return relu(p[0]-t)}))}),X.map(function(p){return p[1]}),[0,0].concat(T.map(function(){return .001})));A=w.slice(2).map(function(v){return Math.max(-40,Math.min(40,v))})}
+var sn=D.slider('ui',{id:'n',label:'Units',min:0,max:8,step:1,value:3,on:function(v){while(T.length>v){T.pop();A.pop()}while(T.length<v){var s=[6].concat(T,[22]).sort(function(a,b){return a-b}),g=0,at=14;for(var i=1;i<s.length;i++)if(s[i]-s[i-1]>g+1e-9){g=s[i]-s[i-1];at=(s[i]+s[i-1])/2}T.push(Math.round(at*10)/10);A.push(0);sel=T.length-1}sel=Math.max(0,Math.min(sel,T.length-1));list();draw()}});
+D.buttons('ui',['Fit the slopes for me','Spread the bends evenly'],function(k){if(k==0)fit();else T=T.map(function(_,j){return 6+16*(j+1)/(T.length+1)});list();draw()});
+var box=document.createElement('div');box.id='pk';D.$('ui').appendChild(box);
+var st=D.slider('ui',{id:'t',label:'Bend at hour',min:6,max:22,step:.1,value:6,on:function(v){if(T.length){T[sel]=v;draw()}}}),sl=D.slider('ui',{id:'a',label:'Change in slope',min:-40,max:40,step:.5,value:0,on:function(v){if(T.length){A[sel]=v;draw()}}});
+function list(){box.innerHTML='<label class="pick"><span>Unit to move</span><select id="un"></select></label>';var u=D.$('un');u.innerHTML=T.map(function(_,j){return'<option>Unit '+(j+1)+'</option>'}).join('')||'<option>none</option>';u.selectedIndex=T.length?sel:0;u.onchange=function(){sel=this.selectedIndex;sync();draw()};sync()}
+function sync(){st.el.disabled=sl.el.disabled=!T.length;if(T.length){st.set(T[sel]);sl.set(A[sel]);D.$('un').selectedIndex=sel}}
+function draw(){base();P.begin().axes([6,10,14,18,22],[0,20,40,60],'hour of the day','customers');P.clip();T.forEach(function(t){P.line([t,-10],[t,60],'rgba(82,81,78,.28)',1,[3,4])});
+ X.forEach(function(p){P.dot(p[0],p[1],D.gray,3.5)});var k=[6].concat(T.slice().sort(function(a,b){return a-b}),[22]);P.path(k.map(function(x){return[x,f(x)]}),D.blue,3);T.forEach(function(t,j){P.dot(t,f(t),j==sel?D.orange:D.blue,5.5,'o','#fff')});P.g.restore();
+ Q.begin().axes([6,10,14,18,22],[-40,0,40],'where the line bends','change in slope').line([6,0],[22,0],D.line,1);T.forEach(function(t,j){Q.line([t,0],[t,A[j]],j==sel?D.orange:D.blue,2)});T.map(function(_,j){return j}).sort(function(a,b){return(a==sel)-(b==sel)}).forEach(function(j){Q.dot(T[j],A[j],j==sel?D.orange:D.blue,10,'o','#fff').text(String(j+1),T[j],A[j],'#fff','center',12,0,.5,1)});
+ var u=[];T.forEach(function(t,j){if(t>6&&t<22){var q=u.find(function(z){return Math.abs(z.t-t)<1e-9});if(q)q.a+=A[j];else u.push({t:t,a:A[j]})}});u=u.filter(function(z){return Math.abs(z.a)>1e-6}).length;out={bends:u};
+ D.say('s',u?'The blue line bends in '+u+(u==1?' place':' places')+', so it is made of '+(u+1)+' straight pieces.':'The blue line has no bend, so it is one straight piece.');
+ D.say('w','A typical miss is about '+D.fmt(E,1)+' customers (the root of the mean squared error). The straight line under the units is always fitted for you.')}
+var out;Q.drag({points:function(){return T.map(function(t,j){return[t,A[j]]})},move:function(i,x,y){sel=i;T[i]=Math.round(x*10)/10;A[i]=Math.round(y*2)/2;sync();draw()}});P.c.style.cursor='default';
+list();window.T={state:function(){return{T:T,A:A,B:B,E:E,X:X,sel:sel,bends:out.bends}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

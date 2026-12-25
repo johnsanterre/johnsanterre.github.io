@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Each round works on what was missed</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Each round works on what was missed</h1>
+<p>A weak rule here is one straight cut, up and down or across. Each round picks the cut with the least weight on the wrong side, and then the points it missed grow. The shaded map is the weighted vote of all cuts so far. You can drag any point.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two classes of points whose size is their weight, with the newest cut and the map of all cuts together"></canvas><canvas id="cu" style="cursor:default;touch-action:auto" aria-label="Number of training points missed by all cuts together after each round"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="w"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Step slowly through the first five rounds and guess each next cut before you see it. Then drag one circle into the middle of the squares and run again. How does its size change, and what does the map do to please it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var R=30,t=1,r=D.rng(14),X=[],H,E,i,home;while(X.length<40){var x=r()*8-4,y=r()*6-3,d=Math.hypot(x/1.25,y);if(Math.abs(d-2.2)>.2&&X.every(function(p){return Math.hypot(p[0]-x,p[1]-y)>.55}))X.push([x,y,d<2.2?1:-1])}home=X.map(function(p){return p.slice()});
+function cuts(){for(var f=0,C=[[],[]];f<2;f++){var s=X.map(function(p){return p[f]}).sort(function(a,b){return a-b});C[f].push(s[0]-1);for(var k=1;k<s.length;k++)if(s[k]>s[k-1])C[f].push((s[k]+s[k-1])/2)}return C}
+function says(h,p){return p[h.f]>=h.c?h.s:-h.s}
+function make(){var n=X.length,w=X.map(function(){return 1/n}),C=cuts(),F=X.map(function(){return 0});H=[{w:w}];E=[n];
+ for(var k=0;k<R;k++){var b={e:9};for(var f=0;f<2;f++)for(var j=0;j<C[f].length;j++){for(var e=0,i=0;i<n;i++)if((X[i][f]>=C[f][j]?1:-1)!=X[i][2])e+=w[i];if(e<b.e-1e-12)b={f:f,c:C[f][j],s:1,e:e};if(1-e<b.e-1e-12)b={f:f,c:C[f][j],s:-1,e:1-e}}
+  if(b.e>.5-1e-9)break;b.done=b.e<1e-9;b.a=b.done?1:.5*Math.log((1-b.e)/b.e);b.miss=X.map(function(p){return says(b,p)!=p[2]});var z=0;w=w.map(function(v,i){v*=Math.exp(b.miss[i]?b.a:-b.a);z+=v;return v}).map(function(v){return v/z});b.w=w;
+  F=F.map(function(v,i){return v+b.a*says(b,X[i])});H.push(b);E.push(F.filter(function(v,i){return(v>0?1:-1)!=X[i][2]}).length);if(b.done)break}}
+var P=D.plot('cv',{x:[-4.3,4.3],y:[-3.3,3.3],ratio:.72}),Q=D.plot('cu',{x:[0,R+1],y:[0,24],ratio:.36,pad:[34,12,26,36]});
+var sl=D.slider('ui',{id:'t',label:'Round',min:0,max:R,step:1,value:t,on:function(v){run.stop();t=v;draw()}}),run=D.play(function(){if(t>=H.length-1)return false;sl.set(++t);draw();return t<H.length-1},450);
+D.buttons('ui',['Next round','Run','Points back'],function(k){run.stop();if(k==0){t=Math.min(H.length-1,t+1);sl.set(t)}else if(k==1){if(t>=H.length-1)t=0;sl.set(t);run.start()}else{X=home.map(function(p){return p.slice()});make()}draw()});
+function part(f,v,n){for(var s=0,k=1;k<=n;k++)if(H[k].f==f)s+=H[k].a*(v>=H[k].c?H[k].s:-H[k].s);return s}
+function draw(){var n=Math.min(t,H.length-1),h=H[n],g=P.begin().g;function edges(f,lo,hi){var a=[lo,hi];for(var k=1;k<=n;k++)if(H[k].f==f&&H[k].c>lo&&H[k].c<hi)a.push(H[k].c);return a.sort(function(a,b){return a-b})}
+ if(n){var A=edges(0,-4.3,4.3),B=edges(1,-3.3,3.3),fx=A.slice(1).map(function(v,i){return part(0,(v+A[i])/2,n)}),fy=B.slice(1).map(function(v,i){return part(1,(v+B[i])/2,n)});fx.forEach(function(u,i){fy.forEach(function(v,j){P.rect(A[i],B[j],A[i+1],B[j+1],u+v>0?'#f8dfd0':'#dfeaf8')})});
+  if(h.f)P.line([-4.3,h.c],[4.3,h.c],D.green,4,[10,6]);else P.line([h.c,-3.3],[h.c,3.3],D.green,4,[10,6])}
+ X.forEach(function(p,i){P.dot(p[0],p[1],p[2]>0?D.orange:D.blue,Math.min(20,Math.max(2.5,5.5*Math.sqrt(h.w[i]*X.length))),p[2]>0?'s':'o',n&&h.miss[i]?true:'#fff')});
+ Q.begin().axes([0,5,10,15,20,25,30],[0,10,20],'rounds').path(E.slice(1).map(function(v,k){return[k+1,Math.min(24,v)]}),D.ink,2);if(n)Q.dot(n,Math.min(24,E[n]),D.green,8,'o','#fff');Q.text('training points missed by all cuts together',0,24,D.ink2,'left',12,-26,-13);
+ var k=n?h.miss.filter(Boolean).length:0;function pl(k){return k+(k==1?' point':' points')}
+ D.say('a',n?'Round '+n+(h.c<Math.min.apply(0,X.map(function(p){return p[h.f]}))?': this cut lies beyond the points and calls every one of them '+(h.s>0?'orange':'blue')+'. It misses ':': the green cut misses ')+pl(k)+', ringed in black. Before this round, they carried '+D.pct(h.e)+' of the weight, so the cut gets a vote of '+(h.done?'1, as it is perfect':D.fmt(h.a))+'.':'All points start with the same weight, and there is no cut yet.');
+ D.say('w',!n?'Press Next round to add the first one.':h.done?'With nothing missed, there is nothing left to work on, and boosting stops.':'The missed points have now grown until they carry half of all the weight. The next cut cannot ignore them.');
+ D.say('m',n?(n==1?'This one cut misses ':'All '+n+' cuts together miss ')+E[n]+' of '+X.length+' points.'+(t>n&&!h.done?' After round '+n+', no cut does better than a coin, so boosting stopped there.':''):'')}
+P.drag({points:function(){return X},move:function(i,x,y){run.stop();X[i][0]=Math.max(-4.1,Math.min(4.1,x));X[i][1]=Math.max(-3.1,Math.min(3.1,y));make();if(t>=H.length)sl.set(t=H.length-1);draw()}});make();D.ready(draw);window.T={state:function(){return{t:t,H:H,E:E,X:X}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

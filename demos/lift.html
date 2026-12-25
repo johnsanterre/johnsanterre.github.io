@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A confident rule that says nothing</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:8.6em 1fr 3em}</style></head><body><main>
+<h1>A confident rule that says nothing</h1>
+<p>Here are 200 shopping baskets. The left column holds the baskets with tea and the right column holds the rest. The colored part of each column is the share that also has milk, and the dashed line is the share of all 200 baskets that has milk. Drag the round handles.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two columns of baskets, with and without tea, each filled up to the share that also has milk"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="c"></p><p id="l"></p><p id="v" class="k"></p></div></div></div>
+<p class="try"><b>Try this</b>Keep the confidence at 75% or more and make the lift exactly 1. Then make the lift larger than 2. What had to happen to milk in the baskets without tea?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=200,T=40,p=.75,q=.9,P=D.plot('cv',{x:[0,N],y:[0,1],ratio:.82,pad:[46,14,28,42]});
+function val(){var ab=Math.round(T*p),c=Math.round((N-T)*q),m=ab+c;return{T:T,ab:ab,c:c,m:m,conf:T?ab/T:null,base:m/N,lift:T&&m?ab*N/(T*m):null,one:T>0&&m>0&&ab*N===T*m}}
+var a=D.slider('ui',{id:'T',label:'Baskets with tea',min:0,max:N,step:2,value:T,show:function(v){return String(v)},on:function(v){T=v;draw()}}),
+b=D.slider('ui',{id:'p',label:'Milk, if tea',min:0,max:1,step:.01,value:p,show:D.pct,on:function(v){p=v;draw()}}),
+e=D.slider('ui',{id:'q',label:'Milk, if no tea',min:0,max:1,step:.01,value:q,show:D.pct,on:function(v){q=v;draw()}});
+function draw(){var s=val(),r=T<N?s.c/(N-T):0;P.begin().axes([],[0,.25,.5,.75,1],'','',null,D.pct);
+ if(T)P.rect(0,0,T,1,'#f3f2ec').rect(0,0,T,s.ab/T,'#7fb0ea').rect(0,0,T,1,null,D.line);
+ if(T<N)P.rect(T,0,N,1,'#f3f2ec').rect(T,0,N,r,'#bcd6f4').rect(T,0,N,1,null,D.line);
+ P.line([0,s.base],[N,s.base],D.green,2.5,[7,5]).line([T,0],[T,1],D.ink,2);
+ if(T)P.dot(T/2,s.ab/T,D.blue,9,'o','#fff');if(T<N)P.dot((T+N)/2,r,D.blue,9,'o','#fff');P.dot(T,0,D.ink,9,'o','#fff');
+ P.text('tea: '+T,0,1,D.ink,'left',13,0,-14,1).text('no tea: '+(N-T),N,1,D.ink,'right',13,0,-14,1).text('number of baskets, 200 in all',N/2,0,D.ink2,'center',12,0,26);
+ D.say('c',!T?'No basket has tea, so the rule "tea, then milk" is never used and has no confidence.':T+' baskets have tea and '+s.ab+' of them also have milk. The confidence of the rule "tea, then milk" is '+D.pct(s.conf)+'.');
+ D.say('l',s.lift==null?(s.m?'Without tea there is no lift to compute.':'No basket has milk, so the lift has no value.'):'Milk is in '+s.m+' of the 200 baskets, which is '+D.pct(s.base,1)+'. The lift is the confidence divided by that share: '+D.fmt(s.lift)+'.');
+ D.say('v',s.lift==null?'':s.one?'Knowing that a basket has tea tells you nothing about milk.':Math.abs(s.lift-1)<.03?'Knowing that a basket has tea tells you almost nothing about milk.':s.lift>1?'A basket with tea is more likely to have milk than a basket picked blindly.':'A basket with tea is less likely to have milk than a basket picked blindly.')}
+P.drag({points:function(){return[T?[T/2,val().ab/T]:[-99,0],T<N?[(T+N)/2,val().c/(N-T)]:[-99,0],[T,0]]},move:function(i,x,y){if(i==2){T=Math.round(x/2)*2;a.set(T)}else if(i){q=Math.round(y*100)/100;e.set(q)}else{p=Math.round(y*100)/100;b.set(p)}draw()}});
+window.T={state:val};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

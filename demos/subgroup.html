@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A good average can hide a bad one</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A good average can hide a bad one</h1>
+<p>A voice assistant is used by 1,000 people with two accents. The width of each block is the size of the group, and its height is the share of people the assistant understands. Drag the top of a block, or the line between the blocks.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two blocks, one for each group, with width for group size and height for accuracy, and a dashed line at the overall accuracy"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p></div></div></div>
+<p class="try"><b>Try this</b>Keep the overall accuracy at 95% or more while the assistant understands fewer than half of the people in group B. How large can group B be before that becomes impossible?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var n=80,a=.97,b=.55,J={},P=D.plot('cv',{x:[0,1000],y:[0,1],ratio:.84,pad:[46,14,14,40]});
+var sn=D.slider('ui',{id:'n',label:'People in B',min:10,max:500,step:10,value:n,on:function(v){n=v;draw()}}),sb=D.slider('ui',{id:'b',label:'Accuracy, B',min:0,max:1,step:.01,value:b,show:D.pct,on:function(v){b=v;draw()}}),sa=D.slider('ui',{id:'a',label:'Accuracy, A',min:0,max:1,step:.01,value:a,show:D.pct,on:function(v){a=v;draw()}});
+D.buttons('ui',['Show the groups','Show only the average'],function(k){hide=k;draw()},{pick:0,label:'Report'});var hide=0;
+function pat(x0,y,x1){var g=P.g;g.save();g.beginPath();g.rect(P.X(x0),P.Y(y),P.X(x1)-P.X(x0),P.Y(0)-P.Y(y));g.clip();g.strokeStyle='rgba(194,87,26,.55)';g.lineWidth=1.5;for(var k=P.X(x0)-P.H;k<P.X(x1)+4;k+=9){g.beginPath();g.moveTo(k,P.Y(0));g.lineTo(k+P.H,P.Y(0)-P.H);g.stroke()}g.restore()}
+function draw(){var m=1000-n,wa=Math.round(m*(1-a)),wb=Math.round(n*(1-b)),o=(m*a+n*b)/1000;J={n:n,a:a,b:b,o:o,wa:wa,wb:wb};
+ P.begin().axes([],[0,.25,.5,.75,1],'','',null,D.pct);
+ if(hide){P.rect(0,0,1000,o,'rgba(90,90,80,.22)');P.line([0,o],[1000,o],D.ink,3);P.text('everyone together: '+D.pct(o,1),500,o/2,D.ink,'center',14,0,0,1);P.text('1,000 people',500,0,D.ink2,'center',13,0,18)}
+ else{P.rect(0,0,m,a,'rgba(42,120,214,.25)');P.rect(m,0,1000,b,'rgba(194,87,26,.14)');pat(m,b,1000);P.line([0,a],[m,a],D.blue,4).line([m,b],[1000,b],D.orange,4);P.line([m,0],[m,1],D.ink,2);
+ P.line([0,o],[1000,o],D.ink,2,[7,5]);P.dot(m/2,a,D.blue,9,'o','#fff').dot(m+n/2,b,D.orange,9,'s','#fff').dot(m,.06,D.ink,9,'o','#fff');
+ P.text('group A: '+D.fmt(m,0),0,0,D.blue,'left',13,2,18,1).text('group B: '+n,1000,0,D.orange,'right',13,0,18,1)}
+ D.say('t1','Overall, the assistant understands '+D.pct(o,1)+' of the people.'+(hide?' From this number alone, you cannot tell whether one group is served badly.':''));
+ D.say('t2',hide?'':'Group A sees '+D.fmt(wa,0)+' failures among '+m+' people, and group B sees '+wb+' among '+n+'. '+(Math.abs(a-b)<.005?'Both groups are served equally well.':'For a person in group '+(a>b?'B':'A')+', a failure is '+(Math.min(1-a,1-b)<1e-9?'possible, and in the other group it never happens.':D.fmt(Math.max(1-a,1-b)/Math.min(1-a,1-b),1)+' times as likely.')));
+ var lo=m*a/1000;D.say('t3',hide?'':'Even if the assistant understood nobody in group B, the overall accuracy would still be '+D.pct(lo,1)+'.')}
+P.drag({points:function(){return hide?[]:[[1000-n/2,b],[(1000-n)/2,a],[1000-n,.06]]},move:function(i,x,y){if(i==0){b=Math.round(y*100)/100;sb.set(b)}else if(i==1){a=Math.round(y*100)/100;sa.set(a)}else{n=Math.max(10,Math.min(500,Math.round((1000-x)/10)*10));sn.set(n)}draw()}});
+D.ready(draw);window.T={state:function(){return J}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

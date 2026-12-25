@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What to keep and what to forget</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>What to keep and what to forget</h1>
+<p>A network reads "The keys near the old door" and must choose the next word, "are" or "is". The word "keys" sends in +1 for plural, and "door" sends in -1 for singular. Drag the gates at each word to decide what the memory keeps, what it takes in, and what it shows.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Seven words in a row, each with an input, three gates, the memory and the output"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p></div>
+<p style="font-size:13px">In a real LSTM the network computes every gate, and what it takes in, from the word and its last output. Here you set the gates by hand, and the numbers sent in are fixed.</p></div></div>
+<p class="try"><b>Try this</b>Change one gate so that the next word comes out right. Then press Always fade and make the same change. The answer survives only just. What would happen in a longer sentence?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var WD=['The','keys','near','the','old','door','?'],IN=[0,1,0,0,0,-1,0],G,c,h,at=5,J={},NM=['forget','input','output'],BASE={0:3.98,1:2.98,2:.98},HT=.64;
+function all(a,b,d){G=WD.map(function(){return[a,b,d]})}all(1,1,1);
+function run(){var m=0;c=[];h=[];WD.forEach(function(w,i){m=G[i][0]*m+G[i][1]*IN[i];c.push(m);h.push(G[i][2]*Math.tanh(m))})}
+D.buttons('ui',['All gates open','Always fade'],function(k){all(k?.7:1,1,1);draw()});
+var SW=D.slider('ui',{id:'at',label:'Word',min:1,max:7,step:1,value:at+1,show:function(v){return WD[v-1]},on:function(v){at=v-1;draw()}}),SG=['Forget gate','Input gate','Output gate'].map(function(n,k){return D.slider('ui',{id:'g'+k,label:n,min:0,max:1,step:.05,value:1,on:function(v){G[at][k]=v;draw()}})});
+var P=D.plot('cv',{x:[0,7],y:[0,6.15],ratio:.98,pad:[62,6,4,6]});
+function draw(){run();P.begin();var g=P.g,nar=P.W<400;P.rect(at,0,at+1,6.15,'rgba(90,90,80,.1)');
+ [[5.35,'sent in'],[4.3,'forget','gate'],[3.3,'input','gate'],[2.3,'memory'],[1.3,'output','gate'],[.4,'output']].forEach(function(r){P.text(r[1],0,r[0],D.ink,'right',12.5,-7,r[2]?-7:0,!r[2]);if(r[2])P.text(r[2],0,r[0],D.ink,'right',12.5,-7,8)});
+ [4.86,3.86,2.86,1.86,.86].forEach(function(y){P.line([0,y],[7,y],D.grid,1)});
+ function num(v,i,y){P.text(D.fmt(v),i+.5,y,v>.004?D.blue:v<-.004?D.orange:D.ink2,'center',nar?12:13,0,0,1)}
+ function bar(v,i,y,s){P.line([i+.12,y],[i+.88,y],D.line,1);P.rect(i+.25,y,i+.75,y+v*s,v>=0?'rgba(42,120,214,.75)':'rgba(194,87,26,.75)')}
+ WD.forEach(function(w,i){P.text(w,i+.5,5.95,D.ink,'center',nar?12.5:14,0,0,i==at);if(IN[i])num(IN[i],i,5.35);else P.text('0',i+.5,5.35,D.ink2,'center',12);
+  [0,1,2].forEach(function(k){var y=BASE[k],v=G[i][k];P.line([i+.5,y],[i+.5,y+HT],D.line,5);P.line([i+.5,y],[i+.5,y+HT*v],D.ink,5);P.dot(i+.5,y+HT*v,v>0?D.ink:'#fff',nar?7:8,'o',v>0?'#fff':D.ink)});
+  bar(c[i],i,2.42,.36);bar(h[i],i,.5,.32);P.text(D.fmt(c[i],2),i+.5,c[i]>=0?2.42:2.42,D.ink2,'center',11.5,0,c[i]>=0?11:-9);P.text(D.fmt(h[i],2),i+.5,.5,D.ink2,'center',11.5,0,h[i]>=0?11:-9)});
+ var e=h[6],pick=e>.1?'are':e<-.1?'is':'';J={G:G.map(function(a){return a.slice()}),c:c,h:h,at:at,pick:pick,IN:IN};
+ D.say('t1','The last output is '+D.fmt(e)+', so the network '+(pick?'writes "'+pick+'". '+(pick=='are'?'That is right, because the keys are plural.'+(e<.25?' It is only just strong enough.':''):'That is wrong, because the keys are plural.'):'cannot tell. It needs more than 0.1 for "are", or less than -0.1 for "is".'));
+ var b=at?c[at-1]:0;D.say('t2','At "'+(WD[at]=='?'?'the next word':WD[at])+'" the memory becomes '+D.fmt(G[at][0])+' × '+D.fmt(b)+' + '+D.fmt(G[at][1])+' × '+(IN[at]<0?'(-1)':IN[at])+' = '+D.fmt(c[at])+'.');
+ D.say('t3',G[at][0]==1?'The forget gate is fully open here, so everything in the memory stays.':G[at][0]==0?'The forget gate is closed here, so the old memory is wiped out.':'The forget gate lets '+D.pct(G[at][0])+' of the old memory stay.');
+ SW.set(at+1);SG.forEach(function(s,k){s.set(G[at][k])})}
+function put(i,k,y){at=i;G[i][k]=Math.max(0,Math.min(1,Math.round((y-BASE[k])/HT*20)/20));draw()}
+P.drag({points:function(){var a=[];WD.forEach(function(w,i){[0,1,2].forEach(function(k){a.push([i+.5,BASE[k]+HT*G[i][k]])})});return a},move:function(j,x,y){put(Math.floor(j/3),j%3,y)},press:function(x,y){var i=Math.floor(x);if(i<0||i>6)return;[0,1,2].forEach(function(k){if(y>BASE[k]-.12&&y<BASE[k]+HT+.2)put(i,k,y)});at=i;draw()}});
+D.ready(draw);window.T={state:function(){return J}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

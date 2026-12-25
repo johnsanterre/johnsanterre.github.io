@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Which itemsets tell the whole story?</title><link rel="stylesheet" href="demo.css"><style>#bk{margin-bottom:6px}#bk td,#bk th{border:0;padding:2px 3px;text-align:left;font-weight:400;color:var(--ink2)}#bk button{width:44px;padding:0;min-height:40px;height:40px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-top:8px}.lg i{display:inline-block;width:20px;height:14px;margin-right:5px;vertical-align:-2px;border:1px solid #8a887f}</style></head><body><main>
+<h1>Which itemsets tell the whole story?</h1>
+<p>Press a letter to put an item in a basket or take it out. B is bread, M is milk, E is eggs and J is jam. The picture holds every possible set of items with the number of baskets that contain it. Click a set to ask about it.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="All fifteen sets of four items, arranged by size, each with its count and marked as closed, maximal, frequent or rare"></canvas><div class="lg"><span><i style="background:#c2571a;border:3px double #fff;outline:1px solid #c2571a"></i>maximal and closed</span><span><i style="background:#2a78d6;border-radius:8px;border-color:#2a78d6"></i>closed only</span><span><i></i>frequent only</span><span><i style="border-style:dashed;border-color:#c3c2b7"></i>not frequent</span></div></div>
+<div><table id="bk"></table><div id="ui"></div><div class="say" aria-live="polite"><p id="one"></p><p id="all"></p></div></div></div>
+<p class="try"><b>Try this</b>Suppose you may keep only the orange sets. Which questions about the baskets can you still answer? Now keep the blue ones too. Find the count of a white set from them alone.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var I=['B','M','E','J'],W=['bread','milk','eggs','jam'],K=[3,7,7,11,4,10],min=2,sel=1,pos={},P=D.plot('cv',{x:[0,6],y:[0,4],ratio:.74,pad:[4,4,8,8]});
+function bits(m){return I.filter(function(_,i){return m>>i&1}).length}function nm(m){return I.filter(function(_,i){return m>>i&1}).join('')}
+function words(m){var a=W.filter(function(_,i){return m>>i&1});return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]}
+function calc(){var c=[],i,r=[];for(i=0;i<16;i++)c[i]=K.filter(function(b){return(b&i)===i}).length;for(i=1;i<16;i++){var up=[0,1,2,3].filter(function(k){return!(i>>k&1)}).map(function(k){return i|1<<k}),f=c[i]>=min;r[i]={m:i,n:c[i],f:f,closed:f&&up.every(function(u){return c[u]<c[i]}),max:f&&up.every(function(u){return c[u]<min}),same:up.filter(function(u){return c[u]===c[i]}),fu:up.filter(function(u){return c[u]>=min})}}return r}
+[1,2,3,4].forEach(function(s){var L=[];for(var i=1;i<16;i++)if(bits(i)===s)L.push(i);L.forEach(function(m,j){pos[m]=[3+(j-(L.length-1)/2)*(s==2?1:1.45),4.5-s]})});
+K.forEach(function(b,r){var tr=D.$('bk').insertRow(),th=document.createElement('th');th.scope='row';th.textContent='Basket '+(r+1);tr.appendChild(th);I.forEach(function(l,k){var e=document.createElement('button');e.type='button';e.textContent=l;e.setAttribute('aria-label','Basket '+(r+1)+', '+W[k]);e.setAttribute('aria-pressed',String(!!(b>>k&1)));e.onclick=function(){K[r]^=1<<k;e.setAttribute('aria-pressed',String(!!(K[r]>>k&1)));draw()};tr.insertCell().appendChild(e)})});
+D.slider('ui',{id:'min',label:'Least count',min:1,max:6,step:1,value:min,show:function(v){return String(v)},on:function(v){min=v;draw()}});
+var lb=document.createElement('label'),se=document.createElement('select');lb.className='pick';lb.innerHTML='<span>Ask about</span>';se.id='sel';for(var i=1;i<16;i++)se.add(new Option(words(i),i));se.onchange=function(){sel=+se.value;draw()};lb.appendChild(se);D.$('ui').appendChild(lb);
+function box(r){var g=P.g,w=Math.min(50,P.sx*.84),h=38,x=P.X(pos[r.m][0])-w/2,y=P.Y(pos[r.m][1])-h/2;function rr(q,d){g.beginPath();g.roundRect(x-d,y-d,w+2*d,h+2*d,q)}
+ if(r.m===sel){rr(r.closed&&!r.max?18:3,5);g.strokeStyle=D.ink;g.lineWidth=2.5;g.stroke()}rr(r.closed&&!r.max?17:1,0);g.fillStyle=r.max?D.orange:r.closed?D.blue:'#fff';g.fill();g.setLineDash(r.f?[]:[3,3]);g.strokeStyle=r.max?D.orange:r.closed?D.blue:r.f?D.gray:D.line;g.lineWidth=r.f?1.5:1;g.stroke();g.setLineDash([]);if(r.max){rr(0,-3);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
+ var c=r.closed?'#fff':r.f?D.ink:D.gray;P.text(nm(r.m),pos[r.m][0],pos[r.m][1],c,'center',13,0,-7,1).text(String(r.n),pos[r.m][0],pos[r.m][1],c,'center',13,0,9)}
+function draw(){var R=calc(),r=R[sel],n=function(k){return R.filter(function(q){return q[k]}).length};P.begin();for(var i=1;i<16;i++)for(var k=0;k<4;k++)if(!(i>>k&1)){var a=pos[i],b=pos[i|1<<k];P.line(a,b,i===sel||(i|1<<k)===sel?D.gray:'#e4e2da',i===sel||(i|1<<k)===sel?1.8:1)}
+ R.forEach(box);se.value=sel;var w=words(sel),t=w.charAt(0).toUpperCase()+w.slice(1)+(bits(sel)>1?' are together in ':' is in ')+r.n+(r.n===1?' basket':' baskets')+'. ';
+ D.say('one',t+(!r.f?'That is fewer than '+min+', so the set is not frequent'+(sel===15?'.':', and no larger set that contains it can be.')+'':r.max?'The set is maximal'+(sel===15?', because there is nothing left to add':', because adding any other item makes it rare')+'. A maximal set is always closed as well.':r.closed?'The set is closed, because every added item lowers the count. It is not maximal, because '+words(r.fu[0])+(' are still frequent together.'):'The set is not closed. Every one of those baskets also has '+words(r.same[0]^sel)+', so the larger set has the same count.'));
+ var f=n('f'),c=n('closed'),x=n('max');D.say('all',!f?'No set is frequent at this limit.':f+(f===1?' set is':' sets are')+' frequent, '+c+(c===1?' is':' are')+' closed and '+x+(x===1?' is':' are')+' maximal.')}
+P.drag({press:function(x,y){var b=0,d=1e9;for(var i=1;i<16;i++){var e=Math.hypot((pos[i][0]-x)*P.sx,(pos[i][1]-y)*P.sy);if(e<d){d=e;b=i}}if(d<36){sel=b;draw()}}});P.c.style.cursor='pointer';
+window.T={state:function(){return{K:K.slice(),min:min,sel:sel,R:calc().slice(1),pos:pos}},put:function(k){K=k;draw()}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

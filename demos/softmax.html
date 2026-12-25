@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Scores that share one hundred percent</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Scores that share one hundred percent</h1>
+<p>A model listens to a sound and gives one score to each animal. Softmax turns the three scores into probabilities that share 100%. Drag the tops of the bars, or use the sliders.</p>
+<div class="wrap"><div><canvas id="sc" aria-label="Three bars for the scores, above or below zero, with tops that move"></canvas><canvas id="pr" aria-label="One strip of 100 percent, divided among the three animals"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="t"></p><p id="u"></p></div></div></div>
+<p class="try"><b>Try this</b>Press Add 1 to all and watch the strip. Then raise only the owl. The other two scores did not move, so why did their probabilities fall? And what does Double all do that Add 1 to all does not?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['cat','dog','owl'],col=[D.blue,D.orange,D.green],S=[1.5,.5,-1],note='',LIM=8;
+var P=D.plot('sc',{x:[0,3],y:[-8.8,8.8],ratio:.62,pad:[34,10,26,28]}),Q=D.plot('pr',{x:[0,1],y:[0,1],ratio:.24,pad:[12,12,6,6]});
+// the largest score is taken away first, which changes nothing and keeps the powers small
+function soft(s){var m=Math.max.apply(0,s),e=s.map(function(v){return Math.exp(v-m)}),t=e[0]+e[1]+e[2];return e.map(function(v){return v/t})}
+var sl=N.map(function(n,k){return D.slider('ui',{id:'s'+k,label:n[0].toUpperCase()+n.slice(1),min:-8,max:8,step:.1,value:S[k],on:function(v){S[k]=v;note='';draw()}})});
+function r1(v){return Math.round(v*10)/10}
+function all(f,t){var n=S.map(f);if(n.some(function(v){return Math.abs(v)>LIM+1e-9}))return;S=n;note=t;draw()}
+var bt=D.buttons('ui',['Add 1 to all','Take 1 from all','Double all'],function(k){if(k==2)all(function(v){return r1(2*v)},'Doubling the scores doubled the gaps between them, so the largest score took a larger share.');else all(function(v){return r1(v+(k?-1:1))},(k?'Taking 1 from':'Adding 1 to')+' every score left the probabilities exactly as they were, because the gaps did not change.')});
+function pc(v){return v<.0005?'less than 0.1%':v>.9995?'more than 99.9%':D.pct(v,1)}
+function draw(){var p=soft(S),o=[0,1,2].sort(function(a,b){return S[b]-S[a]||a-b}),g=S[o[0]]-S[o[1]],x=0;sl.forEach(function(s,k){s.set(S[k])});
+ var mx=Math.max.apply(0,S),mn=Math.min.apply(0,S);bt.el[0].disabled=mx+1>LIM+1e-9;bt.el[1].disabled=mn-1<-LIM-1e-9;bt.el[2].disabled=Math.max(mx,-mn)*2>LIM+1e-9;bt.el.forEach(function(b){b.style.opacity=b.disabled?.4:1});
+ P.begin();[-8,-4,0,4,8].forEach(function(v){P.line([0,v],[3,v],v?D.grid:D.ink2,v?1:1.5).text(String(v),0,v,D.ink2,'right',12,-6,0)});P.text('score',0,8.8,D.ink2,'left',12,-26,-11);
+ S.forEach(function(v,k){P.rect(k+.25,0,k+.75,v,col[k]);P.dot(k+.5,v,'#fff',8,'o',true);P.text(N[k]+' '+D.fmt(v),k+.5,-8.8,D.ink,'center',13,0,14,1)});
+ Q.begin();p.forEach(function(v,k){Q.rect(x,0,x+v,1,col[k],'#fff',v>.01?2:.5);var w=v*Q.sx;if(w>88)Q.text(N[k]+' '+D.pct(v,1),x+v/2,.5,'#fff','center',14,0,0,1);else if(w>34)Q.text(N[k],x+v/2,.5,'#fff','center',13,0,0,1);x+=v});
+ D.say('s','The probabilities are '+pc(p[0])+' for the cat, '+pc(p[1])+' for the dog and '+pc(p[2])+' for the owl.');
+ D.say('t',g<.05?(S[o[1]]-S[o[2]]<.05?'All three scores are equal, so each animal gets one third.':'The two highest scores are equal, so the '+N[o[0]]+' and the '+N[o[1]]+' have the same probability.'):'The '+N[o[0]]+' scores '+D.fmt(g)+' more than the '+N[o[1]]+', so it is '+D.fmt(Math.exp(g),g>4?0:1)+' times as probable. The '+N[o[2]]+' has no part in that comparison.');D.say('u',note||'Only the gaps between the scores matter.');
+ window.T={state:function(){return{S:S.slice(),p:p,o:o}}}}
+P.drag({points:function(){return S.map(function(v,k){return[k+.5,v]})},move:function(i,x,y){S[i]=r1(Math.max(-LIM,Math.min(LIM,y)));note='';draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

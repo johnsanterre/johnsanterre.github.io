@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Half in one group, half in the other</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Half in one group, half in the other</h1>
+<p>Two bells are fitted to points on a line. First each point is shared between the bells, by how high each bell stands over it. The colors in the bar under each point are its shares. Then each bell moves to fit its shares. Drag the two round handles to choose where the bells start, and then step.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two bell curves over points on a line, with each point split by its shares"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">Middle</th><th scope="col">Spread</th><th scope="col">Weight</th></tr><tr><th scope="row" style="color:#2a78d6">Blue</th><td id="m0"></td><td id="s0"></td><td id="w0"></td></tr><tr><th scope="row" style="color:#c2571a">Orange</th><td id="m1"></td><td id="s1"></td><td id="w1"></td></tr></table><p id="a" style="margin-top:8px"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Put both handles at the same place and run. Why do the bells never come apart? Then start both far to the right, one step apart, and watch how the shares pull them back.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(15),X=[],i,CO=[D.blue,D.orange],B,H,phase,n,ll,done,FLOOR=.2;for(i=0;i<16;i++)X.push(3+r.n()*.8);for(i=0;i<14;i++)X.push(6.3+r.n()*1.05);X=X.map(function(v){return Math.max(.2,Math.min(9.8,v))}).sort(function(a,b){return a-b});
+var P=D.plot('cv',{x:[0,10],y:[-.2,.5],ratio:.78,pad:[12,12,12,30]});
+function pdf(x,b){return b.w*Math.exp(-(x-b.m)*(x-b.m)/2/b.s/b.s)/b.s/Math.sqrt(2*Math.PI)}
+function logl(){return X.reduce(function(s,x){return s+Math.log(pdf(x,B[0])+pdf(x,B[1]))},0)}
+function start(a,b){run.stop();B=[{m:a,s:1,w:.5},{m:b,s:1,w:.5}];H=null;phase=0;n=0;done=false;ll=logl();S0.set(a);S1.set(b);draw()}
+// shares are worked out from logarithms, so that a point far from both bells still gets a proper share
+function share(x){var q=B.map(function(b){return Math.log(b.w)-Math.log(b.s)-(x-b.m)*(x-b.m)/2/b.s/b.s});return 1/(1+Math.exp(q[1]-q[0]))}
+function step(){if(done)return false;if(!phase){H=X.map(share);phase=1;n++}else{B=[0,1].map(function(j){var h=H.map(function(v){return j?1-v:v}),N=h.reduce(function(a,b){return a+b},0);if(N<1e-9)return{m:B[j].m,s:B[j].s,w:1e-12};var m=h.reduce(function(s,v,i){return s+v*X[i]},0)/N,v=h.reduce(function(s,v,i){return s+v*(X[i]-m)*(X[i]-m)},0)/N;return{m:m,s:Math.max(FLOOR,Math.sqrt(v)),w:N/X.length}});phase=0;var l=logl();if(Math.abs(l-ll)<1e-6)done=true;ll=l}draw();return!done}
+var run=D.play(step,140),A=[[1,2],[8.5,9.5],[2,8],[5,5.4]],k=0;
+D.buttons('ui',['Step','Run','New start','Same place'],function(j){if(j==0){run.stop();step()}else if(j==1)run.start();else if(j==2){k=(k+1)%4;start(A[k][0],A[k][1])}else start(4,4)});
+var S0=D.slider('ui',{id:'a0',label:'Blue starts',min:.5,max:9.5,step:.1,value:1,on:function(v){start(v,S1.get())}}),S1=D.slider('ui',{id:'a1',label:'Orange starts',min:.5,max:9.5,step:.1,value:2,on:function(v){start(S0.get(),v)}});
+function draw(){P.begin().line([0,0],[10,0],D.line,1.5);for(i=0;i<=10;i+=2)P.text(String(i),i,-.2,D.ink2,'center',12,0,14);
+ P.fn(function(x){return pdf(x,B[0])+pdf(x,B[1])},D.line,2,[5,4]);B.forEach(function(b,j){P.fn(function(x){return pdf(x,b)},CO[j],3)});
+ var u=H?0:-1;if(H)H.forEach(function(h,i){if(Math.abs(h-.5)<Math.abs(H[u]-.5))u=i});
+ X.forEach(function(x,i){var w=.055,h=H?H[i]:0;if(!H)P.rect(x-w,-.17,x+w,-.05,D.gray);else{P.rect(x-w,-.17,x+w,-.17+.12*h,CO[0]);P.rect(x-w,-.17+.12*h,x+w,-.05,CO[1])}});
+ if(H)P.rect(X[u]-.12,-.185,X[u]+.12,-.035,null,D.ink,2);B.forEach(function(b,j){P.dot(b.m,0,CO[j],!j&&Math.abs(B[0].m-B[1].m)<.2?14:9,'o','#fff')});P.text('dashed: both bells added',0,.48,D.ink2,'left',12);
+ B.forEach(function(b,j){D.say('m'+j,b.m.toFixed(2));D.say('s'+j,b.s.toFixed(2));D.say('w'+j,D.pct(b.w))});
+ var same=Math.abs(B[0].m-B[1].m)<1e-6&&Math.abs(B[0].s-B[1].s)<1e-6;
+ D.say('a',!n?'No point is shared yet. Press Step to share them.':done?(same?'The bells have stopped, and they are the same bell twice. Every point is shared in the same way, so nothing can pull them apart.':'The bells have stopped changing after '+n+' rounds.'):phase?'Round '+n+': every point is shared between the bells. Next, the bells move to fit their shares.':'Round '+n+': the bells moved to fit their shares. Next, the points are shared again.');
+ D.say('b',(H?(same?'The two bells lie on top of each other, and every point is '+D.pct(H[u])+' blue. ':'The most undecided point, framed at '+D.fmt(X[u],1)+', is '+D.pct(H[u])+' blue and '+D.fmt(100-Math.round(100*H[u]),0)+'% orange. '):'')+'The log-likelihood is '+D.fmt(ll,1)+'. A full round never lowers it.')}
+P.drag({points:function(){return B.map(function(b){return[b.m,0]})},move:function(i,x){x=Math.max(.5,Math.min(9.5,Math.round(x*10)/10));var v=n?B.map(function(b){return Math.max(.5,Math.min(9.5,Math.round(b.m*10)/10))}):[S0.get(),S1.get()];v[i]=x;start(v[0],v[1])}});
+start(1,2);step();D.ready(draw);window.T={state:function(){return{X:X,B:B,H:H,n:n,phase:phase,done:done,ll:ll}},step:step};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

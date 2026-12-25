@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The column that knew the answer</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The column that knew the answer</h1>
+<p>A library wants to predict, on the day a book is borrowed, whether it will come back late. One column in the old records says whether a reminder letter was sent, and that was written down after the due date. Move the point to make this column follow the answer more or less closely.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Accuracy in the project and accuracy in use, for every strength of the leaked column, with a movable point"></canvas><canvas id="wt" aria-label="The weight the model gives to each of its three columns"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Start at 50% and move slowly to 100%. The test rows were never used for fitting, so why did the test score not warn you? Which question about a column would have?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(5),N=500,M=2000,Z=[],i,at=.9;for(i=0;i<N+M;i++){var u=r.n(),v=r.n();Z.push({x:[1,u,v],y:r()<1/(1+Math.exp(.35-1.3*u-.9*v))?1:0,q:r()})}
+var tr=Z.slice(0,N),te=Z.slice(N),base=te.filter(function(z){return!z.y}).length/M,names=['Past late returns','Distance to the library','Reminder letter sent'];
+function letter(z,s){return z.q<s?z.y:1-z.y}
+function solve(A,b){var n=b.length,i,j,k,f;for(i=0;i<n;i++){for(j=i+1;j<n;j++){f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}for(i=n-1;i>=0;i--){for(k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+// logistic regression by Newton steps, with a small penalty that keeps the weights finite when the column is perfect
+function fit(s){var d=s==null?3:4,w=[0,0,0,0].slice(0,d),X=tr.map(function(z){return s==null?z.x:z.x.concat(letter(z,s))}),t,a,b;for(t=0;t<12;t++){var g=w.map(function(v,j){return j?-v:0}),H=w.map(function(_,j){return w.map(function(_,k){return j===k&&j?1:0})});
+ X.forEach(function(x,i){var e=0;for(a=0;a<d;a++)e+=w[a]*x[a];var p=1/(1+Math.exp(-e)),q=p*(1-p);for(a=0;a<d;a++){g[a]+=(tr[i].y-p)*x[a];for(b=0;b<d;b++)H[a][b]+=q*x[a]*x[b]}});var h=solve(H,g);w=w.map(function(v,j){return v+h[j]})}return w}
+function acc(w,L){var ok=0,hit=0,late=0;te.forEach(function(z){var e=w[0]+w[1]*z.x[1]+w[2]*z.x[2]+(w[3]||0)*L(z),p=e>0?1:0;if(p===z.y)ok++;if(z.y){late++;hit+=p}});return{a:ok/M,r:hit/late}}
+var R=[],W0=fit(null),clean=acc(W0,function(){return 0});for(i=0;i<=25;i++){(function(s){var w=fit(s);R.push({s:s,w:w,p:acc(w,function(z){return letter(z,s)}),u:acc(w,function(){return 0})})})((50+2*i)/100)}
+var P=D.plot('cv',{x:[.5,1],y:[.4,1.02],ratio:.62,pad:[44,24,12,38]}),Q=D.plot('wt',{x:[0,11],y:[0,3],ratio:.3,pad:[12,34,8,6]});
+var S=D.slider('ui',{id:'s',label:'Agreement',min:.5,max:1,step:.02,value:at,show:function(v){return D.pct(v)},on:function(v){at=v;draw()}});
+function cur(){return R[Math.round((at-.5)*50)]}
+function draw(){var c=cur();P.begin().axes([.5,.6,.7,.8,.9,1],[.6,.8,1],'how often the column agrees with the answer','',D.pct,D.pct);
+ P.line([.5,clean.a],[1,clean.a],D.gray,2,[6,5]);P.path(R.map(function(q){return[q.s,q.p.a]}),D.blue,3).path(R.map(function(q){return[q.s,q.u.a]}),D.orange,3);P.line([at,c.u.a],[at,c.p.a],D.ink2,1.5);
+ P.dot(at,c.u.a,D.orange,8,'s','#fff').dot(at,c.p.a,D.blue,9,'o','#fff');P.text('project test score',.52,.98,D.blue,'left',13,0,0,1).text('dashed: without the column',.52,.92,D.ink2,'left',12).text('score in use',.52,.52,D.orange,'left',13,0,0,1);
+ Q.begin();names.forEach(function(n,j){var w=Math.abs(c.w[j+1]);Q.rect(0,2.05-j,Math.max(w,.03),2.4-j,j==2?D.orange:D.gray);Q.text(n+(j?'':' (size of the weight)'),0,2.7-j,D.ink2,'left',12).text(D.fmt(w,1),Math.max(w,.03),2.22-j,D.ink,'left',12,6)});
+ D.say('a','In the project, the model is right for '+D.pct(c.p.a)+' of the test loans. In use, it is right for '+D.pct(c.u.a)+'.');
+ D.say('b','On the day of the loan no letter has been sent, so the column is always "no". The model then finds '+D.pct(c.u.r)+' of the books that will be late.');
+ var gap=c.u.a-clean.a;D.say('c','A model fitted without the column is right for '+D.pct(clean.a)+' in both places. '+(gap<-.02?'The leaked column made the real model worse.':'At this strength the column does little harm, because the model has little reason to trust it.'))}
+P.drag({points:function(){var c=cur(),a=[],y;for(y=.4;y<=1.02;y+=.02)a.push([at,y]);return a},move:function(k,x){at=Math.round(x*50)/50;S.set(at);draw()}});D.ready(draw);
+window.T={state:function(){var c=cur();return{at:at,w:c.w,p:c.p,u:c.u,clean:clean,base:base,w0:W0,all:R.map(function(q){return[q.s,q.p.a,q.u.a]})}},check:function(){ // gradient of the penalized log loss at the fitted weights
+ var c=cur(),g=c.w.map(function(v,j){return j?-v:0});tr.forEach(function(z){var x=z.x.concat(letter(z,at)),p=1/(1+Math.exp(-x.reduce(function(s,v,j){return s+v*c.w[j]},0)));x.forEach(function(v,j){g[j]+=(z.y-p)*v})});return g}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

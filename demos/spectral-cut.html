@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Cut the graph where it is thin</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Cut the graph where it is thin</h1>
+<p>Two points are linked when they are closer than the reach. The second eigenvector of the graph gives each point a number, and linked points get similar numbers, so the sign changes where few links cross. Move the reach, or drag points into the gap.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A graph of linked points, split in two, with the links that cross the cut marked"></canvas></div>
+<div><div id="ui"></div><canvas id="ev" aria-label="The value of the second eigenvector at each point, in order"></canvas><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the reach at which the cut stops following the two curved groups. Then go back and drag a few points into the gap to build a bridge. How does the chart of the eigenvector change when the thin place gets thicker?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(12),X0=[],i,X,reach=1.3,G,TOP=2.6;for(i=0;i<32;i++){var t=Math.PI*(i+.5)/32;X0.push([-1.05+2*Math.cos(t)+r.n()*.12,-.45+2*Math.sin(t)+r.n()*.12,0]);X0.push([1.05-2*Math.cos(t)+r.n()*.12,.45-2*Math.sin(t)+r.n()*.12,1])}
+var n=X0.length;X=X0.map(function(p){return p.slice()});
+// eigenvalues and eigenvectors of a symmetric matrix, by Jacobi rotations
+function jacobi(A){var n=A.length,V=A.map(function(_,i){return A.map(function(_,j){return i===j?1:0})}),s,p,q,k;for(s=0;s<30;s++){var off=0;for(p=0;p<n;p++)for(q=p+1;q<n;q++)off+=A[p][q]*A[p][q];if(off<1e-16)break;for(p=0;p<n;p++)for(q=p+1;q<n;q++){var a=A[p][q];if(Math.abs(a)<1e-12)continue;var th=(A[q][q]-A[p][p])/2/a,t=(th<0?-1:1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),z=t*c,Ap=A[p],Aq=A[q],Vp=V[p],Vq=V[q];
+ for(k=0;k<n;k++){if(k!==p&&k!==q){var x=Ap[k],y=Aq[k];Ap[k]=A[k][p]=c*x-z*y;Aq[k]=A[k][q]=z*x+c*y}var u=Vp[k],v=Vq[k];Vp[k]=c*u-z*v;Vq[k]=z*u+c*v}Ap[p]-=t*a;Aq[q]+=t*a;Ap[q]=Aq[p]=0}}
+ return A.map(function(_,i){return{l:A[i][i],v:V[i]}}).sort(function(a,b){return a.l-b.l})}
+function build(){var E=[],L=X.map(function(){var a=[];for(var j=0;j<n;j++)a.push(0);return a}),i,j,c=X.map(function(_,i){return-1}),k=0;for(i=0;i<n;i++)for(j=0;j<i;j++)if(Math.hypot(X[i][0]-X[j][0],X[i][1]-X[j][1])<=reach){E.push([j,i]);L[i][j]=L[j][i]=-1;L[i][i]++;L[j][j]++}
+ for(i=0;i<n;i++)if(c[i]<0){var q=[i];c[i]=k;while(q.length){var a=q.pop();for(j=0;j<n;j++)if(L[a][j]===-1&&c[j]<0){c[j]=k;q.push(j)}}k++}
+ var o=jacobi(L),v=o[1].v.slice();if(v[0]<0)v=v.map(function(x){return-x});var s=k>1?c:v.map(function(x){return x>=0?0:1});G={E:E,k:k,l:o.map(function(q){return q.l}),v:v,s:s,cut:k>1?0:E.filter(function(e){return s[e[0]]!==s[e[1]]}).length}}
+function same(){var a=0;X.forEach(function(p,i){if(G.s[i]===p[2])a++});return Math.max(a,n-a)}
+var P=D.plot('cv',{x:[-3.6,3.6],y:[-3.1,3.1],ratio:.86,equal:true}),Q=D.plot('ev',{x:[0,n+1],y:[-.32,.32],ratio:.52,pad:[38,10,10,36]}),CO=[D.blue,D.orange,D.green,D.purple,'#a8780a'],sh=['o','s','t'];
+var S=D.slider('ui',{id:'reach',label:'Reach',min:.3,max:TOP,step:.05,value:reach,on:function(v){reach=v;build();draw()}});D.buttons('ui',['Put the points back'],function(){X=X0.map(function(p){return p.slice()});build();draw()});
+function draw(){P.begin();G.E.forEach(function(e){var x=G.s[e[0]]!==G.s[e[1]];if(!x)P.line(X[e[0]],X[e[1]],'rgba(90,90,80,.22)',1)});G.E.forEach(function(e){if(G.s[e[0]]!==G.s[e[1]])P.line(X[e[0]],X[e[1]],'#b3261e',2)});X.forEach(function(p,i){P.dot(p[0],p[1],CO[G.s[i]%5],6.5,sh[G.s[i]%3],'#fff')});
+ Q.begin();if(G.k===1){Q.axes([],[-.2,0,.2],'points, in order of their value','');Q.line([0,0],[n+1,0],D.ink2,1.5);G.v.map(function(v,i){return[v,i]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(q,j){Q.dot(j+1,Math.max(-.32,Math.min(.32,q[0])),CO[G.s[q[1]]],4,sh[G.s[q[1]]])})}else Q.text('The graph is already in pieces.',(n+1)/2,.03,D.ink2,'center',13).text('There is nothing to cut.',(n+1)/2,-.05,D.ink2,'center',13);
+ if(G.k>1){D.say('a','With this reach the graph falls into '+G.k+' separate pieces, shown by color and shape. The graph has one zero eigenvalue for each piece.');D.say('b','Raise the reach until every point can be reached from every other. Then there is one zero eigenvalue, and the second eigenvector has something to say.')}
+ else{D.say('a','The split cuts '+G.cut+' of the '+G.E.length+' links, drawn in red. The second eigenvalue is '+D.fmt(G.l[1],3)+'. It is near zero when the graph almost falls apart.');var m=same();D.say('b',m===n?'The two sides are exactly the two curved groups.':m>=n*.9?'The two sides match the curved groups for '+m+' of the '+n+' points.':'The two sides match the curved groups for only '+m+' of the '+n+' points. For this graph, the second eigenvector no longer sees the gap as the thinnest place.')}}
+P.drag({points:function(){return X},move:function(i,x,y){X[i]=[x,y,X[i][2]];build();draw()}});
+build();D.ready(draw);window.T={state:function(){return{X:X,G:G,reach:reach,same:same(),n:n}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

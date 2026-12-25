@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A tree cuts the plane into boxes</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A tree cuts the plane into boxes</h1>
+<p>Each question in this tree asks about one attribute only, so each cut runs straight up or straight across. Make the tree deeper and watch how it copes with a border that does neither. You can also drag any point, and the tree is grown again.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points of two classes in the plane, with the boxes of the decision tree behind them"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the depth that does best on new points. Then go to the greatest depth and look for a thin box built around a single point. Drag that point a little way across the border. How much of the picture changes?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var kind=0,depth=2,Z=[],E=[],T0,B,n=90,noise=.1;
+function truth(x,y){return kind?(Math.hypot(x-5,y-5)<2.9?1:0):(y>.8*x+1?1:0)}
+function make(){var r=D.rng(kind?29:12);function one(){var x=.2+r()*9.6,y=.2+r()*9.6,c=truth(x,y);return[Math.round(x*100)/100,Math.round(y*100)/100,r()<noise?1-c:c]}Z=[];E=[];for(var i=0;i<n;i++)Z.push(one());for(i=0;i<3000;i++)E.push(one())}
+// CART: at every node, the cut on either attribute with the lowest weighted Gini impurity
+function grow(P,d,b){var a=0,i,m=P.length;for(i=0;i<m;i++)a+=P[i][2];var N={n:m,a:a,y:2*a>=m?1:0,b:b,d:d};if(!a||a==m||d>=depth)return N;var best=1e9,at=null;[0,1].forEach(function(j){var s=P.slice().sort(function(u,v){return u[j]-v[j]}),l=0;for(var i=1;i<m;i++){l+=s[i-1][2];if(s[i][j]===s[i-1][j])continue;var r=a-l,g=2*l*(i-l)/i+2*r*(m-i-r)/(m-i);if(g<best-1e-12){best=g;at=[j,(s[i][j]+s[i-1][j])/2]}}});
+ if(!at)return N;N.j=at[0];N.t=at[1];var L=b.slice(),R=b.slice();L[N.j+2]=N.t;R[N.j]=N.t;N.l=grow(P.filter(function(p){return p[N.j]<N.t}),d+1,L);N.r=grow(P.filter(function(p){return p[N.j]>=N.t}),d+1,R);return N}
+function ask(p){var N=T0;while(N.l)N=p[N.j]<N.t?N.l:N.r;return N.y}
+function acc(S){return S.filter(function(p){return ask(p)===p[2]}).length/S.length}
+function train(){T0=grow(Z,0,[0,0,10,10]);B=[];(function g(N){if(N.l){g(N.l);g(N.r)}else B.push(N)})(T0)}
+var P=D.plot('cv',{x:[0,10],y:[0,10],ratio:.92,pad:[10,10,10,10]});
+var sl=D.slider('ui',{id:'d',label:'Depth',min:0,max:12,step:1,value:depth,show:function(v){return D.fmt(v,0)},on:function(v){depth=v;draw()}});
+D.buttons('ui',['Slanted border','Round island'],function(k){kind=k;make();draw()},{pick:0,label:'Shape of the true border'});
+function draw(){train();P.begin();B.forEach(function(N){var b=N.b;P.rect(b[0],b[1],b[2],b[3],N.y?'rgba(194,87,26,.20)':'rgba(42,120,214,.16)','rgba(82,81,78,.55)',1)});
+ if(kind){var c=[];for(var i=0;i<=60;i++)c.push([5+2.9*Math.cos(i*Math.PI/30),5+2.9*Math.sin(i*Math.PI/30)]);P.path(c,D.ink,2,null,[6,5])}else P.line([0,1],[10,9],D.ink,2,[6,5]);
+ Z.forEach(function(p){P.dot(p[0],p[1],p[2]?D.orange:D.blue,5,p[2]?'s':'o','#fff')});
+ var one=B.filter(function(N){return N.n==1}).length,mx=Math.max.apply(0,B.map(function(N){return N.d})),A=acc(Z),pure=B.every(function(N){return!N.a||N.a==N.n});
+ D.say('a',B.length==1?'With no question, the whole plane is one box, and every point gets the more common class.':'The tree has '+(B.length-1)+(B.length==2?' question':' questions')+' and '+B.length+' boxes. '+(one?one+(one==1?' box holds':' boxes hold')+' a single training point.':'Every box holds at least two training points.'));
+ D.say('b','It is right for '+D.pct(A)+' of the '+n+' training points and '+D.pct(acc(E),1)+' of 3,000 new points.');
+ D.say('c',pure&&mx<depth?'Every box is pure at depth '+mx+', so the tree stopped by itself.':'The dashed line is the true border. About one point in ten was given the wrong class on purpose, so no tree can expect more than 90% on new points.')}
+P.drag({points:function(){return Z},move:function(i,x,y){Z[i][0]=Math.round(x*100)/100;Z[i][1]=Math.round(y*100)/100;draw()}});make();D.ready(draw);
+window.T={state:function(){return{Z:Z,B:B.map(function(N){return{b:N.b,n:N.n,a:N.a,y:N.y,d:N.d}}),root:T0.l?[T0.j,T0.t]:null,tr:acc(Z),te:acc(E),depth:depth}},E:function(){return E},time:function(){var t=performance.now();draw();return performance.now()-t}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

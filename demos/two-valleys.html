@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Where you start decides where you stop</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Where you start decides where you stop</h1>
+<p>Gradient descent rolls down from the start you choose. Drag the ball. The strip under the curve shows where every other start would end, using the same step size and momentum.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A curve with a deep valley and a shallow valley, the path of gradient descent, and a strip of outcomes for all starts"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="b"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Raise the step size slowly and watch the strip. When does a start on the right begin to end on the left? Then, with a small step, find a momentum that carries the ball over the hill.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var x0=2.2,lr=.04,mo=0,shown=0,MAX=600,f=function(x){return x*x*x*x/4-1.1*x*x+.35*x+1.9},g=function(x){return x*x*x-2.2*x+.35},V;
+// the three flat places, by bisection: deep valley, hill top, shallow valley
+V=[[-3,-1],[-.5,.8],[.9,3]].map(function(q){var a=q[0],b=q[1],s=g(a)>0;for(var i=0;i<80;i++){var m=(a+b)/2;if((g(m)>0)==s)a=m;else b=m}return(a+b)/2});
+var P=D.plot('cv',{x:[-3,3],y:[-1.55,5.6],ratio:.84,pad:[10,10,8,8]});
+var sx=D.slider('ui',{id:'x0',label:'Start',min:-2.6,max:2.45,step:.05,value:x0,on:function(v){x0=v;reset()}});D.slider('ui',{id:'lr',label:'Step size',min:.01,max:.6,step:.01,value:lr,on:function(v){lr=v;reset()}});D.slider('ui',{id:'mo',label:'Momentum',min:0,max:.95,step:.05,value:mo,on:function(v){mo=v;reset()}});
+function run(x,keep){var v=0,p=[x],n=0,z=0,i;for(i=0;i<MAX;i++){v=mo*v-lr*g(x);x+=v;if(keep)p.push(x);if(Math.abs(x)>50)return{end:3,p:p,n:i+1};if(Math.abs(v)<1e-4&&Math.abs(g(x))<1e-3){if(!z)n=i+1;if(++z>5)break}else z=0}
+ var e=z>5?(Math.abs(x-V[0])<.01?0:Math.abs(x-V[2])<.01?1:2):2;return{end:e,p:p,n:n||i,x:x}}
+var play=D.play(function(){shown=Math.min(shown+1,R.p.length-1);draw();return shown<R.p.length-1},90),R,ST;
+D.buttons('ui',['Step','Roll','Back to start'],function(k){if(k==2)reset();else if(k==0){play.stop();shown=Math.min(shown+1,R.p.length-1);draw()}else{if(shown>=R.p.length-1)shown=0;play.start()}});
+function reset(){play.stop();shown=0;calc();draw()}
+function calc(){R=run(x0,1);ST=[];for(var i=0;i<240;i++)ST.push(run(-3+6*(i+.5)/240).end)}
+var col=[D.blue,D.orange,'#b9b8ae','#fff'];
+function draw(){P.begin().fn(f,D.ink,2.5);
+ for(var u0=0,u1;u0<240;u0=u1){for(u1=u0+1;u1<240&&ST[u1]===ST[u0];)u1++;var e=ST[u0];if(e<3)P.rect(-3+u0/40,-1.25,-3+u1/40,-1.25+[.75,.42,.18][e],col[e])}P.line([-3,-1.25],[3,-1.25],D.line,1);
+ P.text('deep',V[0],f(V[0]),D.blue,'center',13,0,14,1).text('shallow',V[2],f(V[2]),D.orange,'center',13,0,14,1);
+ var p=R.p.slice(0,shown+1),i;P.clip();for(i=1;i<p.length;i++){P.line([p[i-1],f(p[i-1])],[p[i],f(p[i])],'rgba(47,125,79,.4)',1.5)}p.forEach(function(x,i){if(i&&i<p.length-1)P.dot(x,f(x),'rgba(47,125,79,.6)',3)});P.g.restore();
+ P.line([x0,f(x0)],[x0,-1.25],D.green,1.5,[4,4]);if(shown)P.dot(x0,f(x0),'#fff',7,'o',D.green);var c=p[p.length-1];if(Math.abs(c)<=3&&f(c)<=5.6)P.dot(c,f(c),D.green,11,'o','#fff');
+ D.say('s',(shown?'After '+shown+(shown==1?' step':' steps')+' the ball is '+(Math.abs(c)>3?'outside the picture. ':'at '+D.fmt(c)+', where the curve is '+D.fmt(f(c))+' high. '):'')+['From '+D.fmt(x0)+' the ball ends in the deep valley, after about '+R.n+' steps.','From '+D.fmt(x0)+' the ball ends in the shallow valley, after about '+R.n+' steps. It never learns that a lower place exists.','From '+D.fmt(x0)+' the ball had not come to rest in a valley after '+MAX+' steps.','From '+D.fmt(x0)+' the jumps grow without limit, so the ball leaves the picture for good.'][R.end]);
+ var n=[0,0,0,0];ST.forEach(function(e){n[e]++});D.say('b','Of 240 starts across the picture, '+n[0]+' end in the deep valley (tall blue) and '+n[1]+' in the shallow one (lower orange).'+(n[2]?' '+n[2]+' keep bouncing (thin gray).':'')+(n[3]?' '+n[3]+' fly away (blank).':''));
+ var u=0;for(i=1;i<240;i++)if(ST[i]!==ST[i-1])u++;D.say('m',u==1?'The strip changes only once, so the outcome depends on which side of one point you start.':u?'The strip changes '+u+' times, so a tiny change in the start can change the end.':'Every start ends the same way.');
+ window.T={state:function(){return{R:R,ST:ST,V:V,n:n,u:u,x0:x0,lr:lr,mo:mo,shown:shown}}}}
+P.drag({points:function(){return[[x0,f(x0)]]},move:function(i,x){x0=Math.max(-2.6,Math.min(2.45,Math.round(x*20)/20));sx.set(x0);reset()}});calc();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

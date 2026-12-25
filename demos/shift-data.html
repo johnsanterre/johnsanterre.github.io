@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The world moved after training</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The world moved after training</h1>
+<p>A spam filter learned its line from the messages of month 0. Farther right means more words about money, and farther up means more links. Orange squares are spam and gray circles are wanted messages. The filter calls everything in the blue area spam. Choose whether the messages drift across the line or along it, or whether the rule for spam turns. Then move the months and watch the messages change while the line stays.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Messages of the chosen month with the line that the filter learned"></canvas></div>
+<div><div id="ui"></div><canvas id="q" aria-label="Accuracy of the filter in use by month, with the holdout accuracy as a dashed line"></canvas><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the kind of change that moves the messages a long way and hardly harms the filter. Why is it harmless? Then train again in month 6. How long does the new line last?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(8),kind=0,mon=12,tm=0,W,hold,acc,cur,Z={train:make(300),hold:make(300),use:make(500)},C=[1.15,.65],cl=Math.hypot(C[0],C[1]);
+function make(k){return Array.from({length:k},function(_,i){return[r.n(),r.n(),i%2]})}
+// spam sits at +C and wanted mail at -C in month 0
+function data(S,t){var f=t/12,a=kind==2?f*Math.PI*.6:0,sh=kind==0?[2.3*f*C[0]/cl,2.3*f*C[1]/cl]:kind==1?[-2.3*f*C[1]/cl,2.3*f*C[0]/cl]:[0,0],c=[C[0]*Math.cos(a)-C[1]*Math.sin(a),C[0]*Math.sin(a)+C[1]*Math.cos(a)];return S.map(function(z){var s=z[2]?1:-1;return[s*c[0]+sh[0]+.8*z[0],s*c[1]+sh[1]+.8*z[1],z[2]]})}
+// logistic regression by Newton steps with a very small penalty
+function fit(X){var w=[0,0,0];for(var t=0;t<25;t++){var g=w.map(function(v){return 1e-3*v}),H=[[1e-3,0,0],[0,1e-3,0],[0,0,1e-3]];X.forEach(function(p){var x=[1,p[0],p[1]],q=1/(1+Math.exp(-(w[0]+w[1]*p[0]+w[2]*p[1])));for(var i=0;i<3;i++){g[i]+=(q-p[2])*x[i];for(var j=0;j<3;j++)H[i][j]+=q*(1-q)*x[i]*x[j]}});var A=H.map(function(h,i){return h.concat(g[i])});for(var i=0;i<3;i++)for(var j=0;j<3;j++)if(i!=j){var m=A[j][i]/A[i][i];for(var k=i;k<4;k++)A[j][k]-=m*A[i][k]}for(i=0;i<3;i++)w[i]-=A[i][3]/A[i][i]}return w}
+function score(X){return X.filter(function(p){return(W[0]+W[1]*p[0]+W[2]*p[1]>0)==(p[2]==1)}).length/X.length}
+function train(t){tm=t;W=fit(data(Z.train,t));hold=score(data(Z.hold,t));acc=[];for(var i=0;i<=12;i++)acc.push(score(data(Z.use,i)))}
+var P=D.plot('cv',{x:[-5,5],y:[-4.4,4.4],ratio:.9,equal:true,pad:[0,0,0,20]}),Q=D.plot('q',{x:[0,12],y:[0,1],ratio:.5,pad:[40,12,10,36]});
+D.buttons('ui',['Across','Along','Rule turns'],function(k){kind=k;train(0);draw()},{pick:0,label:'Kind of change'});
+var M=D.slider('ui',{id:'mon',label:'Month',min:0,max:12,step:1,value:mon,on:function(v){mon=v;draw()}});D.buttons('ui',['Train again','Month 0 line'],function(k){train(k?0:mon);draw()});
+function draw(){cur=data(Z.use,mon);P.begin();var L=9,i,nn=Math.hypot(W[1],W[2]),u=[W[1]/nn,W[2]/nn],c=[-W[0]/nn*u[0],-W[0]/nn*u[1]],a=[c[0]-L*u[1],c[1]+L*u[0]],b=[c[0]+L*u[1],c[1]-L*u[0]];P.clip();P.path([a,b,[b[0]+2*L*u[0],b[1]+2*L*u[1]],[a[0]+2*L*u[0],a[1]+2*L*u[1]]],null,0,'rgba(42,120,214,.12)');cur.slice(0,160).forEach(function(p){P.dot(p[0],p[1],p[2]?D.orange:D.gray,4.5,p[2]?'s':'o','rgba(255,255,255,.8)')});P.line(a,b,D.blue,3);P.g.restore();P.text('more words about money',5,-4.4,D.ink2,'right',12,-4,10).text('blue: called spam',-5,-4.4,D.blue,'left',12,4,10);
+ Q.begin().axes([0,3,6,9,12],[0,.5,1],'month','',null,D.pct).line([0,hold],[12,hold],D.green,2,[6,5]);Q.path(acc.map(function(v,i){return[i,v]}),D.blue,2.5).dot(mon,acc[mon],D.blue,7,'o','#fff').dot(tm,hold,D.green,7,'t','#fff');Q.text('holdout, dashed',.2,.32,D.green,'left',12,0,0,1).text('in use, solid',.2,.13,D.blue,'left',12,0,0,1);
+ var g=hold-acc[mon];D.say('s','The filter scored '+D.pct(hold)+' on held-out messages from month '+tm+'. On the messages of month '+mon+' it scores '+D.pct(acc[mon])+'.');
+ D.say('w',mon==tm?'The messages in use still come from the same source as the held-out ones, so the holdout score is a fair guide.':g>.04?'The holdout score has not moved, because it was measured on month '+tm+' messages. It cannot warn you about messages from another month.':'The messages have changed since training, and yet the filter still works about as well as the holdout score promised.')}
+train(0);window.T={state:function(){return{W:W,hold:hold,acc:acc,cur:cur,tm:tm,mon:mon,kind:kind,train:data(Z.train,tm)}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

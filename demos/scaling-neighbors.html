@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Who is nearest depends on the units</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Who is nearest depends on the units</h1>
+<p>A shop suggests a coat by finding the past customer who is most like the new one, by height and weight. The picture draws one unit of height exactly as long as one unit of weight, so the distance you see is the distance the computer uses. Change the unit of height, or drag the new customer.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Eight past customers and one new customer placed by height and weight, with a circle that reaches the nearest one"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><style>#tab td{white-space:nowrap}#tab td,#tab th{padding:4px 7px}</style><table id="tab"></table></div></div></div>
+<p class="try"><b>Try this</b>Leave the new customer in place and collect every different answer to the question of who is nearest. Then turn normalizing on and change the unit again. What happens to the answer, and why?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Ana','Ben','Cara','Dev','Eli','Fay','Gus','Hana'],X=[[190,70.5],[172,80],[178,73],[158,52],[173,78],[164,95],[183,98],[160,60]],Q=[172,70],U=0,Z=0,F=[.01,1,10],un=['m','cm','mm'],word=['meters','centimeters','millimeters'];
+var P=D.plot('cv',{x:[0,1],y:[0,1],ratio:.95,equal:true,pad:[22,22,22,88]});
+function mean(k){return X.reduce(function(s,p){return s+p[k]},0)/X.length}
+function sd(k){var m=mean(k);return Math.sqrt(X.reduce(function(s,p){return s+(p[k]-m)*(p[k]-m)},0)/(X.length-1))}
+// the two numbers the computer sees for a person, in the chosen unit
+function see(p){var h=p[0]*F[U],w=p[1];return Z?[(h-mean(0)*F[U])/(sd(0)*F[U]),(w-mean(1))/sd(1)]:[h,w]}
+function back(v){return Z?[v[0]*sd(0)+mean(0),v[1]*sd(1)+mean(1)]:[v[0]/F[U],v[1]]}
+function order(){var q=see(Q);return X.map(function(p,i){var v=see(p);return{i:i,d:Math.hypot(v[0]-q[0],v[1]-q[1])}}).sort(function(a,b){return a.d-b.d})}
+D.buttons('ui',['Meters','Centimeters','Millimeters'],function(k){U=k;draw()},{pick:0,label:'Unit of height'});
+D.buttons('ui',['As measured','Normalized'],function(k){Z=k;draw()},{pick:0,label:'Scaling'});
+var a=D.slider('ui',{id:'h',label:'New height',min:150,max:200,step:1,value:Q[0],show:function(v){return v+' cm'},on:function(v){Q[0]=v;draw()}}),b=D.slider('ui',{id:'wt',label:'New weight',min:45,max:105,step:1,value:Q[1],show:function(v){return v+' kg'},on:function(v){Q[1]=v;draw()}});
+[a,b].forEach(function(s){s.label.style.gridTemplateColumns='5.6em 1fr 3.8em'});
+function tag(s,p,dx,dy,al,col){var g=P.g;g.font='650 13px system-ui,-apple-system,"Segoe UI",sans-serif';var w=g.measureText(s).width,x=P.X(p[0])+dx,y=P.Y(p[1])+dy;x=Math.max(6+(al=='right'?w:al=='center'?w/2:0),Math.min(P.W-6-(al=='left'?w:al=='center'?w/2:0),x));g.textAlign=al;g.textBaseline='middle';g.strokeStyle='#fff';g.lineWidth=4;g.lineJoin='round';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+function draw(){var lo=see([150,45]),hi=see([200,105]),cx=(lo[0]+hi[0])/2,cy=(lo[1]+hi[1])/2,r=Math.max(hi[0]-lo[0],(hi[1]-lo[1]))/2;P.o.x=[cx-r,cx+r];P.o.y=[cy-r*.86,cy+r*.86];P.begin();if(P.W<60)return;
+ var o=order(),q=see(Q),n=o.filter(function(e){return e.d<o[0].d+1e-9}),g=P.g,v=X.map(see),m=see(X[o[0].i]);
+ g.beginPath();g.arc(P.X(q[0]),P.Y(q[1]),o[0].d*P.sx,0,7);g.fillStyle='rgba(47,125,79,.08)';g.fill();g.strokeStyle=D.green;g.lineWidth=1.5;g.stroke();
+ // two arms of the same length: the scale of both directions
+ var u=1,x0=16,y0=P.H-30;if(!Z)[1,2,5,10,20,50,100,200,500].forEach(function(k){if(k*P.sx<=46)u=k});var L=u*P.sx;g.strokeStyle=D.ink2;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0-L);g.lineTo(x0,y0);g.lineTo(x0+L,y0);g.stroke();g.font='12px system-ui,-apple-system,"Segoe UI",sans-serif';g.fillStyle=D.ink2;g.textAlign='left';g.textBaseline='middle';g.fillText('up: '+(Z?'1 standard deviation':D.fmt(u)+' kg')+' of weight',x0+9,y0-Math.max(12,L/2));g.fillText('across: '+(Z?'1 standard deviation':D.fmt(u)+' '+un[U])+' of height',x0,y0+14);
+ n.forEach(function(e){P.line(q,v[e.i],D.green,2)});v.forEach(function(p,i){var on=n.some(function(e){return e.i==i});P.dot(p[0],p[1],on?D.green:D.gray,on?8:6,'o')});P.dot(q[0],q[1],D.orange,8,'s','#fff');
+ var flat=(hi[0]-lo[0])*P.sx<40,dx=(m[0]-q[0])*P.sx,dy=-(m[1]-q[1])*P.sy,h=Math.hypot(dx,dy)||1,ups=dy>0?-1:1;
+ if(flat){tag('new',q,-16,0,'right',D.orange);tag(N[o[0].i],m,16,0,'left',D.green)}else{tag('new',q,0,ups*22,'center',D.orange);tag(N[o[0].i],m,0,-ups*22,'center',D.green)}
+ D.say('s',(n.length>1?n.map(function(e){return N[e.i]}).join(' and ')+' are equally near.':N[o[0].i]+' is the nearest customer.')+(Z?' Each attribute is now measured in its own standard deviations.':' The height is in '+word[U]+'.'));
+ var rh=(hi[0]-lo[0]),rw=(hi[1]-lo[1]);D.say('w',Z?'The unit cancels out, so the choice between meters, centimeters and millimeters changes nothing. Both attributes have a fair say.':rh<rw/10?'In '+word[U]+' the heights differ by less than one unit, so the weight decides almost alone.':rh>rw*5?'In '+word[U]+' the heights differ by hundreds of units, so the height decides almost alone.':'In '+word[U]+' both attributes happen to have a similar range, so both count.');
+ D.$('tab').innerHTML='<tr><th style="text-align:left">Nearest</th><th>Height</th><th>Weight</th><th>Distance</th></tr>'+o.slice(0,3).map(function(e){return'<tr><td style="text-align:left">'+N[e.i]+'</td><td>'+D.fmt(X[e.i][0]*F[U])+' '+un[U]+'</td><td>'+X[e.i][1]+' kg</td><td>'+D.fmt(e.d)+'</td></tr>'}).join('')}
+P.drag({points:function(){return[see(Q)]},move:function(i,x,y){var p=back([x,y]);Q=[Math.round(Math.max(150,Math.min(200,p[0]))),Math.round(Math.max(45,Math.min(105,p[1])))];a.set(Q[0]);b.set(Q[1]);draw()}});
+D.ready(draw);window.T={P:P,see:see,state:function(){return{Q:Q,U:U,Z:Z,X:X,N:N,near:N[order()[0].i],d:order()[0].d}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

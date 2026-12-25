@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Squeeze it and rebuild it</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Squeeze it and rebuild it</h1>
+<p>A corridor has 24 sensors, and a person walking past makes a bump in their readings. An autoencoder must squeeze the 24 readings into a few numbers and rebuild them from those numbers alone. Drag the person, and change how many numbers may pass.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The readings of 24 sensors, with two rebuilt curves, and a person who can be moved along the corridor"></canvas><canvas id="er" aria-label="The typical miss of the flat and the bent autoencoder for each size of the bottleneck"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Every reading comes from one hidden fact, where the person stands. Find how many numbers the flat autoencoder needs before it catches up with what the bent one does with a single number. Why does it need so many?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var S=24,WD=.09,KM=8,HID=16,EP=4000,k=1,pos=.3,i;function read(c){var a=[];for(var i=0;i<S;i++)a.push(Math.exp(-.5*Math.pow((i/(S-1)-c)/WD,2)));return a}
+var X=[],Y=[];for(i=0;i<=40;i++)X.push(read(i/40));for(i=0;i<100;i++)Y.push(read((i+.5)/100));
+// eigenvalues and eigenvectors of a symmetric matrix by Jacobi rotations, largest first
+function jacobi(A){var n=A.length,V=A.map(function(r,i){return r.map(function(_,j){return i===j?1:0})}),p,q,i,s,z;A=A.map(function(r){return r.slice()});for(s=0;s<40;s++){z=0;for(p=0;p<n;p++)for(q=p+1;q<n;q++){var g=A[p][q];z+=g*g;if(Math.abs(g)<1e-14)continue;var h=(A[q][q]-A[p][p])/(2*g),t=(h<0?-1:1)/(Math.abs(h)+Math.sqrt(h*h+1)),c=1/Math.sqrt(t*t+1),d=t*c,a;for(i=0;i<n;i++){a=A[i][p];A[i][p]=c*a-d*A[i][q];A[i][q]=d*a+c*A[i][q]}for(i=0;i<n;i++){a=A[p][i];A[p][i]=c*a-d*A[q][i];A[q][i]=d*a+c*A[q][i];a=V[i][p];V[i][p]=c*a-d*V[i][q];V[i][q]=d*a+c*V[i][q]}}if(z<1e-22)break}return A.map(function(r,i){return{l:r[i],u:V.map(function(v){return v[i]})}}).sort(function(a,b){return b.l-a.l})}
+// flat: the best linear autoencoder is PCA, so it is computed directly
+var mean=X[0].map(function(_,j){return X.reduce(function(s,x){return s+x[j]},0)/X.length}),pc=jacobi(mean.map(function(_,a){return mean.map(function(_,b){return X.reduce(function(s,x){return s+(x[a]-mean[a])*(x[b]-mean[b])},0)/X.length})})).slice(0,KM);
+function flat(x,k){var y=mean.slice(),z=[];for(var a=0;a<k;a++){var s=0;for(var j=0;j<S;j++)s+=(x[j]-mean[j])*pc[a].u[j];z.push(s);for(j=0;j<S;j++)y[j]+=s*pc[a].u[j]}return{y:y,z:z}}
+// bent: 24 readings, 16 tanh units, k numbers, 16 tanh units, 24 outputs, trained here on 41 positions with Adam
+function net(k){var r=D.rng(k===1?3:1),z=[S,HID,k,HID,S],w=[];for(var l=0;l<4;l++){w.push([]);for(var i=0;i<z[l+1]*(z[l]+1);i++)w[l].push(i%(z[l]+1)===z[l]?0:r.n()/Math.sqrt(z[l]));w[l]=new Float64Array(w[l])}var o=function(a){return new Float64Array(a.length)};return{z:z,w:w,m:w.map(o),v:w.map(o),g:w.map(o),t:0,done:false}}
+function fwd(N,x){var a=[x];for(var l=0;l<4;l++){var I=N.z[l],O=N.z[l+1],o=new Float64Array(O),w=N.w[l],p=a[l];for(var j=0;j<O;j++){var b=j*(I+1),s=w[b+I];for(var i=0;i<I;i++)s+=w[b+i]*p[i];o[j]=l===3?s:Math.tanh(s)}a.push(o)}return a}
+function epoch(N){var l,i,j,q;N.g.forEach(function(g){g.fill(0)});X.forEach(function(x){var a=fwd(N,x),d=a[4].map(function(v,i){return v-x[i]});for(l=3;l>=0;l--){var I=N.z[l],O=N.z[l+1],w=N.w[l],g=N.g[l],e=new Float64Array(I);for(j=0;j<O;j++){var c=l<3?d[j]*(1-a[l+1][j]*a[l+1][j]):d[j],b=j*(I+1);for(i=0;i<I;i++){g[b+i]+=c*a[l][i];e[i]+=c*w[b+i]}g[b+I]+=c}d=e}});
+ N.t++;var lr=N.t<=2500?.01:.003,A=1-Math.pow(.9,N.t),B=1-Math.pow(.999,N.t);for(l=0;l<4;l++){var m=N.m[l],v=N.v[l],u=N.w[l];for(i=0;i<u.length;i++){q=N.g[l][i]/X.length;m[i]=.9*m[i]+.1*q;v[i]=.999*v[i]+.001*q*q;u[i]-=lr*m[i]/A/(Math.sqrt(v[i]/B)+1e-8)}}if(N.t>=EP)N.done=true}
+function rms(f){var s=0;Y.forEach(function(x){var y=f(x);for(var j=0;j<S;j++)s+=(y[j]-x[j])*(y[j]-x[j])});return Math.sqrt(s/Y.length/S)}
+var FE=[];for(i=1;i<=KM;i++)(function(k){FE.push(rms(function(x){return flat(x,k).y}))})(i);
+var nets={},BE={},timer=null;
+function train(){if(timer)return;timer=setTimeout(function(){timer=null;var N=nets[k],t=performance.now();while(!N.done&&performance.now()-t<14)epoch(N);BE[k]=rms(function(x){return fwd(N,x)[4]});draw();if(!nets[k].done)train()},4)}
+function choose(v){k=v;if(!nets[k]){nets[k]=net(k);BE[k]=rms(function(x){return fwd(nets[k],x)[4]})}draw();if(!nets[k].done)train()}
+var P=D.plot('cv',{x:[-.03,1.03],y:[-.42,1.22],ratio:.58,pad:[8,8,6,6]}),Q=D.plot('er',{x:[.4,KM+.6],y:[0,.32],ratio:.44,pad:[38,10,10,34]});
+D.slider('ui',{id:'k',label:'Bottleneck',min:1,max:KM,step:1,value:k,on:choose});var W=D.slider('ui',{id:'pos',label:'Person',min:0,max:1,step:.01,value:pos,on:function(v){pos=v;draw()}});
+function pair(z){return Array.from(z).map(function(v){return D.fmt(v)}).join(', ')}
+function draw(){var N=nets[k],x=read(pos),f=flat(x,k),a=fwd(N,x),at=function(y){return Array.from(y).map(function(v,i){return[i/(S-1),v]})},far=pos>.5;
+ P.begin().line([-.03,0],[1.03,0],D.line,1);P.clip();P.path(at(f.y),D.orange,2.5,null,[8,5]).path(at(a[4]),D.blue,3);P.g.restore();at(x).forEach(function(q){P.dot(q[0],q[1],D.ink2,3.6)});P.line([-.03,-.27],[1.03,-.27],D.line,2).dot(pos,-.27,D.green,11,'t');P.text('person',pos,-.27,D.green,far?'right':'left',13,far?-16:16,-10,1);
+ Q.begin().axes([1,2,3,4,5,6,7,8],[0,.1,.2,.3],'numbers that may pass','').line([k,0],[k,.27],D.line,1.5,[4,4]).path(FE.map(function(e,i){return[i+1,e]}),D.orange,2,null,[8,5]);FE.forEach(function(e,i){Q.dot(i+1,e,D.orange,i+1===k?6:4,'s')});Object.keys(BE).forEach(function(j){Q.dot(+j,BE[j],D.blue,+j===k?7:4.5,'o',+j===k?'#fff':null)});Q.text('typical miss per sensor',KM+.6,.32,D.ink2,'right',12,-4,8);
+ D.say('a','The flat one passes on '+pair(f.z)+'. It misses a reading by '+D.fmt(FE[k-1],3)+', typically, over the whole corridor.');
+ D.say('b','The bent one passes on '+pair(a[2])+'. '+(N.done?'It misses by '+D.fmt(BE[k],3)+'. '+(BE[k]<FE[k-1]/2?'With the same bottleneck, the bend is far ahead.':BE[k]<FE[k-1]?'The bend is still ahead.':'The flat one has caught up, and it is quicker to fit.'):'It is still learning, round '+N.t+' of '+EP+', and misses by '+D.fmt(BE[k],3)+'.'))}
+D.$('c').innerHTML='Gray dots are the readings. <span style="color:'+D.orange+'">Dashed orange</span> is flat: it can only add up fixed curves. <span style="color:'+D.blue+'">Solid blue</span> has bent layers and learns in your browser.';
+P.drag({points:function(){return[[pos,-.27]]},move:function(i,x){pos=Math.round(100*Math.max(0,Math.min(1,x)))/100;W.set(pos);draw()}});Q.c.style.cursor='default';
+nets[1]=net(1);BE[1]=rms(function(x){return fwd(nets[1],x)[4]});D.ready(draw);train();window.T={state:function(){return{k:k,pos:pos,done:nets[k].done,t:nets[k].t,FE:FE,BE:BE,X:X,Y:Y,pc:pc,mean:mean,w:nets[k].w.map(function(a){return Array.from(a)}),z:nets[k].z}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

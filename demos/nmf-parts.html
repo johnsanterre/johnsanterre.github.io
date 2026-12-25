@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Parts that only add</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Parts that only add</h1>
+<p>Ten clock digits are pictures of 45 squares. Both methods below learn a few pieces, and build every digit as amounts of those pieces. PCA may use ink below zero to take ink away. NMF may not, so its pieces can only add. Click a piece to leave it out.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The chosen digit, the digit rebuilt from the pieces, and the pieces with their amounts"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Leave out one large piece under NMF, and then one under PCA. In which method does the picture only lose ink? Then look for NMF pieces that are strokes you could name, and say what each PCA piece would be good for.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var SEG={a:[0,1,0,2,0,3],b:[1,4,2,4,3,4],c:[5,4,6,4,7,4],d:[8,1,8,2,8,3],e:[5,0,6,0,7,0],f:[1,0,2,0,3,0],g:[4,1,4,2,4,3]},DG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'],M=45,digit=8,k=6,way=1,off={},R,cache={};
+var X=DG.map(function(d){var v=[],i;for(i=0;i<M;i++)v.push(0);d.split('').forEach(function(s){for(i=0;i<6;i+=2)v[SEG[s][i]*5+SEG[s][i+1]]=1});return v});
+// eigenvalues and eigenvectors of a symmetric matrix by Jacobi rotations, largest first
+function jacobi(A){var n=A.length,V=A.map(function(r,i){return r.map(function(_,j){return i===j?1:0})}),p,q,i,s,z;A=A.map(function(r){return r.slice()});for(s=0;s<40;s++){z=0;for(p=0;p<n;p++)for(q=p+1;q<n;q++){var g=A[p][q];z+=g*g;if(Math.abs(g)<1e-14)continue;var h=(A[q][q]-A[p][p])/(2*g),t=(h<0?-1:1)/(Math.abs(h)+Math.sqrt(h*h+1)),c=1/Math.sqrt(t*t+1),d=t*c,a;for(i=0;i<n;i++){a=A[i][p];A[i][p]=c*a-d*A[i][q];A[i][q]=d*a+c*A[i][q]}for(i=0;i<n;i++){a=A[p][i];A[p][i]=c*a-d*A[q][i];A[q][i]=d*a+c*A[q][i];a=V[i][p];V[i][p]=c*a-d*V[i][q];V[i][q]=d*a+c*V[i][q]}}if(z<1e-22)break}return A.map(function(r,i){return{l:r[i],u:V.map(function(v){return v[i]})}}).sort(function(a,b){return b.l-a.l})}
+function dot(a,b){var s=0;for(var i=0;i<a.length;i++)s+=a[i]*b[i];return s}
+function pca(k){var m=X[0].map(function(_,j){return X.reduce(function(s,x){return s+x[j]},0)/10}),Y=X.map(function(x){return x.map(function(v,j){return v-m[j]})}),E=jacobi(Y.map(function(a){return Y.map(function(b){return dot(a,b)})})).slice(0,k),H=E.map(function(e){var h=m.map(function(_,j){return Y.reduce(function(s,y,i){return s+y[j]*e.u[i]},0)/Math.sqrt(e.l)}),b=h.reduce(function(a,v){return Math.abs(v)>Math.abs(a)+1e-9?v:a},0);return h.map(function(v){return v/b})});return{mean:m,H:H,W:Y.map(function(y){return H.map(function(h){return dot(y,h)/dot(h,h)})})}}
+// NMF by multiplicative updates, 400 rounds, from the best of eight fixed random starts
+var SD={2:6,3:4,4:8,5:6,6:5,7:7};
+function nmf(k){var r=D.rng(SD[k]),mk=function(n,m){var a=[];for(var i=0;i<n;i++){a.push([]);for(var j=0;j<m;j++)a[i].push(.2+r())}return a},W=mk(10,k),H=mk(k,M),t,XT=X[0].map(function(_,j){return X.map(function(x){return x[j]})});
+ function half(A,B,Y){var G=B.map(function(a){return B.map(function(b){return dot(a,b)})});return A.map(function(w,i){return w.map(function(v,a){return v*dot(Y[i],B[a])/(dot(w,G[a])+1e-12)})})}function tr(A){return A[0].map(function(_,j){return A.map(function(a){return a[j]})})}
+ for(t=0;t<400;t++){W=half(W,H,X);H=tr(half(tr(H),tr(W),XT))}var s=H.map(function(h){return Math.max.apply(0,h)});return{mean:null,H:H.map(function(h,a){return h.map(function(v){return v/s[a]})}),W:W.map(function(w){return w.map(function(v,a){return v*s[a]})})}}
+function get(){var q=way+'/'+k;if(!cache[q])cache[q]=way?nmf(k):pca(k);return cache[q]}
+function rebuild(m,d,o){var y=[];for(var j=0;j<M;j++){var s=m.mean&&!o.m?m.mean[j]:0;for(var a=0;a<k;a++)if(!o[a])s+=m.W[d][a]*m.H[a][j];y.push(s)}return y}
+var P=D.plot('cv',{x:[0,32],y:[-37,0],ratio:1.04,equal:true,pad:[4,4,4,4]});
+D.buttons('ui',['PCA','NMF'],function(v){way=v;off={};draw()},{pick:1,label:'Method'});D.slider('ui',{id:'k',label:'Pieces',min:2,max:7,step:1,value:k,on:function(v){k=v;off={};draw()}});D.slider('ui',{id:'d',label:'Digit',min:0,max:9,step:1,value:digit,on:function(v){digit=v;off={};draw()}});
+D.buttons('ui',['Leave out the largest','Put all back'],function(b){if(b)off={};else{var w=get().W[digit],z=-1;w.forEach(function(v,a){if(!off[a]&&Math.abs(v)>1e-3&&(z<0||Math.abs(v)>Math.abs(w[z])))z=a});if(z>=0)off[z]=1}draw()});
+// ink is blue, ink below zero is orange with a minus sign
+function tile(v,x,y,s,dim){var g=P.g,u=P.sx*s;for(var i=0;i<M;i++){var a=Math.max(-1,Math.min(1,v[i])),q=P.X(x)+(i%5)*u,z=P.Y(y)+Math.floor(i/5)*u;g.fillStyle='#f1f0eb';g.fillRect(q+.5,z+.5,u-1,u-1);if(Math.abs(a)>.03){g.globalAlpha=Math.abs(a)*(dim?.25:1);g.fillStyle=a>0?D.blue:D.orange;g.fillRect(q+.5,z+.5,u-1,u-1);g.globalAlpha=1;if(a<-.12){g.fillStyle=a<-.6?'#fff':D.ink;g.fillRect(q+u*.28,z+u*.44,u*.44,Math.max(1,u*.12))}}}}
+function spots(){var m=get(),L=[];if(m.mean)L.push('m');for(var a=0;a<k;a++)L.push(a);return L.map(function(q,i){return{q:q,x:1.6+(i%4)*7.8,y:-15.2-Math.floor(i/4)*11.2}})}
+function draw(){var m=get(),y=rebuild(m,digit,off),full=rebuild(m,digit,{}),err=0,ink=0,neg=0,cells=0;X.forEach(function(x,d){var z=rebuild(m,d,{});for(var j=0;j<M;j++){err+=(x[j]-z[j])*(x[j]-z[j]);ink+=x[j]}});m.H.forEach(function(h){if(h.some(function(v){return v<-.03}))neg++});var out=Object.keys(off).filter(function(q){return off[q]}).length,low=Math.min.apply(0,y),up=0;for(var j=0;j<M;j++)if(y[j]>full[j]+.03)up++;R={m:m,y:y,full:full,err:err/ink,neg:neg,low:low,up:up,out:out};
+ P.begin();P.text('the digit',7,0,D.ink2,'center',13,0,9).text(out?'rebuilt, '+out+' left out':'rebuilt',24,0,D.ink2,'center',13,0,9);tile(X[digit],4,-1.9,1.15);tile(y,21,-1.9,1.15);
+ spots().forEach(function(s){var o=off[s.q],w=s.q==='m'?1:m.W[digit][s.q];tile(s.q==='m'?m.mean:m.H[s.q],s.x,s.y,.95,o);P.text(o?'left out':s.q==='m'?'average':'× '+D.fmt(w),s.x+2.4,s.y-9.2,o?D.ink2:D.ink,'center',12.5,0,4);if(o)P.line([s.x,s.y],[s.x+4.75,s.y-8.55],D.ink,2)});
+ D.say('a',way?'None of the '+k+' NMF pieces holds ink below zero, and no amount is negative. A digit can only be built by laying pieces on top of each other.':neg+' of the '+k+' PCA pieces hold ink below zero, shown in orange with a minus sign. They correct the average digit by adding in some squares and taking away in others.');
+ D.say('b',out?(up?'Without the crossed pieces, '+up+(up===1?' square has':' squares have')+' more ink than before'+(low<-.03?', and the lowest square is at '+D.fmt(low):'')+'. Those pieces were taking ink away.':Math.max.apply(0,full.map(function(v,j){return v-y[j]}))>.03?'Without the crossed pieces the picture has only lost ink. No square is darker than before.':'The crossed pieces were hardly used in this digit, so nothing changed.'):low<-.03?'In the rebuilt digit, some squares fall below zero, down to '+D.fmt(low)+'.':'In the rebuilt digit, no square falls below zero.');
+ D.say('c','With all '+k+' pieces, the squared miss over the ten digits is '+(R.err<.0005?'practically zero':D.pct(R.err,1)+' of the ink')+'.'+(way?'':' PCA also has the average to start from, and no other '+k+' pieces added to an average can miss by less.'))}
+P.c.addEventListener('click',function(e){var b=P.c.getBoundingClientRect(),v=P.inv(e.clientX-b.left,e.clientY-b.top);spots().forEach(function(s){if(v[0]>=s.x-.8&&v[0]<=s.x+5.6&&v[1]<=s.y+.5&&v[1]>=s.y-10.3){off[s.q]=!off[s.q];draw()}})});P.c.style.cursor='pointer';
+D.ready(draw);window.T={state:function(){return{X:X,way:way,k:k,digit:digit,off:off,m:R.m,y:R.y,full:R.full,err:R.err,neg:R.neg,low:R.low,up:R.up,out:R.out}},time:function(){cache={};var t=performance.now();draw();return performance.now()-t}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Is that difference real?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Is that difference real?</h1>
+<p>Two trays of seedlings were grown from the same packet, in the same soil, at the same window. Nothing makes one tray taller than the other. Draw new trays and watch the two averages differ all the same. Then change how many seedlings each tray holds.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The heights of the seedlings in two trays, with the average of each tray"></canvas><canvas id="g" aria-label="The difference between the two averages in 400 other pairs of trays, with this pair marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>With 5 seedlings per tray, draw again until the averages are at least 4 centimeters apart. How long did it take? Now look for the same difference with 100 per tray. What would you ask first when somebody shows you two averages?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=[2,3,5,10,20,50,100,200],k=2,r=D.rng(5),A,B,H,M=20,SD=4,many=400;
+var S=D.slider('ui',{id:'n',label:'Per tray',min:0,max:7,step:1,value:k,show:function(v){return String(N[v])},on:function(v){k=v;pair();repeat();draw()}});
+D.buttons('ui',['Draw new trays'],function(){pair();draw()});
+function tray(){var a=[],i;for(i=0;i<N[k];i++)a.push(M+SD*r.n());return a}
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+function pair(){A=tray();B=tray()}
+// the same experiment 400 more times, only the difference is kept
+function repeat(){H=[];for(var i=0;i<many;i++)H.push(mean(tray())-mean(tray()))}
+var P=D.plot('cv',{x:[4,36],y:[0,2],ratio:.42,pad:[52,12,8,38]}),Q=D.plot('g',{x:[-12,12],y:[0,100],ratio:.42,pad:[12,12,10,38]});
+function range(){var h=H.map(Math.abs).sort(function(a,b){return a-b});return h[Math.ceil(.95*many)-1]}
+function draw(){P.begin();if(P.W<60)return;var d=mean(A)-mean(B),jit=D.rng(3);P.axes([10,20,30],[],'height in centimeters','');
+ [A,B].forEach(function(a,j){var y=j?.5:1.5,m=mean(a),col=j?D.orange:D.blue,R=N[k]>50?2.6:N[k]>10?4:5.5,g=P.g;P.text('tray '+(j?'B':'A'),4,y,col,'right',13,-8,0,1);g.globalAlpha=N[k]>50?.45:.75;a.forEach(function(v){P.dot(Math.max(4,Math.min(36,v)),y+(jit()-.5)*(N[k]>5?.62:.3),col,R,j?'s':'o')});g.globalAlpha=1;P.line([m,y-.44],[m,y+.44],D.ink,3)});
+ var w=.5,b={},top=0;H.forEach(function(v){var i=Math.floor(Math.max(-11.99,Math.min(11.99,v))/w);b[i]=(b[i]||0)+1;top=Math.max(top,b[i])});Q.o.y=[0,top*1.32];Q.begin().axes([-10,-5,0,5,10],[],'average of A minus average of B','');var h=range();
+ for(var i in b)Q.rect(i*w,0,(+i+1)*w,b[i],'#c9c7bd','#fff',1);var x=Math.max(-12,Math.min(12,d));Q.line([x,0],[x,top*1.12],D.green,3).dot(x,top*1.12,D.green,6,'t');Q.text('this pair',x,top*1.12,D.green,x>6?'right':'left',13,x>6?-11:11,0,1);
+ var far=H.filter(function(v){return Math.abs(v)>=Math.abs(d)}).length;
+ D.say('s','The averages are '+D.fmt(mean(A),1)+' and '+D.fmt(mean(B),1)+' centimeters. They differ by '+D.fmt(Math.abs(d),1)+', and chance alone did it.');
+ D.say('w','The gray bars are '+many+' other pairs with '+N[k]+' seedlings per tray. '+(far?far==many?'All of them differ':far==1?'One of them differs':D.pct(far/many,far<20?1:0)+' of them differ':'None of them differs')+' by at least as much as this pair.');
+ D.say('e','At this size, 95% of the pairs differ by less than about '+D.fmt(h,1)+' centimeters.')}
+pair();repeat();D.ready(draw);window.T={state:function(){return{A:A,B:B,H:H,n:N[k],range:range()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

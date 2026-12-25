@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The squares in least squares</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The squares in least squares</h1>
+<p>Each square hangs between a point and the line, so its side is the miss and its area is the miss squared. The loss is all of that area together. Drag the two round handles to move the line, and drag the points too.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Six points and a line, with a square drawn on each vertical miss"></canvas><canvas id="bar" aria-label="The total area of the squares for your line and for the best line"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="big"></p></div></div></div>
+<p class="try"><b>Try this</b>Get the total as low as you can by hand, and then press Best line to compare. Next, stay on Best line and pull the last point down to the floor. How far does the line move for that one point, and why so far?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[[1.2,2.2],[2.6,3.1],[4,3.3],[5.4,5.1],[6.8,5],[8.4,6.5]],L=[5.2,3.6],best=false,A=.5,B=9.5;
+var P=D.plot('cv',{x:[0,10],y:[-.4,9.4],ratio:.98,equal:true}),Q=D.plot('bar',{x:[0,1],y:[0,1],ratio:.24,pad:[12,12,4,4]});
+var M=D.buttons('ui',['My line','Best line'],function(k){best=!!k;draw()},{pick:0,label:'Which line'});
+function mine(){best=false;M.set(0)}
+var sl=['Left end','Right end'].map(function(n,k){return D.slider('ui',{id:'e'+k,label:n,min:0,max:9,step:.1,value:L[k],on:function(v){mine();L[k]=v;draw()}})});
+var sp=D.slider('ui',{id:'last',label:'Last point',min:0,max:9,step:.1,value:X[5][1],on:function(v){X[5][1]=v;draw()}});
+// slope and intercept of the least squares line
+function fit(){var n=X.length,a=0,b=0,u=0,v=0;X.forEach(function(p){a+=p[0]/n;b+=p[1]/n});X.forEach(function(p){u+=(p[0]-a)*(p[1]-b);v+=(p[0]-a)*(p[0]-a)});var m=v<1e-9?0:u/v;return[m,b-m*a]}
+function loss(l){return X.map(function(p){var r=p[1]-l[0]*p[0]-l[1];return r*r})}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function draw(){var f=fit();if(best)L=[f[0]*A+f[1],f[0]*B+f[1]];var m=(L[1]-L[0])/(B-A),l=[m,L[0]-m*A],q=loss(l),t=sum(q),z=loss(f),tz=sum(z),top=q.indexOf(Math.max.apply(0,q));
+ sl.forEach(function(s,k){s.set(L[k])});sp.set(X[5][1]);
+ P.begin();for(var i=0;i<10;i++){if(i)P.line([i,0],[i,9],D.grid,1);P.line([0,i],[10,i],D.grid,1)}
+ X.forEach(function(p,i){var y=m*p[0]+l[1],r=p[1]-y,s=Math.abs(r),d=r*m>0?-1:1;if((p[0]+d*s<0||p[0]+d*s>10)&&p[0]-d*s>=0&&p[0]-d*s<=10)d=-d;P.rect(p[0],y,p[0]+d*s,p[1],i==top?'rgba(194,87,26,.26)':'rgba(42,120,214,.2)',i==top?D.orange:D.blue,1.5)});
+ P.line([0,l[1]],[10,10*m+l[1]],D.ink,3);X.forEach(function(p){P.dot(p[0],p[1],D.ink,6,'s')});P.dot(A,L[0],'#fff',9,'o').dot(B,L[1],'#fff',9,'o');[[A,L[0]],[B,L[1]]].forEach(function(h){P.dot(h[0],h[1],'#fff',8,'o',true)});
+ Q.begin();var w=Math.max(t,tz,1e-9);[[q,t,.84,.62,'your line'],[z,tz,.34,.12,'best line']].forEach(function(b,j){if(best&&!j)b[4]='the line shown';var x=0,hi=b[0].indexOf(Math.max.apply(0,b[0]));Q.text(b[4]+', total '+D.fmt(b[1]),0,b[2],D.ink2,'left',12);b[0].forEach(function(v,i){Q.rect(x/w,b[2]-.12,(x+v)/w,b[3]-.08,i==hi?'rgba(194,87,26,.5)':'rgba(42,120,214,.35)',v/w>.02?'#fff':null,1);x+=v})});
+ D.say('s',best?'This line has the smallest total area any line can have for these points, '+D.fmt(t)+'.':'The squares of your line add up to '+D.fmt(t)+'. The smallest total for these points is '+D.fmt(tz)+(t-tz<.005?', so your line is as good as any.':'.'));
+ D.say('big',t<.005?'Every point is on the line, so there are no squares to see.':'The largest square, in orange, is '+D.pct(q[top]/t)+' of the total. Its point misses by '+D.fmt(Math.sqrt(q[top]))+'. If it missed by twice as much, its square would be four times as large.');
+ window.T={state:function(){return{X:X,line:l,q:q,total:t,fit:f,least:tz,best:best}}}}
+P.drag({points:function(){return[[A,L[0]],[B,L[1]]].concat(X)},move:function(i,x,y){if(i<2){mine();L[i]=Math.round(y*10)/10}else X[i-2]=[Math.round(x*10)/10,Math.round(y*10)/10];draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

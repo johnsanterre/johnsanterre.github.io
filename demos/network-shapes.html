@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Follow the matrix shapes</title><link rel="stylesheet" href="demo.css"><style>#tb{width:100%}</style></head><body><main>
+<h1>Follow the matrix shapes</h1>
+<p>A batch of rows goes through a small network with two hidden layers. Drag the black handles, or use the sliders, to change the sizes. The colors are a real pass through the network: blue is positive, orange is negative and white is zero. Each layer also adds its biases, and the hidden layers turn negative results into zero.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The matrices of a small network, drawn to scale, one multiplication in each row"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tb"></table><p id="s" style="margin-top:8px"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Raise the number of rows to 8. Which matrices grow, and what happens to the number of parameters? Then turn W2 on its side and find sizes at which the multiplication still works.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var S={n:5,d:4,h1:6,h2:3,k:2},turn=0,r=D.rng(9),R=function(a){var m=[];for(var i=0;i<8;i++){m.push([]);for(var j=0;j<8;j++)m[i].push(r.n()*a)}return m},X=R(1),W=[R(.6),R(.6),R(.6)],b=R(.3),U=3.05,sl={},HS=[];
+var P=D.plot('cv',{x:[0,100],y:[-108,0],ratio:1.08}),top=[-6.5,-41.5,-76.5];
+[['n','Rows'],['d','Features'],['h1','Hidden 1'],['h2','Hidden 2'],['k','Outputs']].forEach(function(o){sl[o[0]]=D.slider('ui',{id:o[0],label:o[1],min:1,max:8,step:1,value:S[o[0]],on:function(v){S[o[0]]=v;draw()}})});
+var tb=D.buttons('ui',['W2 as usual','W2 on its side'],function(k){turn=k;draw()},{pick:0,label:'Direction of W2'});
+function cut(M,a,c){return M.slice(0,a).map(function(q){return q.slice(0,c)})}
+function flip(M){return M[0].map(function(_,j){return M.map(function(q){return q[j]})})}
+// one layer: multiply, add the biases, and set negative numbers to zero in the hidden layers
+function layer(A,M,bias,relu){if(A[0].length!=M.length)return null;return A.map(function(q){return M[0].map(function(_,j){var s=bias[j];for(var i=0;i<q.length;i++)s+=q[i]*M[i][j];return relu?Math.max(0,s):s})})}
+function mat(M,x,y,name,sub){M.forEach(function(q,i){q.forEach(function(v,j){var t=Math.min(1,Math.abs(v)/1.6);P.rect(x+j*U,y-i*U,x+(j+1)*U,y-(i+1)*U,Math.abs(v)<1e-12?'#fff':v>0?'rgba(42,120,214,'+(.12+.8*t)+')':'rgba(194,87,26,'+(.12+.8*t)+')','#b9b8ae')})});var w=M[0].length*U,h=M.length*U;P.rect(x,y,x+w,y-h,null,D.ink,1.5);P.text(name,x+w/2,y,D.ink,'center',13,0,-10,1);P.text(sub||M.length+' × '+M[0].length,x+w/2,y-h,D.ink2,'center',12,0,11);return x+w}
+function handle(x,y,f){HS.push([x,y,f]);P.dot(x,y,D.ink,6,'s','#fff')}
+function draw(){for(var q in sl)if(sl[q].get()!=S[q])sl[q].set(S[q]);tb.set(turn);HS=[];
+ var x=cut(X,S.n,S.d),w1=cut(W[0],S.d,S.h1),w2=cut(W[1],S.h1,S.h2),w3=cut(W[2],S.h2,S.k);if(turn)w2=flip(w2);
+ var H1=layer(x,w1,b[0],1),H2=layer(H1,w2,b[1],1),Y=H2&&layer(H2,w3,b[2],0),G=9,a,c,e;
+ P.begin();function sign(s,x,y){P.text(s,x,y-6,D.ink,'center',18,0,0,1)}
+ a=mat(x,4,top[0],'X');sign('×',a+G/2,top[0]);c=mat(w1,a+G,top[0],'W1');sign('=',c+G/2,top[0]);mat(H1,c+G,top[0],'H1');handle(a,top[0]-S.n*U,['d',4,'n',top[0]]);handle(c,top[0]-S.d*U/2,['h1',a+G]);
+ a=mat(H1,4,top[1],'H1');sign('×',a+G/2,top[1]);c=mat(w2,a+G,top[1],turn?'W2, turned':'W2');if(!turn)handle(c,top[1]-S.h1*U/2,['h2',a+G]);if(H2){sign('=',c+G/2,top[1]);mat(H2,c+G,top[1],'H2');
+  a=mat(H2,4,top[2],'H2');sign('×',a+G/2,top[2]);if(Y){c=mat(w3,a+G,top[2],'W3');handle(c,top[2]-S.h2*U/2,['k',a+G]);sign('=',c+G/2,top[2]);mat(Y,c+G,top[2],'Out')}}
+ else{P.text('These shapes do not fit,',4,top[2]-4,D.orange,'left',14,0,0,1);P.text('so the pass stops here.',4,top[2]-4,D.orange,'left',14,0,20,1)}
+ var L=[['W1',S.d,S.h1,S.h1],['W2',w2.length,w2[0].length,w2[0].length],['W3',S.h2,S.k,S.k]],T=L.reduce(function(s,l){return s+l[1]*l[2]+l[3]},0);
+ D.$('tb').innerHTML='<tr><th></th><th scope="col">Weights</th><th scope="col">Biases</th><th scope="col">Parameters</th></tr>'+L.map(function(l){return'<tr><th scope="row">'+l[0]+'</th><td>'+l[1]+' × '+l[2]+'</td><td>'+l[3]+'</td><td>'+(l[1]*l[2]+l[3])+'</td></tr>'}).join('');
+ var w=H1[0].length,v=w2.length;D.say('s',!H2?'H1 has '+w+(w==1?' column':' columns')+' and the turned W2 has '+v+(v==1?' row':' rows')+'. The two inside numbers differ, so they cannot be multiplied.':turn?'The turned W2 fits only because the two hidden layers have the same size, '+S.h1+'. It fits, but it is a different network, and nothing warns you.':'Each matrix has as many rows as the one before it has columns, so the shapes chain: '+[S.n+' × '+S.d,S.d+' × '+S.h1,S.h1+' × '+S.h2,S.h2+' × '+S.k].join(', ')+'.');
+ D.say('c',H2?'The output has '+(S.n==1?'one row':S.n+' rows')+', one for each row that went in. The network has '+T+' parameters, and the number of rows does not enter that count.':'Set the two hidden layers to the same size, or turn W2 back.');
+ window.T={state:function(){return{S:S,turn:turn,x:x,w:[w1,w2,w3],b:b.slice(0,3),H1:H1,H2:H2,Y:Y,total:T}}}}
+P.drag({points:function(){return HS},move:function(i,x,y){var f=HS[i]&&HS[i][2];if(!f)return;function s(v){return Math.max(1,Math.min(8,Math.round(v/U)))}S[f[0]]=s(x-f[1]);if(f[2])S[f[2]]=s(f[3]-y);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

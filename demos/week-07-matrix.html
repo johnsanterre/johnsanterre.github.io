@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A matrix moves the plane</title>
+<style>
+:root{color-scheme:light;--ink:#0b0b0b;--ink2:#52514e;--grid:#e1e0d9;--line:#c3c2b7;--a:#2a78d6;--b:#c2571a;--e:#2f7d4f}
+*{box-sizing:border-box}body{margin:0;padding:14px 16px;background:#fcfcfb;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto}h1{font-size:19px;margin:0 0 4px}p{margin:4px 0 10px;max-width:46em;color:var(--ink2)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}canvas{width:100%;display:block;background:#fff;border:1px solid var(--grid);touch-action:none;cursor:grab}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}button{font:inherit;padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:#0b0b0b;color:#fff}
+label{display:grid;grid-template-columns:5.6em 1fr 3em;gap:8px;align-items:center;min-height:36px}input[type=range]{width:100%;accent-color:#0b0b0b}output{font-variant-numeric:tabular-nums;text-align:right}
+.say{border-top:1px solid var(--grid);padding-top:10px;margin-top:10px}.say p{color:var(--ink);margin:0 0 8px}.k{font-weight:650}
+@media(max-width:640px){.wrap{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>A matrix moves the plane</h1>
+<p>Drag the two arrow tips, or use the sliders. The first column of the matrix is where the blue arrow lands, and the second is where the orange arrow lands. Everything else follows them.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A grid of the plane, moved by the matrix you choose, with its two column arrows and any eigenvectors"></canvas></div>
+<div><div class="row" id="pre"></div>
+<label><span>Blue, x</span><input type="range" id="a" min="-2" max="2" step="0.1"><output></output></label>
+<label><span>Blue, y</span><input type="range" id="c" min="-2" max="2" step="0.1"><output></output></label>
+<label><span>Orange, x</span><input type="range" id="b" min="-2" max="2" step="0.1"><output></output></label>
+<label><span>Orange, y</span><input type="range" id="d" min="-2" max="2" step="0.1"><output></output></label>
+<div class="say" aria-live="polite"><p id="det"></p><p id="eig"></p></div></div></div>
+<p class="k" style="color:var(--ink);margin-top:12px">Try this</p>
+<p>Make the determinant zero without setting any slider to zero. Then find a matrix that has no eigenvector to draw, and say why.</p>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cv=$('cv'),x=cv.getContext('2d'),M={a:1,b:0,c:0,d:1},W,H,U,drag=null,K=['a','c','b','d'];
+var P=[['Start',1,0,0,1],['Stretch',2,0,0,1],['Shear',1,1,0,1],['Rotate',0,-1,1,0],['Mirror',1,0,0,-1],['Squash flat',1,.5,1,.5]];
+P.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.onclick=function(){M={a:p[1],b:p[2],c:p[3],d:p[4]};draw()};b.p=p;$('pre').appendChild(b)});
+function r1(v){return Math.round(v*10)/10}
+function f(v){v=Math.abs(v)<.005?0:v;return v.toFixed(2).replace(/\.?0+$/,'')}
+function px(p){return[W/2+p[0]*U,H/2-p[1]*U]}
+function T(u,v){return[M.a*u+M.b*v,M.c*u+M.d*v]}
+function line(p,q,c,w,dash){p=px(p);q=px(q);x.strokeStyle=c;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();x.setLineDash([])}
+function arrow(q,c,name){var a=px([0,0]),b=px(q),t=Math.atan2(b[1]-a[1],b[0]-a[0]);line([0,0],q,c,4);x.fillStyle=c;x.beginPath();x.arc(b[0],b[1],9,0,7);x.fill();x.font='600 14px system-ui';x.fillText(name,b[0]+12*Math.cos(t)+4,b[1]+12*Math.sin(t)-8)}
+// real eigenvectors of [[a,b],[c,d]]: value and unit direction
+function eig(){var tr=M.a+M.d,de=M.a*M.d-M.b*M.c,q=tr*tr/4-de;if(q<-1e-9)return null;q=Math.sqrt(Math.max(0,q));
+ if(q<1e-6&&Math.abs(M.b)<1e-9&&Math.abs(M.c)<1e-9)return{all:1,l:M.a};
+ return{v:(q<1e-6?[tr/2]:[tr/2+q,tr/2-q]).map(function(l){var u=Math.abs(M.b)>1e-9?[M.b,l-M.a]:Math.abs(M.c)>1e-9?[l-M.d,M.c]:Math.abs(l-M.a)<1e-9?[1,0]:[0,1],n=Math.hypot(u[0],u[1]);return{l:l,u:[u[0]/n,u[1]/n]}})}}
+function draw(){
+ var dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=Math.round(W*.92);cv.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);U=W/6.4;
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);var i,R=6;
+ for(i=-R;i<=R;i++){line([i,-R],[i,R],i?'#efeee9':'#c3c2b7',1);line([-R,i],[R,i],i?'#efeee9':'#c3c2b7',1)}
+ for(i=-R;i<=R;i++){line(T(i,-R),T(i,R),'rgba(42,120,214,.38)',1);line(T(-R,i),T(R,i),'rgba(194,87,26,.38)',1)}
+ var de=M.a*M.d-M.b*M.c,q=[T(0,0),T(1,0),T(1,1),T(0,1)].map(px);x.fillStyle=de<0?'rgba(120,60,160,.2)':'rgba(90,90,80,.2)';x.beginPath();q.forEach(function(p,j){j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.fill();
+ var e=eig(),t;if(e&&e.v)e.v.forEach(function(v){line([-9*v.u[0],-9*v.u[1]],[9*v.u[0],9*v.u[1]],'#2f7d4f',2.5,[8,6])});
+ arrow(T(1,0),'#2a78d6','blue');arrow(T(0,1),'#c2571a','orange');
+ K.forEach(function(k){$(k).value=M[k];$(k).nextElementSibling.textContent=f(M[k])});
+ t='The determinant is '+f(de)+'. ';t+=Math.abs(de)<.005?'The gray square is squashed onto a line, so the move cannot be undone.':(Math.abs(Math.abs(de)-1)<.005?'Areas stay the same size':'Every area is multiplied by '+f(Math.abs(de)))+(de<0?', and the plane is flipped over like a page.':'.');$('det').textContent=t;
+ if(!e)t='This matrix turns every direction, so there is no eigenvector to draw.';else if(e.all)t='Every direction keeps its line. Every vector is an eigenvector, with eigenvalue '+f(e.l)+'.';
+ else if(e.v.length==1)t='Only one direction keeps its line, the green dashed one. Its eigenvalue is '+f(e.v[0].l)+'.';else t='Vectors on the two green dashed lines stay on their lines. Their eigenvalues are '+f(e.v[0].l)+' and '+f(e.v[1].l)+'.';$('eig').textContent=t;
+ [].forEach.call($('pre').children,function(b){b.setAttribute('aria-pressed',String(b.p[1]==M.a&&b.p[2]==M.b&&b.p[3]==M.c&&b.p[4]==M.d))});
+}
+K.forEach(function(k){$(k).addEventListener('input',function(){M[k]=+this.value;draw()})});
+function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left-W/2)/U,(H/2-(e.clientY-r.top))/U]}
+cv.addEventListener('pointerdown',function(e){var p=pos(e),A=T(1,0),B=T(0,1),da=Math.hypot(p[0]-A[0],p[1]-A[1]),db=Math.hypot(p[0]-B[0],p[1]-B[1]);if(Math.min(da,db)*U>36)return;drag=da<db?['a','c']:['b','d'];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);M[drag[0]]=r1(Math.max(-2,Math.min(2,p[0])));M[drag[1]]=r1(Math.max(-2,Math.min(2,p[1])));draw()});
+['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(){drag=null})});
+window.addEventListener('resize',draw);M={a:1.5,b:.5,c:.5,d:1};draw();
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

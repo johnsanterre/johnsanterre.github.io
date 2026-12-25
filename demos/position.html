@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Who chased whom?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Who chased whom?</h1>
+<p>Attention turns each word into a new list of numbers by mixing in the other words. The upper picture shows these numbers for one sentence, and the lower one shows them for the same words in another order. Press two words to swap them, and raise the position strength to tell the model where each word stands.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The output numbers of each word and their average, for the first sentence above and the reordered sentence below"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p>Blue squares are positive numbers, orange circles are negative ones, and a bigger mark is a bigger number. The weights are random and fixed. A trained model would learn them, but the result with position off would be the same.</p></div></div></div>
+<p class="try"><b>Try this</b>Leave the position strength at zero and try to find an order of the words that changes the average. Then raise the strength a little. Why does even a small amount make the two sentences different?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Ana','chased','Ben','today'],n=4,d=6,o=[2,1,0,3],st=0,sel=-1,r=D.rng(21),i,O1,O2,dw,da;
+function mat(a,b,s){return Array.from({length:a},function(){return Array.from({length:b},function(){return r.n()*s})})}
+var E=mat(n,d,1),MQ=mat(d,d,.55),MK=mat(d,d,.55),MV=mat(d,d,.45);
+function pos(p){return Array.from({length:d},function(_,k){var a=p/Math.pow(100,2*Math.floor(k/2)/d);return k%2?Math.cos(a):Math.sin(a)})}
+function mul(x,M){return M[0].map(function(_,j){return x.reduce(function(s,v,k){return s+v*M[k][j]},0)})}
+// one attention head: every word may look at every word
+function run(ord){var X=ord.map(function(w,p){var q=pos(p);return E[w].map(function(v,k){return v+st*q[k]})}),Q=X.map(function(x){return mul(x,MQ)}),K=X.map(function(x){return mul(x,MK)}),V=X.map(function(x){return mul(x,MV)});
+ return Q.map(function(q){var s=K.map(function(k){return q.reduce(function(a,v,j){return a+v*k[j]},0)/Math.sqrt(d)}),m=Math.max.apply(0,s),e=s.map(function(v){return Math.exp(v-m)}),t=e.reduce(function(a,b){return a+b},0);return V[0].map(function(_,j){return e.reduce(function(a,w,i){return a+w/t*V[i][j]},0)})})}
+function mean(O){return O[0].map(function(_,j){return O.reduce(function(s,x){return s+x[j]},0)/n})}
+var P=D.plot('cv',{x:[0,5.4],y:[0,16.4],ratio:.92,pad:[4,4,4,4]});P.c.style.cursor='pointer';
+function block(ord,O,y0,m){var c=ord.map(function(w){return N[w]}).concat('average'),L=O.concat([mean(O)]),a=Math.min(P.sx*.4,P.sy*.46);L.forEach(function(v,i){var x=i<4?i+.5:4.85,on=y0<5&&i<4;P.rect(x-.45,y0+.1,x+.45,y0+6.2,i<4?'#fafaf8':'#efeee9');if(on)P.rect(x-.45,y0+6.35,x+.45,y0+7.65,sel==i?D.ink:'#fff',D.line,1);P.text(c[i],x,y0+7,on&&sel==i?'#fff':D.ink,'center',P.W<340?12:14,0,0,1);v.forEach(function(q,j){P.dot(x,y0+5.65-j,q<0?D.orange:D.blue,Math.max(1,a*Math.sqrt(Math.abs(q)/m)),q<0?'o':'s')})})}
+function swap(k){if(sel<0)sel=k;else{if(k!=sel){var t=o[k];o[k]=o[sel];o[sel]=t}sel=-1}draw()}
+D.$('ui').insertAdjacentHTML('beforeend','<p style="margin:0 0 6px;color:var(--ink)">Words of the lower sentence. Press two to swap them.</p>');
+var B=D.buttons('ui',o.map(function(w){return N[w]}),swap,{pick:-1,label:'Words of the lower sentence'});
+D.slider('ui',{id:'st',label:'Position strength',min:0,max:1,step:.05,value:0,on:function(v){st=v;draw()}});
+function sent(q){return'"'+q.map(function(w){return N[w]}).join(' ')+'"'}
+function gap(a,b){return Math.max.apply(0,a.map(function(v,j){return Math.abs(v-b[j])}))}
+function draw(){O1=run([0,1,2,3]);O2=run(o);dw=Math.max.apply(0,o.map(function(w,i){return gap(O2[i],O1[w])}));da=gap(mean(O1),mean(O2));var m=0;O1.concat(O2).forEach(function(v){v.forEach(function(q){m=Math.max(m,Math.abs(q))})});
+ P.begin();block([0,1,2,3],O1,8.4,m);block(o,O2,0,m);B.set(sel);B.el.forEach(function(e,i){e.textContent=N[o[i]]});
+ var same=o.every(function(w,i){return w==i});
+ D.say('s',same?'Both sentences are the same, so all the numbers match. Swap two words.':st?'Position is on. '+sent([0,1,2,3])+' and '+sent(o)+' now give different numbers. The averages differ by up to '+D.fmt(da,3)+'.':'Position is off. '+sent([0,1,2,3])+' and '+sent(o)+' have exactly the same average, so nothing after it could tell who chased whom.');
+ D.say('w',same?'':st?'Each word now carries a mark of its place, and a word that moved no longer has the same list of numbers.':'Each word keeps its own list of numbers and only takes it along to a new place. To the model, the sentence is a bag of words.')}
+P.drag({press:function(x,y){if(y<8&&x<4&&x>=0)swap(Math.floor(x))}});P.c.style.cursor='pointer';
+window.T={state:function(){return{o:o,st:st,O1:O1,O2:O2,dw:dw,da:da,E:E,MQ:MQ,MK:MK,MV:MV}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

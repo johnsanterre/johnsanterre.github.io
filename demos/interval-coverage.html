@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What the ninety-five percent refers to</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>What the ninety-five percent refers to</h1>
+<p>The green line is how often a model is really right. Nobody knows that number, so people test the model on a sample and report an interval for it (here, the Wilson score interval). Each row is one such test, with its own sample. Crossed rows miss the true value. You can drag the green line.</p>
+<div class="wrap"><div><canvas id="cv" style="touch-action:pan-y" aria-label="Confidence intervals from repeated tests, stacked in rows, with a movable line at the true accuracy"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Draw a few hundred tests and compare the share that miss with the confidence level. Then make each test four times as large. The intervals get shorter, so why do they not miss more often? Last, look at one row alone. Can you say that it has a 95% chance of holding the truth?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var p=.8,n=100,Lv=1,U=[],r=D.rng(12),z=[1.2815515655,1.9599639845,2.5758293035],nm=['80%','95%','99%'],R=30,C;
+function more(k){for(var i=0;i<k;i++)U.push(r())}more(24);
+function table(){var c=0,l=0,i;C=[];for(i=0;i<=n;i++){C.push(c+=Math.exp(l+i*Math.log(p)+(n-i)*Math.log(1-p)));l+=Math.log((n-i)/(i+1))}C[n]=1}
+// each test keeps its own random number, so the same tests can be shown at another size, level or true value
+function hits(u){var a=0,b=n;while(a<b){var m=a+b>>1;if(C[m]<u)a=m+1;else b=m}return a}
+function ci(k){var q=k/n,Z=z[Lv],s=Z*Z/n,m=(q+s/2)/(1+s),h=Z*Math.sqrt(q*(1-q)/n+s/(4*n))/(1+s);return[m-h,m+h]}
+function good(k){var c=ci(k);return c[0]<=p&&p<=c[1]}
+function cover(){for(var s=0,i=0;i<=n;i++)if(good(i))s+=C[i]-(i?C[i-1]:0);return s}
+D.buttons('ui',['Draw 1 test','Draw 25','Draw 500','Start again'],function(k){if(k==3){U=[];more(1)}else more([1,25,500][k]);draw()});
+D.buttons('ui',nm,function(k){Lv=k;draw()},{pick:1,label:'Confidence level'});
+D.slider('ui',{id:'n',label:'Test size',min:20,max:800,step:20,value:n,show:function(v){return D.fmt(v,0)},on:function(v){n=v;draw()}});
+var sp=D.slider('ui',{id:'p',label:'True value',min:.5,max:.95,step:.01,value:p,show:function(v){return D.pct(v)},on:function(v){p=v;draw()}});
+var P=D.plot('cv',{x:[.3,1],y:[R+.6,-1.4],ratio:.95,pad:[14,22,8,36]});
+function draw(){table();var S=U.map(hits),L=S.slice(-R).reverse(),miss=S.filter(function(k){return!good(k)}).length,T=S.length;P.begin();[.4,.6,.8,1].forEach(function(v){P.line([v,R+.6],[v,-1.4],D.grid,1).text(D.pct(v),v,R+.6,D.ink2,'center',12,0,10)});P.text('accuracy, latest test at the top',1,R+.6,D.ink2,'right',12,0,25);
+ P.line([p,R+.6],[p,-1.4],D.green,3).dot(p,-.7,D.green,8);L.forEach(function(k,i){var c=ci(k),g=good(k);P.line([c[0],i+.5],[c[1],i+.5],g?D.blue:D.orange,i?2:4);P.dot(k/n,i+.5,g?D.blue:D.orange,g?3.5:4.5,g?'o':'x')});
+ var k=S[T-1],c=ci(k);D.say('a','The latest test got '+k+' of '+n+' right and reports '+D.pct(c[0],1)+' to '+D.pct(c[1],1)+'. That interval '+(good(k)?'holds':'misses')+' the true value of '+D.pct(p)+'.');
+ D.say('b','So far, '+D.fmt(miss,0)+' of '+D.fmt(T,0)+(T==1?' test has':' tests have')+' missed, or '+D.pct(miss/T,1)+'.'+(T>R?' The picture shows the latest '+R+'.':''));
+ D.say('c','The '+nm[Lv]+' describes the method over many samples. For this test size and true value, '+D.pct(cover(),1)+' of all possible tests would hold the truth.'+(D.pct(cover(),1)===nm[Lv]?'':' The figure is not exactly '+nm[Lv]+' because the formula is an approximation, and right answers come in whole numbers.'))}
+P.drag({points:function(){var a=[];for(var y=-1;y<=R;y++)a.push([p,y]);return a},move:function(i,x){p=Math.round(Math.max(.5,Math.min(.95,x))*100)/100;sp.set(p);draw()}});D.ready(draw);
+window.T={state:function(){var S=U.map(hits);return{p:p,n:n,Lv:Lv,S:S,ci:S.map(ci),miss:S.filter(function(k){return!good(k)}).length,cover:cover(),C:C}},time:function(){var t=performance.now();draw();return performance.now()-t}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

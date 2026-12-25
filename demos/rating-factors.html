@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Filling in the ratings nobody gave</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:8em 1fr 3em}label.pick{grid-template-columns:8em 1fr}
+#tb{width:100%;table-layout:fixed;margin-bottom:8px}#tb th,#tb td{padding:4px 2px;text-align:center;font-size:13px}#tb th{font-weight:600}#tb td small{color:var(--ink2);font-size:11px;display:block;line-height:1.1}#tb td.no{background:#e6effb}#tb td.on{outline:2px solid #0b0b0b;outline-offset:-2px}</style></head><body><main>
+<h1>Filling in the ratings nobody gave</h1>
+<p>Every person (circle) and every film (square) is a point with two numbers. The table guesses a rating as 3 stars plus the first numbers multiplied plus the second numbers multiplied. Small gray numbers are ratings that people gave. Shaded cells have none, so the guess is all we have. Drag any point.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A map with five people as circles and five films as squares, each placed by two numbers"></canvas><div class="say" aria-live="polite"><p id="e"></p><p id="w"></p></div></div>
+<div><table id="tb"></table><div id="ui"></div></div></div>
+<p class="try"><b>Try this</b>Drag the points until the error is below 1 star, and then let the page fit them. After that, turn the map a few times. Every point moves and no guess does. What does that say about the meaning of the two numbers?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var A=['Ana','Ben','Cho','Dora','Eli'],F=['Comet','Storm','Riddle','Picnic','Harbor'],G=[[5,4,null,1,2],[4,null,3,2,null],[3,2,5,null,4],[1,2,3,5,null],[null,1,4,5,4]],Z,sel=0,pr=[0,2],n=0,LIM=2.6,P=D.plot('cv',{x:[-LIM,LIM],y:[-LIM,LIM],ratio:.86,equal:true});
+function start(){Z=[[.9,1.2],[-1.1,1.5],[1.7,-.5],[-1.6,-.9],[.3,-1.7],[1.6,.7],[-.3,.7],[.8,-1.1],[-1.9,.4],[-.7,-1.7]].map(function(p){return p.slice()});n=0}
+function g(i,j){return 3+Z[i][0]*Z[5+j][0]+Z[i][1]*Z[5+j][1]}
+function err(){var s=0,c=0;G.forEach(function(r,i){r.forEach(function(v,j){if(v!=null){s+=Math.pow(g(i,j)-v,2);c++}})});return{rmse:Math.sqrt(s/c),c:c}}
+// one round: with the films held still, each person has an exact least squares answer, and then the other way round. The .1 keeps the numbers small.
+var RG=.1;function solve(k){var a=RG,b=0,d=RG,p=0,q=0;for(var o=0;o<5;o++){var v=k<5?G[k][o]:G[o][k-5];if(v==null)continue;var z=Z[k<5?5+o:o];a+=z[0]*z[0];b+=z[0]*z[1];d+=z[1]*z[1];p+=z[0]*(v-3);q+=z[1]*(v-3)}var t=a*d-b*b;return[(d*p-b*q)/t,(a*q-b*p)/t]}
+function round(){for(var k=0;k<10;k++)Z[k]=solve(k);n++}
+var run=D.play(function(){round();draw();return n<60},60);
+D.buttons('ui',['Fit the points','Turn the map','Start again'],function(b){run.stop();if(b==0){n=0;run.start()}else if(b==1){var c=Math.cos(Math.PI/6),s=Math.sin(Math.PI/6);Z=Z.map(function(p){return[c*p[0]-s*p[1],s*p[0]+c*p[1]]});draw()}else{start();draw()}});
+var lb=document.createElement('label'),se=document.createElement('select');lb.className='pick';lb.innerHTML='<span>Move</span>';se.id='who';A.concat(F).forEach(function(w,i){se.add(new Option(w,i))});se.onchange=function(){choose(+se.value);draw()};lb.appendChild(se);D.$('ui').appendChild(lb);
+var sx=D.slider('ui',{id:'n1',label:'First number',min:-LIM,max:LIM,step:.05,value:0,on:function(v){run.stop();Z[sel][0]=v;draw()}}),sy=D.slider('ui',{id:'n2',label:'Second number',min:-LIM,max:LIM,step:.05,value:0,on:function(v){run.stop();Z[sel][1]=v;draw()}});
+function choose(i){sel=i;pr[i<5?0:1]=i%5}
+function nice(v){return D.fmt(v,1)}function neg(v){return v<-.05?'minus '+nice(-v):nice(v)}
+function labels(){var used=Z.map(function(p){return[P.X(p[0])-10,P.Y(p[1])-10,20,20]}),g=P.g;Z.forEach(function(p,i){var t=A.concat(F)[i],w=t.length*7.4,x=P.X(p[0]),y=P.Y(p[1]),best=null,bs=1e9;[[12,-8],[-12-w,-8],[-w/2,-27],[-w/2,12],[9,-25],[9,9],[-9-w,-25],[-9-w,9]].forEach(function(o){var r=[x+o[0],y+o[1],w,16],s=0;used.forEach(function(u){s+=Math.max(0,Math.min(r[0]+w,u[0]+u[2])-Math.max(r[0],u[0]))*Math.max(0,Math.min(r[1]+16,u[1]+u[3])-Math.max(r[1],u[1]))});if(r[0]<3||r[0]+w>P.W-3||r[1]<3||r[1]+16>P.H-3)s+=2000;if(s<bs-.01){bs=s;best=r}});used.push(best);g.font='650 13px system-ui,-apple-system,"Segoe UI",sans-serif';g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(t,best[0],best[1]+8);g.fillStyle=i<5?D.blue:D.orange;g.fillText(t,best[0],best[1]+8)})}
+function draw(){var e=err(),h='<tr><th></th>'+F.map(function(f){return'<th scope="col">'+f+'</th>'}).join('')+'</tr>';A.forEach(function(a,i){h+='<tr><th scope="row">'+a+'</th>'+F.map(function(_,j){var v=G[i][j];return'<td class="'+(v==null?'no':'')+(i==pr[0]&&j==pr[1]?' on':'')+'">'+nice(g(i,j))+'<small>'+(v==null?'none':'gave '+v)+'</small></td>'}).join('')+'</tr>'});D.$('tb').innerHTML=h;
+ P.begin().line([-LIM,0],[LIM,0],D.line,1).line([0,-LIM],[0,LIM],D.line,1);P.line([0,0],Z[pr[0]],'rgba(42,120,214,.45)',2).line([0,0],Z[5+pr[1]],'rgba(194,87,26,.45)',2);Z.forEach(function(p,i){P.dot(p[0],p[1],i<5?D.blue:D.orange,8,i<5?'o':'s',i===sel?true:'#fff')});labels();
+ se.value=sel;sx.set(Z[sel][0]);sy.set(Z[sel][1]);var a=Z[pr[0]],b=Z[5+pr[1]],v=G[pr[0]][pr[1]];
+ D.say('e','On the '+e.c+' ratings that people gave, the guesses are typically off by '+D.fmt(e.rmse)+' stars.'+(e.rmse<.3?' That is flattering, because the map has 20 numbers to fit '+e.c+' ratings. Only new ratings would test it.':''));
+ D.say('w',A[pr[0]]+' and '+F[pr[1]]+': the first numbers multiply to '+neg(a[0]*b[0])+' and the second to '+neg(a[1]*b[1])+'. Added to 3, that gives '+nice(g(pr[0],pr[1]))+'. '+(v==null?A[pr[0]]+' never rated this film.':A[pr[0]]+' gave it '+v+'.'))}
+P.drag({points:function(){return Z},move:function(i,x,y){run.stop();choose(i);Z[i]=[x,y];draw()}});start();window.T={state:function(){return{Z:Z,G:G,e:err(),table:A.map(function(_,i){return F.map(function(_,j){return g(i,j)})}),n:n}},round:round};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

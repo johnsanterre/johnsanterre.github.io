@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The part that will not split</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7.2em 1fr 3em}</style></head><body><main>
+<h1>The part that will not split</h1>
+<p>A job takes 100 minutes for one worker. The orange part must run in order, and the blue part can be shared equally. The upper picture shows who is busy and when. The lower one shows the speedup, which is how many times as fast the job gets. Drag the end of the orange part, or the point on the curve.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A row for each worker, with the part that runs in order first and the shared part after it"></canvas><canvas id="cu" aria-label="Speedup against the number of workers, with the highest speedup that can be reached"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t"></p><p id="l"></p><p id="i"></p></div></div></div>
+<p class="try"><b>Try this</b>How many workers does it take to finish the starting job in 20 minutes? And in 10 minutes? Then try to halve the time of a job in which half of the work must run in order.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var s=.1,n=8,P=D.plot('cv',{x:[0,100],y:[0,1],ratio:.42,pad:[16,16,24,34]}),U=D.plot('cu',{x:[1,64],y:[0,20],ratio:.42,pad:[34,16,12,36]});
+function time(k){return 100*(s+(1-s)/k)}function up(k){return 100/time(k)}
+var a=D.slider('ui',{id:'s',label:'Must run in order',min:0,max:1,step:.01,value:s,show:D.pct,on:function(v){s=v;draw()}}),b=D.slider('ui',{id:'n',label:'Workers',min:1,max:64,step:1,value:n,show:function(v){return String(v)},on:function(v){n=v;draw()}});
+function draw(){var t=time(n),h=1/n,gp=n>24?0:h*.14,i;P.begin().axes([0,25,50,75,100],[],'minutes','');P.line([100,0],[100,1],D.line,1.5,[5,4]);
+ for(i=0;i<n;i++){var y1=1-i*h,y0=y1-h+gp;if(s>0)P.rect(0,y0,100*s,y1,i?'#f0eee6':D.orange);if(s<1)P.rect(100*s,y0,t,y1,D.blue);if(n>24&&i&&s<1)P.line([100*s,y1],[t,y1],'rgba(255,255,255,.55)',1)}
+ P.line([100*s,-.02],[100*s,1.02],D.ink,2).dot(100*s,1.02,D.ink,8,'o','#fff');P.text('done at '+D.fmt(t,1),t,1,D.ink,t>70?'right':'left',13,t>70?0:s*100>t-6?14:0,-14,1);
+ U.begin().axes([1,16,32,48,64],[0,5,10,15,20],'number of workers','speedup');U.fn(function(x){return x},D.line,2,[5,4]);if(s>=.05)U.line([1,1/s],[64,1/s],D.orange,2,[7,5]);U.fn(up,D.blue,3);var u=up(n),Yc=Math.min(20,u);U.dot(n,Yc,D.blue,8,u>20?'t':'o','#fff');
+ var f=D.fmt(u,1),m=100*(1-(100/n)/t);D.say('t',(n===1?'One worker needs 100 minutes.':n+' workers need '+D.fmt(t,1)+' minutes, which is '+f+(f==='1'?' time':' times')+' as fast as one.')+(u>20?' That is above the top of the lower picture.':''));
+ D.say('l',s===0?'Nothing has to run in order, so twice the workers always means half the time.':s===1?'Everything has to run in order, so more workers change nothing.':'The part in order takes '+D.fmt(100*s)+(D.fmt(100*s)==='1'?' minute':' minutes')+' whatever you do, so the job can never be more than '+D.fmt(1/s,1)+' times as fast.'+(s<.05?' That limit is above the picture.':' That is the orange dashed line.'));
+ D.say('i',(n===1?'There is nobody to wait.':'On average a worker is idle '+D.pct(Math.abs(m)<1e-9?0:m/100)+' of the time.')+' Real jobs also lose time to starting and to sending data, which this page leaves out.')}
+P.drag({points:function(){var q=[];for(var i=0;i<=10;i++)q.push([100*s,i/10]);return q},move:function(i,x){s=Math.round(x)/100;a.set(s);draw()}});U.drag({points:function(){return[[n,Math.min(20,up(n))]]},move:function(i,x){n=Math.round(x);b.set(n);draw()}});
+window.T={state:function(){return{s:s,n:n,t:time(n),u:up(n)}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

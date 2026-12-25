@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A positive result in a crowd</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7.4em 1fr 5.6em}output{white-space:nowrap}</style></head><body><main>
+<h1>A positive result in a crowd</h1>
+<p>Here are 1,000 people, and all of them take the same test. Squares have the condition and circles do not. Filled marks got a positive result. The counts are what you would expect on average, rounded to whole people.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="One thousand people as marks, showing who has the condition and who tests positive"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Look only at the people with a positive result. Then find two different changes that make a positive result right more than half of the time. Which slider hardly helps at all?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var R=[1,2,5,10,20,50,100,200,300,500],ri=3,se=90,fa=9,only=0,r=D.rng(3),O=[];for(var i=0;i<1000;i++)O.push(i);r.shuffle(O);
+var P=D.plot('cv',{x:[0,40],y:[0,25],ratio:.8,pad:[8,8,34,48]});
+D.slider('ui',{id:'r',label:'Have it',min:0,max:9,step:1,value:ri,show:function(v){return R[v]+' in 1,000'},on:function(v){ri=v;draw()}});D.slider('ui',{id:'se',label:'Sick found',min:50,max:100,step:1,value:se,show:function(v){return v+'%'},on:function(v){se=v;draw()}});D.slider('ui',{id:'fa',label:'False alarms',min:0,max:30,step:.5,value:fa,show:function(v){return D.fmt(v,1)+'%'},on:function(v){fa=v;draw()}});
+D.buttons('ui',['Everyone','Only the positives'],function(k){only=k;draw()},{pick:0,label:'Who to show'});
+function calc(){var n=R[ri],t=Math.round(n*se/100),f=Math.round((1000-n)*fa/100),a=n*se,b=(1000-n)*fa;return{n:n,tp:t,fn:n-t,fp:f,tn:1000-n-f,ppv:a/(a+b)}}
+function ppl(n){return n==1?'1 person':D.fmt(n,0)+' people'}
+function mark(x,y,k,u){if(k==0)P.dot(x,y,D.orange,u*1.1,'s');else if(k==1){var g=P.g;g.strokeStyle=D.orange;g.lineWidth=1.8;g.strokeRect(P.X(x)-u,P.Y(y)-u,2*u,2*u)}else if(k==2)P.dot(x,y,D.purple,u);else P.dot(x,y,'#d9d8d0',u*.62)}
+function draw(){var c=calc(),pos=c.tp+c.fp,i,k;P.begin();
+ if(only){var m=8;while(Math.ceil(pos/m)*40/m*P.sx>25*P.sy)m++;var u=Math.min(9,40/m*P.sx*.34),st=40/m;for(i=0;i<pos;i++)mark((i%m+.5)*st,25-(Math.floor(i/m)+.5)*st*P.sx/P.sy,i<c.tp?0:2,u);if(!pos)P.text('Nobody tested positive.',20,12.5,D.ink2,'center',14)}
+ else for(i=0;i<1000;i++){k=i<c.tp?0:i<c.n?1:i<c.n+c.fp?2:3;mark(O[i]%40+.5,Math.floor(O[i]/40)+.5,k,P.sx*.4)}
+ var t=[['has it, positive',0],['has it, missed',1],['healthy, positive',2],['healthy, negative',3]];t.forEach(function(q,j){var x=(j%2)*20+.8,g=j<2?14:33;P.oy+=g;mark(x,0,q[1],q[1]==3?7:5);P.text([c.tp,c.fn,c.fp,c.tn][j]+' '+q[0],x,0,D.ink2,'left',12,11,1);P.oy-=g});
+ P.text(only?'The '+pos+' with a positive result':'All 1,000 people',0,25,D.ink,'left',13,2,-17,1);
+ D.say('a',ppl(c.n)+(c.n==1?' has':' have')+' the condition, and the test finds '+(c.tp==c.n?(c.n==1?'that person':'all of them'):c.tp+' of them')+'. It also raises a false alarm for '+(c.fp?D.fmt(c.fp,0):'none')+' of the '+D.fmt(1000-c.n,0)+' healthy people.');
+ D.say('b',pos?'So '+ppl(pos)+' got a positive result, and '+c.tp+' of them '+(c.tp==1?'has':'have')+' the condition. That is '+D.pct(c.tp/pos)+'.':'Nobody got a positive result, after rounding.');
+ D.say('c',"Bayes' rule, without rounding to whole people, gives "+D.pct(c.ppv,1)+'. Before the test, the chance was '+D.fmt(c.n/10,1)+'%.');T.s=c}
+var T=window.T={state:function(){return T.s}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

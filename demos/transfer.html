@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A head start from another job</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A head start from another job</h1>
+<p>An ice cream van knows how sales run through the day in its old town. Now it opens in a new town, with only a few sales records. One model starts from nothing. The other starts from what it learned in the old town. Both then learn from the same new records.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Sales by hour in the new town, with the records, the true curve, the model with a head start and the model from nothing"></canvas><canvas id="er" aria-label="The average error of both models for each number of records"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Lower the likeness until the head start stops paying in the lower picture. How alike do the towns have to be? Then ask what 80 records do to the difference, whichever model was ahead.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// six smooth daily shapes; a town is six weights on them, and the usual level of 50 is known to both models
+var F=6,sd=9,like=.9,n=4,seed=3,REP=60,NS=[0,2,4,6,8,10,15,20,30,40,60,80],old=[13,-9,5,4,-3,3],oth=[6,8,-7,9,4,-3];
+function phi(x){var a=2*Math.PI*x,r=Math.SQRT2;return[r*Math.sin(a),r*Math.cos(a),r*Math.sin(2*a),r*Math.cos(2*a),r*Math.sin(3*a),r*Math.cos(3*a)]}
+function dot(a,b){var s=0;for(var i=0;i<a.length;i++)s+=a[i]*b[i];return s}
+// make the second town's own part unrelated to the old one (right angle) and equally strong
+var k=dot(oth,old)/dot(old,old);oth=oth.map(function(v,i){return v-k*old[i]});k=Math.sqrt(dot(old,old)/dot(oth,oth));oth=oth.map(function(v){return v*k});
+var lam=sd*sd/(dot(old,old)/F);
+function truth(){var q=Math.sqrt(1-like*like);return old.map(function(v,i){return like*v+q*oth[i]})}
+// each model pays for the squared misses plus lam times the squared distance from its starting weights
+function solve(A,b){var n=b.length,i,j,k,m;A=A.map(function(r,i){return r.concat([b[i]])});for(i=0;i<n;i++)for(j=i+1;j<n;j++){m=A[j][i]/A[i][i];for(k=i;k<=n;k++)A[j][k]-=m*A[i][k]}for(i=n-1;i>=0;i--){m=A[i][n];for(k=i+1;k<n;k++)m-=A[i][k]*b[k];b[i]=m/A[i][i]}return b}
+function fit(X,y,w0){var A=[],b=[],i,j,t;for(i=0;i<F;i++){A.push([]);for(j=0;j<F;j++){t=i===j?lam:0;for(var m=0;m<X.length;m++)t+=X[m][i]*X[m][j];A[i].push(t)}t=lam*w0[i];for(m=0;m<X.length;m++)t+=X[m][i]*y[m];b.push(t)}return solve(A,b)}
+// the shapes are at right angles over the day, so the typical miss is the distance between the weights
+function miss(w,t){return Math.sqrt(w.reduce(function(s,v,i){return s+(v-t[i])*(v-t[i])},0))}
+var draws={};function noise(s,m){var K=s+'/'+m;if(!draws[K]){var r=D.rng(s*104729+m*31),x=[],e=[];for(var i=0;i<m;i++){x.push(r());e.push(r.n()*sd)}draws[K]={x:x,X:x.map(phi),e:e}}return draws[K]}
+function data(s,m,t){var q=noise(s,m);return{x:q.x,X:q.X,y:q.X.map(function(f,i){return dot(f,t)+q.e[i]})}}
+var zero=[0,0,0,0,0,0];
+function both(s,m,t){var d=data(s,m,t),h=fit(d.X,d.y,old),z=fit(d.X,d.y,zero);return{d:d,h:h,z:z,eh:miss(h,t),ez:miss(z,t)}}
+function avg(m,t){var a=0,b=0;for(var s=1;s<=REP;s++){var q=both(1000+s,m,t);a+=q.eh;b+=q.ez}return[a/REP,b/REP]}
+var P=D.plot('cv',{x:[10,22],y:[0,122],ratio:.6,pad:[34,10,10,34]}),Q=D.plot('er',{x:[0,80],y:[0,40],ratio:.42,pad:[34,10,10,34]}),R;
+D.slider('ui',{id:'like',label:'Likeness',min:-1,max:1,step:.05,value:like,on:function(v){like=v;draw()}});
+D.slider('ui',{id:'n',label:'Records',min:0,max:NS.length-1,step:1,value:2,show:function(v){return String(NS[v])},on:function(v){n=NS[v];draw()}});
+D.buttons('ui',['New records'],function(){seed++;draw()});
+function draw(){var t=truth(),c=both(seed,n,t),L=NS.map(function(m){return[m].concat(avg(m,t))}),f=function(w){return function(h){return 50+dot(phi((h-10)/12),w)}},me=L[NS.indexOf(n)];R={t:t,c:c,L:L,old:old};
+ P.begin().axes([10,13,16,19,22],[0,50,100],'hour of the day','cones sold per hour').fn(f(t),D.ink,2,[3,4]).fn(f(c.z),D.orange,2.5,[9,5]).fn(f(c.h),D.blue,3);P.clip();c.d.x.forEach(function(x,i){P.dot(10+12*x,50+c.d.y[i],D.ink2,n>30?3:4.5)});P.g.restore();
+ Q.begin().axes([0,20,40,60,80],[0,20,40],'records from the new town','average miss, over 60 sets of records').line([n,0],[n,33],D.line,1.5,[4,4]);Q.path(L.map(function(q){return[q[0],q[2]]}),D.orange,2.5,null,[9,5]).path(L.map(function(q){return[q[0],q[1]]}),D.blue,3).dot(n,me[2],D.orange,6,'s').dot(n,me[1],D.blue,6);
+ var d=me[1]-me[2],r=like>.95?'nearly the same as':like>.6?'much like':like>.25?'a little like':like>-.25?'unrelated to':like>-.6?'partly the opposite of':'the opposite of';
+ D.say('a','The new town is '+r+' the old one.'+(n?' With these '+n+' records, the head start misses the true curve by '+D.fmt(c.eh,1)+' cones and the model from nothing by '+D.fmt(c.ez,1)+'.':' With no records, one model repeats the old town and the other says 50 all day.'));
+ D.say('b',Math.abs(d)<.5?'On average over many sets of '+n+' records, the start makes almost no difference.':d<0?'On average over many sets of '+n+' records, the head start helps: '+D.fmt(me[1],1)+' against '+D.fmt(me[2],1)+'.':'On average over many sets of '+n+' records, the head start hurts: '+D.fmt(me[1],1)+' against '+D.fmt(me[2],1)+'. It has to unlearn the old town first.')}
+D.$('c').innerHTML='<span style="color:'+D.blue+'">Solid blue</span> is the head start. <span style="color:'+D.orange+'">Dashed orange</span> starts from nothing. Dotted black is the truth. Both know the usual level, 50 cones.';
+P.c.style.cursor=Q.c.style.cursor='default';D.ready(draw);window.T={state:function(){return{like:like,n:n,lam:lam,t:R.t,h:R.c.h,z:R.c.z,x:R.c.d.x,y:R.c.d.y,eh:R.c.eh,ez:R.c.ez,L:R.L,old:R.old}},phi:phi};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

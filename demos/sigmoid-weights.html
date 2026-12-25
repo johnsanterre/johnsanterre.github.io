@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>From a score to a probability</title><link rel="stylesheet" href="demo.css">
+<style>label{grid-template-columns:5.6em 1fr 3.2em}</style></head><body><main>
+<h1>From a score to a probability</h1>
+<p>How likely is a banana to be too ripe after some days on the counter? Logistic regression first makes a straight-line score, and then bends it into a probability between 0 and 1. Drag the round handle to move the day where the curve crosses one half, and drag the triangle to choose a day.</p>
+<div class="wrap"><div><canvas id="pr" aria-label="The probability curve over days, with a movable halfway point"></canvas><canvas id="sc" aria-label="The straight-line score over days, with a movable chosen day"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="h"></p><p id="o"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the curve steeper without moving the day where it crosses one half. Which of the two numbers did you have to change, and why was it not enough to change the weight alone?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var w=.9,b=-4.5,d=7,P=D.plot('pr',{x:[0,10],y:[0,1],ratio:.52,pad:[36,14,26,36]}),Q=D.plot('sc',{x:[0,10],y:[-8,8],ratio:.42,pad:[36,14,26,36]});
+function sg(z){return z>=0?1/(1+Math.exp(-z)):Math.exp(z)/(1+Math.exp(z))}
+var a=D.slider('ui',{id:'w',label:'Weight',min:-3,max:3,step:.1,value:w,on:function(v){w=v;draw()}}),c=D.slider('ui',{id:'b',label:'Intercept',min:-15,max:15,step:.1,value:b,on:function(v){b=v;draw()}}),e=D.slider('ui',{id:'d',label:'Chosen day',min:0,max:10,step:.1,value:d,on:function(v){d=v;draw()}});
+function pc(p){return p>.9995?'more than 99.9%':p<.0005?'less than 0.1%':D.pct(p,1)}
+function draw(){var z=w*d+b,p=sg(z),h=Math.abs(w)<.05?NaN:-b/w,on=h>=0&&h<=10;a.set(w);c.set(b);e.set(d);
+ P.begin().axes([0,2,4,6,8,10],[0,.5,1],'days on the counter','').text('probability of too ripe',0,1,D.ink2,'left',12,-28,-13);P.line([0,.5],[10,.5],D.line,1.5,[5,4]);P.line([d,0],[d,p],D.orange,2,[5,4]);P.fn(function(x){return sg(w*x+b)},D.blue,3);if(on)P.dot(h,.5,'#fff',9,'o',true);P.dot(d,p,D.orange,8,'t');
+ Q.begin().axes([0,2,4,6,8,10],[-5,0,5],'days on the counter','').text('score',0,8,D.ink2,'left',12,-28,-13);Q.line([0,0],[10,0],D.line,1.5,[5,4]);Q.fn(function(x){return w*x+b},D.green,3);if(on)Q.dot(h,0,'#fff',6,'o',true);if(Math.abs(z)<=8)Q.line([d,0],[d,z],D.orange,2,[5,4]).dot(d,z,D.orange,8,'t');
+ D.say('s','On day '+D.fmt(d)+' the score is '+D.fmt(w)+' times '+D.fmt(d)+(b<0?' minus ':' plus ')+D.fmt(Math.abs(b))+', which is '+D.fmt(z)+'. The curve turns that into a probability of '+pc(p)+'.');
+ D.say('h',isNaN(h)?'With a weight of zero, the day does not matter and the curve is flat at '+pc(sg(b))+'.':(on?'The score is zero on day '+D.fmt(h)+', and there the probability is one half.':'The score is zero on day '+D.fmt(h)+', which is outside the picture.')+(w>0?' After it, too ripe is the likelier answer.':' After it, too ripe is the less likely answer.'));
+ D.say('o',isNaN(h)?'':'Each further day multiplies the odds by '+D.fmt(Math.exp(w))+', wherever you are on the curve.');
+ window.T={state:function(){return{w:w,b:b,d:d,z:z,p:p,h:h,sg:[-40,-2,0,2,40].map(sg)}}}}
+function day(x){d=Math.round(x*10)/10}
+P.drag({points:function(){var h=-b/w;return[[d,sg(w*d+b)],[Math.abs(w)<.05?-99:h,.5]]},move:function(i,x){if(i)b=Math.max(-15,Math.min(15,Math.round(-w*x*10)/10));else day(x);draw()}});Q.drag({points:function(){return[[d,w*d+b]]},move:function(i,x){day(x);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

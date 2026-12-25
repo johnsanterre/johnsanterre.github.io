@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What the penalty takes away</title><link rel="stylesheet" href="demo.css"><style>.leg{font-size:13px;margin:4px 0 8px}</style></head><body><main>
+<h1>What the penalty takes away</h1>
+<p>A logistic regression guesses whether a visitor to a plant shop will buy something. It learned from only 40 visitors and has ten clues. Three clues matter, and seven are noise, such as the last digit of a phone number. Drag the line, or use the slider, to charge the model for large weights.</p>
+<div class="wrap"><div><canvas id="cv" style="touch-action:pan-y" aria-label="Training loss and validation loss for every penalty, with a movable line at the current penalty"></canvas><p class="leg"><span style="color:#c2571a">■</span> loss on 2,000 other visitors (validation) &nbsp; <span style="color:#2a78d6">●</span> loss on the 40 training visitors</p><canvas id="w" style="cursor:default;touch-action:auto" aria-label="The ten weights at the current penalty, three for real clues and seven for noise"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the penalty with the lowest validation loss, and look at the seven noise weights there. The training loss is lower with hardly any penalty, so what did the model give up, and what did it gain? Then draw a new training set. Does the best penalty stay in the same place?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var F=10,W0=[1.3,-1,.8,0,0,0,0,0,0,0],N=40,M=2000,lo=-2,st=.1,K=51,seed=3,R,s=-1,V=make(D.rng(99),M);
+function make(r,n){var X=[],Y=[];for(var i=0;i<n;i++){var x=[1],z=0;for(var j=0;j<F;j++){x.push(r.n());z+=W0[j]*x[j+1]}X.push(x);Y.push(r()<1/(1+Math.exp(-z))?1:0)}return{X:X,Y:Y}}
+function dot(w,x){for(var s=0,j=0;j<=F;j++)s+=w[j]*x[j];return s}
+function soft(z){return z>0?z+Math.log(1+Math.exp(-z)):Math.log(1+Math.exp(z))}
+function loss(w,d){for(var s=0,i=0;i<d.X.length;i++){var z=dot(w,d.X[i]);s+=soft(z)-d.Y[i]*z}return s/d.X.length}
+function obj(w,d,l){for(var s=0,j=1;j<=F;j++)s+=w[j]*w[j];return loss(w,d)*N+l/2*s}
+function solve(A,b){var n=b.length,i,j,k;for(i=0;i<n;i++){for(j=i+1;j<n;j++){var q=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=q*A[i][k];b[j]-=q*b[i]}}for(i=n-1;i>=0;i--){for(k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+// Newton steps on the sum of the log losses plus (penalty/2) times the squared weights; the intercept is not charged
+function grad(w,d,l){var g=w.map(function(v,j){return j?l*v:0});d.X.forEach(function(x,i){var e=1/(1+Math.exp(-dot(w,x)))-d.Y[i];for(var j=0;j<=F;j++)g[j]+=e*x[j]});return g}
+function fit(w,d,l){for(var t=0;t<60;t++){var g=grad(w,d,l);if(Math.max.apply(0,g.map(Math.abs))<1e-7)break;var H=w.map(function(_,j){return w.map(function(_,k){return j==k?(j?l:1e-9):0})});d.X.forEach(function(x){var p=1/(1+Math.exp(-dot(w,x))),q=p*(1-p);for(var j=0;j<=F;j++)for(var k=0;k<=F;k++)H[j][k]+=q*x[j]*x[k]});
+ var u=solve(H,g),a=1,o=obj(w,d,l),v;do{v=w.map(function(c,j){return c-a*u[j]});a/=2}while(obj(v,d,l)>o+1e-12&&a>1e-6);w=v}return w}
+function build(){var d=make(D.rng(seed),N),w=[],i;for(i=0;i<=F;i++)w.push(0);R={d:d,p:[]};for(i=K-1;i>=0;i--){var l=Math.pow(10,lo+i*st);w=fit(w,d,l);R.p[i]={l:l,w:w,a:loss(w,d),b:loss(w,V)}}R.best=0;R.p.forEach(function(q,i){if(q.b<R.p[R.best].b)R.best=i});R.m=Math.max.apply(0,R.p.map(function(q){return Math.max.apply(0,q.w.slice(1).map(Math.abs))}))*1.08}
+var P=D.plot('cv',{x:[-2,3],y:[0,1.6],ratio:.56,pad:[38,20,12,38]}),Q=D.plot('w',{x:[0,10],y:[-1,1],ratio:.4,pad:[38,14,12,26]});
+function lab(v){return D.fmt(v,v<.1?3:v<10?2:v<100?1:0)}
+var sl=D.slider('ui',{id:'s',label:'Penalty',min:-2,max:3,step:.1,value:s,show:function(v){return lab(Math.pow(10,v))},on:function(v){s=v;draw()}});
+D.buttons('ui',['New training set'],function(){seed++;build();draw()});
+function idx(){return Math.max(0,Math.min(K-1,Math.round((s-lo)/st)))}
+function draw(){var i=idx(),q=R.p[i],t=Math.max(1,Math.ceil(5*R.p[0].b)/5);P.o.y[1]=t;P.begin().axes([-1,0,1,2,3],[0,t/2,t],'penalty','loss',function(v){return D.fmt(Math.pow(10,v))});
+ P.line([s,0],[s,t],D.ink,2).path(R.p.map(function(p,k){return[lo+k*st,p.b]}),D.orange,3).path(R.p.map(function(p,k){return[lo+k*st,p.a]}),D.blue,3).dot(s,q.b,D.orange,8,'s','#fff').dot(s,q.a,D.blue,8,'o','#fff');
+ var m=R.m;Q.o.y=[-m,m];Q.begin().axes([],[-Math.floor(m*2)/2,0,Math.floor(m*2)/2]).line([0,0],[10,0],D.line,1).line([3,-m],[3,m],D.line,1,[4,4]);for(var j=0;j<F;j++){var v=q.w[j+1],c=j<3?D.green:D.gray;Q.rect(j+.32,0,j+.68,v,c).dot(j+.5,v,c,6,j<3?'t':'o')}
+ Q.text('clues that matter',1.5,-m,D.green,'center',12,0,13).text('seven columns of noise',6.5,-m,D.ink2,'center',12,0,13).text('weight',10,m,D.ink2,'right',12,-4,9);
+ var b=R.best,g=q.b-q.a;D.say('a','The training loss is '+q.a.toFixed(2)+' and the validation loss is '+q.b.toFixed(2)+(Math.abs(g)<.01?'. They are almost the same.':'. The model does '+(g>0?'worse':'better')+' on people it has not seen.'));
+ D.say('b',i==b?'No other penalty on this line has a lower validation loss.':q.b<R.p[b].b+.005?'This validation loss is within 0.005 of the lowest one.':i<b?'The lowest validation loss is at a larger penalty. Here the model still leans on accidents of its 40 visitors.':'The lowest validation loss is at a smaller penalty. Here the useful weights have been made too small as well.');
+ var z=q.w.slice(1),n=function(a){return Math.sqrt(a.reduce(function(s,v){return s+v*v},0))};D.say('c','The three useful weights have length '+n(z.slice(0,3)).toFixed(2)+', and the seven noise weights have length '+n(z.slice(3)).toFixed(2)+'. In scikit-learn you set C, which is one divided by this penalty: '+D.fmt(1/q.l,q.l>=100?4:q.l>1?3:1)+'.')}
+P.drag({points:function(){var a=[];for(var y=0;y<=20;y++)a.push([s,P.o.y[1]*y/20]);return a},move:function(i,x){s=Math.round(x*10)/10;sl.set(s);draw()}});build();D.ready(draw);
+window.T={state:function(){var i=idx(),q=R.p[i];return{i:i,best:R.best,s:s,l:q.l,w:q.w,a:q.a,b:q.b,path:R.p,X:R.d.X,Y:R.d.Y}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

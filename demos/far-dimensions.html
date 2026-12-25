@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>When everything is equally far away</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>When everything is equally far away</h1>
+<p>The black triangle is a new point, and 200 stored points lie around it. All of them have random columns between 0 and 1. Each mark is drawn at its true distance, measured against the farthest point. Its direction on the picture has no meaning.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="Two hundred points around a new point, each at its true distance, with rings for the nearest and the farthest"></canvas><canvas id="cu" aria-label="Distance of the nearest point as a share of the farthest, for each number of columns"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the number of columns at which the nearest point is half as far away as the farthest. What would a vote of the 5 nearest neighbors be worth at 1,000 columns, and why?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var S=[1,2,3,4,5,7,10,15,20,30,50,70,100,150,200,300,500,700,1000],di=1,n=200,seed=351,A=[],C;
+var P=D.plot('cv',{x:[-1.08,1.08],y:[-1.08,1.08],ratio:.84,equal:true}),Q=D.plot('cu',{x:[-.1,3.1],y:[0,1],ratio:.42,pad:[44,12,28,36]});
+function make(){var r=D.rng(seed),i,j,q=[],X=[];for(j=0;j<1000;j++)q.push(r());A=[];C=S.map(function(){return[]});for(i=0;i<n;i++){A.push(r()*2*Math.PI);var s=0,k=0;for(j=0;j<1000;j++){var d=r()-q[j];s+=d*d;if(j+1==S[k]){C[k].push(Math.sqrt(s));k++}}}
+ C=C.map(function(v){return{d:v,lo:Math.min.apply(0,v),hi:Math.max.apply(0,v),mean:v.reduce(function(a,b){return a+b},0)/n}})}
+var sl=D.slider('ui',{id:'d',label:'Columns',min:0,max:S.length-1,step:1,value:di,show:function(v){return D.fmt(S[v],0)},on:function(v){di=v;draw()}});D.buttons('ui',['New random points'],function(){seed++;make();draw()});
+function ring(R,col,dash,fill){var a=[];for(var j=0;j<=90;j++)a.push([R*Math.cos(j*Math.PI/45),R*Math.sin(j*Math.PI/45)]);P.path(a,col,2,fill,dash)}
+function draw(){var c=C[di],t=c.lo/c.hi,i,w=0;P.begin();ring(1,D.gray,[],'#eef4fc');ring(t,D.green,[6,5],'#fff');c.d.forEach(function(v,i){var e=v==c.lo;if(e)w=i;else P.dot(v/c.hi*Math.cos(A[i]),v/c.hi*Math.sin(A[i]),D.blue,3.5)});P.dot(0,0,D.ink,8,'t','#fff').dot(t*Math.cos(A[w]),t*Math.sin(A[w]),D.green,6,'s','#fff');w=0;
+ Q.begin().axes([0,1,2,3],[0,.5,1],'number of columns','',function(v){return D.fmt(Math.pow(10,v),0)},D.pct).path(C.map(function(c,i){return[Math.log10(S[i]),c.lo/c.hi]}),D.green,3).dot(Math.log10(S[di]),t,D.green,9,'s','#fff');Q.text('nearest distance as a share of the farthest',-.1,1,D.ink2,'left',12,-36,-14);
+ c.d.forEach(function(v){w+=v<=1.1*c.lo});
+ D.say('a','With '+(S[di]==1?'1 column':D.fmt(S[di],0)+' columns')+', the nearest point is at distance '+D.fmt(c.lo,c.lo<.1?4:2)+' and the farthest at '+D.fmt(c.hi)+'. The nearest is '+(t<.01?'less than 1%':D.pct(t))+' as far away as the farthest.');
+ D.say('b',w==1?'No other point is within 10% of the nearest distance, so the nearest point stands out.':(w-1)+(w==2?' other point is':' other points are')+' within 10% of the nearest distance, so '+(w>20?'being the nearest means very little.':'the nearest point has close rivals.'));
+ D.say('c','These columns are random and unrelated. In real data, columns often move together, and then the effect is weaker.');T.s={d:S[di],lo:c.lo,hi:c.hi,mean:c.mean,w:w,t:t,all:C.map(function(c){return c.lo/c.hi})}}
+Q.drag({points:function(){return[[Math.log10(S[di]),C[di].lo/C[di].hi]]},move:function(i,x){var b=9;S.forEach(function(s,k){var e=Math.abs(Math.log10(s)-x);if(e<b){b=e;di=k}});sl.set(di);draw()}});var T=window.T={state:function(){return T.s},C:function(){return C},ms:function(){var a=performance.now();make();return performance.now()-a}};make();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

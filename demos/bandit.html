@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Explore or exploit?</title><link rel="stylesheet" href="demo.css"><style>#tb{width:100%}#tb{font-size:14px}#tb th,#tb td{padding:4px 3px;white-space:nowrap}#tb th:first-child{text-align:left}#tb i{display:inline-block;width:16px;vertical-align:middle;margin-right:4px}@media(max-width:640px){#tb{font-size:13px}#tb th,#tb td{padding:4px 2px}#tb i{width:12px;margin-right:3px}}canvas{cursor:default;touch-action:auto}#ui .row{margin-bottom:8px}</style></head><body><main>
+<h1>Explore or exploit?</h1>
+<p>Three machines each pay one coin with a fixed chance that you cannot see. You have 200 turns, and three automatic players use the same machines. Greedy plays the machine with the best record so far, but explores at random on a share of its turns, called epsilon. Thompson sampling draws a believable chance for each machine from its record and plays the highest.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Coins won so far by you, by epsilon-greedy, by Thompson sampling and by random choice"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tb"></table><p id="s" style="margin-top:8px"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Play until you trust one machine, and only then show the chances. Then set epsilon to 0% and to 100%, and press New machines a few times. Why is the usual score poor at both ends?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var T=200,GM=100,p=[.35,.6,.48],eps=.1,seed=3,t=12,many=1,show=false,Y,L,A={},U={},NM=['You','Greedy','Thompson','Random'],col=[D.ink,D.orange,D.blue,D.gray],dash=[[],[9,5],[],[2,4]];
+var P=D.plot('cv',{x:[0,24],y:[0,16],ratio:.8,pad:[36,12,24,36]});
+// a draw from the beta distribution, made of two gamma draws; both shapes are at least 1
+function gam(a,r){var d=a-1/3,c=1/Math.sqrt(9*d),x,v,u;for(;;){x=r.n();v=1+c*x;if(v<=0)continue;v=v*v*v;u=r();if(Math.log(1-u)<x*x/2+d-d*v+d*Math.log(v))return d*v}}
+function beta(a,b,r){var x=gam(a,r);return x/(x+gam(b,r))}
+function top(v,r){var m=Math.max(v[0],v[1],v[2]),o=[0,1,2].filter(function(i){return v[i]===m});return o[o.length>1?r.i(o.length):0]}
+var RULE=[null,function(n,w,r){return r()<eps?r.i(3):top([0,1,2].map(function(i){return n[i]?w[i]/n[i]:0}),r)},function(n,w,r){return top([0,1,2].map(function(i){return beta(1+w[i],1+n[i]-w[i],r)}),r)},function(n,w,r){return r.i(3)}];
+function luck(s){var r=D.rng(s),a=[];for(var i=0;i<T;i++)a.push([r(),r(),r()]);return a}
+function game(k,L,r){var n=[0,0,0],w=[0,0,0],pk=[],e=0;for(var i=0;i<T;i++){var m=RULE[k](n,w,r);n[m]++;if(L[i][m]<p[m])w[m]++;e+=p[m];pk.push(m)}return{pk:pk,e:e/T}}
+function auto(k){A[k]=game(k,L,D.rng(seed*77+k)).pk;var e=0;for(var g=0;g<GM;g++)e+=game(k,luck(seed*1000+g),D.rng(seed*5000+g*7+k)).e;U[k]=e/GM}
+function fresh(){L=luck(seed);Y=[0,1,2,0,1,2,0,1,2,0,1,2];t=12;[1,2,3].forEach(auto)}
+D.buttons('ui',['Play A','Play B','Play C'],function(k){for(var i=0;i<many&&t<T;i++){Y.push(k);t++}draw()});
+D.buttons('ui',['1 turn','10 turns'],function(k){many=k?10:1},{pick:0,label:'Turns for each press'});
+D.slider('ui',{id:'eps',label:'Epsilon',min:0,max:1,step:.05,value:eps,show:function(v){return D.pct(v)},on:function(v){eps=v;auto(1);draw()}});
+var sh=D.buttons('ui',['New machines','Show the chances'],function(k){if(k)show=!show;else{seed++;show=false;var r=D.rng(seed*31);do{p=[0,1,2].map(function(){return Math.round(5+90*r())/100});var q=p.slice().sort()}while(q[2]-q[1]<.05||q[1]-q[0]<.05);fresh()}draw()});
+function tally(pk){var n=[0,0,0],w=[0,0,0],c=[0],s=0;for(var i=0;i<t;i++){var m=pk[i];n[m]++;if(L[i][m]<p[m]){w[m]++;s++}c.push(s)}return{n:n,w:w,c:c,coins:s}}
+function draw(){var R=[Y,A[1],A[2],A[3]].map(tally),xm=Math.max(24,t),ym=Math.max.apply(0,R.map(function(r){return r.coins}).concat(8))*1.08,k,st=xm>120?50:xm>60?20:xm>30?10:4,ys=ym>80?25:ym>40?10:ym>16?5:2,a=[],b=[],i;for(i=0;i<=xm;i+=st)a.push(i);for(i=0;i<=ym;i+=ys)b.push(i);
+ P.o.x=[0,xm];P.o.y=[0,ym];P.begin().axes(a,b,'turns').text('coins',0,ym,D.ink2,'left',12,-4,-12);for(k=3;k>=0;k--){P.path(R[k].c.map(function(v,i){return[i,v]}),col[k],k?2.5:3.5,null,dash[k]);P.dot(t,R[k].coins,col[k],5,['o','s','t','x'][k])}
+ D.$('tb').innerHTML='<tr><th></th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Coins</th><th scope="col">Usual</th></tr>'+NM.map(function(n,k){return'<tr><th scope="row"><i style="border-top:3px '+['solid','dashed','solid','dotted'][k]+' '+col[k]+'"></i>'+n+'</th>'+R[k].n.map(function(v,i){return'<td>'+R[k].w[i]+'/'+v+'</td>'}).join('')+'<td>'+R[k].coins+'</td><td>'+(k?D.pct(U[k]):'')+'</td></tr>'}).join('');
+ var y=R[0],best=p.indexOf(Math.max.apply(0,p)),c=R.map(function(r){return r.coins}),m=Math.max.apply(0,c),o=NM.filter(function(_,i){return c[i]===m});
+ D.say('s',(t==T?'The game is over. ':'After '+t+' turns ')+(o.length>1?(t==T?'S':'s')+'everal players share the lead with ':o[0]=='You'?(t==T?'You lead with ':'you lead with '):o[0]+' leads with ')+m+' coins'+(o.length==1&&o[0]=='You'?'. ':', and you have '+c[0]+'. ')+'In the table, 2/5 means two coins from five turns. The same choice on the same turn pays the same.');
+ D.say('d',(show?'The chances are A '+D.pct(p[0])+', B '+D.pct(p[1])+' and C '+D.pct(p[2])+'. You gave '+D.pct(y.n[best]/t)+' of your turns to the best machine. ':'')+'One game is mostly luck. The last column is the chance of a coin on a typical turn, averaged over '+GM+' other full games.');
+ sh.el[1].textContent=show?'Hide the chances':'Show the chances';
+ window.T={state:function(){return{p:p,t:t,R:R,U:U,L:L,picks:[Y,A[1],A[2],A[3]],show:show}},beta:beta}}
+fresh();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

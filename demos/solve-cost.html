@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Many rows or many columns?</title><link rel="stylesheet" href="demo.css">
+<style>label{grid-template-columns:5.6em 1fr 5em}</style></head><body><main>
+<h1>Many rows or many columns?</h1>
+<p>Linear regression can be solved at once with the normal equations, or by gradient steps that read all the rows on each pass. Drag the marker to the size of your table. The shading shows which way needs fewer multiplications.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Map of table sizes, with rows across and columns up, shaded by the cheaper method"></canvas><canvas id="bar" aria-label="Bars of the number of multiplications of each part, on a scale of powers of ten"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="t"></p><p id="u"></p></div></div></div>
+<p class="try"><b>Try this</b>Start at 100 columns. Multiply the rows by 100 and see which method is cheaper before and after. Then go back and multiply the columns by 100 instead. Why does only one of the two moves change the winner?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=5,C=2,k=100,nm=function(v){return big(Math.pow(10,v))};
+function sig(v){return v>=100?D.fmt(v,0):v>=10?D.fmt(v,0):D.fmt(v,1)}
+function big(v){var u=['','thousand','million','billion','trillion','quadrillion','quintillion'],i=0;while(v>=999.5&&i<6){v/=1000;i++}return i==1?D.fmt(v*1000>=9999.5?Math.round(v)*1000:Math.round(v*100)*10,0):sig(v)+(i?' '+u[i]:'')}
+function shr(v){var u=['','K','M','B'],i=0;while(v>=999.5&&i<3){v/=1000;i++}return sig(v)+(i?' '+u[i]:'')}
+function size(v){return+Math.pow(10,v).toPrecision(2)}
+// multiplications: X'X uses symmetry, then X'y; Cholesky and two triangular solves; one pass is Xw and X'r
+function cost(n,d,k){return{build:n*d*(d+1)/2+n*d,solve:d*(d+1)*(d+2)/6+d*(d+1),grad:2*n*d*k}}
+function diff(n,d){var c=cost(n,d,k);return c.build+c.solve-c.grad}
+var P=D.plot('cv',{x:[2,8],y:[1,5],ratio:.62,pad:[48,24,26,36]}),Q=D.plot('bar',{x:[2,18],y:[0,3],ratio:.42,pad:[12,14,4,34]}),px=function(v){return shr(Math.pow(10,v))};
+var a=D.slider('ui',{id:'n',label:'Rows',min:2,max:8,step:.1,value:N,show:function(v){return shr(size(v))},on:function(v){N=v;draw()}}),b=D.slider('ui',{id:'d',label:'Columns',min:1,max:5,step:.1,value:C,show:function(v){return shr(size(v))},on:function(v){C=v;draw()}});
+D.slider('ui',{id:'k',label:'Passes',min:0,max:3,step:.1,value:2,show:function(v){return shr(size(v))},on:function(v){k=size(v);draw()}});
+function time(s){return s<.01?'less than a hundredth of a second':s<1.5?'about '+D.fmt(s,s<.1?2:1)+(s>=.95?' second':' of a second'):s<100?'about '+D.fmt(s,0)+' seconds':s<6000?'about '+D.fmt(s/60,0)+' minutes':s<172800?'about '+D.fmt(s/3600,0)+' hours':s<6.3e7?'about '+D.fmt(s/86400,0)+' days':'about '+D.fmt(s/31557600,s<3e8?1:0)+' years'}
+// the edge between the regions: the cost ratio rises with the number of columns, so halving finds it
+function edge(x){var n=Math.pow(10,x),l=0,h=6;if(diff(n,Math.pow(10,l))>0)return 0;for(var i=0;i<30;i++){var m=(l+h)/2;diff(n,Math.pow(10,m))>0?h=m:l=m}return(l+h)/2}
+function draw(){var n=size(N),d=size(C),c=cost(n,d,k),e=c.build+c.solve,i,E=[];for(i=0;i<=60;i++)E.push([2+i/10,edge(2+i/10)]);
+ a.set(N);b.set(C);P.begin();P.clip();P.rect(2,1,8,5,'rgba(194,87,26,.16)');P.path(E.concat([[8,0],[2,0]]),null,0,'#fff').path(E.concat([[8,0],[2,0]]),null,0,'rgba(42,120,214,.18)');P.g.restore();P.axes([2,3,4,5,6,7,8],[1,2,3,4,5],'','',px,px);P.text('rows',8,1,D.ink2,'right',12,0,26).text('columns',2,5,D.ink2,'left',12,-40,-14);P.path(E.filter(function(p){return p[1]>=1&&p[1]<=5}),D.ink,2);
+ [['gradient steps cost less',4.75,D.orange,E[45][1]<4.4],['normal equations cost less',1.25,D.blue,E[30][1]>1.6&&E[60][1]>1.6]].forEach(function(l){if(l[3]&&!(Math.abs(C-l[1])<.35&&N>4.3))P.text(l[0],7.85,l[1],l[2],'right',13,0,0,1)});P.dot(N,C,D.ink,9,'o','#fff');
+ Q.begin();[3,6,9,12,15,18].forEach(function(t){Q.line([t,0],[t,3],D.grid,1).text(['1 K','1 M','1 B','10\u00b9\u00b2','10\u00b9\u2075','10\u00b9\u2078'][t/3-1],t,0,D.ink2,t==18?'right':'center',12,t==18?8:0,11)});Q.text('multiplications, each line is 1,000 times the last',18,0,D.ink2,'right',11,8,25);
+ [['build the table X\u1d40X',c.build,D.blue],['solve the equations',c.solve,D.blue],['all gradient passes',c.grad,D.orange]].forEach(function(r,j){var y=3-j;Q.text(r[0]+', '+big(r[1]),2,y-.22,D.ink,'left',12);Q.rect(2,y-.45,Math.max(2.03,Math.log10(r[1])),y-.85,r[2])});
+ var g=c.grad,x=e/g;D.say('s','For '+big(n)+' rows and '+big(d)+' columns, the normal equations need '+big(e)+' multiplications and '+big(k)+(k==1?' pass':' gradient passes')+' need'+(k==1?'s ':' ')+big(g)+'. '+(x>1.05?'The normal equations need '+sig(x)+' times as many.':x<.95?'The gradient steps need '+sig(1/x)+' times as many.':'The two cost about the same.'));
+ D.say('t','At ten billion multiplications a second, the normal equations take '+time(e/1e10)+' and the gradient steps take '+time(g/1e10)+'.');
+ var m=d*d*8;D.say('u',d>n?'With more columns than rows, the normal equations have no single solution unless something such as a ridge penalty is added.':m>=1e9?'The table X\u1d40X alone needs '+sig(m/1e9)+' gigabytes of memory.':(c.build>c.solve?'Building the table X\u1d40X costs more than solving with it.':'Solving costs more than building the table X\u1d40X.'));
+ window.T={state:function(){return{n:n,d:d,k:k,c:c,E:E}}}}
+P.drag({points:function(){return[[N,C]]},move:function(i,x,y){N=Math.round(x*10)/10;C=Math.round(y*10)/10;draw()},press:function(x,y){N=Math.round(Math.max(2,Math.min(8,x))*10)/10;C=Math.round(Math.max(1,Math.min(5,y))*10)/10;draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

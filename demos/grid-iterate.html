@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Try every point, or walk?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Try every point, or walk?</h1>
+<p>A model has settings from 0 to 10, and each trial costs time. The gray dots are a grid search, which tries them all. The blue path is an iterative search: at each stop it feels the slope and takes a step downhill. Drag the blue start.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The loss over two settings, with the grid of trials and the path of the iterative search"></canvas><canvas id="bar" aria-label="The number of trials for one to eight settings, for both searches"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="g"></p><p id="w"></p><p id="t"></p></div></div></div>
+<p class="try"><b>Try this</b>Keep the finest spacing and add settings one at a time. What does each new setting do to the two counts? Find the number of settings at which the grid would need longer than a year.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var SP=[2.5,2,1,.5,.25,.1],si=3,s=2,st=[1.2,8.8],LR=.4;
+var P=D.plot('cv',{x:[0,10],y:[0,10],ratio:.74,pad:[34,10,24,36]}),Q=D.plot('bar',{x:[.5,8.5],y:[0,17],ratio:.44,pad:[44,10,10,36]});
+D.slider('ui',{id:'s',label:'Settings',min:1,max:8,step:1,value:s,on:function(v){s=v;draw()}});D.slider('ui',{id:'tol',label:'Spacing',min:0,max:5,step:1,value:si,show:function(v){return String(SP[v])},on:function(v){si=v;draw()}});
+var C=[6.3,3.6,4.4,7.1,2.7,5.2,6.8,3.3];
+// a tilted bowl with its lowest point at C: half the squared distance, plus half the squared distance along one slanted direction
+function loss(x){var q=0,u=0,n=x.length;for(var i=0;i<n;i++){var e=x[i]-C[i];q+=e*e;u+=e}return(q+u*u/n)/2}
+function walk(n){var x=[],p=[],c=0,k,i;for(i=0;i<n;i++)x.push(i<2?st[i]:1);p.push(x.slice());for(k=0;k<1000;k++){var g=x.map(function(v,i){var a=x.slice(),b=x.slice();a[i]+=.001;b[i]-=.001;c+=2;return(loss(a)-loss(b))/.002}),m=0;x=x.map(function(v,i){var d=LR*g[i];m+=d*d;return v-d});p.push(x.slice());if(Math.sqrt(m)<SP[si]/2)break}return{p:p,c:c}}
+function many(n){return n<1e6?D.fmt(n,0):n<1e9?D.fmt(n/1e6,1)+' million':n<1e12?D.fmt(n/1e9,1)+' billion':n<1e15?D.fmt(n/1e12,1)+' trillion':D.fmt(n/1e15,1)+' thousand trillion'}
+function time(n){var t=n/100;return t<60?D.fmt(t,t<1?2:1)+' seconds':t<3600?D.fmt(t/60,1)+' minutes':t<86400?D.fmt(t/3600,1)+' hours':t<31557600?D.fmt(t/86400,1)+' days':many(t/31557600)+' years'}
+function draw(){var h=SP[si],m=Math.round(10/h)+1,G=Math.pow(m,s),w=walk(s),N=[],i,j,k;for(i=1;i<9;i++)N.push([Math.pow(m,i),walk(i).c]);
+ if(s==1){P.o.y=[-4,42];P.begin().axes([0,2,4,6,8,10],[0,10,20,30,40],'setting 1').text('loss',0,42,D.ink2,'left',12,-4,-12).fn(function(x){return loss([x])},D.line,3);for(i=0;i<m;i++)P.dot(i*h,loss([i*h]),D.gray,Math.max(2,Math.min(4,h*P.sx/5)));P.path(w.p.map(function(q){return[q[0],loss(q)]}),D.blue,2.5);w.p.forEach(function(q,i){P.dot(q[0],loss(q),D.blue,i?4:10,'o','#fff')});P.dot(C[0],0,D.green,8,'t','#fff')}
+ else{P.o.y=[0,10];P.begin();P.clip();[60,40,25,14,6,1.5].forEach(function(l,q){var a=[];for(i=0;i<=80;i++){var t=i*Math.PI/40,r=Math.sqrt(2*l),e=r*Math.cos(t)/Math.SQRT2,v=r*Math.sin(t),R=Math.SQRT1_2;a.push([C[0]+R*(e+v),C[1]+R*(e-v)])}P.path(a,'#d5dff0',1,['#fbfcfe','#f3f7fc','#e9f0fa','#dde8f7','#cfdff4','#bdd3f0'][q])});P.g.restore();P.axes([0,2,4,6,8,10],[0,2,4,6,8,10],'setting 1').text('setting 2',0,10,D.ink2,'left',12,-4,-13);
+  var q=h<.2?.7:h<.3?1.1:h<.6?1.6:2.6;P.g.fillStyle='#77756d';for(i=0;i<m;i++)for(j=0;j<m;j++)P.g.fillRect(P.X(i*h)-q,P.Y(j*h)-q,2*q,2*q);
+  P.path(w.p,D.blue,2.5);w.p.forEach(function(q,i){P.dot(q[0],q[1],D.blue,i?4:10,'o','#fff')});P.dot(C[0],C[1],D.green,8,'t','#fff')}
+ Q.begin().rect(s-.5,0,s+.5,17,'#efeee9').axes([1,2,3,4,5,6,7,8],[0,3,6,9,12,15],'number of settings','trials',null,function(v){return['1','1,000','1 mil.','1 bil.','1 tril.','10^15'][v/3]});N.forEach(function(v,i){Q.dot(i+1,Math.log10(v[0]),D.gray,5.5,'s');Q.dot(i+1,Math.log10(v[1]),D.blue,5)});
+ Q.path(N.map(function(v,i){return[i+1,Math.log10(v[0])]}),D.gray,2).path(N.map(function(v,i){return[i+1,Math.log10(v[1])]}),D.blue,2);Q.text('walk',8.5,Math.log10(N[7][1]),D.blue,'right',13,0,-14,1);Q.text('grid',2,Math.log10(N[1][0]),D.ink2,'right',13,-4,-14,1);
+ D.say('g','Grid: '+m+' values for each setting'+(s>1?', and '+s+' settings, make ':' make ')+many(G)+' trials.');
+ D.say('w','Walk: '+(w.p.length-1)+(w.p.length==2?' step':' steps')+' with '+2*s+' trials each, two for every setting, make '+w.c+' trials.'+(s>2?' The picture shows its first two settings.':''));
+ D.say('t','At a hundredth of a second for each trial, the grid takes '+time(G)+' and the walk takes '+time(w.c)+'. This loss has one valley. With several, a walk can stop in the wrong one.');
+ window.T={state:function(){return{m:m,s:s,h:h,G:G,c:w.c,path:w.p,C:C.slice(0,s),N:N}},loss:loss}}
+P.drag({points:function(){return[s==1?[st[0],loss([st[0]])]:st]},move:function(i,x,y){st=[x,s==1?st[1]:y];draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Enough columns will find a pattern</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:5em 1fr 3.4em}</style></head><body><main>
+<h1>Enough columns will find a pattern</h1>
+<p>We want to explain a shop's daily sales, and we keep adding columns to the table. Every column is pure noise, made without looking at the sales. The curve shows the strongest correlation with the sales among the columns so far. Drag the point to add columns.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The strongest correlation found, against the number of noise columns tried"></canvas><canvas id="sc" aria-label="Sales against the best noise column, for the days used and for new days"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="b"></p><p id="f"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Find how many noise columns it takes to reach a correlation of 0.6 with 30 days. Then do the same with 100 days. What protects you better, more days or fewer columns?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var MX=2000,L=[1,2,3,5,7,10,15,20,30,50,70,100,150,200,300,500,700,1000,1500,2000],n=30,k=200,seed=5,Z,y,yn,best,P=D.plot('cv',{x:[0,3.32],y:[0,1],ratio:.46,pad:[36,16,14,36]}),S=D.plot('sc',{x:[-4,4],y:[-4,4],ratio:.48,pad:[26,12,8,36]}),lg=function(v){return Math.log(v)/Math.LN10};
+function make(){var r=D.rng(seed),i,q=MX*100;y=[];yn=[];for(i=0;i<100;i++){y.push(r.n());yn.push(r.n())}Z=new Float64Array(q);for(i=0;i<q;i++)Z[i]=r.n()}
+function col(c){return Array.prototype.slice.call(Z,c*100,c*100+n)}function fresh(c){var r=D.rng(seed*5000+c+1),a=[];for(var i=0;i<n;i++)a.push(r.n());return a}
+function cor(a,b){var p=0,q=0,i,x=0,u=0,v=0;for(i=0;i<n;i++){p+=a[i]/n;q+=b[i]/n}for(i=0;i<n;i++){x+=(a[i]-p)*(b[i]-q);u+=(a[i]-p)*(a[i]-p);v+=(b[i]-q)*(b[i]-q)}return x/Math.sqrt(u*v)}
+// for every number of columns, remember which one is strongest so far
+function scan(){var b=0,w=0;best=[];for(var c=0;c<MX;c++){var r=cor(Z.subarray(c*100,c*100+n),y);if(Math.abs(r)>Math.abs(b)){b=r;w=c}best.push([w,b])}}
+D.buttons('ui',['New noise'],function(){seed++;make();scan();draw()});
+var sk=D.slider('ui',{id:'k',label:'Columns',min:0,max:L.length-1,step:1,value:L.indexOf(k),show:function(i){return D.fmt(L[i],0)},on:function(i){k=L[i];draw()}});D.slider('ui',{id:'n',label:'Days',min:10,max:100,step:10,value:n,show:function(v){return String(v)},on:function(v){n=v;scan();draw()}});
+function word(v){return(v<-.005?'minus ':'')+D.fmt(Math.abs(v))}
+function draw(){var b=best[k-1],a=[[0,Math.abs(best[0][1])]],i,x=col(b[0]),fx=fresh(b[0]),rf=cor(fx,yn);for(i=1;i<MX;i++)if(best[i][0]!==best[i-1][0])a.push([lg(i+1),Math.abs(best[i-1][1])],[lg(i+1),Math.abs(best[i][1])]);a.push([lg(MX),Math.abs(best[MX-1][1])]);
+ P.begin().axes([0,1,2,3],[0,.25,.5,.75,1],'columns of noise tried','',function(v){return D.fmt(Math.pow(10,v),0)});P.path(a.concat([[lg(MX),0],[0,0]]),null,0,'rgba(42,120,214,.1)').path(a,D.blue,3);P.line([lg(k),0],[lg(k),Math.abs(b[1])],D.blue,1.5,[4,4]).dot(lg(k),Math.abs(b[1]),D.blue,9,'o','#fff');P.text('strongest correlation, sign ignored',0,1,D.ink2,'left',12,6,4);
+ S.begin().axes([],[],'the best column so far','sales');for(i=0;i<n;i++)S.dot(fx[i],yn[i],'#a9a69b',4,'x');for(i=0;i<n;i++)S.dot(x[i],y[i],D.blue,4.5);var mx=0,my=0,sx=0,sy=0;for(i=0;i<n;i++){mx+=x[i]/n;my+=y[i]/n}for(i=0;i<n;i++){sx+=Math.pow(x[i]-mx,2);sy+=Math.pow(y[i]-my,2)}var sl=b[1]*Math.sqrt(sy/sx);S.fn(function(v){return my+sl*(v-mx)},D.blue,2);
+ D.say('b',(k===1?'The only column has a correlation of ':'Of '+D.fmt(k,0)+' columns, number '+D.fmt(b[0]+1,0)+' looks best, with a correlation of ')+word(b[1])+' with the sales (blue circles and line).');
+ D.say('f','On '+n+' new days, the gray crosses, the same column has a correlation of '+word(rf)+'.');D.say('w','No column has anything to do with the sales, so what you see is chance'+(k===1?'.':' and the freedom to choose among '+D.fmt(k,0)+'.'));T.fresh=rf}
+P.drag({points:function(){return[[lg(k),Math.abs(best[k-1][1])]]},move:function(i,x){k=L.reduce(function(a,v){return Math.abs(lg(v)-x)<Math.abs(lg(a)-x)?v:a});sk.set(L.indexOf(k));draw()}});
+window.T={L:L,state:function(){return{n:n,k:k,b:best[k-1],curve:L.map(function(q){return Math.abs(best[q-1][1])}),y:y.slice(0,n),fresh:T.fresh}},col:col};make();scan();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Taking out the column is not enough</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Taking out the column is not enough</h1>
+<p>In this invented town, groups A and B repay loans equally well, but an old loan officer took one point off the rating of everyone in group B. A model learns from those ratings. Choose which columns it may see, and set how strongly the neighborhood gives the group away.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Predicted ratings of group A and group B, with the approval line"></canvas><canvas id="gp" aria-label="The gap in predicted rating against how often the neighborhood matches the group, for three choices of columns"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p></div></div></div>
+<p class="try"><b>Try this</b>Take out the group column, and then find how often the neighborhood must match the group before the gap is half of what it was. Why is a match of 50% harmless?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=100,p=.9,M=1,Q=[],R=[],J={},r=D.rng(21),i,j;
+// Both groups get the same 100 abilities: evenly spaced quantiles of a bell curve.
+function qn(u){var a=-6,b=6,k,m;for(k=0;k<50;k++){m=(a+b)/2;if(cdf(m)<u)a=m;else b=m}return m}function cdf(z){var t=1/(1+.2316419*Math.abs(z)),v=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-v:v}
+for(i=0;i<N;i++)Q.push(qn((i+.5)/N));for(j=0;j<2;j++){var o=[];for(i=0;i<N;i++)o.push(i);R.push(r.shuffle(o))}
+function town(p){var a=[];for(var g=0;g<2;g++)for(var i=0;i<N;i++){var same=R[g][i]<Math.round(p*N);a.push({g:g,q:Q[i],h:same?g:1-g,y:Q[i]-g})}return a}
+function solve(A,b){var n=b.length,i,j,k;for(i=0;i<n;i++)for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}for(i=n-1;i>=0;i--){for(k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+// Least squares on the allowed columns. The tiny ridge only matters when the neighborhood equals the group.
+function fit(T,m){var c=[function(){return 1},function(t){return t.q}];if(m<2)c.push(function(t){return t.h});if(m<1)c.push(function(t){return t.g});var A=c.map(function(a,i){return c.map(function(b,j){return T.reduce(function(s,t){return s+a(t)*b(t)},0)+(i==j?1e-7:0)})}),w=solve(A,c.map(function(a){return T.reduce(function(s,t){return s+a(t)*t.y},0)}));return T.map(function(t){return c.reduce(function(s,f,k){return s+f(t)*w[k]},0)})}
+function gap(T,f){var s=[0,0];T.forEach(function(t,i){s[t.g]+=f[i]/N});return s[0]-s[1]}
+var C=[0,1,2].map(function(m){var a=[];for(var k=50;k<=100;k++){var T=town(k/100);a.push([k/100,gap(T,fit(T,m))])}return a});
+var P=D.plot('cv',{x:[-3.5,3],y:[0,29],ratio:.56,pad:[10,10,10,34]}),G=D.plot('gp',{x:[.5,1],y:[0,1.35],ratio:.42,pad:[34,22,8,36]});
+D.buttons('ui',['Every column','Without the group','Without group or neighborhood'],function(k){M=k;draw()},{pick:1,label:'Columns the model sees'});
+var sp=D.slider('ui',{id:'p',label:'Match',min:.5,max:1,step:.01,value:p,show:D.pct,on:function(v){p=v;draw()}});
+function draw(){var T=town(p),f=fit(T,M),a=[0,0],st={},g=gap(T,f);P.begin();P.rect(0,0,3,29,'rgba(47,125,79,.08)');[0,1].forEach(function(k){P.line([-3.5,k?0:15],[3,k?0:15],D.line,1)});
+ T.forEach(function(t,i){var ok=f[i]>1e-9;if(ok)a[t.g]++;var b=Math.floor(f[i]*4),k=t.g+'_'+b;st[k]=(st[k]||0)+1;P.dot((b+.5)/4,(t.g?0:15)+st[k]-.5,t.g?(ok?D.orange:'rgba(194,87,26,.35)'):(ok?D.blue:'rgba(42,120,214,.35)'),Math.max(1,Math.min(P.sx*.11,P.sy*.46)),t.g?'s':'o')});
+ P.line([0,0],[0,29],D.ink,2.5);P.text('group A',-3.5,27.5,D.blue,'left',13,2,0,1).text('group B',-3.5,12.8,D.orange,'left',13,2,0,1).text('approved',3,27.5,D.green,'right',13,-4,0,1).text('low predicted rating',-3.5,0,D.ink2,'left',12,0,14).text('high',3,0,D.ink2,'right',12,0,14);
+ G.begin().axes([.5,.6,.7,.8,.9,1],[.5,1],'how often the neighborhood matches the group','gap in rating',D.pct);C.forEach(function(c,k){G.path(c,k==M?D.ink:D.gray,k==M?3:1.5,null,[[],[7,5],[2,4]][k])});G.dot(p,g,D.ink,9,'o','#fff');
+ J={p:p,M:M,a:a,g:g,T:T,f:f,C:C};
+ D.say('t1','The model approves '+a[0]+' of 100 people in group A and '+a[1]+' of 100 in group B.');
+ D.say('t2','The average gap in predicted rating is '+D.fmt(Math.max(0,g))+' points. The officer\'s unfair gap was 1 point.');
+ D.say('t3',M==0?'The model sees the group, so it copies the unfair point in full.':M==2?'Nothing the model sees tells it about the group, so it cannot copy the unfair point.':p<.505?'The neighborhood says nothing about the group, so the gap is gone.':p>.995?'The neighborhood is the group under another name, so taking out the group column changed nothing.':'The neighborhood matches the group for '+D.pct(p)+' of people, so the model uses it to rebuild part of the unfair point.')}
+G.drag({points:function(){return[[p,J.g]]},move:function(i,x){p=Math.round(x*100)/100;sp.set(p);draw()},press:function(x){if(x>=.5&&x<=1){p=Math.round(x*100)/100;sp.set(p);draw()}}});
+D.ready(draw);window.T={state:function(){return J}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

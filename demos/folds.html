@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Five folds, five answers</title><link rel="stylesheet" href="demo.css"><style>.leg span{white-space:nowrap}.leg i{font-style:normal}.leg{font-size:13px;margin:4px 0 8px}</style></head><body><main>
+<h1>Five folds, five answers</h1>
+<p>Sixty people tried a new tea. The model guesses who liked it from two facts about them, by asking the five most similar people. The people are dealt at random into folds. Each fold is tested once by a model that has not seen it. Press Deal again to shuffle the same people.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="Sixty people, with the fold under test in strong color and its mistakes crossed"></canvas><p class="leg">Strong color: the fold under test. Crossed: a wrong guess.</p><canvas id="h" style="cursor:default;touch-action:auto" aria-label="The score of every fold, their average, and the score of fold 1 alone, for the latest deals"></canvas><p class="leg"><span><i style="color:#8a887f">●</i> one fold</span> &nbsp; <span><i style="color:#c2571a">■</i> fold 1 alone, a single holdout</span> &nbsp; <span><i style="color:#2a78d6">▲</i> average of the folds</span></p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Deal twenty times. The people and the method never change, so where does the spread come from? Compare what you could have reported from one lucky holdout with what the average says. Then change the number of folds and look again.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(41),X=[],k=5,H=[],fold=0,i,n=60,r2;for(i=0;i<n;i++){var c=i%2;X.push([(c?.55:-.55)+r.n(),(c?.5:-.5)+r.n(),c])}
+var O=X.map(function(p,i){return X.map(function(q,j){return[Math.hypot(p[0]-q[0],p[1]-q[1]),j]}).filter(function(d){return d[1]!=i}).sort(function(a,b){return a[0]-b[0]}).map(function(d){return d[1]})});
+function deal(){var o=r2.shuffle(X.map(function(_,i){return i})),f=[],g;o.forEach(function(p,i){f[p]=i%k});g=X.map(function(p,i){for(var a=0,m=0,t=0;m<5;t++){var j=O[i][t];if(f[j]!==f[i]){a+=X[j][2];m++}}return a>2?1:0});var s=[];for(var j=0;j<k;j++){var a=0,m=0;g.forEach(function(v,i){if(f[i]==j){m++;if(v===X[i][2])a++}});s.push(a/m)}H.unshift({f:f,g:g,s:s,m:s.reduce(function(a,b){return a+b},0)/k});fold=0}
+function reset(){r2=D.rng(8);H=[];deal();deal();deal()}
+var mx=Math.max.apply(0,X.map(function(p){return Math.max(Math.abs(p[0]),Math.abs(p[1]))}))+.25,P=D.plot('cv',{x:[-mx,mx],y:[-mx,mx],ratio:.55,pad:[6,6,6,6]}),Q=D.plot('h',{x:[.2,1],y:[0,1],ratio:.5,pad:[22,22,8,34]});
+var K=[3,5,10];D.buttons('ui',['3 folds','5 folds','10 folds'],function(b){k=K[b];reset();draw()},{pick:1,label:'Number of folds'});
+D.buttons('ui',['Test the next fold','Deal again','Deal 20 times'],function(b){if(!b)fold=(fold+1)%k;else for(var i=0;i<(b==1?1:20);i++)deal();draw()});
+function draw(){var h=H[0],L=H.slice(0,9),R=9.4;P.begin();[0,1].forEach(function(pass){X.forEach(function(p,i){var on=h.f[i]==fold;if(on!=!!pass)return;P.dot(p[0],p[1],on?(p[2]?D.green:D.purple):(p[2]?'#c9dfd1':'#dccfe6'),on?7:5,p[2]?'o':'s');if(on&&h.g[i]!==p[2])P.dot(p[0],p[1],D.ink,8,'x')})});
+ Q.o.y=[R,0];Q.o.ratio=Math.max(.5,215/Q.c.clientWidth);Q.begin();[.2,.4,.6,.8,1].forEach(function(v){Q.line([v,0],[v,R],D.grid,1);Q.text(D.pct(v),v,R,D.ink2,'center',12,0,10)});Q.text('share guessed right, latest deal at the top',1,R,D.ink2,'right',12,0,25);
+ L.forEach(function(d,j){var y=j+.7,z={};Q.line([.2,y+.5],[1,y+.5],D.grid,1);d.s.forEach(function(v,i){var q=v.toFixed(4),c=z[q]=(z[q]||0)+1;if(i)Q.dot(v,y+[0,.24,-.24,.4,-.4,.1,-.1,.3,-.3,0][c-1],j?'#b9b7ae':D.gray,j?2.5:3.5,'o');z[q]=c});Q.dot(d.s[0],y,D.orange,j?4:6,'s').dot(d.m,y,D.blue,j?5:7,'t','#fff')});
+ var p=function(v){return D.pct(v)},rg=function(a){return'from '+p(Math.min.apply(0,a))+' to '+p(Math.max.apply(0,a))};
+ var ts=X.filter(function(_,i){return h.f[i]==fold}).length;D.say('a','Fold '+(fold+1)+' is under test: '+Math.round(h.s[fold]*ts)+' of its '+ts+' people were guessed right, by a model that learned from the other '+(n-ts)+'.');
+ D.say('b','In this deal the '+k+' folds score '+rg(h.s)+', and their average is '+p(h.m)+'.');
+ D.say('c','Over '+H.length+' deals, fold 1 alone reported '+rg(H.map(function(d){return d.s[0]}))+'. The average of the folds went '+rg(H.map(function(d){return d.m}))+'.')}
+reset();D.ready(draw);window.T={X:X,state:function(){return{k:k,fold:fold,deals:H.length,h:H[0],all:H.map(function(d){return[d.s[0],d.m]})}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

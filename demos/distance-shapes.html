@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What counts as near</title><link rel="stylesheet" href="demo.css"><style>#tab td,#tab th{padding:5px 10px}#tab .on{background:#dcebe1;font-weight:650}#tab .cur th{font-weight:650;color:#0b0b0b}#tab th{font-weight:400;color:#52514e;text-align:left}#tab tr:first-child th{text-align:right}</style></head><body><main>
+<h1>What counts as near</h1>
+<p>Three stored points wait around the new point Q. The green outline holds every place that is exactly as near to Q as its nearest neighbor. Change the distance, or drag any of the four points.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The new point Q, three stored points A, B and C, and the outline of equal distance around Q"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"></table><p id="s" style="margin-top:10px"></p><p id="u"></p></div></div></div>
+<p class="try"><b>Try this</b>Drag A until it is the nearest neighbor under all three distances. Then find where A must be for its three distances to be the same number.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Manhattan','Euclidean','Maximum'],L=['A','B','C'],m=0,Z=[[0,0],[-3,0],[1.1,2.7],[2.4,-2.4]],pl=0,places=[[0,0],[.8,.6],[-.9,-1.2],[1.4,0]],col=[D.ink,D.blue,D.orange,D.purple],sh=['t','o','s','o'];
+var P=D.plot('cv',{x:[-4.6,4.6],y:[-3.9,3.9],ratio:.85,equal:true});
+var F=[function(a,b){return a+b},function(a,b){return Math.sqrt(a*a+b*b)},function(a,b){return Math.max(a,b)}];
+function dist(f,i){return F[f](Math.abs(Z[i][0]-Z[0][0]),Math.abs(Z[i][1]-Z[0][1]))}
+function near(f){var d=[1,2,3].map(function(i){return dist(f,i)}),b=Math.min.apply(0,d);return{d:d,b:b,w:[0,1,2].filter(function(i){return d[i]<b+1e-9})}}
+D.buttons('ui',N,function(k){m=k;draw()},{pick:0,label:'Distance'});D.buttons('ui',['Move Q','Start again'],function(k){if(k){Z=[[0,0],[-3,0],[1.1,2.7],[2.4,-2.4]];pl=0}else Z[0]=places[++pl%4].slice();draw()});
+function names(w){w=w.map(function(i){return L[i]});return w.length<3?w.join(' and '):'A, B and C'}
+function draw(){var i,q=Z[0],r=near(m),b=r.b,O=[];P.begin();for(i=-4;i<=4;i++){P.line([i,-3.9],[i,3.9],D.grid,1);if(i>-4&&i<4)P.line([-4.6,i],[4.6,i],D.grid,1)}
+ if(m==1)for(i=0;i<=90;i++)O.push([q[0]+b*Math.cos(i*Math.PI/45),q[1]+b*Math.sin(i*Math.PI/45)]);else O=(m?[[1,1],[-1,1],[-1,-1],[1,-1],[1,1]]:[[1,0],[0,1],[-1,0],[0,-1],[1,0]]).map(function(v){return[q[0]+v[0]*b,q[1]+v[1]*b]});
+ P.path(O,D.green,2.5,'rgba(47,125,79,.1)');
+ for(i=1;i<4;i++){var z=Z[i],dx=Math.abs(z[0]-q[0]),dy=Math.abs(z[1]-q[1]),c=[z[0],q[1]];if(m==1)P.line(q,z,D.gray,2);else{P.line(q,c,D.gray,m==0||dx>=dy?2.5:1,m==0||dx>=dy?[]:[3,5]);P.line(c,z,D.gray,m==0||dy>dx?2.5:1,m==0||dy>dx?[]:[3,5])}}
+ for(i=0;i<4;i++){var w=i&&r.w.indexOf(i-1)>=0;P.dot(Z[i][0],Z[i][1],col[i],i?12:13,sh[i],w?D.green:'#fff');P.text(i?L[i-1]:'Q',Z[i][0],Z[i][1],'#fff','center',13,0,i?0:2,1)}
+ var h='<tr><th>Distance to Q</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr>',all=[];for(i=0;i<3;i++){var n=near(i);all.push(names(n.w));h+='<tr'+(i==m?' class="cur"':'')+'><th scope="row">'+N[i]+'</th>'+n.d.map(function(v,k){return'<td'+(n.w.indexOf(k)>=0?' class="on"':'')+'>'+v.toFixed(2)+'</td>'}).join('')+'</tr>'}D.$('tab').innerHTML=h;
+ D.say('s',['The Manhattan distance adds the step across and the step up, like walking along city blocks. Places equally near form a diamond.','The Euclidean distance is the straight line. Places equally near form a circle.','The maximum distance counts only the longer of the two steps and ignores the shorter one. Places equally near form a square.'][m]);
+ var k=all.filter(function(v,i){return all.indexOf(v)==i}).length;D.say('u',(r.w.length>1?names(r.w)+' are equally near here':names(r.w)+' is the nearest neighbor here')+', at distance '+D.fmt(b)+'. '+(k==1?'All three distances agree on that.':k==3?'Each of the three distances gives a different answer.':'The other distances do not all agree.'))}
+P.drag({points:function(){return Z},move:function(i,x,y){Z[i]=[Math.round(x*10)/10,Math.round(y*10)/10];draw()}});D.ready(draw);window.T={state:function(){return{m:m,Z:Z,near:[0,1,2].map(near)}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

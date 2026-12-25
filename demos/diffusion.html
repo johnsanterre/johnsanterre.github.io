@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Noise it, then clean it</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Noise it, then clean it</h1>
+<p>A drawing made of dots is ruined by 40 small steps of noise. To get a drawing back, the model looks at a noisy dot and guesses where a clean dot would be. Add noise, choose how many steps to use on the way back, and walk back.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The dots of the drawing at the current noise level, with a movable probe that shows the model's guess"></canvas><p id="cap" style="margin:6px 0 0;font-size:13px;min-height:2.9em"></p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p></div>
+<p style="font-size:13px">A real model learns its guess from many pictures. Here the drawing is small enough for the page to work out the best possible guess exactly.</p></div></div>
+<p class="try"><b>Try this</b>Walk back from full noise in 1 step, then in 40. In one step every dot lands in almost the same place. Which place is it, and why is that the best single guess?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var TT=40,S2=.0016,X0=[],X,AB=[1],t,n=40,J={},pr=[1.9,1.5],mode='',r,i,seed=1;
+for(i=0;i<80;i++)X0.push([1.5*Math.cos(i*Math.PI/40),1.5*Math.sin(i*Math.PI/40)]);[-.55,.55].forEach(function(c){for(i=0;i<12;i++)X0.push([c+.13*Math.cos(i*Math.PI/6),.5+.2*Math.sin(i*Math.PI/6)])});for(i=0;i<36;i++){var a=Math.PI*(1.14+.72*i/35);X0.push([.95*Math.cos(a),-.05+.85*Math.sin(a)])}
+for(i=1;i<=TT;i++)AB.push(AB[i-1]*(1-(.004+.3*Math.pow(i/TT,2))));
+// The best guess of the clean dot given a noisy one. The clean dots are 140 tiny bell curves, so the average has an exact formula.
+function guess(x,t){var ab=AB[t],a=Math.sqrt(ab),v=ab*S2+1-ab,g=a*S2/v,l=X0.map(function(c){var p=x[0]-a*c[0],q=x[1]-a*c[1];return-(p*p+q*q)/2/v}),m=Math.max.apply(0,l),w=0,o=[0,0];X0.forEach(function(c,i){var k=Math.exp(l[i]-m);w+=k;o[0]+=k*(c[0]+g*(x[0]-a*c[0]));o[1]+=k*(c[1]+g*(x[1]-a*c[1]))});return[o[0]/w,o[1]/w]}
+function noise(){if(t>=TT)return false;t++;var b=1-AB[t]/AB[t-1];X=X.map(function(p){return p.map(function(v){return Math.sqrt(1-b)*v+Math.sqrt(b)*r.n()})});mode='noise';draw();return t<TT}
+// One step back: guess the clean dot, then put back only the noise that belongs to the lower level.
+function back(){if(t<=0)return false;var u=Math.max(0,t-TT/n),a=AB[t],b=AB[u];X=X.map(function(p){var g=guess(p,t);if(!u)return g;return p.map(function(v,k){return Math.sqrt(b)*g[k]+Math.sqrt(1-b)*(v-Math.sqrt(a)*g[k])/Math.sqrt(1-a)})});t=u;mode='back';draw();return t>0}
+function start(){fw.stop();bw.stop();r=D.rng(40+seed);X=X0.map(function(p){return p.slice()});t=0;mode=''}
+var fw=D.play(noise,45),bw=D.play(back,60);
+D.buttons('ui',['Add noise','Add all 40','Walk back a step','Walk all the way back','Clean drawing'],function(k){fw.stop();bw.stop();if(k==0)noise();if(k==1)fw.start();if(k==2)back();if(k==3){if(n<=4)back();if(t>0)bw.start()}if(k==4){seed++;start();draw()}});
+D.$('ui').insertAdjacentHTML('beforeend','<p style="margin:0 0 6px">Steps on the way back</p>');D.buttons('ui',['1','2','5','10','40'],function(k){fw.stop();bw.stop();n=[1,2,5,10,40][k];draw()},{pick:4,label:'Steps on the way back'});
+var P=D.plot('cv',{x:[-3.4,3.4],y:[-2.9,2.9],ratio:.853,equal:true});
+function draw(){P.begin();X.forEach(function(p){P.dot(p[0],p[1],D.blue,3.4)});var g=t?guess(pr,t):null;if(g){P.line(pr,g,D.green,2.5,[6,4]);P.dot(pr[0],pr[1],D.orange,10,'s','#fff').dot(g[0],g[1],D.green,7,'x')}
+ D.say('cap',t?'Noise step '+t+' of '+TT+'. The orange square is a noisy dot that you can drag. The green cross is the model\'s guess for it.':'No noise.');
+ var far=X.reduce(function(s,p){return s+Math.min.apply(0,X0.map(function(c){return Math.hypot(c[0]-p[0],c[1]-p[1])}))},0)/X.length,c=[0,1].map(function(k){return X.reduce(function(s,p){return s+p[k]},0)/X.length}),sp=Math.sqrt(X.reduce(function(s,p){return s+Math.pow(p[0]-c[0],2)+Math.pow(p[1]-c[1],2)},0)/X.length);
+ J={t:t,X:X,X0:X0,AB:AB,far:far,sp:sp,n:n,pr:pr,g:g,mode:mode};
+ D.say('t1',!t?(mode=='back'?(sp<.4?'The walk back is over, and all the dots are crowded in one small place. This is not a drawing.':far<.06?'The walk back is over, and the dots lie on the drawing again. A dot need not be back in its old place.':'The walk back is over, but many dots miss the drawing. They are '+D.fmt(far)+' away from it on average.'):'This is the clean drawing.'):'At noise step '+t+', the noise in each direction is typically '+D.fmt(Math.sqrt(1-AB[t]))+' units, and '+D.pct(Math.sqrt(AB[t]))+' of the drawing\'s size is left. The clean drawing is 3 units wide.');
+ D.say('t2',t?'Each step back now covers '+D.fmt(TT/n)+(n==40?' noise step.':' noise steps.')+' '+(n==1?'The model has to get everything right in one guess.':'After each guess, the dots move only part of the way.'):'');
+ D.say('t3',g?'Drag the orange square. From there, the model\'s best guess is '+(Math.hypot(g[0]-MC[0],g[1]-MC[1])<.35?'close to the middle of the whole drawing, because the noise hides where the dot came from.':'a place toward one part of the drawing, because some of the position is still visible.'):'')}
+var MC=[0,1].map(function(k){return X0.reduce(function(s,p){return s+p[k]},0)/X0.length});
+P.drag({points:function(){return t?[pr]:[]},move:function(i,x,y){pr=[Math.max(-3.2,Math.min(3.2,x)),Math.max(-2.4,Math.min(2.4,y))];draw()}});
+P.c.tabIndex=0;P.c.addEventListener('keydown',function(e){var d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(d&&t){e.preventDefault();pr=[Math.max(-3.2,Math.min(3.2,pr[0]+d[0])),Math.max(-2.4,Math.min(2.4,pr[1]+d[1]))];draw()}});
+start();for(i=0;i<6;i++){t++;var b0=1-AB[t]/AB[t-1];X=X.map(function(p){return p.map(function(v){return Math.sqrt(1-b0)*v+Math.sqrt(b0)*r.n()})})}mode='noise';D.ready(draw);
+window.T={state:function(){return J},guess:guess,noise:noise,back:back,steps:function(v){n=v;draw()}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

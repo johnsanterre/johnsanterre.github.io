@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>When accuracy looks wonderful</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:6.5em 1fr 3em}.leg{font-size:13px;margin:4px 0 8px}</style></head><body><main>
+<h1>When accuracy looks wonderful</h1>
+<p>A camera checks bottles on a filling line and flags the ones it thinks are cracked. At first, leave the camera alone and change only the share of cracked bottles. Drag the line to the left to make cracks rarer.</p>
+<div class="wrap"><div><canvas id="cv" style="touch-action:pan-y" aria-label="Accuracy, precision and recall for every share of cracked bottles, with a movable line"></canvas><p class="leg"><span style="color:#0b0b0b">●</span> accuracy &nbsp; <span style="color:#c2571a">■</span> precision &nbsp; <span style="color:#2f7d4f">▲</span> recall &nbsp; <span style="color:#8a887f">- - -</span> accuracy of calling every bottle fine</p><canvas id="g" style="cursor:default;touch-action:auto" aria-label="One hundred flagged bottles, showing how many are really cracked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Find the share of cracked bottles where flagging nothing at all starts to score better than the camera. Then repair the precision when cracks are rare. Does finding more of the cracks help as much as having fewer false alarms?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var s=-1,R=.7,F=.02,P=D.plot('cv',{x:[-3,-.3],y:[0,1],ratio:.56,pad:[42,14,12,38]}),Q=D.plot('g',{x:[0,25],y:[0,4],ratio:.2,pad:[8,8,26,6]});
+function share(){return+Math.pow(10,s).toPrecision(2)}
+function M(q){return{q:q,acc:q*R+(1-q)*(1-F),lazy:1-q,pre:q*R/(q*R+(1-q)*F)}}
+function sh(q){q*=100;return D.fmt(q,q<1?2:q<10?1:0)+'%'}
+function ac(v){return(100*v).toFixed(1)+'%'}
+var a=D.slider('ui',{id:'s',label:'Cracked',min:-3,max:-.3,step:.05,value:s,show:function(v){return sh(Math.pow(10,v))},on:function(v){s=v;draw()}});
+D.slider('ui',{id:'r',label:'Cracks found',min:.5,max:1,step:.01,value:R,show:function(v){return D.pct(v)},on:function(v){R=v;draw()}});
+D.slider('ui',{id:'f',label:'False alarms',min:0,max:.2,step:.005,value:F,show:function(v){return D.pct(v,1)},on:function(v){F=v;draw()}});
+function draw(){var m=M(share()),f=function(k){return function(x){return M(Math.pow(10,x))[k]}};P.begin().axes([-3,-2,-1],[.5,1],'share of bottles that are cracked','',function(v){return sh(Math.pow(10,v))},function(v){return D.pct(v)}).line([s,0],[s,1],D.blue,2);
+ P.fn(f('lazy'),D.gray,2,[5,5]).fn(function(){return R},D.green,2.5).fn(f('pre'),D.orange,3).fn(f('acc'),D.ink,3);P.dot(s,R,D.green,8,'t','#fff').dot(s,m.pre,D.orange,7,'s','#fff').dot(s,m.acc,D.ink,7,'o','#fff');
+ var h=Math.round(100*m.pre);Q.o.ratio=Math.max(.2,92/Q.c.clientWidth);Q.begin().text('Out of 100 flagged bottles, about '+h+(h==1?' is':' are')+' cracked',0,4,D.ink,'left',12,2,-13);for(var i=0;i<100;i++)Q.dot(Math.floor(i/4)+.5,3.5-i%4,i<h?D.orange:'#c9c7be',Math.min(6,Q.sx*.36),i<h?'s':'o');
+ var N=1e4,c=N*m.q,tp=c*R,fp=(N-c)*F,n=function(v){return D.fmt(v,v<10&&Math.abs(v-Math.round(v))>.05?1:0)};
+ D.say('a','In 10,000 bottles, about '+n(c)+' are cracked. The camera flags '+n(tp)+' of those and '+n(fp)+' good bottles.');
+ D.say('b','Its accuracy is '+ac(m.acc)+'. Its precision is '+ac(m.pre)+'.');
+ var d=m.acc-m.lazy;D.say('c','Calling every bottle fine would score '+ac(m.lazy)+' and find no crack at all. '+(Math.abs(d)<5e-4?'That is about the same accuracy as the camera.':d>0?'The camera beats that by '+(100*d).toFixed(1)+' points.':'By accuracy alone, that is better than the camera by '+(-100*d).toFixed(1)+' points.'))}
+P.drag({points:function(){var a=[];for(var y=0;y<=20;y++)a.push([s,y/20]);return a},move:function(i,x){s=Math.round(x*20)/20;a.set(s);draw()}});D.ready(draw);
+window.T={state:function(){var m=M(share());return{s:s,R:R,F:F,m:m}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

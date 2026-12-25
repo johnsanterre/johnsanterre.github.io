@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How much is a mistake worth?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>How much is a mistake worth?</h1>
+<p>This support vector machine may let points stand inside its street, or even on the wrong side, but each one is charged. The number C is the price of standing one half-street too far in. Move C, or drag any point.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two classes with the line, the street of the support vector machine, and the trespass of each point"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="t"></p><p id="u"></p></div></div></div>
+<p class="try"><b>Try this</b>Raise C from the lowest to the highest value and watch who is inside the street. Then set C high and drag one circle in among the squares. What happens to the street, and at which C does the line stop caring about that one circle?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// sequential minimal optimization on the dual: K is the kernel table, y is +1 or -1
+function svm(K,y,C){var n=y.length,a=y.map(function(){return 0}),v=y.slice(),i,j,k,m,M,t,it;for(it=0;it<30000;it++){i=j=-1;m=-1e18;M=1e18;for(k=0;k<n;k++){if((y[k]>0?a[k]<C:a[k]>0)&&v[k]>m){m=v[k];i=k}if((y[k]>0?a[k]>0:a[k]<C)&&v[k]<M){M=v[k];j=k}}
+ if(m-M<1e-6)break;var g=0,e;for(k=0;k<n;k++)if((y[k]>0?a[k]>0:a[k]<C)&&v[k]<m){e=Math.max(1e-9,K[i][i]+K[k][k]-2*K[i][k]);t=(m-v[k])*(m-v[k])/e;if(t>g){g=t;j=k}}
+ t=(m-v[j])/Math.max(1e-9,K[i][i]+K[j][j]-2*K[i][j]);t=Math.min(t,y[i]>0?C-a[i]:a[i],y[j]>0?a[j]:C-a[j]);a[i]+=y[i]*t;a[j]-=y[j]*t;[i,j].forEach(function(q){if(a[q]<1e-11*C)a[q]=0;if(a[q]>C*(1-1e-11))a[q]=C});for(k=0;k<n;k++)v[k]-=t*(K[k][i]-K[k][j])}
+ return{a:a,b:(m+M)/2,it:it,gap:m-M}}
+var X=[[-2.7,1.6],[-1.3,2.5],[-3.1,-.3],[-1.6,.8],[-2.3,-1.4],[-.3,2.9],[-.7,1.2],[-3.2,2.8],[1.2,.9],[1.3,-1.6],[2.5,.3],[.8,-.2],[3,1.7],[2.4,-2.2],[-.1,-2.6],[3.3,-.8],[1.8,2.2],[.9,-3]],Y=X.map(function(p,i){return i<9?1:-1}),lc=0,C=1;
+var P=D.plot('cv',{x:[-4,4],y:[-3.6,3.6],ratio:.9,equal:true}),fc=function(v){v=Math.pow(10,v);return D.fmt(+v.toPrecision(2),3)};
+var sc=D.slider('ui',{id:'C',label:'Price, C',min:-2,max:2,step:.05,value:0,show:fc,on:function(v){lc=v;C=Math.pow(10,v);draw()}});
+D.buttons('ui',['C = 0.01','C = 1','C = 100'],function(k){lc=2*k-2;C=Math.pow(10,lc);sc.set(lc);draw()});
+function draw(){var K=X.map(function(p){return X.map(function(q){return p[0]*q[0]+p[1]*q[1]})}),m=svm(K,Y,C),w=[0,0];m.a.forEach(function(a,i){w[0]+=a*Y[i]*X[i][0];w[1]+=a*Y[i]*X[i][1]});
+ var r=Math.hypot(w[0],w[1]),flat=r<1e-4,z=X.map(function(p,i){return Y[i]*(w[0]*p[0]+w[1]*p[1]+m.b)}),xi=z.map(function(v){return Math.max(0,1-v)}),ins=0,bad=0,sum=0;z.forEach(function(v,i){if(v<0)bad++;else if(v<1-1e-4)ins++;sum+=xi[i]});
+ P.begin();if(!flat){var n=[w[0]/r,w[1]/r],d=[-n[1],n[0]],h=1/r,o=-m.b/r,e=function(s,t){return[n[0]*s+d[0]*t,n[1]*s+d[1]*t]};
+  P.path([e(o-h,-12),e(o-h,12),e(o+h,12),e(o+h,-12)],null,0,'rgba(47,125,79,.15)');[[h,D.blue],[-h,D.orange]].forEach(function(s){P.line(e(o+s[0],-12),e(o+s[0],12),s[1],1.8,[6,5])});P.line(e(o,-12),e(o,12),D.ink,3);
+  X.forEach(function(p,i){if(xi[i]>1e-4)P.line(p,[p[0]+n[0]*Y[i]*xi[i]*h,p[1]+n[1]*Y[i]*xi[i]*h],D.purple,2)})}
+ X.forEach(function(p,i){P.dot(p[0],p[1],Y[i]>0?D.blue:D.orange,7,Y[i]>0?'o':'s',z[i]<0)});
+ var pl=function(k,a,b){return k==1?'1 point '+a:k+' points '+b};
+ D.say('s',flat?'The classes sit on top of each other, so no direction separates them and the street is as wide as you like.':'The street is '+D.fmt(2/r)+' wide. '+pl(ins,'stands','stand')+' inside it on their own side of the line, and '+pl(bad,'is','are')+' on the wrong side'+(bad?', drawn with a dark edge.':'.'));
+ D.say('t',sum<1e-3?'Nobody is charged, so a higher price would change nothing.':'The purple lines run from each charged point to the edge where its class should stand. Measured in half-streets they add up to '+D.fmt(sum)+', and C multiplies that.');
+ D.say('u','The machine makes this total as small as it can: '+D.fmt(r*r/2,3)+' for the narrowness of the street, plus '+D.fmt(C*sum,3)+' for the charges.');
+ window.T={state:function(){return{X:X,Y:Y,C:C,w:w,b:m.b,a:m.a,it:m.it,gap:m.gap,sum:sum,ins:ins,bad:bad}}}}
+P.drag({points:function(){return X},move:function(i,x,y){X[i]=[x,y];draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

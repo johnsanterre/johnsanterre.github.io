@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One group, three winners</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>One group, three winners</h1>
+<p>A class votes on a trip. Each column is one way to rank the three places, best at the top, and its height is the number of people who voted that way. Drag a bar up or down, or use the sliders. Nobody changes their mind between the three counts below.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Six bars, one for each possible ranking of the three trips, with the number of voters for each"></canvas><div style="overflow-x:auto"><table id="tab" style="margin-top:10px;width:100%"></table></div></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Start from three winners, and make all three counts agree by changing as few ballots as you can. Then find ballots where the one to one votes have no winner, and say what is odd about them.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Zoo','Beach','Museum'],col=[D.blue,D.orange,D.green],O=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],V=[4,3,0,6,2,4],MAX=12,pre=[[4,3,0,6,2,4],[7,3,2,1,1,0],[6,0,0,5,4,0]];
+var P=D.plot('cv',{x:[0,6],y:[-5.6,13.2],ratio:.8,pad:[4,4,4,4]});
+function count(v){var f=[0,0,0],b=[0,0,0],w=[[0,0,0],[0,0,0],[0,0,0]];O.forEach(function(o,k){f[o[0]]+=v[k];b[o[0]]+=2*v[k];b[o[1]]+=v[k];w[o[0]][o[1]]+=v[k];w[o[0]][o[2]]+=v[k];w[o[1]][o[2]]+=v[k]});
+ var top=function(a){var m=Math.max.apply(0,a);return[0,1,2].filter(function(i){return a[i]===m})},duel=[0,1,2].filter(function(i){return[0,1,2].every(function(j){return j===i||w[i][j]>w[j][i]})}),beats=w.map(function(r,i){return[0,1,2].filter(function(j){return j!==i&&r[j]>w[j][i]})});
+ return{f:f,b:b,w:w,first:top(f),borda:top(b),duel:duel,beats:beats,n:v.reduce(function(a,c){return a+c},0)}}
+D.buttons('ui',['Three winners','All agree','A circle'],function(k){V=pre[k].slice();S.forEach(function(s,i){s.set(V[i])});draw()});
+var S=O.map(function(o,k){var s=D.slider('ui',{id:'v'+k,label:o.map(function(i){return N[i][0]}).join(' > '),min:0,max:MAX,step:1,value:V[k],on:function(v){V[k]=v;draw()}});s.el.setAttribute('aria-label','Voters who rank '+o.map(function(i){return N[i]}).join(', then '));return s});
+function names(a){a=a.map(function(i){return N[i].toLowerCase()});return a.length>2?a[0]+', '+a[1]+' and '+a[2]:a.join(' and ')}
+function draw(){var c=count(V);P.begin();O.forEach(function(o,k){P.rect(k+.14,0,k+.86,V[k],'#d9d7ce');P.line([k+.14,V[k]],[k+.86,V[k]],D.ink,4);P.text(String(V[k]),k+.5,V[k],D.ink,'center',14,0,-13,1);o.forEach(function(i,j){P.rect(k+.1,-.35-j*1.75,k+.9,-1.95-j*1.75,col[i]);P.text(P.W>400?N[i]:N[i][0],k+.5,-1.15-j*1.75,'#fff','center',P.W>400?12:14,0,0,1)})});P.line([0,0],[6,0],D.line,1);
+ var h='<tr><th></th><th scope="col">First choices</th><th scope="col">Points</th><th scope="col" style="text-align:left">Beats one to one</th></tr>',m=function(on,t){return'<td'+(on&&c.n?' style="background:#0b0b0b;color:#fff"':'')+'>'+t+'</td>'};
+ [0,1,2].forEach(function(i){h+='<tr><th scope="row" style="text-align:left;color:'+col[i]+'">'+N[i]+'</th>'+m(c.first.indexOf(i)>=0,c.f[i])+m(c.borda.indexOf(i)>=0,c.b[i])+m(c.duel.indexOf(i)>=0,c.beats[i].length?c.beats[i].map(function(j){return N[j]+' '+c.w[i][j]+' to '+c.w[j][i]}).join(', '):'nobody').replace('<td style="','<td style="text-align:left;').replace('<td>','<td style="text-align:left">')+'</tr>'});D.$('tab').innerHTML=h;
+ if(!c.n){D.say('a','Nobody has voted yet, so no count has a winner.');D.say('b','');return}
+ var cyc=c.beats.every(function(b){return b.length===1}),say=function(a){return a.length>1?'is a tie between '+names(a):'picks the '+N[a[0]].toLowerCase()};
+ D.say('a','Counting first choices '+say(c.first)+'. Giving 2, 1 and 0 points '+say(c.borda)+'. '+(c.duel.length?'The '+N[c.duel[0]].toLowerCase()+' beats each of the others one to one.':cyc?'One to one, each place beats one and loses to another, so the votes go round in a circle.':'No place beats both of the others one to one, because at least one pair is tied.'));
+ var one=c.first.length===1&&c.borda.length===1&&c.duel.length===1,k=one?[c.first[0],c.borda[0],c.duel[0]].filter(function(v,i,a){return a.indexOf(v)===i}).length:0;
+ D.say('b',c.n+(c.n===1?' ballot, ':' ballots, ')+(!one?'and not every count gives a single winner.':k===1?'and the three counts agree.':k===2?'and two of the three counts agree.':'and three different winners. The rule made the choice, not the voters alone.'))}
+P.drag({points:function(){return V.map(function(v,k){return[k+.5,v]})},move:function(k,x,y){V[k]=Math.max(0,Math.min(MAX,Math.round(y)));S[k].set(V[k]);draw()}});
+D.ready(draw);window.T={state:function(){return{V:V,O:O,c:count(V)}},count:count};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

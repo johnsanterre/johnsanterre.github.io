@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Split the work, then put it together</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:5em 1fr 2em}</style></head><body><main>
+<h1>Split the work, then put it together</h1>
+<p>Six short lines of text are dealt out to the workers, and we want to know how often each word occurs. Each band is one worker. Press "Next step" to follow the words through map, shuffle and reduce.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="One band for each worker, holding the words or the word counts that the worker has at this step"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="k" class="k"></p><p id="s"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Go to the shuffle with four workers and count the pairs that travel. Then turn on "Add up first". Why can each worker add up its own pairs early without changing the answer?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var L=['the cat saw the dog','the dog saw a bird','a bird saw the cat','the cat ran','the dog ran','a bird sang'],n=3,st=0,co=0,col=[D.blue,D.orange,D.green,D.purple],P=D.plot('cv',{x:[0,1],y:[0,1],ratio:1}),g=P.g;
+// every worker uses the same rule: the place of the first letter in the alphabet, divided by the number of workers, and the remainder names the worker
+function owner(w){return(w.charCodeAt(0)-96)%n}
+function group(a){var m={},o=[];a.forEach(function(p){if(!m[p.w]){m[p.w]={w:p.w,n:0,from:p.from};o.push(m[p.w])}m[p.w].n+=p.n});return o}
+function calc(){var ln=[],map=[],sh=[],red=[],i;for(i=0;i<n;i++){ln[i]=[];sh[i]=[]}L.forEach(function(l,k){ln[k%n].push(l)});map=ln.map(function(a,i){var p=[];a.forEach(function(l){l.split(' ').forEach(function(w){p.push({w:w,n:1,from:i})})});return co?group(p):p});
+ var moved=0;map.forEach(function(a,i){a.forEach(function(p){var o=owner(p.w);sh[o].push(p);if(o!==i)moved++})});sh.forEach(function(a){a.sort(function(x,y){return x.w<y.w?-1:x.w>y.w?1:x.from-y.from})});red=sh.map(group);
+ return{ln:ln,map:map,sh:sh,red:red,moved:moved,pairs:map.reduce(function(s,a){return s+a.length},0),work:ln.map(function(a){return a.join(' ').split(' ').filter(Boolean).length}),load:sh.map(function(a){return a.length})}}
+var N=['Start','Map','Shuffle','Reduce'],bt=D.buttons('ui',['Next step','Start again'],function(k){st=k?0:Math.min(3,st+1);draw()}),b2=D.buttons('ui',['Send every pair','Add up first'],function(k){co=k;draw()},{pick:0,label:'What each worker sends'});
+D.slider('ui',{id:'n',label:'Workers',min:1,max:4,step:1,value:3,show:function(v){return String(v)},on:function(v){n=v;draw()}});
+function max(a){return Math.max.apply(0,a)}
+function draw(){var s=calc(),small=P.c.clientWidth<400;P.o.ratio=small?1:.8;P.begin();var fs=small?11.5:14.5,th=small?19:27,gap=4;g.font=fs+'px system-ui,-apple-system,"Segoe UI",sans-serif';
+ var T=(st===0?s.ln.map(function(a){return a.map(function(l){return{t:l}})}):[0,s.map,s.sh,s.red][st].map(function(a){return a.map(function(p){return{t:p.w+' '+p.n,o:owner(p.w)}})}));
+ // lay the tiles in rows, then share the free height among the bands
+ var h=T.map(function(a){var x=10,y=0;a.forEach(function(t){t.q=g.measureText(t.t).width+14;if(x+t.q>P.W-10&&x>10){x=10;y+=th+gap}t.x=x;t.y=y;x+=t.q+gap});return y+th}),sum=h.reduce(function(a,b){return a+b},0),free=Math.max(24,(P.H-sum)/n),y=0;
+ T.forEach(function(a,i){var H=h[i]+free,top=y+Math.min(26,free-4);g.fillStyle=i%2?'#fff':'#f8f7f3';g.fillRect(0,y,P.W,H);g.fillStyle=col[i];g.fillRect(0,y,4,H);g.font='650 13px system-ui,-apple-system,"Segoe UI",sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('Worker '+(i+1),12,y+12);
+  if(!a.length){g.font='13px system-ui';g.fillStyle=D.ink2;g.fillText('nothing to do',90,y+12)}
+  a.forEach(function(t){g.beginPath();g.roundRect(t.x,top+t.y,t.q,th,5);g.fillStyle='#fff';g.fill();g.strokeStyle=t.o==null?D.line:col[t.o];g.lineWidth=st===3?2.5:1.5;g.stroke();g.font=(st===3?'650 ':'')+fs+'px system-ui,-apple-system,"Segoe UI",sans-serif';g.fillStyle=D.ink;g.fillText(t.t,t.x+7,top+t.y+th/2+1)});y+=H});
+ bt.el[0].disabled=st===3;bt.el[0].style.opacity=st===3?.45:1;D.say('k',st?'Step '+st+' of 3: '+N[st]:'Before the first step');
+ var one=n===1;D.say('s',[one?'One worker has all six lines.':'The lines are dealt out in turn. No worker sees the whole text.',(co?'Each worker writes a pair for every word it reads and adds up its own equal words.':'Each worker writes the pair "word 1" for every word it reads.')+(one?'':' The workers do this at the same time.')+' The color shows which worker will count that word.',one?'With one worker nothing has to travel.':s.moved+' of the '+s.pairs+' pairs moved to another worker. Now all pairs with the same word are in one place.','Each worker adds up the pairs for its own words. Together the bands hold the full answer, and no word is in two bands.'][st]);
+ D.say('c',st<2?(one?'It must read all 24 words alone.':'The busiest worker reads '+max(s.work)+' of the 24 words, so reading takes about as long as '+max(s.work)+' words, not 24.'):one?'It must add up all '+s.pairs+' pairs alone.':'The busiest worker adds up '+max(s.load)+' of the '+s.pairs+' pairs. The rule for sending words does not know which words are common, so the shares are uneven.')}
+P.c.style.cursor='default';window.T={state:function(){var s=calc();s.n=n;s.st=st;s.co=co;s.L=L;return s}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

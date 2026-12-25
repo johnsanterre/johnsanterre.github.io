@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One threshold, four counts</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>One threshold, four counts</h1>
+<p>Each mark is a patient, placed by the score a model gave. Squares are sick and circles are healthy. The model calls everyone to the right of the line sick. Drag the line, or use the slider.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Patients stacked by model score, with a movable threshold"></canvas><canvas id="roc" aria-label="The ROC curve, with a point for the current threshold"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"><tr><th></th><th scope="col">Called sick</th><th scope="col">Called healthy</th></tr><tr><th scope="row">Sick</th><td id="tp"></td><td id="fn"></td></tr><tr><th scope="row">Healthy</th><td id="fp"></td><td id="tn"></td></tr></table><p id="m" style="margin-top:8px"></p><p id="r"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a threshold that misses no sick patient, and read what the precision is there. Then pull the two groups apart. What happens to the curve, and why does it not depend on where the line is?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var gap=1.5,t=.9,S=[],r=D.rng(7),Z=[],i;for(i=0;i<80;i++)Z.push([r.n(),i<30?1:0]);
+function make(){var c={};S=Z.map(function(z){var x=Math.max(-2.9,Math.min(4.9,z[0]*.85+z[1]*gap)),k=Math.round(x*5);c[k]=(c[k]||0)+1;return{x:k/5,s:x,y:c[k],c:z[1]}})}
+var P=D.plot('cv',{x:[-3,5],y:[0,14],ratio:.5,pad:[10,10,10,26]}),Q=D.plot('roc',{x:[0,1],y:[0,1],ratio:.62,pad:[44,12,12,36]});
+var a=D.slider('ui',{id:'t',label:'Threshold',min:-3,max:5,step:.05,value:t,on:function(v){t=v;draw()}});D.slider('ui',{id:'gap',label:'Separation',min:0,max:3,step:.1,value:gap,on:function(v){gap=v;make();draw()}});
+function count(h){var n=[0,0,0,0];S.forEach(function(p){n[(p.c?0:2)+(p.s>=h?0:1)]++});return n}
+function draw(){var n=count(t),A=0,c=[];P.begin().line([-3,0],[5,0],D.line,1).rect(t,0,5,14,'rgba(42,120,214,.08)');S.forEach(function(p){P.dot(p.x,p.y-.4,p.c?D.orange:D.gray,Math.min(6,P.sx*.09),p.c?'s':'o')});P.line([t,0],[t,14],D.blue,3).dot(t,13,D.blue,9);P.text('called sick',t,13,D.blue,t>3?'right':'left',13,t>3?-14:14,0,1).text('low score',-3,0,D.ink2,'left',12,0,14).text('high score',5,0,D.ink2,'right',12,0,14);
+ var h=S.map(function(p){return p.s}).sort(function(x,y){return y-x});c=[[0,0]].concat(h.map(function(v){var k=count(v);return[k[2]/50,k[0]/30]}));for(var i=1;i<c.length;i++)A+=(c[i][0]-c[i-1][0])*(c[i][1]+c[i-1][1])/2;
+ Q.begin().axes([0,.5,1],[0,.5,1],'share of the healthy called sick','share of the sick found').line([0,0],[1,1],D.line,1,[4,4]).path(c,D.ink,2.5).dot(n[2]/50,n[0]/30,D.blue,8,'o','#fff');
+ ['tp','fn','fp','tn'].forEach(function(k,i){D.$(k).textContent=n[i]});
+ D.say('m',n[0]+n[2]?'Precision is '+D.pct(n[0]/(n[0]+n[2]))+': of the '+(n[0]+n[2])+' called sick, '+n[0]+' are. Recall is '+D.pct(n[0]/30)+': of the 30 sick, '+n[0]+' are found.':'Nobody is called sick, so precision has no value. Recall is 0%.');D.say('r','The area under the curve is '+D.fmt(A)+'. It looks at every threshold at once, so moving the line does not change it.');window.T={state:function(){return{n:n,A:A,t:t,S:S}}}}
+P.drag({points:function(){var a=[];for(var y=0;y<=14;y++)a.push([t,y]);return a},move:function(i,x){t=Math.round(x*20)/20;a.set(t);draw()}});make();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

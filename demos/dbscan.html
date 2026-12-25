@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Clusters from crowding</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Clusters from crowding</h1>
+<p>DBSCAN asks how crowded the place around each point is. A point with at least MinPts points within the distance Eps, counting itself, is a core point, and core points within reach of each other form one cluster. Set the two numbers, and click a point to see its circle.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points marked as core, border or noise, with the reach of one chosen point"></canvas></div>
+<div><div id="ui"></div><canvas id="kd" aria-label="Sorted distances to the nearest neighbors, with a movable line at Eps"></canvas><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>In the chart of sorted distances, set the red line where the curve bends up sharply. How many clusters do you get? Then find an Eps that joins two groups you would keep apart, and one that calls most points noise.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(31),X=[],i,eps=.3,mp=5,at=20,C,kd,CO=[D.blue,D.orange,D.green,D.purple,'#a8780a','#1f7f86'],sh=['o','s','t'],TOP=2;
+for(i=0;i<55;i++){var t=Math.PI*(i+r())/55;X.push([3+2.1*Math.cos(t)+r.n()*.12,3.6+2.1*Math.sin(t)+r.n()*.12])}for(i=0;i<34;i++)X.push([3+r.n()*.36,2.5+r.n()*.36]);for(i=0;i<34;i++)X.push([7.6+r.n()*.45,2.4+r.n()*.45]);for(i=0;i<13;i++)X.push([.3+r()*9.4,.3+r()*6.4]);
+var n=X.length;function dd(a,b){return Math.hypot(X[a][0]-X[b][0],X[a][1]-X[b][1])}
+function run(){var near=X.map(function(_,a){return X.map(function(_,b){return b}).filter(function(b){return dd(a,b)<=eps+1e-12})}),core=near.map(function(m){return m.length>=mp}),g=X.map(function(){return-1}),k=0;
+ X.forEach(function(_,s){if(!core[s]||g[s]>=0)return;var q=[s];g[s]=k;while(q.length){var a=q.pop();near[a].forEach(function(b){if(g[b]<0){g[b]=k;if(core[b])q.push(b)}})}k++});C={near:near,core:core,g:g,k:k};
+ kd=X.map(function(_,a){return X.map(function(_,b){return dd(a,b)}).sort(function(u,v){return u-v})[mp-1]}).sort(function(u,v){return u-v})}
+var P=D.plot('cv',{x:[0,10],y:[0,7.6],ratio:.8,equal:true}),Q=D.plot('kd',{x:[0,n],y:[0,TOP],ratio:.52,pad:[34,16,10,36]});
+var S=D.slider('ui',{id:'eps',label:'Eps',min:.1,max:TOP,step:.02,value:eps,on:function(v){eps=v;run();draw()}});D.slider('ui',{id:'mp',label:'MinPts',min:2,max:12,step:1,value:mp,on:function(v){mp=v;run();draw()}});var W=D.slider('ui',{id:'at',label:'Point shown',min:1,max:n,step:1,value:at+1,on:function(v){at=v-1;draw()}});
+function kind(i){return C.core[i]?0:C.g[i]>=0?1:2}
+function draw(){var c=[0,0,0],g=P.g;X.forEach(function(_,i){c[kind(i)]++});P.begin();var e=eps*P.sx,x=P.X(X[at][0]),y=P.Y(X[at][1]);g.beginPath();g.arc(x,y,e,0,7);g.fillStyle='rgba(179,38,30,.1)';g.fill();g.strokeStyle='#b3261e';g.lineWidth=1.5;g.stroke();
+ X.forEach(function(p,i){var k=kind(i),col=k==2?D.gray:CO[C.g[i]%6],s=sh[C.g[i]%3];if(k==2)P.dot(p[0],p[1],col,4,'x');else if(k)P.dot(p[0],p[1],'#fff',4,s,col);else P.dot(p[0],p[1],col,5.5,s)});P.dot(X[at][0],X[at][1],'rgba(0,0,0,0)',10,'o','#b3261e');
+ P.text('filled: core    open: border    cross: noise',.15,7.35,D.ink2,'left',12);
+ Q.begin().axes([0,40,80,120],[0,.5,1,1.5,2],'points, in order of that distance','').path(kd.map(function(v,i){return[i+1,v]}).filter(function(q){return q[1]<=TOP}),D.ink,2.5).line([0,eps],[n,eps],'#b3261e',2.5).dot(n,eps,'#b3261e',8);Q.text('distance to the '+(mp-1)+(mp==2?'st':mp==3?'nd':mp==4?'rd':'th')+' nearest neighbor',0,TOP,D.ink2,'left',12,8,8);
+ D.say('a',(C.k?C.k+(C.k==1?' cluster':' clusters'):'No cluster')+'. '+c[0]+(c[0]==1?' point is':' points are')+' core, '+c[1]+(c[1]==1?' is':' are')+' on a border, and '+c[2]+(c[2]==1?' is':' are')+' noise.');
+ var m=C.near[at].length,q=kind(at);D.say('b','The circled point has '+m+(m==1?' point':' points')+' within reach, counting itself, and needs '+mp+'. '+['It is a core point.','That is too few, but a core point reaches it, so it joins that cluster as a border point.','That is too few, and no core point reaches it, so it is noise.'][q]);
+ D.say('c','In the chart of sorted distances, the curve is under the red line for exactly the '+c[0]+' core '+(c[0]==1?'point':'points')+'.')}
+P.drag({press:function(x,y){var b=0;X.forEach(function(p,i){if(Math.hypot(p[0]-x,p[1]-y)<Math.hypot(X[b][0]-x,X[b][1]-y))b=i});at=b;W.set(b+1);draw()}});
+Q.drag({points:function(){var a=[];for(var i=0;i<=n;i+=4)a.push([i,eps]);a.push([n,eps]);return a},move:function(i,x,y){eps=Math.max(.1,Math.round(y*50)/50);S.set(eps);run();draw()}});
+run();D.ready(draw);window.T={state:function(){return{X:X,eps:eps,mp:mp,at:at,core:C.core,g:C.g,k:C.k,kd:kd}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

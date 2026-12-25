@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A walk that draws a curve</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A walk that draws a curve</h1>
+<p>A walker stands on a line. At each step it proposes a random move, and compares the height of the curve there with the height where it stands. It always goes to a higher place, and goes to a lower one only some of the time. The bars count where it has stood. The triangle is the walker, and the circle is where it began. Click on the upper picture to begin somewhere else.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The target curve with two hills, and bars for the share of the walk spent at each place"></canvas><canvas id="tr" aria-label="The position of the walker over its last 300 steps"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a step size whose bars match the curve after 2,000 steps, and check it with a few new walks. Then explain why a very small step and a very large one both fail, although one accepts nearly every move and the other almost none.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var le=Math.log10,size=.1,n=2000,seed=5,x0=-2,R,B=40,lo=-5,w=.25,M=[[.4,-2,.6],[.6,2,.8]];
+function pdf(x){return M.reduce(function(s,m){return s+m[0]*Math.exp(-.5*Math.pow((x-m[1])/m[2],2))/m[2]/Math.sqrt(2*Math.PI)},0)}
+// true share of each bar, by Simpson's rule
+var truth=[];for(var i=0;i<B;i++){var s=0,q=lo+i*w;for(var j=0;j<=8;j++)s+=pdf(q+w*j/8)*(j==0||j==8?1:j%2?4:2);truth.push(s*w/24)}
+function walk(){var r=D.rng(seed*7919),x=x0,c=new Array(B).fill(0),acc=0,left=0,path=[x],last=null;for(var t=0;t<n;t++){var y=x+size*r.n(),u=r(),go=u<pdf(y)/pdf(x);last={from:x,to:y,go:go};if(go){x=y;acc++}var k=Math.floor((x-lo)/w);if(k>=0&&k<B)c[k]++;if(x<0)left++;path.push(x)}
+ var gap=0,seen=0;c.forEach(function(v,i){gap+=Math.abs(v/n-truth[i]);seen+=v/n});gap+=1-seen;return{x:x,c:c,acc:acc/n,left:left/n,path:path,last:last,gap:gap/2,n:n,size:size}}
+var P=D.plot('cv',{x:[-5,5],y:[-.1,.62],ratio:.52,pad:[8,8,8,8]}),Q=D.plot('tr',{x:[0,300],y:[-5,5],ratio:.3,pad:[28,8,8,22]});
+var a=D.slider('ui',{id:'size',label:'Step size',min:-1.3,max:1.7,step:.05,value:-1,show:function(v){return D.fmt(Math.pow(10,v),v<0?2:v<1?1:0)},on:function(v){size=Math.pow(10,v);draw()}}),b=D.slider('ui',{id:'n',label:'Steps',min:1,max:4.3,step:.05,value:le(2000),show:function(v){return D.fmt(b?n:2000,0)},on:function(v){n=Math.round(Math.pow(10,v));b.set(v);draw()}});
+D.buttons('ui',['One more step','New walk'],function(k){if(k)seed++;else{n=Math.min(20000,n+1);b.set(le(n))}draw()});
+function draw(){R=walk();var top=.62;P.begin();P.clip();R.c.forEach(function(v,i){var h=v/n/w;P.rect(lo+i*w,0,lo+i*w+w*.9,h,'rgba(42,120,214,.35)')});P.g.restore();P.line([-5,0],[5,0],D.line,1).fn(pdf,D.ink,2.5);
+ if(Math.max.apply(0,R.c)/n/w>top)P.text('the tallest bars go on above',4.9,top,D.ink2,'right',12,0,10);P.dot(x0,pdf(x0),'#fff',5,'o',D.orange).dot(R.x,-.04,D.orange,8,'t');if(!R.last.go&&Math.abs(R.last.to)<5)P.dot(R.last.to,-.04,D.gray,5,'x');
+ var t=R.path.slice(-301),z=R.path.length-t.length;Q.begin();[-2,2].forEach(function(v){Q.line([0,v],[300,v],D.line,1,[4,4]);Q.text(String(v),0,v,D.ink2,'right',12,-6)});Q.clip();Q.path(t.map(function(v,i){return[i,v]}),D.orange,1.6);Q.g.restore();Q.text('step '+D.fmt(z,0),0,-5,D.ink2,'left',12,0,13).text('step '+D.fmt(n,0),300,-5,D.ink2,'right',12,0,13);
+ D.say('a','The walk accepted '+D.pct(R.acc)+' of its proposals. The last one was '+(R.last.go?'accepted.':'refused, so the walker stayed and its place was counted again.'));
+ D.say('b','It spent '+D.pct(R.left)+' of its time on the left hill. The curve holds 40% of its area there.');
+ D.say('c','The bars miss the curve by '+D.pct(R.gap)+' of the area. '+(R.gap<.08?'The visits have drawn the curve.':R.left>.97||R.left<.03?'The walker has hardly seen the other hill.':R.gap<.2?'The shape is there, but it is still rough.':'The bars do not have the right shape yet.'))}
+P.drag({press:function(x){x0=Math.max(-4.5,Math.min(4.5,Math.round(x*10)/10));draw()}});P.c.style.cursor='pointer';Q.c.style.cursor='default';D.ready(draw);window.T={state:function(){return{x0:x0,size:size,n:n,acc:R.acc,left:R.left,gap:R.gap,c:R.c,path:R.path,truth:truth}},pdf:pdf};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

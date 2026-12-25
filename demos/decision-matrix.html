@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Your weights choose the restaurant</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Your weights choose the restaurant</h1>
+<p>Four places are rated from 0 to 10 on three criteria. Your weights say how much each criterion matters, and the scores are the table of ratings times your weights. Drag the point: the closer it is to a corner, the more that criterion counts.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A triangle of all possible weights, divided into the regions where each restaurant wins, with a movable point for your weights"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab" style="margin-bottom:10px"></table><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>One of the four never wins, wherever you put the point. Look for another place that beats it on all three criteria. If there is none, why can it still never come first?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Noodle bar','Bistro','Diner','Cafe'],C=['Taste','Low price','Close by'],A=[[6,9,4],[9,2,5],[3,6,9],[5,5,6]],W=[5,3,2],col=['#cfe1f7','#f3d9c8','#d2e6d9','#e4d6ee'],ink=['#1d5fae','#9c4212','#24653f','#5f2c80'],V=[[.5,.866],[0,0],[1,0]];
+var P=D.plot('cv',{x:[-.08,1.08],y:[-.11,.97],ratio:.88,equal:true,pad:[4,4,4,4]});
+function p3(w){var s=w[0]+w[1]+w[2];return s>0?w.map(function(v){return v/s}):[1/3,1/3,1/3]}
+function xy(p){return[0,1].map(function(k){return p[0]*V[0][k]+p[1]*V[1][k]+p[2]*V[2][k]})}
+function score(p){return A.map(function(r){return r[0]*p[0]+r[1]*p[1]+r[2]*p[2]})}
+// the region where i wins is the triangle cut by one straight line for each rival
+function region(i){var q=[[1,0,0],[0,1,0],[0,0,1]];A.forEach(function(r,j){if(j===i)return;var f=function(p){return p.reduce(function(s,v,k){return s+v*(A[i][k]-r[k])},0)},o=[];q.forEach(function(a,n){var b=q[(n+1)%q.length],u=f(a),v=f(b);if(u>=0)o.push(a);if(u*v<0){var t=u/(u-v);o.push(a.map(function(z,k){return z+t*(b[k]-z)}))}});q=o});return q}
+var S=C.map(function(c,k){return D.slider('ui',{id:'w'+k,label:c,min:0,max:10,step:.1,value:W[k],show:function(v){return D.fmt(v,1)},on:function(v){W[k]=v;draw()}})});
+function draw(){var p=p3(W),s=score(p),m=Math.max.apply(0,s),win=[0,1,2,3].filter(function(i){return m-s[i]<1e-9}),o=[0,1,2,3].sort(function(a,b){return s[b]-s[a]}),e=xy(p);P.begin();
+ A.forEach(function(r,i){var q=region(i);if(q.length<3)return;var z=q.map(xy);P.path(z.concat([z[0]]),'#fff',2,col[i]);var c=[0,1].map(function(k){return z.reduce(function(a,v){return a+v[k]},0)/z.length}),far=Math.hypot(P.X(c[0])-P.X(e[0]),P.Y(c[1])-P.Y(e[1]));P.text(N[i]+(P.W>420?' wins':''),c[0],c[1],ink[i],'center',13,0,far<30?(P.Y(e[1])>P.Y(c[1])?-26:26):0,1)});
+ P.path(V.concat([V[0]]),D.line,1.5);P.text('only taste',V[0][0],V[0][1],D.ink,'center',13,0,-14).text('only low price',0,0,D.ink,'left',13,-14,17).text('only close by',1,0,D.ink,'right',13,14,17);
+ P.dot(e[0],e[1],D.ink,10,'o','#fff');
+ var h='<tr><th></th>'+C.map(function(c){return'<th scope="col">'+c+'</th>'}).join('')+'<th scope="col">Score</th></tr><tr><th scope="row" style="text-align:left">Weight</th>'+p.map(function(v){return'<td><b>'+D.pct(v)+'</b></td>'}).join('')+'<td></td></tr>';
+ A.forEach(function(r,i){var w=win.indexOf(i)>=0;h+='<tr'+(w?' style="background:'+col[i]+'"':'')+'><th scope="row" style="text-align:left">'+N[i]+'</th>'+r.map(function(v){return'<td>'+v+'</td>'}).join('')+'<td>'+(w?'<b>':'')+s[i].toFixed(2)+(w?'</b>':'')+'</td></tr>'});D.$('tab').innerHTML=h;
+ var g=win.map(function(i){return N[i]}),i=o[0];
+ D.say('a',g.length>1?'It is a tie between '+g.slice(0,-1).join(', ')+' and '+g[g.length-1]+'. The point lies on the edge between regions.':N[i]+' wins with '+D.fmt(A[i][0])+' × '+D.pct(p[0])+' + '+D.fmt(A[i][1])+' × '+D.pct(p[1])+' + '+D.fmt(A[i][2])+' × '+D.pct(p[2])+' = '+D.fmt(s[i])+'.');
+ D.say('b',(W[0]+W[1]+W[2]>0?'':'With all three at zero, the page gives each criterion one third. ')+(g.length>1?'A small move to either side picks one of them.':N[o[1]]+' is second, '+D.fmt(s[i]-s[o[1]])+' behind. '+(s[i]-s[o[1]]<.35?'A small change of mind would be enough to change the choice.':'A small change of mind would not change the choice.')))}
+P.drag({points:function(){return[xy(p3(W))]},move:move,press:function(x,y){move(0,x,y)}});
+function move(i,x,y){var t=y/.866,c=x-t*.5,p=[t,1-t-c,c].map(function(v){return Math.max(0,v)}),s=p[0]+p[1]+p[2];W=p.map(function(v){return Math.round(100*v/s)/10});S.forEach(function(z,k){z.set(W[k])});draw()}
+D.ready(draw);window.T={state:function(){var p=p3(W);return{W:W,p:p,A:A,s:score(p),xy:xy(p),R:[0,1,2,3].map(region)}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

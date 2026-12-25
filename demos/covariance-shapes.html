@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Round, stretched or tilted</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Round, stretched or tilted</h1>
+<p>Three mixtures of two Gaussians are fitted to the same points. A spherical one draws circles, a diagonal one may stretch along the axes, and a full one may also tilt. Drag the handle to turn and stretch the data, and see which kind is worth its extra numbers.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points with the fitted outlines of two Gaussians, and a handle that turns and stretches the data"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table style="width:100%"><tr><th></th><th scope="col">Fit</th><th scope="col">Numbers</th><th scope="col">BIC</th></tr><tr><th scope="row">Spherical</th><td id="f0"></td><td id="p0"></td><td id="b0"></td></tr><tr><th scope="row">Diagonal</th><td id="f1"></td><td id="p1"></td><td id="b1"></td></tr><tr><th scope="row">Full</th><td id="f2"></td><td id="p2"></td><td id="b2"></td></tr></table><p id="a" style="margin-top:8px"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>The fit never gets worse when you allow more shape. Find data for which each of the three kinds has the lowest BIC. What do the points have to look like for the diagonal kind to win?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(3),Z=[],i,tilt=40,st=3.2,kind=0,F,nm=['Spherical','Diagonal','Full'],N=160,CO=[D.blue,D.orange],X;for(i=0;i<N;i++)Z.push([r.n(),r.n(),i%2]);
+// make the raw sample exactly round, so that the handle alone decides the shape
+[0,1].forEach(function(c){var m=Z.filter(function(z){return z[2]===c}),n=m.length;[0,1].forEach(function(k){var a=m.reduce(function(s,z){return s+z[k]},0)/n;m.forEach(function(z){z[k]-=a})});var a=0,b=0,q=0;m.forEach(function(z){a+=z[0]*z[0]/n;b+=z[0]*z[1]/n});m.forEach(function(z){z[1]-=b/a*z[0];q+=z[1]*z[1]/n});m.forEach(function(z){z[0]/=Math.sqrt(a);z[1]/=Math.sqrt(q)})});
+function make(){var t=tilt*Math.PI/180,c=Math.cos(t),s=Math.sin(t),a=.52*Math.sqrt(st),b=.52/Math.sqrt(st);X=Z.map(function(z){var u=z[0]*a,v=z[1]*b+(z[2]?1.25:-1.25);return[u*c-v*s,u*s+v*c,z[2]]})}
+function dens(p,g){var x=p[0]-g.m[0],y=p[1]-g.m[1],d=g.a*g.c-g.b*g.b;return g.w*Math.exp(-(g.c*x*x-2*g.b*x*y+g.a*y*y)/2/d)/(2*Math.PI*Math.sqrt(d))}
+function mstep(H,k){return[0,1].map(function(j){var n=0,mx=0,my=0,a=0,b=0,c=0;X.forEach(function(p,i){var h=j?1-H[i]:H[i];n+=h;mx+=h*p[0];my+=h*p[1]});mx/=n;my/=n;X.forEach(function(p,i){var h=j?1-H[i]:H[i],x=p[0]-mx,y=p[1]-my;a+=h*x*x;b+=h*x*y;c+=h*y*y});a/=n;b/=n;c/=n;if(k===0){a=c=(a+c)/2;b=0}if(k===1)b=0;return{m:[mx,my],a:a,b:b,c:c,w:n/N}})}
+// each kind starts from the shares of the kind before it, so its fit cannot be worse
+function fit(){make();F=[];var H=X.map(function(p){return p[2]?.05:.95});[0,1,2].forEach(function(k){var G=mstep(H,k),l=-1e9,q,t;for(t=0;t<150;t++){q=0;H=X.map(function(p){var a=dens(p,G[0]),b=dens(p,G[1]);q+=Math.log(a+b);return a/(a+b)});if(q-l<1e-7)break;l=q;G=mstep(H,k)}var np=[7,9,11][k];F.push({G:G,H:H,l:q,p:np,bic:-2*q+np*Math.log(N)})})}
+var P=D.plot('cv',{x:[-3.6,3.6],y:[-3.3,3.3],ratio:.9,equal:true});
+var K=D.buttons('ui',nm,function(k){kind=k;draw()},{pick:0,label:'Covariance'}),S=D.slider('ui',{id:'tilt',label:'Tilt',min:-90,max:90,step:5,value:tilt,show:function(v){return v+'\u00b0'},on:function(v){tilt=v;fit();draw()}}),V=D.slider('ui',{id:'st',label:'Stretch',min:1,max:5,step:.1,value:st,on:function(v){st=v;fit();draw()}});
+function hand(){var t=tilt*Math.PI/180,d=.9+st*.42;return[d*Math.cos(t),d*Math.sin(t)]}
+function win(){return F.reduce(function(b,f,k){return f.bic<F[b].bic?k:b},0)}
+function draw(){P.begin();var f=F[kind],h=hand(),b=win();X.forEach(function(p,i){var g=f.H[i]>.5?0:1;P.dot(p[0],p[1],g?'rgba(194,87,26,.6)':'rgba(42,120,214,.6)',4,g?'s':'o')});
+ f.G.forEach(function(g,j){var L=Math.sqrt(g.a),m=g.b/L,q=Math.sqrt(Math.max(0,g.c-m*m));[1,2].forEach(function(s){var e=[];for(var i=0;i<=60;i++){var u=s*Math.cos(i*Math.PI/30),v=s*Math.sin(i*Math.PI/30);e.push([g.m[0]+L*u,g.m[1]+m*u+q*v])}P.path(e,CO[j],s==1?3:1.5)})});
+ P.line([0,0],h,D.ink,2.5).dot(h[0],h[1],D.ink,10,'o','#fff');
+ F.forEach(function(q,k){D.say('f'+k,q.l.toFixed(1));D.say('p'+k,q.p);D.say('b'+k,q.bic.toFixed(1));D.$('b'+k).style.fontWeight=k===b?700:400});
+ D.say('a','The outlines lie one and two standard deviations from each middle. The fit is the log-likelihood, and BIC charges for every number, so lower is better. The '+nm[b].toLowerCase()+' kind has the lowest BIC here.');
+ var w=X.filter(function(p,i){return(f.H[i]>.5?0:1)!==p[2]}).length;w=Math.min(w,N-w);
+ D.say('b',(w?'The '+nm[kind].toLowerCase()+' fit puts '+w+' of the '+N+' points with the wrong group. ':'The '+nm[kind].toLowerCase()+' fit puts every point with its own group. ')+['It has one spread for each group, whatever the number of attributes.','It has one spread for each attribute, but it cannot see that two attributes move together.','With 2 attributes a full covariance costs 3 numbers for each group. With 20 attributes it costs 210.'][kind])}
+P.drag({points:function(){return[hand()]},move:function(i,x,y){var t=Math.atan2(y,x)*180/Math.PI;if(t>90)t-=180;if(t<-90)t+=180;tilt=Math.round(t/5)*5;st=Math.max(1,Math.min(5,Math.round((Math.hypot(x,y)-.9)/.42*10)/10));S.set(tilt);V.set(st);fit();draw()}});
+fit();D.ready(draw);window.T={state:function(){return{F:F,X:X,tilt:tilt,st:st,kind:kind,win:win(),hand:hand()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

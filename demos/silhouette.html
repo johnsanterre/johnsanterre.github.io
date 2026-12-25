@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How many clusters?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>How many clusters?</h1>
+<p>Each horizontal bar is one point. A long bar means that the point is much closer to its own cluster than to the next one, and a bar to the left of zero means the opposite. Change the number of clusters k, or drag the red line in the chart of the two curves.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Points colored by cluster"></canvas><canvas id="sil" aria-label="Silhouette of every point, sorted within its cluster"></canvas></div>
+<div><div id="ui"></div><canvas id="cu" aria-label="Average silhouette and total squared distance for every number of clusters"></canvas><p style="margin:6px 0 0;font-size:13px"><span style="color:#2a78d6">Blue circles</span>: average silhouette. Gray squares: total squared distance, as a share of the total for one cluster.</p><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>In "Four groups", which of the two curves points to a number of clusters, and which only keeps falling? In "Two pairs", explain why 2 and 4 can both be defended. What do the bars look like when there is no group at all?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(8),SET=[[],[],[]],d=0,k=3,i,CO=['#2a78d6','#c2571a','#2f7d4f','#783ca0','#a8780a','#1f7f86','#8a887f','#a83a62'],sh=['o','s','t'],MEM={},R;
+[[-2.4,1.5],[2.3,1.7],[-2.0,-1.7],[2.4,-1.5]].forEach(function(m){for(var i=0;i<26;i++)SET[0].push([m[0]+r.n()*.55,m[1]+r.n()*.5])});
+[[-3,.95],[-2.4,-.95],[2.5,.9],[3,-.95]].forEach(function(m){for(var i=0;i<26;i++)SET[1].push([m[0]+r.n()*.42,m[1]+r.n()*.36])});
+for(i=0;i<104;i++)SET[2].push([r.n()*1.35,r.n()*1.05]);
+function e2(a,b){return(a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])}
+function km(X,k){var q=D.rng(100+k),best=null,s,t;for(s=0;s<20;s++){var C=q.shuffle(X.map(function(_,i){return i})).slice(0,k).map(function(i){return X[i].slice()}),g,o=null;for(t=0;t<100;t++){g=X.map(function(p){var b=0,m=1e9;C.forEach(function(c,j){var e=e2(p,c);if(e<m){m=e;b=j}});return b});if(o&&g.every(function(v,i){return v===o[i]}))break;o=g;C=C.map(function(c,j){var n=0,a=0,b=0;X.forEach(function(p,i){if(g[i]===j){n++;a+=p[0];b+=p[1]}});return n?[a/n,b/n]:c})}var T=X.reduce(function(s,p,i){return s+e2(p,C[g[i]])},0);if(!best||T<best.T)best={T:T,g:g,C:C}}return best}
+// silhouette of a point: (b - a) / max(a, b); a point alone in its cluster gets 0
+function sil(X,g,k){return X.map(function(p,i){var s=[],n=[],j;for(j=0;j<k;j++)s[j]=n[j]=0;X.forEach(function(q,h){if(h!==i){s[g[h]]+=Math.sqrt(e2(p,q));n[g[h]]++}});if(!n[g[i]])return 0;var a=s[g[i]]/n[g[i]],b=1e9;for(j=0;j<k;j++)if(j!==g[i]&&n[j])b=Math.min(b,s[j]/n[j]);return(b-a)/Math.max(a,b)})}
+function solve(){if(!MEM[d]){MEM[d]=[];for(var j=1;j<=8;j++){var o=km(SET[d],j);if(j>1){o.s=sil(SET[d],o.g,j);o.m=o.s.reduce(function(a,b){return a+b},0)/o.s.length}MEM[d][j]=o}}R=MEM[d]}
+var P=D.plot('cv',{x:[-4.4,4.4],y:[-3.2,3.2],ratio:.58,equal:true}),Q=D.plot('sil',{x:[-.3,1],y:[0,120],ratio:.6,pad:[10,16,8,36]}),U=D.plot('cu',{x:[1,8],y:[0,1.05],ratio:.62,pad:[32,16,10,36]});
+D.buttons('ui',['Four groups','Two pairs','One cloud'],function(j){d=j;solve();draw()},{pick:0,label:'Data set'});var S=D.slider('ui',{id:'k',label:'Clusters, k',min:2,max:8,step:1,value:k,on:function(v){k=v;draw()}});
+function top(){var b=2;for(var j=3;j<=8;j++)if(R[j].m>R[b].m)b=j;return b}
+function draw(){var o=R[k],X=SET[d],y=0,b=top();P.begin();X.forEach(function(p,i){P.dot(p[0],p[1],CO[o.g[i]],5,sh[o.g[i]%3],o.s[i]<0)});
+ Q.begin().axes([0,.5,1],[],'silhouette of each point','');for(var j=0;j<k;j++){var m=X.map(function(_,i){return i}).filter(function(i){return o.g[i]===j}).sort(function(a,b){return o.s[b]-o.s[a]});m.forEach(function(i){Q.rect(0,119-y,o.s[i],119-y-.85,CO[j]);y++});Q.dot(-.22,119-y+m.length/2,CO[j],5,sh[j%3]);y+=15/k}Q.line([o.m,0],[o.m,120],D.ink,1.5,[5,4]);
+ U.begin().axes([1,2,3,4,5,6,7,8],[0,.5,1],'number of clusters, k','').line([k,0],[k,1.05],'#b3261e',2);U.path(R.slice(1).map(function(o,i){return[i+1,o.T/R[1].T]}),D.gray,2.5).path(R.slice(2).map(function(o,i){return[i+2,o.m]}),D.blue,3);for(j=1;j<=8;j++){U.dot(j,R[j].T/R[1].T,D.gray,4,'s');if(j>1)U.dot(j,R[j].m,D.blue,j==b?8:4.5,'o')}
+ D.say('a','With '+k+' clusters the average silhouette is '+D.fmt(o.m)+(k===b?', the highest of all.':'. The highest is '+D.fmt(R[b].m)+', at k = '+b+'.')+' The total squared distance is '+D.fmt(o.T,0)+', which is '+D.pct(o.T/R[1].T)+' of the total for one cluster.');
+ var neg=o.s.filter(function(v){return v<0}).length;D.say('b',(neg?neg+(neg==1?' point sits':' points sit')+' closer to another cluster than to its own'.replace('its',neg==1?'its':'their')+', and '+(neg==1?'is':'are')+' ringed in the picture.':'No point sits closer to another cluster than to its own.')+(R[b].m<.45?' Even the best average is low here, which is a warning that there may be no real groups.':''))}
+U.drag({points:function(){var a=[];for(var i=0;i<=10;i++)a.push([k,i/10]);return a},move:function(i,x){k=Math.max(2,Math.round(x));S.set(k);draw()}});
+solve();D.ready(draw);window.T={state:function(){return{d:d,k:k,X:SET[d],g:R[k].g,s:R[k].s,m:R[k].m,T:R[k].T,all:R.slice(2).map(function(o){return o.m}),tot:R.slice(1).map(function(o){return o.T}),top:top()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

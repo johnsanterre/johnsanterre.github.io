@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A crowd of weak voters</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A crowd of weak voters</h1>
+<p>Each row is a voter and each column is a question. A dark cross is a wrong answer. The bottom row shows what the majority said. A voter who copies repeats the answer of one shared leader instead of thinking alone.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="Grid of right and wrong answers, voters by questions, with the majority vote in the bottom row"></canvas><canvas id="cu" aria-label="Accuracy of the majority for each number of voters, with the accuracy of a single voter"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="m"></p><p id="g"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Start with 21 voters and no copying, then raise the copying slowly. When is the crowd no better than one voter? After that, set the accuracy of a voter below 50 percent and explain what a larger crowd does.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var p=.65,n=11,c=0,K=30,r=D.rng(21),U=[],V=[],C=[],i,j;for(i=0;i<K;i++){U.push(r());V.push([]);C.push([]);for(j=0;j<25;j++){V[i].push(r());C[i].push(r())}}
+var P=D.plot('cv',{x:[0,K],y:[0,14],ratio:.52,pad:[62,8,8,8]}),Q=D.plot('cu',{x:[0,26],y:[0,1],ratio:.5,pad:[44,12,12,36]});
+D.slider('ui',{id:'p',label:'Each voter',min:.3,max:.95,step:.01,value:p,show:D.pct,on:function(v){p=v;draw()}});var sn=D.slider('ui',{id:'n',label:'Voters',min:1,max:25,step:2,value:n,on:function(v){n=v;draw()}});D.slider('ui',{id:'c',label:'Copying',min:0,max:1,step:.05,value:c,show:D.pct,on:function(v){c=v;draw()}});
+function right(q,v){return(C[q][v]<c?U[q]:V[q][v])<p}
+function maj(n,q){var s=0,k,t=Math.pow(1-q,n);if(q>=1)return 1;for(k=0;k<=n;k++){if(k>n/2)s+=t;t*=(n-k)/(k+1)*q/(1-q)}return s}
+// given the leader is right, a voter is right with chance c+(1-c)p, and given the leader is wrong, with chance (1-c)p
+function crowd(n){return p*maj(n,c+(1-c)*p)+(1-p)*maj(n,(1-c)*p)}
+function draw(){var q,v,k,won=0,one=0,A=crowd(n),h=12.4/n;P.begin();var g=P.g;function cell(q,y,hh,ok,big){var w=P.sx,H=hh*P.sy,x=P.X(q),t=P.Y(y+hh),m=Math.min(w,H,14)*.27;g.fillStyle=ok?(big?'#cfe3d6':'#e9f0fa'):(big?'#c2571a':'#f3d3c1');g.fillRect(x+.5,t+.5,w-1,Math.max(1,H-1));if(!ok){g.strokeStyle=big?'#fff':'#8f3a0b';g.lineWidth=1.5;g.beginPath();x+=w/2;t+=H/2;g.moveTo(x-m,t-m);g.lineTo(x+m,t+m);g.moveTo(x+m,t-m);g.lineTo(x-m,t+m);g.stroke()}}
+ for(q=0;q<K;q++){for(k=v=0;v<n;v++){var ok=right(q,v);k+=ok;cell(q,14-(v+1)*h,h,ok)}one+=right(q,0);won+=k>n/2;cell(q,0,1.2,k>n/2,1)}
+ P.text('Voters',0,7.8,D.ink2,'right',13,-8).text('Majority',0,.6,D.ink,'right',13,-6,0,1);
+ var L=[];for(v=1;v<=25;v+=2)L.push([v,crowd(v)]);Q.begin().axes([1,5,9,13,17,21,25],[0,.25,.5,.75,1],'number of voters','',null,D.pct).line([0,p],[26,p],D.gray,2,[6,5]).path(L,D.blue,3);L.forEach(function(a){Q.dot(a[0],a[1],D.blue,3)});Q.dot(n,A,D.blue,9,'o','#fff');
+ Q.text('dashed: one voter alone',26,0,D.gray,'right',13,-4,-30,1).text('blue: the majority',26,0,D.blue,'right',13,-4,-12,1);
+ var d=A-p;D.say('m','One voter alone is right '+D.pct(p)+' of the time. '+(n==1?'With one voter, the majority is that voter.':'The majority of '+n+' is right '+D.pct(A,1)+' of the time.'));
+ D.say('g',n==1?'Add voters to see whether a crowd helps.':c>=1?'Every voter copies the leader, so '+n+' voters are one voter counted '+n+' times.':Math.abs(d)<.005?'The crowd gains almost nothing here.':d>0?'The crowd gains '+D.fmt(100*d,1)+' points, because the mistakes fall on different questions and are outvoted.':'The crowd loses '+D.fmt(-100*d,1)+' points. Most voters are wrong on most questions, and a vote makes that more certain.');
+ D.say('w','In the '+K+' questions drawn, the majority got '+won+' right.');T.s={p:p,n:n,c:c,A:A,won:won,L:L}}
+Q.drag({points:function(){return[[n,crowd(n)]]},move:function(i,x){n=Math.max(1,Math.min(25,2*Math.round((x-1)/2)+1));sn.set(n);draw()}});var T=window.T={state:function(){return T.s}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

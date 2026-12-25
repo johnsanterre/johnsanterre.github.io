@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Why an ID number looks like a perfect question</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Why an ID number looks like a perfect question</h1>
+<p>A shop asks why 16 of its 32 parcels came late. Squares were late and circles were on time. One question asks who carried the parcel. The other asks about the tracking number, which was handed out at random. Change how many groups the tracking numbers are sorted into.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="The same 32 parcels, grouped by carrier in the upper row and by tracking number in the lower row"></canvas><canvas id="g" style="cursor:default;touch-action:auto" aria-label="Bars for the gain and the gain ratio of the two questions"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Give every parcel its own group. The gain is now as large as it can be, so why is the question useless for tomorrow's parcels? Then move the number of late parcels that came by van. Can you find a setting where the gain ratio is fooled as well?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var k=16,a=13,seed=5,ord,N=32;
+function deal(){ord=D.rng(seed).shuffle(Array.from({length:N},function(_,i){return i}))}
+function H(c){var n=c.reduce(function(s,v){return s+v},0);return c.reduce(function(s,v){return v?s-v/n*Math.log(v/n)/Math.LN2:s},0)}
+// parcels 0 to 15 are the late ones
+function groups(){var c=[[a,16-a],[16-a,a]],t=[],i;for(i=0;i<k;i++)t.push([0,0]);ord.forEach(function(p,i){t[Math.floor(i*k/N)][p<16?0:1]++});return[c,t]}
+function score(G){var s=G.map(function(g){return g[0]+g[1]}),g=1-G.reduce(function(t,q,i){return t+s[i]/N*H(q)},0),I=H(s);g=Math.max(0,g);return{g:g,i:I,r:g/I}}
+var P=D.plot('cv',{x:[0,32],y:[0,1],ratio:.34,pad:[8,8,4,4]}),Q=D.plot('g',{x:[0,1],y:[4.7,-.2],ratio:.46,pad:[84,44,6,8]});
+D.slider('ui',{id:'k',label:'Groups',min:2,max:32,step:1,value:k,show:function(v){return D.fmt(v,0)},on:function(v){k=v;draw()}});
+D.slider('ui',{id:'van',label:'Late by van',min:8,max:16,step:1,value:a,show:function(v){return D.fmt(v,0)},on:function(v){a=v;draw()}});
+D.buttons('ui',['Deal the tracking numbers again'],function(){seed++;deal();draw()});
+function row(G,y){var x=0;G.forEach(function(g){var n=g[0]+g[1],m=Math.min(.12,1.2/P.sx);P.rect(x+m,y-.12,x+n-m,y+.12,'#f6f5f1',D.line,1);for(var i=0;i<n;i++)P.dot(x+i+.5,y,i<g[0]?D.orange:D.blue,Math.min(5,P.sx*.36),i<g[0]?'s':'o');x+=n})}
+function draw(){var G=groups(),c=score(G[0]),t=score(G[1]);P.o.ratio=Math.max(.3,130/P.c.clientWidth);P.begin().text('by van',0,.92,D.ink2,'left',13).text('by bicycle',16,.92,D.ink2,'left',13).text('by tracking number, in '+k+' groups',0,.43,D.ink2,'left',13);row(G[0],.7);row(G[1],.2);
+ Q.begin();[['Gain',c.g,t.g],['Gain ratio',c.r,t.r]].forEach(function(b,j){var y=j*2.4;Q.text(b[0],0,y,D.ink,'right',13,-8,0,1);[1,2].forEach(function(m){var Y=y+m*.75-.05,v=b[m],w=b[m]>=b[3-m]-1e-9;Q.rect(0,Y-.29,v,Y+.29,m==1?D.green:D.purple).text(m==1?'carrier':'tracking no.',0,Y,D.ink2,'right',12,-8).text(v.toFixed(2),v,Y,D.ink,'left',13,6,1,w)})});Q.line([0,-.2],[0,4.7],D.line,1);
+ var pure=G[1].filter(function(g){return!g[0]||!g[1]}).length;
+ D.say('a',k==N?'Every parcel has a group of its own, so every group is pure and the gain is 1 bit, the most it can be.':pure+' of the '+k+' tracking groups '+(pure==1?'is':'are')+' pure, by luck alone. That gives a gain of '+t.g.toFixed(2)+' bits.');
+ D.say('b','The gain ratio divides the gain by the split information, which grows with the number of groups. It is '+c.i.toFixed(2)+' for the carrier and '+t.i.toFixed(2)+' for the tracking number.');
+ function pick(x,y){return Math.abs(x-y)<1e-9?0:x>y?1:2}var n=['neither, because they tie','the carrier','the tracking number'],u=pick(c.g,t.g),v=pick(c.r,t.r);D.say('c',u===v?'Gain and gain ratio agree here. Both choose '+n[u]+'.':'Gain chooses '+n[u]+'. Gain ratio chooses '+n[v]+'.')}
+deal();D.ready(draw);window.T={state:function(){var G=groups();return{k:k,a:a,G:G,c:score(G[0]),t:score(G[1])}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

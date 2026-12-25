@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A bundle of possible lines</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A bundle of possible lines</h1>
+<p>One best line hides how unsure it is. Here are 40 lines, each a plausible answer given the points. Click the picture to add a point, drag the points, or add one at the marker.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Data points with 40 lines drawn from the posterior distribution, and a movable marker"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="n"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the marker to 10 and add one point there. What happens to the bundle on the right, and what happens on the left? Then remove every point. Where do the lines come from now?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[[1.6,3.6],[2.7,3.5],[3.8,4.9]],at=8,sg=1,r=D.rng(17),Z=[],q=D.rng(8),i,TA=3,TB=1,MA=5,S;for(i=0;i<40;i++)Z.push([r.n(),r.n()]);
+var P=D.plot('cv',{x:[0,10],y:[0,10],ratio:.86,pad:[28,12,12,40]});
+var sa=D.slider('ui',{id:'at',label:'Marker',min:0,max:10,step:.1,value:at,on:function(v){at=v;draw()}});D.slider('ui',{id:'sg',label:'Noise',min:.3,max:3,step:.1,value:sg,on:function(v){sg=v;draw()}});
+D.buttons('ui',['Add at the marker','Remove one','Start over'],function(k){if(k==0){if(X.length<60)X.push([at,Math.max(.2,Math.min(9.8,2.6+.52*at+sg*q.n()))])}else if(k==1)X.pop();else X=[[1.6,3.6],[2.7,3.5],[3.8,4.9]];draw()});
+// height at the middle (x = 5) and slope: a normal prior, points with normal noise of known size, so the posterior is normal too
+function solve(){var a=1/TA/TA,b=0,d=1/TB/TB,u=MA*a,v=0,w=1/sg/sg;X.forEach(function(p){var x=p[0]-5;a+=w;b+=w*x;d+=w*x*x;u+=w*p[1];v+=w*x*p[1]});var e=a*d-b*b;return{m:[(d*u-b*v)/e,(a*v-b*u)/e],C:[d/e,-b/e,a/e]}}
+function sd(x){x-=5;return Math.sqrt(S.C[0]+2*x*S.C[1]+x*x*S.C[2])}
+function mid(x){return S.m[0]+S.m[1]*(x-5)}
+function draw(){S=solve();var l=Math.sqrt(S.C[0]),k=S.C[1]/l,h=Math.sqrt(Math.max(0,S.C[2]-k*k)),L=Z.map(function(z){return[S.m[0]+l*z[0],S.m[1]+k*z[0]+h*z[1]]}),m=mid(at),s=1.96*sd(at),n=X.length;
+ P.begin().axes([0,2,4,6,8,10],[0,2,4,6,8,10]);P.clip();L.forEach(function(c){P.line([0,c[0]-5*c[1]],[10,c[0]+5*c[1]],'rgba(42,120,214,.3)',1.5)});P.line([0,mid(0)],[10,mid(10)],D.ink,2.5);P.line([at,m-s],[at,m+s],D.green,5);P.g.restore();P.line([at,0],[at,10],D.green,1,[3,5]);P.dot(at,-.75,D.green,9,'t','#fff');
+ X.forEach(function(p){P.dot(p[0],p[1],D.orange,8,'s','#fff')});
+ D.say('s','At '+D.fmt(at,1)+' the line has a height between '+D.fmt(m-s,1)+' and '+D.fmt(m+s,1)+', with a probability of 95%. That is the green bar.');
+ var c=Math.max(0,Math.min(10,5-S.C[1]/S.C[2])),f=sd(0)>sd(10)?0:10;D.say('w',(n?'The bundle is tightest near '+D.fmt(c,1)+(n>1&&Math.abs(c-X.reduce(function(t,p){return t+p[0]},0)/n)<1?', close to the middle of the points':'')+'. At '+f+' it is '+D.fmt(sd(f)/sd(c),1)+' times as wide.':'With no points, the lines show only what was assumed before: a height near 5 in the middle, and a slope that is as likely to fall as to rise.'));
+ D.say('n','The black line is the average of all plausible lines, given '+n+(n==1?' point.':' points.')+' The size of the noise is taken as known here, which keeps the page simple.');
+ window.T={state:function(){return{X:X,S:S,L:L,sg:sg,at:at,lo:m-s,hi:m+s,c:c,prior:[MA,TA,0,TB]}}}}
+P.drag({points:function(){return[[at,-.75]].concat(X)},move:function(i,x,y){if(!i){at=Math.round(x*10)/10;sa.set(at)}else X[i-1]=[x,y];draw()},press:function(x,y){if(x>=0&&x<=10&&y>=0&&y<=10&&X.length<60){X.push([x,y]);draw()}}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

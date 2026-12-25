@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Packing baskets into a tree</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Packing baskets into a tree</h1>
+<p>Each row is one pizza order. Write the toppings of every order in the same fixed sequence, and follow them down from the top of the tree. Orders that begin alike share a path, and only the counts go up. Add the orders one at a time.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A tree of toppings with counts, with the path of the latest order marked"></canvas></div>
+<div><div id="ui"></div><canvas id="bk" aria-label="The ten orders, written in the chosen sequence"></canvas><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Add all the orders, and then change the sequence. Which one gives the smallest tree, and why? The counts of one topping, added over all its nodes, never change. What is that sum?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var NM={M:'mushroom',C:'corn',O:'olive',H:'ham',P:'pepper',S:'shrimp'},OR=['MCO','MCOH','MC','CMP','OCM','HM','MCPO','OP','CMH','MOCS'],mode=0,k=4,LIM=2,cnt={},R,last;OR.forEach(function(o){o.split('').forEach(function(c){cnt[c]=(cnt[c]||0)+1})});
+var K=Object.keys(NM).filter(function(c){return cnt[c]>=LIM}),by=function(a,b){return cnt[b]-cnt[a]||(a<b?-1:1)},SEQ=[K.slice().sort(by),K.slice().sort(),K.slice().sort(by).reverse()];
+function row(o){return SEQ[mode].filter(function(c){return o.indexOf(c)>=0})}
+function build(m){R={c:'',n:0,kids:[],id:0};var N=0;last={path:[],made:0};for(var i=0;i<m;i++){var t=R,path=[],made=0;R.n++;row(OR[i]).forEach(function(c){var q=t.kids.filter(function(z){return z.c===c})[0];if(!q){q={c:c,n:0,kids:[],id:++N};t.kids.push(q);made++}q.n++;path.push(q.id);t=q});last={path:path,made:made}}R.N=N;
+ // leaves take one column each, and a parent stands over the middle of its children
+ var x=0;(function go(t,d){t.d=d;t.kids.sort(function(a,b){return SEQ[mode].indexOf(a.c)-SEQ[mode].indexOf(b.c)});t.kids.forEach(function(q){go(q,d+1)});t.x=t.kids.length?(t.kids[0].x+t.kids[t.kids.length-1].x)/2:x++})(R,0);R.w=x}
+var P=D.plot('cv',{x:[0,1],y:[0,1],ratio:.88}),B=D.plot('bk',{x:[0,10],y:[0,10],ratio:.7,pad:[8,8,6,6]});
+D.buttons('ui',['Add an order','Add all','Start over'],function(j){k=j==0?Math.min(10,k+1):j==1?10:0;build(k);draw()});D.buttons('ui',['Common first','Alphabetical','Rare first'],function(j){mode=j;build(k);draw()},{pick:0,label:'Sequence of the toppings'});
+function X(t){return(t.x+.5)/R.w}function Y(t){return .93-t.d*.205}
+function draw(){P.begin();(function go(t){t.kids.forEach(function(q){var on=last.path.indexOf(q.id)>=0;P.line([X(t),Y(t)],[X(q),Y(q)],on?'#b3261e':D.line,on?3.5:1.5);go(q)})})(R);
+ var r=Math.min(17,P.W/R.w*.42);(function go(t){var on=last.path.indexOf(t.id)>=0;if(t.d){P.dot(X(t),Y(t),'#fff',r,'o',on?'#b3261e':D.ink2);P.text(t.c+' '+t.n,X(t),Y(t),on?'#b3261e':D.ink,'center',r<15?11:13,0,.5,1)}else{P.g.fillStyle='#0b0b0b';P.g.fillRect(P.X(X(t))-22,P.Y(Y(t))-12,44,24);P.text('top',X(t),Y(t),'#fff','center',13,0,.5,1)}t.kids.forEach(go)})(R);
+ B.begin();OR.forEach(function(o,i){var y=9.5-i,on=i===k-1,c=i<k?(on?'#b3261e':D.ink):D.gray;if(on)B.rect(0,y-.48,10,y+.48,'rgba(179,38,30,.1)');B.text('Order '+(i+1),0,y,c,'left',12,4,0,on);row(o).forEach(function(t,j){B.text(t,3.3+j*.95,y,c,'center',13,0,0,i<k)});if(o.indexOf('S')>=0)B.text('shrimp left out',10,y,D.ink2,'right',11,-4)});
+ var tot=OR.slice(0,k).reduce(function(s,o){return s+row(o).length},0),q=last.path.length-last.made;
+ D.say('a',k?'Order '+k+' reused '+q+(q==1?' node':' nodes')+' and made '+last.made+' new '+(last.made==1?'one':'ones')+'. The tree now holds '+tot+' toppings in '+R.N+' nodes.':'The tree is empty. Add an order to start.');
+ D.say('b','The sequence is '+SEQ[mode].map(function(c){return NM[c]+' ('+c+')'}).join(', ')+'. Shrimp is in one order only, below the support limit of 2, so it never enters the tree.')}
+build(k);D.ready(draw);window.T={state:function(){return{k:k,mode:mode,R:R,seq:SEQ[mode],cnt:cnt,OR:OR,last:last}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

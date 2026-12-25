@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Clues that add up</title><link rel="stylesheet" href="demo.css"><style>#ws button{padding:8px 10px}</style></head><body><main>
+<h1>Clues that add up</h1>
+<p>A mail filter has counted words in 100 spam messages and 100 regular ones. Switch words on and off to write a message. Each word multiplies the odds of spam, which is a step to the right or to the left on this scale. You can also click a row of the picture.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:pointer;touch-action:auto" aria-label="The odds of spam, starting from the share of spam in all mail and moved by each word in the message"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="e"></p><p id="p"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Write a message with "click" and "here" in it that the filter calls spam, although counting the pair once would call it regular. Then find a regular word that cancels a spam word exactly.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// messages that hold the word, out of 100 spam and 100 regular ones
+var W=[['free',40,8],['prize',24,3],['click',24,6],['here',24,6],['meeting',3,24],['thanks',10,40]],on=[1,0,1,1,1,0],s=20;
+var P=D.plot('cv',{x:[-3.3,4.3],y:[-1,7.6],ratio:.86,pad:[92,14,30,36]});
+D.slider('ui',{id:'s',label:'Spam share',min:5,max:95,step:5,value:s,show:function(v){return v+'%'},on:function(v){s=v;draw()}});var bx=document.createElement('div');bx.id='ws';D.$('ui').appendChild(bx);
+var B=D.buttons('ws',['free','prize','click here','meeting','thanks'],function(k){flip([0,1,2,4,5][k])},{label:'Words in the message'});
+function flip(i){on[i]=1-on[i];if(i==2)on[3]=on[2];if(i==3)on[2]=on[3];draw()}
+function odds(once){var o=s/(100-s);W.forEach(function(w,i){if(on[i]&&!(once&&i==3))o*=w[1]/w[2]});return o}
+function pr(o){var p=100*o/(1+o);return p>=99.95?'more than 99.9%':p<.05?'less than 0.1%':D.fmt(p,p>99||p<1?1:0)+'%'}
+function tick(v){return{'-2':'1 to 100',0:'even',2:'100 to 1',4:'10,000 to 1'}[v]}
+function draw(){var o=s/(100-s),y=6.7,lg=Math.log10,F=[];P.begin();var nar=P.W<360;[-3,-2,-1,0,1,2,3,4].forEach(function(v){P.line([v,-1],[v,7.6],v?D.grid:D.ink2,v?1:1.5);if(v%2==0&&!(nar&&v==4))P.text(tick(v),v,-1,D.ink2,v==4?'right':'center',12,v==4?12:0,11)});P.text('odds of spam',4.3,-1,D.ink2,'right',12,0,27).text('regular',0,7.6,D.blue,'right',13,-8,-14,1).text('spam',0,7.6,D.orange,'left',13,8,-14,1);
+ P.text('all mail',-3.3,y,D.ink,'right',13,-8).dot(lg(o),y,D.ink,7);F.push(D.fmt(o));var x=lg(o);
+ W.forEach(function(w,i){var Y=5.7-i,r=w[1]/w[2],c=r>1?D.orange:D.blue;P.text(w[0]+(r>1?' ×':' ÷')+D.fmt(r>1?r:1/r),-3.3,Y,on[i]?c:'#85837a','right',13,-8,0,on[i]);if(!on[i]){P.line([x,Y+1],[x,Y],D.line,1.5,[3,4]);return}
+  var z=x+lg(r),g=P.g,d=r>1?1:-1,a=P.X(z),b=P.Y(Y);P.line([x,Y+1],[x,Y],D.line,1.5,[3,4]).line([x,Y],[z-d*8/P.sx,Y],c,5);g.fillStyle=c;g.beginPath();g.moveTo(a,b);g.lineTo(a-d*12,b-8);g.lineTo(a-d*12,b+8);g.fill();
+  x=z;F.push(r>=1?D.fmt(r):'1/'+D.fmt(1/r))});
+ var f=odds();P.text('this message',-3.3,-.35,D.ink,'right',13,-8).line([x,.7],[x,-.35],D.line,1.5,[3,4]).dot(x,-.35,f>1?D.orange:D.blue,8,f>1?'s':'o',true);
+ B.el.forEach(function(e,k){e.setAttribute('aria-pressed',String(!!on[[0,1,2,4,5][k]]))});
+ D.say('e',F.length>1?'Odds of spam: '+F.join(' × ')+' = '+D.fmt(f,f<.1?4:2)+' to 1.':'The message has none of these words, so the odds stay at '+D.fmt(f)+' to 1.');
+ D.say('p','That is a '+(F.length>1?'':'plain ')+'probability of '+pr(f)+' for spam'+(Math.abs(f-1)<1e-9?', a tie.':f>1?', so the filter calls it spam.':', so the filter calls it regular.'));
+ var q=odds(1);D.say('d',on[2]?'In these messages "click" and "here" always come together, so the second word tells nothing new. Naive Bayes counts it anyway. Counted once, the pair would give '+pr(q)+'.':'Naive Bayes treats the words as separate clues within each kind of mail. Switch on "click here" to see a pair for which that is wrong.')}
+P.c.addEventListener('click',function(e){var r=P.c.getBoundingClientRect(),y=P.inv(0,e.clientY-r.top)[1],i=Math.round(5.7-y);if(i>=0&&i<6)flip(i)});D.ready(draw);window.T={state:function(){return{s:s,on:on.slice(),odds:odds(),once:odds(1),W:W}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

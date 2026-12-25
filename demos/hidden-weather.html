@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Guess the weather from the umbrella</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7.6em 1fr 3em}#ui .row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0}#ui .row button{padding:0}#ui .row:before{content:"Umbrella seen on day (dark means yes)";grid-column:1/-1;color:var(--ink2);font-size:13px}</style></head><body><main>
+<h1>Guess the weather from the umbrella</h1>
+<p>You work in a room without windows. Each day you see only whether a colleague carries an umbrella. Click a day to change what you saw. The thick path is the most likely weather for all eight days together.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Eight days, each sunny or rainy, with the most likely path through them and the umbrellas seen below"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the path ignore an umbrella on one day. Is it easier to do by changing how long the weather lasts, or by changing how often people carry umbrellas? Then let both kinds of weather last with a chance of 50%. What does the path do now?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var O=[1,1,0,1,1,0,0,0],a=.8,b=.8,er=.8,es=.2,n=8,P=D.plot('cv',{x:[.1,8.6],y:[0,4.6],ratio:.8,pad:[8,8,6,6]}),YS=[3.7,2.2],YO=.75;
+D.slider('ui',{id:'ss',label:'Sun lasts',min:.05,max:.95,step:.05,value:a,show:function(v){return D.pct(v)},on:function(v){a=v;draw()}});D.slider('ui',{id:'rr',label:'Rain lasts',min:.05,max:.95,step:.05,value:b,show:function(v){return D.pct(v)},on:function(v){b=v;draw()}});
+D.slider('ui',{id:'er',label:'Umbrella if rain',min:.05,max:.95,step:.05,value:er,show:function(v){return D.pct(v)},on:function(v){er=v;draw()}});D.slider('ui',{id:'es',label:'Umbrella if sun',min:.05,max:.95,step:.05,value:es,show:function(v){return D.pct(v)},on:function(v){es=v;draw()}});
+var B=D.buttons('ui',['1','2','3','4','5','6','7','8'],function(k){O[k]=1-O[k];draw()},{label:'Umbrella seen on day'});
+function emit(s,o){var p=s?er:es;return o?p:1-p}
+// the best path is built day by day (Viterbi); the forward sum adds all 256 paths the same way
+function solve(){var A=[[a,1-a],[1-b,b]],v=[.5*emit(0,O[0]),.5*emit(1,O[0])],q=v.slice(),c=[1,1],K=[],t,s;for(t=1;t<n;t++){var w=[],z=[],k=[],d=[];for(s=0;s<2;s++){var x=v[0]*A[0][s],y=v[1]*A[1][s],e=emit(s,O[t]),tie=Math.abs(x-y)<=1e-10*Math.max(x,y);k.push(tie?s:x>y?0:1);w.push(Math.max(x,y)*e);d.push(tie?c[0]+c[1]:x>y?c[0]:c[1]);z.push((q[0]*A[0][s]+q[1]*A[1][s])*e)}v=w;q=z;c=d;K.push(k)}
+ var tie=Math.abs(v[0]-v[1])<=1e-10*Math.max(v[0],v[1]),p=[v[1]>v[0]&&!tie?1:0];for(t=n-2;t>=0;t--)p.unshift(K[t][p[0]]);return{path:p,joint:Math.max(v[0],v[1]),total:q[0]+q[1],ties:tie?c[0]+c[1]:v[0]>v[1]?c[0]:c[1]}}
+function umb(x,y,on){var g=P.g,X=P.X(x),Y=P.Y(y),r=Math.min(13,P.sx*.38);g.lineWidth=2;g.setLineDash(on?[]:[3,3]);g.strokeStyle=on?D.ink:'#aaa89e';g.fillStyle=on?D.ink:'#fff';g.beginPath();g.arc(X,Y,r,Math.PI,0);g.closePath();if(on)g.fill();g.stroke();if(on){g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y+r*.8);g.arc(X-r*.25,Y+r*.8,r*.25,0,Math.PI);g.stroke()}g.setLineDash([])}
+function draw(){var S=solve(),t,s,u,A=[[a,1-a],[1-b,b]];P.begin();P.text('sunny',.45,YS[0],D.orange,'left',13,0,-30,1).text('rainy',.45,YS[1],D.blue,'left',13,0,30,1).text('umbrella seen?',.45,YO,D.ink2,'left',12,0,-24);
+ for(t=0;t<n-1;t++)for(s=0;s<2;s++)for(u=0;u<2;u++)P.line([t+1,YS[s]],[t+2,YS[u]],'#c9c8bf',.5+4*A[s][u]);for(t=0;t<n-1;t++)P.line([t+1,YS[S.path[t]]],[t+2,YS[S.path[t+1]]],D.green,7);
+ var R=Math.min(15,P.sx*.34),G=[],off=[];for(t=0;t<n;t++){for(s=0;s<2;s++){var on=S.path[t]==s;P.dot(t+1,YS[s],on?(s?D.blue:D.orange):'#fff',R*(on?1:.75),s?'s':'o',on?D.ink:D.line)}umb(t+1,YO,O[t]);P.text(String(t+1),t+1,YO,D.ink2,'center',12,0,29);var x=emit(0,O[t]),y=emit(1,O[t]);G.push(Math.abs(x-y)<1e-10?-1:x>y?0:1);if(G[t]>=0&&G[t]!=S.path[t])off.push(t+1)}
+ B.el.forEach(function(e,i){e.setAttribute('aria-pressed',String(!!O[i]))});
+ D.say('s',S.ties>1?S.ties+' paths tie as the most likely, and the picture draws one of them.':'Of all 256 ways the weather could have gone, the thick path is the most likely. Given what you saw, it has a chance of '+D.pct(S.joint/S.total,1)+'.');
+ var eq=Math.abs(er-es)<1e-9;D.say('d',eq?'Umbrellas are as common in the sun as in the rain, so what you see says nothing about the weather.':off.length?'On day'+(off.length>1?'s ':' ')+(off.length>1?off.slice(0,-1).join(', ')+' and ':'')+off[off.length-1]+' the path goes against what that day alone suggests. The days around it count for more.':'On every day the path agrees with what that day alone suggests.');
+ window.T={state:function(){return{O:O,a:a,b:b,er:er,es:es,S:S,off:off}}}}
+P.drag({press:function(x,y){var t=Math.round(x)-1;if(t>=0&&t<n&&y<1.6){O[t]=1-O[t];draw()}}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

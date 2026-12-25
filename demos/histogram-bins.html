@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One data set, many histograms</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>One data set, many histograms</h1>
+<p>A help desk wrote down how many minutes each of 90 callers waited. The small dots under the axis are the calls, and they never change. Only the bins change: how wide they are, and where one of their edges stands. Drag the blue handle to move the edges.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A histogram of waiting times with the single calls under it and a handle that moves the bin edges"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a width where moving the edges alone changes the number of peaks. Then find one width that hides every gap in the data and one that shows more than ten peaks. Which picture would you show, and what would you say with it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(21),X=[],i,w=8,h=3,J=[];[[9,1.7,34],[18,1.9,32],[28,2.1,24]].forEach(function(m){for(var i=0;i<m[2];i++){X.push(Math.round(10*Math.max(.2,Math.min(39.8,m[0]+m[1]*r.n())))/10);J.push(r())}});
+var P=D.plot('cv',{x:[0,40],y:[0,10],ratio:.86,pad:[36,14,14,86]});
+function snap(v){return Math.round(Math.max(0,Math.min(20,v))*4)/4}
+var a=D.slider('ui',{id:'width',label:'Bin width',min:.5,max:20,step:.5,value:w,on:function(v){w=v;draw()}}),b=D.slider('ui',{id:'edge',label:'An edge at',min:0,max:20,step:.25,value:h,on:function(v){h=v;draw()}});
+D.buttons('ui',['1 minute','4 minutes','8 minutes','20 minutes'],function(k){w=[1,4,8,20][k];a.set(w);draw()});
+// bin k covers h+k*w up to, but not including, h+(k+1)*w
+function bins(){var k0=Math.floor((0-h)/w+1e-9),k1=Math.ceil((40-h)/w-1e-9),B=[],k;for(k=k0;k<k1;k++)B.push({lo:h+k*w,hi:h+(k+1)*w,n:0});X.forEach(function(x){B[Math.floor((x-h)/w+1e-9)-k0].n++});return B}
+// a peak is a bin, or a run of equal bins, that stands above what is on both sides of it
+function peaks(B){var c=[],p=0;B.forEach(function(b){if(!c.length||c[c.length-1]!==b.n)c.push(b.n)});c.forEach(function(v,i){if(v>(i?c[i-1]:0)&&v>(i<c.length-1?c[i+1]:0))p++});return p}
+function draw(){var B=bins(),m=Math.max.apply(0,B.map(function(b){return b.n})),st=[1,2,5,10,20,50].filter(function(s){return m/s<=6})[0]||50,g=P.g,ys=[],i;P.o.y=[0,m*1.18];P.begin();if(P.W<60)return;for(i=0;i<=m;i+=st)ys.push(i);
+ ys.forEach(function(v){P.line([0,v],[40,v],D.grid,1).text(String(v),0,v,D.ink2,'right',12,-6,0)});P.clip();B.forEach(function(b){if(b.n)P.rect(b.lo,0,b.hi,b.n,'rgba(42,120,214,.3)',D.blue,1.5)});g.restore();
+ P.line([0,0],[40,0],D.ink2,1);X.forEach(function(x,i){g.beginPath();g.arc(P.X(x),P.Y(0)+26+J[i]*16,2.4,0,7);g.fillStyle='rgba(11,11,11,.55)';g.fill()});
+ for(i=0;i<=40;i+=10)P.text(String(i),i,0,D.ink2,'center',12,0,58);P.text('calls',0,0,D.ink2,'right',12,-4,34);P.text('minutes waited',40,0,D.ink2,'right',12,0,74);
+ P.text('number of calls',0,P.o.y[1],D.ink2,'left',12,6,8);var x=P.X(h),y=P.Y(0);g.beginPath();g.moveTo(x,y+1);g.lineTo(x+8,y+15);g.lineTo(x-8,y+15);g.closePath();g.fillStyle=D.blue;g.fill();
+ var p=peaks(B),used=B.filter(function(b){return b.n}).length;D.say('s','With bins '+D.fmt(w)+(w==1?' minute':' minutes')+' wide, the histogram has '+(p==1?'1 peak':p+' peaks')+'.');
+ D.say('w',p==1?'A reader of this picture would say that there is one typical wait.':p==3?'A reader of this picture would say that there are three kinds of call.':p==2?'A reader of this picture would say that there are two kinds of call.':'A reader of this picture would see bumps everywhere. Many of them are one or two calls that happened to fall together.')}
+P.drag({points:function(){var y=P.inv(0,P.Y(0)+10)[1];return[[h,y]]},move:function(i,x){h=snap(x);b.set(h);draw()}});
+D.ready(draw);window.T={P:P,state:function(){var B=bins();return{X:X,w:w,h:h,B:B,p:peaks(B)}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

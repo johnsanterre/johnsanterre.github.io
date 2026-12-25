@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How a sentence becomes pieces</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>How a sentence becomes pieces</h1>
+<p>A language model does not read whole words. It reads pieces, and the pieces are found by counting. The text starts as single letters. At each step, the two neighboring pieces that occur together most often are joined everywhere. An underscore marks the space before a word.</p>
+<div class="wrap"><div><div id="ui"></div><div id="txt" aria-label="The text, cut into pieces" style="background:#fff;border:1px solid var(--grid);padding:10px;line-height:1.8;font-family:ui-monospace,Menlo,monospace;font-size:13px"></div><canvas id="cv" style="margin-top:10px;cursor:default" aria-label="Number of pieces in the text, and size of the vocabulary, against the number of joins"></canvas></div>
+<div><div class="say" aria-live="polite"><p id="s"></p><p id="nx"></p></div><label class="pick" style="margin-top:8px"><span>Your word</span><input id="word" maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;min-height:40px;width:100%;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:#fff;color:var(--ink)"></label><div id="mine" aria-live="polite" style="line-height:2;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;margin-top:6px"></div><p id="ms" aria-live="polite"></p></div></div>
+<p class="try"><b>Try this</b>Step until "_the" is one piece, and watch which endings of words join on the way. Then type a word that is not in the text and is still cut into only two or three pieces. Why does a rare word never leave the model without an answer?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var text='the baker baked the bread and the farmer planted the corn while the painter painted the barn then the teacher walked to the baker and the farmer rested and the painter waited for the bread and the teacher talked',H=[],J=[],k=6,play;
+function split(w){return('_'+w).split('')}
+function count(W){var c=new Map();W.forEach(function(w){for(var i=1;i<w.length;i++){var a=w[i-1]+' '+w[i];c.set(a,(c.get(a)||0)+1)}});return c}
+function join(w,p){var o=[],i=0;while(i<w.length){if(i<w.length-1&&w[i]==p[0]&&w[i+1]==p[1]){o.push(p[0]+p[1]);i+=2}else o.push(w[i++])}return o}
+// a tie goes to the pair that comes first in the text; joining stops when no pair occurs twice
+(function(){var W=text.split(' ').map(split);for(;;){H.push(W);var b=null,m=1;count(W).forEach(function(v,q){if(v>m){m=v;b=q}});if(!b)break;b=b.split(' ');J.push({p:b,c:m});W=W.map(function(w){return join(w,b)})}})();
+var base=new Set(H[0].flat()),P=D.plot('cv',{x:[0,J.length],y:[0,240],ratio:.33,pad:[36,12,12,36]});
+var sl=D.slider('ui',{id:'k',label:'Joins made',min:0,max:J.length,step:1,value:k,on:function(v){play.stop();k=v;draw()}});
+play=D.play(function(){if(k>=J.length)return false;k++;sl.set(k);draw();return k<J.length},450);
+D.buttons('ui',['One join','Run','Back to letters'],function(b){play.stop();if(b==0){if(k<J.length)k++}else if(b==1){play.start();return}else k=0;sl.set(k);draw()});
+function chips(id,L,nw){var e=D.$(id);e.textContent='';L.forEach(function(w){var g=document.createElement('span');g.style.cssText='display:inline-block;margin-right:7px;white-space:nowrap';w.forEach(function(t){var s=document.createElement('span');s.textContent=t;s.style.cssText='padding:1px 2.5px;margin-right:1px;border:1px solid '+(t==nw?'#0b0b0b':'#c3c2b7')+';border-radius:4px;background:'+(t==nw?'#f6d9c6':t.length>1?'#dbe8f8':'#fff');g.appendChild(s)});e.appendChild(g)})}
+function cut(w){var o=split(w);for(var i=0;i<k;i++)o=join(o,J[i].p);return o}
+function q(t){return'"'+t+'"'}
+function mine(){var w=D.$('word').value.toLowerCase().replace(/[^a-z]/g,'');if(!w){D.$('mine').textContent='';D.say('ms','Type a word to see how the joins learned so far would cut it.');return[]}var o=cut(w),un=Array.from(new Set(o.filter(function(t){return t.length==1&&!base.has(t)})));chips('mine',[o]);D.say('ms',(text.split(' ').indexOf(w)<0?'This word is not in the text. It':'This word is in the text. It')+' takes '+o.length+(o.length==1?' piece.':' pieces.')+(un.length?' The text has no '+un.map(q).join(', ')+', so a real model would need a larger starting alphabet.':''));return o}
+function draw(){var W=H[k],n=W.flat().length,nw=k?J[k-1].p.join(''):null;var bx=D.$('txt');if(bx.wide!=innerWidth){bx.wide=innerWidth;bx.style.minHeight=0;chips('txt',H[0]);bx.style.minHeight=bx.offsetHeight+'px'}chips('txt',W,nw);var X=J.length;P.begin().axes([0,Math.round(X/2),X],[0,100,200],'joins made','');
+ P.path(H.map(function(w,i){return[i,w.flat().length]}),D.blue,2.5).path(H.map(function(w,i){return[i,base.size+i]}),D.orange,2.5,null,[6,4]).dot(k,n,D.blue,7,'o','#fff').dot(k,base.size+k,D.orange,7,'s','#fff');P.text('pieces in the text',X,240,D.blue,'right',12,-4,7,1).text('pieces in the vocabulary, dashed',X,240,D.orange,'right',12,-4,23,1);
+ D.say('s',(k?'The newest piece is '+q(nw)+', marked in orange. ':'Every piece is a single letter. ')+'The text now has '+n+' pieces, and the vocabulary holds '+(base.size+k)+' different ones.');
+ if(k<J.length){var c=J[k],m=0;count(W).forEach(function(v){if(v==c.c)m++});D.say('nx','Next, '+q(c.p[0])+' and '+q(c.p[1])+' will join. They stand side by side '+c.c+' times, '+(m>1?'as often as the best of the other pairs, and they come first in the text.':'more than any other pair.'))}else D.say('nx','No pair occurs twice any more, so the joining stops here. Real vocabularies stop at a chosen size, often many thousands of pieces.');mine()}
+D.$('word').value='barked';D.$('word').addEventListener('input',mine);
+window.T={state:function(){return{k:k,W:H[k],J:J,mine:mine(),text:text}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

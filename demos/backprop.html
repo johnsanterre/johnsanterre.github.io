@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Pass the blame back</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Pass the blame back</h1>
+<p>A network of one unit makes a prediction, and the loss says how wrong it is. Values flow down the graph. Blame flows back up, and every edge multiplies it by its own slope. Pick a number at the top and follow its path.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A graph from two inputs and two weights down to the loss, with a slope on every edge and the gradient at every node"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="path"></p><p id="nudge"></p><p id="why"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the gradient of weight 1 exactly zero in one way that has nothing to do with the prediction. Then make all four gradients almost zero while the loss is still close to 1. Which edge is to blame?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var V={x1:1.5,w1:-.8,x2:-1,w2:.6},K=['x1','w1','x2','w2'],NM={x1:'input 1',w1:'weight 1',x2:'input 2',w2:'weight 2'},pick='w1',S={};
+var P=D.plot('cv',{x:[0,4],y:[0,5],ratio:1.02});
+function sig(z){return 1/(1+Math.exp(-z))}
+function fwd(v){var p1=v.x1*v.w1,p2=v.x2*v.w2,s=p1+p2,a=sig(s);return{p1:p1,p2:p2,s:s,a:a,L:(1-a)*(1-a)}}
+function calc(){var f=fwd(V),g={},e={};e.L=-2*(1-f.a);e.a=f.a*(1-f.a);g.L=1;g.a=e.L;g.s=g.a*e.a;g.p1=g.s;g.p2=g.s;e.x1=V.w1;e.w1=V.x1;e.x2=V.w2;e.w2=V.x2;g.x1=g.p1*e.x1;g.w1=g.p1*e.w1;g.x2=g.p2*e.x2;g.w2=g.p2*e.w2;S={f:f,g:g,e:e}}
+var N={x1:[.45,4.6],w1:[1.45,4.6],x2:[2.55,4.6],w2:[3.55,4.6],p1:[.95,3.5],p2:[3.05,3.5],s:[2,2.5],a:[2,1.5],L:[2,.45]};
+var SL={};D.buttons('ui',['Weight 1','Weight 2','Input 1','Input 2'],function(k){pick=['w1','w2','x1','x2'][k];draw()},{pick:0,label:'Follow'});
+[['w1','Weight 1'],['w2','Weight 2'],['x1','Input 1'],['x2','Input 2']].forEach(function(q){SL[q[0]]=D.slider('ui',{id:q[0],label:q[1],min:-3,max:3,step:q[0][0]=='w'?.01:.1,value:V[q[0]],on:function(v){V[q[0]]=v;draw()}})});
+D.buttons('ui',['One learning step on the weights'],function(){['w1','w2'].forEach(function(k){V[k]=Math.max(-3,Math.min(3,V[k]-S.g[k]));SL[k].set(V[k])});calc();draw()});
+function sg(v){return v<0&&Math.abs(v)>=.0005?'('+D.fmt(v,3)+')':D.fmt(v,3)}
+function draw(){calc();P.begin();var f=S.f,g=S.g,e=S.e,m=pick.slice(1),on=[pick,'p'+m,'s','a','L'];
+ function edge(a,b,sl,side){var A=N[a],B=N[b],hot=on.indexOf(a)>=0&&on.indexOf(b)>=0,q=.5;P.line(A,B,hot?D.orange:D.line,hot?4:1.5);var x=A[0]+(B[0]-A[0])*q,y=A[1]+(B[1]-A[1])*q;P.text('× '+D.fmt(sl,2),x,y,hot?D.orange:D.ink2,side>0?'left':'right',12.5,side*11,0,hot)}
+ edge('x1','p1',e.x1,-1);edge('w1','p1',e.w1,1);edge('x2','p2',e.x2,-1);edge('w2','p2',e.w2,1);edge('p1','s',1,-1);edge('p2','s',1,1);edge('s','a',e.a,1);edge('a','L',e.L,1);
+ var big=P.W>420,lab={x1:'input 1',w1:'weight 1',x2:'input 2',w2:'weight 2',p1:'product',p2:'product',s:'sum',a:'prediction',L:'loss'},val={x1:V.x1,w1:V.w1,x2:V.x2,w2:V.w2,p1:f.p1,p2:f.p2,s:f.s,a:f.a,L:f.L};
+ Object.keys(N).forEach(function(k){var n=N[k],w=big?46:34,h=big?25:21,G=P.g,x=P.X(n[0]),y=P.Y(n[1]),hot=on.indexOf(k)>=0;G.fillStyle='#fff';G.strokeStyle=hot?D.orange:D.line;G.lineWidth=hot?3:1.5;G.beginPath();G.rect(x-w,y-h,2*w,2*h);G.fill();G.stroke();P.text(lab[k],n[0],n[1],D.ink2,'center',big?12:11,0,big?-15:-13);P.text(D.fmt(val[k]),n[0],n[1],D.blue,'center',big?14:13,0,big?0:0,1);P.text(D.fmt(g[k],3),n[0],n[1],D.orange,'center',big?13:12,0,big?15:13,1)});
+ P.text('blue: value',.05,.62,D.blue,'left',12,0,0,1).text('orange: gradient',.05,.62,D.orange,'left',12,0,17,1);
+ D.say('path','The gradient of '+NM[pick]+' is the product along its path: '+[e.L,e.a,1,e[pick]].map(sg).join(' × ')+' = '+D.fmt(g[pick],3)+'.');
+ var v=g[pick];D.say('nudge',Math.abs(v)<.0005?'A small change in '+NM[pick]+' has almost no effect on the loss here.':'If '+NM[pick]+' goes up a little, the loss goes '+(v>0?'up':'down')+' by about '+D.fmt(Math.abs(v),3)+' times as much.');
+ D.say('why',Math.abs(e[pick])<1e-9?'The first edge on this path has slope 0, because the number it is multiplied by is 0.':f.a<.05||f.a>.95?'The prediction is near '+(f.a<.5?0:1)+', where the S curve is flat. Its slope of '+D.fmt(e.a,3)+' shrinks everything above it.':'The correct answer is 1, and the prediction is '+D.fmt(f.a)+'.')}
+P.drag({points:function(){return K.map(function(k){return N[k]})},move:function(){},done:function(i){pick=K[i];B(pick)}});
+function B(k){[].forEach.call(document.querySelectorAll('#ui .row')[0].children,function(b,i){b.setAttribute('aria-pressed',String(['w1','w2','x1','x2'][i]===k))});draw()}
+D.ready(draw);window.T={state:function(){return{V:Object.assign({},V),f:S.f,g:S.g,pick:pick}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Picking the next word</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Picking the next word</h1>
+<p>A language model gives every word in its vocabulary a chance of coming next, and then one word is drawn. This tiny model learned its chances by counting word pairs in one short story. The temperature and the cutoff do not change what it learned. They only change how the draw is made.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Bars for the chance of each of the likeliest next words"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div><p id="txt" style="color:var(--ink);background:#fff;border:1px solid var(--grid);padding:8px 10px;min-height:9.6em"></p></div></div>
+<p class="try"><b>Try this</b>Write 20 words at the lowest temperature, and then 20 more at the highest. Then keep the temperature high and lower the cutoff until the text reads like the story again. What does the cutoff take away that the temperature does not?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var story='the cat sat by the window . the rain fell on the garden and the cat watched the rain . a bird sat on the wall . the bird sang and the cat listened . the old man opened the door . the cat ran to the garden . the bird flew over the wall . the old man laughed and gave the cat a fish . a small dog ran by the door and the cat jumped on the wall . the dog sat in the rain . the old man opened the window and called the dog . the dog ran to the old man and the cat sat by the fire . a bird sang in the garden and the rain stopped .'.split(' ');
+var V=story.filter(function(w,i){return story.indexOf(w)==i}).sort(),n=V.length,Ct=V.map(function(){return V.map(function(){return 0})}),T=1,K=n,r=D.rng(4),txt,p,ord,i;for(i=1;i<story.length;i++)Ct[V.indexOf(story[i-1])][V.indexOf(story[i])]++;
+// the score of a next word is the log of its count, with a very small count for pairs that never occurred
+function dist(w){var s=Ct[w].map(function(c){return Math.log(c+.004)}),o=V.map(function(_,i){return i}).sort(function(a,b){return s[b]-s[a]||a-b}),m=s[o[0]],q=V.map(function(){return 0}),t=0;o.slice(0,K).forEach(function(i){q[i]=Math.exp((s[i]-m)/T);t+=q[i]});return{s:s,o:o,p:q.map(function(v){return v/t})}}
+function add(){var d=dist(txt[txt.length-1]),u=r(),k=0;while(k<K-1&&(u-=d.p[d.o[k]])>=0)k++;txt.push(d.o[k])}
+function start(){txt=[V.indexOf('the')]}
+D.slider('ui',{id:'T',label:'Temperature',min:.1,max:3,step:.1,value:1,show:function(v){return D.fmt(v,1)},on:function(v){T=v;draw()}});D.slider('ui',{id:'K',label:'Cutoff, words kept',min:1,max:n,step:1,value:n,show:function(v){return v==n?'all':String(v)},on:function(v){K=v;draw()}});
+D.buttons('ui',['Add a word','Write 20 words','Start again'],function(k){if(k==2)start();else for(var i=0;i<(k?20:1);i++)add();draw()});
+var P=D.plot('cv',{x:[0,1],y:[0,11],ratio:.86,pad:[86,46,30,6]});
+function show(w){return V[w]=='.'?'period':V[w]}
+function draw(){var w=txt[txt.length-1],d=dist(w),q=d.p,rest=0,i;P.begin();P.g.font='13px system-ui';P.text('Chance of each word after "'+show(w)+'"',0,11,D.ink,'left',14,-76,-13,1);
+ d.o.forEach(function(k,j){if(j<10){var y=10.5-j,on=j<K;P.rect(0,y-.36,q[k],y+.36,on?D.blue:null);P.text(show(k),0,y,on?D.ink:D.gray,'right',13,-8).text(on?D.pct(q[k],1):'cut',q[k],y,on?D.ink2:D.gray,'left',12,6)}else rest+=q[k]});P.text('the other '+(n-10),0,.5,K>10?D.ink:D.gray,'right',12,-8).rect(0,.14,rest,.86,D.gray).text(K>10?D.pct(rest,1):'cut',rest,.5,D.ink2,'left',12,6);P.line([0,0],[0,11],D.line,1);
+ var m=q[d.o[0]],L=txt.map(function(k){return V[k]}),u=0,j;for(j=1;j<txt.length;j++)if(!Ct[txt[j-1]][txt[j]])u++;out={p:q,o:d.o,s:d.s,rest:rest,u:u};
+ D.say('s',K==1?'Only the likeliest word is kept, so the draw has no choice left.':(d.s[d.o[0]]-d.s[d.o[1]]<1e-9?'Several words tie for the best chance, '+D.pct(m,1)+' each.':'The likeliest next word is "'+show(d.o[0])+'", with a chance of '+D.pct(m,1)+'.')+' The temperature '+(T<1?'below 1 favors the top words even more.':T>1?'above 1 moves chance from the top words to the others.':'of 1 leaves the learned chances as they are.'));
+ D.say('w',txt.length<2?'Nothing is written yet.':'Of the '+(txt.length-1)+' word pairs written so far, '+u+(u==1?' never occurs':' never occur')+' in the story. The model looks at only one word back. A large language model looks at thousands.');
+ var s=(L.length>61?'... ':'')+L.slice(-61).join(' ').replace(/ \./g,'.');D.say('txt',s)}
+var out;start();do add();while(txt.length<20||V[txt[txt.length-1]]!='the');window.T={state:function(){return{T:T,K:K,txt:txt,V:V,C:Ct,out:out,n:n,story:story}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

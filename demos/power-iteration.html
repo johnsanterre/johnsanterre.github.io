@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Multiply again and again</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Multiply again and again</h1>
+<p>Drag the black dot to choose where the arrow starts, and multiply it by the same matrix again and again. After each multiplication the arrow is shrunk back to length one, so that only its direction is left to watch.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A circle with the arrow after each multiplication, and the lines of the eigenvectors"></canvas></div>
+<div><div id="ui"></div><canvas id="an" aria-label="The angle between the arrow and the top eigenvector after each multiplication" style="margin-top:4px"></canvas><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>With the first matrix, find the start that never turns toward the green line. Then start both of the first two matrices at 120 degrees, and count the multiplications that bring the arrow within 10 degrees of the green line. What do the two eigenvalues have to do with the difference?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var M=[['Clear winner',2,1,1,2],['Close race',2,.2,.2,1.9],['Flips',-2,1,1,-2],['Equal pull',0,1,1,0],['Rotation',0,-1,1,0]],k=0,MAX=24,a0=120,H;
+var P=D.plot('cv',{x:[-1.45,1.45],y:[-1.45,1.45],ratio:.92,equal:true}),Q=D.plot('an',{x:[0,MAX],y:[0,95],ratio:.44,pad:[34,12,10,34]});
+function mul(v){var m=M[k];return[m[1]*v[0]+m[2]*v[1],m[3]*v[0]+m[4]*v[1]]}
+// eigenvalues and unit eigenvectors, largest size first; null if there are no real ones
+function eig(){var m=M[k],tr=m[1]+m[4],de=m[1]*m[4]-m[2]*m[3],q=tr*tr/4-de;if(q<0)return null;q=Math.sqrt(q);return[tr/2+q,tr/2-q].sort(function(a,b){return Math.abs(b)-Math.abs(a)}).map(function(l){var u=[m[2],l-m[1]],n=Math.hypot(u[0],u[1]);return{l:l,u:[u[0]/n,u[1]/n]}})}
+function gap(v,u){return Math.acos(Math.min(1,Math.abs(v[0]*u[0]+v[1]*u[1])))*180/Math.PI}
+function start(){run.stop();H=[{v:[Math.cos(a0*Math.PI/180),Math.sin(a0*Math.PI/180)],g:null}];draw()}
+function step(){if(H.length>MAX)return false;var w=mul(H[H.length-1].v),g=Math.hypot(w[0],w[1]);H.push({v:[w[0]/g,w[1]/g],g:g});draw();return H.length<=MAX}
+var run=D.play(step,260),B=D.buttons('ui',M.map(function(m){return m[0]}),function(i){k=i;start()},{pick:0,label:'Matrix'});
+var S=D.slider('ui',{id:'a0',label:'Start angle',min:0,max:359,step:1,value:a0,show:function(v){return v+'°'},on:function(v){a0=v;start()}});
+var go=D.buttons('ui',['Multiply','Run','Back to the start'],function(i){if(i==0){run.stop();step()}else if(i==1)run.start();else start()});
+function arrow(v,c,w){P.line([0,0],v,c,w);var x=P.X(v[0]),y=P.Y(v[1]),t=Math.atan2(y-P.Y(0),x-P.X(0)),g=P.g,s=5+w*1.8;g.fillStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(x-s*Math.cos(t-.42),y-s*Math.sin(t-.42));g.lineTo(x-s*Math.cos(t+.42),y-s*Math.sin(t+.42));g.fill()}
+function draw(){var e=eig(),tie=e&&Math.abs(Math.abs(e[0].l)-Math.abs(e[1].l))<1e-9,n=H.length-1,c=H[n],m=M[k],r=1.13,C=[],i;P.begin();for(i=0;i<=72;i++)C.push([Math.cos(i*Math.PI/36),Math.sin(i*Math.PI/36)]);P.path(C,D.line,1.2);
+ if(e)e.forEach(function(q,i){P.line([-r*q.u[0],-r*q.u[1]],[r*q.u[0],r*q.u[1]],i&&!tie?D.gray:D.green,i&&!tie?1.5:2.5,i&&!tie?[3,5]:[8,6]);var s=q.u[1]<0?-1:1;P.text(D.fmt(q.l),s*q.u[0]*1.27,s*q.u[1]*1.27,i&&!tie?D.ink2:D.green,'center',14,0,0,1)});
+ H.slice(0,-1).forEach(function(h,i){var f=.16+.4*(i+1)/H.length;arrow(h.v,'rgba(42,120,214,'+f.toFixed(2)+')',2)});arrow(c.v,n?D.blue:D.ink,4.5);if(n)P.dot(H[0].v[0],H[0].v[1],D.ink,7,'o','#fff');else P.dot(c.v[0],c.v[1],D.ink,9,'o','#fff');
+ Q.begin().axes([0,6,12,18,24],[0,45,90],e&&!tie?'degrees from the green line, after each multiplication':'multiplications','');if(e&&!tie){Q.path(H.map(function(h,i){return[i,gap(h.v,e[0].u)]}),D.blue,2);H.forEach(function(h,i){Q.dot(i,gap(h.v,e[0].u),i?D.blue:D.ink,3.8)})}else Q.text(e?'two green lines pull equally':'there is no line to measure from',MAX/2,60,D.ink2,'center',13);
+ go.el[0].disabled=go.el[1].disabled=n>=MAX;go.el[0].style.opacity=go.el[1].style.opacity=n>=MAX?.4:1;
+ var on=e&&(gap(H[0].v,e[1].u)<1e-5?2:gap(H[0].v,e[0].u)<1e-5?1:0),g=e&&!tie?gap(c.v,e[0].u):0,t;
+ D.say('a','The matrix has rows '+m[1]+', '+m[2]+' and '+m[3]+', '+m[4]+'. '+(!e?'It has no real eigenvector.':'Its eigenvalues are '+D.fmt(e[0].l)+' and '+D.fmt(e[1].l)+'.')+(n?' The last multiplication changed the length by a factor of '+D.fmt(c.g)+'.':''));
+ if(!e)t='Every multiplication turns the arrow by 90 degrees, so it never settles.';
+ else if(tie)t=on?'This start is already on an eigenvector, so its line never changes.':'The two eigenvalues have the same size, so neither line wins. The arrow jumps between two places forever.';
+ else if(on==2)t='This start lies on the weaker eigenvector, with no part along the green line. Multiplying cannot turn it.';
+ else if(on==1)t='This start is already on the green line, so it stays there.'+(e[0].l<0?' The eigenvalue is negative, so the arrow turns to face the other way each time.':'');
+ else t=(n?'After '+n+(n>1?' multiplications':' multiplication')+' the arrow is ':'The start is ')+D.fmt(g,g<10?2:0)+' degrees from the green line, the top eigenvector.'+(e[0].l<0?' The eigenvalue is negative, so the arrow also changes ends each time.':'')+(n&&g<.5?' The factor has settled at the size of the top eigenvalue.':'');D.say('b',t)}
+P.drag({points:function(){return[H[0].v]},move:function(i,x,y){if(Math.hypot(x,y)<.05)return;a0=(Math.round(Math.atan2(y,x)*180/Math.PI)+360)%360;S.set(a0);start()}});
+H=[{v:[Math.cos(a0*Math.PI/180),Math.sin(a0*Math.PI/180)],g:null}];for(var j=0;j<2;j++){var w=mul(H[j].v),z=Math.hypot(w[0],w[1]);H.push({v:[w[0]/z,w[1]/z],g:z})}Q.c.style.cursor='default';D.ready(draw);window.T={state:function(){return{m:M[k].slice(1),H:H,e:eig(),a0:a0}},step:step};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How much a belief gives way</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7.2em 1fr 4em}</style></head><body><main>
+<h1>How much a belief gives way</h1>
+<p>You believe your trip to work takes about 30 minutes. Then you time some trips, and they average more. Drag the belief or the data along the line, and set how much weight each one has.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Three curves over trip time: the belief, the data and the result, with movable markers for the belief and the data"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="k"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the belief worth 20 trips. How many timed trips does it take before the result is nearer to the data than to the belief? Then pull the two far apart. The result can be sure of a time that neither side supports. When would that worry you?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var mu=30,m=8,xb=46,n=5,SD=8,P=D.plot('cv',{x:[10,70],y:[0,1.08],ratio:.84,pad:[14,14,14,128]}),R=[56,84,112];
+D.slider('ui',{id:'m',label:'Belief is worth',min:0,max:40,step:1,value:m,show:function(v){return v+(v==1?' trip':' trips')},on:function(v){m=v;draw()}});D.slider('ui',{id:'n',label:'Timed trips',min:0,max:40,step:1,value:n,on:function(v){n=v;draw()}});
+var s1=D.slider('ui',{id:'mu',label:'Belief, minutes',min:15,max:65,step:1,value:mu,on:function(v){mu=v;draw()}}),s2=D.slider('ui',{id:'xb',label:'Data, minutes',min:15,max:65,step:1,value:xb,on:function(v){xb=v;draw()}});
+// single trips vary by 8 minutes, taken as known; a belief worth m trips is a normal curve with spread 8 / sqrt(m)
+function pdf(x,a,k){return Math.sqrt(k)*Math.exp(-k*(x-a)*(x-a)/2/SD/SD)}
+function row(j){return P.inv(0,P.H-128+R[j])[1]}
+function area(a,k,c,f,d){if(!k)return;var q=Math.sqrt(m+n),pts=[],i;for(i=0;i<=360;i++)pts.push([10+i/6,pdf(10+i/6,a,k)/q]);P.path([[10,0]].concat(pts,[[70,0]]),null,0,f).path(pts,c,3,null,d)}
+function draw(){var t=m+n,po=t?(m*mu+n*xb)/t:null,y0,y1,y2;P.begin().axes([10,20,30,40,50,60,70],[],'minutes');
+ area(mu,m,D.blue,'rgba(42,120,214,.10)',[10,5]);area(xb,n,D.orange,'rgba(194,87,26,.10)',[3,4]);area(po,t,D.green,'rgba(47,125,79,.16)');
+ y0=row(0);y1=row(1);y2=row(2);[['belief',mu,y0,D.blue,'o',m],['timed trips',xb,y1,D.orange,'s',n]].forEach(function(q){P.line([10,q[2]],[70,q[2]],D.grid,2).dot(q[1],q[2],q[3],10,q[4],'#fff');var l=q[1]>45;P.text(q[0]+(q[5]?'':' (no weight)'),q[1],q[2],q[3],l?'right':'left',13,l?-16:16,0,1)});
+ P.line([10,y2],[70,y2],D.grid,2);if(t){P.line([mu,y2],[xb,y2],D.green,3).line([mu,y2-.03],[mu,y2+.03],D.blue,3).line([xb,y2-.03],[xb,y2+.03],D.orange,3).dot(po,y2,D.green,10,'t','#fff');P.text('result',Math.max(mu,xb)>58?Math.min(mu,xb):Math.max(mu,xb),y2,D.green,Math.max(mu,xb)>58?'right':'left',13,Math.max(mu,xb)>58?-16:16,0,1)}
+ D.say('s',t?'The result is '+D.fmt(po,1)+' minutes.'+(mu==xb?' The belief and the data agree, so nothing pulls it away.':n==0?' With no timed trips, it is simply the belief.':m==0?' A belief worth nothing gives way completely, so it is the average of the timed trips.':' It lies '+D.pct(n/t)+' of the way from the belief to the data, because '+n+' of the '+t+' trips that count are timed ones.'):'There is no belief and there are no timed trips, so there is nothing to say about the trip.');
+ D.say('w',t?'It is 95% sure to be within '+D.fmt(1.96*SD/Math.sqrt(t),1)+' minutes of that.'+(m&&n?' The result is narrower than the belief and narrower than the data.':''):'');
+ D.say('k','Single trips are taken to vary by '+SD+' minutes. The width of the result depends only on how many trips count, and not on whether the two sides agree.');
+ window.T={state:function(){return{mu:mu,m:m,xb:xb,n:n,po:po,sd:t?SD/Math.sqrt(t):null,SD:SD,rows:[y0,y1].map(function(y){return P.Y(y)})}}}}
+P.drag({points:function(){return[[mu,row(0)],[xb,row(1)]]},move:function(i,x){x=Math.max(15,Math.min(65,Math.round(x)));if(i){xb=x;s2.set(x)}else{mu=x;s1.set(x)}draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

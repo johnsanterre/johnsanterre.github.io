@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Average many wobbly trees</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Average many wobbly trees</h1>
+<p>Each tree is grown to full depth on its own random redraw of the same 80 points, so each one draws a different, jagged map. Bagging lets them vote. Darker shading means a more united vote. Drag the marker to see the vote at one place.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two classes of points with the map drawn by the vote of the trees and a movable marker"></canvas><canvas id="cu" style="cursor:default;touch-action:auto" aria-label="Share of the map where two bags disagree and where the bag is wrong, for each number of trees"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="v"></p><p id="d"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Press New trees several times with one tree, and then several times with 60. What changes on the map each time, and what stays? Then look at which of the two lines in the lower picture keeps falling and which one levels off.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=80,B=60,GX=52,GY=40,b=1,seed=1,q=[2.9,1.4],X=[],r=D.rng(8),i,V,W,cur,places=[[2.9,1.4],[5,3.1],[7.6,1.2],[1,2.6]],pl=0,truth=[];
+function rule(x,y){return y>2.4+1.1*Math.sin(x*.85)?1:-1}
+for(i=0;i<N;i++){var x=r()*10,y=r()*5;X.push([x,y,r()<.14?-rule(x,y):rule(x,y)])}
+for(i=0;i<GX*GY;i++)truth.push(rule((i%GX+.5)*10/GX,(Math.floor(i/GX)+.5)*5/GY));
+// a full classification tree by the Gini rule; leaves are pure
+function grow(I){var n=I.length,s=0,k,j,f,best=null,bs=1e9;for(k=0;k<n;k++)s+=X[I[k]][2]>0;if(s==0||s==n)return s?1:-1;
+ for(f=0;f<2;f++){var J=I.slice().sort(function(a,c){return X[a][f]-X[c][f]}),l=0;for(k=1;k<n;k++){l+=X[J[k-1]][2]>0;if(X[J[k]][f]===X[J[k-1]][f])continue;var g=2*l*(k-l)/k+2*(s-l)*(n-k-s+l)/(n-k);if(g<bs-1e-12){bs=g;best=[f,(X[J[k]][f]+X[J[k-1]][f])/2,J,k]}}}
+ return[best[0],best[1],grow(best[2].slice(0,best[3])),grow(best[2].slice(best[3]))]}
+function ask(t,x,y){while(typeof t!='number')t=(t[0]?y:x)<t[1]?t[2]:t[3];return t}
+function bag(rr){var T=[],m=[],k,j;for(k=0;k<B;k++){var I=[];for(j=0;j<N;j++)I.push(rr.i(N));var t=grow(I),a=new Int8Array(GX*GY);for(j=0;j<a.length;j++)a[j]=ask(t,(j%GX+.5)*10/GX,(Math.floor(j/GX)+.5)*5/GY);T.push(t);m.push(a)}
+ // running vote; a tie leaves out the newest tree
+ var sum=new Int16Array(GX*GY),S=[],M=[];for(k=0;k<B;k++){var w=new Int8Array(GX*GY);for(j=0;j<w.length;j++){sum[j]+=m[k][j];w[j]=sum[j]?(sum[j]>0?1:-1):-m[k][j]}S.push(sum.slice());M.push(w)}return{T:T,m:m,S:S,M:M}}
+function off(a,c){for(var s=0,j=0;j<a.length;j++)s+=a[j]!=c[j];return s/a.length}
+function make(){var rr=D.rng(seed*1000+3);V=bag(rr);W=bag(rr);cur={dis:[],err:[],one:0};for(var k=0;k<B;k++){cur.dis.push(off(V.M[k],W.M[k]));cur.err.push((off(V.M[k],truth)+off(W.M[k],truth))/2);cur.one+=off(V.m[k],truth)/B}}
+var P=D.plot('cv',{x:[0,10],y:[0,5],ratio:.62}),Q=D.plot('cu',{x:[0,B+2],y:[0,.4],ratio:.46,pad:[44,12,28,36]});
+var sl=D.slider('ui',{id:'b',label:'Trees',min:1,max:B,step:1,value:b,on:function(v){run.stop();b=v;draw()}}),run=D.play(function(){if(b>=B)return false;sl.set(++b);draw();return b<B},90);
+D.buttons('ui',['Add a tree','Run','New trees','Move the marker'],function(k){if(k==0){run.stop();b=Math.min(B,b+1);sl.set(b)}else if(k==1){if(b>=B){b=1;sl.set(1)}run.start()}else if(k==2){seed++;make()}else q=places[++pl%4].slice();draw()});
+function votes(){for(var s=0,k=0;k<b;k++)s+=ask(V.T[k],q[0],q[1])>0;return s}
+function draw(){var g=P.begin().g,S=V.S[b-1],M=V.M[b-1],j,cx=10/GX,cy=5/GY;for(j=0;j<S.length;j++){var x=j%GX,y=Math.floor(j/GX),s=S[j]/b;g.fillStyle=(M[j]>0?'rgba(194,87,26,':'rgba(42,120,214,')+(.1+.32*Math.abs(s))+')';var a=Math.round(P.X(x*cx)),c=Math.round(P.Y((y+1)*cy));g.fillRect(a,c,Math.round(P.X((x+1)*cx))-a,Math.round(P.Y(y*cy))-c)}
+ for(j=0;j<S.length;j++){x=j%GX;y=Math.floor(j/GX);if(x<GX-1&&M[j]!=M[j+1])P.line([x*cx+cx,y*cy],[x*cx+cx,y*cy+cy],D.ink,1.5);if(y<GY-1&&M[j]!=M[j+GX])P.line([x*cx,y*cy+cy],[x*cx+cx,y*cy+cy],D.ink,1.5)}
+ X.forEach(function(p){P.dot(p[0],p[1],p[2]>0?D.orange:D.blue,4.5,p[2]>0?'s':'o','#fff')});P.dot(q[0],q[1],'#fff',10,'o',true).dot(q[0],q[1],D.ink,3);
+ function L(a){return a.map(function(v,k){return[k+1,v]})}Q.begin().axes([1,20,40,60],[0,.1,.2,.3,.4],'number of trees','',null,D.pct).path(L(cur.dis),D.purple,2.5,null,[6,4]).path(L(cur.err),D.green,2.5).dot(b,cur.dis[b-1],D.purple,7,'t','#fff').dot(b,cur.err[b-1],D.green,7,'o','#fff');
+ Q.text('dashed: two bags disagree',0,.4,D.purple,'left',13,-36,-14,1);if(Q.W>340)Q.text('solid: wrong',B+2,.4,D.green,'right',13,0,-14,1);else Q.text('solid: wrong',B+2,.4,D.green,'right',12,4,-14,1);
+ var o=votes(),t=2*o==b;D.say('v',b==1?'There is one tree. At the marker it says '+(o?'orange':'blue')+'.':'At the marker, '+o+' of '+b+' trees vote orange and '+(b-o)+' vote blue.'+(t?' On a tie, the newest tree is left out.':''));
+ D.say('d',b==1?'A second tree, grown on another redraw of the points, disagrees with this one on '+D.pct(cur.dis[0])+' of the map.':'A second bag of '+b+' trees disagrees with this one on '+D.pct(cur.dis[b-1])+' of the map.');
+ D.say('e','The hidden rule is a smooth wave, and about 14 percent of the labels were flipped. A single tree is wrong on about '+D.pct(cur.one)+' of the map'+(b==1?'.':', and the bags of '+b+' are wrong on '+D.pct(cur.err[b-1])+'.'))}
+P.drag({points:function(){return[q]},move:function(i,x,y){q=[x,y];draw()},press:function(x,y){q=[x,y];draw()}});make();D.ready(draw);window.T={state:function(){return{b:b,q:q,votes:votes(),dis:cur.dis,err:cur.err,one:cur.one,seed:seed}},V:function(){return V},ask:ask,X:X};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

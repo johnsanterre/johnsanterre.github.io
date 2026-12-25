@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Change the view, then draw a line</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Change the view, then draw a line</h1>
+<p>No straight line splits two rings. Bend the view, so that each point is placed by its distance from the center and its angle instead of by x and y. Nothing about the points changes except the way they are described. Drag the handles to place the line in the bent view.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The points in the current view, with a movable straight line"></canvas></div>
+<div><div id="ui"></div><canvas id="q" aria-label="The same points in the first view, shaded by the side of the line they fall on"></canvas><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Split the rings without a mistake, and look at the shape of the same line in the first view. Then find a data set for which bending makes the problem harder. What happened to the group on the left?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var kind=0,b=0,ang=20,off=0,flip,err,S,X,play,n=120;
+function make(k){var r=D.rng(k+2),A=[];for(var i=0;i<n;i++){var c=i%2,t=(2*((i>>1)+r())/(n/2)-1)*Math.PI,q;if(k==0){q=c?1.6+.11*r.n():.75+.13*r.n();A.push([q*Math.cos(t),q*Math.sin(t),c])}else if(k==1){q=(c?1.45:.75)+.35*t/Math.PI+.06*r.n();A.push([q*Math.cos(t),q*Math.sin(t),c])}else A.push([(c?1:-1)+.33*r.n(),.38*r.n(),c])}return A}
+// the bent view: across is 2 times the distance minus 2, up is the angle with a half turn as 2; a view in between is a straight mix of both
+function view(x,y){var r=Math.hypot(x,y),t=Math.atan2(y,x);return[(1-b)*x+b*(2*r-2),(1-b)*y+b*t/Math.PI*2]}
+var P=D.plot('cv',{x:[-2.35,2.35],y:[-2.35,2.35],ratio:.96,equal:true,pad:[20,0,0,20]}),Q=D.plot('q',{x:[-2.2,2.2],y:[-2.2,2.2],ratio:.55,equal:true});
+D.buttons('ui',['Rings','Spirals','Groups'],function(k){play.stop();kind=k;X=make(k);draw()},{pick:0,label:'Data'});
+var sb=D.slider('ui',{id:'b',label:'Bend',min:0,max:1,step:.02,value:0,show:function(v){return D.pct(v)},on:function(v){play.stop();b=v;draw()}}),sa=D.slider('ui',{id:'ang',label:'Line angle',min:-90,max:90,step:1,value:ang,show:function(v){return D.fmt(v,0)+'°'},on:function(v){ang=v;draw()}}),so=D.slider('ui',{id:'off',label:'Line shift',min:-2.2,max:2.2,step:.05,value:off,on:function(v){off=v;draw()}});
+var to=1;play=D.play(function(){b=to?Math.min(1,b+.04):Math.max(0,b-.04);if(Math.abs(b-to)<.02)b=to;sb.set(b);draw();return b!=to},40);
+D.buttons('ui',['Bend or unbend','Find the best line'],function(k){if(k==0){to=b<.5?1:0;play.start()}else{play.stop();var z=best();ang=z.a;off=z.o;sa.set(ang);so.set(off);draw()}});
+function nor(a){a=a*Math.PI/180;return[Math.sin(a),-Math.cos(a)]}
+function miss(U,a,o){var u=nor(a),e=0;U.forEach(function(p){if((u[0]*p[0]+u[1]*p[1]-o>0?1:0)!=p[2])e++});return e}
+// every angle in steps of 2 degrees, and every gap between neighboring points for the shift
+function best(){var U=X.map(function(p){return view(p[0],p[1]).concat(p[2])}),z={e:1e9};for(var a=-90;a<90;a+=2){var u=nor(a),s=U.map(function(p){return[u[0]*p[0]+u[1]*p[1],p[2]]}).sort(function(x,y){return x[0]-y[0]}),e=n/2;for(var i=0;i<n;i++){e+=s[i][1]?1:-1;var m=Math.min(e,n-e),o=i<n-1?(s[i][0]+s[i+1][0])/2:s[i][0]+.1,w=i<n-1?s[i+1][0]-s[i][0]:0;if(Math.abs(o)<=2.2&&(m<z.e||m==z.e&&w>z.w*1.15))z={e:m,a:a,o:o,w:w}}}return z}
+function hands(){var u=nor(ang);return[1.5,-1.5].map(function(t){return[off*u[0]-t*u[1],off*u[1]+t*u[0]]})}
+function side(x,y){var u=nor(ang);return(u[0]*x+u[1]*y-off>0)!=flip}
+function draw(){var U=X.map(function(p){return view(p[0],p[1]).concat(p[2])}),e=miss(U,ang,off),i,j;flip=e>n/2;err=Math.min(e,n-e);
+ var g=P.begin().g,u=nor(ang),s=flip?-1:1,h=hands(),d=[-u[1]*9,u[0]*9],c=[off*u[0],off*u[1]],A=[c[0]+d[0],c[1]+d[1]],B=[c[0]-d[0],c[1]-d[1]];P.clip();[1,-1].forEach(function(k){P.path([A,B,[B[0]+k*s*9*u[0],B[1]+k*s*9*u[1]],[A[0]+k*s*9*u[0],A[1]+k*s*9*u[1]]],null,0,k>0?'#fbe9df':'#e6effa')});P.line(A,B,D.ink,3);g.restore();
+ U.forEach(function(p){P.dot(p[0],p[1],p[2]?D.orange:D.blue,4.5,p[2]?'s':'o','rgba(255,255,255,.8)')});h.forEach(function(q){P.dot(q[0],q[1],D.ink,9,'o','#fff')});
+ P.text(b==0?'x':b==1?'distance from the center':'from x to distance',2.35,-2.35,D.ink2,'right',12,-4,10);g.save();g.translate(P.X(-2.35)-10,P.Y(2.35));g.rotate(-Math.PI/2);g.textAlign='right';g.fillText(b==0?'y':b==1?'angle':'from y to angle',-4,0);g.restore();
+ Q.begin();var m=64,w=Q.H/m;for(i=0;i<m;i++)for(j=0;j<m;j++){var v=Q.inv(Q.X(-2.2)+(i+.5)*w,(j+.5)*w),k=view(v[0],v[1]);Q.g.fillStyle=side(k[0],k[1])?'#f8dccb':'#d3e3f7';Q.g.fillRect(Q.X(-2.2)+i*w,j*w,w+.6,w+.6)}
+ X.forEach(function(p){Q.dot(p[0],p[1],p[2]?D.orange:D.blue,3,p[2]?'s':'o')});Q.text('first',-2.2,1.9,D.ink2,'right',12,-6).text('view',-2.2,1.9,D.ink2,'right',12,-6,15);
+ var z=best();S={err:err,best:z};D.say('s','The line puts '+err+' of the 120 points on the wrong side. '+(err<=z.e?'A search over many lines finds no better one in this view.':'The best line that a search finds in this view leaves '+z.e+' wrong.'));
+ D.say('w',b==0?'This is the first view, so the line is straight in both pictures.':b==1?(Math.abs(Math.abs(ang)-90)<.5?'An upright line here means one fixed distance from the center, which is a circle in the first view.':'A straight line in this view is a curve in the first view.'):'The view is partly bent. The small picture shows what the line means for the points as they were first drawn.')}
+P.drag({points:hands,move:function(i,x,y){var h=hands();h[i]=[x,y];var dx=h[0][0]-h[1][0],dy=h[0][1]-h[1][1];if(Math.hypot(dx,dy)<.2)return;var a=Math.atan2(dy,dx)*180/Math.PI;a=a>90?a-180:a<-90?a+180:a;var u=nor(a);ang=a;off=Math.max(-2.2,Math.min(2.2,u[0]*x+u[1]*y));sa.set(a);so.set(off);draw()}});
+X=make(0);window.T={state:function(){return{b:b,ang:ang,off:off,err:err,S:S,X:X,flip:flip,hands:hands()}},time:function(){var t=performance.now();draw();return performance.now()-t}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The widest street</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The widest street</h1>
+<p>A line that separates two classes has an empty street around it. The street reaches to the nearest point, so its width shows how much room the line leaves. Drag the round handle to slide the line and the diamond handle to turn it.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Circles and squares with a movable line and the empty street around it"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="t"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the street as wide as you can, and then press Widest street. Now drag a point that has no ring, far from the street. Then drag one that has a ring. Why does the line answer to only one of them?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[[-2.6,1.9],[-1.2,2.6],[-3,.1],[-1.4,.7],[.1,1.6],[-2.2,-1.2],[-.4,3.1],[.9,-1.7],[2.4,-.4],[1.5,.2],[3.1,1.5],[2.6,-2.3],[-.2,-2.9],[3.3,-1.2]],Y=X.map(function(p,i){return i<7?1:-1}),th=162,b=0,wide=false;
+var P=D.plot('cv',{x:[-4,4],y:[-3.6,3.6],ratio:.9,equal:true});
+var M=D.buttons('ui',['My line','Widest street'],function(k){wide=!!k;draw()},{pick:0,label:'Which line'});function mine(){wide=false;M.set(0)}
+var sa=D.slider('ui',{id:'th',label:'Turn',min:0,max:360,step:1,value:th,show:function(v){return D.fmt(v,0)+'\u00b0'},on:function(v){mine();th=v;draw()}}),sb=D.slider('ui',{id:'b',label:'Slide',min:-3,max:3,step:.05,value:b,on:function(v){mine();b=v;draw()}});
+// free room between the classes along direction n: lowest circle minus highest square
+function room(n){var l=1e9,h=-1e9;X.forEach(function(p,i){var z=n[0]*p[0]+n[1]*p[1];if(Y[i]>0)l=Math.min(l,z);else h=Math.max(h,z)});return[l-h,(l+h)/2]}
+// the widest street is square to the shortest join of the two hulls: either point to point, or square to an edge of one class
+function best(){var o=null;function tryN(x,y){var r=Math.hypot(x,y);if(r<1e-9)return;var n=[x/r,y/r],g=room(n);if(!o||g[0]>o.w+1e-12)o={w:g[0],b:g[1],n:n}}X.forEach(function(p,i){X.forEach(function(q,j){if(j<=i)return;var x=p[0]-q[0],y=p[1]-q[1];if(Y[i]!=Y[j]){tryN(x,y);tryN(-x,-y)}else{tryN(-y,x);tryN(y,-x)}})});return o}
+function draw(){var B=best(),okB=B.w>1e-9;if(wide&&okB){b=B.b;th=(Math.atan2(B.n[1],B.n[0])*180/Math.PI+360)%360}var n=wide&&okB?B.n:[Math.cos(th*Math.PI/180),Math.sin(th*Math.PI/180)],z=X.map(function(p){return n[0]*p[0]+n[1]*p[1]-b}),w=z.filter(function(v,i){return v*Y[i]<=0}).length,flip=w==X.length,h=Math.min.apply(0,z.map(Math.abs)),good=(!w||flip)&&!(wide&&!okB),d=[-n[1],n[0]],e=function(s,t){return[n[0]*s+d[0]*t,n[1]*s+d[1]*t]};
+ sa.set(th);sb.set(b);P.begin();if(good&&h>0){P.path([e(b-h,-12),e(b-h,12),e(b+h,12),e(b+h,-12)],null,0,'rgba(47,125,79,.16)');[-h,h].forEach(function(s){P.line(e(b+s,-12),e(b+s,12),D.green,1.5,[6,5])})}P.line(e(b,-12),e(b,12),D.ink,3);
+ var T=[];X.forEach(function(p,i){var on=good&&Math.abs(Math.abs(z[i])-h)<1e-6;if(on)T.push(i);P.dot(p[0],p[1],Y[i]>0?D.blue:D.orange,7,Y[i]>0?'o':'s',!good&&!flip&&z[i]*Y[i]<=0);if(on){P.g.strokeStyle=D.green;P.g.lineWidth=3;P.g.beginPath();P.g.arc(P.X(p[0]),P.Y(p[1]),13,0,7);P.g.stroke()}});
+ P.dot(e(b,0)[0],e(b,0)[1],'#fff',9,'o',true);var H=e(b,2);P.g.save();P.g.translate(P.X(H[0]),P.Y(H[1]));P.g.rotate(Math.PI/4);P.g.fillStyle='#fff';P.g.strokeStyle=D.ink;P.g.lineWidth=2.5;P.g.fillRect(-8,-8,16,16);P.g.strokeRect(-8,-8,16,16);P.g.restore();
+ D.say('s',wide&&!okB?'The two classes overlap now, so no line separates them and there is no street.':good?'The line separates the classes, and its street is '+D.fmt(2*h)+' wide.'+(wide?' No other line has a wider one.':''):'The line does not separate the classes. '+(Math.min(w,X.length-w)==1?'1 point is':Math.min(w,X.length-w)+' points are')+' on the wrong side, so there is no empty street.');
+ D.say('t',wide&&!okB?'Drag the points apart again.':!good?(okB?'A street '+D.fmt(B.w)+' wide exists for these points.':'The classes overlap, so no line can separate them.'):wide?'The '+T.length+' ringed points touch the edge of the street. They are the support vectors, and they alone hold it in place.':(T.length==1?'Only one point stops the street from growing.':T.length+' points stop the street from growing.')+' The widest street possible here is '+D.fmt(B.w)+'.');
+ window.T={state:function(){return{X:X,Y:Y,n:n,b:b,h:h,good:good,best:B,T:T,wide:wide}},H:function(){return[e(b,0),e(b,2)]}}}
+function hs(){return T.H()}
+P.drag({points:function(){return hs().concat(X)},move:function(i,x,y){if(i>1)X[i-2]=[x,y];else{var t=th*Math.PI/180,n=[Math.cos(t),Math.sin(t)];mine();if(!i)b=Math.max(-3,Math.min(3,n[0]*x+n[1]*y));else{var c=hs()[0];if(Math.hypot(x-c[0],y-c[1])>.4)th=(Math.atan2(y-c[1],x-c[0])*180/Math.PI-90+720)%360}}draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

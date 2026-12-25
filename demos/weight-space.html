@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Every point is a line</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Every point is a line</h1>
+<p>The lower picture is a map of all possible lines. Going right makes the line steeper and going up raises it. Click anywhere on the map, or drag the marker, and the line for that place appears on the data above.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Five data points and the line for the chosen slope and intercept"></canvas><canvas id="map" aria-label="Map of slope and intercept, darker where the loss is higher, with a movable marker"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="t"></p></div></div></div>
+<p class="try"><b>Try this</b>Walk the marker down to the lightest place on the map. Then find two places with the same loss whose lines look very different. Why is the valley slanted, so that a steeper line needs a lower intercept?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[[.6,1.6],[1.4,1.3],[2.4,2.9],[3.3,2.7],[4.4,4.1]],w=[-.5,3.4],low=null,tried=[];
+var P=D.plot('cv',{x:[0,5],y:[-1,6],ratio:.56,pad:[30,10,10,34]}),Q=D.plot('map',{x:[-1,2],y:[-2,4],ratio:.64,pad:[34,12,26,36]});
+var a=D.slider('ui',{id:'m',label:'Slope',min:-1,max:2,step:.05,value:w[0],on:function(v){go(v,w[1])}}),b=D.slider('ui',{id:'b',label:'Intercept',min:-2,max:4,step:.05,value:w[1],on:function(v){go(w[0],v)}});
+D.buttons('ui',['Clear the trail'],function(){tried=[w.slice()];low=loss(w[0],w[1]);draw()});
+function loss(m,c){return X.reduce(function(s,p){var r=p[1]-m*p[0]-c;return s+r*r},0)/X.length}
+function r2(v){return Math.round(v*20)/20}
+function go(m,c){w=[r2(m),r2(c)];tried.push(w.slice());if(tried.length>60)tried.shift();low=Math.min(low,loss(w[0],w[1]));a.set(w[0]);b.set(w[1]);draw()}
+// loss = least + quadratic form around the best weights, so every level is an ellipse
+var n=X.length,mx=X.reduce(function(s,p){return s+p[0]/n},0),my=X.reduce(function(s,p){return s+p[1]/n},0),sxx=X.reduce(function(s,p){return s+p[0]*p[0]/n},0),v=sxx-mx*mx,W=[X.reduce(function(s,p){return s+(p[0]-mx)*(p[1]-my)/n},0)/v];W[1]=my-W[0]*mx;var least=loss(W[0],W[1]);
+function ring(l){var r=Math.sqrt(l-least),o=[];for(var i=0;i<=90;i++){var t=i/90*2*Math.PI,m=r*Math.cos(t)/Math.sqrt(v);o.push([W[0]+m,W[1]-mx*m+r*Math.sin(t)])}return o}
+var lev=[.2,.5,1,2,4,7,11,16,22,30,40];
+function draw(){var L=loss(w[0],w[1]);
+ P.begin().axes([0,1,2,3,4,5],[0,2,4,6],'x','y');P.clip();X.forEach(function(p){P.line(p,[p[0],w[0]*p[0]+w[1]],D.orange,2,[5,4])});P.line([0,w[1]],[5,5*w[0]+w[1]],D.blue,3);P.g.restore();X.forEach(function(p){P.dot(p[0],p[1],D.ink,6,'s')});
+ Q.begin();Q.clip();Q.rect(-1,-2,2,4,'rgb(158,184,214)');for(var i=lev.length-1;i>=0;i--){var k=(i+1)/(lev.length+1),c=function(z){return Math.round(255+(z-255)*k)};Q.path(ring(lev[i]),'#fff',1,'rgb('+c(158)+','+c(184)+','+c(214)+')')}Q.path(tried,'rgba(11,11,11,.35)',1.5);tried.forEach(function(p){Q.dot(p[0],p[1],'rgba(11,11,11,.35)',2.5)});Q.g.restore();
+ [-1,0,1,2].forEach(function(t){Q.text(String(t),t,-2,D.ink2,'center',12,0,11)});[-2,0,2,4].forEach(function(t){Q.text(String(t),-1,t,D.ink2,'right',12,-6,t==4?5:t==-2?-3:0)});Q.text('slope of the line',2,-2,D.ink2,'right',12,0,26);Q.text('intercept',-1,4,D.ink2,'left',12,-26,-13);Q.dot(w[0],w[1],D.blue,9,'o','#fff');
+ D.say('s','This place on the map is the line y = '+D.fmt(w[0])+'x '+(w[1]<0?'- ':'+ ')+D.fmt(Math.abs(w[1]))+'. Its loss, the mean squared miss, is '+D.fmt(L)+'.');
+ D.say('t',L-least<.01?'You are at the bottom of the bowl. No line has a loss much below this one.':'The lowest loss you have seen is '+D.fmt(low)+'. '+(L<low+.005?'You are there now.':'You are above it now.')+' Lighter blue means lower.');
+ window.T={state:function(){return{X:X,w:w,L:L,low:low,W:W,least:least,ring:ring(4)}}}}
+Q.drag({points:function(){return[w]},move:function(i,x,y){go(x,y)},press:function(x,y){go(Math.max(-1,Math.min(2,x)),Math.max(-2,Math.min(4,y)))}});low=loss(w[0],w[1]);tried=[w.slice()];D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

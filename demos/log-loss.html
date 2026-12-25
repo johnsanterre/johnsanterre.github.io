@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The price of being sure and wrong</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The price of being sure and wrong</h1>
+<p>A forecaster gives a probability of rain, and then the day comes. Log loss and squared error both charge for the gap between the forecast and what happened. Drag along the curves to change the forecast.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Log loss and squared error for every forecast probability, with the chosen forecast marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">Charge</th><th scope="col">Compared with saying 50%</th></tr><tr><th scope="row">Log loss</th><td id="l1"></td><td id="l2"></td></tr><tr><th scope="row">Squared error</th><td id="q1"></td><td id="q2"></td></tr></table><p id="s" style="margin-top:8px"></p><p id="h"></p></div></div></div>
+<p class="try"><b>Try this</b>Say 10% on a day when it rains, and then halve the forecast to 5% and to 2.5%. How much does each halving add under each loss? Which loss would make you more careful about ever saying 0%?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var y=1,p=.1,P=D.plot('cv',{x:[0,1],y:[0,7],ratio:.78,pad:[32,22,26,36]});
+function ll(p){return-Math.log(y?p:1-p)}function sq(p){return(p-y)*(p-y)}
+D.buttons('ui',['It rained','It stayed dry'],function(k){y=k?0:1;draw()},{pick:0,label:'What happened'});
+var a=D.slider('ui',{id:'p',label:'Forecast',min:.1,max:99.9,step:.1,value:10,show:function(v){return D.fmt(v,1)+'%'},on:function(v){p=v/100;draw()}});
+D.buttons('ui',['Halve it','Say 50%'],function(k){p=k?.5:Math.max(.001,Math.round(p*500)/1000);a.set(p*100);draw()});
+function draw(){var L=ll(p),S=sq(p),r=y?p:1-p;P.begin().axes([0,.25,.5,.75,1],[0,1,2,3,4,5,6,7],'forecast probability of rain','',function(v){return D.pct(v)}).text('charge',0,7,D.ink2,'left',12,-24,-13);
+ var q=[];for(var i=0;i<=200;i++){var o=Math.pow(10,-3*i/200);q.push([y?o:1-o,-Math.log(o)])}P.path(q,D.blue,3).fn(sq,D.orange,3,[9,5]);P.line([p,0],[p,Math.min(7,L)],D.line,2);
+ var e=y?'right':'left',x=y?1:0,k=y?-4:4;P.text('log loss, solid',x,5.6,D.blue,e,13,k,0,1).text('squared error, dashed',x,5.6,D.orange,e,13,k,20,1);
+ P.dot(p,L,D.blue,9,'o','#fff').dot(p,S,D.orange,8,'s','#fff');
+ var u=function(v){return v<.05?'almost nothing':D.fmt(v,1)+' times'};D.say('l1',D.fmt(L,3));D.say('l2',u(L/ll(.5)));D.say('q1',D.fmt(S,3));D.say('q2',u(S/.25));
+ var f=D.pct(p,1)+' rain';D.say('s',(y?'It rained':'It stayed dry')+' after a forecast of '+f+'. '+(r<.0999?'The forecast was sure and wrong.':r<.4999?'The forecast leaned the wrong way.':r<.5001?'The forecast took no side.':r<.9001?'The forecast leaned the right way.':'The forecast was sure and right.')+' '+(L>ll(.5)*4?'Under log loss this one day costs as much as '+D.fmt(L/ll(.5),1)+' days of saying 50%. Under squared error no day can cost more than 4 of them.':r<.4999?'Both losses charge more than they would for saying 50%.':r<.5001?'This is the charge for not knowing.':'Both losses charge less than they would for saying 50%.'));
+ D.say('h','Squared error never charges more than 1. Log loss has no upper limit, because the logarithm falls without end as the probability given to what happened goes to zero.');
+ window.T={state:function(){return{p:p,y:y,L:L,S:S}}}}
+P.drag({points:function(){return[[p,ll(p)],[p,sq(p)],[p,1.5],[p,3]]},move:function(i,x){p=Math.max(.001,Math.min(.999,Math.round(x*200)/200));a.set(p*100);draw()},press:function(x){p=Math.max(.001,Math.min(.999,Math.round(x*200)/200));a.set(p*100);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

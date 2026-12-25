@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The best model for the job</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:8.6em 1fr 3.6em}</style></head><body><main>
+<h1>The best model for the job</h1>
+<p>A shop checks 10,000 orders a month for wrong addresses. Five models could do it. A better model makes fewer mistakes, but it takes longer to answer and more hours to look after. Set what each of these costs the shop, or drag the point on the map.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The monthly cost of five models, split into mistakes, waiting and upkeep"></canvas><canvas id="mp" aria-label="A map of which model is cheapest for each cost of a mistake and each cost of an hour of upkeep"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p></div>
+<p style="font-size:13px">The letters on the map name the cheapest model at each place. The error rates, the times and the hours are invented for this page. In a project you would measure them.</p></div></div>
+<p class="try"><b>Try this</b>Find a cost of a mistake that makes the most accurate model the right choice. Then leave that alone, and make the same model a bad choice in two different ways.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=10000,MD=[['A','rule list',.12,.01,2],['B','logistic regression',.08,.01,5],['C','boosted trees',.05,.05,14],['D','small neural network',.04,.2,30],['E','large neural network',.033,1.5,55]],le=.3,lh=Math.log10(60),w=.02,J={};
+function parts(m,e,h,w){return[N*m[2]*e,N*m[3]*w,m[4]*h]}function total(m,e,h,w){return N*m[2]*e+N*m[3]*w+m[4]*h}
+function best(e,h){var b=0,v=1e99;MD.forEach(function(m,i){var t=total(m,e,h,w);if(t<v-1e-9){v=t;b=i}});return b}
+function usd(v){return'$'+(v<10?v.toFixed(2):D.fmt(v,0))}function pw(l){var v=Math.pow(10,l);return v<10?Math.round(v*100)/100:Math.round(v)}
+var se=D.slider('ui',{id:'e',label:'One mistake',min:-1,max:2,step:.02,value:le,show:function(v){return usd(pw(v))},on:function(v){le=v;draw()}}),sh=D.slider('ui',{id:'h',label:'Hour of upkeep',min:1,max:2.4,step:.02,value:lh,show:function(v){return usd(pw(v))},on:function(v){lh=v;draw()}});D.slider('ui',{id:'w',label:'Second of waiting',min:0,max:.5,step:.01,value:w,show:function(v){return usd(v)},on:function(v){w=v;draw()}});
+D.buttons('ui',['Cheap gifts','Medical supplies'],function(k){le=k?1.8:-.6;lh=k?1.9:1.7;se.set(le);sh.set(lh);draw()});
+var P=D.plot('cv',{x:[0,1],y:[0,5.7],ratio:.56,pad:[10,10,6,6]}),Q=D.plot('mp',{x:[-1,2],y:[1,2.4],ratio:.52,pad:[44,14,24,36]}),TINT=['#e9e7df','#d6e5f7','#f6dfd2','#d8eadd','#e6d9ee'];
+function draw(){var e=pw(le),h=pw(lh),T=MD.map(function(m){return total(m,e,h,w)}),b=best(e,h),mx=Math.max.apply(0,T)||1;P.begin();
+ MD.forEach(function(m,i){var y=4.15-i,p=parts(m,e,h,w),x=0;P.text(m[0]+'  '+m[1]+', '+D.pct(m[2],1)+' wrong',0,y+.62,D.ink,'left',12.5,0,0,i==b);P.text((i==b&&P.W>400?'lowest  ':'')+usd(T[i]),1,y+.62,i==b?D.green:D.ink2,'right',12.5,0,0,i==b);p.forEach(function(v,k){P.rect(x,y+.02,x+v/mx,y+.32,[D.orange,D.purple,D.blue][k]);x+=v/mx});if(i==b)P.rect(0,y+.02,x,y+.32,null,D.ink,2)});
+ var g=P.g,x=10;[['mistakes',D.orange],['waiting',D.purple],['upkeep',D.blue]].forEach(function(l){g.fillStyle=l[1];g.fillRect(x,P.Y(5.4)-5,10,10);P.text(l[0],0,5.4,D.ink2,'left',12.5,x+4);x+=84});
+ Q.begin();var nx=90,ny=42,s=MD.map(function(){return[0,0,0]});for(var i=0;i<nx;i++)for(var j=0;j<ny;j++){var u=-1+3*(i+.5)/nx,v=1+1.4*(j+.5)/ny,k=best(Math.pow(10,u),Math.pow(10,v));s[k][0]++;s[k][1]+=u;s[k][2]+=v;Q.rect(-1+3*i/nx,1+1.4*j/ny,-1+3*(i+1)/nx+.004,1+1.4*(j+1)/ny+.004,TINT[k])}
+ [[-1,'$0.10'],[0,'$1'],[1,'$10'],[2,'$100']].forEach(function(a){Q.text(a[1],a[0],1,D.ink2,a[0]==2?'right':'center',12,0,10)});[[1.3,'$20'],[1.7,'$50'],[2.3,'$200']].forEach(function(a){Q.text(a[1],-1,a[0],D.ink2,'right',12,-5,0)});Q.text('cost of one mistake',2,1,D.ink2,'right',12,0,26).text('up: cost of an hour of upkeep',-1,2.4,D.ink2,'left',12,-38,-12);
+ s.forEach(function(a,k){if(a[0]>nx*ny*.012){var x=a[1]/a[0],y=a[2]/a[0];if(Math.hypot((x-le)*Q.sx,(y-lh)*Q.sy)<22)y+=(y<1.7?1:-1)*24/Q.sy;Q.text(MD[k][0],x,y,D.ink,'center',16,0,0,1)}});Q.dot(le,lh,D.ink,9,'o','#fff');
+ J={e:e,h:h,w:w,T:T,b:b,area:s.map(function(a){return a[0]/nx/ny}),MD:MD};var o=T.map(function(t,i){return i}).sort(function(a,b){return T[a]-T[b]||a-b});
+ D.say('t1','At these costs the best choice is '+MD[b][0]+', the '+MD[b][1]+', at '+usd(T[b])+' a month. Next is '+MD[o[1]][0]+', which costs '+(T[o[1]]-T[b]<.005?'the same.':usd(T[o[1]]-T[b])+' more.'));
+ D.say('t2',b==4?'This is also the most accurate model. Its fewer mistakes pay for its waiting and its upkeep.':'The most accurate model, E, would save '+usd(N*(MD[b][2]-MD[4][2])*e)+' in mistakes, but it would add '+usd(T[4]-T[b]+N*(MD[b][2]-MD[4][2])*e)+' in waiting and upkeep.')}
+Q.drag({points:function(){return[[le,lh]]},move:function(i,x,y){le=Math.round(x*50)/50;lh=Math.round(y*50)/50;se.set(le);sh.set(lh);draw()},press:function(x,y){if(x<-1||x>2||y<1||y>2.4)return;le=Math.round(x*50)/50;lh=Math.round(y*50)/50;se.set(le);sh.set(lh);draw()}});
+D.ready(draw);window.T={state:function(){return J}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

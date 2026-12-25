@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Growing a tree one question at a time</title><link rel="stylesheet" href="demo.css"><style>#tab td,#tab th{padding:0 7px;font-size:13px;line-height:19px;text-align:left;color:#767570}#tab tr.on td{color:#0b0b0b;background:#eaf1fb}#tab th{color:#52514e}button:disabled{opacity:.4;cursor:default}</style></head><body><main>
+<h1>Growing a tree one question at a time</h1>
+<p>Twelve houseplants, and one question: which ones thrive? Hunt's algorithm looks at a box that still mixes both answers and splits it with a question. Circles are plants that thrive and squares are plants that wilt. The first question here, about water, was a poor one. Choose a question for the outlined box, or let the computer pick the one with the most gain.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:pointer;touch-action:manipulation" aria-label="The decision tree so far, with the number of thriving and wilting plants in each box"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div><table id="tab"></table></div></div>
+<p class="try"><b>Try this</b>Start over and finish the tree by always taking the largest gain. Then start over again and begin with the pot. Both trees get all twelve plants right, so what did the poor first question cost? In one order a box ends up with no plants in it. What answer should it give?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var A=['light','water','pot'],V=[['dim','half','sun'],['yes','no'],['clay','tin']],Z=[[0,0,0,0],[0,0,1,0],[0,1,0,1],[0,1,1,1],[1,0,0,1],[1,1,1,1],[1,0,1,1],[2,0,0,1],[2,0,0,1],[2,0,1,0],[2,1,0,0],[2,1,1,0]],root,cur,q,small=0;
+function cnt(r){var t=r.filter(function(i){return Z[i][3]}).length;return[t,r.length-t]}
+function H(c){var n=c[0]+c[1];return c.reduce(function(s,v){return v?s-v/n*Math.log(v/n)/Math.LN2:s},0)}
+function parts(r,a){return V[a].map(function(_,v){return r.filter(function(i){return Z[i][a]===v})})}
+function gain(n,a){return H(cnt(n.r))-parts(n.r,a).reduce(function(s,p){return s+(p.length?p.length/n.r.length*H(cnt(p)):0)},0)}
+function node(r,used,up){var c=cnt(r),n={r:r,used:used,c:c,up:up,d:up?up.d+1:0};n.open=c[0]>0&&c[1]>0&&used.length<3;n.y=r.length?(c[0]>=c[1]?1:0):(up.c[0]>=up.c[1]?1:0);return n}
+function all(){var L=[];(function g(n){L.push(n);(n.kids||[]).forEach(g)})(root);return L}
+function split(a){if(!cur||cur.used.indexOf(a)>=0)return;var n=cur;n.a=a;n.open=false;n.g=gain(n,a);n.kids=parts(n.r,a).map(function(r,v){var k=node(r,n.used.concat(a),n);k.v=V[a][v];return k});q++;cur=all().filter(function(n){return n.open})[0]||null;if(!cur){var l=leaves();small=small?Math.min(small,l):l}last=n;draw()}
+var last;function leaves(){return all().filter(function(n){return!n.kids}).length}
+function best(n){var b=-1,g=-1;A.forEach(function(_,a){if(n.used.indexOf(a)<0){var v=gain(n,a);if(v>g+1e-12){g=v;b=a}}});return b}
+function start(){root=node(Z.map(function(_,i){return i}),[],null);cur=root;q=0;last=null;draw()}
+var B=D.buttons('ui',['Light?','Water?','Pot?'],split,{label:'Ask the outlined box about'}),B2=D.buttons('ui',['Largest gain','Start over'],function(k){if(k)start();else if(cur)split(best(cur))});
+var P=D.plot('cv',{x:[0,1],y:[0,1],ratio:.8});
+function place(){var k=0;(function g(n){if(!n.kids){n.x=k+.5;k++}else{n.kids.forEach(g);n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2}})(root);return k}
+function draw(){var n=place(),w=P.c.clientWidth;P.o.ratio=400/w;P.o.x=[Math.min(0,n/2-1.5),Math.max(n,n/2+1.5)];P.o.y=[400,0];P.begin();var y=function(n){return 34+n.d*106};
+ all().forEach(function(n){(n.kids||[]).forEach(function(k){P.line([n.x,y(n)+38],[k.x,y(k)-34],D.line,1.5);P.text(k.v,k.x,y(k)-26,D.ink2,'center',12)});if(n.kids)P.text(A[n.a]+'?',n.x,y(n)+29,D.ink,'center',13,0,0,1)});
+ all().forEach(function(n){var x=P.X(n.x),g=P.g,Y=y(n);if(n.kids||n.open){g.fillStyle=n===cur?'#eaf1fb':'#fff';g.strokeStyle=n===cur?D.blue:D.gray;g.lineWidth=n===cur?3:1.2;var h=P.sx<38?12.5:18,u=(h<15?5:6)/P.sx;g.fillRect(x-h,Y-19,2*h,38);g.strokeRect(x-h,Y-19,2*h,38);P.dot(n.x-u,Y-9,D.green,4.5).text(String(n.c[0]),n.x+u,Y-9,D.ink,'center',13,0,1).dot(n.x-u,Y+9,D.orange,4.5,'s').text(String(n.c[1]),n.x+u,Y+9,D.ink,'center',13,0,1)}
+  else{P.dot(n.x,Y,n.r.length?(n.y?D.green:D.orange):'#fff',P.sx<38?11.5:14,n.y?'o':'s',n.r.length?null:(n.y?D.green:D.orange)).text(String(n.r.length),n.x,Y,n.r.length?'#fff':D.ink,'center',13,0,1,1)}});
+ var on=(cur||{r:[]}).r;D.$('tab').innerHTML='<tr><th>light</th><th>water</th><th>pot</th><th>plant</th></tr>'+Z.map(function(z,i){return'<tr'+(on.indexOf(i)>=0?' class="on"':'')+'><td>'+V[0][z[0]]+'</td><td>'+V[1][z[1]]+'</td><td>'+V[2][z[2]]+'</td><td><span style="color:'+(z[3]?D.green:D.orange)+'">'+(z[3]?'●':'■')+'</span> '+(z[3]?'thrives':'wilts')+'</td></tr>'}).join('');
+ B.el.forEach(function(e,a){e.disabled=!cur||cur.used.indexOf(a)>=0});B2.el[0].disabled=!cur;
+ var t='';if(last){var pure=last.kids.filter(function(k){return k.r.length&&!k.open}).length,em=last.kids.filter(function(k){return!k.r.length})[0];t='Asking about '+A[last.a]+' gained '+last.g.toFixed(2)+' bits and finished '+(pure?pure+' of its '+last.kids.length+' boxes. ':'none of its boxes. ');if(em)t+='No plant has '+A[last.a]+' "'+em.v+'" here, so that box '+(last.c[0]===last.c[1]?'copies the box above it. That is a tie, and this page settles ties as "thrives". ':'takes the more common answer of the box above it. ')}
+ if(cur)D.say('a',t+'The outlined box mixes '+cur.c[0]+' that thrive with '+cur.c[1]+' that '+(cur.c[1]==1?'wilts':'wilt')+', so it needs a question. Its plants are marked in the table.');else D.say('a',t+'Every box now holds one answer, so the algorithm stops. The tree has '+q+' questions and '+leaves()+' leaves.');
+ D.say('b',cur?'Gain here: '+A.map(function(a,i){return cur.used.indexOf(i)<0?a+' '+gain(cur,i).toFixed(2):''}).filter(Boolean).join(', ')+'.':'The smallest tree you have finished has '+small+' leaves.')}
+P.c.addEventListener('click',function(e){var r=P.c.getBoundingClientRect(),x=e.clientX-r.left,Y=e.clientY-r.top;var b=30,k=null;all().forEach(function(n){var d=Math.hypot(P.X(n.x)-x,34+n.d*106-Y);if(n.open&&d<b){b=d;k=n}});if(k){cur=k;draw()}});
+start();split(1);D.ready(draw);window.T={Z:Z,state:function(){return{q:q,done:!cur,leaves:leaves(),small:small,cur:cur&&{r:cur.r,used:cur.used,c:cur.c},gains:cur&&A.map(function(_,a){return gain(cur,a)}),nodes:all().map(function(n){return{r:n.r,d:n.d,x:P.X(n.x),y:34+n.d*106,open:n.open,leaf:!n.kids,ans:n.y,c:n.c,up:n.up?n.up.c:null}}),W:P.W}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

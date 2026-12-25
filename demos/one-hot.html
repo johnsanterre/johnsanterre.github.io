@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Giving categories numbers</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Giving categories numbers</h1>
+<p>A survey asks people how they travel to work, and a model needs numbers. One way gives each answer a code in a single column. The other gives each answer a column of its own. Drag the codes along the line, or use the sliders.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The three ways to travel, placed by the numbers that stand for them, with the distance between each pair"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"></table><p id="s" style="margin-top:8px"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Nothing in the survey says that two of the answers are more alike than the others. Choose three different codes that put all three pairs at the same distance. If you cannot, explain why, and then look at the one-hot columns.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Bike','Bus','Car'],C=[1,2,3],H=0,col=[D.blue,D.orange,D.green],sh=['o','s','t'],pr=[[0,1],[1,2],[0,2]];
+var P=D.plot('cv',{x:[-.4,6.4],y:[-1.6,7],ratio:.78,pad:[14,14,8,8]});
+D.buttons('ui',['One column of codes','One-hot columns'],function(k){H=k;draw()},{pick:0,label:'Encoding'});
+var S=N.map(function(n,i){return D.slider('ui',{id:'c'+i,label:n,min:0,max:6,step:1,value:C[i],on:function(v){C[i]=v;draw()}})});
+function row(i){return H?[0,1,2].map(function(k){return k==i?1:0}):[C[i]]}
+function dist(i,j){var a=row(i),b=row(j);return Math.sqrt(a.reduce(function(s,v,k){return s+(v-b[k])*(v-b[k])},0))}
+function tag(s,x,y,col){var g=P.g;g.font='650 14px system-ui,-apple-system,"Segoe UI",sans-serif';var w=g.measureText(s).width;g.fillStyle='#fff';g.fillRect(x-w/2-4,y-10,w+8,20);g.fillStyle=col||D.ink;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+function draw(){P.begin();if(P.W<60)return;var g=P.g,i;S.forEach(function(s){s.label.style.display=H?'none':''});
+ if(!H){P.line([0,0],[6,0],D.line,2);for(i=0;i<=6;i++){P.line([i,-.12],[i,.12],D.line,1);P.text(String(i),i,-.62,D.ink2,'center',12)}
+  var lab=[];pr.forEach(function(p){var a=C[p[0]],b=C[p[1]],d=Math.abs(a-b);if(!d)return;g.strokeStyle=D.ink2;g.lineWidth=1.5;g.beginPath();g.ellipse(P.X((a+b)/2),P.Y(0),d/2*P.sx,(.7+d*.85)*P.sy,0,Math.PI,2*Math.PI);g.stroke();lab.push([(a+b)/2,.7+d*.85,d])});
+  lab.forEach(function(l){tag(D.fmt(l[2]),P.X(l[0]),P.Y(l[1]))});
+  // answers that share a code are drawn side by side
+  C.forEach(function(c,i){var same=[0,1,2].filter(function(j){return C[j]===c}),k=same.indexOf(i)-(same.length-1)/2;P.dot(c+k*18/P.sx,0,col[i],10,sh[i],'#fff')});
+  N.forEach(function(n,i){P.dot(.9+i*1.9,-1.3,col[i],6,sh[i]).text(n,.9+i*1.9,-1.3,D.ink,'left',13,11,0)})}
+ else{var cx=P.W/2,cy=P.H*.56,R=P.H*.36,A=[[-Math.sin(Math.PI/3),.5],[0,-1],[Math.sin(Math.PI/3),.5]].map(function(v){return[cx+R*v[0],cy+R*v[1]]});
+  A.forEach(function(a){g.strokeStyle=D.line;g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(a[0],a[1]);g.stroke()});g.strokeStyle=D.ink;g.lineWidth=2;g.beginPath();A.forEach(function(a,i){i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])});g.closePath();g.stroke();
+  pr.forEach(function(p){tag(D.fmt(dist(p[0],p[1])),(A[p[0]][0]+A[p[1]][0])/2,(A[p[0]][1]+A[p[1]][1])/2)});
+  A.forEach(function(a,i){var q=P.inv(a[0],a[1]);P.dot(q[0],q[1],col[i],10,sh[i],'#fff');P.text(N[i]+' ('+row(i).join(', ')+')',q[0],q[1],D.ink,'center',13,0,i==1?-22:24)});P.g.beginPath();P.g.arc(cx,cy,3,0,7);P.g.fillStyle=D.ink2;P.g.fill();P.text('(0, 0, 0)',P.inv(cx,0)[0],P.inv(0,cy)[1],D.ink2,'center',12,0,16)}
+ D.$('tab').innerHTML='<tr><th style="text-align:left">Answer</th>'+(H?N.map(function(n){return'<th>'+n+'?</th>'}).join(''):'<th>Code</th>')+'</tr>'+N.map(function(n,i){return'<tr><td style="text-align:left">'+n+'</td>'+row(i).map(function(v){return'<td>'+v+'</td>'}).join('')+'</tr>'}).join('');
+ if(H){D.say('s','Every pair is '+D.fmt(dist(0,1))+' apart, which is the square root of 2. No answer is nearer to another than the rest.');D.say('w','The picture looks straight down the diagonal of the three columns. The price is one column for each answer, so a question with 500 answers needs 500 columns.');return}
+ var o=[0,1,2].sort(function(a,b){return C[a]-C[b]||a-b}),l=o[0],m=o[1],h=o[2],d1=C[m]-C[l],d2=C[h]-C[m];
+ if(!d1&&!d2)D.say('s','All three answers have the same code, so the model cannot tell them apart.');
+ else if(!d1||!d2)D.say('s',(d1?N[Math.min(m,h)]+' and '+N[Math.max(m,h)]:N[Math.min(l,m)]+' and '+N[Math.max(l,m)])+' have the same code, so the model cannot tell them apart.');
+ else D.say('s','The codes say that '+N[l]+' and '+N[h]+' are the least alike, at '+D.fmt(C[h]-C[l])+' apart, and that '+N[m]+' lies between them. The survey never said so.');
+ var av=(C[l]+C[h])/2;D.say('w',d1&&d2?'The average of one '+N[l].toLowerCase()+' rider and one '+N[h].toLowerCase()+' rider is '+D.fmt(av)+(av===C[m]?', which is the code for '+N[m]+'.':', which is the code for nothing.'):'A code must at least be different for each answer.')}
+P.drag({points:function(){return H?[]:C.map(function(c){return[c,0]})},move:function(i,x){C[i]=Math.max(0,Math.min(6,Math.round(x)));S[i].set(C[i]);draw()}});
+D.ready(draw);window.T={P:P,dist:dist,state:function(){return{C:C.slice(),H:H,d:pr.map(function(p){return dist(p[0],p[1])})}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

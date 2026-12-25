@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Is model A really better?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Is model A really better?</h1>
+<p>Two models were scored, each on its own test set of the size you choose. The bars are 95 percent intervals: the range of true accuracies that fit the score. Drag the two marks, or use the sliders.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The measured accuracy of model A and model B, each with a 95 percent interval"></canvas><canvas id="df" style="cursor:default;touch-action:auto" aria-label="The difference between the two models with its 95 percent interval, and a line at zero"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="d"></p><p id="v"></p><p id="o"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a setting where the two bars in the upper picture overlap and the interval of the difference still stays clear of zero. Then find how many examples it takes to separate two models that are one point apart.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=[100,200,300,500,700,1000,2000,3000,5000,10000,20000,50000],a=84,b=80,ni=3,Z=1.959964;
+var P=D.plot('cv',{x:[58,100],y:[0,3],ratio:.44,pad:[14,14,8,34]}),Q=D.plot('df',{x:[-40,40],y:[0,2],ratio:.34,pad:[14,14,8,34]});
+var sa=D.slider('ui',{id:'a',label:'Model A',min:70,max:95,step:1,value:a,show:function(v){return v+'%'},on:function(v){a=v;draw()}}),sb=D.slider('ui',{id:'b',label:'Model B',min:70,max:95,step:1,value:b,show:function(v){return v+'%'},on:function(v){b=v;draw()}});
+D.slider('ui',{id:'n',label:'Test size',min:0,max:N.length-1,step:1,value:ni,show:function(v){return D.fmt(N[v],0)},on:function(v){ni=v;draw()}});
+function calc(){var n=N[ni],p=a/100,q=b/100,va=p*(1-p),vb=q*(1-q),d=a-b,h=100*Z*Math.sqrt((va+vb)/n);return{n:n,d:d,h:h,lo:d-h,hi:d+h,ha:100*Z*Math.sqrt(va/n),hb:100*Z*Math.sqrt(vb/n),need:d?Math.ceil(Z*Z*(va+vb)*1e4/(d*d)):null}}
+function bar(P,x,h,y,col,sh){P.line([x-h,y],[x+h,y],col,4);[x-h,x+h].forEach(function(e){P.line([e,y-.17],[e,y+.17],col,3)});P.dot(x,y,col,9,sh,'#fff')}
+function pts(v){return D.fmt(v,1)+(Math.abs(Math.abs(v)-1)<.05?' point':' points')}
+function draw(){var r=calc(),clear=r.lo>0||r.hi<0,over=Math.abs(r.d)<=r.ha+r.hb;
+ P.begin().axes([60,70,80,90,100],[],'measured accuracy, in percent');bar(P,a,r.ha,1.95,D.blue,'o');bar(P,b,r.hb,.75,D.orange,'s');P.text('Model A',58,1.95,D.blue,'left',13,4,-22,1).text('Model B',58,.75,D.orange,'left',13,4,-22,1);
+ var c=clear?D.green:D.gray;Q.begin().axes([-40,-20,0,20,40],[],'A minus B, in points').line([0,0],[0,2],D.ink,2);bar(Q,r.d,r.h,.7,c,'t');Q.text('B better',-40,2,D.ink2,'left',13,4,10).text('A better',40,2,D.ink2,'right',13,-4,10);
+ D.say('d','A minus B is '+pts(r.d)+'. The 95 percent interval runs from '+D.fmt(r.lo,1)+' to '+D.fmt(r.hi,1)+'.');
+ D.say('v',clear?'Zero is outside the interval, so chance alone is a poor explanation for this gap. The evidence favors model '+(r.d>0?'A':'B')+'.':'Zero is inside the interval, so this test cannot tell which model is better.'+(r.d?' With the same scores, each test set would need about '+D.fmt(r.need,0)+' examples.':' With equal scores, no test size would separate them.'));
+ D.say('o','The two separate bars '+(over?'overlap':'do not overlap')+(over&&clear?', and yet the difference is clear. The question is about the difference, so the lower picture is the one to read.':'.'))}
+P.drag({points:function(){return[[a,1.95],[b,.75]]},move:function(i,x){x=Math.max(70,Math.min(95,Math.round(x)));if(i){b=x;sb.set(x)}else{a=x;sa.set(x)}draw()}});D.ready(draw);window.T={state:function(){var r=calc();r.a=a;r.b=b;return r}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Shuffle a column, lose some skill</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Shuffle a column, lose some skill</h1>
+<p>A model predicts how many bikes a shop rents out in a day. Shuffle one column of the test days and its values land on the wrong days. The worse the predictions become, the more the model was using that column. The model is a linear one with a penalty on large weights, so it shares the work between columns that say the same thing.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Predicted rentals against real rentals for the test days"></canvas></div>
+<div><div id="ui"></div><canvas id="bar" aria-label="The drop in score for each shuffled column"></canvas><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>The likeness slider sets how closely "Feels like" copies temperature. Move it from 0 to 1 and watch the bar for temperature. The weather matters as much as before, so where did its importance go? Which single shuffle brings it back?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// rentals depend on temperature, rain and weekend. "Feels like" has no effect of its own: it only copies temperature, more or less closely
+var r=D.rng(21),N=300,Z=[],i,rho=.95,pick=0,LAM=40;for(i=0;i<2*N;i++)Z.push([r.n(),r.n(),r()<.3?1.53:-.65,r.n(),r.n()]);
+var nm=['Temperature','Feels like','Rain','Weekend','Both temperatures'],cols=[[0],[1],[2],[3],[0,1]],perm=[];for(i=0;i<20;i++)perm.push([r.shuffle(Z.slice(0,N).map(function(_,j){return j})),r.shuffle(Z.slice(0,N).map(function(_,j){return j}))]);
+var X,Y=Z.map(function(z){return 100+22*z[0]-11*z[1]+8*z[2]+9*z[4]}),w,b0,R2,drop;
+function solve(A,b){var n=b.length,i,j,k,f;for(i=0;i<n;i++){for(j=i+1;j<n;j++){f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}for(i=n-1;i>=0;i--){for(k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+function pred(c,p){var out=[];for(var i=0;i<N;i++){var s=b0;for(var j=0;j<4;j++)s+=w[j]*X[N+(c&&c.indexOf(j)>=0?p[i]:i)][j];out.push(s)}return out}
+var mY=0,sst=0;for(i=N;i<2*N;i++)mY+=Y[i]/N;for(i=N;i<2*N;i++)sst+=Math.pow(Y[i]-mY,2);
+function score(q){var s=0;for(var i=0;i<N;i++)s+=Math.pow(Y[N+i]-q[i],2);return 1-s/sst}
+function fit(){X=Z.map(function(z){return[z[0],rho*z[0]+Math.sqrt(1-rho*rho)*z[3],z[1],z[2]]});var m=[0,0,0,0],my=0,i,j,k;for(i=0;i<N;i++){my+=Y[i]/N;for(j=0;j<4;j++)m[j]+=X[i][j]/N}
+ var A=m.map(function(_,j){return m.map(function(_,k){var s=j==k?LAM:0;for(var i=0;i<N;i++)s+=(X[i][j]-m[j])*(X[i][k]-m[k]);return s})}),b=m.map(function(_,j){var s=0;for(var i=0;i<N;i++)s+=(X[i][j]-m[j])*(Y[i]-my);return s});w=solve(A,b);b0=my;for(j=0;j<4;j++)b0-=w[j]*m[j];
+ R2=score(pred());drop=cols.map(function(c){return perm.reduce(function(s,p){return s+R2-score(pred(c,p[0]))},0)/20})}
+var P=D.plot('cv',{x:[15,185],y:[15,185],ratio:.92,pad:[42,12,12,38]}),B=D.plot('bar',{x:[0,1.45],y:[0,5],ratio:.54,pad:[10,10,6,6]});
+var S=D.slider('ui',{id:'rho',label:'Likeness',min:0,max:1,step:.05,value:rho,on:function(v){rho=v;fit();draw()}});
+var U=D.buttons('ui',['Nothing'].concat(nm),function(k){pick=k;draw()},{pick:0,label:'Column to shuffle'});
+function draw(){var c=pick?cols[pick-1]:null,q=pred(c,perm[0][0]),now=score(q),big;P.begin().axes([50,100,150],[50,100,150],'bikes rented','bikes predicted').line([15,15],[185,185],D.line,1.5,[6,5]);P.clip();q.forEach(function(v,i){P.dot(Y[N+i],v,pick?'rgba(194,87,26,.6)':'rgba(42,120,214,.6)',4,pick?'s':'o')});P.g.restore();
+ B.begin();nm.forEach(function(n,j){var v=Math.max(drop[j],.004);B.rect(0,4.08-j,v,4.45-j,pick==j+1?D.orange:D.gray);B.text(n,0,4.72-j,pick==j+1?D.orange:D.ink2,'left',12,0,0,pick==j+1).text(D.fmt(drop[j],2),v,4.26-j,D.ink,'left',12,6)});
+ D.say('a',pick?'With '+(pick==5?'both temperature columns':'"'+nm[pick-1]+'"')+' shuffled, the score falls from '+D.fmt(R2)+' to '+D.fmt(now)+' in this shuffle.'+(now<0?' A score below zero is worse than predicting the average every day.':'')+' The average drop over 20 shuffles is '+D.fmt(drop[pick-1])+'.':'Nothing is shuffled. The model explains '+D.pct(R2)+' of the variation in rentals on the test days. Each bar is the average drop over 20 shuffles.');
+ var a=drop[0],t=drop[1],bo=drop[4];D.say('b',rho>=.75?'The twins carry nearly the same facts, and the model leans on both. Shuffling one leaves the other to help, so each looks less important ('+D.fmt(a)+' and '+D.fmt(t)+') than the pair ('+D.fmt(bo)+').':rho>=.35?'The two temperature columns overlap in part. Temperature still carries most of the importance by itself.':'The two temperature columns are almost unrelated here, so temperature carries the importance alone and "Feels like" has almost none.')}
+fit();D.ready(draw);window.T={state:function(){return{w:w,b0:b0,R2:R2,drop:drop,rho:rho,pick:pick}},data:function(){return{X:X,Y:Y,N:N,perm:perm.map(function(p){return p[0]}),LAM:LAM}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

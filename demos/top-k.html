@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Good scores, bad list</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7em 1fr 3em}label.pick{grid-template-columns:7em 1fr}</style></head><body><main>
+<h1>Good scores, bad list</h1>
+<p>Twelve films stand in the order of how much you would really like them, best on the left. Gray circles are your true ratings in stars and squares are what a model predicts. The site shows you the five films with the highest predictions, marked in orange. Drag the squares up and down.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="True and predicted ratings of twelve films, with the five highest predictions marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="e"></p><p id="t"></p><p id="l"></p></div></div></div>
+<p class="try"><b>Try this</b>Press "One star too low" and compare the error and the list with those of the first model. Then build the worst list you can while the typical error stays below 0.5 stars.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var Y=[4.8,4.6,4.4,4.2,4.1,3.9,3.8,3.7,3.6,3.4,2.4,1.6],N='GCKAIELBJDHF'.split(''),M=[[4.4,3.8,4.1,3.9,4.2,4.3,4.2,4.1,3.7,3.5,2.4,1.6],Y.map(function(v){return Math.round((v-1)*20)/20})],Q=M[0].slice(),sh=0,sel=0,K=5,P=D.plot('cv',{x:[-.6,11.6],y:[0,6],ratio:.82,pad:[28,8,10,40]});
+function pred(){return Q.map(function(v){return Math.round((v+sh)*20)/20})}
+function calc(){var p=pred(),o=p.map(function(_,i){return i}).sort(function(a,b){return p[b]-p[a]||(N[a]<N[b]?-1:1)}),top=o.slice(0,K),e=Math.sqrt(p.reduce(function(s,v,i){return s+Math.pow(v-Y[i],2)},0)/12);return{p:p,Y:Y,N:N,top:top,hit:top.filter(function(i){return i<K}).length,rmse:e}}
+var bt=D.buttons('ui',['Small errors','One star too low'],function(k){Q=M[k].slice();sh=0;s1.set(0);draw()});
+var s1=D.slider('ui',{id:'shift',label:'Shift them all',min:-1.5,max:1.2,step:.05,value:0,on:function(v){sh=v;draw()}});
+var lb=document.createElement('label'),se=document.createElement('select');lb.className='pick';lb.innerHTML='<span>One film</span>';se.id='film';N.forEach(function(n,i){se.add(new Option('Film '+n,i))});se.onchange=function(){sel=+se.value;draw()};lb.appendChild(se);D.$('ui').appendChild(lb);
+var s2=D.slider('ui',{id:'one',label:'Its prediction',min:0,max:6,step:.05,value:0,on:function(v){Q[sel]=v-sh;draw()}});
+function draw(){var s=calc();P.begin().axes([],[0,1,2,3,4,5],'','');P.rect(-.5,0,4.5,6,'rgba(47,125,79,.08)');P.text('your true best five',-.4,6,D.green,'left',12,0,9);
+ Y.forEach(function(v,i){P.line([i,v],[i,s.p[i]],D.line,2);P.dot(i,v,D.gray,6)});s.p.forEach(function(v,i){var t=s.top.indexOf(i)>=0;P.dot(i,v,t?D.orange:'#fff',7,'s',i===sel?D.ink:t?'#fff':D.gray);P.text(N[i],i,0,t?D.orange:D.ink2,'center',13,0,14,t)});P.text('films, best to worst for you',5.5,0,D.ink2,'center',12,0,30);
+ se.value=sel;s2.set(s.p[sel]);
+ D.say('e','The predictions are typically off by '+D.fmt(s.rmse)+(D.fmt(s.rmse)==='1'?' star.':' stars.'));D.say('t','The site shows '+s.top.map(function(i){return N[i]}).join(', ')+'. '+(s.hit===5?'All five are among your true best five.':s.hit?(s.hit===1?'Only one of these is':['','','Two','Three','Four'][s.hit]+' of these are')+' among your true best five.':'None of these is among your true best five.'));
+ D.say('l','The list depends only on the order of the predictions. If two are equal, the earlier letter goes first.')}
+P.drag({points:function(){return pred().map(function(v,i){return[i,v]})},move:function(i,x,y){sel=i;Q[i]=Math.round((y-sh)*20)/20;draw()}});window.T={state:calc};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

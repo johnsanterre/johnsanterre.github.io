@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Lift the points and cut flat</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Lift the points and cut flat</h1>
+<p>No straight line separates the circles from the squares in the lower picture. Now raise every point by its squared distance from a center, and slice the raised points with a flat sheet. Drag the center in the lower picture, and move the lift and the height of the cut. A support vector machine with a kernel does this without ever working out the heights.</p>
+<div class="wrap"><div><canvas id="up" aria-label="The points raised above the floor, with a flat sheet cutting through them"></canvas><canvas id="cv" aria-label="The same points from above, with the movable center and the circle where the sheet cuts"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Bring the mistakes down to zero. Then lower the lift without moving the cut, and explain why the circle on the floor grows. At what lift does the sheet stop being any use?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(5),X=[],C=[1.1,.7],lift=.6,cut=1.8,i,R;
+for(i=0;i<22;i++){var q=.95*Math.sqrt(r()),t=6.2832*r();X.push([q*Math.cos(t),q*Math.sin(t),0])}for(i=0;i<34;i++){q=1.65+.6*r();t=6.2832*(i+r())/34;X.push([q*Math.cos(t),q*Math.sin(t),1])}
+var P=D.plot('up',{x:[-3.5,3.5],y:[-1.25,3.65],ratio:.68,equal:true}),Q=D.plot('cv',{x:[-3.6,3.6],y:[-2.6,2.6],ratio:.62,equal:true}),VZ=.42;
+function up(x,y,z){return[x*.95+y*.25,y*.27-x*.08+z*VZ-.15]}function rise(p){return lift*((p[0]-C[0])*(p[0]-C[0])+(p[1]-C[1])*(p[1]-C[1]))}
+var A=D.slider('ui',{id:'lift',label:'Lift',min:0,max:1,step:.05,value:lift,show:function(v){return D.pct(v)},on:function(v){lift=v;draw()}}),B=D.slider('ui',{id:'cut',label:'Cut height',min:0,max:6,step:.05,value:cut,on:function(v){cut=v;draw()}}),E=D.slider('ui',{id:'cx',label:'Center, x',min:-1.5,max:1.5,step:.05,value:C[0],on:function(v){C[0]=v;draw()}}),F=D.slider('ui',{id:'cy',label:'Center, y',min:-1.5,max:1.5,step:.05,value:C[1],on:function(v){C[1]=v;draw()}});
+// a point at or below the sheet is called a circle, and a point above it is called a square
+function draw(){var Z=X.map(rise);VZ=Math.min(.42,3/Math.max.apply(0,Z.concat([cut])));var wrong=[],lo=-1,hi=1e9;X.forEach(function(p,i){if((Z[i]>cut?1:0)!==p[2])wrong.push(i);if(p[2])hi=Math.min(hi,Z[i]);else lo=Math.max(lo,Z[i])});var rad=lift>0?Math.sqrt(cut/lift):Infinity;R={Z:Z,wrong:wrong,lo:lo,hi:hi,rad:rad};
+ var g=2.6,ring=function(z){return[[-g,-g],[g,-g],[g,g],[-g,g],[-g,-g]].map(function(p){return up(p[0],p[1],z)})},one=function(i){var p=X[i],a=up(p[0],p[1],0),b=up(p[0],p[1],Z[i]);P.line(a,b,p[2]?'rgba(194,87,26,.25)':'rgba(42,120,214,.3)',1);P.dot(b[0],b[1],p[2]?D.orange:D.blue,5,p[2]?'s':'o',wrong.indexOf(i)>=0)},back=X.map(function(_,i){return i}).sort(function(a,b){return X[b][1]-X[a][1]});
+ P.begin();P.clip();P.path(ring(0),D.line,1,'#f4f3ee');back.filter(function(i){return Z[i]<=cut}).forEach(one);P.path(ring(cut),D.green,1.5,'rgba(47,125,79,.16)');back.filter(function(i){return Z[i]>cut}).forEach(one);var e=up(C[0],C[1],0);P.dot(e[0],e[1],D.green,4);P.g.restore();P.text('flat sheet at height '+D.fmt(cut),-3.5,3.65,D.green,'left',13,8,13,1);
+ Q.begin();if(rad<20){var c=[];for(var k=0;k<=90;k++)c.push([C[0]+rad*Math.cos(k*Math.PI/45),C[1]+rad*Math.sin(k*Math.PI/45)]);Q.path(c,D.green,2.5,'rgba(47,125,79,.10)')}X.forEach(function(p,i){Q.dot(p[0],p[1],p[2]?D.orange:D.blue,5,p[2]?'s':'o',wrong.indexOf(i)>=0)});Q.dot(C[0],C[1],D.green,10,'t','#fff');Q.text('from above',-3.5,-2.45,D.ink2,'left',12,0,0);
+ var n=wrong.length;D.say('a',(n?'The sheet makes '+n+(n===1?' mistake':' mistakes')+' among '+X.length+' points, marked with a dark edge.':'The flat sheet separates all '+X.length+' points.')+(lift===0?' Nothing is lifted, so every point lies on the floor and is treated the same.':''));
+ D.say('b',lift===0?'With no lift there is no circle to draw below.':cut===0?'The sheet lies on the floor, so its circle has shrunk to a point.':'Seen from above, the flat cut is a circle around the center, with radius '+D.fmt(rad)+'.');
+ D.say('c',lift===0?'':lo<hi?'With this center, any cut from '+D.fmt(lo)+' to '+D.fmt(hi)+' would work.':'With this center, no level sheet separates the two groups at any height.')}
+Q.drag({points:function(){return[C]},move:function(i,x,y){C=[x,y].map(function(v){return Math.max(-1.5,Math.min(1.5,Math.round(v*20)/20))});E.set(C[0]);F.set(C[1]);draw()}});P.c.style.cursor='default';
+D.ready(draw);window.T={state:function(){return{X:X,C:C,lift:lift,cut:cut,Z:R.Z,wrong:R.wrong,lo:R.lo,hi:R.hi,rad:R.rad}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

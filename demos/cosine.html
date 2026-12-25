@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Same direction, different length</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Same direction, different length</h1>
+<p>Each arrow is one person's taste in films. Right means that they like action, up means that they like comedy, and a longer arrow means stronger opinions. Who is most like Ana? Drag the arrow tips, or choose a person and use the sliders.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Three arrows from one center, for Ana, Ben and Cal, with dashed lines for the distances from Ana"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">Angle</th><th scope="col">Cosine</th><th scope="col">Distance</th></tr><tr><th scope="row">Ana and Ben</th><td id="a1"></td><td id="c1"></td><td id="d1"></td></tr><tr><th scope="row">Ana and Cal</th><td id="a2"></td><td id="c2"></td><td id="d2"></td></tr></table><p id="s" style="margin-top:8px"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Change only the length of Ben's arrow, from very short to very long. Which column of the table moves, and which one stays still? Then make every arrow length 1 and look for a position where the two rules still disagree. Is there one?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['Ana','Ben','Cal'],C=[D.blue,D.orange,D.green],sh=['o','s','t'],V=[[3.6,1.6],[1.5,.6],[2.6,3]],sel=1,unit=false,out;
+var P=D.plot('cv',{x:[-4.5,4.5],y:[-4.5,4.5],ratio:.92,equal:true,pad:[20,0,0,20]});
+function len(v){return Math.hypot(v[0],v[1])}
+function U(i){var v=V[i],l=len(v);return unit&&l>1e-9?[v[0]/l,v[1]/l]:v}
+function put(i,x,y){var l=Math.hypot(x,y),k=l>4?4/l:1;V[i]=[x*k,y*k]}
+var pick=D.buttons('ui',N,function(k){sel=k;sync();draw()},{pick:1,label:'Person to move'});
+var L=D.slider('ui',{id:'len',label:'Length',min:0,max:4,step:.1,value:1,on:turn}),A=D.slider('ui',{id:'ang',label:'Direction',min:-180,max:180,step:1,value:0,show:function(v){return D.fmt(v,0)+'°'},on:turn});
+function turn(){var a=A.get()*Math.PI/180,l=L.get();V[sel]=[l*Math.cos(a),l*Math.sin(a)];draw()}
+function sync(){L.set(len(V[sel]));if(len(V[sel])>1e-9)A.set(Math.atan2(V[sel][1],V[sel][0])*180/Math.PI)}
+var one=D.buttons('ui',['Make every arrow length 1'],function(){unit=!unit;one.set(unit?0:-1);draw()},{pick:-1});
+function pair(i){var a=U(0),b=U(i),l=len(a)*len(b),c=l>1e-9?Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/l)):NaN;return{c:c,d:Math.hypot(a[0]-b[0],a[1]-b[1]),a:Math.acos(c)*180/Math.PI}}
+function win(x,y){return Math.abs(x-y)<.0005?0:x>y?1:2}
+function draw(){var i,q=[null,pair(1),pair(2)],g=P.begin().g;
+ for(i=-4;i<=4;i++)P.line([i,-4.5],[i,4.5],i?D.grid:D.line,1).line([-4.5,i],[4.5,i],i?D.grid:D.line,1);
+ P.text('likes action',4.5,-4.5,D.ink2,'right',12,0,10).text('dislikes action',-4.5,-4.5,D.ink2,'left',12,0,10);g.save();g.translate(P.X(-4.5)-10,P.Y(0));g.rotate(-Math.PI/2);g.textAlign='right';g.fillText('likes comedy',4.5*P.sx,0);g.textAlign='left';g.fillText('dislikes comedy',-4.5*P.sx,0);g.restore();
+ if(unit){g.strokeStyle=D.line;g.lineWidth=1.5;g.beginPath();g.arc(P.X(0),P.Y(0),P.sx,0,7);g.stroke()}
+ for(i=1;i<3;i++)P.line(U(0),U(i),C[i],1.5,[5,5]);
+ for(i=0;i<3;i++){var v=U(i),l=len(v);P.line([0,0],v,C[i],i==sel?5:3).dot(v[0],v[1],C[i],9,sh[i],i==sel?D.ink:'#fff')}
+ for(i=0;i<3;i++){v=U(i);l=len(v)||1;var a=[v[0]/l,v[1]/l];if(i==1)a=[a[1],-a[0]];P.text(N[i],v[0],v[1],C[i],'center',14,26*a[0],len(v)<1e-9?-20:-21*a[1],1)}
+ for(i=1;i<3;i++){var ok=isFinite(q[i].c);D.$('a'+i).textContent=ok?D.fmt(q[i].a,0)+'°':'none';D.$('c'+i).textContent=ok?D.fmt(q[i].c,3):'none';D.$('d'+i).textContent=D.fmt(q[i].d,2)}
+ if(!isFinite(q[1].c)||!isFinite(q[2].c)){D.say('s','An arrow of length zero has no direction, so its cosine has no value. Its distance can still be measured.');D.say('w','');out={q:q}}
+ else{var c=win(q[1].c,q[2].c),d=win(q[2].d,q[1].d);out={q:q,c:c,d:d};
+ D.say('s',(c?'By cosine, '+N[c]+' is more like Ana. ':'By cosine, Ben and Cal are equally like Ana. ')+(d?'By distance, '+N[d]+' is nearer to Ana.':'By distance, Ben and Cal are equally near to Ana.'));
+ D.say('w',unit?'With every length equal to 1 only the direction is left, so the two rules rank people in the same order.':c&&d&&c!=d?'The rules disagree. Cosine reads only the direction, and distance also counts how strong the opinions are.':Math.min(q[1].c,q[2].c)<-.0005?'A cosine below zero means that two people lean in opposite ways.':'Cosine reads only the direction. Distance also counts how strong the opinions are.')}}
+P.drag({points:function(){return[0,1,2].map(U)},move:function(i,x,y){sel=i;pick.set(i);if(unit){var l=Math.hypot(x,y),m=len(V[i])||1;if(l>1e-6)V[i]=[x/l*m,y/l*m]}else put(i,x,y);sync();draw()}});
+sync();window.T={state:function(){return{V:V,unit:unit,out:out,sel:sel}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Two ways to pick a direction</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Two ways to pick a direction</h1>
+<p>Two kinds of seed were measured in two ways. Turn the line by its ends and look below at where the seeds land on it. PCA never looks at the kinds and asks for the most spread. LDA knows the kinds and asks for the two groups to stand far apart compared with their own width.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two groups of points with a line through the middle that turns"></canvas><canvas id="g" aria-label="Where the two groups land on the line, one group above and one below"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"></table><p id="s" style="margin-top:8px"></p></div></div></div>
+<p class="try"><b>Try this</b>In the first data set, find the line that PCA would choose by eye, and then the line that LDA would choose. Why does the direction with the most spread tell the two kinds apart so badly? Then change the data set and explain why the two methods now nearly agree.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(17),n=30,set=0,A=60,DS=[make(.18,1.65,.42,[-.25,.85]),make(.35,1,.6,[1.7,.75])],W;
+// two groups with the same shape: long axis at angle t, spreads a and b, centers at plus and minus m
+function make(t,a,b,m){var X=[],i,k,u,v,s;for(k=0;k<2;k++)for(i=0;i<n;i++){u=r.n()*a;v=r.n()*b;s=k?1:-1;X.push([u*Math.cos(t)-v*Math.sin(t)+s*m[0],u*Math.sin(t)+v*Math.cos(t)+s*m[1],k])}[0,1].forEach(function(j){var q=X.reduce(function(s,p){return s+p[j]},0)/X.length;X.forEach(function(p){p[j]-=q})});return X}
+function deg(x,y){return((Math.atan2(y,x)*180/Math.PI)%180+180)%180}
+function facts(X){var m=[0,1].map(function(k){var g=X.filter(function(p){return p[2]==k});return[0,1].map(function(j){return g.reduce(function(s,p){return s+p[j]},0)/n})}),S=[0,0,0],T=[0,0,0];X.forEach(function(p){var a=p[0]-m[p[2]][0],b=p[1]-m[p[2]][1],w=1/(2*n-2),t=1/(2*n-1);S[0]+=a*a*w;S[1]+=a*b*w;S[2]+=b*b*w;T[0]+=p[0]*p[0]*t;T[1]+=p[0]*p[1]*t;T[2]+=p[1]*p[1]*t});var d=[m[1][0]-m[0][0],m[1][1]-m[0][1]];
+ return{S:S,T:T,d:d,pca:deg(T[0]-T[2]+Math.sqrt(Math.pow(T[0]-T[2],2)+4*T[1]*T[1]),2*T[1]),lda:deg(S[2]*d[0]-S[1]*d[1],S[0]*d[1]-S[1]*d[0])}}
+function quad(M,c,s){return M[0]*c*c+2*M[1]*c*s+M[2]*s*s}
+// share of the total variance, distance between the means in within-group standard deviations, and the best single cut
+function at(a){var F=W,c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180),X=DS[set],z=X.map(function(p){return{v:p[0]*c+p[1]*s,k:p[2]}}).sort(function(p,q){return p.v-q.v}),h=n,best=n;z.forEach(function(p){h+=p.k?-1:1;best=Math.max(best,h,2*n-h)});return{z:z,share:quad(F.T,c,s)/(F.T[0]+F.T[2]),sep:Math.abs(F.d[0]*c+F.d[1]*s)/Math.sqrt(quad(F.S,c,s)),cut:best/(2*n)}}
+D.buttons('ui',['Data set 1','Data set 2'],function(k){set=k;W=facts(DS[k]);draw()},{pick:0,label:'Data'});
+var S=D.slider('ui',{id:'a',label:'Angle',min:0,max:180,step:1,value:A,show:function(v){return D.fmt(v,0)+'°'},on:function(v){A=v;draw()}});
+D.buttons('ui',['PCA line','LDA line'],function(k){A=k?W.lda:W.pca;S.set(A);draw()});W=facts(DS[0]);
+var P=D.plot('cv',{x:[-5.5,5.5],y:[-3.9,3.9],ratio:.71,equal:true}),Q=D.plot('g',{x:[-5.5,5.5],y:[-9,9],ratio:.38,pad:[4,4,4,4]});
+function off(b){var o=Math.abs(A-b);return Math.min(o,180-o)}
+function draw(){P.begin();if(P.W<60)return;var c=Math.cos(A*Math.PI/180),s=Math.sin(A*Math.PI/180),X=DS[set],f=at(A),col=[D.blue,D.orange],sh=['o','s'],cnt={};
+ P.line([-3.1*c,-3.1*s],[3.1*c,3.1*s],D.ink,2.5);X.forEach(function(p){P.dot(p[0],p[1],col[p[2]],5,sh[p[2]])});P.dot(3.1*c,3.1*s,D.ink,10,'o','#fff').dot(-3.1*c,-3.1*s,D.ink,10,'o','#fff');
+ // the same line laid flat: marks that fall in the same narrow place are stacked
+ Q.begin();var R=Math.max(3,Math.min(4.6,Q.W/105)),w=2.1*R/Q.sx;Q.line([-5.5,0],[5.5,0],D.ink,2.5);f.z.forEach(function(p){var b=Math.round(p.v/w),k=b+'_'+p.k;cnt[k]=(cnt[k]||0)+1;var y=(2+(2*cnt[k]-1)*R)/Q.sy;Q.dot(b*w,p.k?-y:y,col[p.k],R,sh[p.k])});
+ Q.text('kind A',-5.5,9,col[0],'left',12,6,12).text('kind B',-5.5,-9,col[1],'left',12,6,-12);
+ var M=[at(W.pca),at(W.lda)];D.$('tab').innerHTML='<tr><th></th><th>Your line</th><th>PCA</th><th>LDA</th></tr>'+[['Share of the spread',function(q){return D.pct(q.share)}],['Gap between groups',function(q){return D.fmt(q.sep,1)}],['Right with one cut',function(q){return D.pct(q.cut)}]].map(function(e){return'<tr><th style="text-align:left">'+e[0]+'</th><td>'+e[1](f)+'</td><td>'+e[1](M[0])+'</td><td>'+e[1](M[1])+'</td></tr>'}).join('');
+ var p=off(W.pca)<2,l=off(W.lda)<2,t=p&&l?'Your line is close to both choices.':p?'This is the line that PCA chooses. No other line keeps more of the spread.':l?'This is the line that LDA chooses. No other line sets the groups further apart for their width.':'This line keeps '+D.pct(f.share)+' of the spread.';
+ D.say('s',t+' The group means are '+D.fmt(f.sep,1)+' standard deviations apart on it, and the best single cut puts '+Math.round(f.cut*60)+' of 60 seeds on the right side.')}
+P.drag({points:function(){var c=Math.cos(A*Math.PI/180),s=Math.sin(A*Math.PI/180);return[[3.1*c,3.1*s],[-3.1*c,-3.1*s]]},move:function(i,x,y){if(Math.hypot(x,y)<.2)return;A=Math.round(deg(x,y));S.set(A);draw()}});
+D.ready(draw);window.T={P:P,at:function(a){var q=at(a);return{share:q.share,sep:q.sep,cut:q.cut}},state:function(){return{X:DS[set],A:A,pca:W.pca,lda:W.lda}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

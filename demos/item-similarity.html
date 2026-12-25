@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>People who liked this</title><link rel="stylesheet" href="demo.css"><style>#tb{width:100%;table-layout:fixed}#tb th,#tb td{border:0;padding:2px;text-align:center;font-weight:500;font-size:14px}#tb button{width:100%;padding:0;min-height:40px}#tb tr:last-child button{border:2px solid #0b0b0b;font-weight:650}#tb .g button{background:#e6effb}</style></head><body><main>
+<h1>People who liked this</h1>
+<p>Press a rating to raise it by one star. After 5 it becomes empty, and then 1. Two films are similar when the same people rate both of them above, or both below, their own average. The guess for a film you have not seen leans on the films you have rated, which are black in the picture. A dashed line joins two films that people rate in opposite ways.</p>
+<div class="wrap"><div><table id="tb"></table></div>
+<div><canvas id="cv" aria-label="The four films, joined by lines that show how similar each pair is"></canvas><div id="ui" style="margin-top:10px"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Leave your own row alone. By changing only what other people gave, turn the suggestion into the other film. How few presses do you need?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var A=['Ana','Ben','Cho','Dev','Eli','You'],F=['Comet','Harbor','Riddle','Picnic'],S0=[[5,4,1,2],[4,5,2,1],[1,2,5,4],[2,1,3,5],[5,4,3,0],[5,0,0,2]],R,P=D.plot('cv',{x:[0,10],y:[0,6.4],ratio:.64}),B=[],pos=[[1.7,5.3],[8.3,5.3],[1.7,1.1],[8.3,1.1]];
+function avg(r){var v=r.filter(function(x){return x});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
+function sim(a,b){var x=0,y=0,z=0,n=0;R.forEach(function(r){if(r[a]&&r[b]){var m=avg(r),p=r[a]-m,q=r[b]-m;x+=p*q;y+=p*p;z+=q*q;n++}});return n>1&&y>1e-12&&z>1e-12?Math.max(-1,Math.min(1,x/Math.sqrt(y*z))):null}
+function calc(){var S=F.map(function(_,a){return F.map(function(_,b){return a===b?1:sim(a,b)})}),u=R[5],m=avg(u),g=F.map(function(_,j){if(u[j]||m==null)return null;var t=0,w=0;F.forEach(function(_,k){if(u[k]&&S[j][k]!=null){t+=S[j][k]*(u[k]-m);w+=Math.abs(S[j][k])}});return w>1e-9?Math.max(1,Math.min(5,m+t/w)):null}),c=g.map(function(v,j){return j}).filter(function(j){return g[j]!=null}).sort(function(a,b){return g[b]-g[a]||a-b});return{S:S,g:g,pick:c.length&&!(c.length>1&&Math.abs(g[c[0]]-g[c[1]])<1e-9)?c[0]:null,c:c,m:m}}
+function build(){var t=D.$('tb'),h=t.insertRow();h.insertCell();F.forEach(function(f){var e=document.createElement('th');e.scope='col';e.textContent=f;h.appendChild(e)});A.forEach(function(a,i){var r=t.insertRow(),e=document.createElement('th');e.scope='row';e.textContent=a;r.appendChild(e);B[i]=F.map(function(f,j){var b=document.createElement('button');b.type='button';b.onclick=function(){R[i][j]=(R[i][j]+1)%6;draw()};r.insertCell().appendChild(b);return b})})}
+function word(v){return(v<-.005?'minus '+D.fmt(-v):D.fmt(v))}
+function draw(){var q=calc(),g=P.g;R.forEach(function(r,i){r.forEach(function(v,j){var b=B[i][j],e=i===5&&!v;b.textContent=v?String(v):e&&q.g[j]!=null?'guess '+D.fmt(q.g[j],1):'';b.setAttribute('aria-label',A[i]+', '+F[j]+': '+(v||'no rating')+(e&&q.g[j]!=null?', guess '+D.fmt(q.g[j],1):''));b.style.background=e?'#e6effb':v?'':'#f3f2ec';b.style.fontSize=e?'13px':''})});
+ P.begin();var T=[];for(var a=0;a<4;a++)for(var b=a+1;b<4;b++){var s=q.S[a][b];if(s==null)continue;P.line(pos[a],pos[b],s>=0?D.blue:D.orange,1+7*Math.abs(s),s>=0?null:[7,5]);var k=a+b===3?.3:.5;T.push([word(s).replace('minus ','\u2212'),pos[a][0]+(pos[b][0]-pos[a][0])*k,pos[a][1]+(pos[b][1]-pos[a][1])*k,s])}
+ T.forEach(function(t){g.fillStyle='#fff';g.fillRect(P.X(t[1])-20,P.Y(t[2])-9,40,18);P.text(t[0],t[1],t[2],t[3]>=0?D.blue:D.orange,'center',13,0,0,1)});
+ F.forEach(function(f,j){var x=P.X(pos[j][0]),y=P.Y(pos[j][1]),mine=R[5][j];g.beginPath();g.roundRect(x-36,y-17,72,34,8);g.fillStyle=mine?D.ink:'#fff';g.fill();g.strokeStyle=D.ink;g.lineWidth=j===q.pick?3.5:1.5;g.stroke();P.text(f,pos[j][0],pos[j][1],mine?'#fff':D.ink,'center',13,0,0,1)});
+ var u=R[5],un=F.filter(function(_,j){return!u[j]});
+ D.say('s',!un.length?'You have rated every film, so there is nothing left to suggest.':q.m==null?'You have not rated anything, so there is nothing to compare with.':!q.c.length?'No film you rated can be compared with one you have not seen, so there is no guess.':q.pick==null?'The best guesses are tied at '+D.fmt(q.g[q.c[0]],1)+' stars, so neither film is suggested first.':'The suggestion is '+F[q.pick]+', with a guess of '+D.fmt(q.g[q.pick],1)+' stars.');
+ var j=q.pick,k=null;if(j!=null)F.forEach(function(_,i){if(u[i]&&q.S[j][i]!=null&&(k==null||Math.abs(q.S[j][i])>Math.abs(q.S[j][k])))k=i});
+ D.say('w',k==null?'A thicker line means a stronger tie between two films. No line means that too few people rated both.':'Among the films you rated, '+F[j]+' is tied most strongly to '+F[k]+': the similarity is '+word(q.S[j][k])+'. You gave '+F[k]+' '+u[k]+(u[k]===1?' star':' stars')+(Math.abs(u[k]-q.m)<1e-9?', which is your average, so it does not move the guess.':u[k]>q.m?', above your average of ':', below your average of ')+(Math.abs(u[k]-q.m)<1e-9?'':D.fmt(q.m,1)+'.'))}
+D.buttons('ui',['Start again'],function(){R=S0.map(function(r){return r.slice()});draw()});R=S0.map(function(r){return r.slice()});build();window.T={state:function(){var q=calc();q.R=R;return q},put:function(r){R=r;draw()}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

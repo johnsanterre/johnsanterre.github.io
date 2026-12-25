@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One rare item rules out many sets</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>One rare item rules out many sets</h1>
+<p>Which things do shoppers buy together? Every box is a set of items, and the lines join a set to the sets with one item more. Apriori counts small sets first. When a set is rare, every larger set that contains it must be rare too, so it is never counted.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="All sets of five items, marked as frequent, counted but rare, or never counted"></canvas></div>
+<div><div id="ui"></div><canvas id="bk" aria-label="Ten shopping baskets, with those that hold the chosen set marked"></canvas><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Start with a support limit of 1 and raise it one step at a time. Which single step saves the most counting, and which item caused it? Then click a set that was never counted, and find the smaller set that ruled it out.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var IT=['Bread','Milk','Eggs','Apples','Tea'],LE='BMEAT',BK=['BME','BMEA','BM','BMA','MEA','BMEAT','BE','BMET','MA','BMEA'].map(function(s){return s.split('').reduce(function(m,c){return m|1<<LE.indexOf(c)},0)}),lim=3,at=17,ST,LV=[[],[],[],[],[],[]],s,pos={};
+function size(m){var n=0;for(;m;m&=m-1)n++;return n}function name(m){return LE.split('').filter(function(_,i){return m>>i&1}).join('')}
+function long(m){var a=IT.filter(function(_,i){return m>>i&1}).map(function(t){return t.toLowerCase()});return a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+for(s=1;s<32;s++)LV[size(s)].push(s);LV.forEach(function(l){l.sort(function(a,b){for(var i=0;i<5;i++){var d=(b>>i&1)-(a>>i&1);if(d)return d}return 0})});
+function count(m){return BK.filter(function(b){return(b&m)===m}).length}
+// level by level: a set is counted only if every set with one item less is frequent. 1 frequent, 2 counted but rare, 3 never counted
+function run(){ST={};for(var k=1;k<=5;k++)LV[k].forEach(function(m){var ok=true;if(k>1)for(var i=0;i<5;i++)if(m>>i&1&&ST[m&~(1<<i)]!==1)ok=false;ST[m]=!ok?3:count(m)>=lim?1:2})}
+var P=D.plot('cv',{x:[0,10],y:[0,5],ratio:.98,pad:[4,4,26,6]}),B=D.plot('bk',{x:[-1.2,5],y:[0,10.9],ratio:.72,pad:[8,6,6,6]});
+LV.forEach(function(l,k){l.forEach(function(m,i){pos[m]=[5+(i-(l.length-1)/2)*(k==1||k==4?2:1),5-k+.42]})});
+D.slider('ui',{id:'lim',label:'Support limit',min:1,max:9,step:1,value:lim,on:function(v){lim=v;run();draw()}});var A=[];for(var k=1;k<=5;k++)A=A.concat(LV[k]);
+var S=D.slider('ui',{id:'at',label:'Set shown',min:0,max:30,step:1,value:A.indexOf(at),show:function(v){return name(A[v])},on:function(v){at=A[v];draw()}});
+function draw(){P.begin();var g=P.g,h=Math.min(17,P.sy*.26),dy=Math.min(7,h*.45),m,i;for(m=1;m<32;m++)for(i=0;i<5;i++)if(!(m>>i&1)){var up=m|1<<i,on=(m&at)===at,a=pos[m],b=pos[up];P.line([a[0],a[1]-h/P.sy],[b[0],b[1]+h/P.sy],on?'#b3261e':'rgba(90,90,80,.2)',on?1.8:1)}
+ for(m=1;m<32;m++){var x=P.X(pos[m][0]),y=P.Y(pos[m][1]),t=ST[m],w=P.sx*(size(m)>3?.8:.455);g.fillStyle=t==1?D.green:'#fff';g.strokeStyle=t==1?D.green:t==2?D.orange:'#a9a79c';g.lineWidth=t==2?2.5:1.3;g.setLineDash(t==3?[3,3]:[]);g.beginPath();g.rect(x-w,y-h,2*w,2*h);g.fill();g.stroke();g.setLineDash([]);if(m===at){g.strokeStyle='#b3261e';g.lineWidth=2.5;g.strokeRect(x-w-3,y-h-3,2*w+6,2*h+6)}
+  var c=t==1?'#fff':t==2?D.orange:D.gray,q=P.W<450?10:12;P.text(name(m),pos[m][0],pos[m][1],c,'center',q,0,t==3?0:-dy,1);if(t<3)P.text(String(count(m)),pos[m][0],pos[m][1],c,'center',q,0,dy+1)}
+ [['frequent',D.green,1],['counted, rare',D.orange,2],['never counted',D.gray,3]].forEach(function(l,i){var x=8+[0,88,198][i];g.setLineDash(i==2?[3,3]:[]);g.lineWidth=2;g.strokeStyle=l[1];g.strokeRect(x,8,11,11);if(!i){g.fillStyle=l[1];g.fillRect(x,8,11,11)}g.setLineDash([]);g.font='12px system-ui,-apple-system,"Segoe UI",sans-serif';g.textAlign='left';g.fillStyle=l[1]==D.gray?D.ink2:l[1];g.fillText(l[0],x+16,14)});
+ B.begin();IT.forEach(function(t,i){B.text(t,i+.5,10.45,at>>i&1?'#b3261e':D.ink2,'center',12,0,0,at>>i&1)});BK.forEach(function(b,j){var hit=(b&at)===at,y=9.5-j;if(hit)B.rect(-1.2,y-.46,5,y+.46,'rgba(179,38,30,.1)');B.text('Basket '+(j+1),-1.2,y,hit?'#b3261e':D.ink2,'left',11,2,0,hit);for(var i=0;i<5;i++)if(b>>i&1)B.dot(i+.5,y,at>>i&1&&hit?'#b3261e':D.gray,4.2,'s')});
+ var n=[0,0,0,0];for(m=1;m<32;m++)n[ST[m]]++;D.say('a','A set needs '+lim+' of the 10 baskets to be frequent. Apriori counted '+(n[1]+n[2])+' of the 31 sets and found '+n[1]+' frequent. It struck out '+n[3]+' without counting them.');
+ var bad=[];for(i=0;i<5;i++)if(at>>i&1&&at!==1<<i&&ST[at&~(1<<i)]!==1)bad.push(name(at&~(1<<i)));var above=Math.pow(2,5-size(at))-1;
+ D.say('b',ST[at]===3?name(at)+' was never counted, because '+bad[0]+' is not frequent.':name(at)+' ('+long(at)+') is in '+count(at)+' of the 10 baskets'+(ST[at]===1?', so it is frequent.':', so it is rare. '+(above?'The '+(above==1?'one larger set':above+' larger sets')+' above it, joined by red lines, cannot be frequent.':'No larger set is left.')))}
+P.drag({press:function(x,y){var b=1;for(var m=1;m<32;m++)if(Math.hypot((pos[m][0]-x)*P.sx,(pos[m][1]-y)*P.sy)<Math.hypot((pos[b][0]-x)*P.sx,(pos[b][1]-y)*P.sy))b=m;at=b;S.set(A.indexOf(b));draw()}});
+run();D.ready(draw);window.T={state:function(){return{lim:lim,at:at,ST:ST,BK:BK,cnt:A.reduce(function(o,m){o[m]=count(m);return o},{}),pos:pos}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A forger and a detective</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A forger and a detective</h1>
+<p>Real coins come in three weights: 2, 5 and 8 grams. A forger owns three presses and starts with a poor guess. The detective learns to tell real coins from forged ones, and the forger then moves each press toward weights that the detective believes. Take turns, or drag a press yourself.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The spread of weights of real and forged coins, with three movable presses"></canvas><canvas id="dt" aria-label="How likely the detective thinks it is that a coin of each weight is real"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="t1"></p><p id="t2"></p><p id="t3"></p></div>
+<p style="font-size:13px">In this small version the detective always learns the best possible answer for the coins it has seen. In a real network both sides learn only a little at a time, from samples.</p></div></div>
+<p class="try"><b>Try this</b>Play until nothing moves. Do the forged coins cover all three real weights? Then drag the presses to new starting places until they do. What did the forger never find out the first time? Last, give the forger 40 steps in each turn and play again.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var MU=[2,5,8],SG=.4,E=.003,START=[2.8,3,3.2],m,F,LD,k=5,rounds,J={},last='',moved=1;
+function N(x,a){return Math.exp(-(x-a)*(x-a)/2/SG/SG)/SG/Math.sqrt(2*Math.PI)}function mix(x,A){return A.reduce(function(s,a){return s+N(x,a)},0)/A.length}
+// The best detective: real density over the sum of both. E is a small floor, so that where there are no coins it answers one half.
+function det(x){return(mix(x,MU)+E)/(mix(x,MU)+mix(x,F)+2*E)}
+function learn(){F=m.slice();LD=[];for(var i=-200;i<=1200;i++)LD.push(Math.log(det(i/100)))}
+function slope(a){var g=0,n=0;for(var z=-3;z<=3.001;z+=.25){var w=Math.exp(-z*z/2),i=Math.max(1,Math.min(1399,Math.round((a+SG*z)*100)+200));g+=w*(LD[i+1]-LD[i-1])/.02;n+=w}return g/n}
+function forge(){var o=m.slice();for(var t=0;t<k;t++)m=m.map(function(a){return Math.max(0,Math.min(10,a+Math.max(-.1,Math.min(.1,.05*slope(a)))))});moved=Math.max.apply(0,m.map(function(v,i){return Math.abs(v-o[i])}))}
+function right(){var s=0;for(var i=-200;i<=1200;i++){var x=i/100;s+=(det(x)>.5+1e-9?mix(x,MU):det(x)<.5-1e-9?mix(x,m):(mix(x,MU)+mix(x,m))/2)*.01}return s/2}
+function reset(s){run.stop();m=s.slice();learn();rounds=0;moved=1;last='The detective has studied the first forged coins.';draw()}
+function round(){learn();forge();learn();rounds++;last='Round '+rounds+': both have had a turn.';draw();return moved>.004&&rounds%60!=0}
+var run=D.play(round,160);
+D.buttons('ui',['Play','Forger moves','Detective learns','Start again'],function(b){if(b==0)run.start();else run.stop();if(b==1){forge();last='The forger moved. The detective is still using what it learned before.';draw()}if(b==2){learn();last='The detective has now studied the new forged coins.';draw()}if(b==3)reset(START)});
+var SL=[0,1,2].map(function(i){return D.slider('ui',{id:'m'+i,label:'Press '+(i+1),min:0,max:10,step:.1,value:START[i],show:function(v){return D.fmt(v,1)+' g'},on:function(v){place(i,v)}})});
+D.slider('ui',{id:'k',label:'Forger steps',min:1,max:40,step:1,value:k,on:function(v){k=v;draw()}});
+function place(i,v){run.stop();m[i]=v;learn();moved=1;rounds=0;last='You moved press '+(i+1)+', and the detective has studied the new coins.';draw()}
+var P=D.plot('cv',{x:[0,10],y:[-.2,1.12],ratio:.54,pad:[42,18,10,28]}),Q=D.plot('dt',{x:[0,10],y:[0,1],ratio:.34,pad:[42,18,24,34]});
+function dens(A){var a=[[0,0]];for(var i=0;i<=200;i++)a.push([i/20,mix(i/20,A)]);a.push([10,0]);return a}
+function draw(){P.begin();var a=dens(MU),b=dens(m);P.path(a,D.blue,2,'rgba(42,120,214,.22)').path(b,D.orange,2.5,'rgba(194,87,26,.12)',[7,4]);P.line([0,0],[10,0],D.line,1);
+ P.text('real: blue',0,1.05,D.blue,'left',13,0,0,1).text('forged: orange, dashed',10,1.05,D.orange,'right',13,0,0,1);
+ // presses at the same weight are drawn side by side
+ var z=m.map(function(v,i){return{v:v,i:i}}).sort(function(p,q){return p.v-q.v||p.i-q.i}),px=z.map(function(o){return P.X(o.v)});for(var t=0;t<60;t++)for(var i=1;i<3;i++){var d=22-(px[i]-px[i-1]);if(d>0){px[i]+=d/2;px[i-1]-=d/2}}
+ z.forEach(function(o,j){var x=P.inv(px[j],0)[0];P.dot(x,-.12,D.orange,11,'s','#fff');P.text(String(o.i+1),x,-.12,'#fff','center',12,0,0,1)});[0,2,4,6,8,10].forEach(function(v){P.text(v+' g',v,-.2,D.ink2,v==10?'right':'center',12,0,14)});
+ Q.begin().axes([2,4,6,8,10],[0,.5,1],'weight of the coin','',function(v){return v+' g'},D.pct);Q.text('the detective says: chance that it is real',0,1,D.ink2,'left',12,0,-12);var c=[];for(var i=0;i<=400;i++)c.push([i/40,det(i/40)]);Q.path(c,D.ink,2.5);
+ SL.forEach(function(s,i){s.set(m[i])});var R=right(),cov=MU.map(function(u){return m.filter(function(v){return Math.abs(v-u)<.6}).length}),n=cov.filter(Boolean).length,settled=moved<=.004;J={m:m.slice(),F:F.slice(),R:R,cov:cov,n:n,settled:settled,rounds:rounds,k:k};
+ D.say('t1',last+(settled&&rounds?' The presses have stopped moving.':''));D.say('t2','Out of 100 coins, half of them real, the detective gets about '+D.fmt(100*R,0)+' right. Guessing gets 50.');
+ D.say('t3',n==3?'The forged coins cover all three real weights.':n?'The forged coins copy only '+MU.filter(function(u,i){return cov[i]}).map(function(u){return u+' grams'}).join(' and ')+'. Nobody forges the coins of '+MU.filter(function(u,i){return!cov[i]}).map(function(u){return u+' grams'}).join(' and ')+'.':'No press is close to a real weight.')}
+P.drag({points:function(){return m.map(function(v){return[v,-.12]})},move:function(i,x){place(i,Math.round(x*10)/10)}});
+m=START.slice();learn();rounds=0;last='The detective has studied the first forged coins.';D.ready(draw);window.T={state:function(){return J},det:det,slope:slope,round:round};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
