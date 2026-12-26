@@ -191,6 +191,18 @@ function countView(path, tries = 0) {
   if (window.goatcounter?.count) window.goatcounter.count({ path });
   else if (tries < 20) setTimeout(() => countView(path, tries + 1), 500);
 }
+// The published copy of cards.js holds only what the list, search and sorting use; c._part names the file with the rest
+// of the card (publish.sh, 2026-12-25). The local copy has whole cards and no _part, so nothing is loaded for it.
+const parts = {};
+window.CARDS_PART = cards => { for (const [id, d] of Object.entries(cards)) if (byId[id]) { Object.assign(byId[id], d); delete byId[id]._part; } };
+function loadPart(n) {
+  return parts[n] ||= new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = `cards/parts/${n}.js?v=${window.CARDS_VERSION || ""}`;
+    s.onload = ok; s.onerror = () => { delete parts[n]; s.remove(); no(); };
+    document.head.append(s);
+  });
+}
 function show(id) {
   id = canonicalId(id);
   const c = byId[id]; if (!c) return;
@@ -199,6 +211,13 @@ function show(id) {
   if (id !== counted && !(counted === undefined && !location.hash)) countView("/researchers/card/" + id);   // the first card shown by default is not a view
   counted = id;
   history.replaceState(null, "", "#" + id);
+  if (c._part === undefined) return render(c);
+  const wait = text => { $("#card").innerHTML = `<div class="card"><h2>${esc(c.name)}</h2><div class="one">${esc(c.one_line || "")}</div><p class="gap" role="status">${text}</p></div>`; $("#card").scrollTop = 0; };
+  const failed = () => { if (cur === id) wait(`This card did not load. <a href="#" data-again>Try again</a>`); };
+  wait("Loading this card…");
+  loadPart(c._part).then(() => { if (cur !== id) return; c._part === undefined ? render(c) : failed(); }, failed);
+}
+function render(c) {
   const W = c.where || {}, G = c.scholar, Mx = c.metrics, P = c.papers || [], R = c.recognition || [], T = c.training || {};
   const trainingSources = [...new Set([T.source, ...(T.sources || [])].filter(Boolean))].map(u => src(u, /wikipedia\.org/.test(u) ? "Wikipedia" : null)).join(" ");
 
@@ -295,7 +314,7 @@ function show(id) {
 }
 
 $("#list").addEventListener("click", e => { const b = e.target.closest("[data-star]"); if (b) { toggleStar(b.dataset.star); return; } const r = e.target.closest(".row"); if (r?.dataset.id) show(r.dataset.id); });
-$("#card").addEventListener("click", e => { const b = e.target.closest("[data-star]"); if (b) toggleStar(b.dataset.star); const hb = e.target.closest("[data-hide]"); if (hb) toggleHide(hb.dataset.hide); });
+$("#card").addEventListener("click", e => { if (e.target.closest("[data-again]")) { e.preventDefault(); show(cur); return; } const b = e.target.closest("[data-star]"); if (b) toggleStar(b.dataset.star); const hb = e.target.closest("[data-hide]"); if (hb) toggleHide(hb.dataset.hide); });
 $("#jp").addEventListener("change", () => { try { localStorage.setItem(JK, showJohn() ? "1" : "0"); } catch (e) {} if (!showJohn() && $("#show").value === "john") $("#show").value = ""; list(); if (cur) show(cur); });
 $("#dl").addEventListener("click", e => {
   e.preventDefault();
