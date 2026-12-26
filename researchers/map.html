@@ -366,7 +366,15 @@ function affiliationHtml(p, pr) {
   if (role) html += `<br>${esc(role)}`;
   return html;
 }
+// GoatCounter: one count per person opened; retries for a few seconds when count.js has not loaded yet
+var counted;
+function countView(path, tries = 0) {
+  if (window.goatcounter?.count) window.goatcounter.count({ path });
+  else if (tries < 20) setTimeout(() => countView(path, tries + 1), 500);
+}
 function openPanel(p) {
+  if (p.id !== counted) countView("/researchers/map/" + p.id);
+  counted = p.id;
   selected = p; location.hash = "id=" + p.id; draw();
   const t = DOMAINS[p.d];
   document.getElementById("pbody").innerHTML = `<div class="name">${esc(p.n)}</div>${cardLink(p)}<div class="affil">${esc(affiliationLabel(p))}</div>

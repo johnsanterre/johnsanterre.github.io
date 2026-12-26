@@ -185,11 +185,19 @@ const person = (n, id) => {
   return byId[id] ? `<a href="#${esc(id)}">${esc(n)}</a>` : esc(n);
 };
 
+// GoatCounter: one count per card opened; retries for a few seconds when count.js has not loaded yet
+var counted;
+function countView(path, tries = 0) {
+  if (window.goatcounter?.count) window.goatcounter.count({ path });
+  else if (tries < 20) setTimeout(() => countView(path, tries + 1), 500);
+}
 function show(id) {
   id = canonicalId(id);
   const c = byId[id]; if (!c) return;
   cur = id;
   document.querySelectorAll(".row").forEach(r => r.classList.toggle("sel", r.dataset.id === id));
+  if (id !== counted && !(counted === undefined && !location.hash)) countView("/researchers/card/" + id);   // the first card shown by default is not a view
+  counted = id;
   history.replaceState(null, "", "#" + id);
   const W = c.where || {}, G = c.scholar, Mx = c.metrics, P = c.papers || [], R = c.recognition || [], T = c.training || {};
   const trainingSources = [...new Set([T.source, ...(T.sources || [])].filter(Boolean))].map(u => src(u, /wikipedia\.org/.test(u) ? "Wikipedia" : null)).join(" ");
