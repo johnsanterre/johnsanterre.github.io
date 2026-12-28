@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The slope that changed its mind</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>The slope that changed its mind</h1>
+<p>Rents in an invented city depend on the size of a home and on its distance from the center. A larger home costs more and a distant home costs less. The slider "Move together" sets how strongly the larger homes tend to be the distant ones. Fit the rent with size alone, and then add distance.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="Homes by size and rent, in three groups by distance, with the fitted line or lines"></canvas><p class="leg"><span style="color:#2a78d6">●</span> near the center &nbsp; <span style="color:#8a887f">▲</span> between &nbsp; <span style="color:#c2571a">■</span> far out</p><canvas id="h" style="cursor:default;touch-action:auto" aria-label="The slope for size and its 95 percent interval, with and without distance in the model"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Start with size alone. Does a larger home really cost less? Add distance and explain why the slope turns around. Then move "Move together" from 0 to its maximum. What happens to the middle of the lower interval, and what happens to its length?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function two(t,df){return ib(df/2,.5,df/(df+t*t))}
+var TQ={};function tq(df){if(TQ[df])return TQ[df];var a=0,b=20,i,m;for(i=0;i<60;i++){m=(a+b)/2;if(two(m,df)>.05)a=m;else b=m}return TQ[df]=a}
+
+var r12=.9,bd=100,n=40,both=0,B1=75,Z,SD=110,L={};
+// two columns with mean 0, spread 1 and no correlation at all in the sample, so that the slider sets the sample correlation exactly
+function make(){var r=D.rng(77),a=[],b=[],e=[],i;for(i=0;i<n;i++){a.push(r.n());b.push(r.n());e.push(r.n())}function std(v){var m=v.reduce(function(s,x){return s+x},0)/n;v=v.map(function(x){return x-m});var s=Math.sqrt(v.reduce(function(s,x){return s+x*x},0)/(n-1));return v.map(function(x){return x/s})}a=std(a);var d=0;a.forEach(function(x,i){d+=x*b[i]/(n-1)});var mb=b.reduce(function(s,x){return s+x},0)/n;b=std(b.map(function(x,i){return x-mb-d*a[i]}));Z=[a,b,e]}
+function ols(X,y){var k=X.length+1,M=[],i,j,c,R=[y.map(function(){return 1})].concat(X);for(i=0;i<k;i++){M.push([]);for(j=0;j<k;j++)M[i].push(R[i].reduce(function(s,v,t){return s+v*R[j][t]},0));for(j=0;j<k;j++)M[i].push(i==j?1:0);M[i].push(R[i].reduce(function(s,v,t){return s+v*y[t]},0))}
+ for(c=0;c<k;c++){var p=c;for(i=c+1;i<k;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;i=M[c];M[c]=M[p];M[p]=i;var q=M[c][c];M[c]=M[c].map(function(v){return v/q});for(i=0;i<k;i++)if(i!=c){var f=M[i][c];M[i]=M[i].map(function(v,t){return v-f*M[c][t]})}}
+ var B=M.map(function(w){return w[2*k]}),s=0;y.forEach(function(v,t){var e=v-R.reduce(function(a,w,i){return a+B[i]*w[t]},0);s+=e*e});s=Math.sqrt(s/(n-k));var se=s*Math.sqrt(M[1][k+1]),h=tq(n-k)*se;return{B:B,s:s,se:se,m:B[1],lo:B[1]-h,hi:B[1]+h}}
+D.buttons('ui',['Size alone','Size and distance'],function(k){both=k;draw()},{pick:0,label:'Predictors in the model'});
+L.r=D.slider('ui',{id:'r',label:'Move together',min:0,max:.98,step:.02,value:r12,on:function(v){r12=v;draw()}});
+D.slider('ui',{id:'bd',label:'Lost per mile',min:0,max:150,step:10,value:bd,show:function(v){return'$'+v},on:function(v){bd=v;draw()}});
+D.slider('ui',{id:'n',label:'Homes',min:15,max:150,step:5,value:n,on:function(v){n=v;make();draw()}});
+var P=D.plot('cv',{x:[1.8,14.2],y:[900,2700],ratio:.64,pad:[50,12,12,36]}),H=D.plot('h',{x:[-160,260],y:[0,3],ratio:.34,pad:[12,12,6,36]});
+function usd(v){return(v<0?'-$':'$')+D.fmt(Math.abs(v),0)}
+function draw(){var q=Math.sqrt(1-r12*r12),x=Z[0].map(function(v){return 8+2*v}),d=Z[0].map(function(v,i){return 6+2*(r12*v+q*Z[1][i])}),y=x.map(function(v,i){return 1800+B1*(v-8)-bd*(d[i]-6)+SD*Z[2][i]}),one=ols([x],y),two2=ols([x,d],y),s=d.slice().sort(function(a,b){return a-b}),c1=s[Math.floor(n/3)],c2=s[Math.floor(2*n/3)],G=d.map(function(v){return v<c1?0:v<c2?1:2}),col=[D.blue,D.gray,D.orange],sp=['o','t','s'];
+ P.begin().axes([2,5,8,11,14],[1000,1800,2600],'size in square feet','',function(v){return D.fmt(100*v,0)},function(v){return'$'+D.fmt(v,0)});P.text('monthly rent',1.8,2700,D.ink2,'left',12,8,8);P.clip();x.forEach(function(v,i){P.dot(v,y[i],col[G[i]],4.5,sp[G[i]])});
+ if(!both)P.line([1.8,one.B[0]+one.m*1.8],[14.2,one.B[0]+one.m*14.2],D.ink,3.5);else[0,1,2].forEach(function(g){var m=0,k=0,lo=99,hi=-99;d.forEach(function(v,i){if(G[i]==g){m+=v;k++;lo=Math.min(lo,x[i]);hi=Math.max(hi,x[i])}});m/=k;var f=function(v){return two2.B[0]+two2.m*v+two2.B[2]*m};P.line([lo-.7,f(lo-.7)],[hi+.7,f(hi+.7)],col[g],3.5,g==1?[7,5]:null)});P.g.restore();
+ H.begin();[-100,0,100,200].forEach(function(v){H.line([v,0],[v,3],v?D.grid:D.ink,v?1:1.5).text(usd(v),v,0,D.ink2,'center',12,0,10)});H.text('rent for 100 more square feet',260,0,D.ink2,'right',12,0,26);H.line([B1,0],[B1,3],D.green,2.5,[6,4]);H.clip();
+ [[one,1.75,'size alone',!both],[two2,.35,'distance held constant',both]].forEach(function(e){var o=e[0],c=e[3]?D.ink:D.gray;H.line([o.lo,e[1]],[o.hi,e[1]],c,e[3]?5:3).dot(o.m,e[1],c,e[3]?7:5);var g=H.g;g.font='650 12px system-ui,-apple-system,"Segoe UI",sans-serif';g.fillStyle='#fff';g.fillRect(H.X(-160)+2,H.Y(e[1]+.68)-8,g.measureText(e[2]).width+6,16);H.text(e[2],-160,e[1]+.68,c,'left',12,4,0,e[3])});H.g.restore();
+ var o=both?two2:one;D.say('a',both?'For homes at the same distance, 100 more square feet go with '+(o.m<0?'a rent '+usd(-o.m)+' lower':'a rent '+usd(o.m)+' higher')+'. The 95% interval runs from '+usd(o.lo)+' to '+usd(o.hi)+'.':'Among all homes, 100 more square feet go with '+(o.m<0?'a rent '+usd(-o.m)+' lower':'a rent '+usd(o.m)+' higher')+'. The 95% interval runs from '+usd(o.lo)+' to '+usd(o.hi)+'. Distance is ignored, not held constant.');
+ var v=1/q;D.say('b',both?(r12<.005?'Size and distance do not move together at all, so each slope is as certain as this many homes allow.':'Because size and distance move together, this interval is '+D.fmt(v,v<1.1?2:1)+' times as long as it would be if they did not.'):(r12*bd<1?'Distance has nothing to add to this slope here, because it '+(bd?'does not move with size.':'does not change the rent.'):'The larger homes are farther out, and each mile costs '+usd(bd)+'. So the slope for size also carries the price of distance, and it comes out about '+usd(bd*r12)+' lower than it would alone.'));
+ D.say('c','The green line is the '+usd(B1)+' that the page used to make these rents. A fitted slope describes homes that differ. It becomes the effect of size only if everything else that matters is held constant.');
+ window.T={state:function(){return{r:r12,bd:bd,n:n,both:both,x:x,d:d,y:y,one:one,two:two2}},tq:tq}}
+make();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

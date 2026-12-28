@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The score that chose itself</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>The score that chose itself</h1>
+<p>A delivery service guesses whether a parcel will be late from two facts about it, by a vote of the k most similar parcels out of 60 past ones. The page made the parcels itself, so it can also draw the green line: how often each k is really right on new parcels. In real work you never see that line.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Share guessed right for each value of k, with the true share as a line and a movable marker for k"></canvas><p class="leg"><span style="white-space:nowrap"><span style="color:#c2571a">■</span> test set</span> &nbsp; <span style="white-space:nowrap"><span style="color:#2a78d6">●</span> leave-one-out inside training</span> &nbsp; <span style="white-space:nowrap"><span style="color:#2f7d4f">▬</span> really right</span></p><canvas id="h" style="cursor:default;touch-action:auto" aria-label="How far the reported score was above the true one in every draw, for both ways of choosing k"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Draw 100 new sets of parcels. Which way of choosing k keeps promising too much, and by how much? Then make the test set larger. Why does the false promise shrink, and why is it better not to need that cure?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=60,KS=[],R=[],m=30,k=3,mode=0,i;for(i=1;i<40;i+=2)KS.push(i);
+function bell(x,c){return Math.exp(-(x-c)*(x-c)/(2*.81))}
+function chance(x){var a=bell(x,0),b=(bell(x,-1.9)+bell(x,1.9))/2;return a/(a+b)} // chance of a late parcel at this place; the second fact carries no news
+function parcel(r){var c=r()<.5?1:0,x=(c?0:r()<.5?-1.9:1.9)+.9*r.n();return[x,r.n(),c]}
+// late votes among the k nearest, for every k tried. skip leaves one training parcel out
+function calls(tr,p,skip){var d=[],j,v=0,o=[];for(j=0;j<N;j++)if(j!==skip){var a=tr[j][0]-p[0],b=tr[j][1]-p[1];d.push([a*a+b*b,tr[j][2]])}d.sort(function(a,b){return a[0]-b[0]});for(j=0;j<39;j++){v+=d[j][1];if(j%2===0)o.push(2*v>j+1?1:0)}return o}
+// 500 check points spread evenly over the places where new parcels fall, so that the green line has almost no luck in it
+function inv(F,u){var a=-9,b=9,i;for(i=0;i<40;i++){var c=(a+b)/2;if(F(c)<u)a=c;else b=c}return(a+b)/2}
+function Phi(x){var t=1/(1+.2316419*Math.abs(x)),d=Math.exp(-x*x/2)*.3989422804*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-d:d}
+var Q=[];for(i=0;i<500;i++){var z=[inv(function(x){return(2*Phi(x/.9)+Phi((x-1.9)/.9)+Phi((x+1.9)/.9))/4},(i+.5)/500),inv(Phi,(i*.6180339887+.5)%1),0];z.push(chance(z[0]));Q.push(z)}
+function run(s){var r=D.rng(s*7919+4),u=D.rng(s*104729+13),tr=[],te=[],j,cum=[KS.map(function(){return 0})],loo=KS.map(function(){return 0}),real=loo.slice();for(j=0;j<N;j++)tr.push(parcel(r));for(j=0;j<200;j++)te.push(parcel(u));
+ te.forEach(function(p,n){var c=calls(tr,p);cum.push(c.map(function(v,t){return cum[n][t]+(v===p[2]?1:0)}))});tr.forEach(function(p,n){calls(tr,p,n).forEach(function(v,t){if(v===p[2])loo[t]+=1/N})});
+ Q.forEach(function(p){calls(tr,p).forEach(function(v,t){real[t]+=(v?p[3]:1-p[3])/500})});return{cum:cum,loo:loo,real:real,tr:tr,te:te}}
+function top(a){var b=0;a.forEach(function(v,t){if(v>a[b]+1e-9)b=t});return b} // a tie goes to the smaller k
+function sum(o){var t=o.cum[m].map(function(v){return v/m}),a=top(t),b=top(o.loo);return{test:t,a:a,b:b,ga:t[a]-o.real[a],gb:t[b]-o.real[b]}}
+for(i=0;i<8;i++)R.push(run(i+1));R.sort(function(a,b){return sum(a).ga-sum(b).ga}); // the page opens on the draw with the largest false promise of the first eight
+D.buttons('ui',['Choose on the test set','Choose inside training'],function(b){mode=b;draw()},{pick:0,label:'Way of choosing k'});
+var sk=D.slider('ui',{id:'k',label:'k',min:1,max:39,step:2,value:k,on:function(v){k=v;draw()}});
+D.slider('ui',{id:'m',label:'Test parcels',min:20,max:200,step:10,value:m,show:function(v){return D.fmt(v,0)},on:function(v){m=v;draw()}});
+var left=0,go=D.play(function(){if(left<=0)return false;left--;R.push(run(R.length+1));draw();return left>0},30);
+D.buttons('ui',['Draw new parcels','Draw 100 times'],function(b){if(b){left+=100;go.start()}else{go.stop();left=0;R.push(run(R.length+1));draw()}});
+var P=D.plot('cv',{x:[-.5,40.5],y:[.4,1],ratio:.52,pad:[42,12,12,36]}),H=D.plot('h',{x:[-.25,.25],y:[0,2.9],ratio:.4,pad:[12,12,6,36]});
+function pc(v){return D.pct(v)}function pts(v){v=D.fmt(100*v,1);return v+(v==='1'?' point':' points')}
+function draw(){var o=R[R.length-1],s=sum(o),t=KS.indexOf(k),c=mode?s.b:s.a;P.begin().axes([1,9,19,29,39],[.4,.6,.8,1],'k, the number of votes','',null,pc);
+ P.rect(KS[c]-.9,.4,KS[c]+.9,1,'rgba(11,11,11,.07)');P.path(KS.map(function(v,j){return[v,o.real[j]]}),D.green,4);P.line([k,.4],[k,1],D.ink,1.5,[5,4]);
+ KS.forEach(function(v,j){if(mode)P.dot(v,o.loo[j],D.blue,5);if(!mode||j===c)P.dot(v,s.test[j],D.orange,j===c?8:5,'s',j===c)});
+ var S=R.map(sum),n=S.length,A=S.reduce(function(a,b){return a+b.ga},0)/n,B=S.reduce(function(a,b){return a+b.gb},0)/n;
+ H.begin();[-.2,-.1,0,.1,.2].forEach(function(v){H.line([v,0],[v,2.9],v?D.grid:D.line,v?1:2).text((v>0?'+':'')+D.fmt(100*v,0),v,0,D.ink2,'center',12,0,10)});H.text('reported score minus the real one, in points',.25,0,D.ink2,'right',12,0,26);
+ S.forEach(function(g,j){var y=((j*.618)%1)*.44-.22,l=j===n-1;[[g.ga,1.9,D.orange,'s'],[g.gb,.5,D.blue,'o']].forEach(function(e){H.dot(Math.max(-.245,Math.min(.245,e[0])),e[1]+y,e[2],l?6:3.5,e[3],l)})});
+ [[A,1.9],[B,.5]].forEach(function(e){H.line([e[0],e[1]-.34],[e[0],e[1]+.34],D.ink,3)});H.text('chosen on the test set',-.25,2.62,D.ink,'left',12,4,0,1).text('chosen inside training',-.25,1.2,D.ink,'left',12,4,0,1);
+ D.say('a',mode?'With k = '+k+', leave-one-out inside the 60 training parcels gets '+pc(o.loo[t])+' right. The test set stays closed while you compare values of k.':'With k = '+k+', the vote gets '+pc(s.test[t])+' of the '+m+' test parcels right. On new parcels it is really right '+pc(o.real[t])+' of the time.');
+ var rep=s.test[c],re=o.real[c],w=rep-re>.005?'Your promise is '+pts(rep-re)+' too high.':rep-re<-.005?'This time the promise is '+pts(re-rep)+' too low.':'This time the promise is about right.';
+ D.say('b',(mode?'Leave-one-out prefers k = '+KS[c]+'. Now the test set is opened once, for this k only, and gives ':'The best test score is at k = '+KS[c]+'. Keep that k and you report ')+pc(rep)+'. New parcels give '+pc(re)+'. '+w);
+ D.say('c','Over '+n+' draws, the score that chose its own k was '+pts(Math.abs(A))+' too '+(A<0?'low':'high')+' on average. The score that was opened once was '+pts(Math.abs(B))+' too '+(B<0?'low':'high')+' on average.');
+ window.T={state:function(){return{k:k,m:m,mode:mode,KS:KS,o:o,s:s,A:A,B:B,n:n,Q:Q}},time:function(){var t=performance.now();run(999);return performance.now()-t}}}
+P.drag({points:function(){var a=[];for(var y=0;y<=12;y++)a.push([k,.4+y*.05]);return a},move:function(i,x){k=Math.max(1,Math.min(39,2*Math.round((x-1)/2)+1));sk.set(k);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

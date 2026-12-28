@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The average car and your car</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>The average car and your car</h1>
+<p>Each square is a car in a made-up sample, with its weight and its gas mileage. The line answers two questions with the same number: what do cars of this weight get on average, and what will one car of this weight get? The uncertainty is not the same. Drag the vertical line to choose a weight.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Cars by weight and mileage with a fitted line, a narrow band for the average and a wide band for one new car"></canvas><p class="leg"><span style="color:#2a78d6">■</span> inner band: 95% interval for the average &nbsp; <span style="color:#c2571a">■</span> outer band: 95% interval for one new car</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Go from 5 cars to 1,000. Which band almost disappears, and why does the other one stop shrinking? Then test 100 new cars and see which band they respect. Last, move to a weight that no car in the sample has. Would you trust either band there?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function two(t,df){return ib(df/2,.5,df/(df+t*t))}
+var TQ={};function tq(df){if(TQ[df])return TQ[df];var a=0,b=20,i,m;for(i=0;i<60;i++){m=(a+b)/2;if(two(m,df)>.05)a=m;else b=m}return TQ[df]=a}
+
+var NS=[5,10,20,50,100,300,1000],ni=2,x0=3,show=0,r=D.rng(41),C=[],V=[],i,SD=3,L={};for(i=0;i<1000;i++)C.push([1.5+3*r(),r.n()]);C=C.map(function(c){return[c[0],46-6*c[0]+SD*c[1]]});var rs=3;fresh();
+function fresh(){var q=D.rng(rs++*101);V=[];for(var i=0;i<100;i++)V.push([q()-.5,q.n()])}
+function calc(){var n=NS[ni],S=C.slice(0,n),mx=0,my=0,xx=0,xy=0,s=0;S.forEach(function(c){mx+=c[0]/n;my+=c[1]/n});S.forEach(function(c){xx+=(c[0]-mx)*(c[0]-mx);xy+=(c[0]-mx)*(c[1]-my)});var m=xy/xx,a=my-m*mx;S.forEach(function(c){var e=c[1]-a-m*c[0];s+=e*e});s=Math.sqrt(s/(n-2));return{n:n,mx:mx,xx:xx,m:m,a:a,s:s,t:tq(n-2),lo:Math.min.apply(0,S.map(function(c){return c[0]})),hi:Math.max.apply(0,S.map(function(c){return c[0]})),S:S}}
+function half(o,x,one){return o.t*o.s*Math.sqrt((one?1:0)+1/o.n+(x-o.mx)*(x-o.mx)/o.xx)}
+L.x=D.slider('ui',{id:'x',label:'Weight',min:1,max:6,step:.1,value:x0,show:function(v){return D.fmt(1000*v,0)},on:function(v){x0=v;draw()}});
+D.slider('ui',{id:'n',label:'Cars',min:0,max:6,step:1,value:ni,show:function(v){return D.fmt(NS[v],0)},on:function(v){ni=v;draw()}});
+D.buttons('ui',['Test 100 new cars','Hide them'],function(k){if(!k){if(show)fresh();show=1}else show=0;draw()});
+var P=D.plot('cv',{x:[.8,6.2],y:[-6,56],ratio:.86,pad:[34,12,12,36]});
+function draw(){var o=calc(),e=o.a+o.m*x0,h=half(o,x0),H=half(o,x0,1),i,x;P.begin().axes([1,2,3,4,5,6],[0,20,40],'weight in pounds','',function(v){return D.fmt(1000*v,0)},function(v){return D.fmt(v,0)});P.text('miles per gallon',.8,56,D.ink2,'left',12,8,8);P.clip();
+ [1,0].forEach(function(q){var up=[],dn=[];for(i=0;i<=100;i++){x=.8+5.4*i/100;up.push([x,o.a+o.m*x+half(o,x,q)]);dn.unshift([x,o.a+o.m*x-half(o,x,q)])}P.path(up.concat(dn),null,0,q?'rgba(194,87,26,.13)':'rgba(42,120,214,.34)');P.path(up,q?D.orange:D.blue,1.5,null,q?[6,4]:null).path(dn,q?D.orange:D.blue,1.5,null,q?[6,4]:null)});
+ var many=o.n>100;P.g.globalAlpha=many?.35:.8;o.S.forEach(function(c){P.dot(c[0],c[1],D.ink2,many?2:4,'s')});P.g.globalAlpha=1;P.line([.8,o.a+.8*o.m],[6.2,o.a+6.2*o.m],D.ink,2);P.line([x0,-6],[x0,56],D.ink,1.5,[4,4]);
+ var y=V.map(function(v){return 46-6*x0+SD*v[1]}),in1=y.filter(function(v){return Math.abs(v-e)<=h}).length,in2=y.filter(function(v){return Math.abs(v-e)<=H}).length;
+ if(show)y.forEach(function(v,i){P.dot(x0+V[i][0]*.34,v,D.green,3.5)});else P.line([x0,e-H],[x0,e+H],D.orange,4).line([x0,e-h],[x0,e+h],D.blue,9);P.dot(x0,e,D.ink,7,'o','#fff');P.g.restore();
+ var w=D.fmt(1000*x0,0),f=function(v){return v.toFixed(1)};D.say('a','At '+w+' pounds the line says '+f(e)+' miles per gallon. The average of all such cars is between '+f(e-h)+' and '+f(e+h)+', with 95% confidence. That interval is '+f(2*h)+' wide.');
+ D.say('b','For one new car, the interval runs from '+f(e-H)+' to '+f(e+H)+' and is '+f(2*H)+' wide. More cars in the sample cannot bring it below about '+f(2*1.959964*SD)+', because cars of one weight differ from each other.');
+ var out=x0<o.lo-1e-9||x0>o.hi+1e-9;D.say('c',(show?'Of the 100 new cars, '+in2+' landed in the wide interval and '+in1+' in the narrow one. The narrow one was never meant for single cars. ':'')+(out?'No car in the sample is this '+(x0<o.lo?'light':'heavy')+'. Both bands assume that the straight line goes on, and the data cannot check that.':show?'':'The sample covers cars from '+D.fmt(1000*o.lo,0)+' to '+D.fmt(1000*o.hi,0)+' pounds.'));
+ window.T={state:function(){return{x0:x0,n:o.n,e:e,h:h,H:H,s:o.s,S:o.S,show:show,y:y,in1:in1,in2:in2,out:out}},tq:tq}}
+P.drag({points:function(){var a=[];for(var y=-6;y<=56;y+=2)a.push([x0,y]);return a},move:function(i,x){x0=Math.round(Math.max(1,Math.min(6,x))*10)/10;L.x.set(x0);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

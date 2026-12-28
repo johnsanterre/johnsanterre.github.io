@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Could the slope be zero?</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>Could the slope be zero?</h1>
+<p>A gardener gives plants different amounts of water and measures how much they grow. You set the true slope, which the gardener never sees. Each draw is a new set of plants with its own fitted line and its own 95% interval for the slope.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="The plants of the latest draw with the fitted line, earlier fitted lines and the true line"></canvas><p class="leg">Dashed: the true line. <span style="color:#c2571a">Thick orange</span>: the latest fit. Faint: earlier fits.</p><canvas id="h" style="touch-action:pan-y" aria-label="The fitted slopes of all draws as bars, and the latest intervals as rows, with a line at zero and a movable line at the true slope"></canvas><p class="leg"><span style="color:#2a78d6">●</span> interval leaves zero out &nbsp; <span style="color:#8a887f">■</span> interval includes zero &nbsp; <span style="color:#2f7d4f">┅</span> true slope</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Draw 100 sets of plants. The true slope is not zero, so why do some intervals include zero? Find two ways to make that rare without touching the slope. Then set the true slope to zero and count how often an interval leaves zero out.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function two(t,df){return ib(df/2,.5,df/(df+t*t))}
+var TQ={};function tq(df){if(TQ[df])return TQ[df];var a=0,b=20,i,m;for(i=0;i<60;i++){m=(a+b)/2;if(two(m,df)>.05)a=m;else b=m}return TQ[df]=a}
+
+var b=.5,sd=3,n=12,U=[],r=D.rng(23),ROW=12;
+function more(k){for(var i=0;i<k;i++){var z=[];for(var j=0;j<40;j++)z.push(r.n());U.push(z)}}more(14);
+function X(j){return 10*j/(n-1)}
+function fit(z){var sx=0,sy=0,xx=0,xy=0,yy=0,j,y=[],s=0;for(j=0;j<n;j++){y.push(20+b*(X(j)-5)+sd*z[j]);sy+=y[j]}sy/=n;for(j=0;j<n;j++){xx+=(X(j)-5)*(X(j)-5);xy+=(X(j)-5)*(y[j]-sy)}var m=xy/xx;for(j=0;j<n;j++){var e=y[j]-sy-m*(X(j)-5);s+=e*e}var se=Math.sqrt(s/(n-2)/xx),h=tq(n-2)*se;return{m:m,a:sy-5*m,se:se,lo:m-h,hi:m+h,p:two(m/se,n-2),y:y}}
+D.buttons('ui',['Draw 1','Draw 100','Start again'],function(k){if(k==2){U=[];more(1)}else more(k?100:1);if(U.length>2000)U=U.slice(-2000);draw()});
+var sb=D.slider('ui',{id:'slope',label:'True slope',min:-1,max:1,step:.05,value:b,on:function(v){b=v;draw()}});
+D.slider('ui',{id:'sd',label:'Noise',min:1,max:5,step:.5,value:sd,show:function(v){return D.fmt(v,1)+' cm'},on:function(v){sd=v;draw()}});
+D.slider('ui',{id:'n',label:'Plants',min:4,max:40,step:1,value:n,on:function(v){n=v;draw()}});
+var P=D.plot('cv',{x:[-.4,10.4],y:[0,40],ratio:.5,pad:[34,12,12,36]}),H=D.plot('h',{x:[-2,2],y:[0,ROW+8],ratio:.56,pad:[12,12,8,36]});
+function sg(v){return D.fmt(v)}
+function draw(){var F=U.map(fit),T=F.length,f=F[T-1],i;P.begin().axes([0,5,10],[0,20,40],'liters of water','',null,function(v){return D.fmt(v,0)});P.text('growth in cm',-.4,40,D.ink2,'left',12,8,8);P.clip();F.slice(-26,-1).forEach(function(q){P.line([0,q.a],[10,q.a+10*q.m],'rgba(42,120,214,.22)',1.5)});P.line([0,20-5*b],[10,20+5*b],D.ink,2,[6,5]).line([0,f.a],[10,f.a+10*f.m],D.orange,3.5);f.y.forEach(function(y,j){P.dot(X(j),y,D.ink,4.5,'s')});P.g.restore();
+ var C={},M=0;F.forEach(function(q){var k=Math.floor(q.m*10+1e-9);if(k>=-20&&k<20){C[k]=(C[k]||0)+1;M=Math.max(M,C[k])}});H.begin();[-2,-1,0,1,2].forEach(function(v){H.line([v,0],[v,ROW+8],D.grid,1).text(D.fmt(v),v,0,D.ink2,'center',12,0,10)});H.text('slope, in cm for each liter',2,0,D.ink2,'right',12,0,26);for(var k in C)H.rect(k/10,ROW+.7,(+k+1)/10,ROW+.7+C[k]/M*5.6,'#cfccc2','#fff');H.line([-2,ROW+.7],[2,ROW+.7],D.line,1);H.text('all '+D.fmt(T,0)+' slopes',-2,ROW+7,D.ink2,'left',12,4,0);
+ H.line([0,0],[0,ROW+8],D.ink,2).line([b,0],[b,ROW+8],D.green,3,[7,4]).dot(b,ROW+7.2,D.green,8);H.clip();F.slice(-ROW).reverse().forEach(function(q,i){var y=ROW-i-.4,z=q.lo<=0&&q.hi>=0,c=z?D.gray:D.blue;H.line([q.lo,y],[q.hi,y],c,i?2:4).dot(q.m,y,c,i?4:6,z?'s':'o')});H.g.restore();
+ var z=F.filter(function(q){return q.lo<=0&&q.hi>=0}).length,ms=F.filter(function(q){return q.lo>b||q.hi<b}).length,cov=f.lo<=0&&f.hi>=0,p0=Math.abs(b)<1e-9,pv=f.p<.001?'fewer than 0.1%':'about '+D.pct(f.p,1);
+ D.say('a','The latest fit has a slope of '+sg(f.m)+', with an interval from '+sg(f.lo)+' to '+sg(f.hi)+'. If the true slope were zero, '+pv+' of all draws would give a slope at least this far from zero. That is the p-value.');
+ D.say('b',cov?'The interval includes zero, so these plants do not rule out a slope of zero. They do not show that it is zero either: every value in the interval fits them about as well.':p0?'The interval leaves zero out, although the true slope is zero. This draw is a false alarm.':'The interval leaves zero out, so these plants are evidence that the slope is not zero.');
+ D.say('c','In '+D.fmt(T,0)+(T==1?' draw, ':' draws, ')+D.fmt(z,0)+' of the intervals '+(z==1?'includes':'include')+' zero ('+D.pct(z/T)+'), and '+D.fmt(ms,0)+' '+(ms==1?'misses':'miss')+' the true slope of '+sg(b)+' ('+D.pct(ms/T)+').');
+ window.T={state:function(){return{b:b,sd:sd,n:n,T:T,f:f,zero:z,miss:ms,tq:tq(n-2),F:F.map(function(q){return[q.m,q.lo,q.hi]})}},tq:tq,two:two}}
+H.drag({points:function(){var a=[];for(var y=0;y<=ROW+8;y+=1)a.push([b,y]);return a},move:function(i,x){b=Math.max(-1,Math.min(1,Math.round(x*20)/20));sb.set(b);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

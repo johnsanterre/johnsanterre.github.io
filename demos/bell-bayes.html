@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Two bells and a prior</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>Two bells and a prior</h1>
+<p>A sorter guesses the kind of an apple from its weight alone. Each kind gets a bell curve for its weights, and each curve is multiplied by the share of that kind in the orchard. The higher curve wins. Drag the two triangles to move the bells, and drag the black circle to weigh a new apple.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two bell curves of apple weights, each scaled by its share, with a strip below that shows which kind is predicted"></canvas><p class="leg"><span style="color:#2a78d6">━</span> early apples &nbsp; <span style="color:#c2571a">╍</span> late apples &nbsp; The strip shows the kind that is called at each weight.</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Make late apples rare and watch the place where the call changes. Then set the shares equal again and give one kind a much wider spread. Can one kind be called on both sides of the other? Last, find a setting in which one kind is never called.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var S={me:130,ml:165,se:14,sl:14,p:.3,x:150},LO=80,HI=220,L={};
+function g(x,m,s){return Math.exp(-(x-m)*(x-m)/(2*s*s))/(s*2.5066282746310002)}
+function we(x){return(1-S.p)*g(x,S.me,S.se)}function wl(x){return S.p*g(x,S.ml,S.sl)}
+// log of late over early, so that very small heights still compare correctly
+function lr(x,p){p=p==null?S.p:p;return Math.log(p/(1-p))+Math.log(S.se/S.sl)-(x-S.ml)*(x-S.ml)/(2*S.sl*S.sl)+(x-S.me)*(x-S.me)/(2*S.se*S.se)}
+function post(x,p){return 1/(1+Math.exp(-lr(x,p)))}
+function cross(p){p=p==null?S.p:p;var a=1/(2*S.se*S.se)-1/(2*S.sl*S.sl),b=S.ml/(S.sl*S.sl)-S.me/(S.se*S.se),c=Math.log(p/(1-p))+Math.log(S.se/S.sl)+S.me*S.me/(2*S.se*S.se)-S.ml*S.ml/(2*S.sl*S.sl),r=[];
+ if(Math.abs(a)<1e-12){if(Math.abs(b)>1e-12)r=[-c/b]}else{var d=b*b-4*a*c;if(d>1e-12){d=Math.sqrt(d);r=[(-b-d)/(2*a),(-b+d)/(2*a)].sort(function(x,y){return x-y})}}return r.filter(function(x){return x>LO&&x<HI})}
+function sl(id,label,min,max,step,show){L[id]=D.slider('ui',{id:id,label:label,min:min,max:max,step:step,value:S[id],show:show||function(v){return D.fmt(v,0)+' g'},on:function(v){S[id]=v;draw()}})}
+sl('me','Early center',100,200,1);sl('ml','Late center',100,200,1);sl('se','Early spread',6,30,1);sl('sl','Late spread',6,30,1);sl('p','Late share',.05,.95,.05,function(v){return D.pct(v)});sl('x','New apple',LO,HI,1);
+var o={x:[LO,HI],y:[-.3,1.06],ratio:.8,pad:[12,12,8,26]},P=D.plot('cv',o),T0;
+function draw(){var M=0,i,x,c=cross(),y=S.x,pl=post(y);for(i=0;i<=280;i++){x=LO+i/2;M=Math.max(M,we(x),wl(x))}
+ P.begin();[80,115,150,185,220].forEach(function(v,i){P.line([v,0],[v,1.06],D.grid,1).text(v+(i==4?' g':''),v,-.3,D.ink2,i?i==4?'right':'center':'left',12,0,11)});
+ function cv(f,col,d,fill){var a=[],i;for(i=0;i<=280;i++)a.push([LO+i/2,f(LO+i/2)/M]);if(fill)P.path([[LO,0]].concat(a,[[HI,0]]),null,0,fill);P.path(a,col,3,null,d)}
+ cv(we,D.blue,null,'rgba(42,120,214,.10)');cv(wl,D.orange,[9,5],'rgba(194,87,26,.10)');P.line([LO,0],[HI,0],D.ink,1.5);
+ var e=[LO].concat(c,[HI]);for(i=0;i<e.length-1;i++){var v=lr((e[i]+e[i+1])/2),w=(e[i+1]-e[i])*P.sx,tie=Math.abs(v)<1e-9;P.rect(e[i],-.18,e[i+1],-.09,tie?D.gray:v>0?D.orange:D.blue);if(w>42)P.text(tie?'tie':v>0?'late':'early',(e[i]+e[i+1])/2,-.135,'#fff','center',12,0,1,1)}
+ c.forEach(function(x){P.line([x,-.09],[x,we(x)/M],D.ink,1.5,[4,4])});
+ P.dot(S.me,-.045,D.blue,9,'t','#fff').dot(S.ml,-.045,D.orange,9,'t','#fff');P.line([y,0],[y,1],D.ink,2).line([y,-.25],[y,-.18],D.ink,3).dot(y,1,D.ink,8,'o','#fff').dot(y,we(y)/M,D.blue,6,'o','#fff').dot(y,wl(y)/M,D.orange,6,'s','#fff');
+ var r=Math.exp(Math.abs(lr(y))),k=lr(y)>0?'late':'early',tie=Math.abs(lr(y))<1e-9;
+ D.say('a',tie?'At '+y+' g the two curves have the same height, so the two kinds are equally likely.':'At '+y+' g the '+k+' curve is '+(r>=1000?'more than 1,000':D.fmt(r,r<1.1?2:1))+' times as high as the other one. The chance of a late apple is '+(pl<.001?'below 0.1%':pl>.999?'above 99.9%':D.pct(pl,1))+', so the apple is called '+k+'.');
+ var same=Math.abs(lr(100))<1e-9&&Math.abs(lr(170))<1e-9,W=S.se>S.sl?'early':'late';
+ D.say('b',same?'The two curves are the same, so weight tells you nothing.':c.length==2?'The call changes twice, at '+D.fmt(c[0],1)+' g and '+D.fmt(c[1],1)+' g. The '+W+' bell is wider, so it wins on both outer sides.':c.length==1?'The call changes at '+D.fmt(c[0],1)+' g, where the two curves cross.':'The curves do not cross between 80 g and 220 g. Every apple there is called '+(lr(150)>0?'late':'early')+', whatever it weighs.');
+ var h=post(y,.5);D.say('c',Math.abs(S.p-.5)<1e-9?'The shares are equal, so only the bells decide.':'With equal shares, the chance of a late apple at this weight would be '+(h<.001?'below 0.1%':h>.999?'above 99.9%':D.pct(h,1))+'. The share is what you knew before you weighed the apple.');
+ T0={S:Object.assign({},S),c:c,post:pl,M:M,text:0}}
+P.drag({points:function(){return[[S.me,-.045],[S.ml,-.045],[S.x,1],[S.x,.8],[S.x,.6],[S.x,.4],[S.x,.2]]},move:function(i,x){if(i<2){var k=i?'ml':'me';S[k]=Math.max(100,Math.min(200,Math.round(x)));L[k].set(S[k])}else{S.x=Math.round(x);L.x.set(S.x)}draw()},press:function(x){S.x=Math.max(LO,Math.min(HI,Math.round(x)));L.x.set(S.x);draw()}});D.ready(draw);window.T={state:function(){return T0}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
