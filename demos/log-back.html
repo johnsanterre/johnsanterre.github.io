@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>From a difference of logs to a ratio</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>From a difference of logs to a ratio</h1>
+<p>Two workshops repair bicycles, and each mark is the time of one repair. The lower picture shows the logarithm of the same times (the natural log), where the usual comparison of two means is made. Change how much longer workshop B takes, or drag any mark in either picture.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Repair times of two workshops in minutes, with the median of each"></canvas><canvas id="g" aria-label="The natural logs of the same repair times, with the mean of each group and the difference between the means"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><td>Mean log of B minus mean log of A</td><td id="d"></td></tr><tr><td>Undo the log of that difference</td><td id="x"></td></tr><tr><td>Median of B divided by median of A</td><td id="m"></td></tr><tr><td>Mean of B divided by mean of A</td><td id="a"></td></tr></table><p id="s" style="margin-top:8px"></p><p id="w"></p><p id="i"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the slider and find which ratio always matches the undone log while the logs are balanced. Then choose the lopsided logs. Which ratio did you lose, and why? Last, find a setting where the interval for the ratio just reaches 1. What is the difference of the logs doing at that moment?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var z=[-1.7,-1.2,-.8,-.5,-.25,0,.25,.5,.8,1.2,1.7],q=[-.9,-.8,-.7,-.5,-.3,0,.4,.9,1.4,1.9,2.5],k=0,f=2,L,n=11,TC=2.0859634;// 97.5 percent point of t with 20 degrees of freedom
+var MIN=5,MAX=450,P=D.plot('cv',{x:[0,MAX],y:[0,2],ratio:.42,pad:[24,12,6,36]}),Q=D.plot('g',{x:[Math.log(MIN),Math.log(MAX)],y:[0,2],ratio:.42,pad:[24,12,6,36]});
+function make(){L=[z.map(function(v){return Math.log(40)+.5*v}),(k?q:z).map(function(v){return Math.log(40*f)+(k?.5:.7)*v})]}
+var S=D.slider('ui',{id:'f',label:'B takes',min:.5,max:3,step:.1,value:f,show:function(v){return D.fmt(v,1)+' times'},on:function(v){L[1]=L[1].map(function(u){return Math.max(Math.log(MIN),Math.min(Math.log(MAX),u+Math.log(v/f)))});f=v;draw()}});S.label.style.gridTemplateColumns='4em 1fr 5em';
+var pick=D.buttons('ui',['Balanced logs','Lopsided logs'],function(i){k=i;make();draw()},{pick:0,label:'Shape of the logs in workshop B'});
+D.buttons('ui',['Start again'],function(){k=0;f=2;S.set(2);pick.set(0);make();draw()});
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}function med(a){return a.slice().sort(function(x,y){return x-y})[(a.length-1)/2]}function vr(a){var m=mean(a);return a.reduce(function(s,v){return s+(v-m)*(v-m)},0)/(a.length-1)}
+function res(){var R=L.map(function(a){return a.map(Math.exp)}),d=mean(L[1])-mean(L[0]),se=Math.sqrt((vr(L[0])+vr(L[1]))/2*2/n);return{R:R,L:L,d:d,x:Math.exp(d),m:med(R[1])/med(R[0]),a:mean(R[1])/mean(R[0]),ci:[d-TC*se,d+TC*se],gap:L.map(function(a){return mean(a)-Math.log(med(a.map(Math.exp)))})}}
+var y=[1.32,.32],C=[D.blue,D.orange];
+function two(v){return v.toFixed(2)}
+function lab(p,s,v,row,col){var right=p.X(v)>p.W*.62;p.text(s,v,y[row]+.38,col,right?'right':'left',13,right?-6:6,-3,1)}
+function draw(){var r=res();P.begin();Q.begin();if(P.W<60)return;P.axes([0,100,200,300,400],[],'minutes','');Q.axes([2,3,4,5,6],[],'log of the minutes','');
+ [0,1].forEach(function(j){[P,Q].forEach(function(p){p.text(j?'B':'A',p.o.x[0],y[j],C[j],'right',14,-8,0,1)});L[j].forEach(function(u,i){[P,Q].forEach(function(p,s){p.g.globalAlpha=.7;p.dot(s?u:r.R[j][i],y[j],C[j],5.5,j?'s':'o');p.g.globalAlpha=1})});
+  var m=med(r.R[j]),u=mean(L[j]);P.line([m,y[j]-.22],[m,y[j]+.52],D.purple,2.5);lab(P,'median '+D.fmt(m,0),m,j,D.purple);Q.line([u,y[j]-.22],[u,y[j]+.52],D.green,2.5);lab(Q,'mean log '+two(u),u,j,D.green)});
+ $('d',two(r.d));$('x',two(r.x));$('m',two(r.m));$('a',two(r.a));
+ var bal=Math.abs(r.gap[0])<.02&&Math.abs(r.gap[1])<.02,same=Math.abs(r.x/r.m-1)<.02;
+ D.say('s','A difference of logs is the log of a ratio. Undoing the log here gives '+two(r.x)+'. That number is a ratio of B to A, not a number of minutes.');
+ D.say('w',bal?'The logs in each group are balanced around their middle, so each mean log is also the log of the median. The undone difference is a ratio of medians.':same?'The logs are not balanced, so a mean log is no longer the log of a median. The two ratios are close here only because the gaps nearly cancel.':'The logs are not balanced, so a mean log is no longer the log of a median. The undone difference compares geometric means (a mean of logs with the log undone). It is not the ratio of the medians.');
+ var ex=function(v){return two(Math.exp(v))},inn=r.ci[0]<=0&&r.ci[1]>=0;
+ D.say('i','The 95% interval for the difference runs from '+two(r.ci[0])+' to '+two(r.ci[1])+' on the log scale, so the ratio runs from '+ex(r.ci[0])+' to '+ex(r.ci[1])+'. The interval '+(inn?'holds':'leaves out')+' the ratio of 1, which means no difference.')}
+function $(i,t){D.$(i).textContent=t}
+[P,Q].forEach(function(p,s){p.drag({points:function(){var a=[];[0,1].forEach(function(j){L[j].forEach(function(u){a.push([s?u:Math.exp(u),y[j]])})});return a},move:function(i,x){L[i<n?0:1][i%n]=s?x:Math.log(Math.max(MIN,x));draw()}})});
+make();D.ready(draw);window.T={P:P,Q:Q,y:y,state:function(){return res()}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

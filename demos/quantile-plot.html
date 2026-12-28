@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Read a quantile plot</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Read a quantile plot</h1>
+<p>Each dot is one value of a sample. Its height is how many standard deviations the value lies from the sample mean. Its place from left to right is where a normal sample would put a value of that rank. A normal sample follows the line, more or less. Choose the shape of the population and the size of the sample.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Normal quantile plot of the sample, with a straight line and a gray band that shows how much normal samples wander"></canvas><canvas id="h" aria-label="Histogram of the same sample"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Learn the bend of each shape with 200 values. Then choose the normal shape with 10 values and draw new samples until one seems to bend. How would you tell that bend from a real one? What does the gray band do as the sample grows?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// inverse of the normal distribution function: Acklam's start, then one Newton-Halley step
+function Phi(x){return x<0?.5*erfc(-x/Math.SQRT2):1-.5*erfc(x/Math.SQRT2)}
+function erfc(x){if(x>2.5){var f=0;for(var k=40;k>0;k--)f=k/2/(x+f);return Math.exp(-x*x)/Math.sqrt(Math.PI)/(x+f)}var s=x,t=x;for(var n=1;n<80;n++){t*=-x*x/n;s+=t/(2*n+1)}return 1-2*s/Math.sqrt(Math.PI)}
+function inv(p){if(p>.5)return-inv(1-p);var q,x;if(p<.02425){q=Math.sqrt(-2*Math.log(p));x=(((((-.007784894002430293*q-.3223964580411365)*q-2.400758277161838)*q-2.549732539343734)*q+4.374664141464968)*q+2.938163982698783)/((((.007784695709041462*q+.3224671290700398)*q+2.445134137142996)*q+3.754408661907416)*q+1)}
+ else{q=p-.5;var r=q*q;x=(((((-39.69683028665376*r+220.9460984245205)*r-275.9285104469687)*r+138.357751867269)*r-30.66479806614716)*r+2.506628277459239)*q/(((((-54.47609879822406*r+161.5858368580409)*r-155.6989798598866)*r+66.80131188771972)*r-13.28068155288572)*r+1)}
+ var u=(Phi(x)-p)*Math.sqrt(2*Math.PI)*Math.exp(x*x/2);return x-u/(1+x*u/2)}
+// quantile of the t distribution with 4 degrees of freedom has a closed form
+function t4(u){var a=4*u*(1-u),q=Math.cos(Math.acos(Math.sqrt(Math.min(1,a)))/3)/Math.sqrt(a);return(u<.5?-2:2)*Math.sqrt(Math.max(0,q-1))}
+var SH=[{n:'Normal',t:'a normal population',f:inv},{n:'Long right tail',t:'a population with a long right tail',f:function(u){return-Math.log(1-u)}},{n:'Long left tail',t:'a population with a long left tail',f:function(u){return Math.log(u)}},{n:'Two long tails',t:'a population with two long tails',f:t4},{n:'Two short tails',t:'a population with two short tails',f:function(u){return u}}];
+var N=[10,20,50,200],k=1,n=2,seed=8,X=[],Z=[],Q=[],B={};
+var P=D.plot('cv',{x:[-3.2,3.2],y:[-4,4],ratio:.74,pad:[30,10,10,36]}),G=D.plot('h',{x:[-4,4],y:[0,1],ratio:.32,pad:[30,10,8,34]});
+D.buttons('ui',SH.map(function(s){return s.n}),function(i){k=i;draw()},{pick:k,label:'Shape of the population'});
+var S=D.slider('ui',{id:'n',label:'Sample size',min:0,max:3,step:1,value:n,show:function(v){return String(N[v])},on:function(v){n=v;draw()}});
+D.buttons('ui',['Draw a new sample'],function(){seed++;draw()});
+function clean(r){return Math.max(1e-9,Math.min(1-1e-9,r()))}
+function z(a){var m=0,s=0,i,c=a.length;for(i=0;i<c;i++)m+=a[i]/c;for(i=0;i<c;i++)s+=(a[i]-m)*(a[i]-m);s=Math.sqrt(s/(c-1));return a.map(function(v){return(v-m)/s})}
+// where normal samples of this size put each rank: the middle 95 percent of many samples
+function band(c){if(B[c])return B[c];var R=c>50?400:1000,r=D.rng(77),all=[],i,j;for(j=0;j<c;j++)all.push(new Float64Array(R));for(i=0;i<R;i++){var a=new Float64Array(c);for(j=0;j<c;j++)a[j]=r.n();a.sort();a=z(a);for(j=0;j<c;j++)all[j][i]=a[j]}return B[c]=all.map(function(v){v.sort();return[v[Math.floor(.025*R)],v[Math.ceil(.975*R)-1]]})}
+function calc(){var c=N[n],r=D.rng(1000*seed+c),i;X=[];for(i=0;i<c;i++)X.push(SH[k].f(clean(r)));X.sort(function(a,b){return a-b});Z=z(X);Q=[];for(i=0;i<c;i++)Q.push(inv((i+.5)/c))}
+function read(){var c=N[n],m=Math.max(2,Math.round(c/40)),a=0,b=0,i;for(i=0;i<m;i++){a+=(Z[i]-Q[i])/m;b+=(Z[c-1-i]-Q[c-1-i])/m}var f=function(v){return v>.12?1:v<-.12?-1:0};return{lo:f(a),hi:f(b),a:a,b:b,m:m}}
+function draw(){calc();var c=N[n],b=band(c),i,R=c>50?2.6:c>20?3.6:5.5;P.o.y=[Math.min(-4,Math.floor(Z[0]-.3)),Math.max(4,Math.ceil(Z[c-1]+.3))];P.begin();if(P.W<60)return;
+ var ty=[];for(i=Math.ceil(P.o.y[0]/2)*2;i<=P.o.y[1];i+=2)ty.push(i);
+ P.path(Q.map(function(q,i){return[q,b[i][1]]}).concat(Q.map(function(q,i){return[q,b[i][0]]}).reverse()),null,0,'#e9e7df');P.axes([-3,-2,-1,0,1,2,3],ty,'expected from a normal sample','');P.text('in the sample',-3.2,P.o.y[1],D.ink2,'left',12,6,10);
+ P.line([-3.2,-3.2],[3.2,3.2],D.ink,1.5,[6,4]);var out=0;Z.forEach(function(v,i){var o=v<b[i][0]||v>b[i][1];out+=o;P.dot(Q[i],v,o?D.orange:D.blue,R,o?'s':'o')});
+ var lo=Math.min(-4,P.o.y[0]),hi=Math.max(4,P.o.y[1]),w=.5,h={},top=0;Z.forEach(function(v){var j=Math.floor(v/w);h[j]=(h[j]||0)+1;top=Math.max(top,h[j])});G.o.x=[lo,hi];G.o.y=[0,top*1.1];G.begin();G.axes(ty,[],'standard deviations from the sample mean','');for(var j in h)G.rect(j*w,0,(+j+1)*w,h[j],'#a9c8ee','#fff',1);
+ var r=read(),nm=function(v){return v>0?'above the line':v<0?'below the line':'close to the line'},pat=r.lo>0&&r.hi>0?1:r.lo<0&&r.hi<0?2:r.lo<0&&r.hi>0?3:r.lo>0&&r.hi<0?4:0;
+ D.say('s','This sample of '+c+' comes from '+SH[k].t+'.');
+ D.say('w','The '+r.m+' lowest points lie '+nm(r.lo)+' on average, and the '+r.m+' highest points lie '+nm(r.hi)+'. '+(pat?'That bend is the sign of '+['','a long right tail','a long left tail','two long tails','two short tails'][pat]+(pat==k?', and here the sign is right.':k==0?'. Here it is only luck, because the population is normal.':'. Here the sign misleads, because the sample is only one draw.'):'There is no clear bend at both ends.'+(k?' The sample does not show the shape of its population well.':'')));
+ D.say('e',(out?out==1?'One point lies':out+' points lie':'No point lies')+' outside the gray band. At each place, the band holds the middle 95% of normal samples of '+c+', so about 1 point in 20 falls outside even when the population is normal.');
+ window.T={inv:inv,t4:t4,draw:function(s){seed=s;draw()},state:function(){return{X:X,Z:Z,Q:Q,b:b,n:c,k:k,out:out,pat:pat,r:r}}}}
+D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

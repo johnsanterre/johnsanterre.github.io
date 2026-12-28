@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The same numbers, paired or not</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>The same numbers, paired or not</h1>
+<p>Ten people solved one puzzle in silence and a similar one with music. Each line joins the two times of one person. Drag the right end of a line to another point, and two people trade their music times. The twenty numbers never change.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Ten times in silence on the left and ten times with music on the right, joined by a line for each person"></canvas><canvas id="g" aria-label="95% intervals for the average difference, from the paired analysis and from the two-group analysis"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table><tr><th></th><th scope="col">Paired</th><th scope="col">Two groups</th></tr><tr><th scope="row">Standard error</th><td id="s1"></td><td id="s2"></td></tr><tr><th scope="row">Degrees of freedom</th><td id="d1"></td><td id="d2"></td></tr><tr><th scope="row">t</th><td id="t1"></td><td id="t2"></td></tr><tr><th scope="row">Two-sided p</th><td id="p1"></td><td id="p2"></td></tr></table><p id="a" style="margin-top:8px"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the slider from one end to the other. Which column of the table never moves, and why? Find a place where the paired analysis is the worse of the two. What do the lines look like there?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution: log gamma, then the incomplete beta function by continued fraction
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5,s=1.000000000190015,i;t-=(x+.5)*Math.log(t);for(i=0;i<6;i++)s+=c[i]/++y;return Math.log(2.5066282746310005*s/x)-t}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,e,q;d=1/d;h=d;for(m=1;m<300;m++){e=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+e*d);c=1+e/c;h*=d*c;e=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+e*d);c=1+e/c;q=d*c;h*=q;if(Math.abs(q-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var k=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?k*cf(a,b,x)/a:1-k*cf(b,a,1-x)/b}
+function two(t,v){return ib(v/2,.5,v/(v+t*t))} // area beyond t on both sides
+function crit(al,v){var a=0,b=1e3,m,i;for(i=0;i<70;i++){m=(a+b)/2;if(two(m,v)>al)a=m;else b=m}return(a+b)/2}
+function pdf(t,v){return Math.exp(lg((v+1)/2)-lg(v/2)-.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+t*t/v))}
+var A=[41,46,49,53,56,59,62,66,70,78],B=[37,40,44,48,52,55,59,62,68,75],n=10,link=true,byHand=null,perm;
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m)},0)/(a.length-1))}
+var mA=mean(A),mB=mean(B),sA=sd(A),sB=sd(B);
+function corr(q){return A.reduce(function(s,v,i){return s+(v-mA)*(B[q[i]]-mB)},0)/((n-1)*sA*sB)}
+// one arrangement of the same ten music times for each slider step: trade two partners as long as that brings the correlation closer to the target
+var G=[];(function(){var q=A.map(function(v,i){return i}),k,i,j,t,best,e,w;for(k=10;k>=-10;k--){if(k===-10)q=A.map(function(v,i){return n-1-i});else if(k<10)for(;;){best=Math.abs(corr(q)-k/10);w=null;for(i=0;i<n;i++)for(j=0;j<i;j++){t=q[i];q[i]=q[j];q[j]=t;e=Math.abs(corr(q)-k/10);if(e<best-1e-9){best=e;w=[i,j]}t=q[i];q[i]=q[j];q[j]=t}if(!w)break;t=q[w[0]];q[w[0]]=q[w[1]];q[w[1]]=t}G[k+10]=q.slice()}})();
+function at(v){return G[Math.round(v*10)+10]}
+var U=D.buttons('ui',['Keep the links','Lose the links'],function(i){link=i===0;S.el.disabled=!link;draw()},{pick:0,label:'Links between the two times'});
+var S=D.slider('ui',{id:'r',label:'How alike the pairs are',min:-1,max:1,step:.1,value:.9,show:function(v){return D.fmt(byHand===null?corr(at(v)):byHand)},on:function(v){byHand=null;perm=at(v).slice();S.set(v);draw()}});perm=at(.9).slice();S.label.style.gridTemplateColumns='7em 1fr 3em';
+function calc(){var d=A.map(function(v,i){return v-B[perm[i]]}),m=mean(d),s1=sd(d)/Math.sqrt(n),sp=Math.sqrt((sA*sA+sB*sB)/2),s2=sp*Math.sqrt(2/n),c1=crit(.05,n-1),c2=crit(.05,2*n-2);return{m:m,s:[s1,s2],df:[n-1,2*n-2],t:[m/s1,m/s2],p:[two(m/s1,n-1),two(m/s2,2*n-2)],h:[c1*s1,c2*s2],r:corr(perm)}}
+var P=D.plot('cv',{x:[0,1],y:[32,84],ratio:.72,pad:[74,88,8,28]}),Q=D.plot('g',{x:[-14,22],y:[0,2],ratio:.36,pad:[12,12,8,38]});
+function p3(p){return p<.001?'below 0.001':p.toFixed(3)}
+function draw(){var R=calc();P.begin();if(P.W<160)return;[40,50,60,70,80].forEach(function(v){P.line([0,v],[1,v],D.grid,1);P.text(v+' s',0,v,D.ink2,'right',12,-40,0)});
+ if(link)A.forEach(function(v,i){P.line([0,v],[1,B[perm[i]]],v>B[perm[i]]?D.blue:D.gray,2,v>B[perm[i]]?[]:[6,4])});
+ A.forEach(function(v){P.dot(0,v,D.ink2,6,'o','#fff')});B.forEach(function(v){P.dot(1,v,D.orange,P.W<400?5.5:7,'s')});P.text('Silence',0,32,D.ink2,'center',13,0,14,1).text('Music',1,32,D.orange,'center',13,0,14,1);
+ if(link){P.text('faster',1,79,D.blue,'left',12,14,-7);P.text('with music',1,79,D.blue,'left',12,14,7)}
+ Q.begin().axes([-10,-5,0,5,10,15,20],[],'seconds saved with music, 95% interval','');Q.line([0,0],[0,2],D.ink2,1.5,[4,4]);
+ [0,1].forEach(function(j){if(j===0&&!link)return;var y=j?.45:1.3,c=j?D.orange:D.blue;Q.line([R.m-R.h[j],y],[R.m+R.h[j],y],c,4).dot(R.m,y,c,6,j?'s':'o','#fff');Q.text(j?'two groups':'paired',R.m,y,c,'left',12,10,-12,1)});
+ [0,1].forEach(function(j){var h=j===0&&!link;D.$('s'+(j+1)).textContent=h?'unknown':R.s[j].toFixed(2);D.$('d'+(j+1)).textContent=h?'':R.df[j];D.$('t'+(j+1)).textContent=h?'':R.t[j].toFixed(2);D.$('p'+(j+1)).textContent=h?'':p3(R.p[j])});
+ var q=R.s[0]/R.s[1],w=R.h[0]/R.h[1];
+ D.say('a',!link?'The average difference is still '+D.fmt(R.m)+' seconds, but nobody can say which two times belong together. Only the two-group formula is left.':(R.r>.05?'People who are slow in silence tend to be slow with music (correlation '+D.fmt(R.r)+'). Subtracting removes those differences between people':R.r<-.05?'People who are slow in silence tend to be fast with music (correlation '+D.fmt(R.r)+'). Subtracting makes the differences between people larger':'The two times of a person have almost nothing in common (correlation '+D.fmt(R.r)+'). Subtracting gains almost nothing')+', and the paired standard error is '+D.pct(q)+' of the other one.');
+ D.say('b',!link?'The formula also assumes that the two columns come from unrelated people. Here they do not, so losing the links loses the right analysis.':(w<.995?'The paired interval is shorter here.':'The paired interval is longer here, partly because it has 9 degrees of freedom and not 18.')+' The design makes the choice, not the shorter interval: one person gave both times, so the paired analysis is the right one.')}
+P.drag({points:function(){return link?perm.map(function(j){return[1,B[j]]}):[]},move:function(i,x,y){var b=0;B.forEach(function(v,j){if(Math.abs(v-y)<Math.abs(B[b]-y))b=j});if(perm[i]===b)return;var o=perm.indexOf(b);perm[o]=perm[i];perm[i]=b;byHand=corr(perm);S.set(Math.round(byHand*10)/10);draw()}});
+D.ready(draw);window.T={state:function(){var r=calc();r.A=A;r.B=B;r.perm=perm.slice();r.link=link;return r},P:P,G:G};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

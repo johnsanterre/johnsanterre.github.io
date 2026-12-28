@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A test and an interval say the same thing</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>A test and an interval say the same thing</h1>
+<p>Nine bus trips took the times shown by the gray marks. Someone claims to know the average for all trips. Drag the claim, or use the slider. The curve gives the two-sided p-value for every claim you could make, and the green bar is the confidence interval from the same nine trips.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The p-value for every claimed average, above the nine trips and their confidence interval, with a movable claim"></canvas><canvas id="g" aria-label="The t curve with the critical values and the t statistic for this claim"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Walk the claim out of the interval, one step at a time, and watch both pictures. What happens at the edge of the bar? Then leave the claim at 24.5 and change the level. How can the same trips reject a claim at one level and not at another?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution: log gamma, then the incomplete beta function by continued fraction
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5,s=1.000000000190015,i;t-=(x+.5)*Math.log(t);for(i=0;i<6;i++)s+=c[i]/++y;return Math.log(2.5066282746310005*s/x)-t}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,e,q;d=1/d;h=d;for(m=1;m<300;m++){e=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+e*d);c=1+e/c;h*=d*c;e=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+e*d);c=1+e/c;q=d*c;h*=q;if(Math.abs(q-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var k=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?k*cf(a,b,x)/a:1-k*cf(b,a,1-x)/b}
+function two(t,v){return ib(v/2,.5,v/(v+t*t))} // area beyond t on both sides
+function crit(al,v){var a=0,b=1e3,m,i;for(i=0;i<70;i++){m=(a+b)/2;if(two(m,v)>al)a=m;else b=m}return(a+b)/2}
+function pdf(t,v){return Math.exp(lg((v+1)/2)-lg(v/2)-.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+t*t/v))}
+var X=[21,24,25,27,28,29,31,33,34],n=9,c0=26,L=1,al=[.1,.05,.01],nm=['90%','95%','99%'],m=X.reduce(function(s,v){return s+v},0)/n,s=Math.sqrt(X.reduce(function(q,v){return q+(v-m)*(v-m)},0)/(n-1)),se=s/Math.sqrt(n),K=al.map(function(a){return crit(a,n-1)});
+var S=D.slider('ui',{id:'claim',label:'Claimed average',min:20,max:36,step:.1,value:c0,show:function(v){return D.fmt(v,1)},on:function(v){c0=v;draw()}});
+S.label.style.marginBottom='12px';
+D.buttons('ui',['90%, alpha 0.10','95%, alpha 0.05','99%, alpha 0.01'],function(k){L=k;draw()},{pick:1,label:'Confidence level and matching alpha'});
+function get(){var t=(m-c0)/se,k=K[L];return{t:t,p:two(t,n-1),k:k,lo:m-k*se,hi:m+k*se,rej:Math.abs(t)>k,inside:c0>=m-k*se&&c0<=m+k*se}}
+function ps(p){if(p<.001)return'below 0.001';return Math.abs(p-al[L])<.0005?p.toFixed(4):p.toFixed(3)}
+var P=D.plot('cv',{x:[20,36],y:[-.42,1.12],ratio:.68,pad:[36,12,8,36]}),Q=D.plot('g',{x:[-6,6],y:[0,.5],ratio:.42,pad:[12,12,8,36]});
+function draw(){var R=get(),a=al[L],col=R.rej?D.orange:D.blue;P.begin();if(P.W<60)return;P.axes([20,24,28,32,36],[],'minutes','');[0,.5,1].forEach(function(v){P.line([20,v],[36,v],v?D.grid:D.line,1);P.text(D.fmt(v),20,v,D.ink2,'right',12,-5,0)});P.text('p-value',20,1.08,D.ink2,'left',12,6,0);
+ P.path([[R.lo,0],[R.lo,1],[R.hi,1],[R.hi,0]],null,0,'rgba(47,125,79,.10)');P.line([20,a],[36,a],D.orange,1.5,[5,4]);
+ var c=[],i,x;for(i=0;i<=160;i++){x=20+i/10;c.push([x,two((m-x)/se,n-1)])}P.path(c,D.ink,2.5);
+ P.line([R.lo,-.16],[R.lo,a],D.green,1.5,[3,3]).line([R.hi,-.16],[R.hi,a],D.green,1.5,[3,3]).line([R.lo,-.16],[R.hi,-.16],D.green,7).dot(m,-.16,D.green,7,'o','#fff');
+ X.forEach(function(v){P.dot(v,-.32,D.gray,5)});P.line([c0,-.38],[c0,1.02],col,2).dot(c0,R.p,col,7,R.rej?'x':'o','#fff').dot(c0,-.16,col,9,'t','#fff');
+ var lf=c0>25&&c0<28||c0>31;P.text('claim',c0,1.03,col,lf?'right':'left',13,lf?-7:7,0,1);if(c0<33.5)P.text('alpha',36,a,D.orange,'right',12,-2,-9);
+ var f=function(q){return pdf(q,n-1)};Q.begin().axes([-6,-4,-2,0,2,4,6],[],'t, if the claim is true','');[-1,1].forEach(function(g){var b=[[g*R.k,0]];for(i=0;i<=40;i++){x=R.k+(6-R.k)*i/40;b.push([g*x,f(x)])}b.push([g*6,0]);Q.path(b,null,0,'rgba(194,87,26,.4)');Q.line([g*R.k,0],[g*R.k,.2],D.orange,2);var e=g*R.t-R.k,u=e>-.8&&e<1.3;Q.text((g<0?'-':'')+R.k.toFixed(2),g*(u?Math.max(R.k,g*R.t):R.k),.2,D.orange,u?(g>0?'left':'right'):'center',12,g*(u?6:8),-9)});Q.fn(f,D.ink,2);
+ var T=Math.max(-5.9,Math.min(5.9,R.t));Q.line([T,0],[T,.33],col,2).dot(T,.33,col,7,'t');Q.text('t = '+R.t.toFixed(2),T,.45,col,T>3?'right':T<-3?'left':'center',13,0,-2,1);
+ D.say('a','The claim is '+D.fmt(c0,1)+' minutes. The trips average '+D.fmt(m)+', with a standard error of '+se.toFixed(2)+'. That gives t = '+R.t.toFixed(2)+' and a two-sided p-value '+(R.p<.001?'':'of ')+ps(R.p)+'.');
+ D.say('b',R.rej?'The test rejects the claim, because the p-value is below '+a.toFixed(2)+'. The '+nm[L]+' interval, '+R.lo.toFixed(2)+' to '+R.hi.toFixed(2)+', leaves the claim outside.':'The test does not reject the claim, because the p-value is not below '+a.toFixed(2)+'. The '+nm[L]+' interval, '+R.lo.toFixed(2)+' to '+R.hi.toFixed(2)+', holds the claim.');
+ D.say('c',R.rej?'Both answers come from one question: is the claim more than '+R.k.toFixed(2)+' standard errors from the average? Here it is.':'That does not prove the claim. Every other value inside the bar would survive the same test.')}
+P.drag({points:function(){var a=[];for(var i=0;i<=30;i++)a.push([c0,-.38+1.4*i/30]);return a},move:function(i,x){c0=Math.round(Math.max(20,Math.min(36,x))*10)/10;S.set(c0);draw()}});
+D.ready(draw);window.T={state:function(){var r=get();r.c=c0;r.L=L;r.X=X;r.m=m;r.se=se;r.K=K;return r},P:P};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

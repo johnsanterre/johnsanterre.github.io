@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Why t is not z</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Why t is not z</h1>
+<p>The dashed curve is the normal curve, which z values follow. The solid curve is the t curve. We need it when the standard deviation is estimated from the sample. The orange area is the part of the t curve that lies outside the normal cutoffs. Drag the point in the lower picture, or use the slider.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The normal curve and a t curve, with the normal cutoffs, the t cutoffs and the area of the t curve outside the normal cutoffs"></canvas><canvas id="g" aria-label="The t cutoff for each number of degrees of freedom, falling toward the normal cutoff"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>How large must the sample be before the normal cutoff leaves less than 6% outside when it promises 5%? Then choose 99%. Do small samples pay more or less for the extra confidence?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution: log gamma, then the incomplete beta function by continued fraction
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5,s=1.000000000190015,i;t-=(x+.5)*Math.log(t);for(i=0;i<6;i++)s+=c[i]/++y;return Math.log(2.5066282746310005*s/x)-t}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,e,q;d=1/d;h=d;for(m=1;m<300;m++){e=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+e*d);c=1+e/c;h*=d*c;e=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+e*d);c=1+e/c;q=d*c;h*=q;if(Math.abs(q-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var k=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?k*cf(a,b,x)/a:1-k*cf(b,a,1-x)/b}
+function two(t,v){return ib(v/2,.5,v/(v+t*t))} // area beyond t on both sides
+function crit(al,v){var a=0,b=1e3,m,i;for(i=0;i<70;i++){m=(a+b)/2;if(two(m,v)>al)a=m;else b=m}return(a+b)/2}
+function pdf(t,v){return Math.exp(lg((v+1)/2)-lg(v/2)-.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+t*t/v))}
+var V=[2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,60,120,300,1000],k=2,L=1,zoom=0,al=[.1,.05,.01],Z=[1.6448536270,1.9599639845,2.5758293035],nm=['90%','95%','99%'],C=al.map(function(a){return V.map(function(v){return crit(a,v)})});
+D.buttons('ui',nm,function(i){L=i;draw()},{pick:1,label:'Confidence level'});
+var S=D.slider('ui',{id:'df',label:'Degrees of freedom',min:0,max:V.length-1,step:1,value:k,show:function(v){return D.fmt(V[v],0)},on:function(v){k=v;draw()}});
+S.label.style.marginBottom='12px';
+D.buttons('ui',['Whole curve','Zoom on the right tail'],function(i){zoom=i;draw()},{pick:0,label:'View'});
+function nor(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)}
+var P=D.plot('cv',{x:[-6,6],y:[0,.5],ratio:.56,pad:[12,12,8,36]}),Q=D.plot('g',{x:[Math.log(2),Math.log(1000)],y:[0,5],ratio:.5,pad:[34,26,10,36]});
+function draw(){var v=V[k],z=Z[L],t=C[L][k],out=two(z,v),f=function(x){return pdf(x,v)},top=zoom?.16:.5,yn=top*(zoom?.8:.6),yt=top*(zoom?.67:.42),x0=zoom?1:-6;P.o.x=[x0,6];P.o.y=[0,top];P.begin();if(P.W<60)return;
+ P.axes(zoom?[1,2,3,4,5,6]:[-6,-4,-2,0,2,4,6],[],'standard errors from the mean','');
+ (zoom?[1]:[-1,1]).forEach(function(s){var a=[[s*z,0]],i,x;for(i=0;i<=60;i++){x=z+(6-z)*i/60;a.push([s*x,f(x)])}a.push([s*6,0]);P.path(a,null,0,'rgba(194,87,26,.45)')});
+ P.fn(nor,D.gray,2,[6,5]).fn(f,D.blue,2.5);
+ (zoom?[1]:[-1,1]).forEach(function(s){P.line([s*z,0],[s*z,yn],D.ink2,1.5,[3,3]);if(t<6)P.line([s*t,0],[s*t,yt],D.blue,2.5)});
+ P.text('normal cutoff',z,yn,D.ink2,'left',12,zoom?4:-2,-9);
+ if(t<6)P.text('t cutoff',t,yt,D.blue,t>4.6?'right':'left',12,t>4.6?-5:5,t-z<.35?4:0,1);else P.text('t cutoff',6,yt,D.blue,'right',12,-2,0,1).text('is further out',6,yt,D.blue,'right',12,-2,14);
+ P.text('normal',zoom?6:x0,top*(zoom?.8:.92),D.gray,zoom?'right':'left',13,zoom?-4:8,0,1).text(zoom?'t curve':'t with '+D.fmt(v,0)+' degrees of freedom',6,top*.92,D.blue,'right',13,-4,0,1);
+ var m=C[L][0]*1.12,st=m>8?2:1,ys=[],i;for(i=0;i<=m;i+=st)ys.push(i);Q.o.y=[0,m];Q.begin().axes([2,5,10,30,100,1000].map(Math.log),ys,'degrees of freedom','',function(q){return D.fmt(Math.exp(q),0)});
+ Q.line([Math.log(2),z],[Math.log(1000),z],D.gray,2,[6,5]).path(V.map(function(q,i){return[Math.log(q),C[L][i]]}),D.blue,2.5);V.forEach(function(q,i){Q.dot(Math.log(q),C[L][i],D.blue,2.5)});Q.dot(Math.log(v),t,D.blue,9,'o','#fff');
+ Q.text('t cutoff',Math.log(1000),m*.92,D.blue,'right',13,-4,0,1).text('normal cutoff, '+D.fmt(z),Math.log(1000),z,D.ink2,'right',12,-4,13);
+ D.say('a','A sample of '+D.fmt(v+1,0)+' gives '+D.fmt(v,0)+' degrees of freedom when one mean is estimated. The normal cutoff of '+D.fmt(z)+' then leaves '+D.pct(out,1)+' of the t curve outside, where '+D.pct(al[L])+' was promised.');
+ D.say('b','To leave '+D.pct(al[L])+' outside, the t cutoff is '+t.toFixed(3)+'. With the same data, that makes the '+nm[L]+' interval '+D.pct(t/z-1,t/z<1.1?1:0)+' wider than the normal cutoff would.');
+ D.say('c',v<10?'A small sample gives a rough estimate of the standard deviation. Some samples make it far too small, and then the average looks further away than it is. That is what thickens the tails.':v<60?'The estimate of the standard deviation is now fairly good, so the two curves are close. The tails are the last place where they still differ.':'The sample is so large that its standard deviation is almost as good as the true one. Using t still costs nothing, because the two cutoffs nearly agree.')}
+Q.drag({points:function(){return V.map(function(v,i){return[Math.log(v),C[L][i]]})},move:function(i,x){var b=0;V.forEach(function(v,j){if(Math.abs(Math.log(v)-x)<Math.abs(Math.log(V[b])-x))b=j});k=b;S.set(k);draw()}});
+D.ready(draw);window.T={state:function(){return{df:V[k],L:L,crit:C[L][k],z:Z[L],out:two(Z[L],V[k]),V:V,C:C,zoom:zoom}},pdf:pdf,Q:Q};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
