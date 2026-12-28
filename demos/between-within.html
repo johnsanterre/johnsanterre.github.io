@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Between groups and within groups</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}table{width:100%;font-size:14px;margin-top:6px}th{font-weight:600}td:first-child,th:first-child{text-align:left;padding-left:0}</style></head><body><main>
+<h1>Between groups and within groups</h1>
+<p>Someone times trips to work on three routes. Drag a route up or down by its ring, or change how much the trips on each route vary. F compares the two kinds of variation.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Trip times on three routes, with the average of each route, the average of all trips, and lines for the variation between and within the routes"></canvas><p class="leg">Dashed: the average of all trips. <span style="color:#2f7d4f">Thick green</span>: between the routes. Thin: within a route.</p><canvas id="fc" style="cursor:default;touch-action:auto" aria-label="The F distribution when the true averages are equal, with the 5% cutoff and the F of these trips"></canvas></div>
+<div><div id="ui"></div><table><thead><tr><th>Variation</th><th>df</th><th>Sum of squares</th><th>Mean square</th></tr></thead><tbody id="tb"></tbody></table><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Leave the three averages where they are and make F cross the cutoff in two different ways. Then find where F is as small as it can be. Which row of the table changes when you drag a route, and which row never does?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var M=[26,30,34],sd=6,n=6,L=['A','B','C'],C=[D.blue,D.orange,D.purple],SH=['o','s','t'],Z,J;
+// fixed trips: every route is centered and scaled, so its own standard deviation is exactly the one on the slider
+function deal(){var r=D.rng(41+n);Z=[];J=[];for(var j=0;j<3;j++){var z=[],i,m=0,s=0;for(i=0;i<n;i++){z.push(Math.max(-2.2,Math.min(2.2,r.n())));m+=z[i]/n}for(i=0;i<n;i++)s+=(z[i]-m)*(z[i]-m)/(n-1);Z.push(z.map(function(v){return(v-m)/Math.sqrt(s)}));J.push(z.map(function(v,i){return-.14+.52*(i+.5)/n}))}}
+function data(){return Z.map(function(z,j){return z.map(function(v){return M[j]+sd*v})})}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function anova(){var Y=data(),m=Y.map(function(y){return sum(y)/n}),g=sum(m)/3,B=sum(m.map(function(v){return n*(v-g)*(v-g)})),W=sum(Y.map(function(y,j){return sum(y.map(function(v){return(v-m[j])*(v-m[j])}))}));if(B<1e-9)B=0;var d=3*n-3,F=B/2/(W/d);
+ // with 2 degrees of freedom on top, the tail of F and its 5% cutoff have exact formulas
+ return{Y:Y,m:m,g:g,B:B,W:W,d:d,F:F,p:Math.pow(1+2*F/d,-d/2),crit:d/2*(Math.pow(.05,-2/d)-1)}}
+var S=L.map(function(l,j){return D.slider('ui',{id:'m'+j,label:'Route '+l,min:20,max:40,step:.5,value:M[j],show:function(v){return D.fmt(v,1)},on:function(v){M[j]=v;draw()}})});
+D.slider('ui',{id:'sd',label:'Spread',min:1,max:8,step:.5,value:sd,show:function(v){return D.fmt(v,1)},on:function(v){sd=v;draw()}});
+D.slider('ui',{id:'n',label:'Trips each',min:3,max:20,step:1,value:n,on:function(v){n=v;deal();draw()}});
+var P=D.plot('cv',{x:[-.5,2.5],y:[0,60],ratio:.66,pad:[30,10,10,28]}),Q=D.plot('fc',{x:[0,10],y:[0,1.08],ratio:.42,pad:[12,16,8,36]});
+function draw(){var r=anova(),g=P.g;P.begin().axes([],[0,20,40,60],'','minutes');
+ P.line([-.5,r.g],[2.5,r.g],D.ink,1.5,[6,5]);
+ r.Y.forEach(function(y,j){P.text('Route '+L[j],j,0,C[j],'center',13,0,14,1);g.globalAlpha=.5;y.forEach(function(v,i){P.line([j+J[j][i],v],[j+J[j][i],r.m[j]],C[j],1.2)});g.globalAlpha=1;P.line([j-.4,r.m[j]],[j+.42,r.m[j]],C[j],3);y.forEach(function(v,i){P.dot(j+J[j][i],v,C[j],n>12?3.2:5,SH[j])});P.line([j-.25,r.g],[j-.25,r.m[j]],D.green,6).dot(j-.4,r.m[j],'#fff',6,'o',C[j])});
+ var f=function(x){return Math.pow(1+2*x/r.d,-(r.d+2)/2)},x=Math.min(10,r.F),a=[[x,0]],i;Q.begin().axes([0,2,4,6,8,10],[],'F when the true averages are equal','');
+ if(r.F<10){for(i=0;i<=60;i++)a.push([x+(10-x)*i/60,f(x+(10-x)*i/60)]);a.push([10,0]);Q.path(a,null,0,'rgba(47,125,79,.25)')}
+ Q.fn(f,D.ink,2.5);var past=r.F>r.crit,hc=past?.86:.45,hf=past?.45:.86,left=x>7.6;
+ // the taller line is the one on the left, so that its label passes above the other line
+ Q.line([r.crit,0],[r.crit,hc],D.orange,2.5,[5,4]);Q.text('5% cutoff '+D.fmt(r.crit),r.crit,hc,D.orange,'left',13,7,2,1);
+ Q.line([x,0],[x,hf],D.green,3).dot(x,hf,D.green,6,'t');Q.text('F = '+D.fmt(r.F,r.F>10?1:2)+(r.F>10?' \u2192':''),x,hf,D.green,left?'right':'left',13,left?-11:11,0,1);
+ var row=function(t,d,s,m){return'<tr><td>'+t+'</td><td>'+d+'</td><td>'+D.fmt(s,0)+'</td><td>'+m+'</td></tr>'};
+ $('tb').innerHTML=row('Between',2,r.B,D.fmt(r.B/2,1))+row('Within',r.d,r.W,D.fmt(r.W/r.d,1))+row('Total',r.d+2,r.B+r.W,'');
+ D.say('a',r.B?'F is the first mean square divided by the second: '+D.fmt(r.F)+'. The routes account for '+D.pct(r.B/(r.B+r.W),1)+' of all the variation, which is R squared.':'The three averages are the same, so nothing varies between the routes. F is 0, and so is R squared.');
+ var pv=r.p<.001?'fewer than 0.1% of samples':r.p>.9995?'every sample':'about '+D.pct(r.p,1)+' of samples';
+ D.say('b','If the true averages were equal, '+pv+' would give an F at least this large. That is the p-value. '+(r.p<=.05?'This is evidence that at least two routes differ, but F does not say which ones.':'These trips do not give strong evidence of a difference. They do not show that the routes are equal either.'))}
+var $=D.$;
+P.drag({points:function(){var a=[];M.forEach(function(m,j){[-.4,-.05,.34].forEach(function(d){a.push([j+d,m])})});return a},move:function(i,x,y){var j=Math.floor(i/3);M[j]=Math.max(20,Math.min(40,Math.round(y*2)/2));S[j].set(M[j]);draw()}});
+deal();window.T={state:function(){var r=anova();r.sd=sd;r.n=n;r.M=M.slice();return r}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

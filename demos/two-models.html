@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Is the bigger model worth it?</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>Is the bigger model worth it?</h1>
+<p>A store times six baskets at each of four checkout lanes. Lanes 1 and 2 are self-service, and lanes 3 and 4 have a cashier. Does it need one mean for all lanes, one for each kind of lane, or one for each lane? Choose two models to compare, and drag a lane up or down by its ring.</p>
+<div id="pick"></div>
+<div class="wrap"><div><canvas id="cv" aria-label="Checkout times at four lanes, with the means of the smaller model as dashed lines and the means of the bigger model as solid lines"></canvas><p class="leg"><span style="color:#c2571a">Dashed</span>: the smaller model. <span style="color:#2a78d6">Solid</span>: the bigger model. Ring: the lane's own mean.</p><canvas id="br" style="cursor:default;touch-action:auto" aria-label="Bars for the squared error that each of the three models leaves, with the gain of the bigger model marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Look at all three comparisons before you move anything. Which step brings most of the gain? Then compare two means with four, and drag one lane until four means are worth it. Can you find a position where the bigger model leaves more error than the smaller one?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the tail of the F distribution from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function tail(F,d1,d2){return ib(d2/2,d1/2,d2/(d2+d1*F))}
+var n=6,M=[4.2,4.9,5.9,6.4],sd=.9,k=0,PAIR=[[0,2],[0,1],[1,2]],NM=['One mean','Two means','Four means'],NP=[1,2,4],GR=[[0,0,0,0],[0,0,1,1],[0,1,2,3]],r=D.rng(12),Z=[];
+for(var j=0;j<4;j++){var z=[],i,m=0,s=0;for(i=0;i<n;i++){z.push(r.n());m+=z[i]/n}for(i=0;i<n;i++)s+=(z[i]-m)*(z[i]-m)/(n-1);Z.push(z.map(function(v){return(v-m)/Math.sqrt(s)}))}
+function data(){return Z.map(function(z,j){return z.map(function(v){return M[j]+sd*v})})}
+// least squares fit of a model: every set of lanes that shares a mean gets the average of its baskets
+function fit(Y,q){var S={},N={},e=0;Y.forEach(function(y,j){y.forEach(function(v){var g=GR[q][j];S[g]=(S[g]||0)+v;N[g]=(N[g]||0)+1})});var mu=GR[q].map(function(g){return S[g]/N[g]});Y.forEach(function(y,j){y.forEach(function(v){e+=(v-mu[j])*(v-mu[j])})});return{mu:mu,sse:e,df:4*n-NP[q]}}
+function calc(){var Y=data(),A=[0,1,2].map(function(q){return fit(Y,q)}),a=A[PAIR[k][0]],b=A[PAIR[k][1]],g=a.sse-b.sse,d=a.df-b.df;if(g<1e-9)g=0;var F=g/d/(b.sse/b.df);return{Y:Y,A:A,gain:g,d1:d,d2:b.df,F:F,p:tail(F,d,b.df)}}
+D.buttons('pick',['One mean or four','One mean or two','Two means or four'],function(v){k=v;draw()},{pick:0,label:'Models to compare'});
+var S=M.map(function(m,j){return D.slider('ui',{id:'m'+j,label:'Lane '+(j+1),min:3,max:7,step:.1,value:m,show:function(v){return D.fmt(v,1)},on:function(v){M[j]=v;draw()}})});
+D.slider('ui',{id:'sd',label:'Spread',min:.2,max:1.2,step:.1,value:sd,show:function(v){return D.fmt(v,1)},on:function(v){sd=v;draw()}});
+var P=D.plot('cv',{x:[-.5,3.5],y:[0,10],ratio:.62,pad:[30,10,10,28]}),Q=D.plot('br',{x:[0,1],y:[0,3],ratio:.4,pad:[84,12,6,26]});
+function draw(){var c=calc(),lo=PAIR[k][0],hi=PAIR[k][1];P.begin().axes([],[0,5,10],'','minutes');
+ for(var j=0;j<4;j++){P.text('Lane '+(j+1),j,0,D.ink,'center',13,0,14,1);c.Y[j].forEach(function(v,i){P.dot(j-.2+.4*(i+.5)/n,v,j<2?D.gray:D.ink2,4.5,j<2?'o':'s')});P.line([j-.44,c.A[hi].mu[j]],[j+.44,c.A[hi].mu[j]],D.blue,4)}
+ // dashed lines join lanes that share a mean in the smaller model
+ for(j=0;j<4;j++){var e=j<3&&GR[lo][j]===GR[lo][j+1]?j+.56:j+.46;P.line([j-.46,c.A[lo].mu[j]],[e,c.A[lo].mu[j]],D.orange,2.5,[7,5])}
+ for(j=0;j<4;j++)P.dot(j-.44,M[j],'#fff',6,'o',D.ink);
+ var top=c.A[0].sse*1.02;Q.o.x=[0,top];Q.begin();c.A.forEach(function(a,q){var y=2.5-q,thin=a.sse*Q.sx<48,on=q===lo||q===hi;Q.text(NM[q],0,y,on?D.ink:D.gray,'right',13,-8,0,on);Q.rect(0,y-.32,a.sse,y+.32,q===lo?D.orange:q===hi?D.blue:'#dddbd2');
+  if(q===hi&&c.gain)Q.rect(a.sse,y-.32,a.sse+c.gain,y+.32,'rgba(47,125,79,.22)',D.green,1.5);Q.text(D.fmt(a.sse,1),0,y,on&&!thin?'#fff':D.ink2,'left',13,thin?a.sse*Q.sx+7:8,0,1);if(q===hi){var w=c.gain*Q.sx;if(w>84)Q.text('gain '+D.fmt(c.gain,1),a.sse+c.gain/2,y,D.green,'center',13,0,0,1)}});
+ Q.line([0,0],[0,3],D.line,1);Q.text('squared error left over',top,0,D.ink2,'right',12,0,14);
+ D.say('a','The bigger model uses '+c.d1+' more '+(c.d1===1?'mean':'means')+' and leaves '+D.fmt(c.gain,1)+' less squared error. That gain is the extra sum of squares.');
+ D.say('b','F is the gain for each added mean, '+D.fmt(c.gain/c.d1)+', divided by the mean squared error of the bigger model, '+D.fmt(c.A[hi].sse/c.d2)+'. F is '+D.fmt(c.F)+' with '+c.d1+' and '+c.d2+' degrees of freedom, and the p-value is '+(c.p<.001?'below 0.001':D.fmt(c.p,3))+'.');
+ D.say('c',c.p<=.05?'The gain is larger than chance would give in 19 samples out of 20, so the bigger model is worth its extra means.':'The p-value is above 0.05, so these baskets do not call for the bigger model. That does not prove that the means it separates are equal.')}
+P.drag({points:function(){var a=[];M.forEach(function(m,j){[-.44,0,.4].forEach(function(d){a.push([j+d,m])})});return a},move:function(i,x,y){var j=Math.floor(i/3);M[j]=Math.max(3,Math.min(7,Math.round(y*10)/10));S[j].set(M[j]);draw()}});
+window.T={state:function(){var c=calc();c.k=k;c.M=M.slice();c.sd=sd;return c},tail:tail};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
