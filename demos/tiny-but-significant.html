@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Significant and too small to matter</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:6.6em 1fr 4.2em}</style></head><body><main>
+<h1>Significant and too small to matter</h1>
+<p>One group gets a bedtime reminder and one does not. The reminder group slept a little longer on average. Keep that difference as it is and raise the number of people. The top picture shows single people, and the lower one shows what the study says about the average difference.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="The spread of sleep times in the two groups, drawn as two overlapping bells"></canvas><canvas id="g" aria-label="The 95 percent interval for the average difference, with zero and the smallest difference that matters marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w" class="k"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Leave the difference at 2 minutes and find a number of people that makes it significant. Did anything change in the top picture? Then find a case where the result is not significant and a difference that matters is still possible. What would you report in each case?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// upper tail of the standard normal curve: a series near the middle, a continued fraction far out
+function up(z){if(z<0)return 1-up(-z);var f=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),i,s,t;if(z<3){s=t=z;for(i=1;i<80;i++){t*=z*z/(2*i+1);s+=t}return .5-f*s}t=z;for(i=80;i>0;i--)t=z+i/t;return f/t}
+// two-sided p-value of a t statistic, from the incomplete beta function
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5,s=1.000000000190015;t-=(x+.5)*Math.log(t);c.forEach(function(k){s+=k/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,e,q;d=1/(Math.abs(d)<1e-300?1e-300:d);h=d;for(m=1;m<20000;m++){e=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+e*d);c=1+e/c;h*=d*c;e=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+e*d);c=1+e/c;q=d*c;h*=q;if(Math.abs(q-1)<1e-13)break}return h}
+function tp(t,df){if(t===0)return 1;var x=df/(df+t*t),y=t*t/(df+t*t),a=df/2,b=.5,f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log1p(-y)+b*Math.log(y));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,y)/b}
+function pv(p){return p<.0001?'less than 0.0001':p.toFixed(p<.01||Math.abs(p-.05)<.0015?4:3)}
+var S=45,B=420,d=2,n=200,M=10,P=D.plot('cv',{x:[270,590],y:[0,1.25],ratio:.42,pad:[10,10,8,38]}),Q=D.plot('g',{x:[-30,50],y:[0,1],ratio:.42,pad:[12,12,8,38]});
+function size(v){var k=Math.pow(10,v),u=Math.pow(10,Math.floor(Math.log10(k)+1e-9)-1);return Math.round(Math.round(k/u)*u)}
+function calc(){var df=2*n-2,se=S*Math.sqrt(2/n),t=d/se,l=1,h=5,m,i;for(i=0;i<45;i++){m=(l+h)/2;tp(m,df)>.05?l=m:h=m}return{t:t,df:df,p:tp(t,df),lo:d-m*se,hi:d+m*se,tc:m}}
+var sn=D.slider('ui',{id:'n',label:'People per group',min:Math.log10(20),max:Math.log10(200000),step:.01,value:Math.log10(200),show:function(v){return D.fmt(size(v),0)},on:function(v){n=size(v);draw()}}),sd=D.slider('ui',{id:'d',label:'Difference found',min:0,max:20,step:.5,value:d,show:function(v){return D.fmt(v,1)+' min'},on:function(v){d=v;draw()}}),sm=D.slider('ui',{id:'m',label:'Smallest that matters',min:1,max:30,step:1,value:M,show:function(v){return v+' min'},on:function(v){M=v;draw()}});
+function draw(){var r=calc(),sig=r.p<.05,a=[],b=[],x;for(x=270;x<=590;x+=2){a.push([x,Math.exp(-Math.pow((x-B)/S,2)/2)]);b.push([x,Math.exp(-Math.pow((x-B-d)/S,2)/2)])}
+ P.begin().path([[270,0]].concat(a,[[590,0]]),D.orange,2,'rgba(194,87,26,.16)',[6,4]).path([[270,0]].concat(b,[[590,0]]),D.blue,2,'rgba(42,120,214,.16)').line([270,0],[590,0],D.line,1);[300,360,420,480,540].forEach(function(v){P.text(String(v/60),v,0,D.ink2,'center',12,0,11)});P.text('hours of sleep, one person at a time',590,0,D.ink2,'right',12,0,27).text('no reminder',270,1.12,D.orange,'left',13,2,0,1).text('reminder',590,1.12,D.blue,'right',13,-2,0,1);
+ Q.begin();Q.rect(-30,0,M,1,'rgba(138,136,127,.10)');Q.line([-30,0],[50,0],D.line,1);[-20,0,20,40].forEach(function(v){Q.text(String(v),v,0,D.ink2,'center',12,0,11)});Q.text('average difference, in minutes',50,0,D.ink2,'right',12,0,27).line([0,0],[0,.8],D.ink,2).text('zero',0,.9,D.ink,'right',13,-4,0,1).line([M,0],[M,.8],D.purple,2,[6,4]).dot(M,.8,D.purple,7,'t').text('matters',M,.9,D.purple,'left',13,M>36?-50:10,0,1);
+ Q.line([r.lo,.4],[r.hi,.4],D.blue,5).line([r.lo,.3],[r.lo,.5],D.blue,3).line([r.hi,.3],[r.hi,.5],D.blue,3).dot(d,.4,D.blue,8,'o','#fff');
+ D.say('s','The p-value is '+pv(r.p)+' (t = '+D.fmt(r.t)+'), so the difference is '+(sig?'':'not ')+'significant at the 5% level. The 95% interval runs from '+D.fmt(r.lo,r.hi-r.lo<1?2:1)+' to '+D.fmt(r.hi,r.hi-r.lo<1?2:1)+' minutes.');
+ D.say('w',sig?r.hi<M?'There is good evidence of a difference, and it is too small to matter.':r.lo>=M?'There is good evidence of a difference that is large enough to matter.':'There is good evidence of a difference, but the study cannot say whether it is large enough to matter.':r.hi<M&&r.lo>-M?'The study found no clear difference, and it rules out one that matters.':'The study found no clear difference, but one that matters is still possible. It is too small to settle the question.');
+ D.say('e','The difference is '+D.fmt(d/S,3)+' standard deviations at every group size. If you pick one person from each group, the one with the reminder sleeps longer '+D.pct(1-up(d/S/Math.SQRT2),1)+' of the time, if sleep times follow these bells.')}
+Q.drag({points:function(){return[[d,.4],[M,.8]]},move:function(i,x){if(i==0){d=Math.max(0,Math.min(20,Math.round(x*2)/2));sd.set(d)}else{M=Math.max(1,Math.min(30,Math.round(x)));sm.set(M)}draw()}});
+D.ready(draw);window.T={tp:tp,state:function(){var r=calc();r.n=n;r.d=d;r.M=M;r.X=Q.X(M);r.Y=Q.Y(.8);r.k=Q.sx;return r}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

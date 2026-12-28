@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Compare every pair</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:4.4em 1fr 2em}.say p{margin-bottom:6px}</style></head><body><main>
+<h1>Compare every pair</h1>
+<p>A baker bakes 10 loaves in each of several ovens and compares the average height of every pair of ovens. The ovens are truly identical, so every difference that is called real is a false alarm. Add ovens, draw new loaves, and change the rule for calling a difference real.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Loaf heights and the average for each oven, with an arc joining each pair that is wrongly called different"></canvas><canvas id="g" aria-label="The chance of at least one false alarm against the number of ovens, for three rules"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="f"></p><p id="s"></p><p id="n"></p></div></div></div>
+<p class="try"><b>Try this</b>Use no correction and find how many ovens it takes before a false alarm is more likely than not. Then switch between the three rules and watch the gap that two averages need. What does each correction cost a baker whose ovens really do differ?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var n=10,MU=12,SD=1,KM=10,k=6,rule=0,seed=6,X,E=[],R=['No correction','Bonferroni','Tukey'],C=[D.orange,D.blue,D.green],SH=['o','s','t'],sims={};
+function lg(x){var a=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],s=1.000000000190015,t=x+5.5-(x+.5)*Math.log(x+5.5);a.forEach(function(v,i){s+=v/(x+1+i)});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1/(1-(a+b)*x/(a+1)),h=d,m,q;for(m=1;m<200;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;h*=d*c;if(Math.abs(d*c-1)<1e-12)break}return h}
+function p2(t,v){var x=v/(v+t*t),a=v/2,b=.5;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function tcrit(al,v){var a=0,b=50,i,m;for(i=0;i<50;i++){m=(a+b)/2;p2(m,v)>al?a=m:b=m}return a}
+// the normal curve in a fine table, then the chance that the studentized range of g averages exceeds q
+var PH=[],H=.005,Z0=-9;(function(){var s=0,i,d=function(z){return Math.exp(-z*z/2)/2.5066282746310002};for(i=0;i<=3600;i++){PH.push(s);var z=Z0+i*H;s+=H*(d(z)+4*d(z+H/2)+d(z+H))/6}})();
+function Phi(z){if(z<=-9)return 0;if(z>=9)return 1;var u=(z-Z0)/H,i=Math.floor(u);return PH[i]+(u-i)*(PH[i+1]-PH[i])}
+function rng(w,g){var s=0,i,z,h=.2;for(i=0;i<=80;i++){z=-8+i*h;s+=(i%80?i%2?4:2:1)*Math.exp(-z*z/2)*Math.pow(Phi(z)-Phi(z-w),g-1)}return g*s*h/3/2.5066282746310002}
+function over(q,g,v){var a=Math.max(1e-6,1-6/Math.sqrt(2*v)),b=1+7/Math.sqrt(2*v),m=50,h=(b-a)/m,s=0,L=v/2*Math.log(v)-lg(v/2)-(v/2-1)*Math.LN2;for(var i=0;i<=m;i++){var u=a+i*h;s+=(i%m?i%2?4:2:1)*Math.exp(L+(v-1)*Math.log(u)-v*u*u/2)*rng(q*u,g)}return 1-s*h/3}
+function qcrit(g,v){var a=2.5,b=5.5,fa=over(a,g,v)-.05,fb=over(b,g,v)-.05,i,m,f;for(i=0;i<40&&b-a>1e-7;i++){m=(a*fb-b*fa)/(fb-fa);f=over(m,g,v)-.05;if(Math.abs(f)<1e-8)return m;if(f>0){a=m;fa=f;fb/=2}else{b=m;fb=f;fa/=2}}return(a+b)/2}
+// E[g]: the three critical values on the scale of t, and the exact chance of at least one false alarm
+for(var g=2;g<=KM;g++){var v=g*(n-1),m=g*(g-1)/2,t=tcrit(.05,v),b=tcrit(.05/m,v),q=qcrit(g,v);E[g]={df:v,m:m,q:q,t:[t,b,q/Math.SQRT2],fw:[over(t*Math.SQRT2,g,v),over(b*Math.SQRT2,g,v),.05]}}
+function loaves(r,g){var a=[],i,j;for(i=0;i<g;i++){a.push([]);for(j=0;j<n;j++)a[i].push(MU+SD*r.n())}return a}
+function fit(x){var M=x.map(function(a){return a.reduce(function(s,v){return s+v},0)/n}),s=0;x.forEach(function(a,i){a.forEach(function(v){s+=(v-M[i])*(v-M[i])})});return{M:M,se:Math.sqrt(s/(x.length*(n-1))*2/n)}}
+function make(){X=loaves(D.rng(seed*77+5),KM)}
+// 1,000 whole experiments: in how many does the widest gap pass each rule?
+function sim(g){if(sims[g])return sims[g];var r=D.rng(1000+g),c=[0,0,0];for(var i=0;i<1000;i++){var f=fit(loaves(r,g)),w=(Math.max.apply(0,f.M)-Math.min.apply(0,f.M))/f.se;for(var j=0;j<3;j++)c[j]+=w>E[g].t[j]}return sims[g]=c}
+var sk=D.slider('ui',{id:'k',label:'Ovens',min:2,max:KM,step:1,value:k,on:function(v){k=v;draw()}});
+D.buttons('ui',R,function(i){rule=i;draw()},{pick:0,label:'Rule'});D.buttons('ui',['New loaves'],function(){seed++;make();draw()});
+var A=D.plot('cv',{x:[0,KM],y:[8.6,17.6],ratio:.56,pad:[32,8,8,34]}),G=D.plot('g',{x:[1.7,10.3],y:[0,.7],ratio:.54,pad:[42,12,26,36]});
+function flags(){var f=fit(X.slice(0,k)),a=[],need=E[k].t[rule]*f.se;for(var i=0;i<k;i++)for(var j=i+1;j<k;j++)if(Math.abs(f.M[i]-f.M[j])>need)a.push([i,j]);return{pairs:a,need:need,f:f}}
+function draw(){var r=flags(),e=E[k],s=sim(k),M=r.f.M,i,g=A.g;A.o.x=[0,k];A.begin();if(A.W<130)return;A.axes([],[9,11,13,15],'ovens','centimeters');
+ for(i=0;i<k;i++){g.globalAlpha=.4;X[i].forEach(function(v,j){A.dot(i+.5+(j%5-2)*.07,Math.max(8.7,Math.min(15.3,v)),D.gray,3)});g.globalAlpha=1;A.line([i+.2,M[i]],[i+.8,M[i]],D.ink,3);A.text(String(i+1),i+.5,8.6,D.ink2,'center',12,0,10)}
+ r.pairs.forEach(function(p){var x0=A.X(p[0]+.5),x1=A.X(p[1]+.5),y=A.Y(15.6);g.strokeStyle=C[rule];g.lineWidth=2;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo((x0+x1)/2,y-(A.Y(15.6)-A.Y(17.3))*(.6+1.3*(p[1]-p[0])/(k-1)),x1,y);g.stroke();A.dot(p[0]+.5,15.6,C[rule],4,SH[rule]).dot(p[1]+.5,15.6,C[rule],4,SH[rule])});
+ G.begin().axes([2,4,6,8,10],[0,.2,.4,.6],'ovens compared','',null,D.pct);G.text('chance of at least one false alarm',1.7,.7,D.ink2,'left',12,-34,-14);
+ G.line([k,0],[k,e.fw[0]],D.line,1,[3,3]);[0,1,2].forEach(function(j){var L=[];for(i=2;i<=KM;i++)L.push([i,E[i].fw[j]]);G.path(L,C[j],j===rule?4:2,null,j===1?[6,4]:[]);});
+ function tag(t,x,y,col,dx,dy){G.text(t,x,y,col,'right',12,dx,dy,1);var w=G.g.measureText(t).width;G.g.fillStyle='#fff';G.g.fillRect(G.X(x)+dx-w-2,G.Y(y)+dy-8,w+4,16);G.text(t,x,y,col,'right',12,dx,dy,1)}
+ G.text('no correction',7,E[7].fw[0],C[0],'right',12,-10,-10,1);tag('Tukey',10,.05,C[2],0,-21);tag('Bonferroni, dashed',10,.05,C[1],-46,-21);
+ G.dot(k,e.fw[rule],C[rule],9,SH[rule],'#fff');
+ var c=r.pairs.length;D.say('a',k+' ovens make '+e.m+(e.m===1?' pair. ':' pairs. ')+(c?'This time '+c+(c===1?' pair is':' pairs are')+' called different, and '+(c===1?'it is a false alarm.':'all of them are false alarms.'):'This time no pair is called different, which is right.'));
+ D.say('f',(rule===0?'With each pair tested at 5%':rule===1?'With each pair tested at 5% divided by '+e.m:'With Tukey\u2019s rule, made for the widest gap among '+k+' averages')+', the chance of at least one false alarm in the whole set is '+D.pct(e.fw[rule],1)+'.');
+ D.say('s','In 1,000 simulated bakings with '+k+' ovens, '+s[rule]+' raised at least one.');
+ D.say('n','To be called different, two averages must lie at least '+r.need.toFixed(2)+' centimeters apart.'+(rule?' Without a correction, '+(e.t[0]*r.f.se).toFixed(2)+' would be enough.':''))}
+G.drag({points:function(){return[[k,E[k].fw[rule]]]},move:function(i,x){var v=Math.max(2,Math.min(KM,Math.round(x)));if(v!==k){k=v;sk.set(k);draw()}}});
+make();D.ready(draw);window.T={E:E,over:over,state:function(){var r=flags();return{k:k,rule:rule,X:X.slice(0,k),pairs:r.pairs,need:r.need,sim:sim(k),e:E[k]}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

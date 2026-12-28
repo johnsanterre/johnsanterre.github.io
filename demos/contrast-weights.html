@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Build your own comparison</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:5em 1fr 2.4em}.say p{margin-bottom:6px}</style></head><body><main>
+<h1>Build your own comparison</h1>
+<p>Forty tomato plants were given one of five feeds at random, 8 plants each. The top picture shows the kilograms each plant bore. Drag the bars below it to give each feed a weight: feeds above the line are compared with feeds below it, and a weight of 0 leaves a feed out.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The harvest of each plant under five feeds, with the average of each feed"></canvas><canvas id="wt" aria-label="The weight given to each feed, as bars that can be dragged up or down"></canvas><canvas id="ci" aria-label="The estimate of the comparison with its 95 percent interval, beside zero"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="q"></p><p id="e"></p><p id="t"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Compare no feed with the average of all four feeds. Then double every weight. Which numbers change, which stay the same, and why? The p-value here is meant for one comparison chosen before anyone saw the harvest. What goes wrong if you hunt for the weights that make it smallest?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=['None','Compost','Manure','Liquid','Pellets'],Y=[[3.3,3.8,5.7,4.7,2.3,4,3.3,4.1],[3.5,4.8,4.8,5.7,4.8,5,3.6,6.2],[3.4,7.1,5.4,4.7,5,4.9,6.2,5.6],[6,3.5,4.9,4.2,5.5,3.2,4.6,5],[4.3,6.9,6,6.9,6.9,4.8,5,5.6]],c=[-1,1,0,0,0],G=5,MX=4;
+var M=Y.map(function(a){return a.reduce(function(s,v){return s+v},0)/a.length}),df=0,sse=0;Y.forEach(function(a,j){df+=a.length-1;a.forEach(function(v){sse+=(v-M[j])*(v-M[j])})});var sp=Math.sqrt(sse/df);
+// Student's t from the incomplete beta function
+function lg(x){var a=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],s=1.000000000190015,t=x+5.5-(x+.5)*Math.log(x+5.5);a.forEach(function(v,i){s+=v/(x+1+i)});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var C=1,d=1/(1-(a+b)*x/(a+1)),h=d,m,k;for(m=1;m<200;m++){k=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+k*d);C=1+k/C;h*=d*C;k=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+k*d);C=1+k/C;h*=d*C;if(Math.abs(d*C-1)<1e-12)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function p2(t,v){return ib(v/2,.5,v/(v+t*t))}
+function crit(v){var a=0,b=50;for(var i=0;i<60;i++){var m=(a+b)/2;p2(m,v)>.05?a=m:b=m}return a}var tc=crit(df);
+function calc(){var s=0,g=0,u=0,P=0;c.forEach(function(w,j){s+=w;g+=w*M[j];u+=w*w/Y[j].length;if(w>0)P+=w});var se=sp*Math.sqrt(u),ok=s===0&&P>0,t=ok?g/se:null;return{sum:s,g:g,se:se,ok:ok,t:t,p:ok?p2(Math.abs(t),df):null,lo:g-tc*se,hi:g+tc*se,side:P}}
+var S=N.map(function(n,j){return D.slider('ui',{id:'w'+j,label:n,min:-MX,max:MX,step:1,value:c[j],show:sg,on:function(v){c[j]=v||0;draw()}})});
+function put(a){a.forEach(function(v,j){c[j]=v||0;S[j].set(c[j])});draw()}
+var B=D.buttons('ui',['Double every weight','Set all to 0'],function(k){put(c.map(function(v){return k?0:2*v}))});
+function sg(v){return(v<0?'\u2212':'')+D.fmt(Math.abs(v))}function num(v,d){return(v<-.5*Math.pow(10,-d)?'\u2212':'')+Math.abs(v).toFixed(d)}
+var pad=[36,10,10,24],A=D.plot('cv',{x:[0,G],y:[2,7.5],ratio:.46,pad:pad}),W=D.plot('wt',{x:[0,G],y:[-4.6,4.6],ratio:.4,pad:[36,10,8,8]}),I=D.plot('ci',{x:[-3,3],y:[0,1],ratio:.2,pad:[14,14,20,26]});
+function col(j){return c[j]>0?D.blue:c[j]<0?D.orange:D.gray}
+function names(f){var a=N.filter(function(n,j){return f(c[j])}).map(function(n){return n==='None'?'no feed':n.toLowerCase()}),w=c.filter(f),same=w.every(function(v){return v===w[0]}),L=a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];return a.length>1?(same?'the average of ':'a weighted average of ')+L:L}
+function draw(){var r=calc(),j;A.begin();if(A.W<130)return;A.axes([],[2,3,4,5,6,7]);
+ Y.forEach(function(a,j){A.g.globalAlpha=c[j]?.6:.35;a.forEach(function(v,i){A.dot(j+.5+(i%4-1.5)*.1,v,col(j),4,c[j]<0?'s':c[j]>0?'t':'o')});A.g.globalAlpha=1;A.line([j+.18,M[j]],[j+.82,M[j]],D.ink,3);A.text(N[j],j+.5,2,c[j]?col(j):D.ink2,'center',12,0,12,c[j]!==0)});
+ W.begin().axes([],[-4,-2,0,2,4],'','',null,sg);W.line([0,0],[G,0],D.ink2,1.5);
+ c.forEach(function(v,j){if(v)W.rect(j+.26,0,j+.74,v,v>0?'rgba(42,120,214,.28)':'rgba(194,87,26,.28)');W.dot(j+.5,v,col(j),9,v<0?'s':v>0?'t':'o','#fff');W.text(sg(v),j+.74,v,col(j),'left',13,3,v>0?-1:v<0?1:-10,1)});
+ I.begin();if(r.ok){var m=Math.max(Math.abs(r.lo),Math.abs(r.hi)),h=[3,6,12,24,48].filter(function(q){return q>=m*1.04})[0];I.o.x=[-h,h];I.begin().axes([-h,-h/2,0,h/2,h],[],'','',sg);I.line([0,0],[0,1],D.ink,2,[4,4]);var k=r.lo>0||r.hi<0?D.green:D.gray;I.line([r.lo,.5],[r.hi,.5],k,4).line([r.lo,.25],[r.lo,.75],k,3).line([r.hi,.25],[r.hi,.75],k,3).dot(r.g,.5,k,7,'o','#fff');I.text('estimate and 95% interval, in kilograms',-h,1,D.ink2,'left',12,0,-10)}
+ else{I.o.x=[-3,3];I.begin();I.text('no interval until the weights compare something',0,.5,D.ink2,'center',12)}
+ B.el[0].disabled=!c.some(function(v){return v})||c.some(function(v){return Math.abs(v)>MX/2});
+ if(!r.ok){D.say('q',r.sum?'The weights add up to '+sg(r.sum)+', so they do not form a comparison.':'Every weight is 0, so nothing is compared.');D.say('e',r.sum?'If every plant had borne 1 kilogram more, this total would change by '+sg(r.sum)+', although no feed gained on another.':'Raise one feed and lower another.');D.say('t',r.sum?'Change the weights until they add up to 0.':'');D.say('c','');return}
+ D.say('q','The question: is there a difference between '+names(function(v){return v>0})+(c.filter(function(v){return v}).length>2?', on one side, and ':' and ')+names(function(v){return v<0})+(c.filter(function(v){return v}).length>2?', on the other?':'?'));
+ D.say('e','The estimate is '+num(r.g,2)+(r.side===1?' kilograms per plant.':'. The weights on each side add up to '+r.side+', so this is '+r.side+' times the difference between the two sides, which is '+num(r.g/r.side,2)+' kilograms per plant.'));
+ D.say('t','The standard error is '+r.se.toFixed(2)+', so t = '+num(r.t,2)+' with '+df+' degrees of freedom. The two-sided p-value is '+(r.p<.001?'less than 0.001':r.p.toFixed(3))+'.');
+ D.say('c',(r.p<.05?'The interval leaves out 0, so the harvest is evidence of a difference at the 5% level.':'The interval contains 0, so a difference of 0 stays plausible. That does not show that the sides are equal.')+' All 40 plants help to estimate the spread, even those with a weight of 0.')}
+W.drag({points:function(){return c.map(function(v,j){return[j+.5,v]})},move:function(j,x,y){var v=Math.max(-MX,Math.min(MX,Math.round(y)))||0;if(v!==c[j]){c[j]=v;S[j].set(v);draw()}}});
+D.ready(draw);window.T={Y:Y,state:function(){var r=calc();r.c=c.slice();r.df=df;r.sp=sp;r.tc=tc;return r},p2:p2};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

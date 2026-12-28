@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Two ways to be wrong</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Two ways to be wrong</h1>
+<p>The usual lamp burns for 100 hours on average. You test some new lamps and will say that they last longer only if their average falls to the right of the line. Drag the line, or drag the lower bell to choose how good the new lamp really is.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Two bells of possible sample averages, one if the new lamp is no better and one if it is better, cut by one decision line"></canvas><canvas id="g" style="cursor:default;touch-action:auto" aria-label="Power for every sample size, with the current sample size marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the line until false alarms are very rare. What happened to the chance of missing a better lamp? Now find a way to make both errors small at once. Which slider did it, and what would that cost in a real study?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// upper tail of the standard normal curve: a series near the middle, a continued fraction far out
+function up(z){if(z<0)return 1-up(-z);var f=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),i,s,t;if(z<3){s=t=z;for(i=1;i<80;i++){t*=z*z/(2*i+1);s+=t}return .5-f*s}t=z;for(i=80;i>0;i--)t=z+i/t;return f/t}
+function zof(a){var l=-9,h=9,m,i;for(i=0;i<70;i++){m=(l+h)/2;up(m)>a?l=m:h=m}return m}
+var S=20,M0=100,d=6,n=25,a=.05,P=D.plot('cv',{x:[75,145],y:[0,2.5],ratio:.68,pad:[10,10,8,40]}),Q=D.plot('g',{x:[0,200],y:[0,1],ratio:.42,pad:[44,14,12,38]});
+function se(){return S/Math.sqrt(n)}function cut(){return M0+zof(a)*se()}function pow(k){return up(zof(a)-d*Math.sqrt(k)/S)}
+var sd=D.slider('ui',{id:'d',label:'Hours gained',min:0,max:20,step:.5,value:d,on:function(v){d=v;draw()}}),sn=D.slider('ui',{id:'n',label:'Lamps tested',min:5,max:200,step:1,value:n,on:function(v){n=v;draw()}}),sa=D.slider('ui',{id:'a',label:'False alarms',min:.001,max:.3,step:.001,value:a,show:function(v){return D.pct(v,1)},on:function(v){a=v;draw()}});
+function bell(m,y,lo,hi,fill,edge){var p=[],i,x,s=se();for(i=0;i<=120;i++){x=lo+(hi-lo)*i/120;p.push([x,y+.82*Math.exp(-(x-m)*(x-m)/2/s/s)])}if(fill)P.path([[lo,y]].concat(p,[[hi,y]]),null,0,fill);if(edge)P.path(p,edge,2)}
+function pc(v){return v<.001?'less than 0.1%':v>.999?'more than 99.9%':D.pct(v,1)}
+function draw(){var c=cut(),w=pow(n),b=1-w,m=M0+d,y1=1.32,y2=0,hi=145,lo=75;P.begin();
+ bell(M0,y1,Math.min(c,hi),hi,'rgba(194,87,26,.55)');bell(M0,y1,lo,hi,null,D.ink);if(d>0)bell(m,y2,lo,Math.min(c,hi),'rgba(120,60,160,.45)');bell(m,y2,Math.min(c,hi),hi,d>0?'rgba(47,125,79,.4)':'rgba(194,87,26,.55)');bell(m,y2,lo,hi,null,D.ink);
+ P.line([lo,y1],[hi,y1],D.line,1).line([lo,y2],[hi,y2],D.line,1);[80,100,120,140].forEach(function(v){P.text(String(v),v,0,D.ink2,'center',12,0,11)});P.text('average life of the tested lamps, in hours',145,0,D.ink2,'right',12,0,28);
+ P.line([c,0],[c,2.36],D.blue,3).dot(c,2.36,D.blue,8);P.dot(m,.82,D.ink,7,'o','#fff');
+ P.text('If no better',lo,y1+.86,D.ink,'left',13,0,0,1).text('false alarm',hi,y1+.86,D.orange,'right',13,0,0,1).text(pc(a),hi,y1+.86,D.orange,'right',13,0,17,1);
+ P.text(d>0?'If '+D.fmt(d)+' better':'Also no better',lo,.98,D.ink,'left',13,0,0,1);if(d>0)P.text('missed',lo,.98,D.purple,'left',13,0,20,1).text(pc(b),lo,.98,D.purple,'left',13,0,37,1).text('power',hi,.98,D.green,'right',13,0,0,1).text(pc(w),hi,.98,D.green,'right',13,0,17,1);
+ Q.begin().axes([0,50,100,150,200],[0,.5,1],'lamps tested',null,null,function(v){return D.pct(v)}).line([0,.8],[200,.8],D.gray,1,[4,4]);var pts=[],k;for(k=1;k<=200;k++)pts.push([k,pow(k)]);Q.path(pts,D.green,2.5).dot(n,w,D.green,8,'o','#fff');Q.text('height of the curve = power',200,.1,D.ink2,'right',12,-6,0);
+ D.say('s','The line is at '+D.fmt(c,1)+' hours. If the new lamp is no better, you still say that it is better in '+pc(a)+' of such studies. That is a Type I error.');
+ D.say('w',d>0?'If it really burns '+D.fmt(d)+' hours longer, you miss that in '+pc(b)+' of studies (a Type II error) and find it in '+pc(w)+'. That second share is the power.':'With no hours gained, the claim of no difference is true. A Type II error cannot happen, and every "better" is a false alarm.');
+ var need=d>0?Math.max(1,Math.ceil(Math.pow((zof(a)-zof(.8))*S/d,2)-1e-9)):0;
+ D.say('e',(d>0?'At this false alarm rate, '+D.fmt(need,0)+(need==1?' lamp gives':' lamps give')+' a power of at least 80% (the dashed line). ':'')+'Single lamps vary by a standard deviation of 20 hours, taken as known. A t test, which estimates it, has slightly less power.')}
+P.drag({points:function(){var p=[[M0+d,.82]],y;for(y=0;y<=2.4;y+=.15)p.push([cut(),y]);return p},move:function(i,x){if(i==0){d=Math.max(0,Math.min(20,Math.round((x-M0)*2)/2));sd.set(d)}else{a=Math.max(.001,Math.min(.3,Math.round(up((x-M0)/se())*1000)/1000));sa.set(a)}draw()}});
+D.ready(draw);window.T={state:function(){return{d:d,n:n,a:a,cut:cut(),power:pow(n),X:P.X(cut()),Y:P.Y(2.36),X1:P.X(M0+d),Y1:P.Y(.82),k:P.sx}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
