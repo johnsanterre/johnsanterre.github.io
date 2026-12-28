@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Which rows survive a join?</title><link rel="stylesheet" href="demo.css"><style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);background:#fff;border:1px solid var(--grid);padding:8px}.two .hd,#r caption{font-weight:650}.hd,.rw{display:grid;grid-template-columns:52px 1fr;align-items:center;height:44px}.hd{height:26px}.rw{border-top:1px solid var(--grid)}.rw span{padding-left:8px}.rw .id{font-weight:650;text-align:center;padding:0}
+.rw button{padding:0;width:44px;min-height:40px;font-weight:650;margin:0 auto}.rw.out{color:#77756c}.rw.out span{text-decoration:line-through}.rw.in{background:#eaf2fb}.rw.y.in{background:#fbeee6}svg{width:64px;height:100%;display:block}
+#r{width:100%;background:#fff;margin-top:12px}#r td,#r th{text-align:left;border:1px solid var(--grid);padding:3px 8px}#r .na{color:#a33;font-style:italic}caption{text-align:left;padding:0 0 3px}
+#code{display:block;font:13px/1.5 ui-monospace,Menlo,monospace;background:#f3f2ee;padding:8px 10px;border-radius:7px;margin:4px 0 8px;overflow-wrap:anywhere}@media(max-width:640px){.wrap>div:first-child{order:2}}</style></head><body><main>
+<h1>Which rows survive a join?</h1>
+<p>A bike club keeps its members in one table and today's rides in another. The id connects them. Choose a join and see which rows reach the result. Rows that are left out are crossed out. Press an id in the rides table to change it.</p>
+<div class="wrap"><div><div class="two"><div id="x"></div><svg id="ln" aria-hidden="true"></svg><div id="y"></div></div><table id="r"></table></div>
+<div><div id="ui"></div><code id="code"></code><div class="say" aria-live="polite"><p id="s"></p><p id="m"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Find two joins that give the same number of rows but not the same rows. Then find the join that answers "Which rides belong to nobody in the club?" You may have to think about which table comes first.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[[1,'Ana'],[2,'Ben'],[3,'Cleo'],[4,'Dev']],Y=[[2,18],[3,25],[5,40],[6,12]],J=0,$=D.$;
+var N=['inner','left','right','full','semi','anti'];
+D.buttons('ui',['Inner','Left','Right','Full','Semi','Anti'],function(k){J=k;draw()},{pick:0,label:'Join'});
+function names(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+// the order is that of dplyr: rows follow the left table, and unmatched rows of the right table come last
+function join(j){var o=[],hit={};X.forEach(function(x){var m=[];Y.forEach(function(y,k){if(y[0]===x[0]){m.push(k);hit[k]=1}});if(j===4){if(m.length)o.push([x[0],x[1]]);return}if(j===5){if(!m.length)o.push([x[0],x[1]]);return}
+ m.forEach(function(k){o.push([x[0],x[1],Y[k][1]])});if(!m.length&&(j===1||j===3))o.push([x[0],x[1],null])});if(j===2||j===3)Y.forEach(function(y,k){if(!hit[k])o.push([y[0],null,y[1]])});return o}
+function has(T,k){return T.some(function(r){return r[0]===k})}
+$('x').innerHTML='<div class="hd"><span style="text-align:center">id</span><span style="padding-left:8px">name</span></div>'+X.map(function(x){return'<div class="rw"><span class="id">'+x[0]+'</span><span>'+x[1]+'</span></div>'}).join('');
+$('y').innerHTML='<div class="hd"><span style="text-align:center">id</span><span style="padding-left:8px">minutes</span></div>'+Y.map(function(y,k){return'<div class="rw y"><button type="button" data-k="'+k+'"></button><span>'+y[1]+'</span></div>'}).join('');
+$('y').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=+b.dataset.k;Y[k][0]=Y[k][0]%6+1;draw()});
+function draw(){var R=join(J),kx=X.map(function(x){var m=has(Y,x[0]);return J===5?!m:m||J===1||J===3}),ky=Y.map(function(y){return J<4&&(has(X,y[0])||J===2||J===3)}),h='';
+ [].forEach.call($('x').querySelectorAll('.rw'),function(e,i){e.className='rw '+(kx[i]?'in':'out')});[].forEach.call($('y').querySelectorAll('.rw'),function(e,i){e.className='rw y '+(ky[i]?'in':'out');var b=e.firstChild;b.textContent=Y[i][0];b.setAttribute('aria-label','Ride of '+Y[i][1]+' minutes has id '+Y[i][0]+'. Press to change it.')});
+ $('ln').setAttribute('viewBox','0 0 64 202');X.forEach(function(x,i){Y.forEach(function(y,k){if(x[0]===y[0])h+='<line x1="3" x2="61" y1="'+(48+44*i)+'" y2="'+(48+44*k)+'" stroke="'+(J===5?D.gray:D.green)+'" stroke-width="3"'+(J>3?' stroke-dasharray="5 4"':'')+'/>'})});$('ln').innerHTML=h;
+ var H=J<4?['id','name','minutes']:['id','name'];$('r').innerHTML='<caption>Result: '+R.length+(R.length===1?' row':' rows')+'</caption><tr>'+H.map(function(c){return'<th scope="col">'+c+'</th>'}).join('')+'</tr>'+R.map(function(r){return'<tr>'+r.map(function(v){return'<td>'+(v==null?'<span class="na">NA</span>':v)+'</td>'}).join('')+'</tr>'}).join('');
+ $('code').textContent=N[J]+'_join(members, rides, by = "id")';
+ var a=X.filter(function(x){return!has(Y,x[0])}).map(function(x){return x[1]}),b=Y.filter(function(y){return!has(X,y[0])}).map(function(y){return y[1]}),mem=a.length?names(a)+(a.length>1?' have':' has')+' no ride':'Every member has a ride',rid=b.length?(b.length>1?'The rides of '+names(b)+' minutes have ids':'The ride of '+b[0]+' minutes has an id')+' that no member has':'Every ride belongs to a member';
+ D.say('s',['An inner join keeps only rows with a partner in the other table.','A left join keeps every member, with or without a ride.','A right join keeps every ride, with or without a member.','A full join keeps every row of both tables.','A semi join keeps the members who have a ride. It adds no columns and never repeats a member.','An anti join keeps the members who have no ride. It adds no columns.'][J]);
+ D.say('m',J===0?mem+(a.length?', so '+(a.length>1?'they are':'that member is')+' left out':'')+'. '+rid+(b.length?', so '+(b.length>1?'they are':'it is')+' left out too':'')+'.':J===1?mem+(a.length?', so the minutes are NA':'')+'. '+rid+(b.length?' and '+(b.length>1?'are':'is')+' dropped':'')+'.':J===2?rid+(b.length?', so the name is NA':'')+'. '+mem+(a.length?' and '+(a.length>1?'are':'is')+' dropped':'')+'.':J===3?mem+'. '+rid+'. '+(a.length+b.length?'Each gap is filled with NA.':'There is no gap to fill.'):J===4?mem+(a.length?', so '+(a.length>1?'they are':'that member is')+' left out':'')+'.':mem+(a.length?'. An anti join is a quick way to find rows that will be lost in an inner join.':', so the result is empty. That is good news before an inner join.'));
+ var dup=X.map(function(x){return[x[1],Y.filter(function(y){return y[0]===x[0]}).length]}).filter(function(t){return t[1]>1});D.say('d',dup.length&&J<4?names(dup.map(function(t){return t[0]+' appears '+t[1]+' times'}))+', once for each ride with that id.':'')}
+D.ready(draw);window.T={state:function(){return{X:X,Y:Y,J:J,R:join(J),all:N.map(function(n,k){return join(k)})}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>From nested to flat</title><link rel="stylesheet" href="demo.css"><style>
+#j{font:13px/1.65 ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--grid);padding:8px 10px;margin:0;color:var(--ink)}#j div{padding-left:1.2em;text-indent:-1.2em;overflow-wrap:anywhere}#j .b{margin-left:2.2em}#j .a{margin-left:1.1em}
+#j .on0{background:#dbe8f8}#j .on1{background:#ece0f3}#j .on2{background:#f9e3d6;box-shadow:0 0 0 2px var(--b);font-weight:650}
+#tb{width:100%;background:#fff;margin:10px 0 0}#tb td,#tb th{padding:3px 5px;border:1px solid var(--grid);text-align:left}#tb tr[data-r]{cursor:pointer}#tb tr.p td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink);font-weight:650}#tb .c0{background:#eef4fc}#tb .c1{background:#f5eef9}#tb .c2{background:#fcf1ea}#tb .na{color:#a33;font-style:italic;font-weight:400}caption{text-align:left;font-weight:650;padding:0 0 3px}
+.h{font-weight:650;color:var(--ink);margin:0 0 4px}label{grid-template-columns:7em 1fr 3.4em}
+@media(max-width:640px){.wrap>div:first-child{order:2}#j{font-size:11.5px}#j .b{margin-left:1.6em}#j .a{margin-left:.6em}}</style></head><body><main>
+<h1>From nested to flat</h1>
+<p>A library sends its readers as JSON. Each reader has a list of books, and each book has a list of tags. A table has no room for a list inside a list, so you decide what one row stands for. Pick a row to see the part of the JSON it came from.</p>
+<div class="wrap"><div><div id="j"></div></div>
+<div><p class="h">One row for each</p><div id="ui"></div><div id="keep"></div><div id="sl"></div></div></div>
+<table id="tb"></table>
+<div class="say" aria-live="polite"><p id="s"></p><p id="m"></p></div>
+<p class="try"><b>Try this</b>Each reader pays the yearly fee once. Which choice of row lets you add up the fee column safely? Then find out who disappears when a row is a book, and how to get that reader back.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var A=[{title:'Tides',pages:210,tags:['sea','maps']},{title:'Bread',pages:150,tags:[]},{title:'Dunes',pages:320,tags:['sand']}],nb=2,lv=1,keep=0,r=0,$=D.$;
+function data(){return[{reader:'Ana',fee:10,books:A.slice(0,nb)},{reader:'Ben',fee:6,books:[{title:'Owls',pages:90,tags:['birds','night','woods']}]},{reader:'Cleo',fee:8,books:[]}]}
+// the real flattening: a row for each reader, book or tag, and an empty list gives no row unless it is kept
+function flat(){var o=[];data().forEach(function(d,i){if(!lv){o.push({i:i,c:[d.reader,d.fee,'list of '+d.books.length]});return}if(!d.books.length){if(keep)o.push({i:i,c:[d.reader,d.fee,null,null,null]});return}
+ d.books.forEach(function(b,j){if(lv<2)o.push({i:i,j:j,c:[d.reader,d.fee,b.title,b.pages,'list of '+b.tags.length]});else if(!b.tags.length){if(keep)o.push({i:i,j:j,c:[d.reader,d.fee,b.title,b.pages,null]})}else b.tags.forEach(function(t,k){o.push({i:i,j:j,k:k,c:[d.reader,d.fee,b.title,b.pages,t]})})})});return o}
+D.buttons('ui',['Reader','Book','Tag'],function(k){lv=k;r=0;draw()},{pick:1,label:'One row for each'});
+D.buttons('keep',['Drop empty lists','Keep empty lists'],function(k){keep=k;r=0;draw()},{pick:0,label:'Empty lists'});
+D.slider('sl',{id:'n',label:'Books Ana has',min:0,max:3,step:1,value:2,show:String,on:function(v){nb=v;r=0;draw()}});
+var S=D.slider('sl',{id:'r',label:'Picked row',min:1,max:3,step:1,value:1,show:String,on:function(v){r=v-1;draw()}});
+function names(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function draw(){var d=data(),F=flat();r=Math.min(r,F.length-1);var p=F[r],h='<div>[</div>',q=function(s){return'"'+s+'"'};
+ d.forEach(function(x,i){var a=p.i===i,last=i===d.length-1?'':',';h+='<div class="a"><span class="'+(a?(p.j==null?'on2':'on0'):'')+'">{"reader": '+q(x.reader)+', "fee": '+x.fee+'</span>, "books": ['+(x.books.length?'':']}'+last)+'</div>';
+  x.books.forEach(function(b,j){var m=a&&p.j===j,e=j===x.books.length-1;h+='<div class="b"><span class="'+(m?(p.k==null?'on2':'on1'):'')+'">{"title": '+q(b.title)+', "pages": '+b.pages+'</span>, "tags": ['+b.tags.map(function(t,k){return'<span class="'+(m&&p.k===k?'on2':'')+'">'+q(t)+'</span>'}).join(', ')+']}'+(e?']}'+last:',')+'</div>'})});$('j').innerHTML=h+'<div>]</div>';
+ var H=lv?['reader','fee','title','pages',lv<2?'tags':'tag']:['reader','fee','books'],cl=function(k){return k<2?'c0':k<4&&lv?'c1':'c2'};
+ $('tb').innerHTML='<caption>The table: '+F.length+(F.length===1?' row':' rows')+'</caption><tr>'+H.map(function(c){return'<th scope="col">'+c+'</th>'}).join('')+'</tr>'+F.map(function(x,i){return'<tr data-r="'+i+'"'+(i===r?' class="p"':'')+'>'+x.c.map(function(v,k){return'<td class="'+cl(k)+'">'+(v==null?'<span class="na">NA</span>':v)+'</td>'}).join('')+'</tr>'}).join('');
+ S.el.max=F.length;S.set(r+1);$('keep').hidden=!lv;
+ var out=d.filter(function(x,i){return!F.some(function(y){return y.i===i})}).map(function(x){return x.reader}),lost=[];if(lv>1)d.forEach(function(x,i){x.books.forEach(function(b,j){if(!F.some(function(y){return y.i===i&&y.j===j}))lost.push(b.title)})});
+ var tot=sum(F.map(function(x){return x.c[1]})),real=sum(d.map(function(x){return x.fee})),times=d.map(function(x,i){return[x.reader,F.filter(function(y){return y.i===i}).length]}).filter(function(t){return t[1]>1});
+ D.say('s',!lv?'One row is one reader. The books stay packed in a list inside one cell, so you cannot filter or count them yet.':(times.length?names(times.map(function(t){return t[0]+' fills '+t[1]+' rows'}))+', because the reader is repeated for every '+(lv<2?'book':'tag')+'. ':'No reader is repeated here. ')+(out.length?names(out)+(out.length>1?' have':' has')+' no row at all. ':'')+(lost.length?names(lost)+' has no tags, so that book is gone. ':'')+(keep?'An empty list is kept as one row with NA.':''));
+ D.say('m','The fee column adds up to '+tot+'. The three readers pay '+real+' in all.'+(tot===real?'':tot>real?' The repeated fees count too often'+(out.length?', and a missing reader hides part of it':'')+'.':' Not every reader is counted.'))}
+$('tb').addEventListener('click',function(e){var t=e.target.closest('[data-r]');if(t){r=+t.dataset.r;draw()}});
+D.ready(draw);window.T={state:function(){return{F:flat(),d:data(),lv:lv,keep:keep,r:r}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

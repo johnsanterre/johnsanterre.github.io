@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Wide to long and back</title><link rel="stylesheet" href="demo.css"><style>
+.t{width:100%;margin:0 0 10px;background:#fff}.t td,.t th{padding:3px 6px;border:1px solid var(--grid);text-align:left}.t td.g,.t tr.r{cursor:pointer}caption{text-align:left;font-weight:650;padding:0 0 3px}
+.t .v{background:#f9e3d6;font-weight:650;box-shadow:inset 0 0 0 2px var(--b)}.t .n{background:#ece0f3;font-weight:650;box-shadow:inset 0 0 0 2px #783ca0}.t .i{background:#dbe8f8;font-weight:650;box-shadow:inset 0 0 0 2px var(--a)}.t .na{color:#a33;font-style:italic}
+code{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}#code{display:block;background:#f3f2ee;padding:8px 10px;border-radius:7px;margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fly{position:absolute;pointer-events:none;background:#fff;border:2px solid;border-radius:4px;padding:1px 6px;font-weight:650;z-index:3}label{grid-template-columns:5.6em 1fr 4.4em}
+@media(max-width:640px){.wrap>div:first-child{order:2}}</style></head><body><main>
+<h1>Wide to long and back</h1>
+<p>Three market stalls count the loaves they sell each day. Choose which columns to gather, and pick a cell or a row to see where each piece goes. Orange is the value, purple is the old column name, and blue is copied to say whose value it is.</p>
+<div class="wrap"><div><table class="t" id="w"></table><table class="t" id="l"></table></div>
+<div><div id="ui"></div><div id="cols"></div><div id="back"></div><div id="sl"></div><code id="code"></code><div class="say" aria-live="polite"><p id="s"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Predict the number of long rows before you change the columns. Then gather "opened" as well. The numbers all arrive safely, so what has gone wrong? Last, go from long to wide with one row taken out.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var C=['opened','Mon','Tue','Wed'],W=[{stall:'Gate',opened:2015,Mon:40,Tue:38,Wed:52},{stall:'River',opened:2019,Mon:25,Tue:30,Wed:27},{stall:'Square',opened:2022,Mon:31,Tue:29,Wed:45}],on={Mon:1,Tue:1,Wed:1},dir=0,r=4,gone=null,$=D.$;
+function gath(){return C.filter(function(c){return on[c]})}function ids(){return['stall'].concat(C.filter(function(c){return!on[c]}))}
+function longer(){var o=[],g=gath();W.forEach(function(w){g.forEach(function(c){var x={name:c,value:w[c]};ids().forEach(function(k){x[k]=w[k]});o.push(x)})});return o}
+// pivot_wider: one row for each set of identifiers, one column for each name in the order in which it is first met
+function wider(L){var rows=[],key={},cols=[];L.forEach(function(x){var k=ids().map(function(c){return x[c]}).join('|');if(!(k in key)){key[k]=rows.length;var q={};ids().forEach(function(c){q[c]=x[c]});rows.push(q)}if(cols.indexOf(x.name)<0)cols.push(x.name);rows[key[k]][x.name]=x.value});return{rows:rows,cols:cols}}
+D.buttons('ui',['Wide to long','Long to wide'],function(k){dir=k;gone=null;draw(1)},{pick:0,label:'Direction'});
+var B=D.buttons('cols',C,function(k){on[C[k]]=on[C[k]]?0:1;gone=null;r=Math.max(0,Math.min(r,longer().length-1));draw()},{label:'Columns to gather'});
+var X=D.buttons('back',['Take this row out'],function(){gone=gone==null?r:null;draw()});
+var S=D.slider('sl',{id:'r',label:'Long row',min:1,max:9,step:1,value:5,show:function(v){return v+' of '+Math.max(1,longer().length)},on:function(v){r=v-1;gone=null;draw(1)}});
+function esc(v){return v==null?'<span class="na">NA</span>':String(v)}
+function draw(fly){var g=gath(),I=ids(),L=longer(),R=wider(L.filter(function(x,i){return i!==gone})),x=L[r],wc=dir&&L.length?I.concat(R.cols):['stall'].concat(C),wr=dir&&L.length?R.rows:W,h;
+ B.el.forEach(function(b,k){b.setAttribute('aria-pressed',String(!!on[C[k]]))});$('cols').hidden=!!dir&&!!L.length;$('back').hidden=!dir||!L.length;X.el[0].textContent=gone==null?'Take this row out':'Put the row back';$('sl').hidden=!L.length;S.el.max=Math.max(1,L.length);S.set(r+1);
+ h='<caption>Wide: '+wr.length+' rows, '+wc.length+' columns</caption><tr>'+wc.map(function(c){return'<th scope="col"'+(x&&c===x.name&&gone!==r?' class="n"':'')+'>'+c+'</th>'}).join('')+'</tr>';
+ wr.forEach(function(w){var me=x&&w.stall===x.stall;h+='<tr>'+wc.map(function(c){var idc=I.indexOf(c)>=0,j=idc?-1:L.findIndex(function(q){return q.stall===w.stall&&q.name===c});return'<td'+(j>=0?' data-r="'+j+'"':'')+' class="'+(idc?(me?'i':''):'g'+(me&&c===x.name?' v':''))+'">'+esc(w[c])+'</td>'}).join('')+'</tr>'});$('w').innerHTML=h;
+ var n=L.length-(gone==null?0:1);h=L.length?'<caption>Long: '+n+' rows, '+(I.length+2)+' columns</caption><tr>'+I.concat(['day','loaves']).map(function(c){return'<th scope="col">'+c+'</th>'}).join('')+'</tr>':'<caption>Long: nothing yet</caption>';
+ L.forEach(function(q,i){if(i===gone)return;var me=i===r;h+='<tr class="r" data-r="'+i+'">'+I.map(function(c){return'<td'+(me?' class="i"':'')+'>'+q[c]+'</td>'}).join('')+'<td'+(me?' class="n"':'')+'>'+q.name+'</td><td'+(me?' class="v"':'')+'>'+q.value+'</td></tr>'});$('l').innerHTML=h;
+ var mix=on.opened&&g.length>1;$('code').textContent=!L.length?'pivot_longer(stalls, cols = ...)':dir?'pivot_wider(long,\n  names_from = day,\n  values_from = loaves)':'pivot_longer(stalls,\n  cols = c('+g.join(', ')+'),\n  names_to = "day",\n  values_to = "loaves")';
+ if(!L.length){D.say('s','No column is chosen, so there is nothing to move.');D.say('m','Choose at least one column to gather.')}
+ else if(!dir){D.say('s','The value '+x.value+' stood in row '+x.stall+' under "'+x.name+'". In the long table the old column name is a value too.');
+  D.say('m',mix?'The last column now mixes years with loaves, and "opened" is not a day. An average of that column means nothing. A column should hold one variable.':'3 stalls times '+g.length+' gathered column'+(g.length>1?'s':'')+' makes '+L.length+' rows. '+(on.opened?'Only the year moved, so the names "day" and "loaves" no longer fit.':'No value was changed or lost.'))}
+ else if(gone==null){D.say('s','Each name in "day" becomes a column again, and '+x.value+' goes back under "'+x.name+'".');D.say('m','The '+L.length+' values fill '+R.rows.length+' rows and '+R.cols.length+' column'+(R.cols.length>1?'s':'')+', the same as at the start.')}
+ else{var q=L[gone],lost=!R.rows.some(function(w){return w.stall===q.stall});D.say('s','The long table has no row for '+q.stall+' with "'+q.name+'". Nothing in it shows that a row is missing.');
+  D.say('m',lost?'That was the only row for '+q.stall+', so the stall is gone from the wide table too.':'The wide table has a place for that value, so the gap now shows as NA.'+(R.cols[0]!==g[0]?' The first name met is now "'+R.cols[0]+'", so that column comes first.':''))}
+ if(fly&&x&&gone!==r)move()}
+function move(){document.querySelectorAll('.fly').forEach(function(e){e.remove()});if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;[['v','#c2571a'],['n','#783ca0'],['i','#2a78d6']].forEach(function(k){var a=document.querySelector('#w .'+k[0]),b=document.querySelector('#l .'+k[0]);if(!a||!b)return;if(dir){var t=a;a=b;b=t}var p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),e=document.createElement('span');e.className='fly';e.setAttribute('aria-hidden','true');e.textContent=a.textContent;e.style.borderColor=k[1];e.style.left=p.left+scrollX+'px';e.style.top=p.top+scrollY+'px';document.body.appendChild(e);e.animate([{transform:'none'},{transform:'translate('+(q.left-p.left)+'px,'+(q.top-p.top)+'px)'}],{duration:650,easing:'ease-in-out'}).onfinish=function(){e.remove()}})}
+['w','l'].forEach(function(t){$(t).addEventListener('click',function(e){var c=e.target.closest('[data-r]');if(!c)return;var k=+c.dataset.r;if(k===gone)return;gone=null;r=k;draw(1)})});
+D.ready(function(){draw()});window.T={state:function(){return{long:longer(),wide:wider(longer().filter(function(x,i){return i!==gone})),r:r,gone:gone,dir:dir,W:W}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

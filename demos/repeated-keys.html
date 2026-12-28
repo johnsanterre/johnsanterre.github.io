@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The join that made too many rows</title><link rel="stylesheet" href="demo.css"><style>canvas{cursor:default;touch-action:auto}label{grid-template-columns:6em 1fr 1.6em}.h{font-weight:650;color:var(--ink);margin:0 0 4px}@media(max-width:640px){.wrap>div:first-child{order:2}}</style></head><body><main>
+<h1>The join that made too many rows</h1>
+<p>A chain has three shops. The left table lists sales in dollars and the right table lists who works in each shop. An inner join by shop makes one row for every line in the picture. Change how often a shop appears in each table.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Sales rows on the left and staff rows on the right, with a line for each row of the join"></canvas><canvas id="b" aria-label="Two bars that compare the real total of the sales with the total after the join"></canvas></div>
+<div><p class="h">Shop to change</p><div id="ui"></div><div id="sl"></div><div id="fix"></div><div class="say" aria-live="polite"><p id="s"></p><p id="m"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the total after the join as wrong as you can, first too high and then too low. Which side must repeat a shop to damage the total of the sales, and which side does no harm?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var K=['A','B','C'],V=[[40,70,30,60,50],[20,90,35,45,80],[55,25,65,75,30]],W=[['Ana','Abe','Amy','Ari','Ada'],['Ben','Bea','Bo','Bill','Bix'],['Cat','Cy','Cam','Col','Cleo']],l=[1,3,2],r=[1,2,1],k=1,one=0,col=[D.blue,D.orange,D.green],sh=['o','s','t'];
+function left(){var o=[];K.forEach(function(c,i){V[i].slice(0,l[i]).forEach(function(v){o.push({k:i,v:v})})});return o}
+function right(){var o=[];K.forEach(function(c,i){if(one){if(r[i])o.push({k:i,t:r[i]+' staff'})}else W[i].slice(0,r[i]).forEach(function(n){o.push({k:i,t:n})})});return o}
+function join(){var o=[],R=right();left().forEach(function(a,i){R.forEach(function(b,j){if(a.k===b.k)o.push([i,j,a.v])})});return o}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+D.buttons('ui',K.map(function(c){return'Shop '+c}),function(i){k=i;A.set(l[k]);B.set(r[k]);draw()},{pick:1,label:'Shop to change'});
+var A=D.slider('sl',{id:'l',label:'Sales rows',min:1,max:5,step:1,value:3,show:String,on:function(v){l[k]=v;draw()}}),B=D.slider('sl',{id:'r',label:'Staff rows',min:0,max:5,step:1,value:2,show:String,on:function(v){r[k]=v;draw()}});
+D.buttons('fix',['Join as it is','Count staff first'],function(i){one=i;draw()},{pick:0,label:'Before the join'});
+var P=D.plot('cv',{x:[0,10],y:[0,1],ratio:.75}),Q=D.plot('b',{x:[0,1],y:[0,2],ratio:.2,pad:[8,60,6,6]});
+function draw(){var L=left(),R=right(),J=join();P.begin();var n=Math.max(L.length,R.length,7),gap=Math.min(26,(P.H-44)/n),y=function(i){return 1-(42+i*gap)/P.H};
+ P.text('sales',2.9,1,D.ink,'right',13,-2,16,1).text('staff',7.1,1,D.ink,'left',13,2,16,1);J.forEach(function(j){P.line([3.3,y(j[0])],[6.7,y(j[1])],col[L[j[0]].k],2)});
+ L.forEach(function(a,i){var lost=!r[a.k];P.dot(3.1,y(i),lost?D.gray:col[a.k],6,sh[a.k]).text(K[a.k]+'   $'+a.v,3.1,y(i),lost?'#77756c':D.ink,'right',13,-14,0)});R.forEach(function(a,j){P.dot(6.9,y(j),col[a.k],6,sh[a.k]).text(K[a.k]+'   '+a.t,6.9,y(j),D.ink,'left',13,14,0)});
+ var real=sum(L.map(function(a){return a.v})),tot=sum(J.map(function(j){return j[2]})),mx=Math.max(real,tot);Q.begin().rect(0,1.15,real/mx,1.85,'#c9c7bc').rect(0,.15,tot/mx,.85,tot===real?D.green:D.orange).text('$'+real,real/mx,1.5,D.ink,'left',13,6,0,1).text('$'+tot,tot/mx,.5,D.ink,'left',13,6,0,1);
+ Q.text('real total',0,1.5,D.ink,'left',12,6,0);if(tot/mx>.45)Q.text('after the join',0,.5,'#fff','left',12,6,0,1);else Q.text('after the join',tot/mx,.5,D.ink2,'left',12,50,0);
+ var rr=one?(r[k]?1:0):r[k];D.say('s','Shop '+K[k]+' has '+l[k]+' sales '+(l[k]>1?'rows':'row')+' and '+rr+' staff '+(rr===1?'row':'rows')+', which gives '+l[k]+' x '+rr+' = '+l[k]*rr+' '+(l[k]*rr===1?'line':'lines')+'. The whole join has '+J.length+' '+(J.length===1?'row':'rows')+'.');
+ var out=K.filter(function(c,i){return!r[i]}),rep=!one&&r.some(function(v){return v>1});
+ D.say('m',(tot===real?'After the join the sales add up to $'+tot+(out.length||rep?', which is right only by luck.':', which is right.'):'After the join the sales add up to $'+tot+', but the shops sold $'+real+'.')+(rep?' A sale is counted once for every person in its shop.':'')+(out.length?' Without a staff row, the sales of shop '+out.join(' and ')+' are lost.':''));
+ var both=!one&&K.some(function(c,i){return l[i]>1&&r[i]>1});D.say('w',both?'A shop repeats on both sides, so dplyr warns about a many-to-many relationship.':rep?'Only the staff side repeats a shop, so dplyr gives no warning. Compare the row counts yourself.':'No sale has more than one partner, so no sale is counted twice.')}
+D.ready(draw);window.T={state:function(){return{l:l,r:r,one:one,L:left(),R:right(),J:join()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

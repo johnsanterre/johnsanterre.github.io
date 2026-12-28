@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What does this pattern catch?</title><link rel="stylesheet" href="demo.css"><style>
+input[type=text],.mono,#code,#ex button,#pc button{font-family:ui-monospace,Menlo,monospace}input[type=text]{font-size:17px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 10px}label.pick{grid-template-columns:4.4em 1fr;margin-bottom:8px}label.ck{grid-template-columns:auto 1fr;width:max-content;min-height:40px}label.ck input{width:20px;height:20px;accent-color:#0b0b0b}
+#t{background:#fff;border:1px solid var(--grid);margin:0;padding:0;list-style:none}#t li{display:grid;grid-template-columns:1.4em 1fr 1.6em;gap:6px;padding:8px 10px;border-bottom:1px solid var(--grid);line-height:1.6}#t li>span:first-child,#t li>span:last-child{color:var(--ink2)}#t li>span:last-child{text-align:right;font-weight:650}#t .x{white-space:pre-wrap;overflow-wrap:anywhere}mark{background:#cfe2f8;color:inherit;box-shadow:inset 0 -3px 0 var(--a);border-radius:3px;margin-right:1px}#t i{display:inline-block;width:0;height:1em;vertical-align:-2px;border-left:2px solid var(--b)}
+#ex .row,#pc .row{gap:6px;margin-bottom:8px}#ex button,#pc button{font-size:13px;min-width:40px}.h{font-weight:650;color:var(--ink);margin:0 0 4px}#code{display:block;font-size:13px;background:#f3f2ee;padding:8px 10px;border-radius:7px;overflow-wrap:anywhere;color:var(--ink)}</style></head><body><main>
+<h1>What does this pattern catch?</h1>
+<p>A regular expression describes a piece of text. Type a pattern, or press an example and change it with the pieces below. Each match is marked, and the number on the right counts the matches in that line.</p>
+<label class="pick"><span>Pattern</span><input type="text" id="p" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+<div class="wrap"><div><ol id="t"></ol><p style="margin-top:8px">In R code you would write:</p><code id="code"></code></div>
+<div><p class="h">Examples</p><div id="ex"></div><p class="h">Pieces to add</p><div id="pc"></div><label class="ck"><input type="checkbox" id="ic"><span>Ignore upper and lower case</span></label><div class="say" aria-live="polite"><p id="s"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Catch every number that stands alone, and leave out the 12 in B12. Then catch the two quoted parts of line 3 as two matches and not one. What did you have to add?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var $=D.$,TX=['The cat slept on the catalog.','Flight 82 leaves at 7 pm from gate B12.','"Stop," said Lee, "or miss it."','We concatenate 3 lists of 120 names.','No dogs, one cat'],pat='cat',ic=false,LIM=60000;
+// A small pattern reader written for this page. It counts its own steps and stops at a limit, so no pattern can freeze the page.
+function bad(m){throw{msg:m}}
+function word(c){return c!=null&&/[A-Za-z0-9_]/.test(c)}
+var CL={d:function(c){return c>='0'&&c<='9'},w:word,s:function(c){return/\s/.test(c)}},PX={alpha:/[A-Za-z]/,digit:/[0-9]/,alnum:/[A-Za-z0-9]/,space:/\s/,punct:/[!-\/:-@\[-`{-~]/,upper:/[A-Z]/,lower:/[a-z]/};
+function esc(c){var l=c.toLowerCase();if('dws'.indexOf(l)>=0){var f=CL[l];return c===l?f:function(x){return!f(x)}}if(/[A-Za-z0-9]/.test(c))bad('This page does not know \\'+c+'. It knows \\d, \\w, \\s and \\b, their capital forms, and a backslash before a symbol.');return function(x){return x===c}}
+function parse(s,ci){var i=0;
+ function alt(){var a=[seq()];while(s[i]==='|'){i++;a.push(seq())}return a.length>1?{t:'alt',a:a}:a[0]}
+ function seq(){var a=[];while(i<s.length&&s[i]!=='|'&&s[i]!==')')a.push(rep());return{t:'seq',a:a}}
+ function rep(){var n=atom(),c=s[i],lo,hi;if(c==='*'){lo=0;hi=1e9;i++}else if(c==='+'){lo=1;hi=1e9;i++}else if(c==='?'){lo=0;hi=1;i++}else if(c==='{'){var m=/^\{(\d{1,2})(,?)(\d{0,2})\}/.exec(s.slice(i));if(!m||(!m[2]&&m[3]))bad(/^\{,/.test(s.slice(i))?'Write the lower number as well, as in {0,3}.':'A brace needs a count of up to two digits, as in {2}, {2,} or {2,4}.');lo=+m[1];hi=m[2]?(m[3]===''?1e9:+m[3]):lo;if(hi<lo)bad('The first number in the braces is larger than the second.');i+=m[0].length}else return n;
+  var lazy=false;if(s[i]==='?'){lazy=true;i++}if(i<s.length&&'*+?{'.indexOf(s[i])>=0)bad('Two repeats stand next to each other. Put a piece of text or a group before each one.');if(n.t==='^'||n.t==='$'||n.t==='b')bad('A position such as ^, $ or \\b cannot be repeated.');return{t:'rep',n:n,lo:lo,hi:hi,lazy:lazy}}
+ function atom(){var c=s[i++];if(c==='('){if(s[i]==='?'){if(s[i+1]===':')i+=2;else bad('This page does not know groups that start with (? and a symbol.')}var a=alt();if(s[i]!==')')bad('A round bracket is open. Close it with ).');i++;return a}
+  if(c==='[')return{t:'c',f:set()};if(c==='.')return{t:'c',f:function(){return true}};if(c==='^'||c==='$')return{t:c};if('*+?{'.indexOf(c)>=0)bad('The repeat '+c+' needs something in front of it to repeat.');if(c===']'||c==='}')bad('Put a backslash before '+c+' to mean the symbol itself.');
+  if(c==='\\'){if(i>=s.length)bad('A backslash needs a character after it.');c=s[i++];if(c==='b'||c==='B')return{t:'b',no:c==='B'};return{t:'c',f:esc(c)}}return{t:'c',f:function(x){return x===c}}}
+ function set(){var no=false,a=[],c;if(s[i]==='^'){no=true;i++}if(s[i]===']')bad('The square brackets are empty. Put the allowed characters inside.');
+  function one(){c=s[i++];if(c===undefined)bad('A square bracket is open. Close it with ].');if(c==='['){var m=/^:([a-z]+):\]/.exec(s.slice(i));if(m&&PX[m[1]]){i+=m[0].length;return{f:function(x){return PX[m[1]].test(x)}}}bad('Put a backslash before [ inside square brackets.')}if(c==='\\'){c=s[i++];if(c===undefined)bad('A backslash needs a character after it.');if(/[A-Za-z0-9]/.test(c))return{f:esc(c)};return{c:c}}return{c:c}}
+  while(s[i]!==']'){var u=one();if(u.c&&s[i]==='-'&&s[i+1]!==']'&&i+1<s.length){i++;var v=one();if(!v.c)bad('A range needs a single character at each end.');if(v.c<u.c)bad('The range '+u.c+'-'+v.c+' runs backward.');(function(p,q){a.push(function(x){return x>=p&&x<=q})})(u.c,v.c)}else if(u.c)(function(p){a.push(function(x){return x===p})})(u.c);else a.push(u.f)}i++;
+  return function(x){return a.some(function(f){return f(x)||(ci&&(f(x.toLowerCase())||f(x.toUpperCase())))})!==no}}
+ var r=alt();if(i<s.length)bad('There is a ) without an opening bracket.');return r}
+function finder(ast,ci){var n=0;function test(f,c){if(!ci)return f(c);return f(c.toLowerCase())||f(c.toUpperCase())}
+ function m(q,s,i,k){if(++n>LIM)throw{slow:1};
+  if(q.t==='c')return i<s.length&&test(q.f,s[i])?k(i+1):-1;if(q.t==='^')return i===0?k(i):-1;if(q.t==='$')return i===s.length?k(i):-1;if(q.t==='b')return(word(s[i-1])!==word(s[i]))!==q.no?k(i):-1;
+  if(q.t==='alt'){for(var j=0;j<q.a.length;j++){var e=m(q.a[j],s,i,k);if(e>=0)return e}return-1}
+  if(q.t==='seq'){var go=function(j,i){return j===q.a.length?k(i):m(q.a[j],s,i,function(e){return go(j+1,e)})};return go(0,i)}
+  var lp=function(c,i){if(++n>LIM)throw{slow:1};var more=function(){return c<q.hi?m(q.n,s,i,function(e){return e===i&&c>=q.lo?-1:lp(c+1,e)}):-1},stop=function(){return c>=q.lo?k(i):-1},e=q.lazy?stop():more();return e>=0?e:q.lazy?more():stop()};return lp(0,i)}
+ return function(s){var o=[],i=0,e;while(i<=s.length){e=m(ast,s,i,function(x){return x});if(e<0){i++;continue}o.push([i,e]);i=e>i?e:i+1}return o}}
+function find(){try{if(pat==='')return{none:1};var f=finder(parse(pat,ic),ic);return{M:TX.map(f)}}catch(e){if(e.slow||e instanceof RangeError)return{slow:1};if(e.msg)return{err:e.msg};throw e}}
+function h(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function rs(p){return'"'+p.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'}
+var EX=['cat','\\bcat\\b','cat$','^The','\\d+','[aeiou]','".*"'],MS={cat:'The letters c, a, t are caught anywhere, also in the middle of a longer word.','\\bcat\\b':'\\b is the edge of a word. It matches a position and not a character.','cat$':'The $ sign means the end of the string, so only a cat in last place counts.','^The':'The ^ sign means the start of the string.','\\d+':'\\d is one digit and + means one or more, so a number is caught in one piece.','[aeiou]':'Square brackets stand for one character out of the list, so every vowel is its own match.','".*"':'The star is greedy. It runs on to the last quotation mark in the line that still gives a match.'};
+D.buttons('ex',EX,function(k){put(EX[k])},{label:'Example patterns'});var PC=['^','$','\\b','\\d','.','+','*','?','[',']','(','|',')'];D.buttons('pc',PC,function(k){var e=$('p'),a=e.selectionStart==null?pat.length:e.selectionStart,b=e.selectionEnd==null?a:e.selectionEnd,v=pat.slice(0,a)+PC[k]+pat.slice(b);if(v.length>60)return;put(v);e.setSelectionRange(a+PC[k].length,a+PC[k].length)},{label:'Pieces to add'});
+function put(s){pat=s;$('p').value=s;$('p').setSelectionRange(s.length,s.length);draw()}
+$('p').addEventListener('input',function(){pat=$('p').value;draw()});$('ic').addEventListener('change',function(){ic=$('ic').checked;draw()});
+function draw(){var R=find(),M=R.M||TX.map(function(){return[]});$('t').innerHTML=TX.map(function(s,i){var o='',a=0;M[i].forEach(function(m){o+=h(s.slice(a,m[0]))+(m[1]>m[0]?'<mark>'+h(s.slice(m[0],m[1]))+'</mark>':'<i></i>');a=m[1]});return'<li><span>'+(i+1)+'</span><span class="x">'+o+h(s.slice(a))+'</span><span>'+(R.M?M[i].length:'')+'</span></li>'}).join('');
+ $('code').textContent='str_view(lines, '+(ic?'regex('+rs(pat)+', ignore_case = TRUE)':rs(pat))+')';
+ var all=[].concat.apply([],M),ln=M.filter(function(m){return m.length}).length,em=all.filter(function(m){return m[0]===m[1]}).length;
+ if(R.none){D.say('s','The pattern is empty.');D.say('m','Type a letter or press an example.')}else if(R.err){D.say('s','This pattern is not complete, or it is outside what this page can read.');D.say('m',R.err)}
+ else if(R.slow){D.say('s','This pattern needs too many steps, so the page stopped looking.');D.say('m','A repeat inside a repeat, such as (a+)+, can try an enormous number of ways to split the same text. The same thing can stall real code.')}
+ else{D.say('s',all.length?ln+' of 5 lines '+(ln===1?'has':'have')+' a match, and there '+(all.length===1?'is 1 match':'are '+all.length+' matches')+' in all. str_detect() answers the first question and str_count() the second.':'No line has a match.');
+  D.say('m',em?(em===all.length?'Every match is empty':em+' of the matches are empty')+' and shown as a thin line. The pattern can succeed without using a character.':!ic&&MS[pat]&&all.length?MS[pat]:/\\/.test(pat)?'R code needs two backslashes for each one in the pattern, because the string has its own use for a backslash.':!all.length&&!ic?'Upper and lower case count as different letters.':'')}}
+$('p').value=pat;D.ready(draw);window.T={state:function(){return{R:find(),pat:pat,ic:ic,TX:TX}},run:function(p,s,ci){try{return finder(parse(p,!!ci),!!ci)(s)}catch(e){return e.slow?'slow':e.msg||String(e)}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Point at a part of the tree</title><link rel="stylesheet" href="demo.css"><style>
+#t{background:#fff;border:1px solid var(--grid);padding:6px 8px;font:13px/1.2 ui-monospace,Menlo,monospace}#t div.kd{margin-left:.6em;padding-left:1em;border-left:1px solid var(--line)}#t .ln{display:block;padding:4px 5px;cursor:pointer;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}#t .ln.m,#t .at.m{background:#d8ecdf;box-shadow:inset 0 0 0 2px var(--e);font-weight:650}#t .at.m{border-radius:4px;padding:2px 4px}
+#t .tx{color:var(--b)}#t .at{color:#783ca0}input[type=text]{font:15px ui-monospace,Menlo,monospace;min-height:42px;width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 10px}label.pick{grid-template-columns:3em 1fr;margin-bottom:10px}#ex button{font:13px ui-monospace,Menlo,monospace}#ex .row{gap:6px}
+#c{width:100%;background:#fff}#c td,#c th{text-align:left;border:1px solid var(--grid);padding:3px 6px;overflow-wrap:anywhere}caption{text-align:left;font-weight:650;padding:0 0 3px}
+@media(max-width:640px){.wrap{display:flex;flex-direction:column;gap:0}.wrap>div{display:contents}label.pick{order:1}#ex{order:2}#wide{order:3}#t{order:4}#c{order:5;margin-top:10px}.wrap .say{order:6}}</style></head><body><main>
+<h1>Point at a part of the tree</h1>
+<p>This XML file describes a small zoo. (Closing tags are left out here to save room.) An XPath is a set of directions through the tree. Type one, press one below, or click a line in the tree to get the path that leads to it. Every match turns green and becomes one value in the column.</p>
+<div class="wrap"><div><div id="t"></div></div>
+<div><label class="pick"><span>Path</span><input type="text" id="p" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label><div id="ex"></div><div id="wide"></div><table id="c"></table><div class="say" aria-live="polite"><p id="s"></p><p id="m"></p></div></div></div>
+<p class="try"><b>Try this</b>Find a path that gives the names of the animals and no other name. Then collect the foods. If you put the two columns side by side, which animal would get the wrong food?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var $=D.$,src='<zoo><house name="Reptiles"><animal born="2015"><name>Gecko</name><food>crickets</food></animal><animal born="2019"><name>Iguana</name></animal></house><house name="Birds"><animal born="2012"><name>Parrot</name><food>seeds</food></animal><animal born="2021"><name>Owl</name><food>mice</food></animal><keeper><name>Mia</name></keeper></house></zoo>';
+var X=new DOMParser().parseFromString(src,'application/xml'),all=[].slice.call(X.getElementsByTagName('*')),V=[],err='',path='//name';
+function kids(e){return[].slice.call(e.children)}
+// the path to one element, with a number wherever a parent has several children of the same name
+function to(e){var s='';while(e&&e.nodeType===1){var a=e.parentNode.nodeType===1?kids(e.parentNode).filter(function(k){return k.nodeName===e.nodeName}):[e];s='/'+e.nodeName+(a.length>1?'['+(a.indexOf(e)+1)+']':'')+s;e=e.parentNode}return s}
+function row(e){var i=all.indexOf(e),k=kids(e),at=[].map.call(e.attributes,function(a){return' <span class="at" data-a="'+i+'">'+a.name+'="'+a.value+'"</span>'}).join('');return'<span class="ln" data-i="'+i+'">&lt;'+e.nodeName+at+'&gt;'+(k.length?'':'<span class="tx">'+e.textContent+'</span>')+'</span>'+(k.length?'<div class="kd">'+k.map(row).join('')+'</div>':'')}
+$('t').innerHTML=row(X.documentElement);
+// the browser's own XPath engine does the search
+function find(){V=[];err='';if(!path.trim()){err='The box is empty. Type a path or press one of the examples.';return}var q;try{q=X.evaluate(path,X,null,XPathResult.ANY_TYPE,null)}catch(e){err='This is not a complete path yet. Check the slashes, the brackets and the quotes.';return}if(q.resultType<4){err='This gives a single answer and not a set of nodes, so there is nothing to mark in the tree.';return}var n;while(n=q.iterateNext())V.push(n)}
+var EX=['//name','//animal/name','/zoo/name','//food','//animal','//animal[@born > 2014]/name','//house/@name'];
+D.buttons('ex',EX,function(k){put(EX[k])},{label:'Example paths'});D.buttons('wide',['Remove the numbers'],function(){put(path.replace(/\[\d+\]/g,''))});
+function put(s){path=s;$('p').value=s;draw()}
+$('p').addEventListener('input',function(){path=$('p').value;draw()});
+$('t').addEventListener('click',function(e){var a=e.target.closest('.at'),l=e.target.closest('.ln');if(a){var o=all[+a.dataset.a];put(to(o)+'/@'+o.attributes[0].name)}else if(l)put(to(all[+l.dataset.i]))});
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function draw(){find();document.querySelectorAll('#t .m').forEach(function(e){e.classList.remove('m')});V.forEach(function(n){var e=n.nodeType===2?document.querySelector('[data-a="'+all.indexOf(n.ownerElement)+'"]'):document.querySelector('[data-i="'+all.indexOf(n.nodeType===1?n:n.parentNode)+'"]');if(e)e.classList.add('m')});
+ $('wide').hidden=!/\[\d+\]/.test(path);
+ $('c').innerHTML=V.length?'<caption>The column</caption>'+V.map(function(n,i){return'<tr><th scope="row" style="width:2.4em">'+(i+1)+'</th><td>'+esc(n.nodeType===1||n.nodeType===9?n.textContent||'(no text)':n.nodeValue)+'</td></tr>'}).join(''):'';
+ var E=V.filter(function(n){return n.nodeType===1}),an=E.filter(function(n){return n.nodeName==='name'&&n.parentNode.nodeName==='animal'}).length,ke=E.filter(function(n){return n.nodeName==='name'&&n.parentNode.nodeName==='keeper'}).length,fo=E.filter(function(n){return n.nodeName==='food'}).length,big=V.filter(function(n){return n.children&&n.children.length}).length;
+ D.say('s',err||(V.length?'The path finds '+V.length+' '+(V.length>1?'nodes':'node')+', so the column has '+V.length+' '+(V.length>1?'values':'value')+'.':'The path is allowed, but it finds nothing.'));
+ D.say('m',err?'':!V.length?(/^\/(?!\/)/.test(path)?'One slash means one level down. A path that starts with one slash begins at the top, where the only element is zoo. Two slashes search at any depth.':'Names must match exactly, with the same capital letters. An attribute needs an @ sign.'):big?'An element that holds other elements returns all the text inside it, run together. Go one step deeper to get clean values.':an&&ke?'One of these names belongs to a keeper and not to an animal. The path did not ask for the difference.':/\[\d+\]/.test(path)?'A number in brackets picks one element out of several with the same name. Remove the numbers to catch every element of that kind.':fo===3&&V.length===3?'There are 4 animals and only 3 foods. Nothing in this column shows which animal has none.':V[0].nodeType===2?'These values come from attributes, which stand inside the opening tag. The @ sign asks for them.':'Each value is the text between an opening tag and its closing tag.')}
+$('p').value=path;D.ready(draw);window.T={state:function(){return{v:V.map(function(n){return n.nodeType===1?n.textContent:n.nodeValue}),path:path,err:err,marked:document.querySelectorAll('#t .m').length}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
