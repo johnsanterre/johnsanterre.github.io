@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Random, but the same every time</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Random, but the same every time</h1>
+<p>A script draws five of 20 members for a prize and five for a survey. Run it, change it and run it again. Every row is one run. Each run starts in a new session of R, and with a seed the numbers are the ones that R gives for the same lines.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The members drawn for the prize and for the survey in the last six runs"></canvas></div>
+<div><div id="ui"></div><pre id="code" style="font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#f4f3ee;padding:8px 10px;margin:0 0 4px;overflow:auto"></pre><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Get two runs that match completely. Then keep the seed and change only the order of the steps. The same numbers are still in the row, so what moved? What must you share, besides the seed, so that somebody else gets your result?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the generator of R: Mersenne Twister, the way set.seed() fills it, and the rejection method that sample() has used since R 3.6
+function gen(seed){var m=new Uint32Array(624),i,at=624,s=seed>>>0;for(i=0;i<51;i++)s=(Math.imul(69069,s)+1)>>>0;for(i=0;i<624;i++){s=(Math.imul(69069,s)+1)>>>0;m[i]=s}
+ function u(){if(at==624){for(var k=0;k<624;k++){var y=(m[k]&0x80000000)|(m[(k+1)%624]&0x7fffffff);m[k]=m[(k+397)%624]^(y>>>1)^(y&1?0x9908b0df:0)}at=0}var y=m[at++];y^=y>>>11;y^=(y<<7)&0x9d2c5680;y^=(y<<15)&0xefc60000;y^=y>>>18;return Math.min(1-2.328306437080797e-10,Math.max(2.328306437080797e-10,(y>>>0)*2.3283064365386963e-10))}
+ function idx(n){var b=Math.ceil(Math.log2(n)),v;do{v=Math.floor(u()*65536)&((1<<b)-1)}while(v>=n);return v}
+ return{runif:u,sample:function(n,k){var x=[],o=[],j;for(j=0;j<n;j++)x.push(j+1);for(j=0;j<k;j++){var q=idx(n);o.push(x[q]);x[q]=x[--n]}return o}}}
+var on=0,seed=42,ord=0,H=[],count=0,O=['prize first','survey first','extra draw first'];
+D.buttons('ui',['No seed','Set the seed'],function(k){on=k;code()},{pick:0,label:'Seed'});
+D.slider('ui',{id:'seed',label:'Seed',min:1,max:100,step:1,value:seed,on:function(v){seed=v;code()}});
+D.buttons('ui',['Prize first','Survey first','Extra draw first'],function(k){ord=k;code()},{pick:0,label:'Order of the steps'});
+D.buttons('ui',['Run the script','Clear'],function(k){if(k)H=[],count=0;else run();draw()});
+var a='prize  <- sample(1:20, 5)',b='survey <- sample(1:20, 5)';
+function code(){D.say('code',(on?'set.seed('+seed+')':'# no seed is set')+'\n'+(ord==1?b+'\n'+a:ord==2?'test   <- runif(1)\n'+a+'\n'+b:a+'\n'+b))}
+function run(){var g=gen(on?seed:Math.floor(Math.random()*4294967296)),p,s;if(ord==2)g.runif();if(ord==1){s=g.sample(20,5);p=g.sample(20,5)}else{p=g.sample(20,5);s=g.sample(20,5)}count++;H.push({id:count,on:on,seed:seed,ord:ord,p:p,s:s});if(H.length>6)H.shift()}
+function eq(x,y){return x.slice().sort().join()==y.slice().sort().join()}
+function common(x,y){return x.filter(function(v){return y.indexOf(v)>=0}).length}
+var P=D.plot('cv',{x:[.3,20.7],y:[0,6],ratio:.86,pad:[62,8,30,34]});P.c.style.cursor='default';
+function draw(){code();P.begin();if(P.W<60)return;var R=Math.min(6.5,P.sx*.42),i,g=P.g;P.axes([1,5,10,15,20],[],'member number','');
+ for(i=0;i<6;i++){var y=6-i,h=H[i];if(i%2==0)P.rect(.3,y-1,20.7,y,'rgba(120,115,90,.07)');if(!h)continue;P.text('run '+h.id,.3,y-.32,D.ink,'right',12,-6,0,1).text(h.on?'seed '+h.seed:'no seed',.3,y-.68,D.ink2,'right',12,-6,0);h.p.forEach(function(v){P.dot(v,y-.3,D.orange,R,'s')});h.s.forEach(function(v){P.dot(v,y-.7,D.blue,R)})}
+ g.fillStyle=D.orange;g.fillRect(62,9,12,12);P.text('prize',.3,6,D.ink2,'left',13,18,-15);g.fillStyle=D.blue;g.beginPath();g.arc(138,15,6,0,7);g.fill();P.text('survey',.3,6,D.ink2,'left',13,88,-15);
+ var n=H.length,c=H[n-1],l=H[n-2];if(!n){D.say('s','No run yet. Press the button to run the script.');D.say('w','');return}
+ if(!l)D.say('s','Run '+c.id+' is the first row. Run the script again to compare.');
+ else if(eq(c.p,l.p)&&eq(c.s,l.s))D.say('s','Run '+c.id+' drew exactly the same members as run '+l.id+', for the prize and for the survey.');
+ else if(eq(c.p,l.s)&&eq(c.s,l.p))D.say('s','Run '+c.id+' drew the same two sets as run '+l.id+', but they traded places. The prize went to the members who were in the survey before.');
+ else D.say('s','Run '+c.id+' shares '+common(c.p,l.p)+' of 5 prize winners with run '+l.id+', and '+common(c.s,l.s)+' of 5 survey members.');
+ var m=H.filter(function(h){return c.on&&h.on&&h.seed==c.seed&&h.ord==c.ord}).length;
+ D.say('w',!c.on?'Without a seed, R starts from an unpredictable place. Nobody can repeat this run, and neither can you.':m>1?m+' of the rows have seed '+c.seed+' with the '+O[c.ord]+'. They are all identical.':'This is the only row with seed '+c.seed+' and the '+O[c.ord]+'.')}
+run();run();D.ready(draw);window.T={gen:gen,state:function(){return{H:H.map(function(h){return{id:h.id,on:h.on,seed:h.seed,ord:h.ord,p:h.p.slice(),s:h.s.slice()}})}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

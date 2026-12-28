@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How surprising is this average?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>How surprising is this average?</h1>
+<p>A mill says that its bags hold 500 grams of flour on average. Single bags vary by a standard deviation of 8 grams, which we take as known. You weigh some bags and find an average. The pile shows averages from a simulated world where the claim is true. Drag your average, or use the slider.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Simulated averages in a world where the claim is true, with your average and the same distance on the other side marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Find an average whose p-value is close to 0.05. Leave it there and change only the number of bags. Why does the same average become more surprising or less surprising? Is there anything in this picture that could show that the claim is true?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=[4,9,16,25,50,100],k=2,obs=497,SD=8,C=500,r=D.rng(8),Z=[],isNew=false,CAP=5000;
+var S=D.slider('ui',{id:'obs',label:'Your average',min:485,max:515,step:.1,value:obs,show:function(v){return D.fmt(v,1)+' g'},on:function(v){obs=v;draw()}});S.label.style.gridTemplateColumns='5.6em 1fr 4.2em';
+D.slider('ui',{id:'n',label:'Bags weighed',min:0,max:5,step:1,value:k,show:function(v){return String(N[v])},on:function(v){k=v;var m=Z.length;Z=[];add(m);isNew=false;draw()}}).label.style.gridTemplateColumns='5.6em 1fr 4.2em';
+var B=D.buttons('ui',['Add 1 simulated average','Add 1,000','Clear the pile'],function(b){if(b==2)Z=[];else add(Math.min(b?1000:1,CAP-Z.length));isNew=b==0;draw()});
+// every simulated average comes from its own bags, drawn from the world of the claim
+function add(m){var n=N[k],i,j,s;for(i=0;i<m;i++){s=0;for(j=0;j<n;j++)s+=C+SD*r.n();Z.push(s/n)}}
+function far(v){return Math.abs(v-C)>=Math.abs(obs-C)-1e-9}
+function tail(z){z=Math.abs(z)/Math.SQRT2;var t=1/(1+.5*z);return t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))))}
+function theory(){return Math.min(1,tail((obs-C)/(SD/Math.sqrt(N[k]))))}
+var P=D.plot('cv',{x:[482,518],y:[0,1],ratio:.72,pad:[12,12,10,38]});
+function p3(v){return v<.0005?'less than 0.001':D.fmt(v,3)}
+function draw(){var w=.5,b={},top=8,n=0,i,d=Math.abs(obs-C);B.el[0].disabled=B.el[1].disabled=Z.length>=CAP;
+ Z.forEach(function(v){var q=Math.floor((Math.max(482,Math.min(517.99,v))-482)/w),h=b[q]=b[q]||[0,0];h[far(v)?0:1]++;if(far(v))n++;top=Math.max(top,h[0]+h[1])});P.o.y=[0,top*1.4];P.begin();if(P.W<60)return;P.axes([485,490,495,500,505,510,515],[],'average weight in grams','');
+ for(i in b){var x=482+i*w,h=b[i];P.rect(x,0,x+w,h[0],D.orange,'#fff',.5);P.rect(x,h[0],x+w,h[0]+h[1],'#c9c7bd','#fff',.5)}
+ P.line([C,0],[C,top*1.08],D.ink2,1.5,[3,3]);if(d>=2)P.text('claim',C,top*1.08,D.ink2,'center',13,0,-9);
+ var y=top*1.29,low=obs<=C,out=P.X(low?obs:2*C-obs)<130;P.line([2*C-obs,0],[2*C-obs,out?top*1.12:y],D.blue,1.5,[6,5]);P.line([obs,0],[obs,y],D.blue,3).dot(obs,y,D.blue,10,'o','#fff');
+ P.text('your average',obs,y,D.blue,low!=out?'right':'left',13,low!=out?-14:14,0,1);if(!out)P.text('same distance',2*C-obs,y,D.blue,low?'left':'right',13,low?7:-7,0);
+ if(isNew&&Z.length){var v=Z[Z.length-1];P.dot(Math.max(482,Math.min(518,v)),9/P.sy,D.green,8,'t','#fff')}
+ var p=n/Z.length;
+ D.say('s',Z.length?(n==0?'None':n==Z.length?'All':D.fmt(n,0))+' of the '+D.fmt(Z.length,0)+' simulated averages '+(n==1?'lands':'land')+' at least '+D.fmt(d,1)+' grams from the claim, on either side. '+(n?'The simulated p-value is '+D.fmt(p,4)+'.':'The p-value is too small for this pile to measure.'):'The pile is empty. Add simulated averages to see what the claim leads us to expect.');
+ var t=theory();D.say('w','A formula for endless simulations gives '+p3(t)+'. '+(t<.01?'If the claim were true, an average this far away would be very rare.':t<.05?'If the claim were true, an average this far away would be unusual.':t<.2?'If the claim were true, an average this far away would happen now and then.':'If the claim were true, an average this far away would be ordinary.'));
+ D.say('e',isNew&&Z.length?'The newest simulated sample of '+N[k]+' bags averages '+D.fmt(Z[Z.length-1],1)+' grams. The green triangle marks it.':'Every simulated bag was drawn as if the claim were true. The p-value describes your average in that world. It is not the chance that the claim is true.')}
+P.drag({points:function(){var a=[];for(var i=0;i<=20;i++)a.push([obs,P.o.y[1]*i/20]);return a},move:function(i,x){obs=Math.max(485,Math.min(515,Math.round(x*10)/10));S.set(obs);draw()}});
+add(1000);D.ready(draw);window.T={P:P,state:function(){return{Z:Z.slice(),obs:obs,n:N[k],p:Z.filter(far).length/Z.length,theory:theory()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Where does your change live?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Where does your change live?</h1>
+<p>Your report is under Git. A numbered square is one of your edits, and a dashed outline marks a place that does not have it yet. Each command copies work from one place to another. A teammate works on a different file, so your edits and theirs never clash.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Four places a change can be: your folder, the staging area, your local repository and GitHub"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Edit the report, add it, edit it again, and then commit. Which edit is in the commit? Next, let your teammate push first and try to push your own work. What has to happen before GitHub accepts it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var MAX=7,ed,W,I,L,R,C,msg,okd;
+// W, I: which edits the folder and the staging area hold. C: commits, each with what it holds and its parents. L, R: the latest commit in the local repository and on GitHub.
+function reset(){ed=['me'];W=[1];I=[0];C=[{has:[0],par:[]}];L=R=0;msg='You have saved one edit in your folder. No other place has it yet.';okd=true}
+function anc(c){var s={},q=[c];while(q.length){var x=q.pop();if(!s[x]){s[x]=1;q=q.concat(C[x].par)}}return s}
+function same(a,b){return ed.every(function(_,i){return!!a[i]===!!b[i]})}
+function commit(has,par){C.push({has:has.slice(),par:par});return C.length-1}
+function mix(a,b){return ed.map(function(_,i){return a[i]||b[i]?1:0})}
+var DO={edit:function(){if(ed.length>=MAX)return;ed.push('me');W[ed.length-1]=1;return'You saved edit '+num(ed.length-1)+' in your folder. Git has not recorded it.'},
+ add:function(){if(same(W,I))return'The staging area already matches your folder, so git add changes nothing.';I=W.slice();return'git add copied your report, as it is right now, to the staging area.'},
+ commit:function(){if(same(I,C[L].has)){okd=false;return same(W,I)?'There is nothing new to commit.':'Nothing is staged, so there is nothing to commit. Your folder has a change that needs git add first.'}L=commit(I,[L]);return'git commit recorded what was staged in the repository on your computer.'+(same(W,I)?'':' The edit you made after git add is not in it.')},
+ push:function(){if(L==R)return'GitHub already has every commit that you have.';if(anc(L)[R]){R=L;return'git push copied your commits to GitHub.'}okd=false;return'The push is refused. GitHub has a commit that you do not have. Pull first.'},
+ mate:function(){if(ed.length>=MAX)return;ed.push('mate');var h=C[R].has.slice();h[ed.length-1]=1;R=commit(h,[R]);return'Your teammate pushed a change to GitHub. Your computer does not know about it yet.'},
+ pull:function(){if(anc(L)[R])return'You already have everything that is on GitHub.';var had=L;if(anc(R)[L]){L=R}else{if(!same(I,C[L].has)){okd=false;return'Git refuses to pull. You and your teammate both have new commits, and a merge cannot start while you have staged work. Commit it first.'}L=commit(mix(C[L].has,C[R].has),[L,R])}
+  var got=C[L].has.map(function(v,i){return v&&!C[had].has[i]?1:0});W=mix(W,got);I=mix(I,got);return L!=R?'git pull brought in the work of your teammate and joined it with yours in a merge commit. GitHub does not have that commit yet.':'git pull brought the new work from GitHub into your repository and your folder.'}};
+function num(i){var n=0;for(var j=0;j<=i;j++)n+=ed[j]==ed[i]?1:0;return ed[i]=='me'?String(n):'ABCDEFGH'[n-1]}
+function run(c){okd=true;var m=DO[c]();if(m)msg=m;draw()}
+var names=['edit','add','commit','push','mate','pull'],B=D.buttons('ui',['Edit the report','git add','git commit','git push','Teammate pushes','git pull','Start over'],function(k){if(k==6){reset();draw()}else run(names[k])});
+var P=D.plot('cv',{x:[0,1],y:[0,1],ratio:.7});P.c.style.cursor='default';
+function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function draw(){var hh=76,top=26,w=Math.max(120,P.c.clientWidth),g=P.g;P.o.ratio=(4*hh+2*top+2)/w;P.begin();if(P.W<60)return;
+ function txt(s,x,y,c,z,b,al){g.font=(b?'650 ':'')+z+'px system-ui,-apple-system,"Segoe UI",sans-serif';g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='middle';g.fillText(s,x,y)}
+ var rows=[['Your folder',W],['Staging area',I],['Local repository',C[L].has],['GitHub',C[R].has]],cw=Math.min(54,(P.W-24)/MAX);
+ g.fillStyle='#eaf0f8';g.fillRect(0,0,P.W,top+3*hh);g.fillStyle='#f1ecdf';g.fillRect(0,top+3*hh,P.W,top+hh+6);txt('ON YOUR COMPUTER',12,14,D.ink2,11,1);txt('ON THE WEB',12,top+3*hh+14,D.ink2,11,1);
+ rows.forEach(function(o,j){var y=top+j*hh+(j>2?top:0);g.fillStyle='#fff';g.fillRect(6,y,P.W-12,hh-6);g.strokeStyle=D.line;g.lineWidth=1;g.strokeRect(6.5,y+.5,P.W-13,hh-7);txt(o[0],14,y+14,D.ink,13,1);
+  if(j>1){var q=Object.keys(anc(j==2?L:R)).length;txt(q+(q==1?' commit':' commits'),P.W-14,y+14,D.ink2,12,0,'right')}
+  ed.forEach(function(who,i){var x=12+cw*(i+.5),v=y+46,me=who=='me',s=15;g.beginPath();if(me)g.rect(x-s,v-s,2*s,2*s);else g.arc(x,v,s+1,0,7);if(o[1][i]){g.fillStyle=me?D.blue:D.green;g.fill();txt(num(i),x,v+1,'#fff',14,1,'center')}else{g.setLineDash([3,3]);g.strokeStyle='#a5a398';g.lineWidth=1.5;g.stroke();g.setLineDash([])}})});
+ var full=ed.length>=MAX;B.el[0].disabled=B.el[4].disabled=full;D.say('s',msg);
+ var G=[[],[],[],[]];ed.forEach(function(who,i){if(who=='me')G[C[R].has[i]?3:C[L].has[i]?2:I[i]?1:0].push(num(i))});
+ var nm=['only in your folder','staged but not committed','committed on your computer but not on GitHub','on GitHub'],parts=[];G.forEach(function(a,j){if(a.length)parts.push((a.length>1?'Edits '+list(a)+' are ':'Edit '+a[0]+' is ')+nm[j]+'.')});D.say('w',parts.join(' '));
+ var miss=ed.map(function(who,i){return who=='mate'&&!C[L].has[i]?num(i):''}).filter(String),lost=G[0].concat(G[1],G[2]).length;
+ D.say('e',(miss.length?'You do not have '+(miss.length>1?'changes ':'change ')+list(miss)+' of your teammate. ':'')+(full?'The picture has room for seven changes. Start over to make more.':'If your computer broke now, '+(lost?'the work that is not on GitHub would be lost.':'GitHub would still have all of your edits.')))}
+reset();D.ready(draw);window.T={run:run,reset:function(){reset();draw()},state:function(){var z=function(a){return ed.map(function(_,i){return a[i]?1:0})};return{ed:ed.slice(),W:z(W),I:z(I),L:z(C[L].has),R:z(C[R].has),nl:Object.keys(anc(L)).length,nr:Object.keys(anc(R)).length,ok:okd,msg:msg}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

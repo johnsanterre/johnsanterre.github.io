@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Take things off the chart</title><link rel="stylesheet" href="demo.css"><style>.h{margin:0 0 5px;color:var(--ink);font-weight:650}.row{margin-bottom:10px}</style></head><body><main>
+<h1>Take things off the chart</h1>
+<p>A gym asked 400 people why they left. This is the first draft of a slide for the owner. Switch parts of it off and on until the owner can see the point before you say a word.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="A bar chart of seven reasons for leaving a gym, with the chosen decorations"></canvas></div>
+<div><p class="h">Now on the chart</p><div id="u1"></div><p class="h">Color of the bars</p><div id="u2"></div><p class="h">Help for the reader</p><div id="u3"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div></div></div>
+<p class="try"><b>Try this</b>Remove one thing at a time and ask what the owner lost. Is there anything that you want back? Then find a combination that looks clean and still cannot be read. What went wrong?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var W=[['Moved away',61],['Injury',45],['Too crowded',132],['Other',29],['Price',57],['No time',41],['Trains at home',35]],col=['#2a78d6','#c2571a','#2f7d4f','#783ca0','#c9a21b','#b8336a','#4a9aa5'];
+var on={back:true,grid:true,shadow:true,legend:true,dec:true,sort:false,title:false},cl=0,F1=['back','grid','shadow','legend','dec'],F2=['sort','title'],cnt;
+var b1=D.buttons('u1',['Background','Grid lines','Shadows','Legend','Decimals'],function(k){on[F1[k]]=!on[F1[k]];draw()},{label:'Parts of the chart'}),b2=D.buttons('u2',['Seven colors','One color','One bar stands out'],function(k){cl=k;draw()},{pick:0,label:'Color of the bars'}),b3=D.buttons('u3',['Longest bar first','Title says the point'],function(k){on[F2[k]]=!on[F2[k]];draw()},{label:'Help for the reader'});
+var P=D.plot('cv',{x:[0,40],y:[0,7],ratio:.86});
+function tint(i){return cl==0?col[i]:cl==1?'#8b9099':i==2?D.blue:'#b4b8bf'}
+function draw(){F1.forEach(function(f,i){b1.el[i].setAttribute('aria-pressed',String(on[f]))});F2.forEach(function(f,i){b3.el[i].setAttribute('aria-pressed',String(on[f]))});
+ var Z=W.map(function(w,i){return{n:w[0],p:w[1]/4,i:i}}),g,v,nar=P.c.clientWidth<420;if(on.sort)Z.sort(function(a,b){return b.p-a.p});P.o.ratio=nar?1:.86;P.o.pad=[on.legend?20:112,nar?26:34,58,on.legend?(nar?92:74):30];P.begin();g=P.g;if(P.W<200)return;cnt={back:0,grid:0,shadow:0,legend:0};
+ var L=P.X(0),T=P.Y(7),w=P.X(40)-L,h=P.Y(0)-T;if(on.back){var q=g.createLinearGradient(0,0,0,P.H);q.addColorStop(0,'#d9e4c8');q.addColorStop(1,'#f2dfb8');g.fillStyle=q;g.fillRect(0,0,P.W,P.H);g.fillStyle='#e9e6f2';g.fillRect(L,T,w,h);cnt.back=2}
+ if(on.grid){for(v=0;v<=40;v+=2.5){P.line([v,0],[v,7],'#8f8d86',v%10?.7:1.4);cnt.grid++}for(v=0;v<=7;v++){P.line([0,v],[40,v],'#8f8d86',.7);cnt.grid++}for(v=0;v<=40;v+=10)P.text(v+'%',v,0,D.ink2,'center',12,0,12)}
+ Z.forEach(function(z,k){var y=7-k-.5,x=P.X(0),bw=P.X(z.p)-x,bh=P.sy*.62,yy=P.Y(y)-bh/2;if(on.shadow){g.fillStyle='rgba(40,40,40,.45)';g.fillRect(x+5,yy+5,bw,bh);cnt.shadow++}g.fillStyle=tint(z.i);g.fillRect(x,yy,bw,bh);
+  var s=on.dec?z.p.toFixed(2)+'%':Math.round(z.p)+'%',str=cl==2&&z.i==2;g.font=(str?'650 ':'')+'13px system-ui,sans-serif';var tw=g.measureText(s).width;if(on.grid){g.fillStyle=on.back?'#e9e6f2':'#fff';g.fillRect(x+bw+8,yy+bh/2-9,tw+4,18)}P.text(s,z.p,y,D.ink,'left',13,10,0,str);if(!on.legend)P.text(z.n,0,y,D.ink,'right',13,-7,0,str)});
+ if(!on.grid)P.line([0,0],[0,7],D.line,1.5);
+ if(on.legend){var m=nar?3:4,u=(P.W-20)/m;W.forEach(function(w,i){var a=14+(i%m)*u,b=P.Y(0)+34+Math.floor(i/m)*20;g.fillStyle=tint(i);g.fillRect(a,b-5,10,10);g.fillStyle=D.ink;g.font=(nar?11.5:12)+'px system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(w[0],a+14,b);cnt.legend++})}
+ g.textAlign='left';g.textBaseline='middle';g.fillStyle=D.ink;var t=on.title?['One in three people who left','said the gym was too crowded']:['Survey results: reasons for leaving','400 former members, in percent'];g.font='650 '+(nar?14.5:16)+'px system-ui,sans-serif';g.fillText(t[0],14,19);if(!on.title){g.font='13px system-ui,sans-serif';g.fillStyle=D.ink2}g.fillText(t[1],14,40);
+ var e=cnt.back+cnt.grid+cnt.shadow+cnt.legend,p=[];if(cnt.grid)p.push(cnt.grid+' grid lines');if(cnt.shadow)p.push(cnt.shadow+' shadows');if(cnt.legend)p.push(cnt.legend+' legend boxes');if(cnt.back)p.push(cnt.back+' background fills');
+ D.say('a','Seven bars carry the answer. '+(e?'The chart draws '+e+' more shapes around them: '+(p.length>1?p.slice(0,-1).join(', ')+' and '+p[p.length-1]:p[0])+'.':'Nothing else is drawn except words, numbers and one thin line.'));
+ D.say('b',on.legend&&cl==1?'Every bar has the same color, and the names are only in the legend. Nobody can tell which bar is which.':on.legend&&cl==2?'Only one bar can be matched to its name. The other six share one color in the legend.':on.legend?'To name a bar, the reader must look from the bar to the legend and back, once for each of the seven bars.':on.title&&cl==2?'The title says the point, and the blue bar shows where it is. '+(on.sort?'The order shows the runners-up as well.':'The other reasons are still in no useful order.'):on.title?'The title says the point. The reader still has to search for the bar that proves it.':cl==2?'One bar stands out, but the slide does not say why it matters.':'Each bar has its name beside it. The slide still does not say what the owner should notice.')}
+D.ready(draw);window.T={state:function(){return{on:on,cl:cl,cnt:cnt,W:W}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

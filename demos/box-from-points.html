@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What a box plot keeps</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>What a box plot keeps</h1>
+<p>Each dot is one of 21 buses, placed by how many minutes late it was. The box plot under the dots is made from them. Switch between the three sets of buses first and watch the box. Then drag single dots to the left or right.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Twenty one stacked dots on a line of minutes, with their box plot below"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="m"></p><p id="w"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Move as many dots as you can without changing the box. Then drag one dot far to the right until the box plot draws it alone. What does the box plot tell you well, and what would you never learn from it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var A=[[3,5,5,6,6,6,6,6,6,7,8,9,10,10,10,10,10,10,11,11,13],[3,4,5,5,6,6,7,7,8,8,8,8,8,9,9,10,10,11,11,12,13],[3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,10,11,11,12,12,13]],X=A[0].slice(),sel=20;
+var P=D.plot('cv',{x:[-.6,20.6],y:[-6.6,9],ratio:.76,pad:[10,10,8,8]});
+var bt=D.buttons('ui',['Two groups','One group','Spread out'],function(k){X=A[k].slice();sel=20;sync();draw()},{pick:0,label:'Buses'});
+var a=D.slider('ui',{id:'dot',label:'Pick a dot',min:1,max:21,step:1,value:21,on:function(v){sel=v-1;sync();draw()}}),b=D.slider('ui',{id:'val',label:'Its delay',min:0,max:20,step:1,value:13,on:function(v){X[sel]=v;un();draw()}});
+function un(){bt.set(-1)}function sync(){a.set(sel+1);b.set(X[sel])}
+// quartiles as R's quantile() and geom_boxplot() take them (type 7)
+function q(s,p){var h=(s.length-1)*p,i=Math.floor(h);return s[i]+(h-i)*((s[i+1]===undefined?s[i]:s[i+1])-s[i])}
+function box(X){var s=X.slice().sort(function(a,b){return a-b}),q1=q(s,.25),q3=q(s,.75),f=1.5*(q3-q1),I=s.filter(function(v){return v>=q1-f&&v<=q3+f});return{q1:q1,m:q(s,.5),q3:q3,lo:Math.min(q1,I[0]),hi:Math.max(q3,I[I.length-1]),out:s.filter(function(v){return v<q1-f||v>q3+f})}}
+function place(){var c={};return X.map(function(v){c[v]=(c[v]||0)+1;return[v,c[v]]})}
+var B0=box(A[0]);
+function draw(){var Z=place(),T=Math.max.apply(0,Z.map(function(p){return p[1]})),st=Math.min(1,8.4/T),B=box(X),i;P.begin();if(P.W<150)return;var rd=Math.min(P.sx*.44,P.sy*.46*Math.max(st,.7));
+ for(i=0;i<=20;i+=5)P.line([i,0],[i,-4.7],D.grid,1).text(String(i),i,-5,D.ink2,'center',12);P.line([-.6,0],[20.6,0],D.line,1.5);
+ Z=Z.map(function(p){return[p[0],(p[1]-.5)*st]});Z.forEach(function(p,i){P.dot(p[0],p[1],D.orange,rd,'o',i==sel?D.ink:null)});draw.Z=Z;
+ [B.q1,B.m,B.q3].forEach(function(v,k){P.line([v,0],[v,-1.3],k==1?D.blue:D.gray,1,[3,4])});
+ P.line([B.lo,-2.5],[B.q1,-2.5],D.ink,2).line([B.q3,-2.5],[B.hi,-2.5],D.ink,2).line([B.lo,-2],[B.lo,-3],D.ink,2).line([B.hi,-2],[B.hi,-3],D.ink,2);P.rect(B.q1,-3.7,B.q3,-1.3,'#e6effa',D.ink,2);P.line([B.m,-3.7],[B.m,-1.3],D.blue,4);B.out.forEach(function(v){P.dot(v,-2.5,D.ink,5)});
+ P.text('minutes late',10,-6.1,D.ink2,'center',12);
+ D.say('m','The median is '+D.fmt(B.m)+' minutes. The box runs from '+D.fmt(B.q1)+' to '+D.fmt(B.q3)+' and holds the middle half of the buses.');
+ D.say('w','The whiskers reach the farthest buses that lie within one and a half box lengths of the box, at '+D.fmt(B.lo)+' and '+D.fmt(B.hi)+'. '+(B.out.length?(B.out.length==1?'One bus lies':B.out.length+' buses lie')+' beyond that and '+(B.out.length==1?'is':'are')+' drawn alone.':'No bus lies beyond them.'));
+ var k=X.filter(function(v){return Math.abs(v-B.m)<=.5}).length,same=['q1','m','q3','lo','hi'].every(function(f){return B[f]===B0[f]})&&!B.out.length;D.say('c',(k==0?'None of the 21 buses was':k==1?'Only 1 of the 21 buses was':k+' of the 21 buses were')+' within half a minute of the median. '+(same?'This is exactly the box that you started with.':'This box differs from the one that you started with.'))}
+P.drag({points:function(){return draw.Z},move:function(i,x){X[i]=Math.max(0,Math.min(20,Math.round(x)));sel=i;un();sync();draw()}});D.ready(draw);window.T={state:function(){return{X:X,B:box(X),Z:draw.Z,sel:sel}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

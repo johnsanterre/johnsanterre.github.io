@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The bar that grew</title><link rel="stylesheet" href="demo.css"><style>.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px}.two canvas{margin:0}.two p{margin:0 0 4px;font-size:13px;color:var(--ink)}label{grid-template-columns:6.2em 1fr 3em}</style></head><body><main>
+<h1>The bar that grew</h1>
+<p>A delivery company was on time for 82% of its orders last year and 85% this year. On the left is the whole scale. Drag the orange line to choose where the axis of the chart begins. On the right is what the audience sees.</p>
+<div class="wrap"><div class="two"><div><p>The whole scale</p><canvas id="full" aria-label="Both values on a scale from 0 to 100 percent, with a movable line where the chart will begin"></canvas></div><div><p>What the audience sees</p><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="The same two values on an axis that begins at the line"></canvas></div></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the second bar look four times as tall as the first. Then put the axis back to zero. Is the improvement now too hard to see? Switch to points and decide which of these charts you would show, and what you would say with it.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var s=79,a=82,b=85,pt=0,F=D.plot('full',{x:[0,2],y:[0,100],ratio:1.75,pad:[34,8,10,30]}),P=D.plot('cv',{x:[0,2],y:[0,100],ratio:1.3,pad:[44,8,10,30]});
+var u=D.slider('ui',{id:'start',label:'Axis begins',min:0,max:81,step:1,value:s,show:function(v){return v+'%'},on:function(v){s=v;draw()}});
+D.slider('ui',{id:'now',label:'This year',min:82,max:95,step:1,value:b,show:function(v){return v+'%'},on:function(v){b=v;draw()}});
+D.buttons('ui',['Bars','Points'],function(k){pt=k;draw()},{pick:0,label:'Kind of chart'});
+function step(r){return[.5,1,2,5,10,20,25].filter(function(t){return r/t<=6})[0]||25}
+function ratio(){return(b-s)/(a-s)}
+function mark(P,lo){[a,b].forEach(function(v,k){if(pt)P.dot(k+.5,v,k?D.blue:D.gray,8,k?'s':'o');else P.rect(k+.2,lo,k+.8,v,k?D.blue:'#a9a79f')})}
+function names(P,lo){var z=P.W<170?11:12;P.text(P.W<170?'last':'last year',.5,lo,D.ink,'center',z,0,14);P.text(P.W<170?'this':'this year',1.5,lo,D.ink,'center',z,0,14)}
+function draw(){var t=s+(b-s)*1.16,y=[],k=step(t-s),i;F.o.ratio=F.c.clientWidth<150?2.1:1.75;F.begin();if(F.W<80)return;P.o.ratio=F.H/Math.max(1,P.c.clientWidth);P.o.y=[s,t];P.begin();
+ F.axes([],[0,20,40,60,80,100],'','');mark(F,0);if(s)F.rect(0,0,2,s,'rgba(252,252,251,.72)');F.line([0,s],[2,s],D.orange,3).dot(1,s,D.orange,9,'o','#fff');if(s>18){F.g.fillStyle='#fff';F.g.fillRect(F.X(1)-24,F.Y(s/2)-10,48,20)}if(s>18)F.text('cut off',1,s/2,D.ink,'center',13);names(F,0);
+ for(i=Math.ceil(s/k-1e-9)*k;i<=t;i+=k)y.push(i);P.axes([],y,'','',null,function(v){return D.fmt(v,1)+'%'});mark(P,s);P.line([0,s],[2,s],s?D.orange:D.ink,s?3:1.5);names(P,s);[a,b].forEach(function(v,k){P.text(v+'%',k+.5,v,D.ink,'center',13,0,pt?-18:-10,1)});
+ var r=ratio();D.say('a',pt?'The points stand for the values by their height on the axis. No length starts at the bottom, so the eye has no bars to compare.':b==a?'Both bars have the same height, wherever the axis begins.':'The bar for this year is drawn '+D.fmt(r,r<1.2?2:1)+' times as tall as the bar for last year.');
+ D.say('b',b==a?'The two values are equal.':'The value itself is '+D.fmt(b/a)+' times as large. That is a rise of '+(b-a)+(b-a==1?' percentage point.':' percentage points.'));
+ D.say('c',b==a?'':pt?(s?'The gap still looks larger because the axis is short, so the axis must be labeled and the cut must be said aloud.':'With the axis from zero, the gap looks as small as it is.'):s?'A reader compares the lengths of bars, and '+D.pct(s/a)+' of the first bar has been cut off.':'The axis begins at zero, so the lengths are in the same proportion as the values.')}
+F.drag({points:function(){var o=[];for(var i=0;i<=20;i++)o.push([i/10,s]);return o},move:function(i,x,y){s=Math.max(0,Math.min(81,Math.round(y)));u.set(s);draw()}});D.ready(draw);window.T={state:function(){return{s:s,a:a,b:b,pt:pt,ratio:ratio(),h:[P.Y(s)-P.Y(a),P.Y(s)-P.Y(b)],fx:F.X(1),fy:F.Y(s),F1:F.sy}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

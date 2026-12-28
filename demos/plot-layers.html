@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Build a plot layer by layer</title><link rel="stylesheet" href="demo.css"><style>pre{margin:8px 0 0;padding:8px 10px;background:#f4f3ef;border:1px solid var(--grid);font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#leg{font-size:13px;min-height:44px;margin:8px 0 0}#leg svg{vertical-align:-3px;margin:0 3px 0 8px}label.pick{grid-template-columns:3.4em 1fr;min-height:44px}</style></head><body><main>
+<h1>Build a plot layer by layer</h1>
+<p>The table <b>bikes</b> lists 42 used bicycles for sale, with their age, weight, price and kind. Choose what each part of the picture shows and which layers are drawn. The gray box below holds the R code for the picture.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="A plot of used bicycles that follows the chosen mapping and layers"></canvas><p id="leg"></p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="l"></p></div></div></div>
+<pre id="code"></pre>
+<p class="try"><b>Try this</b>At the start the code says blue and the points are red. Find the choice that makes them blue, and explain the difference. Then add the trend line and map color to the kind of bicycle. Why does the number of lines change?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(5),B=[],K=['city','mountain','road'],HUE=['#F8766D','#00BA38','#619CFF'],SH=['s','t','o'];
+var V={age:{t:[0,4,8,12],o:[0,12.5],n:'Age in years'},weight:{t:[15,25,35,45],o:[14,46],n:'Weight in pounds'},price:{t:[0,400,800,1200],o:[0,1300],n:'Price in dollars'}};
+[[32,3,620,30],[31,3,980,58],[21,2,1190,62]].forEach(function(m,k){for(var i=0;i<14;i++){var a=Math.round((.5+11.5*(i+r())/14)*10)/10;B.push({kind:k,age:a,weight:Math.round((m[0]+m[1]*Math.max(-1.8,Math.min(1.8,r.n())))*10)/10,price:Math.round(Math.max(60,m[2]-m[3]*a+70*r.n())/5)*5})}});
+var S={x:'age',y:'price',color:'inside',size:'none'},on={points:true,line:false,panels:false,labels:false},lines=[];
+var P=D.plot('cv',{x:[0,1],y:[0,1],ratio:.66});
+function pick(id,label,opts){var l=document.createElement('label'),s=document.createElement('span'),e=document.createElement('select');l.className='pick';s.textContent=label;e.id=id;opts.forEach(function(o){var q=document.createElement('option');q.value=o[0];q.textContent=o[1];e.appendChild(q)});e.value=S[id];e.addEventListener('input',function(){S[id]=e.value;draw()});l.appendChild(s);l.appendChild(e);D.$('ui').appendChild(l)}
+var cols=[['age','age'],['weight','weight'],['price','price']];
+pick('x','x',cols);pick('y','y',cols);
+pick('color','color',[['none','not used'],['kind','the column kind'],['weight','the column weight'],['inside','"blue", inside aes()'],['outside','"blue", outside aes()']]);
+pick('size','size',[['none','not used'],['weight','the column weight'],['price','the column price']]);
+var N=['Points','Trend line','Panels','Labels'],F=['points','line','panels','labels'],bt=D.buttons('ui',N,function(k){on[F[k]]=!on[F[k]];draw()},{label:'Layers'});bt.el[0].parentNode.style.marginTop='8px';
+function share(v,k){var a=B.map(function(b){return b[k]}),lo=Math.min.apply(0,a),hi=Math.max.apply(0,a);return(v-lo)/(hi-lo)}
+function shade(t){var a=[19,43,67],b=[86,177,247];return'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t)}).join(',')+')'}
+function col(b){return S.color=='kind'?HUE[b.kind]:S.color=='weight'?shade(share(b.weight,'weight')):S.color=='inside'?HUE[0]:S.color=='outside'?'#0000ff':'#000'}
+// least squares, the same line as lm(y ~ x)
+function lm(R){var n=R.length,mx=0,my=0,a=0,c=0;R.forEach(function(b){mx+=b[S.x]/n;my+=b[S.y]/n});R.forEach(function(b){a+=(b[S.x]-mx)*(b[S.x]-mx);c+=(b[S.x]-mx)*(b[S.y]-my)});var q=R.map(function(b){return b[S.x]});return{n:n,m:c/a,b:my-c/a*mx,lo:Math.min.apply(0,q),hi:Math.max.apply(0,q)}}
+function draw(){F.forEach(function(f,i){bt.el[i].setAttribute('aria-pressed',String(on[f]))});var X=V[S.x],Y=V[S.y],np=on.panels?3:1,top=(on.labels?30:10)+(on.panels?22:0);lines=[];
+ P.o.x=X.o;P.o.y=Y.o;P.o.ratio=P.c.clientWidth<430?.84:.66;P.begin();var g=P.g,L=54,gap=8,w=(P.W-L-12-gap*(np-1))/np,h=P.H-top-46;if(w<20)return;P.sy=h/(Y.o[1]-Y.o[0]);P.oy=top+h;
+ for(var k=0;k<np;k++){P.ox=L+k*(w+gap);P.sx=w/(X.o[1]-X.o[0]);g.fillStyle='#ebebeb';g.fillRect(P.ox,top,w,h);
+  X.t.forEach(function(v,i){P.line([v,Y.o[0]],[v,Y.o[1]],'#fff',1.2);if(np==1||w>110||i%2==1)P.text(String(v),v,Y.o[0],D.ink2,'center',12,0,12)});
+  Y.t.forEach(function(v){P.line([X.o[0],v],[X.o[1],v],'#fff',1.2);if(!k)P.text(String(v),X.o[0],v,D.ink2,'right',12,-5,0)});
+  if(np>1){g.fillStyle='#d9d9d9';g.fillRect(P.ox,top-22,w,20);P.text(K[k],X.o[0],Y.o[1],D.ink,'center',12.5,w/2,-12)}
+  var R=B.filter(function(b){return np==1||b.kind==k});
+  if(on.points)R.forEach(function(b){P.dot(b[S.x],b[S.y],col(b),S.size=='none'?4.5:2.2+6*Math.sqrt(share(b[S.size],S.size)),S.color=='kind'?SH[b.kind]:'o',S.size=='none'?null:'#ebebeb')});
+  if(on.line)(S.color=='kind'?[0,1,2]:[-1]).forEach(function(j){var Q=R.filter(function(b){return j<0||b.kind==j});if(Q.length<2)return;var f=lm(Q);f.color=j>=0?HUE[j]:S.color=='inside'?HUE[0]:S.color=='outside'?'#0000ff':'#3366ff';lines.push(f);P.clip();P.path([[f.lo,f.b+f.m*f.lo],[f.hi,f.b+f.m*f.hi]],f.color,3.5);g.restore()})}
+ g.font='13px system-ui,sans-serif';g.fillStyle=D.ink;g.textAlign='center';g.fillText(on.labels?X.n:S.x,L+(P.W-L-12)/2,P.H-12);g.save();g.translate(10,top+h/2);g.rotate(-Math.PI/2);g.fillText(on.labels?Y.n:S.y,0,0);g.restore();
+ if(on.labels){g.textAlign='left';g.font='650 14px system-ui,sans-serif';g.fillText('Used bicycles for sale',L,15)}
+ var A=['x = '+S.x,'y = '+S.y],q=[];if(S.color=='kind')A.push('color = kind','shape = kind');if(S.color=='weight')A.push('color = weight');if(S.color=='inside')A.push('color = "blue"');var o=S.color=='outside';
+ q.push('bikes %>% ggplot(aes('+A.join(', ')+'))');if(on.points)q.push('  geom_point('+[S.size!='none'?'aes(size = '+S.size+')':'',o?'color = "blue"':''].filter(Boolean).join(', ')+')');if(on.line)q.push('  geom_smooth(method = "lm", se = FALSE'+(o?', color = "blue"':'')+')');if(on.panels)q.push('  facet_wrap(~ kind)');if(on.labels)q.push('  labs(title = "Used bicycles for sale",\n       x = "'+X.n+'", y = "'+Y.n+'")');D.say('code',q.join(' +\n'));
+ var drawn=on.points||on.line,sw=function(c,s){return'<svg width="14" height="14" aria-hidden="true">'+(s=='s'?'<rect x="2" y="2" width="10" height="10" fill="'+c+'"/>':s=='t'?'<path d="M7 1L13 12H1Z" fill="'+c+'"/>':'<circle cx="7" cy="7" r="5.5" fill="'+c+'"/>')+'</svg>'},G=[];
+ if(drawn){if(S.color=='kind')G.push('<b>kind</b>'+K.map(function(n,i){return sw(HUE[i],SH[i])+n}).join(''));if(S.color=='weight'&&on.points)G.push('<b>weight</b>'+sw(shade(0))+'light'+sw(shade(1))+'heavy');if(S.color=='inside')G.push('<b>colour</b>'+sw(HUE[0])+'blue');if(S.size!='none'&&on.points)G.push('<b>'+S.size+'</b> larger points '+(S.size=='weight'?'are heavier':'cost more'))}
+ D.$('leg').innerHTML=G.length?'Legend: '+G.join('; '):'There is no legend.';
+ D.say('s',!drawn?'No layer draws anything yet. The mapping has set the axes, and the plot waits for points or a line.':{none:'Color is not used, so nothing in the picture tells the kinds apart'+(on.panels?' except the panels.':'.'),kind:'Color and shape come from a column. Each kind gets its own, and the plot needs a legend.',weight:on.points?'Color comes from a column of numbers. Each point gets a shade for its weight.':'Color is mapped to the weight of each bicycle, but a fitted line has no single weight. The line keeps its usual color.',inside:'Inside aes(), R reads "blue" as a value to be shown, as if every row had the word blue in a column. It gives that one value its first color, which is a red, and adds a legend.',outside:'Outside aes(), "blue" is an order to the layer. Everything it draws turns blue. It says nothing about the data, so there is no legend.'}[S.color]);
+ D.say('l',!on.line?(on.points?'All '+B.length+' bicycles are drawn, one point for each row.':''):lines.length==1?'One line is fitted to all '+B.length+' bicycles.':on.panels?'Each panel gets its own line, because each panel holds only its own rows.':'There are three lines. Mapping color to the kind also splits the rows into groups, and each group gets its own line.')}
+D.ready(draw);window.T={state:function(){return{S:S,on:on,lines:lines,B:B,code:D.$('code').textContent,colors:B.map(col)}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

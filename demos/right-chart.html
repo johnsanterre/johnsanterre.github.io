@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>One question, four charts</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>One question, four charts</h1>
+<p>A restaurant wrote down the district, the distance and the time of 120 deliveries in one week. All four charts come from that same table. Choose a question, and then try to answer it with each chart.</p>
+<div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="The chosen chart of 120 deliveries"></canvas></div>
+<div><p style="margin:0 0 6px"><b style="color:#0b0b0b">The question</b></p><div id="qs"></div><p style="margin:0 0 6px"><b style="color:#0b0b0b">The chart</b></p><div id="cs"></div><div class="say" aria-live="polite"><p id="v" class="k"></p><p id="w"></p></div><div id="wk"></div></div></div>
+<p class="try"><b>Try this</b>For each question, find the chart that answers it fastest. Then look at a chart that fails and say what it left out of the table. Does a new week of data ever change which chart is right?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var DI=['North','East','South','West'],Q=['Which district orders most?','Which district waits longest?','Which times are most common?','Do far deliveries take longer?'],C=['Bar chart','Box plot','Histogram','Scatter plot'],q=1,c=0,seed=3,R,S;
+function qt(s,p){var h=(s.length-1)*p,i=Math.floor(h);return s[i]+(h-i)*((s[i+1]===undefined?s[i]:s[i+1])-s[i])}
+function med(k){return qt(R.filter(function(d){return d.k==k}).map(function(d){return d.t}).sort(function(a,b){return a-b}),.5)}
+function top2(a){var s=a.slice().sort(function(x,y){return y-x});return s[0]-s[1]}
+// a week is kept only when each question has one clear answer and the busiest district is not the slowest
+function make(){for(;;seed++){var r=D.rng(seed),n=r.shuffle([46,32,24,18]),b=r.shuffle([0,3,6,11]);R=[];n.forEach(function(m,k){for(var i=0;i<m;i++){var x=Math.round((.5+4*r()+b[k]*.12)*10)/10;R.push({k:k,x:x,t:Math.round(Math.max(6,Math.min(58,9+4.2*x+b[k]+3.2*r.n()+(r()<.06?14:0))))})}});
+ var M=[0,1,2,3].map(med),H=[],i;for(i=0;i<12;i++)H.push(0);R.forEach(function(d){H[Math.floor(d.t/5)]++});S={n:n,M:M,H:H,big:n.indexOf(46),slow:M.indexOf(Math.max.apply(0,M)),bin:H.indexOf(Math.max.apply(0,H))};if(S.big!=S.slow&&top2(M)>=4&&top2(H)>=4)return}}
+var P=D.plot('cv',{x:[0,4],y:[0,50],ratio:.8,pad:[34,12,30,40]});
+D.buttons('qs',Q,function(k){q=k;draw()},{pick:q,label:'Question'});D.buttons('cs',C,function(k){c=k;draw()},{pick:c,label:'Chart'});D.buttons('wk',['Another week'],function(){seed++;make();draw()});
+function five(k){var s=R.filter(function(d){return d.k==k}).map(function(d){return d.t}).sort(function(a,b){return a-b}),a=qt(s,.25),m=qt(s,.5),b=qt(s,.75),f=1.5*(b-a),I=s.filter(function(v){return v>=a-f&&v<=b+f});return{a:a,m:m,b:b,lo:Math.min(a,I[0]),hi:Math.max(b,I[I.length-1]),out:s.filter(function(v){return v<a-f||v>b+f})}}
+function corr(){var n=R.length,mx=0,my=0,a=0,b=0,e=0;R.forEach(function(d){mx+=d.x/n;my+=d.t/n});R.forEach(function(d){a+=(d.x-mx)*(d.t-my);b+=(d.x-mx)*(d.x-mx);e+=(d.t-my)*(d.t-my)});return a/Math.sqrt(b*e)}
+function verdict(){var b=DI[S.big],s=DI[S.slow],t=5*S.bin+' to '+(5*S.bin+5);return[
+ [[2,'The tallest bar answers it: '+b+', with '+S.n[S.big]+' orders.'],[0,'A box has the same width for 18 orders as for 46. The number of orders is not in the picture.'],[0,'The district has been left out. All the orders are piled together by time.'],[0,'The points do not say which district they belong to.']],
+ [[0,'The tallest bar is '+b+', but the height counts orders. It says nothing about waiting. A reader in a hurry would give the wrong answer.'],[2,'The highest middle line answers it: '+s+', with a median of '+D.fmt(S.M[S.slow])+' minutes.'],[0,'The times are here, but the district has been left out.'],[0,'The times are here, but the points do not say which district they belong to.']],
+ [[0,'The bars count orders in each district. The time has been left out.'],[1,'Each box shows where the middle half of one district lies. It does not show which times come up most often, or how the four districts add up.'],[2,'The tallest bar answers it: '+t+' minutes, with '+S.H[S.bin]+' orders. A time that falls exactly on an edge is counted in the bar to its right.'],[1,'Every time can be read on the vertical axis, but you have to count the points at each height yourself.']],
+ [[0,'Neither the distance nor the time is in the picture.'],[0,'The distance has been left out. A slow district may be far away, but this chart cannot show it.'],[0,'The distance has been left out.'],[2,'The points rise from left to right, so far deliveries do tend to take longer. The correlation is '+D.fmt(corr())+'.']]][q][c]}
+function draw(){var v=verdict(),hot=v[0]==2,O=P.o;if(c==0){O.x=[0,4];O.y=[0,50]}else if(c==1){O.x=[0,4];O.y=[0,60]}else if(c==2){O.x=[0,60];O.y=[0,Math.max.apply(0,S.H)+4]}else{O.x=[0,6.5];O.y=[0,60]}P.begin();if(P.W<150)return;var B='#9db9dc';
+ if(c<2){P.axes([],c?[0,20,40,60]:[0,10,20,30,40,50]);DI.forEach(function(n,k){P.text(n,k+.5,0,D.ink,'center',13,0,13);if(!c)P.rect(k+.18,0,k+.82,S.n[k],hot&&k==S.big?D.blue:B);else{var f=five(k),x=k+.5;P.line([x,f.lo],[x,f.a],D.ink,1.5).line([x,f.b],[x,f.hi],D.ink,1.5).rect(k+.22,f.a,k+.78,f.b,hot&&k==S.slow?'#cfe0f6':'#eef1f5',D.ink,1.5).line([k+.22,f.m],[k+.78,f.m],hot&&k==S.slow?D.blue:D.ink,3.5);f.out.forEach(function(v){P.dot(x,v,D.ink,3)})}})}
+ else if(c==2){P.axes([0,10,20,30,40,50,60],[0,10,20,30,40,50].filter(function(v){return v<O.y[1]}),'minutes','');S.H.forEach(function(h,i){if(h)P.rect(i*5,0,i*5+5,h,hot&&i==S.bin?D.blue:B,'#fff',1.5)})}
+ else{P.axes([0,2,4,6],[0,20,40,60],'distance in miles','');R.forEach(function(d){P.dot(d.x,d.t,'rgba(42,120,214,.6)',4)})}
+ P.text(c%2?'minutes':'number of orders',O.x[0],O.y[1],D.ink2,'left',12,-26,-18);
+ D.say('v',['This chart cannot answer the question.','This chart answers only part of the question.','This chart answers the question at a glance.'][v[0]]);D.say('w',v[1])}
+make();D.ready(draw);window.T={state:function(){return{R:R,S:S,q:q,c:c,v:verdict()[0],r:corr(),seed:seed}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
