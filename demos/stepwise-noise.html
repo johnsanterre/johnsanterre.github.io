@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The search that finds something</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}</style></head><body><main>
+<h1>The search that finds something</h1>
+<p>We want to explain the finish times of 60 runners. Every column of clues is a list of random numbers, made without looking at the times, so no column belongs in the model. A stepwise search does not know that. It lets in the column with the smallest p-value, as long as that is below the threshold. It removes a column whose p-value is no longer below the threshold. In the picture, smaller p-values are higher.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The p-value of every column, with the threshold as a line that can be dragged and the columns in the model as squares"></canvas><p class="leg"><span style="white-space:nowrap"><span style="color:#c2571a">■</span> in the model</span> &nbsp; <span style="white-space:nowrap"><span style="color:#8a887f">●</span> outside, with the p-value it would have if added</span></p><canvas id="h" style="cursor:default;touch-action:auto" aria-label="How many columns the search kept in each of 100 sets of random columns"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Empty the model and take one step at a time. What happens to the other p-values when a column goes in? Then find a threshold and a number of columns for which most of the 100 searches keep nothing. Why can you not trust the p-values that a search leaves behind?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=60,M=40,S=100,W=M+2,nc=20,al=.15,cur=0,R=[],kept=[],now;
+// two-sided p-value of a t statistic from its square, by the incomplete beta function
+function lg(z){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],s=1.000000000190015,y=z,t=z+5.5;t-=(z+.5)*Math.log(t);c.forEach(function(v){s+=v/++y});return Math.log(2.5066282746310005*s/z)-t}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,e,q;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;h=d;for(m=1;m<300;m++){e=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+e*d||1e-30);c=1+e/c||1e-30;h*=d*c;e=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+e*d||1e-30);c=1+e/c||1e-30;q=d*c;h*=q;if(Math.abs(q-1)<1e-13)break}return h}
+function pv(F,df){if(F<=0)return 1;var x=df/(df+F),a=df/2,b=.5,k=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?k*cf(a,b,x)/a:1-k*cf(b,a,1-x)/b}
+// one set: the sums of products of [1, the 40 columns, the times]. A smaller number of columns uses the first ones.
+function make(s){var r=D.rng(s*7919+11),d=[],A=new Float64Array(W*W),i,j,k;for(i=0;i<N;i++){var v=new Float64Array(W);v[0]=1;for(j=1;j<W;j++)v[j]=r.n();d.push(v);for(j=0;j<W;j++)for(k=j;k<W;k++)A[j*W+k]+=v[j]*v[k]}for(j=0;j<W;j++)for(k=0;k<j;k++)A[j*W+k]=A[k*W+j];return{d:d,A:A}}
+// the sweep step of regression: puts column k into the fit, or takes it out if it is in
+function sweep(o,k){var A=o.A,w=o.w,d=A[k*w+k],i,j,c;for(j=0;j<w;j++)if(j!==k)A[k*w+j]/=d;for(i=0;i<w;i++)if(i!==k){c=A[i*w+k];for(j=0;j<w;j++)if(j!==k)A[i*w+j]-=c*A[k*w+j];A[i*w+k]=-c/d}A[k*w+k]=1/d}
+function empty(s){var w=nc+2,A=new Float64Array(w*w),B=R[s].A,i,j,m=function(q){return q>nc?W-1:q};for(i=0;i<w;i++)for(j=0;j<w;j++)A[i*w+j]=B[m(i)*W+m(j)];var o={w:w,A:A,inn:[],steps:0,done:false,last:''};sweep(o,0);o.sst=A[w*w-1];o.mean=A[w-1];return o}
+function Fs(o,j){var w=o.w,A=o.A,y=w-1,e=A[w*w-1],k=o.inn.length,b=A[j*w+y],q=A[j*w+j];if(o.inn.indexOf(j)>=0)return[b*b/q/(e/(N-1-k)),N-1-k];var g=b*b/q;return[g/((e-g)/(N-2-k)),N-2-k]}
+function step(o){if(o.done)return false;var i,best=0,bf=-1,wj=0,wf=1e99,f,p;
+ o.inn.forEach(function(j){f=Fs(o,j)[0];if(f<wf){wf=f;wj=j}});if(wj&&(p=pv(wf,N-1-o.inn.length))>=al){sweep(o,wj);o.inn.splice(o.inn.indexOf(wj),1);o.steps++;o.last=[-1,wj,p];return true}
+ for(i=1;i<=nc;i++)if(o.inn.indexOf(i)<0){f=Fs(o,i)[0];if(f>bf){bf=f;best=i}}
+ if(best&&(p=pv(bf,N-2-o.inn.length))<al){sweep(o,best);o.inn.push(best);o.steps++;o.last=[1,best,p];return true}o.done=true;return false}
+function run(s){var o=empty(s);while(step(o));return o}
+function all(){kept=R.map(function(_,s){return run(s).inn.length});now=run(cur);draw()}
+for(var s=0;s<S;s++)R.push(make(s+1));
+D.buttons('ui',['Empty the model','Next step','Next set'],function(b){if(b===0){now=empty(cur)}else if(b===1){step(now);if(!now.done){var c=now.steps,q=now.last;step({w:now.w,A:now.A.slice(),inn:now.inn.slice(),steps:0,last:''})||(now.done=true);now.steps=c;now.last=q}}else{cur=(cur+1)%S;now=run(cur)}draw()});
+D.slider('ui',{id:'nc',label:'Columns',min:2,max:40,step:1,value:nc,show:function(v){return D.fmt(v,0)},on:function(v){nc=v;all()}});
+var sa=D.slider('ui',{id:'al',label:'Threshold',min:.01,max:.25,step:.01,value:al,show:function(v){return v.toFixed(2)},on:function(v){al=v;all()}});
+var P=D.plot('cv',{x:[0,21],y:[-.12,4],ratio:.62,pad:[50,12,12,36]}),H=D.plot('h',{x:[-.6,10.6],y:[0,1],ratio:.34,pad:[12,12,20,36]});
+function pt(p){return p<.001?'less than 0.001':p.toFixed(3)}
+function draw(){var k=now.inn.length,ps=[],i,f;for(i=1;i<=nc;i++){f=Fs(now,i);ps.push(pv(f[0],f[1]))}
+ P.o.x=[0,nc+1];P.begin().axes(nc<=10?ps.map(function(_,i){return i+1}).filter(function(v){return nc<8||v%2===1}):[1,10,20,30,40].filter(function(v){return v<=nc}),[0,1,2,3,4],'column','p-value',null,function(v){return String(+Math.pow(10,-v).toFixed(4))});
+ var t=-Math.log10(al);P.rect(0,t,nc+1,4,'rgba(194,87,26,.07)');P.line([0,t],[nc+1,t],D.ink,2,[6,5]);
+ ps.forEach(function(p,i){var v=now.inn.indexOf(i+1)>=0;P.dot(i+1,Math.min(3.93,-Math.log10(p)),v?D.orange:D.gray,v?7:5,v?'s':'o')});
+ var top=Math.max.apply(0,kept),c=[],mx;for(i=0;i<=Math.max(10,top);i++)c.push(0);kept.forEach(function(v){c[v]++});mx=Math.max.apply(0,c);H.o.x=[-.6,c.length-.4];H.o.y=[0,mx*1.12];H.begin();
+ c.forEach(function(v,i){if(v)H.rect(i-.42,0,i+.42,v,i===kept[cur]?D.orange:'#d5b9a8');if(v&&(c.length<22||i%2===0))H.text(String(v),i,v,D.ink2,'center',11,0,-7);if(c.length<14||i%5===0)H.text(String(i),i,0,D.ink2,'center',12,0,10)});H.line([-.6,0],[c.length-.4,0],D.line,1);H.text('columns kept, in 100 sets of random columns',c.length-.4,0,D.ink2,'right',12,0,26);
+ var L=now.last,act=L?(L[0]>0?'Column '+L[1]+' went in with a p-value of '+pt(L[2])+'.':'Column '+L[1]+' was removed, because its p-value had risen to '+pt(L[2])+'.'):'',mn=k?Math.min.apply(0,now.inn.map(function(j){return ps[j-1]})):1,cols=function(v){return v+(v===1?' column':' columns')};
+ D.say('a',now.done?(k?'The search kept '+k+' of '+cols(nc)+' of pure noise. '+(k===1?'Its p-value is ':'The smallest p-value among them is ')+pt(mn)+'.':'The search kept nothing. For this set of columns, that is the right answer.'):k?'After '+now.steps+(now.steps===1?' step':' steps')+', the model holds '+cols(k)+'. '+act:'The model is empty. The next step takes the highest dot in the shaded area.');
+ var A=now.A,w=now.w,r2=1-A[w*w-1]/now.sst,b0=A[w-1],q=1+b0*b0,ratio;now.inn.forEach(function(j){q+=Math.pow(A[j*w+w-1],2)});ratio=Math.sqrt(q/(1+now.mean*now.mean));var x=D.fmt(Math.abs(100*(ratio-1)),1);
+ D.say('b',k?'R squared says that the model explains '+D.pct(r2)+' of the variation in these 60 times. On new runners, its typical miss is '+(x==='0'?'the same as':x+'% '+(ratio>1?'larger':'smaller')+' than')+' the miss from guessing the average time for everyone.':'With no column in the model, the prediction is the average time for everyone.');
+ var mean=kept.reduce(function(a,b){return a+b},0)/S,some=kept.filter(function(v){return v>0}).length;
+ D.say('c','In '+some+' of 100 sets the search kept at least one column. It kept '+D.fmt(mean,1)+' on average, and the right number is always 0.');
+ window.T={state:function(){return{nc:nc,al:al,cur:cur,d:R[cur].d.map(function(v){return Array.from(v)}),inn:now.inn.slice(),ps:ps,done:now.done,steps:now.steps,r2:r2,ratio:ratio,kept:kept.slice(),mean:mean,some:some}},time:function(){var t=performance.now();all();return performance.now()-t},pv:pv}}
+P.drag({points:function(){var a=[];for(var i=0;i<=40;i++)a.push([(nc+1)*i/40,-Math.log10(al)]);return a},move:function(i,x,y){al=Math.max(.01,Math.min(.25,Math.round(100*Math.pow(10,-y))/100));sa.set(al);all()}});
+kept=R.map(function(_,s){return run(s).inn.length});now=run(cur);D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Four judges of the same models</title><link rel="stylesheet" href="demo.css"><style>table{font-size:13px;margin:0;width:100%}td:first-child,th:first-child{text-align:left}td,th{padding:3px 5px}th{font-weight:650;vertical-align:bottom}.try,.try+p{margin:8px 0 0;max-width:62em}</style></head><body><main>
+<h1>Four judges of the same models</h1>
+<p>A shop predicts the price of a used bicycle. Four predictors that matter enter first, and then six columns of random numbers in the gray area. A square marks the model that each score likes best. The strips have their own scales, which cut off the poor models at the start. The last strip is the typical miss on new bicycles, which only this page can know. Drag the vertical line.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Six strips, one for each score, drawn against the number of predictors, with the best model of each score marked by a square"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p></div><table id="t"></table></div></div>
+<p class="try"><b>Try this</b>Move from 4 predictors to 10. Which score still improves, and what is it rewarding? Draw new samples until the four judges disagree. Then raise the number of bicycles to 200. Which judge lets the fewest random columns in, and what is there in its penalty that explains it?</p>
+<p>AIC here is n ln(SSE/n) + 2p, and BIC is n ln(SSE/n) + p ln(n). SSE is the sum of the squared residuals, and p counts the coefficients with the intercept. <span id="c"></span> Programs may add a constant, which does not change the choice.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var K=10,W=K+2,S=100,MAX=200,B=[-60,45,25,15,0,0,0,0,0,0],MU=300,SD=60,n=50,k=6,cur=28,deal=0,R=[],picks=[],o; // the page opens on a sample in which the judges disagree
+var NAMES=['R squared','Adjusted R squared','AIC','BIC','Cross-validation, 5 folds','New bicycles (hidden)'],COL=[D.gray,D.blue,D.orange,D.purple,D.ink2,D.green];
+function make(s){var r=D.rng(s*104729+5),a=[];for(var i=0;i<MAX;i++){var v=new Float64Array(W),y=MU,j;v[0]=1;for(j=0;j<K;j++){v[j+1]=r.n();y+=B[j]*v[j+1]}v[W-1]=y+SD*r.n();a.push(v)}return a}
+function sweep(A,k){var d=A[k*W+k],i,j,c;for(j=0;j<W;j++)if(j!==k)A[k*W+j]/=d;for(i=0;i<W;i++)if(i!==k){c=A[i*W+k];for(j=0;j<W;j++)if(j!==k)A[i*W+j]-=c*A[k*W+j];A[i*W+k]=-c/d}A[k*W+k]=1/d}
+function fold(s){var r=D.rng(s*31+deal*7907+3),a=[];for(var i=0;i<n;i++)a.push(i%5);return r.shuffle(a)} // folds of equal size, or one apart
+function score(s){var d=R[s],f=fold(s),C=[],A=new Float64Array(W*W),i,j,q,g,m,out=[[],[],[],[],[],[]],cv=new Float64Array(K+1);
+ for(g=0;g<5;g++)C.push(new Float64Array(W*W));for(i=0;i<n;i++){q=C[f[i]];for(j=0;j<W;j++)for(m=j;m<W;m++)q[j*W+m]+=d[i][j]*d[i][m]}
+ C.forEach(function(q){for(j=0;j<W;j++)for(m=0;m<W;m++){if(m<j)q[j*W+m]=q[m*W+j];A[j*W+m]+=q[j*W+m]}});
+ for(g=0;g<5;g++){var T=A.map(function(v,i){return v-C[g][i]});for(m=0;m<=K;m++){sweep(T,m);for(i=0;i<n;i++)if(f[i]===g){var e=d[i][W-1];for(j=0;j<=m;j++)e-=T[j*W+W-1]*d[i][j];cv[m]+=e*e}}} // fit on four folds, predict the fifth
+ var sst;for(m=0;m<=K;m++){sweep(A,m);var sse=A[W*W-1],p=m+1;if(!m)sst=sse;var err=SD*SD+Math.pow(A[W-1]-MU,2);for(j=1;j<=K;j++)err+=Math.pow((j<=m?A[j*W+W-1]:0)-B[j-1],2);
+  out[0].push(m?1-sse/sst:0);out[1].push(m?1-(sse/(n-p))/(sst/(n-1)):0);out[2].push(n*Math.log(sse/n)+2*p);out[3].push(n*Math.log(sse/n)+p*Math.log(n));out[4].push(Math.sqrt(cv[m]/n));out[5].push(Math.sqrt(err))}
+ return{v:out,best:out.map(function(a,t){var b=0;a.forEach(function(v,i){if(t<2?v>a[b]+1e-9:v<a[b]-1e-9)b=i});return b}),f:f}}
+function all(){picks=R.map(function(_,s){return score(s).best});o=score(cur);draw()}
+for(var s=0;s<S;s++)R.push(make(s+1));
+D.buttons('ui',['New sample','Deal the folds again'],function(b){if(b){deal++;all()}else{cur=(cur+1)%S;o=score(cur);draw()}});
+var sk=D.slider('ui',{id:'k',label:'Predictors',min:0,max:10,step:1,value:k,show:function(v){return D.fmt(v,0)},on:function(v){k=v;draw()}});
+D.slider('ui',{id:'n',label:'Bicycles',min:20,max:200,step:10,value:n,show:function(v){return D.fmt(v,0)},on:function(v){n=v;all()}});
+var P=D.plot('cv',{x:[-.4,10.4],y:[0,6],ratio:.95,pad:[10,10,6,36]});
+function val(t,v){return t<2?D.fmt(100*v,1)+'%':t<4?v.toFixed(1):'$'+v.toFixed(1)}
+function draw(){P.o.ratio=$w()<360?1.3:$w()<420?1.1:.95;P.begin();for(var i=0;i<=10;i++){P.text(String(i),i,0,D.ink2,'center',12,0,10)}P.text('number of predictors in the model',10.4,0,D.ink2,'right',12,0,26);
+ P.rect(4.5,0,10.4,6,'rgba(11,11,11,.035)');
+ o.v.forEach(function(a,t){var y=5-t,z=a.slice(2).concat(a[o.best[t]]),lo=Math.min.apply(0,z),hi=Math.max.apply(0,z),g=function(v){return y+.12+.45*(v-lo)/(hi-lo)},G=P.g;P.line([-.4,y],[10.4,y],D.line,1).line([k,y+.03],[k,y+.7],D.ink,1.5,[5,4]);G.save();G.beginPath();G.rect(0,P.Y(y+.7),P.W,P.Y(y)-P.Y(y+.7));G.clip();
+  P.path(a.map(function(v,i){return[i,g(v)]}),COL[t],2);a.forEach(function(v,i){P.dot(i,g(v),COL[t],i===o.best[t]?6:3,i===o.best[t]?'s':'o',i===o.best[t])});G.restore()});
+ o.v.forEach(function(a,t){P.text(NAMES[t],-.4,6-t,COL[t]===D.gray?D.ink2:COL[t],'left',12,4,11,1);P.text(val(t,a[k]),10.4,6-t,D.ink,'right',12,-4,11,1)});
+ var b=o.best,J=b.slice(1,5),same=J.every(function(v){return v===J[0]}),pr=function(v){return v+(v===1?' predictor':' predictors')};
+ D.say('a','With '+pr(k)+', R squared is '+val(0,o.v[0][k])+' and adjusted R squared is '+val(1,o.v[1][k])+'. '+(k>4?(k===5?'One of the predictors is':(k-4)+' of the predictors are')+' random numbers.':k===4?'These are the four that matter.':(k===3?'One predictor that matters is':(4-k)+' predictors that matter are')+' still missing.'));
+ D.say('b',same?'All four judges choose '+pr(J[0])+' in this sample.':'Adjusted R squared chooses '+pr(J[0])+', AIC chooses '+J[1]+', BIC chooses '+J[2]+' and cross-validation chooses '+J[3]+'. New bicycles are predicted best with '+b[5]+'.');
+ D.say('c','Each added predictor costs 2 in AIC, and ln('+n+') = '+Math.log(n).toFixed(2)+' in BIC.');
+ var h='<thead><tr><th>In 100 samples</th><th>Average choice</th><th>Kept a random column</th></tr></thead><tbody>';
+ var sum=[1,2,3,4].map(function(t){var m=0,c=0;picks.forEach(function(p){m+=p[t]/S;c+=p[t]>4});h+='<tr><td>'+['','Adjusted R²','AIC','BIC','Cross-validation'][t]+'</td><td>'+m.toFixed(1)+'</td><td>'+c+'</td></tr>';return[m,c]});D.$('t').innerHTML=h+'</tbody>';
+ window.T={state:function(){return{n:n,k:k,cur:cur,deal:deal,v:o.v,best:o.best,f:o.f,d:R[cur].slice(0,n).map(function(v){return Array.from(v)}),sum:sum}},time:function(){var t=performance.now();all();return performance.now()-t}}}
+function $w(){return D.$('cv').clientWidth||600}
+P.drag({points:function(){var a=[];for(var i=0;i<=24;i++)a.push([k,i/4]);return a},move:function(i,x){k=Math.max(0,Math.min(10,Math.round(x)));sk.set(k);draw()}});
+picks=R.map(function(_,s){return score(s).best});o=score(cur);D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
