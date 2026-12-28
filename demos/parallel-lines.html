@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Two groups, two lines</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}label{grid-template-columns:7.4em 1fr 3.4em}td,th{padding:4px 6px}#tab{margin-bottom:8px}button{padding:8px 9px}</style></head><body><main>
+<h1>Two groups, two lines</h1>
+<p>A stand sells iced coffee. Each mark is a day, on a weekday or on a weekend. Choose which terms the model may use, and read the gap between the two fitted lines at the green marker. Drag the marker sideways, or drag any square to move all the weekend days up or down.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Cups sold against temperature for weekdays and weekend days, with the fitted line of each group and the gap between them"></canvas><p class="leg"><span style="color:#2a78d6">●</span> weekday (indicator 0) &nbsp; <span style="color:#c2571a">■</span> weekend (indicator 1) &nbsp; <span style="color:#2f7d4f">┃</span> gap</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"><tr><th scope="col">Line</th><th scope="col">Height at 0°</th><th scope="col">Slope</th></tr><tr><th scope="row">Weekday</th><td id="a0"></td><td id="b0"></td></tr><tr><th scope="row">Weekend</th><td id="a1"></td><td id="b1"></td></tr></table><p id="gap"></p><p id="term"></p></div></div></div>
+<p class="try"><b>Try this</b>Choose the interaction and drag the marker from one side to the other. Can one number still describe the gap? Then lower "Extra slope" until the interval for the interaction includes zero. Does that prove that the slopes are equal? What does the weekend coefficient alone tell you about a day at 80 degrees in each model?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the t distribution from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function two(t,df){return ib(df/2,.5,df/(df+t*t))}
+function quant(df){var a=0,b=20,i,m;for(i=0;i<60;i++){m=(a+b)/2;if(two(m,df)>.05)a=m;else b=m}return a}
+
+var N=30,TQ=quant(N-4),r=D.rng(21),R=[],i,M=1,G=30,S=1.2,x0=88,L={},F;
+for(i=0;i<N;i++)R.push({x:60+35*((i%15)+.15+.7*r())/15,w:i<15?0:1,e:9*r.n()});
+function data(){return R.map(function(d){return{x:d.x,w:d.w,y:2*d.x-60+d.w*(G+S*(d.x-77.5))+d.e}})}
+function sums(P){var n=P.length,mx=0,my=0,xx=0,xy=0,yy=0;P.forEach(function(p){mx+=p.x/n;my+=p.y/n});P.forEach(function(p){xx+=(p.x-mx)*(p.x-mx);xy+=(p.x-mx)*(p.y-my);yy+=(p.y-my)*(p.y-my)});return{mx:mx,my:my,xx:xx,xy:xy,yy:yy}}
+// least squares for the three models: one line, an indicator, an indicator with an interaction
+function fit(P,m){var A=sums(P.filter(function(p){return!p.w})),B=sums(P.filter(function(p){return p.w})),T=sums(P),b,o;
+ if(m==0){b=T.xy/T.xx;return{a0:T.my-b*T.mx,b0:b,a1:T.my-b*T.mx,b1:b}}
+ if(m==1){b=(A.xy+B.xy)/(A.xx+B.xx);return{a0:A.my-b*A.mx,b0:b,a1:B.my-b*B.mx,b1:b}}
+ o={b0:A.xy/A.xx,b1:B.xy/B.xx};o.a0=A.my-o.b0*A.mx;o.a1=B.my-o.b1*B.mx;var s2=(A.yy-o.b0*A.xy+B.yy-o.b1*B.xy)/(N-4);o.se=Math.sqrt(s2*(1/A.xx+1/B.xx));o.d=o.b1-o.b0;o.p=two(o.d/o.se,N-4);o.lo=o.d-TQ*o.se;o.hi=o.d+TQ*o.se;return o}
+var B=D.buttons('ui',['One line','Add an indicator','Add an interaction'],function(k){M=k;draw()},{pick:1,label:'Terms in the model'});
+L.x=D.slider('ui',{id:'x0',label:'Read the gap at',min:60,max:95,step:1,value:x0,show:function(v){return v+'°'},on:function(v){x0=v;draw()}});
+L.g=D.slider('ui',{id:'g',label:'Extra cups',min:0,max:50,step:1,value:G,on:function(v){G=v;draw()}});
+L.s=D.slider('ui',{id:'s',label:'Extra slope',min:-1,max:2,step:.1,value:S,on:function(v){S=v;draw()}});
+var P=D.plot('cv',{x:[58,97],y:[0,240],ratio:.82,pad:[40,12,12,38]});
+function n1(v){return D.fmt(v,1)}function n2(v){return D.fmt(v,2)}
+function sum(a,d,f){return f(a)+(d<0?' − ':' + ')+f(Math.abs(d))+' = '+f(a+d)}
+function pv(p){return p<.001?'below 0.001':p.toFixed(3)}
+function draw(){var Q=data();F=fit(Q,M);var u=F.a0+F.b0*x0,v=F.a1+F.b1*x0,g=v-u;
+ P.begin().axes([60,70,80,90],[0,50,100,150,200],'temperature (degrees)','cups sold');
+ P.line([x0,0],[x0,226],D.line,1,[4,4]);
+ P.clip();Q.forEach(function(p){P.dot(p.x,p.y,p.w?D.orange:D.blue,5.5,p.w?'s':'o')});P.g.restore();
+ if(M){P.line([60,F.a0+60*F.b0],[95,F.a0+95*F.b0],D.blue,3).line([60,F.a1+60*F.b1],[95,F.a1+95*F.b1],D.orange,3)}else P.line([60,F.a0+60*F.b0],[95,F.a0+95*F.b0],D.ink,3);
+ P.line([x0,u],[x0,v],D.green,6).dot(x0,226,D.green,9,'t','#fff');
+ D.$('a0').textContent=n1(F.a0);D.$('b0').textContent=n2(F.b0);
+ // the shown sum uses the rounded parts, so that a student can check it
+ var ra=+F.a0.toFixed(1),da=+(F.a1.toFixed(1)-ra).toFixed(1),rb=+F.b0.toFixed(2),db=+(F.b1.toFixed(2)-rb).toFixed(2);
+ D.$('a1').textContent=M?sum(ra,da,n1):n1(F.a1);D.$('b1').textContent=M==2?sum(rb,db,n2):n2(F.b1);
+ var k=Math.abs(g).toFixed(1),z=+k===0;
+ D.say('gap',M==0?'The model does not know which days are weekends, so it has one line and no gap.':'At '+x0+' degrees the weekend line is '+(z?'level with':k+' cups '+(g>0?'above':'below'))+' the weekday line. '+(M==1?'The lines share a slope, so the gap is the same at every temperature, and it is the indicator’s coefficient.':'The gap depends on the temperature.'));
+ D.say('term',M==0?'Every mark is judged by its distance from the same line, whichever group it is in.':M==1?'This model cannot show a difference in slope, even if the marks have one.':'The indicator’s coefficient, '+n1(da)+', is the gap at 0 degrees, far from these days. Each degree adds '+n2(db)+' to the gap, which is the interaction (95% interval '+F.lo.toFixed(2)+' to '+F.hi.toFixed(2)+', p-value '+pv(F.p)+'). '+(F.p<.05?'That is evidence that the slopes differ.':'These data do not show that the slopes differ. That is not proof that they are equal.'));
+}
+P.drag({points:function(){return[[x0,226]].concat(data().filter(function(p){return p.w}).map(function(p){return[p.x,p.y]}))},move:function(i,x,y){if(!i){x0=Math.max(60,Math.min(95,Math.round(x)));L.x.set(x0)}else{var p=R[14+i];G=Math.max(0,Math.min(50,Math.round(y-(2*p.x-60+S*(p.x-77.5)+p.e))));L.g.set(G)}draw()}});
+D.ready(draw);window.T={state:function(){return{M:M,G:G,S:S,x0:x0,F:F,P:data(),TQ:TQ}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

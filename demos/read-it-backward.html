@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>From y back to x</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 0;font-size:13px}</style></head><body><main>
+<h1>From y back to x</h1>
+<p>A cheap sensor turns temperature into a voltage. Twelve times, someone wrote down its voltage next to the true temperature from a good thermometer. Now the sensor is alone and shows a voltage. Which temperatures fit? Drag the green line to a new voltage and follow it to the band.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Voltage against temperature with a fitted line, its 95% band and a horizontal line at the new voltage"></canvas><canvas id="h" aria-label="Two calibration intervals for the temperature, one read from the band and one from the formula"></canvas><p class="leg"><span style="color:#8a887f">■</span> the twelve pairs &nbsp; <span style="color:#2a78d6">■</span> 95% band &nbsp; <span style="color:#2f7d4f">■</span> temperatures where the new voltage is inside the band</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a" class="k"></p><p id="b"></p><p id="c"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Lower the slope a little at a time and watch the ends of the interval. At which slope do they run away, and what does the interval for the slope say at that moment? Then compare the two bars. Which one would you trust there?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// twelve temperatures; the scatter around the line is fixed, with a residual standard deviation of exactly 4, so the slope slider sets the fitted slope
+var X=[40,40,48,48,56,56,64,64,72,72,80,80],n=12,mx=60,Sxx=2240,S=4,TC=2.2281388519649385/* t quantile .975 with 10 degrees of freedom */,E=[],r=D.rng(5),i;
+for(i=0;i<n;i++)E.push(r.n());(function(){var m=0,q=0,s=0;E.forEach(function(e){m+=e/n});E=E.map(function(e){return e-m});E.forEach(function(e,i){q+=e*(X[i]-mx)/Sxx});E=E.map(function(e,i){return e-q*(X[i]-mx)});E.forEach(function(e){s+=e*e});s=Math.sqrt(s/(n-2));E=E.map(function(e){return e*S/s})})();
+var b=.6,y0=56,one=1,LO=10,HI=110;
+function half(x,k){return TC*S*Math.sqrt(k+1/n+(x-mx)*(x-mx)/Sxx)}
+// the temperatures x with |y0 - line(x)| <= half(x): a quadratic A d^2 + B d + C <= 0 in d = x - mean. A > 0 exactly when the 95% interval for the slope leaves zero out
+function inv(b,y0,k){var T2=TC*TC*S*S,u=y0-50,A=b*b-T2/Sxx,B=-2*b*u,C=u*u-T2*(k+1/n),q=B*B-4*A*C;if(Math.abs(A)<1e-12){if(Math.abs(B)<1e-12)return{kind:'all'};return B>0?{kind:'below',hi:mx-C/B}:{kind:'above',lo:mx-C/B}}if(A<0&&q<=0)return{kind:'all'};q=Math.sqrt(q);var p=(-B-q)/(2*A),s=(-B+q)/(2*A),lo=mx+Math.min(p,s),hi=mx+Math.max(p,s);return A>0?{kind:'between',lo:lo,hi:hi}:{kind:'outside',lo:lo,hi:hi}}
+function wald(b,y0,k){if(Math.abs(b)<1e-12)return null;var x=mx+(y0-50)/b,m=half(x,k)/Math.abs(b);return{x:x,lo:x-m,hi:x+m}}
+D.buttons('ui',['One reading','Average of many'],function(k){one=k?0:1;draw()},{pick:0,label:'What the new voltage is'});
+var sy=D.slider('ui',{id:'y0',label:'Voltage',min:20,max:80,step:1,value:y0,on:function(v){y0=v;draw()}});
+D.slider('ui',{id:'slope',label:'Slope',min:0,max:1.5,step:.05,value:b,show:function(v){return v.toFixed(2)},on:function(v){b=v;draw()}});
+var P=D.plot('cv',{x:[LO,HI],y:[0,100],ratio:.74,pad:[34,12,12,36]}),H=D.plot('h',{x:[LO,HI],y:[0,4],ratio:.24,pad:[34,12,4,6]});
+function parts(v){return v.kind=='between'?[[v.lo,v.hi]]:v.kind=='outside'?[[-1e9,v.lo],[v.hi,1e9]]:v.kind=='below'?[[-1e9,v.hi]]:v.kind=='above'?[[v.lo,1e9]]:[[-1e9,1e9]]}
+function bar(y,a,col){a.forEach(function(s){var p=Math.max(LO,s[0]),q=Math.min(HI,s[1]);if(p<q)H.line([p,y],[q,y],col,8);var g=H.g;[[s[0]<LO,LO,1],[s[1]>HI,HI,-1]].forEach(function(e){if(!e[0]||(p>=q))return;var X=H.X(e[1]),Y=H.Y(y);g.fillStyle='#fff';g.fillRect(X-(e[2]<0?9:0),Y-9,9,18);g.beginPath();g.moveTo(X,Y);g.lineTo(X+e[2]*11,Y-8);g.lineTo(X+e[2]*11,Y+8);g.closePath();g.fillStyle=col;g.fill()})})}
+function f1(v){return v.toFixed(1).replace(/^-0\.0$/,'0.0').replace(/^-/,'\u2212').replace(/\B(?=(\d{3})+\.)/g,',')}function f2(v){return v.toFixed(2).replace(/^-0\.00$/,'0.00').replace(/^-/,'\u2212')}
+function draw(){var v=inv(b,y0,one),w=wald(b,y0,one),s=parts(v),line=function(x){return 50+b*(x-mx)},up=[],dn=[],x;P.begin().axes([20,40,60,80,100],[0,25,50,75,100],'temperature in degrees Fahrenheit','');P.text('millivolts',LO,100,D.ink2,'left',12,8,8);P.clip();
+ s.forEach(function(q){P.rect(Math.max(LO,q[0]),0,Math.min(HI,q[1]),y0,'rgba(47,125,79,.13)')});
+ for(i=0;i<=100;i++){x=LO+(HI-LO)*i/100;up.push([x,line(x)+half(x,one)]);dn.unshift([x,line(x)-half(x,one)])}P.path(up.concat(dn),null,0,'rgba(42,120,214,.2)');P.path(up,D.blue,1.5).path(dn,D.blue,1.5);P.line([LO,line(LO)],[HI,line(HI)],D.ink,2.5);
+ X.forEach(function(x,i){P.dot(x,line(x)+E[i],D.gray,4.5,'s','#fff')});
+ P.line([LO,y0],[HI,y0],D.green,2,[6,4]);s.forEach(function(q){var p=Math.max(LO,q[0]),t=Math.min(HI,q[1]);if(p<t)P.line([p,y0],[t,y0],D.green,5);q.forEach(function(e){if(e>LO&&e<HI)P.line([e,0],[e,y0],D.green,2).dot(e,y0,D.green,5)})});
+ if(w&&w.x>LO&&w.x<HI)P.line([w.x,0],[w.x,y0],D.ink,1.5,[3,4]).dot(w.x,y0,D.ink,6,'o','#fff');P.g.restore();
+ H.begin();H.text('read from the band',LO,3.55,D.ink2,'left',12,0,0);bar(2.6,s,D.green);H.text(w?'formula: estimate ± margin':'formula: not possible at slope 0',LO,1.6,D.ink2,'left',12,0,0);if(w){bar(.6,[[w.lo,w.hi]],D.purple);if(w.x>LO&&w.x<HI){H.dot(w.x,.6,D.ink,5,'o','#fff');H.dot(w.x,2.6,D.ink,5,'o','#fff')}}
+ var se=TC*S/Math.sqrt(Sxx),inc=b-se<=0,who=one?'This reading of ':'An average voltage of ';
+ D.say('a',who+y0+' fits '+(v.kind=='between'?'temperatures from '+f1(v.lo)+' to '+f1(v.hi)+' degrees, with 95% confidence.':v.kind=='outside'?'every temperature below '+f1(v.lo)+' and every one above '+f1(v.hi)+' degrees. That is not a usable interval.':v.kind=='all'?'every temperature. Nothing can be ruled out.':v.kind=='below'?'every temperature below '+f1(v.hi)+' degrees, without a lower end.':'every temperature above '+f1(v.lo)+' degrees, without an upper end.'));
+ D.say('b','The 95% interval for the slope runs from '+f2(b-se)+' to '+f2(b+se)+' millivolts per degree. '+(inc?'It includes zero, so the voltage may not depend on temperature at all, and the interval for the temperature does not close.':'It leaves zero out, so the interval for the temperature has two ends.'));
+ var far=!w?0:v.kind!='between'?2:Math.max(Math.abs(w.lo-v.lo),Math.abs(w.hi-v.hi))>1?1:0;
+ D.say('c',!w?'The formula divides by the slope. With a slope of zero it gives no estimate.':'The formula takes the best estimate, '+f1(w.x)+', plus or minus a margin and gives '+f1(w.lo)+' to '+f1(w.hi)+'. '+(far==2?'It has two ends only because it does not check whether the slope could be zero.':far?'It is an approximation, and here it differs from the band. The difference shrinks as the slope gets clearer.':'With a slope this clear, the two methods nearly agree.'));
+ D.say('d',v.kind=='between'&&(v.lo<40||v.hi>80)?'The sensor was tried only from 40 to 80 degrees. Part of this interval lies outside, where nobody has checked the line.':'');
+ window.T={inv:inv,wald:wald,state:function(){return{b:b,y0:y0,one:one,v:v,w:w,se:se,Y:X.map(function(x,i){return line(x)+E[i]}),X:X}}}}
+P.drag({points:function(){var a=[];for(var v=LO;v<=HI;v+=4)a.push([v,y0]);return a},move:function(i,x,y){y0=Math.round(Math.max(20,Math.min(80,y)));sy.set(y0);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

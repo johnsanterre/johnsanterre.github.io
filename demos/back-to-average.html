@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Extremes drift back</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 0;font-size:13px}.leg span{white-space:nowrap}.leg i{font-style:normal}</style></head><body><main>
+<h1>Extremes drift back</h1>
+<p>Two hundred people play two rounds of darts. Nobody practices or gets advice in between. A score is part lasting skill and part luck of the day. Drag the orange cutoff to choose the people with extreme scores in one round, and see how they did in the other.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Scores of 200 people in round 1 and round 2, with a cutoff, the least squares line and the line of equal scores"></canvas><canvas id="h" aria-label="The chosen people's scores in round 1 above and round 2 below, joined by lines"></canvas><p class="leg"><span>Solid: least squares line.</span> &nbsp;<span>Dashed: same score twice.</span> &nbsp;<span><i style="color:#c2571a">■</i> chosen</span> &nbsp;<span><i style="color:#8a887f">●</i> not chosen</span> &nbsp;<span><i style="color:#2a78d6">▲</i> average of the chosen</span></p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a" class="k"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Choose by round 2 and look back at round 1. Can practice or tiredness explain what you see? Then find the setting where nobody drifts. A coach shouts at the lowest scorers, and they do better in the next round. What would the coach need to compare them with?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=200,seed=7,Z,sh=.5,cut=62,low=0,on2=0;
+// three columns with mean 0, standard deviation 1 and no correlation with each other, so that r equals the share of skill exactly
+function make(){var r=D.rng(seed*7919),c=[[],[],[]],i;for(i=0;i<N;i++)c.forEach(function(a){a.push(r.n())});c.forEach(function(a,k){var m=a.reduce(function(s,v){return s+v},0)/N;for(i=0;i<N;i++)a[i]-=m;for(var j=0;j<k;j++){var q=0;for(i=0;i<N;i++)q+=a[i]*c[j][i]/(N-1);for(i=0;i<N;i++)a[i]-=q*c[j][i]}var s=0;a.forEach(function(v){s+=v*v});s=Math.sqrt(s/(N-1));for(i=0;i<N;i++)a[i]/=s});Z=c}make();
+function pts(){var a=Math.sqrt(sh),b=Math.sqrt(1-sh);return Z[0].map(function(s,i){return[50+10*(a*s+b*Z[1][i]),50+10*(a*s+b*Z[2][i])]})}
+function calc(){var X=pts(),j=on2?1:0,mx=0,my=0,xx=0,xy=0,yy=0;X.forEach(function(p){mx+=p[j]/N;my+=p[1-j]/N});X.forEach(function(p){xx+=(p[j]-mx)*(p[j]-mx);yy+=(p[1-j]-my)*(p[1-j]-my);xy+=(p[j]-mx)*(p[1-j]-my)});
+ var C=X.filter(function(p){return low?p[j]<=cut:p[j]>=cut}),m=[0,0];C.forEach(function(p){m[0]+=p[0]/C.length;m[1]+=p[1]/C.length});return{X:X,C:C,m:m,b:xy/xx,r:xy/Math.sqrt(xx*yy),mx:mx,my:my,sd:[Math.sqrt(xx/(N-1)),Math.sqrt(yy/(N-1))]}}
+D.buttons('ui',['Highest','Lowest'],function(k){if(k!=low){low=k;cut=100-cut;sc.set(cut)}draw()},{pick:0,label:'Which people to choose'});
+D.buttons('ui',['By round 1','By round 2'],function(k){on2=k;draw()},{pick:0,label:'Which round decides'});
+var sc=D.slider('ui',{id:'cut',label:'Cutoff',min:25,max:75,step:1,value:cut,on:function(v){cut=v;draw()}});
+D.slider('ui',{id:'sh',label:'Skill share',min:0,max:1,step:.05,value:sh,show:function(v){return D.pct(v)},on:function(v){sh=v;draw()}});
+D.buttons('ui',['New 200 people'],function(){seed++;make();draw()});
+var P=D.plot('cv',{x:[15,85],y:[15,85],ratio:.74,pad:[58,12,12,36]}),H=D.plot('h',{x:[15,85],y:[0,1],ratio:.29,pad:[58,12,20,22]});
+function where(v){var d=Math.abs(v-50);return d<.05?'exactly at the average':D.fmt(d,1)+(d.toFixed(1)==='1.0'?' point ':' points ')+(v>50?'above':'below')+' the average'}
+function draw(){var o=calc(),j=on2?1:0,T=[20,35,50,65,80],n=o.C.length;P.begin().axes(T,T,'round 1 score','round 2 score');P.clip();
+ var F='rgba(194,87,26,.08)';if(on2)P.rect(15,low?15:cut,85,low?cut:85,F);else P.rect(low?15:cut,15,low?cut:85,85,F);
+ P.line([15,15],[85,85],D.ink2,1.5,[6,5]);o.X.forEach(function(p){var c=low?p[j]<=cut:p[j]>=cut;P.dot(p[0],p[1],c?D.orange:'rgba(138,136,127,.6)',c?4:3.2,c?'s':'o')});
+ var l=function(v){var w=50+o.b*(v-50);return on2?[w,v]:[v,w]};P.line(l(15),l(85),'#fff',6).line(l(15),l(85),D.ink,3);
+ if(on2)P.line([15,cut],[85,cut],D.orange,3).dot(82,cut,D.orange,9,'o','#fff');else P.line([cut,15],[cut,85],D.orange,3).dot(cut,18,D.orange,9,'o','#fff');
+ if(n)P.dot(o.m[0],o.m[1],D.blue,10,'t','#fff');P.g.restore();
+ H.begin();T.forEach(function(v){H.line([v,0],[v,1],v==50?D.line:D.grid,v==50?2:1).text(D.fmt(v),v,0,D.ink2,'center',12,0,12)});H.text('round 1',15,1,D.ink2,'right',12,-6,0).text('round 2',15,0,D.ink2,'right',12,-6,0);
+ H.clip();H.g.globalAlpha=n>60?.25:.5;o.C.forEach(function(p){H.line([p[0],1],[p[1],0],D.orange,1.2)});H.g.globalAlpha=1;H.g.restore();
+ if(n){H.line([o.m[0],1],[o.m[1],0],'#fff',7).line([o.m[0],1],[o.m[1],0],D.blue,4).dot(o.m[0],1,D.blue,8,'t','#fff').dot(o.m[1],0,D.blue,8,'t','#fff')}
+ var A=['round 1','round 2'],p=A[j],q=A[1-j],b=o.b;
+ D.say('a',!n?'Nobody scored '+(low?'at or below ':'at or above ')+cut+' in '+p+'. Move the cutoff.':(n==1?'The one person':'The '+n+' people')+' chosen on '+p+(n==1?' was ':' were on average ')+where(o.m[j])+' in that round and '+where(o.m[1-j])+' in '+q+'.');
+ D.say('b','The correlation r is '+D.fmt(o.r)+'. Both rounds have the same spread, so r is also the slope of the line'+(on2?', read from round 2 to round 1. ':'. ')+(b>.995?'Luck plays no part, so everyone repeats the same score.':b<.005?'One round tells you nothing about the other, so the best guess for anyone is the average, 50.':'It turns a lead of 10 points in '+p+' into an expected lead of '+D.fmt(10*b,1)+' in '+q+'.'));
+ D.say('c',b>.995?'With no luck there is nothing to drift.':'The crowd as a whole does not close in. Its average is 50 and its standard deviation is 10 in both rounds.');
+ window.T={state:function(){return{X:o.X,n:n,m:o.m,b:o.b,r:o.r,sd:o.sd,cut:cut,low:low,on2:on2,sh:sh}}}}
+P.drag({points:function(){var a=[];for(var v=15;v<=85;v+=3)a.push(on2?[v,cut]:[cut,v]);return a},move:function(i,x,y){cut=Math.round(Math.max(25,Math.min(75,on2?y:x)));sc.set(cut);draw()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>None alone, but together</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7em 1fr 3.4em}#tab{margin-bottom:8px}tr.on th,tr.on td{background:#eef4fb}canvas{cursor:default}#bars{cursor:pointer;touch-action:auto}#cv{touch-action:auto}</style></head><body><main>
+<h1>None alone, but together</h1>
+<p>A cyclist predicts the minutes of a ride from its distance and its climbing. Longer rides also tend to climb more. The "Real effect" is the time that each mile, and each 100 feet of climbing, truly adds. Drop one predictor, or both, and see how far the leftover variation rises. The F test asks whether chance alone would explain that rise.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Rides by distance and climbing, showing how closely the two predictors move together"></canvas><canvas id="bars" aria-label="Leftover sum of squares for the full model and for the models without distance, without climbing and without both"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"><tr><th scope="col">Drop</th><th scope="col">Rise</th><th scope="col">F</th><th scope="col">p-value</th></tr><tr><th scope="row">distance</th><td></td><td></td><td></td></tr><tr><th scope="row">climbing</th><td></td><td></td><td></td></tr><tr><th scope="row">both</th><td></td><td></td><td></td></tr></table><p id="one"></p><p id="all"></p></div></div></div>
+<p class="try"><b>Try this</b>At the start, would you delete both predictors because neither p-value is small? Lower "Move together" to 0 and watch the first two rows. Then set the real effect to 0. Which row should you read before you remove a pair of predictors, and why?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// the F distribution from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function pF(F,a,b){return F<=0?1:ib(b/2,a/2,b/(b+a*F))}
+
+var r12=.94,E=5,n=30,pick=0,Z,C,ND=['distance','climbing','both'];
+// two columns with mean 0, spread 1 and no correlation at all in the sample, so that the slider sets the sample correlation exactly
+function make(){var r=D.rng(14),a=[],b=[],e=[],i;for(i=0;i<n;i++){a.push(r.n());b.push(r.n());e.push(r.n())}
+ function std(v){var m=v.reduce(function(s,x){return s+x},0)/n;v=v.map(function(x){return x-m});var s=Math.sqrt(v.reduce(function(s,x){return s+x*x},0)/(n-1));return v.map(function(x){return x/s})}
+ a=std(a);b=std(b);var d=0;a.forEach(function(x,i){d+=x*b[i]/(n-1)});Z=[a,std(b.map(function(x,i){return x-d*a[i]})),e]}
+function dot(a,b){var s=0;for(var i=0;i<a.length;i++)s+=a[i]*b[i];return s}function cen(v){var m=v.reduce(function(s,x){return s+x},0)/v.length;return v.map(function(x){return x-m})}
+function calc(){var q=Math.sqrt(1-r12*r12),z2=Z[0].map(function(v,i){return r12*v+q*Z[1][i]}),x=Z[0].map(function(v){return 6+v}),c=z2.map(function(v){return 400+100*v}),y=x.map(function(v,i){return 50+E*(v-6)+E*(c[i]-400)/100+8*Z[2][i]});
+ var X=cen(x),K=cen(c),Y=cen(y),a=dot(X,X),b=dot(X,K),d=dot(K,K),g=dot(X,Y),h=dot(K,Y),t=dot(Y,Y),D0=a*d-b*b,b1=(g*d-h*b)/D0,b2=(h*a-g*b)/D0,full=t-b1*g-b2*h,sse=[t-h*h/d,t-g*g/a,t],df=[1,1,2],o={x:x,c:c,y:y,b1:b1,b2:b2,full:full,sse:sse,df2:n-3,r:b/Math.sqrt(a*d)};
+ o.F=sse.map(function(s,i){return(s-full)/df[i]/(full/(n-3))});o.p=o.F.map(function(f,i){return pF(f,df[i],n-3)});return o}
+var B=D.buttons('ui',['Drop distance','Drop climbing','Drop both'],function(k){pick=k;draw()},{pick:0,label:'Predictors to drop'});
+D.slider('ui',{id:'r',label:'Move together',min:0,max:.98,step:.02,value:r12,on:function(v){r12=v;draw()}});
+D.slider('ui',{id:'e',label:'Real effect',min:0,max:10,step:1,value:E,show:function(v){return v+' min'},on:function(v){E=v;draw()}});
+D.slider('ui',{id:'n',label:'Rides',min:15,max:100,step:5,value:n,on:function(v){n=v;make();draw()}});
+var P=D.plot('cv',{x:[2.8,9.2],y:[80,720],ratio:.5,pad:[44,12,12,38]}),Q=D.plot('bars',{x:[0,1],y:[0,4],ratio:.42,pad:[112,14,30,8]});
+function pv(p){return p<.001?'< 0.001':p.toFixed(3)}function n0(v){return D.fmt(v,0)}
+function draw(){C=calc();P.begin().axes([3,5,7,9],[200,400,600],'distance (miles)','climbing (feet)');P.clip();C.x.forEach(function(v,i){P.dot(v,C.c[i],D.blue,5)});P.g.restore();
+ var top=C.sse[2]*1.02,w=[C.full].concat(C.sse),nm=['full model','without distance','without climbing','without both'];Q.begin();Q.text('leftover sum of squares',0,4,D.ink2,'left',12,0,-14);
+ w.forEach(function(s,i){var y=3.5-i;Q.rect(0,y-.32,C.full/top,y+.32,D.gray);if(i&&s>C.full)Q.rect(C.full/top,y-.32,s/top,y+.32,i-1==pick?D.orange:'#e3b79f');Q.text(nm[i],0,y,i-1==pick?D.ink:D.ink2,'right',12,-6,0,i-1==pick)});
+ Q.line([C.full/top,.1],[C.full/top,3.9],D.ink,1,[4,4]);
+ [].slice.call(document.querySelectorAll('#tab tr')).slice(1).forEach(function(t,i){t.className=i==pick?'on':'';var c=t.querySelectorAll('td');c[0].textContent=n0(C.sse[i]-C.full);c[1].textContent=C.F[i].toFixed(2);c[2].textContent=pv(C.p[i])});
+ var k=pick,s=C.p.map(function(p){return p<.05}),inf=1/Math.sqrt(1-r12*r12),df=k==2?2:1;
+ D.say('one',(k==2?'Without both, every ride gets the average. ':'With '+ND[1-k]+' still in the model, dropping '+ND[k]+' is a test of one slope, and its F is the square of the t statistic. ')+'This F has '+df+' and '+C.df2+' degrees of freedom.');
+ var u=inf>=1.05?' Moving together makes the standard error of each slope '+inf.toFixed(1)+' times as large.':'';
+ D.say('all',(s[2]&&!s[0]&&!s[1]?'Neither predictor is significant alone, yet the pair matters. Either one can stand in for the other, so only losing both costs a lot.':s[2]&&s[0]&&s[1]?'Each predictor adds something that the other does not, and the pair matters too.':s[2]?'The pair matters. Here '+ND[s[0]?0:1]+' is significant with '+ND[s[0]?1:0]+' in the model, and '+ND[s[0]?1:0]+' is not significant with '+ND[s[0]?0:1]+' in the model.':s[0]||s[1]?'One slope is significant alone, but the test of the pair is not. The two tests answer different questions and can disagree.':'Neither the single tests nor the test of the pair finds evidence that these predictors help.')+u);
+}
+Q.drag({press:function(x,y){var i=3-Math.floor(y);if(i>=1&&i<=3){pick=i-1;B.set(pick);draw()}}});
+make();D.ready(draw);window.T={state:function(){return Object.assign({pick:pick,n:n,r12:r12,E:E},C)},pF:pF};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

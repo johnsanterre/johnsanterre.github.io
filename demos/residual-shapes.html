@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What the leftovers say</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}label{grid-template-columns:6.6em 1fr 3.4em}</style></head><body><main>
+<h1>What the leftovers say</h1>
+<p>Each dot is a made-up delivery, with its distance and the minutes it took. The lower picture shows only what the straight line leaves over: the actual minutes minus the minutes on the line. These leftovers are the residuals. Bend the truth or let the spread grow, and compare the two pictures.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Deliveries by distance and minutes with the fitted straight line"></canvas><canvas id="rs" aria-label="The residual of each delivery by distance, with the average residual in each third of the deliveries"></canvas><p class="leg"><span style="color:#c2571a">■</span> the marked delivery, in both pictures &nbsp; <b>▬</b> average residual of each third</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Look at the upper picture alone. Would you have trusted the line? Then change only "Minutes per mile". What happens to the lower picture, and why? Last, set "Bend" and "Spread grows" to zero and press "New deliveries" several times. How much pattern does chance make by itself?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// tail areas of t and F from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function pF(f,d1,d2){return ib(d2/2,d1/2,d2/(d2+d1*f))}
+function pt(p){return p<.001?'below 0.001':p.toFixed(3)}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function fit(x,y){var n=x.length,mx=sum(x)/n,my=sum(y)/n,xx=0,xy=0,s=0;x.forEach(function(v,i){xx+=(v-mx)*(v-mx);xy+=(v-mx)*(y[i]-my)});var m=xy/xx,a=my-m*mx,e=y.map(function(v,i){return v-a-m*x[i]});e.forEach(function(v){s+=v*v});return{n:n,mx:mx,my:my,xx:xx,m:m,a:a,e:e,sse:s,s:Math.sqrt(s/(n-2))}}
+
+var N=60,seed=10,bend=-12,fan=0,slope=9,sel=30,Z,L={};
+function make(){var r=D.rng(seed*37),i;Z=[];for(i=0;i<N;i++)Z.push([.5+9.5*(i+r())/N,r.n()])}
+function data(){return{x:Z.map(function(z){return z[0]}),y:Z.map(function(z){var u=(z[0]-5.25)/4.75;return 20+slope*z[0]+bend*(u*u-1/3)+3*(1+.9*fan*u)*z[1]})}}
+function calc(){var d=data(),o=fit(d.x,d.y),e=o.e,n=N,q=fit(d.x,d.x.map(function(v){return v*v})).e,qq=0,qe=0,sst=0;q.forEach(function(v,i){qq+=v*v;qe+=v*e[i]});d.y.forEach(function(v){sst+=(v-o.my)*(v-o.my)});
+ var c=qe/qq,s2=o.sse-qe*qe/qq,F=qe*qe/qq/(s2/(n-3)),left=e.map(function(v,i){return v-c*q[i]}),k=n/3,avg=[0,1,2].map(function(g){return sum(e.slice(g*k,g*k+k))/k}),rms=[0,1,2].map(function(g){return Math.sqrt(sum(left.slice(g*k,g*k+k).map(function(v){return v*v}))/k)});
+ o.x=d.x;o.y=d.y;o.r2=1-o.sse/sst;o.c=c;o.t=Math.sign(c)*Math.sqrt(F);o.p=pF(F,1,n-3);o.avg=avg;o.rms=rms;return o}
+D.slider('ui',{id:'bend',label:'Bend',min:-15,max:15,step:1,value:bend,on:function(v){bend=v;draw()}});
+D.slider('ui',{id:'fan',label:'Spread grows',min:0,max:1,step:.1,value:fan,show:D.pct,on:function(v){fan=v;draw()}});
+D.slider('ui',{id:'slope',label:'Minutes per mile',min:2,max:10,step:1,value:slope,on:function(v){slope=v;draw()}});
+L.sel=D.slider('ui',{id:'sel',label:'Marked delivery',min:1,max:N,step:1,value:sel+1,on:function(v){sel=v-1;draw()}});
+D.buttons('ui',['New deliveries'],function(){seed++;make();draw()});
+var P=D.plot('cv',{x:[0,10.5],y:[0,150],ratio:.52,pad:[36,12,12,24]}),R=D.plot('rs',{x:[0,10.5],y:[-26,26],ratio:.52,pad:[36,12,12,36]}),O;
+function f1(v){return v.toFixed(1).replace(/^-0\.0$/,'0.0')}
+function draw(){var o=O=calc(),i=sel;
+ P.begin().axes([0,2,4,6,8,10],[0,50,100,150]);P.text('minutes',0,150,D.ink2,'left',12,8,10);P.clip();P.line([0,o.a],[10.5,o.a+10.5*o.m],D.ink,2);o.x.forEach(function(v,j){if(j!=i)P.dot(v,o.y[j],D.blue,3.5)});P.line([o.x[i],o.y[i]],[o.x[i],o.a+o.m*o.x[i]],D.orange,3).dot(o.x[i],o.y[i],D.orange,6.5,'s','#fff');P.g.restore();
+ R.begin().axes([0,2,4,6,8,10],[-20,-10,0,10,20],'distance in miles','');R.text('minutes above or below the line',0,26,D.ink2,'left',12,8,10);R.clip();R.line([0,0],[10.5,0],D.ink,2);
+ [0,1,2].forEach(function(g){R.line([o.x[g*20],o.avg[g]],[o.x[g*20+19],o.avg[g]],'#fff',8).line([o.x[g*20],o.avg[g]],[o.x[g*20+19],o.avg[g]],D.ink,5)});
+ o.x.forEach(function(v,j){if(j!=i)R.dot(v,o.e[j],D.blue,3.5)});R.line([o.x[i],0],[o.x[i],o.e[i]],D.orange,3).dot(o.x[i],o.e[i],D.orange,6.5,'s','#fff');R.g.restore();
+ D.say('a','The straight line explains '+D.fmt(100*o.r2,1)+'% of the variation in the minutes.');
+ D.say('b','The residuals average '+f1(o.avg[0])+' on the left, '+f1(o.avg[1])+' in the middle and '+f1(o.avg[2])+' on the right. '+(o.p<.05?'That is more of a curve than chance usually makes'+(bend?', and the straight line misses it.':'. Yet the page used a straight line here, so this time chance did it.'):'Chance alone often makes averages like these, so they are no clear sign of a curve.'));
+ var q=o.rms[2]/o.rms[0];D.say('c','Around their own pattern, the deliveries scatter by about '+f1(o.rms[0])+' minutes on the left and '+f1(o.rms[2])+' on the right. '+(q>1.6?'One margin of error for all distances would be too wide for short trips and too narrow for long ones.':q<1/1.6?'In this sample the short trips scatter more.':'One margin of error for all distances is reasonable.'));
+ D.say('d','The marked delivery took '+f1(o.y[i])+' minutes. The line says '+f1(o.y[i]-o.e[i])+', so its residual is '+f1(o.e[i])+'.')}
+function near(p){return function(){return O?O.x.map(function(v,i){return[v,p?O.e[i]:O.y[i]]}):[]}}
+[[P,0],[R,1]].forEach(function(a){var c=a[0].c;c.style.cursor='pointer';c.addEventListener('pointerdown',function(e){var r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,b=30,k=-1;near(a[1])().forEach(function(p,i){var d=Math.hypot(a[0].X(p[0])-X,a[0].Y(p[1])-Y);if(d<b){b=d;k=i}});if(k>=0){sel=k;L.sel.set(k+1);draw()}})});
+make();D.ready(draw);window.T={P:P,R:R,state:function(){return O&&{x:O.x,y:O.y,e:O.e,m:O.m,a:O.a,r2:O.r2,t:O.t,p:O.p,avg:O.avg,rms:O.rms,sel:sel,seed:seed}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

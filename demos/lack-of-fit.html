@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Does a straight line do?</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}label{grid-template-columns:6.6em 1fr 3.4em}</style></head><body><main>
+<h1>Does a straight line do?</h1>
+<p>In a made-up experiment, plants get one of five amounts of water, and several plants get the same amount. Plants with the same water still differ, and the water cannot explain that. So the scatter within a group is the yardstick for how far the group averages may lie from the line. Drag a group up or down, or use "Bend".</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Plant heights at five amounts of water, with the average of each group and the fitted straight line"></canvas><p class="leg"><b>▬</b> group average &nbsp; <span style="color:#c2571a">┃</span> from the average to the line &nbsp; <span style="color:#2a78d6">●</span> one plant</p><canvas id="g" style="cursor:default;touch-action:auto" aria-label="Mean square for lack of fit and mean square for the scatter within groups"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Keep the bend and change only the number of plants for each amount. Can the same curve pass the test once and fail it later? Then go down to one plant for each amount. What is missing? Last, remove the bend and press "New plants" many times. How often does the test object to a line that is right?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// tail areas of t and F from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function pF(f,d1,d2){return ib(d2/2,d1/2,d2/(d2+d1*f))}
+function pt(p){return p<.001?'below 0.001':p.toFixed(3)}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function fit(x,y){var n=x.length,mx=sum(x)/n,my=sum(y)/n,xx=0,xy=0,s=0;x.forEach(function(v,i){xx+=(v-mx)*(v-mx);xy+=(v-mx)*(y[i]-my)});var m=xy/xx,a=my-m*mx,e=y.map(function(v,i){return v-a-m*x[i]});e.forEach(function(v){s+=v*v});return{n:n,mx:mx,my:my,xx:xx,m:m,a:a,e:e,sse:s,s:Math.sqrt(s/(n-2))}}
+
+var K=5,rep=3,sd=3,seed=7,G0=[0,0,0,0,0],bend=3.5,Z,O,L={};
+function make(){var r=D.rng(seed*53),i,j;Z=[];for(i=0;i<K;i++){Z.push([]);for(j=0;j<12;j++)Z[i].push(r.n())}}
+function shape(){G0=[0,1,2,3,4].map(function(i){var u=(i-2)/2;return-bend*(u*u-.5)})}
+function lof(x,y){var g={},o=fit(x,y),pe=0,k=0;x.forEach(function(v,i){(g[v]=g[v]||[]).push(y[i])});Object.keys(g).forEach(function(v){k++;var m=sum(g[v])/g[v].length;g[v].forEach(function(t){pe+=(t-m)*(t-m)})});var d1=k-2,d2=x.length-k,lf=o.sse-pe;if(d2<1)return{o:o,k:k,d1:d1,d2:0,lf:o.sse,pe:0};var F=lf/d1/(pe/d2);return{o:o,k:k,d1:d1,d2:d2,lf:lf,pe:pe,F:F,p:pF(F,d1,d2)}}
+L.b=D.slider('ui',{id:'bend',label:'Bend',min:-8,max:8,step:.5,value:bend,on:function(v){bend=v;shape();draw()}});
+D.slider('ui',{id:'rep',label:'Plants for each amount',min:1,max:12,step:1,value:rep,on:function(v){rep=v;draw()}});
+D.slider('ui',{id:'sd',label:'Scatter in a group',min:.5,max:5,step:.5,value:sd,show:function(v){return D.fmt(v,1)+' cm'},on:function(v){sd=v;draw()}});
+D.buttons('ui',['New plants','No bend'],function(k){if(k){bend=0;L.b.set(0);shape()}else{seed++;make()}draw()});
+var P=D.plot('cv',{x:[.4,5.6],y:[0,60],ratio:.68,pad:[36,12,12,36]}),B=D.plot('g',{x:[0,1],y:[0,2],ratio:.25,pad:[10,12,4,4]});
+function f1(v){return v.toFixed(1)}function f2(v){return v.toFixed(2)}
+function draw(){var x=[],y=[],M=[],i,j;for(i=0;i<K;i++){var s=0;for(j=0;j<rep;j++){var v=15+5*(i+1)+G0[i]+sd*Z[i][j];x.push(i+1);y.push(v);s+=v/rep}M.push(s)}
+ O=lof(x,y);O.x=x;O.y=y;O.M=M;var o=O.o,L0=function(v){return o.a+o.m*v};
+ P.begin().axes([1,2,3,4,5],[0,20,40,60],'cups of water a week','');P.text('height in cm',.4,60,D.ink2,'left',12,8,10);P.clip();P.line([.4,L0(.4)],[5.6,L0(5.6)],D.ink,2);
+ x.forEach(function(v,n){var j=n%rep;P.dot(v-(rep>1?.27-.2*j/(rep-1):.12),y[n],D.blue,4)});M.forEach(function(m,i){P.line([i+1,m],[i+1,L0(i+1)],D.orange,5).line([i+.7,m],[i+1.3,m],D.ink,4)});P.g.restore();
+ var a=O.lf/O.d1,b=O.d2?O.pe/O.d2:0,top=Math.max(a,b,1e-9);B.begin();[['Averages against the line, mean square',a,D.orange,1],['Plants within a group, mean square',b,D.blue,1]].forEach(function(r,i){var y=1.12-i;B.rect(0,y,1,y+.32,'#efeee9').rect(0,y,r[1]/top,y+.32,r[2]).text(r[0],0,y+.6,D.ink,'left',12.5).text(i&&!O.d2?'none':f2(r[1]),1,y+.6,D.ink,'right',13,0,0,true)});
+ if(!O.d2){D.say('a','With one plant for each amount, there is no scatter within groups.');D.say('b','The points still miss the line, but nobody can say whether that is a curve or ordinary differences between plants. The test needs repeats.');D.say('c','')}
+ else{D.say('a','F = '+f2(a)+' / '+f2(b)+' = '+f2(O.F)+', with '+O.d1+' and '+O.d2+' degrees of freedom. The p-value is '+pt(O.p)+'.');
+ D.say('b',O.p<.05?'The group averages lie farther from the line than the scatter within groups explains. '+(G0.some(function(v){return Math.abs(v)>1e-9})?'This is evidence that a straight line does not describe the averages.':'Yet the page used a straight line here, so this is a false alarm.'):'The group averages lie about as far from the line as the scatter within groups could explain. The test finds no clear lack of fit.');
+ D.say('c',O.p<.05?'The test does not say what would describe them better. Look at the pattern of the orange bars for that.':'That does not prove that the line is right. '+(rep<5?'With so few plants, the test can easily miss a real curve.':'A small curve can still go unnoticed.'))}
+ window.T={P:P,lof:lof,state:function(){return{x:O.x,y:O.y,M:O.M,F:O.F,p:O.p,lf:O.lf,pe:O.pe,d1:O.d1,d2:O.d2,m:O.o.m,a:O.o.a,bend:bend}}}}
+P.drag({points:function(){return O?O.M.map(function(m,i){return[i+1,m]}):[]},move:function(i,x,y){G0[i]+=Math.max(3,Math.min(57,y))-O.M[i];draw()}});
+shape();make();D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

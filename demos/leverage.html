@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Far out, or far off?</title><link rel="stylesheet" href="demo.css"><style>.leg{margin:4px 0 8px;font-size:13px}label{grid-template-columns:6.6em 1fr 3.4em}</style></head><body><main>
+<h1>Far out, or far off?</h1>
+<p>Each dot is a made-up coffee stand, with the people who pass in an hour and the cups it sells. Drag the orange square. The black line uses all of the stands. The dashed green line leaves the orange stand out. Three measures describe that one stand, and they answer three different questions.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Coffee stands by people passing and cups sold, with one stand that can be dragged, and the fitted line with and without it"></canvas><p class="leg"><b>━</b> line with the orange stand &nbsp; <span style="color:#2f7d4f">╍</span> line without it</p><canvas id="g" style="cursor:default;touch-action:auto" aria-label="Leverage, studentized residual and Cook's distance of the orange stand, each with a common rule of thumb"></canvas><p class="leg">In the bars, the upright mark is a common rule of thumb: 4 divided by the number of stands, 2, and 1.</p></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the stand straight up and down. Which measure never changes? Then find a place with high leverage where Cook's distance is almost zero. Last, put the stand far to the right and low. Why does the black line miss it by less than the green one does?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// tail areas of t and F from the incomplete beta function (continued fraction)
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5-(x+.5)*Math.log(x+5.5),s=1.000000000190015;c.forEach(function(v){s+=v/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,q,e;d=1/d;h=d;for(m=1;m<300;m++){q=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+q*d);c=1+q/c;h*=d*c;q=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+q*d);c=1+q/c;e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,1-x)/b}
+function pF(f,d1,d2){return ib(d2/2,d1/2,d2/(d2+d1*f))}
+function pt(p){return p<.001?'below 0.001':p.toFixed(3)}
+function sum(a){return a.reduce(function(s,v){return s+v},0)}
+function fit(x,y){var n=x.length,mx=sum(x)/n,my=sum(y)/n,xx=0,xy=0,s=0;x.forEach(function(v,i){xx+=(v-mx)*(v-mx);xy+=(v-mx)*(y[i]-my)});var m=xy/xx,a=my-m*mx,e=y.map(function(v,i){return v-a-m*x[i]});e.forEach(function(v){s+=v*v});return{n:n,mx:mx,my:my,xx:xx,m:m,a:a,e:e,sse:s,s:Math.sqrt(s/(n-2))}}
+
+var X=[2,2.6,3.3,4,4.4,5.1,5.8,6.3,7,7.7,8.4],E=[3,-5,4,-2,6,-6,1,5,-4,-3,2],Y=X.map(function(v,i){return 18+5*v+E[i]}),px=17,py=45,O,L={};
+// leverage, the two studentized residuals and Cook's distance of the last point
+function calc(x,y){var o=fit(x,y),n=x.length,i=n-1,h=1/n+(x[i]-o.mx)*(x[i]-o.mx)/o.xx,e=o.e[i],w=fit(x.slice(0,i),y.slice(0,i)),r=e/(o.s*Math.sqrt(1-h));return{n:n,m:o.m,a:o.a,s:o.s,h:h,e:e,r:r,t:e/(w.s*Math.sqrt(1-h)),d:r*r/2*h/(1-h),wm:w.m,wa:w.a,ws:w.s,gap:y[i]-w.a-w.m*x[i]}}
+function go(){L.x.set(px);L.y.set(py);draw()}
+D.buttons('ui',['Far and low','Far, on the line','Middle and high'],function(k){px=[17,17,5][k];py=k==1?Math.round(fit(X,Y).a+17*fit(X,Y).m):[45,0,85][k];go()});
+L.x=D.slider('ui',{id:'px',label:'People passing',min:0,max:20,step:.1,value:px,show:function(v){return D.fmt(v*10,0)},on:function(v){px=v;draw()}});
+L.y=D.slider('ui',{id:'py',label:'Cups sold',min:0,max:130,step:1,value:py,on:function(v){py=v;draw()}});
+var P=D.plot('cv',{x:[0,20.5],y:[0,130],ratio:.62,pad:[36,12,12,36]}),G=D.plot('g',{x:[0,1],y:[0,3],ratio:.34,pad:[10,12,4,4]});
+function f2(v){return v.toFixed(2).replace(/^-0\.00$/,'0.00')}
+function draw(){var o=O=calc(X.concat([px]),Y.concat([py]));
+ P.begin().axes([0,5,10,15,20],[0,40,80,120],'people passing in an hour','',function(v){return D.fmt(v*10,0)});P.text('cups sold',0,130,D.ink2,'left',12,8,10);P.clip();P.line([0,o.wa],[20.5,o.wa+20.5*o.wm],D.green,2.5,[8,5]).line([0,o.a],[20.5,o.a+20.5*o.m],D.ink,2.5);P.line([px,py],[px,o.a+o.m*px],D.orange,2,[3,3]);X.forEach(function(v,i){P.dot(v,Y[i],D.blue,5)});P.dot(px,py,D.orange,9,'s','#fff');P.g.restore();
+ // each bar runs on its own scale; the mark is a rule of thumb, and a value beyond the scale fills the bar
+ G.begin();[['Leverage',o.h,1,4/o.n,f2(o.h)],['Studentized residual, size',Math.abs(o.t),6,2,f2(Math.abs(o.t))],["Cook's distance",o.d,3,1,f2(o.d)]].forEach(function(b,i){var y=2.12-i,v=Math.min(1,b[1]/b[2]);G.rect(0,y,1,y+.3,'#efeee9');G.rect(0,y,v,y+.3,b[1]>b[3]?D.orange:D.gray);G.line([b[3]/b[2],y-.1],[b[3]/b[2],y+.4],D.ink,2);G.text(b[0],0,y+.58,D.ink,'left',12.5).text(b[4]+(b[1]>b[2]?', off the scale':''),1,y+.58,D.ink,'right',13,0,0,true)});
+ var far=o.h>4/o.n,off=Math.abs(o.t)>2,inf=o.d>1;
+ D.say('a','Leverage asks how far out the stand is from left to right. It is '+f2(o.h)+', which is '+(far?'high':'not high')+' for '+o.n+' stands.');
+ D.say('b','The studentized residual asks how far off the line the stand is, with the spread taken from the other stands. It is '+f2(o.t)+', so this stand is '+(off?'unusual for its place.':'not unusual for its place.')+' The line without it misses by '+Math.abs(o.gap).toFixed(1)+' cups. The line with it misses by '+Math.abs(o.e).toFixed(1)+', because the stand pulls the line toward itself.');
+ var ch='The slope goes from '+f2(o.wm)+' cups for every 10 people without the stand to '+f2(o.m)+' with it. ';D.say('c',"Cook's distance asks how much all of the fitted values move when the stand is left out. It is "+f2(o.d)+'. '+ch+(inf?'This one stand decides much of the story.':o.d>4/o.n?'The stand has some influence and deserves a look.':'The stand changes little'+(far&&!off?', although it is far out.':off&&!far?', although it is far off the line.':'.')));
+ window.T={P:P,calc:calc,state:function(){return{x:X.concat([px]),y:Y.concat([py]),o:O,far:far,off:off,inf:inf}}}}
+P.drag({points:function(){return[[px,py]]},move:function(i,x,y){px=Math.round(Math.min(20,x)*10)/10;py=Math.round(y);go()}});D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
