@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Shuffle the labels</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Shuffle the labels</h1>
+<p>Eight seedlings were given to two soils by chance, four to each. Here are their heights after a month. Suppose the soil makes no difference to any plant. Then each plant would have the same height with either label, and we may deal the labels again. Drag a triangle or a circle in the top row to change a height.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Heights of eight plants, first with the labels as they happened and then with the labels of the latest shuffle"></canvas><canvas id="cv2" aria-label="Differences between the soils from all shuffles, with the real difference and the same distance on the other side marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the plants until the new soil wins as clearly as it can. How small does the exact p-value get, and why can it go no lower with eight plants? What would the p-value be after a few shuffles if you forgot to count the real deal, and why would that number be a poor answer?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var X=[33,39,42,47,22,27,31,37],Z,r,NM=['new soil','usual soil'],REAL=[1,1,1,1,0,0,0,0],ALL=[];
+D.buttons('ui',['Shuffle once','Shuffle 100 times','Start over'],function(b){if(b==2){Z=[];r=D.rng(8)}else add(b?100:1);draw()});
+D.buttons('ui',['Put the plants back'],function(){X=[33,39,42,47,22,27,31,37];draw()});
+// every way to give four of the eight plants the label "new soil"
+for(var b=0;b<256;b++){var t=[],c=0;for(var i=0;i<8;i++){t.push(b>>i&1);c+=b>>i&1}if(c==4)ALL.push(t)}
+function add(n){while(n--&&Z.length<5000)Z.push(r.shuffle(REAL.slice()))}
+// four times the difference in averages. Heights are whole numbers, so ties are exact and never lost to rounding.
+function d4(t){var s=0;for(var i=0;i<8;i++)s+=t[i]?X[i]:-X[i];return s}
+function far(t){return Math.abs(d4(t))>=Math.abs(d4(REAL))}
+var P=D.plot('cv',{x:[5,65],y:[0,2],ratio:.42,pad:[12,12,8,38]}),Q=D.plot('cv2',{x:[-42,42],y:[0,1],ratio:.56,pad:[12,12,8,38]});
+function yy(i,row){for(var k=0,j=0;j<i;j++)if(Math.abs(X[j]-X[i])<2)k++;return row+.2+.09*k}
+function p3(v){return v<.0005?'less than 0.001':D.fmt(v,3)}
+function draw(){var slim=P.c.clientWidth<360;P.o.ratio=slim?.62:.5;P.begin();Q.begin();if(P.W<60)return;P.axes([10,20,30,40,50,60],[],'height in centimeters','');P.line([5,1],[65,1],D.line,1);
+ var L=Z[Z.length-1],o=d4(REAL)/4;function row(t,y){for(var i=0;i<8;i++)P.dot(X[i],yy(i,y),t[i]?D.blue:D.orange,slim?5:7,t[i]?'t':'o','#fff')}
+ P.text('as it happened',5,1.84,D.ink,'left',13,4,0,1);row(REAL,1);P.text('latest shuffle',5,.84,D.ink,'left',13,4,0,1);if(L)row(L,0);else P.text('none yet',35,.4,D.ink2,'center',13);
+ P.text('▲ new soil',65,1.84,D.blue,'right',12,-80,0).text('● usual soil',65,1.84,D.orange,'right',12,-4,0);
+ var w=2,B={},top=5,n=0;Z.concat([REAL]).forEach(function(t,j){var v=d4(t)/4/w,q=(v<0?-1:1)*Math.round(Math.abs(v)),h=B[q]=B[q]||[0,0];h[far(t)?0:1]++;top=Math.max(top,h[0]+h[1]);if(j<Z.length&&far(t))n++});
+ Q.o.y=[0,top*1.36];Q.begin();Q.axes([-40,-20,0,20,40],[],'new soil minus usual soil, in averages','');
+ for(var k in B){var x=k*w-w/2,h=B[k];Q.rect(x,0,x+w,h[0],D.orange,'#fff',.5);Q.rect(x,h[0],x+w,h[0]+h[1],'#c9c7bd','#fff',.5)}
+ Q.line([-o,0],[-o,top*1.1],D.blue,1.5,[6,5]).line([o,0],[o,top*1.22],D.blue,3).text('real difference '+D.fmt(o,1),o,top*1.29,D.blue,o>14?'right':o<-14?'left':'center',13);
+ var N=Z.length,ex=ALL.filter(far).length;
+ D.say('s',(o?'The new soil group is '+D.fmt(Math.abs(o),2)+' cm '+(o<0?'shorter':'taller')+' on average. ':'The two groups have the same average height. ')+(N?(n?D.fmt(n,0):'None')+' of the '+D.fmt(N,0)+(N==1?' shuffle':' shuffles')+' gave a difference at least that far from zero, on either side.':'No labels have been shuffled yet.'));
+ D.say('w','The real deal is one of the deals that chance could have made, so it counts too: ('+D.fmt(n,0)+' + 1) / ('+D.fmt(N,0)+' + 1). The p-value from shuffling is '+p3((n+1)/(N+1))+'.'+(N<100?' That is a rough answer until you shuffle more.':''));
+ D.say('e','Eight plants allow only 70 different deals. In '+ex+' of them, the real one included, the difference is at least as large. The exact p-value is '+ex+' / 70 = '+p3(ex/70)+'.')}
+P.drag({points:function(){return X.map(function(x,i){return[x,yy(i,1)]})},move:function(i,x){X[i]=Math.max(10,Math.min(60,Math.round(x)));draw()}});
+Z=[];r=D.rng(8);add(199);D.ready(draw);window.T={P:P,yy:yy,set:function(a){X=a.slice();draw()},state:function(){return{X:X.slice(),Z:Z.slice(),obs:d4(REAL)/4,exact:ALL.filter(far).length,all:ALL.length,n:Z.filter(far).length}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

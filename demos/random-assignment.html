@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Who gets the treatment?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>Who gets the treatment?</h1>
+<p>A town offers a memory course. Half of the people in a study take it, and everyone sits the same memory test afterward. Motivated people do better on the test with or without the course. Nobody measured motivation, but here you can see it.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The motivation of each person in the course group and in the group without the course, with the average of each group"></canvas><canvas id="cv2" aria-label="Differences in test score found by many repeats of the study, with the true effect of the course marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>The course starts with no effect at all. How large a difference does the study report when people choose for themselves? Let chance decide and look again. Then use very few people and run single studies. Does chance always make the two groups alike? What does it promise instead?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var NS=[10,20,40,100,200],k=2,mode=0,eff=0,ppl,H=[],last,r;
+var B=D.buttons('ui',['People choose','Chance decides'],function(m){mode=m;restart()},{pick:0,label:'Who decides who takes the course'});
+var E=D.slider('ui',{id:'eff',label:'True effect',min:0,max:10,step:1,value:0,show:function(v){return v+' pts'},on:function(v){eff=v;draw()}});
+var N=D.slider('ui',{id:'n',label:'People',min:0,max:4,step:1,value:k,show:function(v){return String(NS[v])},on:function(v){k=v;people();restart()}});
+[E,N].forEach(function(s){s.label.style.gridTemplateColumns='7.5em 1fr 3.6em'});
+D.buttons('ui',['Run the study again','Run it 300 times'],function(b){run(b?300:1);draw()});
+// the same people stay in the study; m is hidden motivation, y the test score without the course
+function people(){var q=D.rng(41+k),i,m;ppl=[];for(i=0;i<NS[k];i++){m=Math.max(2,Math.min(98,50+20*q.n()));ppl.push({m:m,y:60+.3*(m-50)+5*q.n(),j:q()})}}
+// people choose: motivation plus personal reasons, and the half with the highest total sign up. Chance: half of the names are drawn from a hat.
+function deal(){var a=ppl.map(function(p,i){return[mode?0:p.m+15*r.n(),i]}),t=[];if(mode)r.shuffle(a);else a.sort(function(u,v){return v[0]-u[0]});a.forEach(function(u,i){t[u[1]]=i<a.length/2});return t}
+function gap(t,f){var s=[0,0];ppl.forEach(function(p,i){s[t[i]?0:1]+=p[f]});return(s[0]-s[1])/(ppl.length/2)}
+function run(n){while(n--){last=deal();H.push(gap(last,'y'))}if(H.length>6000)H=H.slice(-6000)}
+function restart(){r=D.rng(7);H=[];run(300);draw()}
+function avg(){return H.reduce(function(a,b){return a+b},0)/H.length+eff}
+var P=D.plot('cv',{x:[0,100],y:[0,2],ratio:.52,pad:[12,12,8,38]}),Q=D.plot('cv2',{x:[-16,26],y:[0,1],ratio:.42,pad:[12,12,8,38]});
+function draw(){var s=[0,0],h=ppl.length/2;P.begin();Q.begin();if(P.W<60)return;P.axes([0,25,50,75,100],[],'motivation (hidden from the study)','');P.line([0,1],[100,1],D.line,1);
+ ppl.forEach(function(p,i){var t=last[i];s[t?0:1]+=p.m/h;P.dot(p.m,(t?1.12:.12)+.46*p.j,t?'rgba(42,120,214,.75)':'rgba(194,87,26,.75)',ppl.length>60?4:5.5,t?'t':'o')});
+ P.line([s[0],1.04],[s[0],1.68],D.blue,3).line([s[1],.04],[s[1],.68],D.orange,3);
+ var R0=s[0]<50,R1=s[1]<50;P.text('took the course',R0?100:0,1.86,D.blue,R0?'right':'left',13,R0?-4:4,0,1).text('did not',R1?100:0,.86,D.orange,R1?'right':'left',13,R1?-4:4,0,1);
+ P.text('average '+D.fmt(s[0],0),s[0],1.8,D.blue,'center',12).text('average '+D.fmt(s[1],0),s[1],.8,D.orange,'center',12);
+ var b={},top=1;H.forEach(function(v){var q=Math.floor(Math.max(-16,Math.min(25.9,v+eff)));b[q]=(b[q]||0)+1;top=Math.max(top,b[q])});
+ Q.o.y=[0,top*1.35];Q.begin();Q.axes([-10,0,10,20],[],'difference in average test score','');for(var i in b)Q.rect(+i,0,+i+1,b[i],'#c9c7bd','#fff',.5);
+ Q.line([eff,0],[eff,top*1.18],D.ink,2,[5,4]).text('true effect',eff,top*1.27,D.ink,'center',12);
+ var now=H[H.length-1]+eff,m=avg(),g=s[0]-s[1];Q.dot(Math.max(-15.5,Math.min(25.5,now)),7/Q.sy,D.purple,7,'s','#fff');
+ D.say('s','In this study, the course group averages '+D.fmt(s[0],0)+' for motivation and the other group averages '+D.fmt(s[1],0)+'. '+(Math.abs(g)<4?'On this trait the groups are much alike.':g>0?'The course group was more motivated before the course began.':'The other group was more motivated before the course began.'));
+ D.say('w','The course adds '+eff+(eff==1?' point':' points')+' to every score. This study reports a difference of '+D.fmt(now,1)+', marked by the purple square.');
+ D.say('e',(H.length>=300?'Over the last '+D.fmt(H.length,0)+' studies the average difference is '+D.fmt(m,1)+'. ':'')+(mode?'Chance can deal an uneven study, but it favors neither group, so the errors cancel over many studies.':'Motivated people sign up more often every time, so running the study again does not remove the error.'))}
+people();r=D.rng(7);run(300);D.ready(draw);window.T={P:P,Q:Q,state:function(){return{mode:mode,eff:eff,n:NS[k],ppl:ppl,last:last,H:H.map(function(v){return v+eff}),avg:avg()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

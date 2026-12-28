@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Ranks do not care how far</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:6.4em 1fr 4em}#tab{width:100%}#tab th:first-child{text-align:left}</style></head><body><main>
+<h1>Ranks do not care how far</h1>
+<p>Twelve people build the same shelf, six with the old instructions and six with the new ones. The lower picture replaces each time with its rank, from fastest to slowest. Drag the ringed person far to the right, or use the slider. You can drag anyone else too.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Building times of twelve people in two groups on a line of minutes, with the average of each group"></canvas><canvas id="g" style="cursor:default;touch-action:auto" aria-label="The same twelve people placed by rank"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><table id="tab"><tr><th></th><th scope="col">Statistic</th><th scope="col">p-value</th></tr><tr><th scope="row">t test</th><td id="t"></td><td id="pt"></td></tr><tr><th scope="row">Rank sum test</th><td id="r"></td><td id="pr"></td></tr></table><p id="s" style="margin-top:8px"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Move the ringed person from 38 minutes to 90. The two groups are now farther apart on average, so why does the t test become less sure? Then find a move that does change the rank sum. What do you lose when you keep only the order?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// two-sided p-value of a t statistic, from the incomplete beta function
+function lg(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5,s=1.000000000190015;t-=(x+.5)*Math.log(t);c.forEach(function(k){s+=k/++y});return-t+Math.log(2.5066282746310005*s/x)}
+function cf(a,b,x){var c=1,d=1-(a+b)*x/(a+1),h,m,e,q;d=1/(Math.abs(d)<1e-300?1e-300:d);h=d;for(m=1;m<20000;m++){e=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+e*d);c=1+e/c;h*=d*c;e=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+e*d);c=1+e/c;q=d*c;h*=q;if(Math.abs(q-1)<1e-13)break}return h}
+function tp(t,df){if(t===0)return 1;var x=df/(df+t*t),y=t*t/(df+t*t),a=df/2,b=.5,f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log1p(-y)+b*Math.log(y));return x<(a+1)/(a+b+2)?f*cf(a,b,x)/a:1-f*cf(b,a,y)/b}
+function pv(p){return p<.0001?'less than 0.0001':p.toFixed(p<.01||Math.abs(p-.05)<.0015?4:3)}
+var O=[21,25,27,30,34,38],N=[13,16,18,20,23,28],V,P=D.plot('cv',{x:[0,100],y:[0,2.3],ratio:.56,pad:[12,12,6,38]}),Q=D.plot('g',{x:[.4,12.6],y:[0,2.6],ratio:.42,pad:[12,12,6,38]});
+// the first six are the old instructions; tied values share the average of the ranks they take up
+function ranks(v){return v.map(function(x){var b=0,e=0;v.forEach(function(y){if(y<x)b++;else if(y===x)e++});return b+(e+1)/2})}
+var sets=[];(function f(k,s){if(s.length==6){sets.push(s);return}for(var i=k;i<12;i++)f(i+1,s.concat(i))})(0,[]);
+function sum(a){return a.reduce(function(x,y){return x+y},0)}
+function calc(){var R=ranks(V),W=R[0]+R[1]+R[2]+R[3]+R[4]+R[5],c=0;sets.forEach(function(s){var w=0;for(var i=0;i<6;i++)w+=R[s[i]];if(Math.abs(w-39)>=Math.abs(W-39)-1e-9)c++});
+ var a=V.slice(0,6),b=V.slice(6),ma=sum(a)/6,mb=sum(b)/6,ss=sum(a.map(function(x){return(x-ma)*(x-ma)}))+sum(b.map(function(x){return(x-mb)*(x-mb)})),se=Math.sqrt(ss/10/3),t=ss>1e-9?(ma-mb)/se:null;return{R:R,W:W,c:c,p:c/924,ma:ma,mb:mb,t:t,pt:t===null?null:tp(t,10)}}
+var sl=D.slider('ui',{id:'v',label:'Ringed person',min:1,max:99,step:1,value:38,show:function(v){return v+' min'},on:function(v){V[5]=v;draw()}});
+D.buttons('ui',['Make a tie','Start again'],function(k){if(k==0){V[1]=V[10]}else start();draw()});
+function start(){V=O.concat(N);sl.set(38)}
+function stack(v,i){for(var k=0,j=i<6?0:6;j<i;j++)if(v[j]===v[i])k++;return k}
+function draw(){var c=calc(),ties=V.length-new Set(V).size,h=c.ma>c.mb?'old':'new';P.begin();[0,20,40,60,80,100].forEach(function(v){P.line([v,0],[v,2.3],D.grid,1).text(String(v),v,0,D.ink2,'center',12,0,11)});P.line([0,0],[100,0],D.line,1).text('minutes to build the shelf',100,0,D.ink2,'right',12,0,27);
+ P.text('old instructions',100,2.12,D.orange,'right',13,-2,0,1).text('new instructions',100,.95,D.blue,'right',13,-2,0,1);
+ [[c.ma,1.18,D.orange],[c.mb,.04,D.blue]].forEach(function(m){P.line([m[0],m[1]],[m[0],m[1]+.74],m[2],2,[5,4])});
+ V.forEach(function(x,i){P.dot(x,(i<6?1.4:.26)+stack(V,i)*.17,i<6?D.orange:D.blue,i==5?9:7,i<6?'s':'o',i==5?true:'#fff')});
+ Q.begin();for(var k=1;k<=12;k++)Q.line([k,0],[k,2.1],D.grid,1).text(String(k),k,0,D.ink2,'center',12,0,11);Q.line([.4,0],[12.6,0],D.line,1).text('rank, from fastest to slowest',12.6,0,D.ink2,'right',12,0,27).text('the same people, by rank',.4,2.4,D.ink2,'left',13,2,0,1);
+ c.R.forEach(function(x,i){for(var k=0,j=0;j<i;j++)if(c.R[j]===x)k++;var m=c.R.filter(function(y){return y===x}).length,u=Math.min(.36,1.7/Math.max(1,m-1));Q.dot(x,.3+k*u,i<6?D.orange:D.blue,i==5?9:7,i<6?'s':'o',i==5?true:'#fff')});
+ D.$('t').textContent=c.t===null?'none':'t = '+D.fmt(c.t);D.$('pt').textContent=c.t===null?'none':pv(c.pt);D.$('r').textContent='sum = '+D.fmt(c.W,1);D.$('pr').textContent=pv(c.p);
+ D.say('s',c.ma===c.mb?'Both groups average '+D.fmt(c.ma,1)+' minutes.'+(c.t===null?' Nobody differs from anyone else, so t has no value.':''):'The '+h+' instructions took '+D.fmt(Math.abs(c.ma-c.mb),1)+' minutes longer on average (dashed lines).'+(c.t===null?' Nobody varies within a group, so t has no value.':''));
+ D.say('w','The ranks of the old group add up to '+D.fmt(c.W,1)+', and chance alone would give about 39. Of the 924 ways to deal out the group labels, '+c.c+' give a sum at least this far from 39, counting this one.');
+ D.say('e',ties?'Equal times share the average of the ranks they take up.':'The rank test asks whether one group tends to be slower. It speaks about medians only when the two groups have the same shape.')}
+P.drag({points:function(){return V.map(function(x,i){return[x,(i<6?1.4:.26)+stack(V,i)*.17]})},move:function(i,x){V[i]=Math.max(1,Math.min(99,Math.round(x)));if(i==5)sl.set(V[5]);draw()}});
+start();D.ready(draw);window.T={put:function(v){V=v.slice();sl.set(V[5]);draw()},state:function(){var c=calc();c.V=V.slice();c.X=P.X(V[5]);c.Y=P.Y(1.4+stack(V,5)*.17);c.k=P.sx;return c}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

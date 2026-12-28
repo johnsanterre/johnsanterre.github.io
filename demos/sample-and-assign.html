@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What are you allowed to conclude?</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>What are you allowed to conclude?</h1>
+<p>Each mark is a person in a town of 400. A walking program adds 8 points to the health score of an older person and 2 points to that of a younger one, so it adds 5 on average in the whole town. A study of 60 people tries to find this out.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The town, with older people above and younger people below and more active people to the right. People in the study are colored by group."></canvas><canvas id="cv2" aria-label="Three rows on one scale: the true effect in the town, the true effect for the people in the study, and the difference the study sees"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="e"></p></div></div></div>
+<p class="try"><b>Try this</b>Change one choice at a time. Which choice brings the first two rows of the lower picture together, and which brings the last two together? Then think of a study you have read about. Which of the four combinations was it?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var samp=1,asg=1,R=D.rng(12),town=[],S,avg={},LO=-3,HI=17;
+function group(t,names,f,p){var h=document.createElement('p');h.textContent=t;h.style.cssText='margin:0 0 4px;color:#0b0b0b;font-weight:650';D.$('ui').appendChild(h);return D.buttons('ui',names,f,{pick:p,label:t})}
+group('Who gets into the study?',['A random sample','Volunteers'],function(v){samp=v;S=study(R);draw()},1);
+group('Who gets the program?',['Chance decides','People choose'],function(v){asg=v;S=study(R);draw()},1);
+D.buttons('ui',['Run a new study'],function(){S=study(R);draw()});
+// 200 older and 200 younger people. a: how active they already are. y: health score without the program. e: what the program adds.
+(function(){var q=D.rng(5),i,o,c;for(o=0;o<2;o++)for(i=0;i<200;i++){c=i%25;var a=(c+.5)*4+2.4*(q()-.5);town.push({old:!o,a:a,h:(o?0:1.12)+.09+(Math.floor(i/25)+.5)*.093+.03*(q()-.5),y:50+.1*(a-50)+4*q.n(),e:o?2:8})}})();
+function study(r){var a,i,b,t;
+ // volunteers: older people are far more likely to come forward (weighted draw without replacement). A random sample treats all 400 alike.
+ a=town.map(function(p,i){return[Math.log(1-r())/(samp&&p.old?6:1),i]}).sort(function(u,v){return v[0]-u[0]}).slice(0,60).map(function(u){return u[1]});
+ // people choose: the more active half joins, give or take personal reasons
+ if(asg)a=a.map(function(i){return[town[i].a+15*r.n(),i]}).sort(function(u,v){return v[0]-u[0]}).map(function(u){return u[1]});else r.shuffle(a);
+ var T=a.slice(0,30),C=a.slice(30),m=function(l,f){return l.reduce(function(s,i){return s+f(town[i])},0)/l.length};
+ return{T:T,C:C,eff:m(a,function(p){return p.e}),diff:m(T,function(p){return p.y+p.e})-m(C,function(p){return p.y})}}
+// long-run averages for the four designs, from 400 studies each
+(function(){var s0=samp,a0=asg,r=D.rng(99);for(samp=0;samp<2;samp++)for(asg=0;asg<2;asg++){var e=0,d=0,i,s;for(i=0;i<400;i++){s=study(r);e+=s.eff/400;d+=s.diff/400}avg[samp+''+asg]=[e,d]}samp=s0;asg=a0})();
+var P=D.plot('cv',{x:[0,100],y:[0,2.12],ratio:.62,pad:[12,12,8,26]}),Q=D.plot('cv2',{x:[LO,HI],y:[0,3],ratio:.44,pad:[12,12,6,38]});
+function draw(){var slim=P.c.clientWidth<360;P.o.ratio=slim?.72:.62;Q.o.ratio=slim?.58:.44;P.begin();Q.begin();if(P.W<60)return;var inT={},inC={};S.T.forEach(function(i){inT[i]=1});S.C.forEach(function(i){inC[i]=1});
+ P.line([0,1.06],[100,1.06],D.line,1);P.text('older people (program adds 8)',0,2.02,D.ink2,'left',12,4,0).text('younger people (program adds 2)',0,.95,D.ink2,'left',12,4,0).text('less active',0,0,D.ink2,'left',12,0,13).text('more active',100,0,D.ink2,'right',12,0,13);
+ town.forEach(function(p,i){if(!inT[i]&&!inC[i])P.dot(p.a,p.h,'#d9d7cd',2.4)});town.forEach(function(p,i){if(inT[i])P.dot(p.a,p.h,D.blue,5.5,'t');else if(inC[i])P.dot(p.a,p.h,D.orange,5)});
+ var m=avg[samp+''+asg],rows=[['true effect in the whole town',5,D.ink],['true effect for the people studied',m[0],D.green,S.eff],['difference the study sees',m[1],D.purple,S.diff]];
+ Q.axes([0,5,10,15],[],'points on the health score','');
+ rows.forEach(function(q,i){var y=2.3-i;if(i)Q.line([LO,y+.7],[HI,y+.7],D.grid,1);Q.text(q[0],LO,y+.44,q[2],'left',12,4,0);var z=i?Math.max(LO+.5,Math.min(HI-.5,q[3])):q[1];Q.line([5,y-.25],[5,y+.22],D.gray,1.5,[4,3]);Q.dot(q[1],y,q[2],6,'s');if(i)Q.dot(z,y,'rgba(255,255,255,0)',8.5,'o',q[2]);Q.text(D.fmt(q[1],1),Math.max(z,q[1]),y,q[2],'left',12,15,0,1)});
+ D.say('s',samp?'Volunteers came forward, and most of them are older. The study tells you about people like them. To speak for the whole town you need an extra argument that the others would respond the same way.':'Everyone in town had the same chance to be picked. The result can be carried to the whole town, give or take the luck of the draw.');
+ D.say('w',asg?'Active people joined the program more often, so the groups differed before it began. The difference is an association. A causal claim needs extra assumptions, for example that every trait that matters was measured and adjusted for.':'Chance made the two groups, so nothing pushes one kind of person into the program. A difference larger than luck explains can be called an effect of the program.');
+ D.say('e','Blue triangles joined the program and orange circles did not. Below, squares are averages over 400 such studies. Rings show this one study, which sees a difference of '+D.fmt(S.diff,1)+'.')}
+S=study(R);D.ready(draw);window.T={state:function(){return{samp:samp,asg:asg,S:S,avg:avg,town:town}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
