@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Seasons that add or multiply</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:6.6em 1fr 3em}</style></head><body><main>
+<h1>Seasons that add or multiply</h1>
+<p>A campsite counts its guests every quarter, with a peak each summer. One seasonal model adds the same number of guests every summer. The other multiplies the level by the same factor. Both learn from eight years and forecast the next two. Drag the square on the last summer up or down, or move the sliders. Swing growth is 100% when the swings keep full pace with the level, and level growth is in guests a quarter.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Guests in 32 quarters, with an additive and a multiplicative forecast for the next eight quarters and the real counts"></canvas><canvas id="er" style="cursor:default;touch-action:auto" aria-label="How far each forecast is above or below the real count in each of the eight quarters"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div>
+<p style="font-size:13px">Both models are Holt-Winters models. For each one, the page tries 180 settings and keeps the one with the smallest one-quarter-ahead miss on the first 32 quarters. The typical miss is the root mean squared error. The guests are invented.</p></div></div>
+<p class="try"><b>Try this</b>Find a setting where the adding model wins clearly, and one where the multiplying model wins clearly. Then set the level growth to zero. Why can the two models no longer be told apart?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=32,H=8,gr=6,g=1,J={},SE=[-.8,.25,1,-.45],r=D.rng(9),Z=[],i;for(i=0;i<N+H;i++)Z.push(3*Math.max(-1.8,Math.min(1.8,r.n())));
+// invented guests: a rising level, plus a swing that is constant when g is 0 and proportional to the level when g is 1
+function lev(t){return 100+gr*t}function amp(t){return 38*(1+g*(lev(t)/100-1))}function val(t){return lev(t)+SE[t%4]*amp(t)+Z[t]}
+// Holt-Winters. Starting values come from the first two years
+function hw(Y,mul,a,b,c){var m=4,i,t,u=0,v=0;for(i=0;i<m;i++){u+=Y[i]/m;v+=Y[m+i]/m}var B=(v-u)/m,L=u-B*(m+1)/2,S=[],x=0;for(i=0;i<m;i++){t=L+B*(i+1);S.push(mul?Y[i]/t:Y[i]-t);x+=S[i]/m}for(i=0;i<m;i++)S[i]=mul?S[i]/x:S[i]-x;
+ var e=0,p,q,l;for(t=0;t<N;t++){q=S[t%m];p=L+B;l=mul?p*q:p+q;e+=(Y[t]-l)*(Y[t]-l);l=a*(mul?Y[t]/q:Y[t]-q)+(1-a)*p;S[t%m]=c*(mul?Y[t]/p:Y[t]-p)+(1-c)*q;B=b*(l-L)+(1-b)*B;L=l}
+ return{e:Math.sqrt(e/N),L:L,B:B,S:S,set:[a,b,c],f:Array.from({length:H},function(_,h){var k=L+(h+1)*B;return mul?k*S[(N+h)%m]:k+S[(N+h)%m]})}}
+var GA=[.05,.2,.4,.6,.8,.95],GB=[0,.05,.1,.2,.4],GC=[0,.05,.1,.2,.4,.7];
+function best(Y,mul){var o=null;GA.forEach(function(a){GB.forEach(function(b){GC.forEach(function(c){var q=hw(Y,mul,a,b,c);if(!o||q.e<o.e-1e-12)o=q})})});return o}
+function rm(f,Y){return Math.sqrt(f.reduce(function(s,v,i){return s+Math.pow(v-Y[N+i],2)},0)/H)}
+var P=D.plot('cv',{x:[0,41],y:[0,520],ratio:.62,pad:[40,10,46,36]}),Q=D.plot('er',{x:[32.5,40.5],y:[-20,20],ratio:.32,pad:[40,10,26,22]});
+var sg=D.slider('ui',{id:'g',label:'Swing growth',min:0,max:1,step:.05,value:g,show:function(v){return D.pct(v)},on:function(v){g=v;draw()}});D.slider('ui',{id:'gr',label:'Level growth',min:0,max:6,step:.5,value:gr,on:function(v){gr=v;draw()}});
+function draw(){var Y=[],t;for(t=0;t<N+H;t++)Y.push(val(t));var A=best(Y,0),M=best(Y,1),ea=rm(A.f,Y),em=rm(M.f,Y);
+ P.begin().axes([1,8,16,24,32,40],[0,100,200,300,400,500],'quarter','');P.line([32.5,0],[32.5,520],D.line,1,[4,4]);P.path(Y.slice(0,N).map(function(v,i){return[i+1,v]}),D.gray,2);
+ P.path(M.f.map(function(v,i){return[N+1+i,v]}),D.blue,3).path(A.f.map(function(v,i){return[N+1+i,v]}),D.orange,3,null,[6,4]);for(t=N;t<N+H;t++)P.dot(t+1,Y[t],D.ink,4);if(gr>0)P.dot(31,Y[30],D.green,9,'s','#fff');
+ P.text('gray: guests so far',0,520,D.ink2,'left',13,-34,-34,1).text('dots: real guests later',41,520,D.ink,'right',13,0,-34,1).text('dashed: adds',0,520,D.orange,'left',13,-34,-14,1).text('solid: multiplies',41,520,D.blue,'right',13,0,-14,1);
+ var mx=Math.max(12,Math.max.apply(0,A.f.concat(M.f).map(function(v,i){return Math.abs(v-Y[N+i%H])})))*1.05,tk=mx<16?10:mx<32?15:mx<64?30:60;Q.o.y=[-mx,mx];Q.begin().axes([],[-tk,0,tk]).line([32.5,0],[40.5,0],D.ink2,1.5);for(t=0;t<H;t++){Q.rect(N+.68+t,0,N+.98+t,A.f[t]-Y[N+t],D.orange).rect(N+1.02+t,0,N+1.32+t,M.f[t]-Y[N+t],D.blue).text(String(N+1+t),N+1+t,-mx,D.ink2,'center',12,0,11)}
+ Q.text('forecast minus real, quarter by quarter',32.5,mx,D.ink2,'left',13,-34,-14,1);
+ var a1=(SE[2]-SE[0])*amp(2),a2=(SE[2]-SE[0])*amp(30),rt=Math.max(ea,em)/Math.min(ea,em);
+ D.say('a','Leaving luck and growth aside, the gap between winter and summer is about '+D.fmt(a1,0)+' guests in the first year and '+D.fmt(a2,0)+' in the eighth.');
+ D.say('b','Over the next two years, the adding model misses by '+D.fmt(ea,1)+' guests in a typical quarter and the multiplying model by '+D.fmt(em,1)+'. '+(rt<1.25?'That is too close to call a winner.':ea<em?'The adding model does better.':'The multiplying model does better.'));
+ D.say('c',gr==0?'The level does not grow. Adding a fixed number to a fixed level and multiplying it by a fixed factor then come to nearly the same thing.':g>=.7?'The swing keeps pace with the level or nearly so, which is what a fixed factor describes.':g<=.3?'The swing grows little or not at all while the level rises, which is close to what a fixed number describes.':'The swing grows, but more slowly than the level. Neither model describes this exactly.');
+ J={Y:Y,g:g,gr:gr,A:A,M:M,ea:ea,em:em,a1:a1,a2:a2}}
+P.drag({points:function(){return gr>0?[[31,val(30)]]:[]},move:function(i,x,y){var L=lev(30);g=Math.max(0,Math.min(1,((y-L-Z[30])/38-1)/(L/100-1)));g=Math.round(g*20)/20;sg.set(g);draw()}});D.ready(draw);window.T={state:function(){return J},hw:hw,lists:[GA,GB,GC]};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

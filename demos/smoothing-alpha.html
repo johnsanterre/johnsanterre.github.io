@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>How fast to forget</title><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1>How fast to forget</h1>
+<p>A coffee cart counts the cups it sells each day. Simple exponential smoothing keeps one number, the level, and moves it part of the way toward each new count. Alpha is the size of that part. The level after day 30 is the forecast for every day to come. Drag any day up or down, or move alpha.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Cups sold on 30 days, the smoothed level, and the flat forecast for the next five days"></canvas><canvas id="wt" style="cursor:default;touch-action:auto" aria-label="The weight that the forecast gives to each of the 30 days"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div><p style="font-size:13px">The typical miss is the root mean squared error. The counts are invented.</p></div></div>
+<p class="try"><b>Try this</b>Drag the last day to the top with alpha near 0.1, and then with alpha near 0.9. What does the forecast do each time? Then look for the alpha with the smallest typical miss for each set of days. Why are the two answers so different?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var N=30,F=5,al=.3,kind=0,Y,J={},r=D.rng(29),Z=[],i;for(i=0;i<N;i++)Z.push(Math.max(-1.8,Math.min(1.8,r.n())));
+// two invented months with the same day to day luck; in the second one sales jump on day 16
+function make(){Y=Z.map(function(z,i){return Math.round(kind?(i<15?32:66)+5*z:50+11*z)})}
+// the level starts at the first count, as initial = "simple" does in R; L[t] is the level after day t+1
+function smooth(a){var l=Y[0],L=[l],s=0;for(var t=1;t<N;t++){s+=(Y[t]-l)*(Y[t]-l);l=a*Y[t]+(1-a)*l;L.push(l)}return{L:L,miss:Math.sqrt(s/(N-1))}}
+// the weight of each day in the last level; day 1 also carries what the starting value carries
+function weights(a){return Y.map(function(_,i){return i?a*Math.pow(1-a,N-1-i):Math.pow(1-a,N-1)})}
+var P=D.plot('cv',{x:[0,N+F+1],y:[0,100],ratio:.6,pad:[38,10,30,36]}),Q=D.plot('wt',{x:[0,N+F+1],y:[0,1],ratio:.28,pad:[38,10,24,8]});
+D.buttons('ui',['Steady days','A jump'],function(k){kind=k;make();draw()},{pick:0,label:'Set of days'});
+D.slider('ui',{id:'al',label:'Alpha',min:.01,max:1,step:.01,value:al,on:function(v){al=v;draw()}});
+function draw(){var S=smooth(al),W=weights(al),f=S.L[N-1],i,b=1,m=1e9,q;for(i=1;i<=100;i++){q=smooth(i/100).miss;if(q<m-1e-12){m=q;b=i/100}}
+ P.begin().axes([1,10,20,30],[0,25,50,75,100],'day','');P.line([N+.5,0],[N+.5,100],D.line,1,[4,4]);
+ P.path(S.L.map(function(v,i){return[i+1,v]}),D.blue,3).line([N,f],[N+F+.6,f],D.blue,3,[7,5]);Y.forEach(function(v,i){P.dot(i+1,v,D.orange,P.W<400?4.5:5.5,'o','#fff')});for(i=1;i<=F;i++)P.dot(N+i,f,D.blue,4,'s');
+ P.text('circles: cups sold',0,100,D.orange,'left',13,-34,-16,1).text(P.W<400?'line: level and forecast':'line: the level, then the forecast',N+F+1,100,D.blue,'right',13,0,-16,1);
+ var M=Math.max.apply(0,W);Q.o.y=[0,M*1.05];Q.begin().line([0,0],[N+F+1,0],D.line,1);W.forEach(function(v,i){Q.rect(i+.62,0,i+1.38,v,D.green)});Q.text(D.pct(M),0,M,D.ink2,'right',12,-5,4).text('0%',0,0,D.ink2,'right',12,-5,-3).text('weight of each day in the forecast',0,M*1.05,D.green,'left',13,-34,-13,1);
+ var c=0,n=0;while(c<.9-1e-9&&n<N){c+=W[N-1-n];n++}
+ D.say('a','The forecast for each of the next five days is '+D.fmt(f,1)+' cups. The last day carries '+D.pct(W[N-1])+' of the weight.');
+ D.say('b',al>.995?'All of the weight is on the last day, so the forecast repeats that day and forgets the other 29.':W[0]>W[N-1]?'Alpha is so small that the first day, which is also the starting value, still weighs more than the last day.':n==1?'The last day alone holds at least 90% of the weight.':'The last '+n+' days together hold at least 90% of the weight.');
+ D.say('c','When the level after each day is used to forecast the next day, the typical miss is '+D.fmt(S.miss,1)+' cups.'+(Math.abs(al-b)<.001?' No other alpha on this slider does better on these days.':al<b?' A larger alpha would do better on these days.':' A smaller alpha would do better on these days.'));
+ J={al:al,Y:Y.slice(),L:S.L,W:W,f:f,miss:S.miss,best:b,min:m,n:n,kind:kind}}
+P.drag({points:function(){return Y.map(function(v,i){return[i+1,v]})},move:function(i,x,y){Y[i]=Math.round(y);draw()}});make();D.ready(draw);window.T={state:function(){return J}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
