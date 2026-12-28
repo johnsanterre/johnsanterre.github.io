@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The order of the bars</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7em 1fr 3.2em}label.pick{grid-template-columns:7em 1fr}#code{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}#cv{touch-action:pan-x}</style></head><body><main>
+<h1>The order of the bars</h1>
+<p>A shop asked why people returned a parcel, and how they felt about the service. In R, each answer is a level of a factor, and the bars follow the order of the levels. Choose an order, drag a bar up or down, or merge the small levels into one.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Bars of the number of answers for each level, in the order of the levels"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="code"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the main reasons easy to see at a glance, with as few bars as you dare. Then use the same settings on the question about the service. Why does the setting that helped the first chart hurt the second one?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var Q=[{v:'reason',n:{'Arrived broken':64,'Changed my mind':38,'Did not fit':112,'Gift not wanted':9,'Late delivery':47,'Not as pictured':81,'Ordered twice':6,'Price dropped':4,'Recalled item':0,'Wrong color':12}},{v:'feeling',scale:['Very unhappy','Unhappy','Neutral','Happy','Very happy'],n:{'Happy':39,'Neutral':0,'Unhappy':17,'Very happy':96,'Very unhappy':48}}],q=0,mode=0,min=0,keep=true,base=[],sel=null,map=[];
+var P=D.plot('cv',{x:[0,120],y:[0,10],ratio:.8,pad:[122,34,8,8]});
+D.buttons('ui',['Reason for return','Feeling about service'],function(k){q=k;preset(mode===3?0:mode)},{pick:0,label:'Question'});
+var O=D.buttons('ui',['A to Z','By count','By meaning'],function(k){preset(k)},{pick:0,label:'Order of the levels'});
+D.slider('ui',{id:'min',label:'Merge below',min:0,max:60,step:1,value:0,on:function(v){min=v;draw()}});
+D.buttons('ui',['Show empty levels','Drop empty levels'],function(k){keep=!k;draw()},{pick:0,label:'Empty levels'});
+var lab=document.createElement('label'),pick=document.createElement('select');lab.className='pick';lab.innerHTML='<span>Move a bar</span>';lab.appendChild(pick);D.$('ui').appendChild(lab);pick.onchange=function(){sel=pick.value;draw()};
+D.buttons('ui',['Move up','Move down'],function(k){var a=bars(),i=a.indexOf(sel),j=i+(k?1:-1);if(i>=0&&j>=0&&j<a.length)move(sel,a[j])});
+function preset(k){if(k===2&&!Q[q].scale)k=0;mode=k;var n=Q[q].n,a=Object.keys(n).sort();base=k===1?a.map(function(l,i){return[l,i]}).sort(function(x,y){return n[y[0]]-n[x[0]]||x[1]-y[1]}).map(function(x){return x[0]}):k===2?Q[q].scale.slice():a;O.el[2].style.display=Q[q].scale?'':'none';sel=null;draw()}
+function move(l,to){var i=base.indexOf(l),j=base.indexOf(to);base.splice(i,1);base.splice(j,0,l);mode=3;draw()}
+function lumped(){return base.filter(function(l){return Q[q].n[l]<min})}
+function count(l){return l==='Other'?lumped().reduce(function(s,k){return s+Q[q].n[k]},0):Q[q].n[l]}
+// the merged level always goes last, as it does in the forcats package
+function shown(){var a=base.filter(function(l){return Q[q].n[l]>=min});if(lumped().length)a.push('Other');return keep?a:a.filter(function(l){return count(l)>0})}
+function bars(){return shown().filter(function(l){return l!=='Other'})}
+function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function draw(){var a=shown(),n=Q[q].n,tot=Object.keys(n).reduce(function(s,k){return s+n[k]},0),N=Math.max(a.length,q?5:7),B=bars();P.o.ratio=(q?250:330)/Math.max(120,P.c.clientWidth);P.o.y[1]=N;P.begin();O.set(mode);
+ if(B.indexOf(sel)<0)sel=B[0];pick.innerHTML='';B.forEach(function(l){var o=document.createElement('option');o.textContent=o.value=l;pick.appendChild(o)});pick.value=sel;
+ a.forEach(function(l,i){var y=N-i-.5,c=count(l);P.rect(0,y-.36,c,y+.36,l==='Other'?D.gray:D.blue,l===sel?D.ink:null,2);P.text(l,0,y,l===sel?D.ink:D.ink2,'right',13,-7,0,l===sel);P.text(String(c),c,y,D.ink,'left',13,6)});P.line([0,0],[0,N],D.line,1);
+ var L=lumped();if(!q){var top=B.slice().sort(function(x,y){return n[y]-n[x]}).slice(0,3),k3=top.length,pl=top.map(function(l){return a.indexOf(l)+1}).sort(function(x,y){return x-y}),sh=top.reduce(function(s,l){return s+n[l]},0)/tot;
+  D.say('s','The three most common reasons cover '+D.pct(sh)+' of the '+tot+' returns. They are '+(pl[k3-1]===k3?'the first three bars, so nobody has to search.':'in places '+list(pl)+' from the top.'))}
+ else{var S=Q[q].scale,ix=B.map(function(l){return S.indexOf(l)}),up=ix.every(function(v,i){return!i||v>ix[i-1]}),dn=ix.every(function(v,i){return!i||v<ix[i-1]}),lo=L.filter(function(l){return S.indexOf(l)<2}),hi=L.filter(function(l){return S.indexOf(l)>2});
+  D.say('s',lo.length&&hi.length?'Other now mixes '+list(lo.concat(hi).map(function(l){return'"'+l+'"'}))+', which are on opposite sides of the scale. The chart has lost its meaning.':up||dn?'The bars follow the scale from one end to the other, so you can see that opinion is split: '+(n['Very unhappy']+n.Unhappy)+' people are unhappy or worse, and '+(n.Happy+n['Very happy'])+' are happy or better.':'The bars do not follow the scale, so answers that are close in meaning are not side by side.')}
+ var e=q?'Neutral':'Recalled item';D.say('w',L.length?(L.length===1?'The one level':'The '+L.length+' levels')+' with fewer than '+min+' answers became Other. All '+tot+' answers are still counted.':keep?(q?'The empty level is worth showing here: nobody chose the middle.':'The level "Recalled item" is empty, and it only takes up space.')+' A ggplot2 chart hides empty levels unless you tell its scale drop = FALSE.':q?'The empty level is gone, and with it the fact that nobody chose the middle.':'The empty level is gone, and nothing was lost.');
+ D.$('code').textContent='In R: '+[Q[q].v,'fct_infreq('+Q[q].v+')','fct_relevel('+Q[q].v+', ...)','fct_relevel('+Q[q].v+', ...)'][mode]+(min?' %>% fct_lump_min('+min+')':'')+(keep?'':' %>% fct_drop()')}
+P.drag({points:function(){var o=[],N=P.o.y[1];map=[];shown().forEach(function(l,i){if(l!=='Other')for(var x=0;x<=Math.max(8,count(l));x+=4){o.push([x,N-i-.5]);map.push(l)}});return o},move:function(k,x,y){var l=map[k],a=bars(),j=Math.max(0,Math.min(a.length-1,Math.floor(P.o.y[1]-y)));sel=l;if(a[j]!==l)move(l,a[j]);else draw()}});
+preset(0);D.ready(draw);window.T={P:P,state:function(){return{q:q,a:shown(),c:shown().map(count),L:lumped(),base:base.slice(),sel:sel,mode:mode,n:Q[q].n,y:P.o.y[1]}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

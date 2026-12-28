@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Five verbs on one table</title><link rel="stylesheet" href="demo.css"><style>.st{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:8px}.st .c{text-align:left;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace}.st .n{grid-column:1/3;font-size:12.5px;color:var(--ink2);padding-left:2px}.st.now .n{color:var(--ink);font-weight:650}#tab{width:100%;font-size:14px}#tab td,#tab th{padding:3px 6px}#tab .new{color:#2a78d6}#box{min-height:270px}</style></head><body><main>
+<h1>Five verbs on one table</h1>
+<p>A small bike-share table goes in at the top of the list and passes through each step in turn. Press a step to switch it on or off, and press Up to run it earlier. A black step is on. The line below each step gives the size of the table that comes out of it.</p>
+<div class="wrap"><div><div id="steps" role="group" aria-label="Steps of the pipeline, in the order they run"></div><div id="ui"></div></div>
+<div><div id="box"><table id="tab" aria-label="The table after the chosen step"></table></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p></div></div></div>
+<p class="try"><b>Try this</b>Move group_by below mutate and watch the last column. Then switch select on and move it to the top. Why does the pipeline stop? Last, show only the Saturday rides, but compare each one with the average of all nine.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var R0=[['Sat','Park',12],['Sat','Harbor',40],['Sun','Park',60],['Sat','Mill',25],['Sun','Harbor',22],['Sat','Park',24],['Sun','Mill',53],['Sat','Harbor',64],['Sat','Mill',15]].map(function(r,i){return{ride:i+1,day:r[0],station:r[1],minutes:r[2]}});
+var V={filter:'filter(day == "Sat")',group_by:'group_by(station)',mutate:'mutate(diff = minutes - mean(minutes))',select:'select(station, minutes)',summarize:'summarize(rides = n(), avg = mean(minutes))'},order=['filter','group_by','mutate','select','summarize'],on={filter:1,group_by:1,mutate:1,select:0,summarize:0},look=5,E={};
+function mean(a){return a.reduce(function(s,r){return s+r.minutes},0)/a.length}
+function keys(a){return a.map(function(r){return r.station}).filter(function(v,i,b){return b.indexOf(v)===i}).sort()}
+// each verb takes a table and returns a new one, or the name of the first column it cannot find
+function apply(v,T){var need={filter:['day'],group_by:['station'],mutate:['minutes'],select:['station','minutes'],summarize:['minutes']}[v].filter(function(c){return T.cols.indexOf(c)<0})[0];if(need)return{err:need};
+ var N={cols:T.cols.slice(),rows:T.rows.map(function(r){return Object.assign({},r)}),g:T.g};
+ if(v==='filter')N.rows=N.rows.filter(function(r){return r.day==='Sat'});
+ if(v==='group_by')N.g=true;
+ if(v==='mutate'){N.cols.push('diff');N.rows.forEach(function(r){r.diff=r.minutes-mean(T.g?T.rows.filter(function(q){return q.station===r.station}):T.rows)})}
+ if(v==='select')N.cols=['station','minutes'];
+ if(v==='summarize'){N.g=false;N.cols=(T.g?['station']:[]).concat(['rides','avg']);N.rows=(T.g?keys(T.rows):[null]).map(function(k){var a=k?T.rows.filter(function(q){return q.station===k}):T.rows;return{station:k,rides:a.length,avg:mean(a)}})}
+ return N}
+function run(upto){var T={cols:['ride','day','station','minutes'],rows:R0,g:false},out=[],bad=null;order.slice(0,upto).forEach(function(v){if(bad){out.push(null);return}if(on[v]){var N=apply(v,T);if(N.err){bad={v:v,c:N.err};out.push(null);return}T=N}out.push(T)});return{T:bad?null:T,out:out,bad:bad}}
+function words(T){return T.rows.length+(T.rows.length===1?' row, ':' rows, ')+T.cols.length+' columns'+(T.g?', in '+keys(T.rows).length+' groups':'')}
+order.forEach(function(v){var d=document.createElement('div'),b=document.createElement('button'),u=document.createElement('button'),n=document.createElement('div');d.className='st';b.className='c';b.type=u.type='button';b.textContent=V[v];u.textContent='Up';u.setAttribute('aria-label','Move '+v+' up');n.className='n';
+ b.onclick=function(){on[v]=on[v]?0:1;draw()};u.onclick=function(){var i=order.indexOf(v);if(i){order.splice(i,1);order.splice(i-1,0,v);place();draw();(i-1?u:b).focus()}};d.appendChild(b);d.appendChild(u);d.appendChild(n);E[v]={d:d,b:b,u:u,n:n}});
+function place(){order.forEach(function(v){D.$('steps').appendChild(E[v].d)})}place();
+D.slider('ui',{id:'look',label:'Show after',min:0,max:5,step:1,value:5,show:function(v){return v?'step '+v:'start'},on:function(v){look=v;draw()}});
+var mk={Park:'●',Harbor:'■',Mill:'▲'},mc={Park:D.blue,Harbor:D.orange,Mill:D.green};
+function draw(){var A=run(5),B=run(look),T=B.T;order.forEach(function(v,i){var e=E[v];e.b.setAttribute('aria-pressed',String(!!on[v]));e.u.disabled=!i;e.d.className='st'+(i===look-1?' now':'');e.n.textContent=(i+1)+'. '+(A.bad&&!A.out[i]&&A.bad.v!==v?'not reached':!on[v]?'off, nothing changes':A.out[i]?words(A.out[i]):'error: no column called '+A.bad.c)});
+ var t=D.$('tab');t.innerHTML='';if(T){var h=t.insertRow();T.cols.forEach(function(c){var x=document.createElement('th');x.scope='col';x.textContent=c;if(['diff','rides','avg'].indexOf(c)>=0)x.className='new';h.appendChild(x)});T.rows.forEach(function(r){var q=t.insertRow();T.cols.forEach(function(c){var x=q.insertCell(),v=r[c];x.textContent=typeof v==='number'?(c==='diff'&&v>0?'+':'')+D.fmt(v,1):v;if(c==='station'&&T.g){var m=document.createElement('span');m.textContent=' '+mk[v];m.style.color=mc[v];x.appendChild(m)}if(['diff','rides','avg'].indexOf(c)>=0)x.className='new'})})}
+ var L=order.slice(0,look).filter(function(v){return on[v]}),at=function(v){return L.indexOf(v)};
+ if(B.bad){D.say('s','The pipeline stops at '+B.bad.v+', so no table comes out.');var by=L.slice(0,at(B.bad.v)).filter(function(v){return v==='select'||v==='summarize'})[0];D.say('w','It needs the column '+B.bad.c+', and '+by+' has already removed it. A step can use only what the step before it hands over.');return}
+ D.say('s','A table of 9 rows and 4 columns went in. A table of '+T.rows.length+(T.rows.length===1?' row':' rows')+' and '+T.cols.length+' columns came out.');
+ var w='';if(at('summarize')>=0)w=(T.cols.indexOf('station')>=0?'summarize made one row for each station and kept only the station and its own new columns.':'With no groups, summarize made one row for the whole table and kept only its own new columns.');
+ else if(at('mutate')>=0){var f=at('filter')>=0&&at('filter')<at('mutate'),g=at('group_by')>=0&&at('group_by')<at('mutate');w='diff compares each ride with the average of '+(f?'the Saturday rides':'all the rides')+(g?' at its own station.':', whatever the station.')+(at('select')>at('mutate')?' Then select dropped diff, because its list does not name it.':'')}
+ else if(T.g)w='group_by changed no row and no column. It only marks which rows belong together, for the steps that follow.';
+ else if(at('select')>=0)w='select keeps the columns it names. It never drops a row.';
+ else if(at('filter')>=0)w='filter keeps the rows where the test is true. It never drops a column.';
+ else w='No step has run yet, so this is the table as it came.';D.say('w',w)}
+D.ready(draw);window.T={state:function(){var A=run(5),B=run(look);return{order:order.slice(),on:Object.assign({},on),T:A.T,bad:A.bad,shown:B.T,R0:R0}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

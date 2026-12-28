@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The machine you forgot to stop</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7.2em 1fr 3.4em}.row{margin-bottom:8px}</style></head><body><main>
+<h1>The machine you forgot to stop</h1>
+<p>You rent a computer for four weeks. A job starts at 8 in the morning on every working day, and you stop the machine when the job is done, unless you forget. Tap a working day to forget or remember that evening.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="A calendar of four weeks. Each day shows the hours in which the machine works and the hours in which it runs with nothing to do. Use the arrow keys to choose a day and the space bar to change it."></canvas><canvas id="bl" aria-label="The bill and the daily waiting time for machines with 1, 2, 4, 8 and 16 processors"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="w"></p><p id="i"></p><p id="d"></p></div></div></div>
+<p class="try"><b>Try this</b>Compare one forgotten Tuesday with one forgotten Friday. Then stop the machine every day and set the part that cannot be shared to 0%. Which size would you rent now, and why does the bill not decide it?</p>
+<p>The prices are invented examples: 10 cents an hour for each processor, and $4 for four weeks of storage. Real prices differ and change often.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var SZ=[1,2,4,8,16],z=2,W=8,s=.1,PR=.1,DISK=4,F={},cur=4,P=D.plot('cv',{x:[0,7],y:[0,4],ratio:.52,pad:[52,4,22,4],focus:true}),B=D.plot('bl',{x:[0,1],y:[0,5],ratio:.42,pad:[88,96,24,4]});F[4]=true;
+function work(d){return d%7<5}function hours(n){return W*(s+(1-s)/n)}
+// from the end of the job to 8 o'clock on the next working day, or to the end of the four weeks
+function idle(d,n){var e=d+1;while(e<28&&!work(e))e++;return(e<28?24*e+8:24*28)-(24*d+8+hours(n))}
+function bill(n){var h=20*hours(n),q=0;Object.keys(F).forEach(function(d){if(F[d])q+=idle(+d,n)});return{n:n,t:hours(n),h:h,q:q,work:h*n*PR,idle:q*n*PR,disk:DISK,total:(h+q)*n*PR+DISK}}
+function money(v){return'$'+(v<100?v.toFixed(2):D.fmt(v,0))}function hr(v){var t=D.fmt(v,1);return t+(t==='1'?' hour':' hours')}
+D.slider('ui',{id:'z',label:'Processors',min:0,max:4,step:1,value:z,show:function(v){return String(SZ[v])},on:function(v){z=v;draw()}});
+D.slider('ui',{id:'W',label:'Job on one processor',min:1,max:16,step:1,value:W,show:function(v){return v+' h'},on:function(v){W=v;draw()}});
+D.slider('ui',{id:'s',label:'Cannot be shared',min:0,max:.5,step:.05,value:s,show:D.pct,on:function(v){s=v;draw()}});
+D.buttons('ui',['Stop every day','Forget Fridays','Never stop'],function(k){F={};for(var d=0;d<28;d++)if(work(d)&&(k===2||k===1&&d%7===4))F[d]=true;draw()});
+function flip(d){if(work(d)){cur=d;F[d]=!F[d];draw()}}
+function draw(){var b=bill(SZ[z]),small=P.c.clientWidth<420,d,y,x;P.o.ratio=small?.62:.52;P.o.pad[0]=small?26:52;P.begin();['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(t,i){P.text(t,i+.5,4,D.ink2,'center',12,0,-11)});
+ for(y=0;y<4;y++){P.text(small?'W'+(y+1):'Week '+(y+1),0,3.5-y,D.ink2,'right',12,-6,0);for(x=0;x<7;x++)P.rect(x+.03,3.06-y,x+.97,3.94-y,work(x)?'#fff':'#f3f2ec',D.line,1)}
+ // a run of hours, cut at midnight. Working hours fill the row and idle hours are a thin band, so the two differ in more than color
+ function run(a,e,lo,hi,col){for(var q=Math.floor(a/24);q<28&&q*24<e;q++){var u=Math.max(a,q*24)/24-q,v=Math.min(e,(q+1)*24)/24-q,r=3-Math.floor(q/7),c=q%7;P.rect(c+.03+u*.94,r+lo,c+.03+v*.94,r+hi,col)}}
+ for(d=0;d<28;d++)if(work(d)){var a=24*d+8,e=a+b.t;if(F[d])run(e,e+idle(d,b.n),.36,.62,D.orange);run(a,e,.12,.88,D.blue)}
+ if(document.activeElement===P.c)P.rect(cur%7+.03,3.06-Math.floor(cur/7),cur%7+.97,3.94-Math.floor(cur/7),null,D.ink,3);
+ var A=SZ.map(bill),mx=Math.max.apply(0,A.map(function(q){return q.total}));B.o.pad[0]=small?74:100;B.o.pad[1]=small?62:70;B.o.ratio=small?.55:.42;B.o.x=[0,mx];B.begin();B.text('Size',0,5,D.ink2,'left',12,-B.o.pad[0]+6,-12);B.text('Wait',0,5,D.ink2,'right',12,-8,-12);B.text('Bill for four weeks',0,5,D.ink2,'left',12,2,-12);
+ A.forEach(function(q,i){var r=4-i,on=i===z;if(on){B.g.fillStyle='#eef0f3';B.g.fillRect(0,B.Y(r+1),B.W,B.sy)}B.text(String(q.n),0,r+.5,D.ink,'left',13,-B.o.pad[0]+10,0,on);B.text(D.fmt(q.t,1)+' h',0,r+.5,D.ink,'right',13,-8,0,on);
+  B.rect(0,r+.14,q.disk,r+.86,D.gray).rect(q.disk,r+.14,q.disk+q.work,r+.86,D.blue);if(q.idle)B.rect(q.disk+q.work,r+.3,q.total,r+.7,D.orange);B.text(money(q.total),q.total,r+.5,D.ink,'left',13,6,0,on)});
+ var k=Object.keys(F).filter(function(d){return F[d]}).length;
+ D.say('w','Blue: the job takes '+hr(b.t)+' a day. The working hours cost '+money(b.work)+' in four weeks.');
+ D.say('i',k?'Orange: you forgot '+(k===20?'every evening':k===1?'one evening':k+' evenings')+', and the machine ran '+D.fmt(b.q,0)+' hours with nothing to do. That costs '+money(b.idle)+(b.idle>b.work+1e-9?', which is more than the work itself.':b.idle<b.work-1e-9?', which is less than the work itself.':', the same as the work itself.'):'You stopped the machine every evening, so you pay for no idle hours.');
+ D.say('d','Gray: storage costs '+money(DISK)+' whether the machine runs or not, because your files stay on the disk. The bill is '+money(b.total)+'.')}
+P.c.style.cursor='pointer';P.drag({press:function(x,y){if(x>=0&&x<7&&y>=0&&y<4)flip((3-Math.floor(y))*7+Math.floor(x))},done:function(){P.c.style.cursor='pointer'}});
+P.c.addEventListener('keydown',function(e){var m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(m){var q=cur+m;while(q>=0&&q<28&&!work(q))q+=m;if(q>=0&&q<28)cur=q;draw();e.preventDefault()}else if(e.key===' '||e.key==='Enter'){flip(cur);e.preventDefault()}});['focus','blur'].forEach(function(n){P.c.addEventListener(n,function(){draw()})});
+window.T={state:function(){return{n:SZ[z],W:W,s:s,F:Object.keys(F).filter(function(d){return F[d]}).map(Number),cur:cur,b:bill(SZ[z]),all:SZ.map(bill)}}};D.ready(draw);
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

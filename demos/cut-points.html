@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Where you cut changes the story</title><link rel="stylesheet" href="demo.css"><style>#code{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}</style></head><body><main>
+<h1>Where you cut changes the story</h1>
+<p>Each point is a member of a gym, with age across and visits last month up. The function cut() turns age into three levels. Drag the two dashed lines to choose where. The thick bars show the average of each group, and the numbers at the top count its members.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Gym members by age and visits, cut into three age groups by two movable lines, with the average of each group"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="w"></p><p id="n"></p><p id="code"></p></div></div></div>
+<p class="try"><b>Try this</b>Without changing any data, write three headlines: visits rise with age, visits fall with age, and the middle group comes least. Find cuts that support each one. What do the points say that no set of three averages can?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(8),A=[],i,b=[39,59],inc=0,N=['Low','Medium','High'],col=[D.orange,D.blue,D.green],sh=['s','o','t'];
+for(i=0;i<96;i++){var a=i<3?18:Math.round(18+62*Math.pow(r(),1.15));A.push({a:a,v:Math.max(0,Math.min(20,Math.round(4.6+.0088*(a-46)*(a-46)+1.7*r.n())))})}
+// the rule of cut(): an interval leaves out its lower end and takes in its upper end
+function group(a){return a===18&&!inc?-1:a<=b[0]?0:a<=b[1]?1:2}
+var P=D.plot('cv',{x:[15,83],y:[0,26],ratio:.8,pad:[34,12,10,38]});
+var S=[0,1].map(function(k){return D.slider('ui',{id:'b'+(k+1),label:k?'Second cut':'First cut',min:19+k,max:78+k,step:1,value:b[k],on:function(v){set(k,v)}})});
+function set(k,v){b[k]=Math.max(19+k,Math.min(78+k,Math.round(v)));if(b[1]<=b[0])b[1-k]=k?b[1]-1:b[0]+1;S[0].set(b[0]);S[1].set(b[1]);draw()}
+D.buttons('ui',['Equal widths','Equal counts'],function(k){if(!k)b=[38,59];else{var best=1e9,x,y;for(x=19;x<79;x++)for(y=x+1;y<80;y++){var c=[0,0,0];A.forEach(function(p){c[p.a<=x?0:p.a<=y?1:2]++});var d=Math.max.apply(0,c)-Math.min.apply(0,c);if(d<best){best=d;b=[x,y]}}}S[0].set(b[0]);S[1].set(b[1]);draw()});
+D.buttons('ui',['Leave out the lowest age','Include the lowest age'],function(k){inc=k;draw()},{pick:0,label:'Lowest value'});
+function calc(){return[0,1,2].map(function(k){var g=A.filter(function(p){return group(p.a)===k});return{n:g.length,m:g.length?g.reduce(function(s,p){return s+p.v},0)/g.length:null}})}
+function draw(){var G=calc(),e=[18,b[0],b[1],80],na=A.filter(function(p){return group(p.a)<0}).length;P.begin().axes([20,30,40,50,60,70,80],[0,5,10,15,20],'age','visits last month');
+ A.forEach(function(p){var g=group(p.a);P.dot(p.a,p.v,g<0?D.ink:col[g],g<0?4:4.2,g<0?'x':sh[g])});
+ b.forEach(function(v){P.line([v+.5,0],[v+.5,21],D.ink,2,[6,5]);P.dot(v+.5,20.6,D.ink,8)});
+ G.forEach(function(g,k){if(g.n){P.line([e[k]+(k?.9:0),g.m],[Math.max(e[k]+1.6,e[k+1]+.1),g.m],'#fff',10).line([e[k]+(k?.9:0),g.m],[Math.max(e[k]+1.6,e[k+1]+.1),g.m],col[k],6)}if((e[k+1]-e[k])*P.sx>24)P.text(String(g.n),(e[k]+e[k+1]+1)/2,22.7,col[k],'center',14,0,0,1)});
+ var m=G.map(function(g){return g.m}),f=function(v){return D.fmt(v,1)};
+ if(m.some(function(v){return v===null})){D.say('s','The group '+N[m.indexOf(null)]+' has no members, so it has no average.');D.say('w','')}
+ else{var R=m.map(function(v){return Math.round(v*10)}),d1=R[1]-R[0],d2=R[2]-R[1];D.say('s','From the youngest group to the oldest, the averages are '+f(R[0]/10)+', '+f(R[1]/10)+' and '+f(R[2]/10)+' visits.');
+  D.say('w',Math.max.apply(0,R)-Math.min.apply(0,R)<=10?'Headline: age makes little difference.':d1>0&&d2>0?'Headline: visits rise with age.':d1<0&&d2<0?'Headline: visits fall with age.':d1<=0&&d2>=0?'Headline: the middle group comes least.':'Headline: the middle group comes most.')}
+ var s=Math.min.apply(0,G.map(function(g){return g.n}));D.say('n',(na?na+' members aged 18 are in no group and become NA, because the first interval starts just above 18. They are drawn as crosses. ':'Every member is in a group. ')+(s<8?'The smallest group has only '+s+(s===1?' member':' members')+', so its average can change a lot by chance.':''));
+ D.$('code').textContent='In R: cut(age, breaks = c(18, '+b[0]+', '+b[1]+', 80), labels = c("Low", "Medium", "High")'+(inc?', include.lowest = TRUE':'')+')'}
+P.drag({points:function(){var o=[];for(var y=0;y<=21;y++)o.push([b[0]+.5,y],[b[1]+.5,y]);return o},move:function(i,x){set(i%2,x-.5)}});
+D.ready(draw);window.T={P:P,state:function(){return{A:A,b:b.slice(),inc:inc,G:calc()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

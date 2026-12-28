@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>The trend that turns around</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7em 1fr 3.2em}label.pick{grid-template-columns:7em 1fr}</style></head><body><main>
+<h1>The trend that turns around</h1>
+<p>Sixty people typed one page. Each point is a person, with the typing speed across and the number of errors up. The dashed line is the trend across everybody. Look at it first, then press Show the groups.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Typing speed and errors for sixty people, with the trend across everybody and the trend inside each group"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Slide the groups together until the two kinds of trend agree. Then drag one group on its own and make the overall trend flat. A typist asks, "Will I make fewer errors if I speed up?" Which line answers that question?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var K=['Beginners','Regulars','Experts'],col=[D.orange,D.blue,D.green],sh=['s','o','t'],r=D.rng(21),Z=[],C,show=0,gap=1,k,i;
+for(k=0;k<3;k++)for(i=0;i<20;i++){var u=Math.max(-1.9,Math.min(1.9,r.n()));Z.push({k:k,u:7*u,v:.14*7*u+1.05*Math.max(-2,Math.min(2,r.n()))})}
+// each cloud is centered exactly on its handle
+for(k=0;k<3;k++)(function(a){var mu=0,mv=0;a.forEach(function(z){mu+=z.u/20;mv+=z.v/20});a.forEach(function(z){z.u-=mu;z.v-=mv})})(Z.filter(function(z){return z.k===k}));
+function place(){C=[-1,0,1].map(function(s){return[65+27*s*gap,10-5.2*s*gap]})}
+function pts(){return Z.map(function(z){return{k:z.k,x:C[z.k][0]+z.u,y:C[z.k][1]+z.v}})}
+function fit(a){var n=a.length,mx=0,my=0,xx=0,xy=0;a.forEach(function(p){mx+=p.x/n;my+=p.y/n});a.forEach(function(p){xx+=(p.x-mx)*(p.x-mx);xy+=(p.x-mx)*(p.y-my)});return{b:xy/xx,mx:mx,my:my,xx:xx,xy:xy}}
+var P=D.plot('cv',{x:[15,115],y:[0,20],ratio:.82,pad:[34,12,12,38]});
+D.buttons('ui',['Hide the groups','Show the groups'],function(k){show=k;draw()},{pick:0,label:'Groups'});
+D.slider('ui',{id:'gap',label:'Groups apart',min:0,max:1.2,step:.05,value:1,show:function(v){return D.pct(v)},on:function(v){gap=v;place();draw()}});
+function calc(){var X=pts(),A=fit(X),G=[0,1,2].map(function(k){return fit(X.filter(function(p){return p.k===k}))}),xx=0,xy=0;G.forEach(function(g){xx+=g.xx;xy+=g.xy});return{X:X,A:A,G:G,w:xy/xx}}
+function per(b){var v=10*b;return Math.abs(v)<.05?'about the same number of errors':D.fmt(Math.abs(v),1)+(v>0?' more':' fewer')+' errors'}
+function draw(){var M=calc();P.begin().axes([20,40,60,80,100],[0,5,10,15,20],'words per minute','errors on the page');
+ M.X.forEach(function(p){P.dot(p.x,p.y,show?col[p.k]:D.gray,show?5:4.5,show?sh[p.k]:'o')});P.clip();P.fn(function(x){return M.A.my+M.A.b*(x-M.A.mx)},D.ink,2.5,[8,6]);P.g.restore();
+ if(show)M.G.forEach(function(g,k){var a=M.X.filter(function(p){return p.k===k}).map(function(p){return p.x}),lo=Math.min.apply(0,a),hi=Math.max.apply(0,a);P.line([lo,g.my+g.b*(lo-g.mx)],[hi,g.my+g.b*(hi-g.mx)],'#fff',7).line([lo,g.my+g.b*(lo-g.mx)],[hi,g.my+g.b*(hi-g.mx)],col[k],4);P.dot(C[k][0],C[k][1],col[k],11,sh[k],true)});
+ D.say('a','Across everybody, a person who types 10 words per minute faster makes '+per(M.A.b)+'.');
+ D.say('b',show?'Inside a group, a person who types 10 words per minute faster makes '+per(M.w)+'. That holds however far apart the groups are.':'The gray points hide one fact about each person: how much practice that person has had.');
+ var opp=M.A.b*M.w<0&&Math.abs(10*M.A.b)>=.05;D.say('c',!show?'':opp?'The two trends point in opposite directions. The practiced groups are both faster and more careful, and the overall line mixes that with the effect of rushing.':Math.abs(M.A.b-M.w)<.03?'The two trends nearly agree, because the groups hardly differ in speed or in errors.':Math.abs(10*M.A.b)<.05?'The overall line is flat, as if speed did not matter, although it matters inside every group.':'Both trends point up, but they do not have the same slope. The positions of the groups still bend the overall line.')}
+P.drag({points:function(){return show?C:[]},move:function(k,x,y){C[k]=[Math.max(30,Math.min(100,x)),Math.max(4,Math.min(16,y))];draw()}});
+place();D.ready(draw);window.T={P:P,state:function(){var M=calc();return{X:M.X,C:C,all:M.A.b,w:M.w,G:M.G.map(function(g){return g.b}),show:show}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

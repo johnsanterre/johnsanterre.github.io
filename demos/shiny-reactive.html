@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What runs again?</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:3.4em 1fr 3.4em}.row{margin-bottom:8px}</style></head><body><main>
+<h1>What runs again?</h1>
+<p>A small app reports the loaves sold by a bakery with two shops. The upper picture shows the parts of the app, with a line from each part to the parts that use it. The lower picture is what a visitor sees. Change one input and watch which boxes run.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="The three inputs, the step that picks the rows, and the three outputs of the app, with the boxes that just ran marked"></canvas><canvas id="app" aria-label="A histogram of the loaves sold per day in the chosen shop"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="now" class="k"></p><p id="kept"></p><p id="tot"></p></div></div></div>
+<p class="try"><b>Try this</b>Before you move "Bars", say which boxes will run. Then choose "Each output picks its own" and change the shop. What does the shared step save, and when does it save the most?</p>
+</main><script src="demo.js"></script><script>
+(function(){
+// A very small reactive engine. A part records what it reads while it runs, so the lines in the picture are found by running and are not typed in.
+var DATA=(function(){var r=D.rng(12),o=[],i;for(i=0;i<60;i++)o.push({shop:0,n:Math.round(90+14*r.n())});for(i=0;i<60;i++)o.push({shop:1,n:Math.round((r()<.55?70:125)+9*r.n())});return o})();
+var V={shop:0,bars:8,price:3},mode=0,N,ran,why='start',reader=null;
+function read(k){if(reader&&N[reader].dep.indexOf(k)<0)N[reader].dep.push(k);return k in V?V[k]:run(k)}
+// in the second way of writing the app the picking sits inside each output, so it runs whenever the output runs
+function run(k){var n=N[k];if(n.ok)return n.val;if(mode)n.dep.forEach(function(j){if(N[j])N[j].ok=false});var old=reader;reader=k;n.dep=[];n.val=n.f();reader=old;n.ok=true;n.runs++;ran.push(k);return n.val}
+function part(f){return{f:f,dep:[],ok:false,runs:0,val:null}}
+function pick(){var s=read('shop');return DATA.filter(function(d){return d.shop===s}).map(function(d){return d.n})}
+function mean(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+function hist(a,b){var lo=Math.min.apply(0,a),hi=Math.max.apply(0,a),c=[],i;for(i=0;i<b;i++)c.push(0);a.forEach(function(v){c[Math.min(b-1,Math.floor((v-lo)*b/(hi-lo)))]++});return{lo:lo,hi:hi,c:c}}
+function build(){var R=mode?['rowsA','rowsH','rowsI']:['rows','rows','rows'];N={};R.forEach(function(r){N[r]=part(pick)});
+ N.avg=part(function(){return mean(read(R[0]))});N.hist=part(function(){return hist(read(R[1]),read('bars'))});N.inc=part(function(){return read(R[2]).reduce(function(s,v){return s+v},0)*read('price')});why='start';flush()}
+function flush(){ran=[];['avg','hist','inc'].forEach(run);draw()}
+function stale(k){Object.keys(N).forEach(function(j){if(N[j].ok&&N[j].dep.indexOf(k)>=0){N[j].ok=false;stale(j)}})}
+function change(k,v){if(V[k]===v)return;V[k]=v;why=k;stale(k);flush()}
+D.buttons('ui',['North shop','South shop'],function(k){change('shop',k)},{pick:0,label:'Shop'});
+D.slider('ui',{id:'bars',label:'Bars',min:2,max:20,step:1,value:8,show:String,on:function(v){change('bars',v)}});
+D.slider('ui',{id:'price',label:'Price',min:1,max:8,step:.5,value:3,show:function(v){return'$'+v.toFixed(2)},on:function(v){change('price',v)}});
+D.buttons('ui',['One shared step','Each output picks its own'],function(k){if(mode!==k){mode=k;build()}},{pick:0,label:'How the rows are picked'});
+var P=D.plot('cv',{x:[0,1],y:[0,1],ratio:.66}),A=D.plot('app',{x:[30,160],y:[0,30],ratio:.4,pad:[30,12,26,34]});
+var NAME={shop:'Shop',bars:'Bars',price:'Price',rows:'Pick the rows',rowsA:'Pick the rows',rowsH:'Pick the rows',rowsI:'Pick the rows',avg:'Average',hist:'Histogram',inc:'Income'};
+function place(){var y=[.83,.5,.17],B={shop:[.02,.24,y[0],.26],bars:[.02,.24,y[1],.26],price:[.02,.24,y[2],.26],avg:[.74,.98,y[0],.26],hist:[.74,.98,y[1],.26],inc:[.74,.98,y[2],.26]};
+ if(mode)['rowsA','rowsH','rowsI'].forEach(function(k,i){B[k]=[.35,.64,y[i]+.045,.18]});else B.rows=[.35,.64,y[0],.26];return B}
+function draw(){var B=place(),small;P.o.ratio=P.c.clientWidth<420?.8:.62;P.begin();small=P.W<420;var fs=small?11.5:13;
+ Object.keys(N).forEach(function(k){N[k].dep.forEach(function(j){var a=B[j],b=B[k],on=ran.indexOf(k)>=0&&(why==='start'||j===why||ran.indexOf(j)>=0),far=a[1]<.3&&b[0]>.7,ya=far?a[2]-.085:a[2],yb=far?b[2]-.085:b[2];P.line([a[1],ya],[b[0],yb],on?D.orange:D.line,on?3:1.5);P.dot(b[0],yb,on?D.orange:D.gray,4)})});
+ Object.keys(B).forEach(function(k){var b=B[k],inp=k in V,on=inp?k===why:ran.indexOf(k)>=0,mid=(b[0]+b[1])/2,h=b[3]*P.sy;P.rect(b[0],b[2]-b[3]/2,b[1],b[2]+b[3]/2,inp&&on?D.ink:on?'#fdeee4':'#fff',on?(inp?D.ink:D.orange):D.line,on?3:1.5);
+  var col=inp&&on?'#fff':D.ink,L=inp?[NAME[k],k==='shop'?(V.shop?'South':'North'):k==='bars'?String(V.bars):'$'+V.price.toFixed(2)]:[NAME[k],on?'ran now':'kept','runs: '+N[k].runs];if(!inp&&h<56)L=[L[0],(on?'ran now, ':'kept, ')+N[k].runs];
+  var st=small?15:17;L.forEach(function(t,i){P.text(t,mid,b[2],col,'center',fs,0,(i-(L.length-1)/2)*st,i===0)})});
+ var H=N.hist.val,w=(H.hi-H.lo)/H.c.length,m=N.avg.val,top=Math.max.apply(0,H.c);A.o.y[1]=Math.max(10,Math.ceil(top/10)*10);A.begin().axes([40,60,80,100,120,140],[0,A.o.y[1]/2,A.o.y[1]],'loaves sold in a day','');H.c.forEach(function(c,i){if(c)A.rect(H.lo+i*w,0,H.lo+(i+1)*w,c,'#8db6e8','#fff',1)});A.line([m,0],[m,A.o.y[1]],D.ink,2,[5,4]);
+ A.text('Average '+D.fmt(m,1)+' loaves.  Income $'+D.fmt(N.inc.val,0)+' in 60 days.',A.o.x[0],A.o.y[1],D.ink,'left',small?11.5:13,-20,-14);
+ var out=ran.filter(function(k){return['avg','hist','inc'].indexOf(k)>=0}).map(function(k){return NAME[k].toLowerCase()}),slow=ran.length-out.length,all=0,tot=0;Object.keys(N).forEach(function(k){if(/^rows/.test(k))all+=N[k].runs;else tot+=N[k].runs});
+ D.say('now',why==='start'?'At the start every part runs once.':'You changed "'+NAME[why]+'", so the '+(out.length===3?'average, the histogram and the income':out[0])+' ran again.');
+ D.say('kept',why==='start'?(mode?'Each output picked the rows for itself.':'The rows were picked once and kept for all three outputs.'):slow===0?'The picked rows did not depend on it, so the app used the ones it had kept.':slow===1?(why==='shop'?'The rows were picked once, and all three outputs used the same result.':'The rows were picked again, although the shop did not change. This output does the picking inside itself.'):'The same rows were picked three times, once for each output.');
+ D.say('tot','So far the rows were picked '+all+(all===1?' time':' times')+' for '+tot+' output runs. With a large file, picking the rows is the slow part.')}
+P.c.style.cursor=A.c.style.cursor='default';window.T={state:function(){var r={};Object.keys(N).forEach(function(k){r[k]={runs:N[k].runs,dep:N[k].dep.slice()}});return{V:Object.assign({},V),mode:mode,ran:ran.slice(),why:why,N:r,avg:N.avg.val,inc:N.inc.val,hist:N.hist.val,data:DATA}}};
+D.ready(function(){if(N)draw();else build()});
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

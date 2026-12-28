@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>What does each mistake cost?</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:7em 1fr 3.2em}label.pick{grid-template-columns:7em 1fr}.leg{font-size:13px;margin:4px 0 6px}</style></head><body><main>
+<h1>What does each mistake cost?</h1>
+<p>A museum has 400 members, and a model gives each one a chance of not renewing. The museum can send a gift to every member at or above a threshold. A gift to somebody who would have stayed is wasted, and a member who leaves is a loss. Drag the blue line, or change the costs.</p>
+<div class="wrap"><div><canvas id="cv" aria-label="Members by predicted chance of leaving, with a movable threshold"></canvas><p class="leg"><span style="color:#c2571a">■</span> did leave &nbsp; <span style="color:#b9b7ad">■</span> did stay</p><canvas id="co" aria-label="Total cost for every threshold, with the cheapest one marked"></canvas></div>
+<div><div id="ui"></div><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
+<p class="try"><b>Try this</b>Make the cheapest plan a gift for everybody, and then make it a gift for nobody. In which of these cases does the museum need no model? Next, find costs where the most accurate threshold is far from the cheapest one.</p>
+<p>To keep it simple, the chances are honest: of the members given 30%, about 30% leave. These are past members whose choice is known. Report the savings on other members, not on the ones used to choose the threshold.</p>
+</main><script src="demo.js"></script><script>
+(function(){
+var r=D.rng(17),M=[],i,t=.5,gift=40,loss=400,work=.5,cum=.5;for(i=0;i<400;i++)M.push({p:Math.max(.03,Math.min(.97,1/(1+Math.exp(1.75-1.25*r.n()))))});
+// leavers are spread so that each part of the scale has its predicted share of them
+M.sort(function(a,b){return a.p-b.p});M.forEach(function(m){var a=Math.floor(cum);cum+=m.p;m.y=Math.floor(cum)-a});
+var P=D.plot('cv',{x:[0,1],y:[0,90],ratio:.36,pad:[44,24,10,34]}),Q=D.plot('co',{x:[0,1],y:[0,1],ratio:.42,pad:[62,24,12,36]});
+var T=D.slider('ui',{id:'t',label:'Threshold',min:0,max:1,step:.01,value:t,show:D.pct,on:function(v){t=v;draw()}});
+var usd=function(v){return'$'+D.fmt(v,0)};
+D.slider('ui',{id:'gift',label:'Cost of a gift',min:5,max:150,step:5,value:gift,show:usd,on:function(v){gift=v;draw()}});
+D.slider('ui',{id:'loss',label:'Cost of a loss',min:50,max:1000,step:25,value:loss,show:usd,on:function(v){loss=v;draw()}});
+D.slider('ui',{id:'work',label:'Gift works',min:0,max:1,step:.05,value:work,show:D.pct,on:function(v){work=v;draw()}});
+D.buttons('ui',['Go to the cheapest','Go to the most accurate'],function(k){t=k?acc():best().t;T.set(t);draw()});
+function count(h){var o={hit:0,waste:0,miss:0,ok:0};M.forEach(function(m){o[m.p>=h-1e-9?(m.y?'hit':'waste'):(m.y?'miss':'ok')]++});return o}
+var C=[];for(i=0;i<=100;i++)C.push(count(i/100));
+function cost(c){return gift*(c.hit+c.waste)+loss*(c.miss+(1-work)*c.hit)}
+function best(){var b=0;C.forEach(function(c,i){if(cost(c)<cost(C[b])-1e-9)b=i});if(Math.abs(cost(C[b])-cost(C[100]))<1e-9)b=100;return{t:b/100,c:cost(C[b])}}
+function acc(){var b=0;C.forEach(function(c,i){if(c.hit+c.ok>C[b].hit+C[b].ok)b=i});return b/100}
+function draw(){var k=Math.round(t*100),c=C[k],B=best(),v=C.map(cost),hi=Math.max.apply(0,v)*1.12,H=[],n=c.hit+c.waste;for(i=0;i<20;i++)H.push([0,0]);M.forEach(function(m){H[Math.min(19,Math.floor(m.p*20))][m.y]++});
+ P.begin().axes([0,.25,.5,.75,1],[0,40,80],'predicted chance of leaving','',D.pct);P.rect(t,0,1,90,'rgba(42,120,214,.09)');H.forEach(function(h,j){P.rect(j/20+.004,0,(j+1)/20-.004,h[1],D.orange).rect(j/20+.004,h[1],(j+1)/20-.004,h[1]+h[0],'#cfcdc4')});P.line([t,0],[t,90],D.blue,3).dot(t,84,D.blue,9).text('gets a gift',t,84,D.blue,t>.7?'right':'left',13,t>.7?-14:14,0,1);
+ var st=[1e3,2e3,5e3,1e4,2e4,5e4].filter(function(s){return hi/s<=5})[0]||1e5,y=[];for(i=0;i*st<hi;i++)y.push(i*st);Q.o.y=[0,hi];Q.begin().axes([0,.25,.5,.75,1],y,'threshold','',D.pct,usd);Q.path(v.map(function(q,i){return[i/100,q]}),D.ink,2.5);Q.line([B.t,0],[B.t,B.c],D.green,2,[5,4]).dot(B.t,B.c,D.green,8,'t').dot(t,v[k],D.blue,8,'o','#fff');Q.text('total cost',0,hi,D.ink2,'left',12,8,8);
+ D.say('a','At '+D.pct(t)+', the museum sends '+n+(n===1?' gift':' gifts')+' and '+c.waste+' of them go to people who would have stayed. '+c.miss+(c.miss===1?' person who leaves gets':' people who leave get')+' none. The total cost is '+usd(v[k])+'.');
+ D.say('b',B.t>=1||count(B.t).hit+count(B.t).waste===0?'The cheapest plan is to send no gifts at all. It costs '+usd(B.c)+'.':n0(B.t)===400?'The cheapest plan is a gift for everybody. It costs '+usd(B.c)+', and it needs no model.':'The cheapest threshold is '+D.pct(B.t)+', the green triangle. It costs '+usd(B.c)+'. No gifts would cost '+usd(v[100])+', and gifts for everybody '+usd(v[0])+'.');
+ var s=gift/(loss*work);D.say('c',work===0?'A gift that never works saves nothing, whatever a loss costs.':'A gift saves '+usd(loss)+' in '+D.pct(work)+' of the cases where the person would leave. It pays for itself when the chance of leaving is above '+(s>=1?'100%, which never happens.':D.pct(s)+'. The most accurate threshold is '+D.pct(acc())+'.'))}
+function n0(h){var c=count(h);return c.hit+c.waste}
+P.drag({points:function(){var o=[];for(var y=0;y<=90;y+=5)o.push([t,y]);return o},move:function(i,x){t=Math.round(x*100)/100;T.set(t);draw()}});
+D.ready(draw);window.T={P:P,state:function(){return{M:M,t:t,gift:gift,loss:loss,work:work,cost:cost(C[Math.round(t*100)]),best:best(),acc:acc()}}};
+})();
+</script>
+<script data-goatcounter="https://johnsanterre.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
