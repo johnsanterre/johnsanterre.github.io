@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Build a plot layer by layer</title><link rel="stylesheet" href="demo.css"><style>pre{margin:8px 0 0;padding:8px 10px;background:#f4f3ef;border:1px solid var(--grid);font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#leg{font-size:13px;min-height:44px;margin:8px 0 0}#leg svg{vertical-align:-3px;margin:0 3px 0 8px}label.pick{grid-template-columns:3.4em 1fr;min-height:44px}</style></head><body><main>
+<title>Build a plot layer by layer</title><link rel="stylesheet" href="demo.css?v=2"><style>pre{margin:8px 0 0;padding:8px 10px;background:#f4f3ef;border:1px solid var(--grid);font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#leg{font-size:13px;min-height:44px;margin:8px 0 0}#leg svg{vertical-align:-3px;margin:0 3px 0 8px}label.pick{grid-template-columns:3.4em 1fr;min-height:44px}</style></head><body><main>
 <h1>Build a plot layer by layer</h1>
 <p>The table <b>bikes</b> lists 42 used bicycles for sale, with their age, weight, price and kind. Choose what each part of the picture shows and which layers are drawn. The gray box below holds the R code for the picture.</p>
 <div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="A plot of used bicycles that follows the chosen mapping and layers"></canvas><p id="leg"></p></div>
 <div><div id="ui"></div><div class="say" aria-live="polite"><p id="s"></p><p id="l"></p></div></div></div>
 <pre id="code"></pre>
 <p class="try"><b>Try this</b>At the start the code says blue and the points are red. Find the choice that makes them blue, and explain the difference. Then add the trend line and map color to the kind of bicycle. Why does the number of lines change?</p>
-</main><script src="demo.js"></script><script>
+</main><script src="demo.js?v=2"></script><script>
 (function(){
 var r=D.rng(5),B=[],K=['city','mountain','road'],HUE=['#F8766D','#00BA38','#619CFF'],SH=['s','t','o'];
 var V={age:{t:[0,4,8,12],o:[0,12.5],n:'Age in years'},weight:{t:[15,25,35,45],o:[14,46],n:'Weight in pounds'},price:{t:[0,400,800,1200],o:[0,1300],n:'Price in dollars'}};
@@ -37,7 +37,8 @@ function draw(){F.forEach(function(f,i){bt.el[i].setAttribute('aria-pressed',Str
  g.font='13px system-ui,sans-serif';g.fillStyle=D.ink;g.textAlign='center';g.fillText(on.labels?X.n:S.x,L+(P.W-L-12)/2,P.H-12);g.save();g.translate(10,top+h/2);g.rotate(-Math.PI/2);g.fillText(on.labels?Y.n:S.y,0,0);g.restore();
  if(on.labels){g.textAlign='left';g.font='650 14px system-ui,sans-serif';g.fillText('Used bicycles for sale',L,15)}
  var A=['x = '+S.x,'y = '+S.y],q=[];if(S.color=='kind')A.push('color = kind','shape = kind');if(S.color=='weight')A.push('color = weight');if(S.color=='inside')A.push('color = "blue"');var o=S.color=='outside';
- q.push('bikes %>% ggplot(aes('+A.join(', ')+'))');if(on.points)q.push('  geom_point('+[S.size!='none'?'aes(size = '+S.size+')':'',o?'color = "blue"':''].filter(Boolean).join(', ')+')');if(on.line)q.push('  geom_smooth(method = "lm", se = FALSE'+(o?', color = "blue"':'')+')');if(on.panels)q.push('  facet_wrap(~ kind)');if(on.labels)q.push('  labs(title = "Used bicycles for sale",\n       x = "'+X.n+'", y = "'+Y.n+'")');D.say('code',q.join(' +\n'));
+ q.push('bikes %>% ggplot(aes('+A.join(', ')+'))');if(on.points)q.push('  geom_point('+[S.size!='none'?'aes(size = '+S.size+')':'',o?'color = "blue"':''].filter(Boolean).join(', ')+')');if(on.line)q.push('  geom_smooth(method = "lm", se = FALSE'+(o?', color = "blue"':'')+')');if(on.panels)q.push('  facet_wrap(~ kind)');if(on.labels)q.push('  labs(title = "Used bicycles for sale",\n       x = "'+X.n+'", y = "'+Y.n+'")');var a='from plotnine import *\n\n',z=['ggplot(bikes, aes('+A.map(function(t){t=t.split(' = ');return t[0]+'='+(t[1]=='"blue"'?"'\"blue\"'":'"'+t[1]+'"')}).join(', ')+'))'];if(on.points)z.push('geom_point('+[S.size!='none'?'aes(size="'+S.size+'")':'',o?'color="blue"':''].filter(Boolean).join(', ')+')');if(on.line)z.push('geom_smooth(method="lm", se=False'+(o?', color="blue"':'')+')');if(on.panels)z.push('facet_wrap("kind")');if(on.labels)z.push('labs(title="Used bicycles for sale",\n         x="'+X.n+'", y="'+Y.n+'")');
+ D.code('code',q.join(' +\n'),a+'('+z.join('\n  + ')+')');
  var drawn=on.points||on.line,sw=function(c,s){return'<svg width="14" height="14" aria-hidden="true">'+(s=='s'?'<rect x="2" y="2" width="10" height="10" fill="'+c+'"/>':s=='t'?'<path d="M7 1L13 12H1Z" fill="'+c+'"/>':'<circle cx="7" cy="7" r="5.5" fill="'+c+'"/>')+'</svg>'},G=[];
  if(drawn){if(S.color=='kind')G.push('<b>kind</b>'+K.map(function(n,i){return sw(HUE[i],SH[i])+n}).join(''));if(S.color=='weight'&&on.points)G.push('<b>weight</b>'+sw(shade(0))+'light'+sw(shade(1))+'heavy');if(S.color=='inside')G.push('<b>colour</b>'+sw(HUE[0])+'blue');if(S.size!='none'&&on.points)G.push('<b>'+S.size+'</b> larger points '+(S.size=='weight'?'are heavier':'cost more'))}
  D.$('leg').innerHTML=G.length?'Legend: '+G.join('; '):'There is no legend.';

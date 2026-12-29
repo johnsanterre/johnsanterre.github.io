@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Points that hide points</title><link rel="stylesheet" href="demo.css"><style>label{grid-template-columns:5.8em 1fr 3em}pre{margin:0 0 10px;padding:8px 10px;background:#f4f3ef;border:1px solid var(--grid);font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap}</style></head><body><main>
+<title>Points that hide points</title><link rel="stylesheet" href="demo.css?v=2"><style>label{grid-template-columns:5.8em 1fr 3em}pre{margin:0 0 10px;padding:8px 10px;background:#f4f3ef;border:1px solid var(--grid);font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap}</style></head><body><main>
 <h1>Points that hide points</h1>
 <p>After a meal, 1,200 guests gave the food and the service a score from 1 to 10. The plot has one point for every guest. It looks as if the guests gave every pair of scores about equally often. Move the sliders until the picture shows what they really did.</p>
 <div class="wrap"><div><canvas id="cv" style="cursor:default;touch-action:auto" aria-label="A scatter plot of 1,200 pairs of whole number scores, where many points share one position"></canvas></div>
 <div><div id="ui"></div><pre id="code"></pre><div class="say" aria-live="polite"><p id="a"></p><p id="b"></p><p id="c"></p></div></div></div>
 <p class="try"><b>Try this</b>Use only one slider at a time. Which one alone shows you where most guests are? Then show the counts and check. What did you have to give up for the clearer picture?</p>
-</main><script src="demo.js"></script><script>
+</main><script src="demo.js?v=2"></script><script>
 (function(){
 var r=D.rng(12),X=[],n=[],i,al=1,j=0,sz=8,show=false,N=1200;for(i=0;i<=10;i++)n.push([0,0,0,0,0,0,0,0,0,0,0]);
 // most guests score the two alike, near 7 and 8 or near 3; a quarter of them score at random
@@ -22,7 +22,7 @@ function dark(k){return 1-Math.pow(1-al,k)}
 function hidden(){var R=sz*P.W/520,R2=R*R,G={},h=0,i,x,y,a,b,m,l,q,f,s;for(i=N-1;i>=0;i--){x=P.X(X[i][0]+j*X[i][2]);y=P.Y(X[i][1]+j*X[i][3]);a=Math.floor(x/12);b=Math.floor(y/12);f=false;for(m=-1;m<=1&&!f;m++)for(l=-1;l<=1&&!f;l++){q=G[(a+m)*1000+b+l]||[];for(s=0;s<q.length;s++)if((q[s][0]-x)*(q[s][0]-x)+(q[s][1]-y)*(q[s][1]-y)<R2){f=true;break}}if(f)h++;(G[a*1000+b]=G[a*1000+b]||[]).push([x,y])}return h}
 function draw(){var t=[1,2,3,4,5,6,7,8,9,10];bt.el[0].setAttribute('aria-pressed',String(show));P.begin().axes(t,t);P.text('score for the food',10.6,.4,D.ink2,'right',12,0,28);P.g.save();P.g.translate(11,P.Y(5.5));P.g.rotate(-Math.PI/2);P.g.textAlign='center';P.g.font='12px system-ui,sans-serif';P.g.fillStyle=D.ink2;P.g.fillText('score for the service',0,0);P.g.restore();
  var R=sz*P.W/520,g=P.g;if(!show){g.fillStyle='rgba(11,11,11,'+al+')';X.forEach(function(p){g.beginPath();g.arc(P.X(p[0]+j*p[2]),P.Y(p[1]+j*p[3]),R,0,7);g.fill()})}else for(var i=1;i<=10;i++)for(var k=1;k<=10;k++)if(n[i][k]){P.rect(i-.46,k-.46,i+.46,k+.46,'rgba(42,120,214,'+(.08+.6*n[i][k]/most)+')');P.text(String(n[i][k]),i,k,D.ink,'center',12)}
- D.say('code','geom_point(alpha = '+D.fmt(al)+', size = '+sz+(j?',\n  position = position_jitter(\n    width = '+D.fmt(j)+', height = '+D.fmt(j)+'))':')'));
+ D.code('code','geom_point(alpha = '+D.fmt(al)+', size = '+sz+(j?',\n  position = position_jitter(\n    width = '+D.fmt(j)+', height = '+D.fmt(j)+'))':')'),'# from plotnine import *\ngeom_point(alpha='+D.fmt(al)+', size='+sz+(j?',\n  position=position_jitter(\n    width='+D.fmt(j)+', height='+D.fmt(j)+'))':')'));
  if(show){D.say('a','These are the true counts. The 1,200 guests stand on only '+spots+' different spots.');D.say('b','The busiest spot is '+at[0]+' for food and '+at[1]+' for service, with '+most+' guests. The quietest spot has '+least+'.');D.say('c','Press the button again to go back to the points.');return}
  var h=hidden(),one=least==1?' guest':' guests';D.say('a',D.fmt(h,0)+' of the 1,200 points have another point drawn over their center.');
  D.say('b',j?'Jitter has moved each point by up to '+D.fmt(j)+' in each direction. The points no longer share a place, but you cannot read an exact score from the place of a point.':al==1?'A spot with '+least+one+' and a spot with '+most+' guests are equally black.':'A spot with '+least+one+' is '+D.pct(dark(least))+' black, and a spot with '+most+' guests is '+D.pct(dark(most))+' black.');

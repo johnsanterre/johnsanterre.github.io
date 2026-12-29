@@ -35,5 +35,7 @@ D.buttons=function(box,names,on,o){o=o||{};var r=document.createElement('div');r
 D.say=function(id,t){if($(id).textContent!==t)$(id).textContent=t};
 // play(step,ms): a timer for step-by-step runs. step returns false when finished. With reduced motion it runs to the end at once.
 D.play=function(step,ms){var h=null,A={on:false,stop:function(){clearInterval(h);A.on=false},start:function(){A.stop();if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(var i=0;i<5000&&step()!==false;i++);return}A.on=true;h=setInterval(function(){if(step()===false)A.stop()},ms||400)}};return A};
+// code(id,r,python): puts R code in the <pre>, with a quiet switch in its corner that shows the same picture in Python
+D.code=function(id,r,py){var p=$(id),b=p.sw;if(!b){var w=document.createElement('div');w.className='code';p.parentNode.insertBefore(w,p);b=p.sw=document.createElement('button');b.type='button';b.className='lang';w.appendChild(b);w.appendChild(p);b.addEventListener('click',function(){b.py=!b.py;b.show()})}b.show=function(){D.say(id,b.py?py:r);b.textContent=b.py?'R':'Python';b.title=b.py?'Show the R code':'Show the Python code';p.setAttribute('aria-label',b.py?'Python code':'R code')};b.show()};
 D.ready=function(draw){var w=0;window.addEventListener('resize',function(){if(innerWidth!==w){w=innerWidth;draw()}});w=innerWidth;draw();document.documentElement.setAttribute('data-ready','1')};
 })();
